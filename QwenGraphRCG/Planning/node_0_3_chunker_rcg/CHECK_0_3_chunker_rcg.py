@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHUNKER_PY = REPO_ROOT / "Projects" / "chunker_engine" / "chunker.py"
-TEST_CHUNKER_PY = Path("~/DevboxMount/Programming/PRIVATE/GitSpaceTime/tests/test_chunker.py")
+TEST_CHUNKER_PY = Path("private_repo/GitSpaceTime/tests/test_chunker.py")
 
 
 def assert_stdlib_only(source: str) -> None:

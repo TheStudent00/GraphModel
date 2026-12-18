@@ -120,10 +120,10 @@ Three-Qwen Trinity (`state` -> `context` -> `service`) + Leaf Coder + `CHECK_0_1
 ### CHECK_0_1_words_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 133, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 133, in run_checks
     matches = words.identify_program_words("mocklang", "for ... my_var + len ... String.trim", table)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: module 'parts.words' has no attribute 'identify_program_words'
@@ -229,10 +229,10 @@ AttributeError: module 'parts.words' has no attribute 'identify_program_words'
 ### CHECK_0_1_words_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 137, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 137, in run_checks
     assert [x.span for x in matches] == [(1, 0, 3), (2, 11, 12), (2, 13, 16), (3, 4, 15)]
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError
@@ -351,10 +351,10 @@ AssertionError
 ### CHECK_0_1_words_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 156, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 133, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/CHECK_0_1_words_rcg.py", line 133, in run_checks
     matches = words.identify_program_words("mocklang", "for ... my_var + len ... String.trim", table)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: module 'parts.words' has no attribute 'identify_program_words'

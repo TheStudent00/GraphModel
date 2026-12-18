@@ -155,16 +155,16 @@ Three-Qwen Trinity (`state` -> `context` -> `service`) + Leaf Coder + `CHECK_0_3
 ### CHECK_0_3_chunker_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
     fn()
     ~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
     ("test_gear_table_is_the_same_every_time", lambda: suite.test_gear_table_is_the_same_every_time()),
                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/PRIVATE/GitSpaceTime/tests/test_chunker.py", line 12, in test_gear_table_is_the_same_every_time
+  File "private_repo/GitSpaceTime/tests/test_chunker.py", line 12, in test_gear_table_is_the_same_every_time
     assert chunker.gear_table() == chunker.gear_table()
            ~~~~~~~~~~~~~~~~~~^^
 TypeError: 'dict' object is not callable
@@ -346,16 +346,16 @@ TypeError: 'dict' object is not callable
 ### CHECK_0_3_chunker_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
     fn()
     ~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
     ("test_gear_table_is_the_same_every_time", lambda: suite.test_gear_table_is_the_same_every_time()),
                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/PRIVATE/GitSpaceTime/tests/test_chunker.py", line 12, in test_gear_table_is_the_same_every_time
+  File "private_repo/GitSpaceTime/tests/test_chunker.py", line 12, in test_gear_table_is_the_same_every_time
     assert chunker.gear_table() == chunker.gear_table()
            ~~~~~~~~~~~~~~~~~~^^
 TypeError: 'dict' object is not callable
@@ -559,16 +559,16 @@ TypeError: 'dict' object is not callable
 ### CHECK_0_3_chunker_rcg.py (`rc=1`)
 ```text
 Traceback (most recent call last):
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 85, in <module>
     run_checks()
     ~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 78, in run_checks
     fn()
     ~~^^
-  File "~/DevboxMount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
+  File "~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/CHECK_0_3_chunker_rcg.py", line 62, in <lambda>
     ("test_gear_table_is_the_same_every_time", lambda: suite.test_gear_table_is_the_same_every_time()),
                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "~/DevboxMount/Programming/PRIVATE/GitSpaceTime/tests/test_chunker.py", line 13, in test_gear_table_is_the_same_every_time
+  File "private_repo/GitSpaceTime/tests/test_chunker.py", line 13, in test_gear_table_is_the_same_every_time
     assert len(chunker.GEAR) == 256
            ~~~^^^^^^^^^^^^^^
 TypeError: object of type 'int' has no len()

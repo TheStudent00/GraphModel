@@ -42,12 +42,12 @@ VM_SSH_BASE = [
     "dev@localhost",
 ]
 
-DESLOP_ROOT = "~/DevboxMount/Programming/PRIVATE/PseudoCoup-LLM_Deslop"
-RCG_ROOT = "~/DevboxMount/Programming/LOCAL/QwenGraphRCG"
-LOCAL_MIRROR_DEFAULT = "~/VMs/vm_manager/mailbox/state/qwen_rcg_mirror"
+DESLOP_ROOT = "private_repo/PseudoCoup-LLM_Deslop"
+RCG_ROOT = "~/local_mount/Programming/LOCAL/QwenGraphRCG"
+LOCAL_MIRROR_DEFAULT = "./state/qwen_rcg_mirror"
 LOCAL_RCG_ROOT: str | None = os.environ.get("QWEN_LOCAL_RCG_ROOT") or None
 RCG_PLANNING = f"{RCG_ROOT}/Planning"
-PLAN_SH = "~/DevboxMount/Programming/PRIVATE/PlanPlan/plan.sh"
+PLAN_SH = "planplan/plan.sh"
 
 # Multi-LoRA adapter registry slots (None -> base model; set adapter id/path when loaded)
 ADAPTER_REGISTRY: dict[str, dict | None] = {
@@ -1262,8 +1262,8 @@ if __name__ == "__main__":
         BACKEND_MODE = args.backend
     if args.llm_url:
         LLM_BASE_URL = args.llm_url
-    if args.api_key is not None:
-        OPENAI_API_KEY = args.api_key
+    if args.bridge_auth is not None:
+        OPENAI_API_KEY = args.bridge_auth
     if args.model:
         OPENAI_MODEL = args.model
     init_rcg_root(force_local=args.local, local_root=args.local_rcg_root)
