@@ -513,7 +513,7 @@ class CumulativeTrinity(gm2.Trinity):
         if not deref_blocks:
             return text
         expanded = gm2._PROJECTED_LEAVES_MARKER + "\n" + "\n".join(deref_blocks)
-        return re.sub(r"\[RCG_REFS:\s*[^\]]+\]", expanded, text, count=1)
+        return re.sub(r"\[RCG_REFS:\s*[^\]]+\]", lambda _m: expanded, text, count=1)
 
     def _compress_payload_with_rcg(self, payload: str, coords: List[str]) -> Tuple[str, int, int]:
         """Replace bulky projected leaves with compact RCG coordinate list (C6)."""
