@@ -1,0 +1,141 @@
+{
+  "task": "gst_revlog",
+  "mock": false,
+  "elapsed_s": 299.22,
+  "llm_calls": 170,
+  "cache_hits": 156,
+  "raw_7b_exact_partition": false,
+  "parse_source": "coder_cluster_liaison",
+  "partition": [
+    {
+      "slug": "core_data_validation",
+      "deps": [],
+      "owned_symbols": [
+        "REVLOG_MAGIC",
+        "INDEX_ENTRY_STRUCT",
+        "NULL_REV",
+        "RevlogIntegrityError",
+        "KIND_SNAPSHOT"
+      ]
+    },
+    {
+      "slug": "delta_operations",
+      "deps": [
+        "core_data_validation"
+      ],
+      "owned_symbols": [
+        "DeltaOp",
+        "compute_node_oid",
+        "encode_delta",
+        "apply_delta",
+        "KIND_DELTA"
+      ]
+    },
+    {
+      "slug": "revlog_management",
+      "deps": [
+        "delta_operations"
+      ],
+      "owned_symbols": [
+        "append_revision",
+        "write_revlog",
+        "read_revlog",
+        "verify_revlog",
+        "RevRecord"
+      ]
+    },
+    {
+      "slug": "public_api",
+      "deps": [
+        "revlog_management"
+      ],
+      "owned_symbols": [
+        "checkout_revision",
+        "branch_diff_lines"
+      ]
+    },
+    {
+      "slug": "utility_functions",
+      "deps": [],
+      "owned_symbols": [
+        "MAX_DELTA_CHAIN"
+      ]
+    }
+  ],
+  "stage3_slots": [
+    {
+      "slug": "core_data_validation",
+      "line_count": 5,
+      "ast_attempts": 3
+    },
+    {
+      "slug": "delta_operations",
+      "line_count": 67,
+      "ast_attempts": 1
+    },
+    {
+      "slug": "revlog_management",
+      "line_count": 122,
+      "ast_attempts": 17
+    },
+    {
+      "slug": "public_api",
+      "line_count": 81,
+      "ast_attempts": 10
+    },
+    {
+      "slug": "utility_functions",
+      "line_count": 1,
+      "ast_attempts": 1
+    }
+  ],
+  "stage4_rounds": [
+    {
+      "round": 1,
+      "score": "4/10",
+      "failing_sub_nodes": [
+        "public_api",
+        "revlog_management"
+      ],
+      "repaired_slugs": [
+        "public_api",
+        "revlog_management"
+      ]
+    },
+    {
+      "round": 2,
+      "score": "4/10",
+      "failing_sub_nodes": [
+        "public_api",
+        "revlog_management"
+      ],
+      "repaired_slugs": [
+        "public_api",
+        "revlog_management"
+      ]
+    },
+    {
+      "round": 3,
+      "score": "8/10",
+      "failing_sub_nodes": [
+        "public_api",
+        "revlog_management"
+      ],
+      "repaired_slugs": [
+        "public_api",
+        "revlog_management"
+      ]
+    },
+    {
+      "round": 4,
+      "score": "10/10",
+      "failing_sub_nodes": [],
+      "repaired_slugs": []
+    }
+  ],
+  "final_score": "10/10",
+  "all_passed": true,
+  "stage5_plan_sh": "[INFO] completeness: complete = settled AND all sub-nodes complete\n    - ./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning: 6 of 6 complete (5 leaves)\n\nsummary: 0 error(s), 0 warning(s)\n\nconformance: every CORE carries its register, its `super_node`/`sub_nodes` edges and a `## sub_nodes` section in first position, and every CHECK carries its id.",
+  "stitched_trace_path": "./state/five_module_mind_runs/test1a_gst_revlog_5stage_trace.json",
+  "rcg_stage5_dir": "./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5"
+}

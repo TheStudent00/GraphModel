@@ -1,0 +1,241 @@
+{
+  "metadata": {
+    "title": "Test #1A Zero-Hand-Hint: GitSpaceTime Binary Revlog (gst_revlog) — Stage 3",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "chain_exclude": true,
+    "chain_order": 30,
+    "stage": 3,
+    "task": "gst_revlog",
+    "mock": false,
+    "raw_7b_exact_partition": false,
+    "sub_nodes": [
+      "core_data_validation",
+      "delta_operations",
+      "revlog_management",
+      "public_api",
+      "utility_functions"
+    ],
+    "final_score": "10/10",
+    "all_passed": true,
+    "plan_sh_stage5": "conformance: every CORE carries its register, its `super_node`/`sub_nodes` edges and a `## sub_nodes` section in first position, and every CHECK carries its id.",
+    "elapsed_s": 299.21,
+    "llm_calls": 170,
+    "cache_hits": 156
+  },
+  "pyramid_shapes": {
+    "input_module": {
+      "K": 19,
+      "overlap_ratio": 0.5,
+      "local_depth": 2,
+      "global_depth": 5,
+      "local_up": [
+        19,
+        18,
+        17
+      ],
+      "global_up": [
+        17,
+        9,
+        5,
+        3,
+        2,
+        1
+      ],
+      "global_down": [
+        17,
+        9,
+        5,
+        3,
+        2,
+        1
+      ],
+      "local_down": [
+        19,
+        18,
+        17
+      ],
+      "section_chars": [
+        1737,
+        1780,
+        1469,
+        1462,
+        1768,
+        1734,
+        1725,
+        1775,
+        1801,
+        1756,
+        1691,
+        1697,
+        1704,
+        1785,
+        1825,
+        1824,
+        1761,
+        1665,
+        1688
+      ],
+      "leaf_down_chars": [
+        1736,
+        130,
+        700,
+        1009,
+        356,
+        2278,
+        1073,
+        1105,
+        1674,
+        853,
+        865,
+        1953,
+        769,
+        1897,
+        1264,
+        1358,
+        372,
+        748,
+        1440
+      ]
+    }
+  },
+  "pathways": [
+    {
+      "tick": 3,
+      "from": "coder_module",
+      "to": "lab_module",
+      "kind": "SITREP",
+      "chars": 12786,
+      "preview": "# Shared Interface Header\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nimport difflib\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import Any, Dict, List, Optional, Tuple, Union\nimport zlib\nimport dataclasses\nimport pathlib\nimport typing\n\n# === FROZEN CO-NODE INTERFACE SIGNATURES ===\n\n# REVLOG_MAGIC = b\"GSTRVL\\x0",
+      "full_text": "# Shared Interface Header\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nimport difflib\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import Any, Dict, List, Optional, Tuple, Union\nimport zlib\nimport dataclasses\nimport pathlib\nimport typing\n\n# === FROZEN CO-NODE INTERFACE SIGNATURES ===\n\n# REVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\n# KIND_SNAPSHOT = 0\n# KIND_DELTA ",
+      "doc_form": "SITREP"
+    }
+  ],
+  "events": [
+    {
+      "seq": 128,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "trinity_and_header_freeze",
+      "node": "coder_module.shared_header_freeze",
+      "level": 0,
+      "index": 0,
+      "elapsed_s": 0.0,
+      "in_chars": 10552,
+      "out_chars": 1244,
+      "preview": "```python\nimport dataclasses\nimport difflib\nimport hashlib\nimport pathlib\nimport struct\nimport typing\nimport zlib\nfrom __future__ import annotations\n\n# === FROZEN CO-NODE INTERFACE SIGNATURES ===\n# REVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\n# KIND_SNAPSHOT = 0\n# KIND_DELTA = 1\n# NULL_REV = -1\n# MAX_DELTA_CHAIN = 4\n# INDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n# class RevlogI",
+      "full_text": "```python\nimport dataclasses\nimport difflib\nimport hashlib\nimport pathlib\nimport struct\nimport typing\nimport zlib\nfrom __future__ import annotations\n\n# === FROZEN CO-NODE INTERFACE SIGNATURES ===\n# REVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\n# KIND_SNAPSHOT = 0\n# KIND_DELTA = 1\n# NULL_REV = -1\n# MAX_DELTA_CHAIN = 4\n# INDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n# class RevlogIntegrityError(ValueError): pass\n# @dataclass(frozen=True) class DeltaOp: ...\n# @dataclass(frozen=True) class RevRecord: ...\n# compute_node_oid(raw_bytes: bytes, parent_oid: bytes = b\"\\x00\" * 32, second_parent_oid: bytes = b\"\\x00\" * 32) -> bytes\n# encode_delta(base_bytes: bytes, target_bytes: bytes) -> bytes\n# apply_delta(base_bytes: bytes, delta_bytes: bytes) -> bytes\n# append_revision(records: List[RevRecord], raw_bytes: bytes, parent_rev: int = NULL_REV, second_parent_rev: int = NULL_REV) -> RevRecord\n# checkout_revision(records: List[RevRecord], rev_id: int) -> bytes\n# write_revlog(out_path: Union[Path, str], records: List[RevRecord]) -> Dict[str, Any]\n# read_revlog(revlog_path: Union[Path, str]) -> List[RevRecord]\n# verify_revlog(revlog_path: Union[Path, str]) -> Dict[str, Any]\n# branch_diff_lines(records: List[RevRecord], rev_a: int, rev_b: int) -> Dict[str, Any]\n```"
+    },
+    {
+      "seq": 129,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_core_data_validation",
+      "level": 0,
+      "index": 1,
+      "elapsed_s": 0.0,
+      "in_chars": 10925,
+      "out_chars": 159,
+      "preview": "```python\n# REVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\n# INDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n# NULL_REV = -1\n# RevlogIntegrityError = ValueError\n# KIND_SNAPSHOT = 0\n```",
+      "full_text": "```python\n# REVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\n# INDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n# NULL_REV = -1\n# RevlogIntegrityError = ValueError\n# KIND_SNAPSHOT = 0\n```"
+    },
+    {
+      "seq": 130,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_core_data_validation",
+      "level": 0,
+      "index": 2,
+      "elapsed_s": 0.0,
+      "in_chars": 11357,
+      "out_chars": 149,
+      "preview": "```python\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\nNULL_REV = -1\nRevlogIntegrityError = ValueError\nKIND_SNAPSHOT = 0\n```",
+      "full_text": "```python\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\nNULL_REV = -1\nRevlogIntegrityError = ValueError\nKIND_SNAPSHOT = 0\n```"
+    },
+    {
+      "seq": 131,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_core_data_validation",
+      "level": 0,
+      "index": 3,
+      "elapsed_s": 0.0,
+      "in_chars": 11460,
+      "out_chars": 160,
+      "preview": "```python\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\nNULL_REV = -1\nclass RevlogIntegrityError(ValueError): pass\nKIND_SNAPSHOT = 0\n```",
+      "full_text": "```python\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\nNULL_REV = -1\nclass RevlogIntegrityError(ValueError): pass\nKIND_SNAPSHOT = 0\n```"
+    },
+    {
+      "seq": 132,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_delta_operations",
+      "level": 0,
+      "index": 1,
+      "elapsed_s": 0.0,
+      "in_chars": 11090,
+      "out_chars": 3132,
+      "preview": "```python\nfrom dataclasses import dataclass\nimport struct\nimport zlib\n\n# Define DeltaOp dataclass\n@dataclass(frozen=True)\nclass DeltaOp:\n    op: int\n    offset: int\n    length: int\n    literal: bytes\n\n# Compute the node OID based on raw bytes and parent OIDs\ndef compute_node_oid(raw_bytes: bytes, parent_oid: bytes = b\"\\x00\" * 32, second_parent_oid: bytes = b",
+      "full_text": "```python\nfrom dataclasses import dataclass\nimport struct\nimport zlib\n\n# Define DeltaOp dataclass\n@dataclass(frozen=True)\nclass DeltaOp:\n    op: int\n    offset: int\n    length: int\n    literal: bytes\n\n# Compute the node OID based on raw bytes and parent OIDs\ndef compute_node_oid(raw_bytes: bytes, parent_oid: bytes = b\"\\x00\" * 32, second_parent_oid: bytes = b\"\\x00\" * 32) -> bytes:\n    return hashlib.sha256(b\"gst-node\\x00\" + parent_oid + second_parent_oid + raw_bytes).digest()\n\n# Encode a delta between base_bytes and target_bytes\ndef encode_delta(base_bytes: bytes, target_bytes: bytes) -> bytes:\n    matcher = difflib.SequenceMatcher(None, base_bytes, target_bytes, autojunk=False)\n    ops = []\n    t_pos = 0\n    for a_idx, b_idx, size in matcher.get_matching_blocks():\n        if b_idx > t_pos:\n            ops.append(DeltaOp(op=1, offset=0, length=b_idx - t_pos, literal=target_bytes[t_pos:b_idx]))\n        if size > 0:\n            ops.append(DeltaOp(op=0, offset=a_idx, length=size, literal=b\"\"))\n        t_pos = b_idx + size\n    header = struct.pack(\">QQI\", len(base_bytes), len(target_bytes), len(ops))\n    return header + b\"\".join(struct.pack(\">BII\", op.op, op.offset, op.length) if op.op == 0 else struct.pack(\">BI\", op.op, len(op.literal)) + op.literal for op in ops)\n\n# Apply a delta to a base_bytes to reconstruct target_bytes\ndef apply_delta(base_bytes: bytes, delta_bytes: bytes) -> bytes:\n    if len(delta_bytes) < 20:\n        raise RevlogIntegrityError(\"Invalid delta_bytes length\")\n    expected_base_len, expected_target_len, op_count = struct.unpack_from(\">QQI\", delta_bytes, 0)\n    if len(base_bytes) != expected_base_len:\n        raise RevlogIntegrityError(\"Base length mismatch\")\n    pos = 20\n    out = bytearray()\n    for _ in range(op_count):\n        if pos >= len(delta_bytes):\n            raise RevlogIntegrityError(\"Unexpected end of delta_bytes\")\n        opcode = delta_bytes[pos]\n        pos += 1\n        if opcode == 0:\n            if pos + 8 > len(delta_bytes):\n                raise RevlogIntegrityError(\"Unexpected end of delta_bytes\")\n            offset, length = struct.unpack_from(\">II\", delta_bytes, pos)\n            pos += 8\n            if offset + length > len(base_bytes):\n                raise RevlogIntegrityError(\"Offset and length out of bounds\")\n            out.extend(base_bytes[offset:offset + length])\n        elif opcode == 1:\n            if pos + 4 > len(delta_bytes):\n                raise RevlogIntegrityError(\"Unexpected end of delta_bytes\")\n            lit_len, = struct.unpack_from(\">I\", delta_bytes, pos)\n            pos += 4\n            if pos + lit_len > len(delta_bytes):\n                raise RevlogIntegrityError(\"Literal length out of bounds\")\n            out.extend(delta_bytes[pos:pos + lit_len])\n            pos += lit_len\n        else:\n            raise RevlogIntegrityError(\"Unknown opcode\")\n    if pos != len(delta_bytes):\n        raise RevlogIntegrityError(\"Trailing bytes in delta_bytes\")\n    if len(out) != expected_target_len:\n        raise RevlogIntegrityError(\"Target length mismatch\")\n    return bytes(out)\n\n# Define KIND_DELTA constant\nKIND_DELTA = 1\n```"
+    },
+    {
+      "seq": 133,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_revlog_management",
+      "level": 0,
+      "index": 1,
+      "elapsed_s": 0.0,
+      "in_chars": 13765,
+      "out_chars": 4121,
+      "preview": "```python\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import List, Dict, Union\nimport zlib\n\n# Define constants\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nKIND_SNAPSHOT = 0\nKIND_DELTA = 1\nNULL_REV = -1\nMAX_DELTA_CHAIN = 4\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n\n# Define exceptions\n",
+      "full_text": "```python\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import List, Dict, Union\nimport zlib\n\n# Define constants\nREVLOG_MAGIC = b\"GSTRVL\\x01\\x00\"\nKIND_SNAPSHOT = 0\nKIND_DELTA = 1\nNULL_REV = -1\nMAX_DELTA_CHAIN = 4\nINDEX_ENTRY_STRUCT = \">iiiiII32s32s\"\n\n# Define exceptions\nclass RevlogIntegrityError(ValueError): pass\n\n# Define dataclasses\n@dataclass(frozen=True)\nclass DeltaOp:\n    op: int\n    offset: int\n    length: int\n    literal: bytes\n\n@dataclass(frozen=True)\nclass RevRecord:\n    rev_id: int\n    parent_rev: int\n    second_parent_rev: int\n    base_rev: int\n    kind: int\n    raw_len: int\n    payload_len: int\n    node_oid: bytes\n    payload: bytes\n\n# Function implementations\ndef append_revision(records: List[RevRecord], raw_bytes: bytes, parent_rev: int = NULL_REV, second_parent_rev: int = NULL_REV) -> RevRecord:\n    rev_id = len(records)\n    if parent_rev != NULL_REV and not (0 <= parent_rev < len(records)):\n        raise RevlogIntegrityError(\"Invalid parent_rev\")\n    if second_parent_rev != NULL_REV and not (0 <= second_parent_rev < len(records)):\n        raise RevlogIntegrityError(\"Invalid second_parent_rev\")\n    \n    parent_oid = b\"\\x00\" * 32 if parent_rev == NULL_REV else records[parent_rev].node_oid\n    second_parent_oid = b\"\\x00\" * 32 if second_parent_rev == NULL_REV else records[second_parent_rev].node_oid\n    node_oid = compute_node_oid(raw_bytes, parent_oid, second_parent_oid)\n    \n    snap_zlib = zlib.compress(raw_bytes, 6)\n    if parent_rev != NULL_REV:\n        parent_bytes = checkout_revision(records, parent_rev)\n        delta_zlib = zlib.compress(encode_delta(parent_bytes, raw_bytes), 6)\n        new_hops = parent_hops + 1\n        if new_hops <= MAX_DELTA_CHAIN and len(delta_zlib) < len(snap_zlib):\n            kind = KIND_DELTA\n            base_rev = parent_rev\n            payload = delta_zlib\n        else:\n            kind = KIND_SNAPSHOT\n            base_rev = rev_id\n            payload = snap_zlib\n    else:\n        kind = KIND_SNAPSHOT\n        base_rev = rev_id\n        payload = snap_zlib\n    \n    return RevRecord(rev_id=rev_id, parent_rev=parent_rev, second_parent_rev=second_parent_rev, base_rev=base_rev, kind=kind, raw_len=len(raw_bytes), payload_len=len(payload), node_oid=node_oid, payload=payload)\n\ndef write_revlog(out_path: Union[Path, str], records: List[RevRecord]) -> Dict[str, Any]:\n    body = bytearray(REVLOG_MAGIC + struct.pack(\">I\", len(records)))\n    for idx, rec in enumerate(records):\n        if rec.rev_id != idx or len(rec.node_oid) != 32 or len(rec.payload) != rec.payload_len or rec.kind not in (KIND_SNAPSHOT, KIND_DELTA):\n            raise RevlogIntegrityError(\"Invalid record\")\n        payload_sha256 = hashlib.sha256(rec.payload).digest()\n        body.extend(struct.pack(INDEX_ENTRY_STRUCT, rec.rev_id, rec.parent_rev, rec.second_parent_rev, rec.base_rev, rec.kind, rec.payload_len, rec.node_oid, payload_sha256))\n        body.extend(struct.pack(\">Q\", rec.raw_len) + rec.payload)\n    \n    footer_sha256 = hashlib.sha256(body).digest()\n    out_path = Path(out_path)\n    out_path.parent.mkdir(parents=True, exist_ok=True)\n    out_path.write_bytes(body + footer_sha256)\n    \n    count_snap = sum(1 for rec in records if rec.kind == KIND_SNAPSHOT)\n    count_delta = sum(1 for rec in records if rec.kind == KIND_DELTA)\n    head_oid = records[-1].node_oid.hex() if records else (\"00\" * 32)\n    revlog_sha256 = footer_sha256.hex()\n    \n    return {\"revisions\": len(records), \"snapshots\": count_snap, \"deltas\": count_delta, \"head_oid\": head_oid, \"revlog_sha256\": revlog_sha256}\n\ndef read_revlog(revlog_path: Union[Path, str]) -> List[RevRecord]:\n    data = Path(revlog_path).read_bytes()\n    if len(data) < 44:\n        raise RevlogIntegrityError(\"Invalid revlog file size\")\n    \n    body = data[:-32]\n    trailer = data[-32:]\n    if body[:8] != REVLOG_MAGIC:\n        raise RevlogIntegrityError(\"Invalid revlog magic\")\n    \n    if hashlib.sha256(body).digest() != trailer:\n        raise RevlogIntegrityError(\"Invalid revlog checksum\")\n    \n    rev_count, = struct"
+    },
+    {
+      "seq": 134,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_revlog_management",
+      "level": 0,
+      "index": 2,
+      "elapsed_s": 0.0,
+      "in_chars": 14173,
+      "out_chars": 5108,
+      "preview": "```python\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import List\nimport zlib\n\n@dataclass(frozen=True)\nclass RevRecord:\n    rev_id: int\n    parent_rev: int\n    second_parent_rev: int\n    base_rev: int\n    kind: int\n    raw_len: int\n    payload_len: int\n    node_oid: by",
+      "full_text": "```python\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nimport hashlib\nfrom pathlib import Path\nimport struct\nfrom typing import List\nimport zlib\n\n@dataclass(frozen=True)\nclass RevRecord:\n    rev_id: int\n    parent_rev: int\n    second_parent_rev: int\n    base_rev: int\n    kind: int\n    raw_len: int\n    payload_len: int\n    node_oid: bytes\n    payload: bytes\n\ndef append_revision(records: List[RevRecord], raw_bytes: bytes, parent_rev: int = -1, second_parent_rev: int = -1) -> RevRecord:\n    rev_id = len(records)\n    if parent_rev != -1 and not (0 <= parent_rev < len(records)):\n        raise ValueError(\"Invalid parent_rev\")\n    if second_parent_rev != -1 and not (0 <= second_parent_rev < len(records)):\n        raise ValueError(\"Invalid second_parent_rev\")\n    parent_oid = b\"\\x00\" * 32 if parent_rev == -1 else records[parent_rev].node_oid\n    second_parent_oid = b\"\\x00\" * 32 if second_parent_rev == -1 else records[second_parent_rev].node_oid\n    node_oid = hashlib.sha256(raw_bytes + parent_oid + second_parent_oid).digest()\n    snap_zlib = zlib.compress(raw_bytes, 6)\n    if parent_rev != -1:\n        parent_bytes = checkout_revision(records, parent_rev)\n        delta_zlib = zlib.compress(encode_delta(parent_bytes, raw_bytes), 6)\n        if len(delta_zlib) < len(snap_zlib):\n            return RevRecord(rev_id, parent_rev, second_parent_rev, parent_rev, 1, len(raw_bytes), len(delta_zlib), node_oid, delta_zlib)\n    return RevRecord(rev_id, parent_rev, second_parent_rev, rev_id, 0, len(raw_bytes), len(snap_zlib), node_oid, snap_zlib)\n\ndef write_revlog(out_path: Union[Path, str], records: List[RevRecord]) -> Dict[str, Any]:\n    body = b\"\"\n    body += b\"GSTRVL\\x01\\x00\" + struct.pack(\">I\", len(records))\n    for idx, rec in enumerate(records):\n        if rec.rev_id != idx or len(rec.node_oid) != 32 or len(rec.payload) != rec.payload_len or rec.kind not in (0, 1):\n            raise ValueError(\"Invalid record\")\n        payload_sha256 = hashlib.sha256(rec.payload).digest()\n        body += struct.pack(\">iiiiII32s32s\", rec.rev_id, rec.parent_rev, rec.second_parent_rev, rec.base_rev, rec.kind, rec.payload_len, rec.node_oid, payload_sha256)\n        body += struct.pack(\">Q\", rec.raw_len) + rec.payload\n    footer_sha256 = hashlib.sha256(body).digest()\n    Path(out_path).write_bytes(body + footer_sha256)\n    count_snap = sum(1 for rec in records if rec.kind == 0)\n    count_delta = sum(1 for rec in records if rec.kind == 1)\n    return {\"revisions\": len(records), \"snapshots\": count_snap, \"deltas\": count_delta, \"head_oid\": records[-1].node_oid.hex() if records else (\"00\" * 32), \"revlog_sha256\": footer_sha256.hex()}\n\ndef read_revlog(revlog_path: Union[Path, str]) -> List[RevRecord]:\n    data = Path(revlog_path).read_bytes()\n    if len(data) < 44:\n        raise ValueError(\"Invalid revlog file\")\n    body = data[:-32]\n    trailer = data[-32:]\n    if body[:8] != b\"GSTRVL\\x01\\x00\":\n        raise ValueError(\"Invalid revlog magic\")\n    if hashlib.sha256(body).digest() != trailer:\n        raise ValueError(\"Invalid revlog checksum\")\n    rev_count, = struct.unpack_from(\">I\", body, 8)\n    cursor = 12\n    entry_size = struct.calcsize(\">iiiiII32s32s\")\n    if cursor + rev_count * entry_size > len(body):\n        raise ValueError(\"Invalid revlog index\")\n    records = []\n    for _ in range(rev_count):\n        idx, parent_rev, second_parent_rev, base_rev, kind, payload_len, node_oid, payload_sha256 = struct.unpack_from(\">iiiiII32s32s\", body, cursor)\n        cursor += entry_size\n        if cursor + 8 > len(body):\n            raise ValueError(\"Invalid revlog payload length\")\n        raw_len, = struct.unpack_from(\">Q\", body, cursor)\n        cursor += 8\n        if cursor + payload_len > len(body):\n            raise ValueError(\"Invalid revlog payload\")\n        payload = body[cursor : cursor + payload_len]\n        cursor += payload_len\n        if hashlib.sha256(payload).digest() != payload_sha256:\n            raise ValueError(\"Invalid revlog payload checksum\")\n        records.append(RevRecord(idx, parent_rev, second_parent_rev, base_rev, kind, raw_len, payload_len, node_oid, payload))\n    if cursor != len(body):\n        raise ValueError(\"Invalid revlog trailing bytes\")\n    return records\n\ndef verify_revlog(revlog_path: Union[Path, str]) -> Dict[str, Any]:\n    records = read_revlog(revlog_path)\n    file_byte_len = Path(revlog_path).stat().st_size\n    for rec in records:\n        checkout_revision(records, rec.rev_id)\n        base_rev = rec.base_rev\n        hops = 0\n        while base_rev != -1 and records[base_rev].kind == 1:\n            base_rev = records[base_rev].base_rev\n            hops += 1\n        if hops > 4:\n            raise ValueError(\"Too many delta hops\")\n    snaps = sum(1 for rec in records if rec.kind == 0)\n    deltas = sum(1 for rec in records if rec.kind == 1)\n    sum_raw_len = sum(rec.raw_len for rec in records)\n    return {\"ok\": True, \"revisions\": len(records), \"snapshots\": snaps, \"deltas\": deltas, \"raw_bytes\": sum_raw_len, \"stored_bytes\": file_byte_len, \"compression_ratio\": round(sum_raw_len / max(1, file_byte_len), 3)}\n```"
+    },
+    {
+      "seq": 135,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_public_api",
+      "level": 0,
+      "index": 1,
+      "elapsed_s": 0.0,
+      "in_chars": 9600,
+      "out_chars": 3042,
+      "preview": "```python\ndef checkout_revision(records: List[RevRecord], rev_id: int) -> bytes:\n    if not (0 <= rev_id < len(records)):\n        raise RevlogIntegrityError(\"Invalid revision ID\")\n\n    visited = set()\n    chain = []\n\n    def walk(cur_id: int):\n        if cur_id in visited or cur_id < 0 or cur_id >= len(records):\n            raise RevlogIntegrityError(\"Invali",
+      "full_text": "```python\ndef checkout_revision(records: List[RevRecord], rev_id: int) -> bytes:\n    if not (0 <= rev_id < len(records)):\n        raise RevlogIntegrityError(\"Invalid revision ID\")\n\n    visited = set()\n    chain = []\n\n    def walk(cur_id: int):\n        if cur_id in visited or cur_id < 0 or cur_id >= len(records):\n            raise RevlogIntegrityError(\"Invalid revision chain\")\n        visited.add(cur_id)\n        cur = records[cur_id]\n        if cur.kind == KIND_SNAPSHOT:\n            if cur.base_rev != cur.rev_id:\n                raise RevlogIntegrityError(\"Snapshot base revision mismatch\")\n            chain.append(cur)\n            return\n        elif cur.kind == KIND_DELTA:\n            if cur.base_rev == cur.rev_id or cur.base_rev < 0 or cur.base_rev >= len(records):\n                raise RevlogIntegrityError(\"Delta base revision invalid\")\n            chain.append(cur)\n            walk(cur.base_rev)\n        else:\n            raise RevlogIntegrityError(\"Unknown revision type\")\n\n    walk(rev_id)\n\n    snap_rec = chain[-1]\n    try:\n        raw = zlib.decompress(snap_rec.payload)\n    except zlib.error as e:\n        raise RevlogIntegrityError(f\"Decompression error: {e}\")\n\n    for d_rec in reversed(chain[:-1]):\n        try:\n            delta_bytes = zlib.decompress(d_rec.payload)\n        except zlib.error as e:\n            raise RevlogIntegrityError(f\"Decompression error: {e}\")\n        raw = apply_delta(raw, delta_bytes)\n\n    rec = records[rev_id]\n    if len(raw) != rec.raw_len:\n        raise RevlogIntegrityError(\"Raw length mismatch\")\n    p1_oid = b\"\\x00\" * 32 if rec.parent_rev == NULL_REV else records[rec.parent_rev].node_oid\n    p2_oid = b\"\\x00\" * 32 if rec.second_parent_rev == NULL_REV else records[rec.second_parent_rev].node_oid\n    if compute_node_oid(raw, p1_oid, p2_oid) != rec.node_oid:\n        raise RevlogIntegrityError(\"Node OID mismatch\")\n\n    return raw\n\n\ndef branch_diff_lines(records: List[RevRecord], rev_a: int, rev_b: int) -> Dict[str, Any]:\n    bytes_a = checkout_revision(records, rev_a).decode(\"utf-8\", errors=\"replace\").splitlines()\n    bytes_b = checkout_revision(records, rev_b).decode(\"utf-8\", errors=\"replace\").splitlines()\n\n    matcher = difflib.SequenceMatcher(None, bytes_a, bytes_b, autojunk=False)\n    opcodes = matcher.get_opcodes()\n    added_lines = 0\n    removed_lines = 0\n\n    for opcode in opcodes:\n        tag, i1, i2, j1, j2 = opcode\n        if tag == 'insert':\n            added_lines += (j2 - j1)\n        elif tag == 'delete':\n            removed_lines += (i2 - i1)\n        elif tag == 'replace':\n            added_lines += (j2 - j1)\n            removed_lines += (i2 - i1)\n\n    unified_diff = list(difflib.unified_diff(bytes_a, bytes_b, fromfile=f\"rev:{rev_a}\", tofile=f\"rev:{rev_b}\", lineterm=\"\"))\n\n    return {\n        \"rev_a\": rev_a,\n        \"rev_b\": rev_b,\n        \"oid_a\": records[rev_a].node_oid.hex(),\n        \"oid_b\": records[rev_b].node_oid.hex(),\n        \"added_lines\": added_lines,\n        \"removed_lines\": removed_lines,\n        \"unified_diff\": unified_diff\n    }\n```"
+    },
+    {
+      "seq": 136,
+      "tick": 3,
+      "module": "coder_module",
+      "phase": "slot_synth",
+      "node": "slot_utility_functions",
+      "level": 0,
+      "index": 1,
+      "elapsed_s": 0.0,
+      "in_chars": 9631,
+      "out_chars": 33,
+      "preview": "```python\nMAX_DELTA_CHAIN = 4\n```",
+      "full_text": "```python\nMAX_DELTA_CHAIN = 4\n```"
+    }
+  ]
+}
