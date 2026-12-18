@@ -2,7 +2,7 @@
 id: gst_revlog_rcg.revlog_management
 level: 1
 status: draft
-settled_by: Stage 4 lab_module CHECK settled (PASS, repaired=True, rounds=[1, 2, 3])
+settled_by: Stage 4 lab_module CHECK settled (PASS, repaired=True, rounds=[1, 2, 3, 4])
 supersedes: null
 designation: code (module)
 sub_nodes:

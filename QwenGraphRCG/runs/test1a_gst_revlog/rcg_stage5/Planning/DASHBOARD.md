@@ -55,6 +55,7 @@ counted by scanning every PROGRESS.md bullet in this sub-tree for these words; a
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_check_pass_2.md`
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_check_pass_3.md`
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_check_pass_4.md`
+- `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_check_pass_5.md`
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_factoid_leaves.md`
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_final_cas_pack.py`
 - `./state/five_module_mind_runs/test1a_gst_revlog/rcg_stage5/Planning/SUPPORT_final_dispatch.md`

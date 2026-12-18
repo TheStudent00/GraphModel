@@ -46,6 +46,7 @@ Root Research Context Graph (RCG) node for `gst_revlog_rcg` (`repo: rcg_stage2`)
 - [SUPPORT_check_pass_1.md](SUPPORT_check_pass_1.md) — Stage 4 CHECK pass 1 (4/10)
 - [SUPPORT_check_pass_2.md](SUPPORT_check_pass_2.md) — Stage 4 CHECK pass 2 (4/10)
 - [SUPPORT_check_pass_3.md](SUPPORT_check_pass_3.md) — Stage 4 CHECK pass 3 (8/10)
-- [SUPPORT_check_pass_4.md](SUPPORT_check_pass_4.md) — Stage 4 CHECK pass 4 (10/10)
+- [SUPPORT_check_pass_4.md](SUPPORT_check_pass_4.md) — Stage 4 CHECK pass 4 (9/10)
+- [SUPPORT_check_pass_5.md](SUPPORT_check_pass_5.md) — Stage 4 CHECK pass 5 (10/10)
 - [SUPPORT_final_dispatch.md](SUPPORT_final_dispatch.md) — Stage 5 `output_module` `[DISPATCH]` executive summary, audit table & manifest
 - [SUPPORT_final_cas_pack.py](SUPPORT_final_cas_pack.py) — Final settled pure-stdlib CAS packfile deliverable

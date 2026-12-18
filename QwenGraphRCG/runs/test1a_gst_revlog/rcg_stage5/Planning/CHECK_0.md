@@ -10,7 +10,7 @@ id: gst_revlog_rcg.check
 ## Stage 4 CHECK Passes
 
 - final_score: 10/10
-- passes_executed: 4
+- passes_executed: 5
 - repaired_sub_nodes: public_api, revlog_management
 - verdict: PASS
 

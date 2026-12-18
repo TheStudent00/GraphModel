@@ -163,7 +163,7 @@ def write_revlog(out_path: Union[Path, str], records: List[RevRecord]) -> Dict[s
         body += struct.pack(INDEX_ENTRY_STRUCT, rec.rev_id, rec.parent_rev, rec.second_parent_rev, rec.base_rev, rec.kind, rec.payload_len, rec.node_oid, payload_sha256)
         body += struct.pack(">Q", rec.raw_len) + rec.payload
     footer_sha256 = hashlib.sha256(body).digest()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_bytes(body + footer_sha256)
     count_snap = sum(1 for rec in records if rec.kind == KIND_SNAPSHOT)
     count_delta = sum(1 for rec in records if rec.kind == KIND_DELTA)
@@ -210,21 +210,21 @@ def verify_revlog(revlog_path: Union[Path, str]) -> Dict[str, Any]:
 
     for rec in records:
         checkout_revision(records, rec.rev_id)
-        base_rev = rec.base_rev
-        hops = 0
-
-        while base_rev != -1 and records[base_rev].kind == KIND_DELTA and hops < MAX_DELTA_CHAIN:
-            base_rev = records[base_rev].base_rev
-            hops += 1
-
-        if hops >= MAX_DELTA_CHAIN:
-            raise RevlogIntegrityError("Delta chain exceeds maximum allowed length")
+        sum_raw_len += rec.raw_len
 
         if rec.kind == KIND_SNAPSHOT:
             snaps += 1
         elif rec.kind == KIND_DELTA:
             deltas += 1
-        sum_raw_len += rec.raw_len
+
+            base_rev = rec.base_rev
+            hops = 0
+            while base_rev != NULL_REV and records[base_rev].kind == KIND_DELTA and hops < MAX_DELTA_CHAIN:
+                base_rev = records[base_rev].base_rev
+                hops += 1
+
+            if hops >= MAX_DELTA_CHAIN:
+                raise RevlogIntegrityError("Delta chain exceeds maximum allowed length")
 
     return {
         "ok": True,
