@@ -13,6 +13,7 @@ Live Benchmark A (`N = 8` sections, `14` planted factoids `F*`, adversarial `|i 
 | 1-Core Block-3D + RCG | 6/8 | 1/2 | 1/4 | 8/14 | 1 | 30 | 275.36 | T1_6, T1_7, T2_5, T2_1, T2_2, T2_3 |
 | 1-Core Full-3D + Collapse | 8/8 | 2/2 | 1/4 | 11/14 | 4 | 94 | 559.25 | T2_0, T2_1, T2_3 |
 | 1-Core Directed-3D (T[i<-j]) | 8/8 | 2/2 | 1/4 | 11/14 | 3 | 65 | 311.04 | T2_0, T2_1, T2_3 |
+| 1-Core Directed-3D v2 (T[i<-j] Checked) | 8/8 | 1/2 | 0/4 | 9/14 | 3 | 65 | 163.49 | T2_5, T2_0, T2_1, T2_2, T2_3 |
 
 ## Per-Strategy Extracted Outputs
 
@@ -129,4 +130,30 @@ Live Benchmark A (`N = 8` sections, `14` planted factoids `F*`, adversarial `|i 
 - **Alerting thresholds fire when commit latency > 35 ms**
 - **ReplicationSLA.cost_per_replica_mb**: 128 MB
 - **ReplicationSLA.total_replica_mb**: 512 MB (computed as ClusterPool.shard_replicas * 128 MB)
+```
+
+### 1-Core Directed-3D v2 (T[i<-j] Checked) (`9/14`, `65` calls, `163.49s`)
+
+- **Missing:** `T2_5, T2_0, T2_1, T2_2, T2_3` (`dup_penalty=3`)
+
+```text
+- **AuthToken.ttl_sec** = 300 seconds
+- **Session validators enforce expiration after ttl_sec** = 300 seconds
+- **Outbound AuthEnvelope sets payload framing to AuthEnvelope.payload** = SignedFrame
+- **IngestParser.output_type** = RawEventBatch
+- **All pipelines reading directly from IngestParser receive output_type** = RawEventBatch structs
+- **IngestParser operates strictly at frame_type** = UnsignedFrame on all parsed envelopes
+- **BaseShardQuota.units** = 64 logical quota units per tenant partition
+- **Provisioners treat BaseShardQuota.units** = 64 as the atomic unit baseline before cluster multipliers apply
+- **CheckpointWAL.fsync_ms** = 50 milliseconds
+- **TokenRefresher.period_sec** = 420 seconds
+- **AuditVerifier.required_input** is of type `CanonicalEventBatch`
+- **Every incoming ledger batch must have a payload of type `CanonicalEventBatch`**
+- **Any payload differing from `CanonicalEventBatch` will be rejected by strict schema checks**
+- **ClusterPool.shard_replicas** = 4
+- **ClusterPool.max_units** = 3 * BaseShardQuota.units
+- **ReplicationSLA.max_commit_ms** = 35 milliseconds
+- **Alerting thresholds fire when commit latency > 35 ms**
+- **ReplicationSLA.cost_per_replica_mb** = 128 MB
+- **ReplicationSLA.total_replica_mb** = ClusterPool.shard_replicas * 128 MB
 ```
