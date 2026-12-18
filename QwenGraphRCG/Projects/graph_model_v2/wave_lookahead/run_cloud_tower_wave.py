@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import fcntl
+import hashlib
 import concurrent.futures
 import json
 import os
@@ -182,7 +184,30 @@ def _run_one_lane(
         raw_backend: Any = MockMicroKVBackend(test_repair_loop=True)
     else:
         class CpuSafeQwenBackend(gm2.QwenBackend):
-            """QwenBackend with generous 600s HTTP timeout for CPU inference."""
+            """QwenBackend with 600s HTTP timeout and per-lane disk LLM call cache."""
+
+            def __init__(self, *args: Any, cache_path: Path, **kwargs: Any) -> None:
+                super().__init__(*args, **kwargs)
+                self._cache_path = Path(cache_path)
+                self._cache_lock = threading.Lock()
+                self._cache: Dict[str, str] = {}
+                if self._cache_path.exists():
+                    try:
+                        loaded = json.loads(self._cache_path.read_text(encoding="utf-8"))
+                        if isinstance(loaded, dict):
+                            self._cache = {str(k): str(v) for k, v in loaded.items()}
+                    except Exception:
+                        self._cache = {}
+
+            @staticmethod
+            def _cache_key(role: str, system_prompt: str, user_prompt: str, max_new_tokens: int) -> str:
+                raw = json.dumps([role, system_prompt, user_prompt, int(max_new_tokens)], ensure_ascii=False)
+                return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+            def _persist_cache_locked(self) -> None:
+                tmp = self._cache_path.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(self._cache, ensure_ascii=False), encoding="utf-8")
+                os.replace(tmp, self._cache_path)
 
             def _urlopen_with_retry(self, *args: Any, **kwargs: Any) -> Any:
                 import inspect
@@ -191,12 +216,46 @@ def _run_one_lane(
                     kwargs["timeout"] = max(float(kwargs.get("timeout", 600.0)), 600.0)
                 return super()._urlopen_with_retry(*args, **kwargs)
 
+            def complete(self, role: str, system_prompt: str, user_prompt: str, max_new_tokens: int = 512) -> str:
+                key = self._cache_key(role, system_prompt, user_prompt, max_new_tokens)
+                with self._cache_lock:
+                    cached = self._cache.get(key)
+                if cached is not None:
+                    return cached
+                out = super().complete(role, system_prompt, user_prompt, max_new_tokens=max_new_tokens)
+                with self._cache_lock:
+                    self._cache[key] = out
+                    self._persist_cache_locked()
+                return out
+
+            def complete_batch(self, items: List[Tuple[str, str, str, int]]) -> List[str]:
+                keys = [self._cache_key(r, s, u, m) for (r, s, u, m) in items]
+                results: List[Any] = [None] * len(items)
+                miss_indices: List[int] = []
+                miss_items: List[Tuple[str, str, str, int]] = []
+                with self._cache_lock:
+                    for idx, key in enumerate(keys):
+                        if key in self._cache:
+                            results[idx] = self._cache[key]
+                        else:
+                            miss_indices.append(idx)
+                            miss_items.append(items[idx])
+                if miss_items:
+                    miss_outs = super().complete_batch(miss_items)
+                    with self._cache_lock:
+                        for idx, out in zip(miss_indices, miss_outs):
+                            results[idx] = out
+                            self._cache[keys[idx]] = out
+                        self._persist_cache_locked()
+                return [str(x) for x in results]
+
         raw_backend = CpuSafeQwenBackend(
             api_url=f"http://127.0.0.1:{port}",
             api_key="",
             model_name="qwen2.5-coder-7b-instruct",
             max_concurrency=2,
             gpu_batch_size=2,
+            cache_path=lane_dir / "lane_llm_cache.json",
         )
     backend = FundTrackingBackend(raw_backend, initial_fund=1000.0)
     mind = build_lane_mind(
@@ -290,6 +349,28 @@ def main() -> None:
 
     runs_dir = Path(args.runs_dir)
     runs_dir.mkdir(parents=True, exist_ok=True)
+    idle_lock_fd = -1
+    idle_lock_path = "/data/tower_queue/locks/compute.lock"
+    if not args.mock and os.path.isdir(os.path.dirname(idle_lock_path)):
+        try:
+            idle_lock_fd = os.open(idle_lock_path, os.O_CREAT | os.O_RDWR, 0o666)
+        except OSError:
+            idle_lock_fd = os.open(idle_lock_path, os.O_RDONLY)
+        print(f"[IDLE_GUARD_LOCK] Acquiring {idle_lock_path}...", flush=True)
+        fcntl.flock(idle_lock_fd, fcntl.LOCK_EX)
+        print(f"[IDLE_GUARD_LOCK] Held {idle_lock_path} for wave duration.", flush=True)
+
+    try:
+        _run_wave_main(args, runs_dir)
+    finally:
+        if idle_lock_fd >= 0:
+            try:
+                fcntl.flock(idle_lock_fd, fcntl.LOCK_UN)
+            finally:
+                os.close(idle_lock_fd)
+
+
+def _run_wave_main(args: argparse.Namespace, runs_dir: Path) -> None:
     print("[TOWER_PLAN] total_steps=6 unit=steps", flush=True)
     if not args.mock:
         socket.setdefaulttimeout(600.0)
