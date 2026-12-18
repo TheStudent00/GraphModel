@@ -25,33 +25,20 @@ MICRO_KV_ANSWER_CANVAS = gm2.AnswerCanvas(
     },
 )
 
-MICRO_KV_SPEC = """# Micro Task: Pure-Stdlib INI/KV Config Parser (`micro_kv_parser`)
-
-Implement a single pure-stdlib Python module defining `parse_kv_config(text: str) -> dict`:
-
-1. **Lines & Comments**:
-   - Process `text` line by line. Ignore blank/whitespace-only lines and full-line comments starting with `#` (after leading whitespace).
-2. **Section Headers**:
-   - Lines whose stripped content starts with `[` and ends with `]` set the active section name (stripped inner text).
-   - An empty section header `[]` (or `[   ]`) MUST raise `ValueError`.
-   - Keys defined under `[db]` are stored as `"db.<key>"`; top-level keys before any section have no prefix.
-3. **Key-Value Parsing**:
-   - Non-empty, non-comment, non-section lines MUST contain `=`, else raise `ValueError`.
-   - Split on the first `=`; strip whitespace from `key` (must be non-empty, else `ValueError`) and `value`.
-4. **Value Casting & Inline Comments**:
-   - Double-quoted strings `"..."`: strip outer quotes, unescape `\\"` and `\\\\`, and preserve any inner `#` or `=`.
-   - Unquoted values: strip trailing inline comments (` #...` or `#...`), then strip whitespace.
-   - Cast `"true"` / `"false"` (case-insensitive) to `bool`, integer literals matching `^-?\\d+$` to `int`, else `str`.
-5. **Interpolation**:
-   - Expand `${other.key}` references (anywhere inside string values, before or after casting? Expand `${ref}` using `str(result[ref])` against already-defined keys in `result`; if `ref` is missing, raise `KeyError`; if an unquoted `${ref}` expands to a full value, keep as `str` unless re-evaluated or keep interpolated string).
+MICRO_KV_SPEC = """# Micro Task: Pure-Stdlib KV Config Parser (`micro_kv_parser`)
+Implement pure-stdlib `parse_kv_config(text: str) -> dict`:
+1. Skip blank lines and `#` full-line comments.
+2. `[section]` sets key prefix `"section.<key>"`; top-level has no prefix; empty `[]` raises `ValueError`.
+3. Non-comment/non-section lines require `=`, else `ValueError`. Split on first `=`, strip key (non-empty) and value.
+4. Quoted `"..."` values unescape `\"` and `\\` and keep inner `#`/`=`. Unquoted values strip trailing `#...` comments and cast `"true"`/`"false"` (case-insensitive) to `bool`, `^-?\d+$` to `int`, else `str`.
+5. Expand `${other.key}` against already-defined keys (`KeyError` if undefined).
 
 === ANSWER_CANVAS ===
 MODE: blank
 EXPECTED_FORMAT: pure-stdlib Python module inside a single ```python ... ``` block
 REQUIRED_SYMBOLS: parse_kv_config
 FIELD[function_signature]: def parse_kv_config(text: str) -> dict:
-FIELD[error_contracts]: ValueError on missing '=' or empty '[]'; KeyError on undefined ${ref}
-"""
+FIELD[error_contracts]: ValueError on missing '=' or empty '[]'; KeyError on undefined ${ref}"""
 
 
 _SEALED_TESTS_PY = r'''

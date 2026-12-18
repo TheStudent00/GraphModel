@@ -94,7 +94,10 @@ class MockMicroKVBackend:
 def _start_llama_servers(runs_dir: Path) -> List[subprocess.Popen]:
     procs: List[subprocess.Popen] = []
     env = os.environ.copy()
-    env["LD_LIBRARY_PATH"] = f"{LLAMA_BIN_DIR}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+    so_dirs = sorted({str(p.parent) for p in Path("/data/Programming/models/qwen_rcg").rglob("*.so*")})
+    if LLAMA_BIN_DIR not in so_dirs:
+        so_dirs.insert(0, LLAMA_BIN_DIR)
+    env["LD_LIBRARY_PATH"] = ":".join(so_dirs + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else []))
 
     def _cleanup() -> None:
         for p in procs:

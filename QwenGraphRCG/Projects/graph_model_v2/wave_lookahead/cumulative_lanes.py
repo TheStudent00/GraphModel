@@ -585,7 +585,7 @@ class CumulativeTrinity(gm2.Trinity):
 
         # C5: reorder multi-leaf/section input by RCG Clustering Distance before Pyramid slicing
         if self.enable_c5_c6 and self.rcg_store is not None and extracted_leaves and canon_mod != "input_module":
-            leaf_chunks = re.split(r"(?m)^(?:Leaf|Parcel)\s+\d+:\s*\n", extracted_leaves)
+            leaf_chunks = re.split(r"(?m)^(?:Leaf|Parcel)\s+\d+[^:\n]*:\s*\n", extracted_leaves)
             leaf_chunks = [c.strip() for c in leaf_chunks if c.strip() and not c.strip().startswith("===")]
             if len(leaf_chunks) > 2:
                 ordered, perm, inv_perm = order_by_rcg_clustering_distance(
@@ -1072,10 +1072,10 @@ class CumulativeFiveModuleMind(gm2.FiveModuleMind):
         super().__init__(
             lab_tool_hook=lab_tool_hook,
             input_section_size=section_size,
-            coder_section_size=section_size,
+            coder_section_size=max(480, section_size),
             input_local_depth=1,
-            logistics_section_size=section_size,
-            logistics_local_depth=1,
+            logistics_section_size=max(480, section_size),
+            logistics_local_depth=0,
             answer_canvas=answer_canvas,
         )
         self.lane_id = lane_id
@@ -1093,7 +1093,7 @@ class CumulativeFiveModuleMind(gm2.FiveModuleMind):
             mod.trinity = CumulativeTrinity(
                 old.module_name,
                 section_size=mod.section_size,
-                local_depth=mod.local_depth,
+                local_depth=(1 if mod.name == 'input_module' else 0),
                 module_identity=old.module_identity,
                 pyramid_mode=old.pyramid_mode,
                 commons_shelf=old.commons_shelf,
