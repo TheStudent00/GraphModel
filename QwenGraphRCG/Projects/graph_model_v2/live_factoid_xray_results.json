@@ -1,0 +1,203 @@
+{
+  "results": [
+    {
+      "strategy": "1-Core 2D Pyramid",
+      "t1_recall": 3,
+      "t1_total": 8,
+      "t2_short_recall": 1,
+      "t2_short_total": 2,
+      "t2_long_recall": 0,
+      "t2_long_total": 4,
+      "total_recall": 4,
+      "total_factoids": 14,
+      "duplicate_penalty": 1,
+      "missing_fids": [
+        "T1_0",
+        "T1_3",
+        "T1_4",
+        "T1_5",
+        "T1_7",
+        "T2_5",
+        "T2_0",
+        "T2_1",
+        "T2_2",
+        "T2_3"
+      ],
+      "matched_counts": {
+        "T2_4": 1,
+        "T2_5": 0,
+        "T2_0": 0,
+        "T2_1": 0,
+        "T2_2": 0,
+        "T2_3": 0,
+        "T1_0": 0,
+        "T1_1": 2,
+        "T1_2": 1,
+        "T1_3": 0,
+        "T1_4": 0,
+        "T1_5": 0,
+        "T1_6": 1,
+        "T1_7": 0
+      },
+      "output_lines": 17,
+      "llm_calls": 28,
+      "batch_calls": 8,
+      "wall_time_s": 366.55,
+      "raw_output": "- **Authentication Token (AuthToken):**\n  - TTL: 300 seconds\n  - Expiration enforced strictly after TTL without grace extension\n  - Payload framing: Must be `SignedFrame`\n\n- **Data Processing Pipeline:**\n  - IngestParser outputs `RawEventBatch`\n  - Pipelines receiving data from IngestParser process `RawEventBatch` structs\n  - IngestParser operates strictly with `UnsignedFrame` type\n\n- **Storage Management:**\n  - Base shard quota: 64 logical quota units per tenant partition\n  - Provisioners use 64 as the atomic unit baseline before applying cluster multipliers\n\n- **TokenRefresher Configuration:**\n  - Period for token refresh: 420 seconds (Section S4)\n\n- **AuditVerifier Configuration:**\n  - Required input type: CanonicalEventBatch (Sections S5 and Right)\n\n- **Cluster Pool Configuration:**\n  - Shard replicas: 4",
+      "meta": {
+        "url": "https://unnecessary-acknowledge-cholesterol-requesting.trycloudflare.com",
+        "health": {
+          "status": "ok",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct"
+        },
+        "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "mode": "live"
+      }
+    },
+    {
+      "strategy": "1-Core Block-3D (Unclustered)",
+      "t1_recall": 8,
+      "t1_total": 8,
+      "t2_short_recall": 1,
+      "t2_short_total": 2,
+      "t2_long_recall": 1,
+      "t2_long_total": 4,
+      "total_recall": 10,
+      "total_factoids": 14,
+      "duplicate_penalty": 2,
+      "missing_fids": [
+        "T2_5",
+        "T2_0",
+        "T2_1",
+        "T2_3"
+      ],
+      "matched_counts": {
+        "T2_4": 2,
+        "T2_5": 0,
+        "T2_0": 0,
+        "T2_1": 0,
+        "T2_2": 1,
+        "T2_3": 0,
+        "T1_0": 1,
+        "T1_1": 2,
+        "T1_2": 1,
+        "T1_3": 1,
+        "T1_4": 1,
+        "T1_5": 1,
+        "T1_6": 1,
+        "T1_7": 1
+      },
+      "output_lines": 14,
+      "llm_calls": 22,
+      "batch_calls": 5,
+      "wall_time_s": 210.2,
+      "raw_output": "- **AuthToken.ttl_sec**: 300 seconds\n- **AuthEnvelope.payload**: SignedFrame\n- **IngestParser.output_type**: RawEventBatch\n- **IngestParser.frame_type**: UnsignedFrame\n- **Type Mismatch**: AuthToken.payload (SignedFrame) vs IngestParser.output_type (RawEventBatch)\n- **Direct Conflict**: AuthToken.payload (SignedFrame) vs IngestParser.frame_type (UnsignedFrame)\n- **BaseShardQuota.units**: 64 logical quota units per tenant partition\n- **CheckpointWAL.fsync_ms**: 50 milliseconds per synchronized journal commit\n- **TokenRefresher.period_sec**: 420 seconds\n- **AuditVerifier.required_input**: CanonicalEventBatch\n- **ClusterPool.shard_replicas**: 4\n- **ReplicationSLA.max_commit_ms**: 35 milliseconds\n- **ReplicationSLA.cost_per_replica_mb**: 128 MB per active replica\n- **ClusterPool.max_units**: 192 logical quota units (3 * BaseShardQuota.units)",
+      "meta": {
+        "url": "https://unnecessary-acknowledge-cholesterol-requesting.trycloudflare.com",
+        "health": {
+          "status": "ok",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct"
+        },
+        "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "mode": "live"
+      }
+    },
+    {
+      "strategy": "1-Core Block-3D + RCG",
+      "t1_recall": 6,
+      "t1_total": 8,
+      "t2_short_recall": 1,
+      "t2_short_total": 2,
+      "t2_long_recall": 1,
+      "t2_long_total": 4,
+      "total_recall": 8,
+      "total_factoids": 14,
+      "duplicate_penalty": 1,
+      "missing_fids": [
+        "T1_6",
+        "T1_7",
+        "T2_5",
+        "T2_1",
+        "T2_2",
+        "T2_3"
+      ],
+      "matched_counts": {
+        "T2_4": 1,
+        "T2_5": 0,
+        "T2_0": 1,
+        "T2_1": 0,
+        "T2_2": 0,
+        "T2_3": 0,
+        "T1_0": 1,
+        "T1_1": 2,
+        "T1_2": 1,
+        "T1_3": 1,
+        "T1_4": 1,
+        "T1_5": 1,
+        "T1_6": 0,
+        "T1_7": 0
+      },
+      "output_lines": 14,
+      "llm_calls": 30,
+      "batch_calls": 6,
+      "wall_time_s": 275.36,
+      "raw_output": "- **AuthToken.ttl_sec**: 300 seconds\n- **Tokens expire**: After 300 seconds\n- **Outbound AuthEnvelope payload**: SignedFrame\n- **TokenRefresher.period_sec**: 420 seconds\n- **Worker pool token refresh period**: 420 seconds\n- **Type Mismatch**: Both use `seconds` but no explicit type declaration\n- **Arithmetic Conflict**: Difference between AuthToken.ttl_sec (300) and TokenRefresher.period_sec (420) is 120 seconds, indicating potential overlap or conflict in timing\n- **IngestParser.output_type**: RawEventBatch\n- **Pipelines expect output_type**: RawEventBatch structs\n- **IngestParser frame_type**: UnsignedFrame\n- **AuditVerifier input type**: CanonicalEventBatch\n- **Incoming ledger batch must conform to type CanonicalEventBatch**\n- **BaseShardQuota.units**: 64 logical quota units per tenant partition\n- **CheckpointWAL.fsync_ms**: 50 milliseconds per synchronized journal commit",
+      "meta": {
+        "url": "https://unnecessary-acknowledge-cholesterol-requesting.trycloudflare.com",
+        "health": {
+          "status": "ok",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct"
+        },
+        "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "mode": "live"
+      }
+    },
+    {
+      "strategy": "1-Core Full-3D + Collapse",
+      "t1_recall": 8,
+      "t1_total": 8,
+      "t2_short_recall": 2,
+      "t2_short_total": 2,
+      "t2_long_recall": 1,
+      "t2_long_total": 4,
+      "total_recall": 11,
+      "total_factoids": 14,
+      "duplicate_penalty": 4,
+      "missing_fids": [
+        "T2_0",
+        "T2_1",
+        "T2_3"
+      ],
+      "matched_counts": {
+        "T2_4": 1,
+        "T2_5": 1,
+        "T2_0": 0,
+        "T2_1": 0,
+        "T2_2": 1,
+        "T2_3": 0,
+        "T1_0": 2,
+        "T1_1": 1,
+        "T1_2": 1,
+        "T1_3": 2,
+        "T1_4": 1,
+        "T1_5": 3,
+        "T1_6": 1,
+        "T1_7": 1
+      },
+      "output_lines": 18,
+      "llm_calls": 94,
+      "batch_calls": 7,
+      "wall_time_s": 559.25,
+      "raw_output": "- **AuthToken.ttl_sec = 300 seconds**\n- **Tokens expire strictly after ttl_sec = 300 seconds without grace extension**\n- **Outbound AuthEnvelope sets payload to SignedFrame**\n- **IngestParser.output_type = RawEventBatch**\n- **IngestParser.frame_type = UnsignedFrame**\n- **BaseShardQuota.units = 64 logical quota units per tenant partition**\n- **TokenRefresher.period_sec = 420 seconds**\n- **ClusterPool.shard_replicas = 4 synchronous replicas**\n- **ClusterPool.max_units = 192 logical quota units (3 * BaseShardQuota.units)**\n- **ReplicationSLA.max_commit_ms = 35 milliseconds**\n- **ReplicationSLA.cost_per_replica_mb = 128 MB**\n- **ReplicationSLA.total_replica_mb = 512 MB** (Calculated as 4 * 128 MB)\n- **CheckpointWAL.fsync_ms = 50 milliseconds per synchronized journal commit**\n- **CheckpointWAL.fsync_ms = 50 milliseconds cannot be bypassed by writer threads under normal disk flush policy**\n- **AuditVerifier.required_input = CanonicalEventBatch**\n- **Strict schema checks reject payloads differing from AuditVerifier.required_input = CanonicalEventBatch**\n- **Direct Conflict: None; addresses different aspects of system requirements (durability vs. data integrity)**\n- **Type Gap: None; uses compatible types (milliseconds for CheckpointWAL.fsync_ms and CanonicalEventBatch for AuditVerifier.required_input)**",
+      "meta": {
+        "url": "https://unnecessary-acknowledge-cholesterol-requesting.trycloudflare.com",
+        "health": {
+          "status": "ok",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct"
+        },
+        "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "mode": "live"
+      }
+    }
+  ]
+}
