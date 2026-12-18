@@ -8,6 +8,7 @@ import concurrent.futures
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -119,10 +120,11 @@ def _start_llama_servers(runs_dir: Path) -> List[subprocess.Popen]:
                 "-m", MODEL_PATH,
                 "--host", "127.0.0.1",
                 "--port", str(port),
-                "-t", "8",
-                "-c", "32768",
-                "--parallel", "4",
+                "-t", "7",
+                "-c", "16384",
+                "--parallel", "2",
                 "-cb",
+                "-b", "512",
             ],
             stdout=log_f,
             stderr=subprocess.STDOUT,
@@ -179,12 +181,22 @@ def _run_one_lane(
     if mock:
         raw_backend: Any = MockMicroKVBackend(test_repair_loop=True)
     else:
-        raw_backend = gm2.QwenBackend(
+        class CpuSafeQwenBackend(gm2.QwenBackend):
+            """QwenBackend with generous 600s HTTP timeout for CPU inference."""
+
+            def _urlopen_with_retry(self, *args: Any, **kwargs: Any) -> Any:
+                import inspect
+                sig = inspect.signature(super()._urlopen_with_retry)
+                if "timeout" in sig.parameters:
+                    kwargs["timeout"] = max(float(kwargs.get("timeout", 600.0)), 600.0)
+                return super()._urlopen_with_retry(*args, **kwargs)
+
+        raw_backend = CpuSafeQwenBackend(
             api_url=f"http://127.0.0.1:{port}",
             api_key="",
             model_name="qwen2.5-coder-7b-instruct",
-            max_concurrency=4,
-            gpu_batch_size=4,
+            max_concurrency=2,
+            gpu_batch_size=2,
         )
     backend = FundTrackingBackend(raw_backend, initial_fund=1000.0)
     mind = build_lane_mind(
@@ -192,7 +204,7 @@ def _run_one_lane(
         lab_tool_hook=tracked_hook,
         answer_canvas=MICRO_KV_ANSWER_CANVAS,
         rcg_dir=rcg_dir,
-        section_size=360,
+        section_size=480,
     )
 
     with status_lock:
@@ -280,7 +292,15 @@ def main() -> None:
     runs_dir.mkdir(parents=True, exist_ok=True)
     print("[TOWER_PLAN] total_steps=6 unit=steps", flush=True)
     if not args.mock:
-        print("[TOWER_STEP 1/6] Starting 4 isolated llama-server instances on 127.0.0.1:8081..8084 (-t 8 -c 32768 --parallel 4 -cb)", flush=True)
+        socket.setdefaulttimeout(600.0)
+        _orig_urlopen = urllib.request.urlopen
+
+        def _cpu_safe_urlopen(url: Any, data: Any = None, timeout: Any = 600.0, *uargs: Any, **ukwargs: Any) -> Any:
+            eff = 600.0 if timeout is None or timeout is socket._GLOBAL_DEFAULT_TIMEOUT else max(float(timeout), 600.0)
+            return _orig_urlopen(url, data=data, timeout=eff, *uargs, **ukwargs)
+
+        urllib.request.urlopen = _cpu_safe_urlopen  # type: ignore[assignment]
+        print("[TOWER_STEP 1/6] Starting 4 isolated llama-server instances on 127.0.0.1:8081..8084 (-t 7 -c 16384 --parallel 2 -cb -b 512)", flush=True)
         _start_llama_servers(runs_dir)
     else:
         print("[TOWER_STEP 1/6] Using offline MockMicroKVBackend across 4 virtual lanes", flush=True)
