@@ -8,7 +8,7 @@ designation: research
 sub_nodes: []
 node:
     name: pyramid_3d_and_complexity_basis
-    path: Planning/node_0_5_pyramid_3d_and_complexity_basis/CORE_0_5_pyramid_3d_and_complexity_basis.md
+    path: QwenGraphRCG/Planning/node_0_5_pyramid_3d_and_complexity_basis/CORE_0_5_pyramid_3d_and_complexity_basis.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md
@@ -19,7 +19,7 @@ super_node:
 
 ## sub_nodes
 
-No sub_nodes (leaf `designation: research` node). Supporting material lives in [SUPPORT_3d_pyramid_and_single_core_factoid_benchmarks.md](SUPPORT_3d_pyramid_and_single_core_factoid_benchmarks.md), verified deterministically by [CHECK_0_5_pyramid_3d_and_complexity_basis.py](CHECK_0_5_pyramid_3d_and_complexity_basis.py) against [factoid_xray_3d.py](../../Projects/graph_model_v2/factoid_xray_3d.py) and live A100 results in [live_factoid_xray_results.json](live_factoid_xray_results.json).
+No sub_nodes (leaf `designation: research` node). Supporting material lives in [SUPPORT_3d_pyramid_and_single_core_factoid_benchmarks.md](SUPPORT_3d_pyramid_and_single_core_factoid_benchmarks.md), verified deterministically by [CHECK_0_5_pyramid_3d_and_complexity_basis.py](CHECK_0_5_pyramid_3d_and_complexity_basis.py) against [factoid_xray_3d.py](../../Projects/graph_model_v2/factoid_xray_3d.py) and live A100 results in [SUPPORT_live_factoid_xray_results.md](SUPPORT_live_factoid_xray_results.md) (raw JSON at `../../Projects/graph_model_v2/live_factoid_xray_results.json`).
 
 ## definition
 

@@ -1,4 +1,8 @@
-# SUPPORT — 3D Pairwise Pyramid, Upward Collapse, Complexity Fund & Single-Core Factoid Benchmarks
+---
+id: qwen_graph_rcg.pyramid_3d_and_complexity_basis.support.3d_pyramid_and_single_core_factoid_benchmarks
+---
+
+# SUPPORT — 3d_pyramid_and_single_core_factoid_benchmarks
 
 ## §1. 2D Pyramid Locality Assumption vs. 3D Pairwise Pyramid (`O(N^2)` Table Base)
 

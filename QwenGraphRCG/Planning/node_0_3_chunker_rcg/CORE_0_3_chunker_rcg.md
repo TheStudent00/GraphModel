@@ -12,7 +12,7 @@ sub_nodes:
       path: node_0_3_1_gear_cdc/CORE_0_3_1_gear_cdc.md
 node:
     name: chunker_rcg
-    path: Planning/node_0_3_chunker_rcg/CORE_0_3_chunker_rcg.md
+    path: QwenGraphRCG/Planning/node_0_3_chunker_rcg/CORE_0_3_chunker_rcg.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md

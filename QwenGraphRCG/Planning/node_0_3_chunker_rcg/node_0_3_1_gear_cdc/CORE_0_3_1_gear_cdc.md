@@ -26,7 +26,7 @@ sub_nodes:
       in_file: true
 node:
     name: gear_cdc
-    path: Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/CORE_0_3_1_gear_cdc.md
+    path: QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/CORE_0_3_1_gear_cdc.md
 super_node:
     name: chunker_rcg
     path: ../CORE_0_3_chunker_rcg.md

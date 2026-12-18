@@ -29,7 +29,7 @@ sub_nodes:
       in_file: true
 node:
     name: Pyramid
-    path: Planning/node_0_4_five_module_mind/node_0_4_0_Pyramid/CORE_0_4_0_Pyramid.md
+    path: QwenGraphRCG/Planning/node_0_4_five_module_mind/node_0_4_0_Pyramid/CORE_0_4_0_Pyramid.md
 super_node:
     name: five_module_mind
     path: ../CORE_0_4_five_module_mind.md

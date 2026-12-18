@@ -8,7 +8,7 @@ designation: code (module)
 sub_nodes: []
 node:
     name: table_and_identifier
-    path: Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/CORE_0_1_1_table_and_identifier.md
+    path: QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/CORE_0_1_1_table_and_identifier.md
 super_node:
     name: words_rcg
     path: ../CORE_0_1_words_rcg.md

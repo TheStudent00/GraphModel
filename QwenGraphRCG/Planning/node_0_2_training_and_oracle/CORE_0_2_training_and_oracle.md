@@ -8,7 +8,7 @@ designation: research
 sub_nodes: []
 node:
     name: training_and_oracle
-    path: Planning/node_0_2_training_and_oracle/CORE_0_2_training_and_oracle.md
+    path: QwenGraphRCG/Planning/node_0_2_training_and_oracle/CORE_0_2_training_and_oracle.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md

@@ -12,7 +12,7 @@ sub_nodes:
       path: node_0_1_1_table_and_identifier/CORE_0_1_1_table_and_identifier.md
 node:
     name: words_rcg
-    path: Planning/node_0_1_words_rcg/CORE_0_1_words_rcg.md
+    path: QwenGraphRCG/Planning/node_0_1_words_rcg/CORE_0_1_words_rcg.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md

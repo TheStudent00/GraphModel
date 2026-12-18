@@ -8,7 +8,7 @@ designation: research
 sub_nodes: []
 node:
     name: pyramid_memory
-    path: Planning/node_0_0_pyramid_memory/CORE_0_0_pyramid_memory.md
+    path: QwenGraphRCG/Planning/node_0_0_pyramid_memory/CORE_0_0_pyramid_memory.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md

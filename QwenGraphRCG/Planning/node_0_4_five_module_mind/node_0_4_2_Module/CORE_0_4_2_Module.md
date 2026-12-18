@@ -30,7 +30,7 @@ sub_nodes:
       in_file: true
 node:
     name: Module
-    path: Planning/node_0_4_five_module_mind/node_0_4_2_Module/CORE_0_4_2_Module.md
+    path: QwenGraphRCG/Planning/node_0_4_five_module_mind/node_0_4_2_Module/CORE_0_4_2_Module.md
 super_node:
     name: five_module_mind
     path: ../CORE_0_4_five_module_mind.md

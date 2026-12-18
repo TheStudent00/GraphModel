@@ -29,7 +29,7 @@ sub_nodes:
       in_file: true
 node:
     name: fixed_and_dispatch
-    path: Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/CORE_0_3_0_fixed_and_dispatch.md
+    path: QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/CORE_0_3_0_fixed_and_dispatch.md
 super_node:
     name: chunker_rcg
     path: ../CORE_0_3_chunker_rcg.md

@@ -34,7 +34,7 @@ sub_nodes:
       abstract_node: qwen_graph_rcg.five_module_mind.Module
 node:
     name: five_module_mind
-    path: Planning/node_0_4_five_module_mind/CORE_0_4_five_module_mind.md
+    path: QwenGraphRCG/Planning/node_0_4_five_module_mind/CORE_0_4_five_module_mind.md
 super_node:
     name: qwen_graph_rcg
     path: ../CORE_0.md

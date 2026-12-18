@@ -8,7 +8,7 @@ designation: code (module)
 sub_nodes: []
 node:
     name: shapes_and_loader
-    path: Planning/node_0_1_words_rcg/node_0_1_0_shapes_and_loader/CORE_0_1_0_shapes_and_loader.md
+    path: QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_0_shapes_and_loader/CORE_0_1_0_shapes_and_loader.md
 super_node:
     name: words_rcg
     path: ../CORE_0_1_words_rcg.md

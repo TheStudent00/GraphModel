@@ -27,7 +27,7 @@ sub_nodes:
       in_file: true
 node:
     name: Trinity
-    path: Planning/node_0_4_five_module_mind/node_0_4_1_Trinity/CORE_0_4_1_Trinity.md
+    path: QwenGraphRCG/Planning/node_0_4_five_module_mind/node_0_4_1_Trinity/CORE_0_4_1_Trinity.md
 super_node:
     name: five_module_mind
     path: ../CORE_0_4_five_module_mind.md
