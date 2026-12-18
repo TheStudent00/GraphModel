@@ -20,7 +20,13 @@ Two natural table parameterizations exist:
 1. **Symmetric Unordered Upper-Triangle `{i, j}` (`0 <= i < j < N`):** `N(N - 1)/2` cells capturing mutual tension, compatibility, conflict, or parameter resolution between `S_i` and `S_j`.
 2. **Directed Asymmetric `N x N` `(i -> j)`:** `N^2` cells modeling *"how `S_i` constrains or reshapes `S_j`"*, useful when directional asymmetry matters (e.g., specification `i` governing implementation `j`).
 
-**Concrete Recommendation:** Use the **Symmetric `{i, j}` upper-triangle (`N(N - 1)/2` cells)** for upward 3D synthesis—halving base LLM cost relative to `N x N`—and project each unordered cell `{min(i, j), max(i, j)}` (`j != i`) into row `i`'s `N - 1` incident pair slots during Collapse.
+**Symmetric Washout Failure & Perspective-Biased `T[i <- j]` Theorem (`@dee` `seq: 7836`):**
+In live Benchmark A (`N = 8`), symmetric `{i, j}` Full-3D + Collapse scored `11/14` (`94` calls, `559.25s`) and emitted `"Direct Conflict: None; Type Gap: None"` at the end of row collapse because `25` of the `28` unordered pairs have **no conflict**—so `None / compatible` outnumbered the `3` actual conflict pairs roughly `7-to-1` and washed them out during symmetric upward collapse.
+Resolving this requires **Directed Perspective-Biased `T[i <- j]` (`section_p` vs `section_v` Error Quarantine)**:
+1. **Diagonal `T[i <- i]` (`N` cells):** Extract clean canonical atomic facts for anchor subject `S_i` (`section_p`).
+2. **Off-Diagonal Directed `T[i <- j]` (`N(N - 1)` cells, `i != j`):** Hold `S_i` as the fixed anchor perspective (`section_p`) and inspect external section `S_j` (`section_v`), emitting ONLY concrete `[CONFLICT]`, `[TYPE_GAP]`, or `[RESOLVED]` factoids relative to `S_i`, or exact token `NO_COUPLING` if unrelated.
+3. **Error-Quarantined Row Collapse (`N` parallel streams):** Row `i` initializes with `[T[i <- i]] + [T[i <- j] != NO_COUPLING for j != i]`. Unrelated sections (`NO_COUPLING`) are quarantined out before collapse so they cannot drown `S_i` in `"Direct Conflict: None"` noise, while coupled findings collapse directly into `S'[i]` via 1D `Upward Pyramid Collapse` before final `Core` distillation.
+4. **Live Empirical Result (`Qwen/Qwen2.5-Coder-7B-Instruct`):** Strategy 5 (`1-Core Directed-3D (T[i<-j])`) matched `11/14` (`8/8` Tier-1, `2/2` T2-Short, `1/4` T2-Long) while dropping duplicate penalty (`3` vs `4`), LLM calls (`65` vs `94`, `-31%`), and wall time (`311.04s` vs `559.25s`, `-44%`), and completely eliminated Strategy 4's spurious `"Direct Conflict: None; Type Gap: None"` washout. However, all `56` off-diagonal cells on 7B over-triggered `NO_COUPLING` (`0` row-collapse calls executed), showing that open-ended `NO_COUPLING` gates on 7B require stronger positive coupling cues or few-shot calibration to recover `T2_0`, `T2_1`, and `T2_3`.
 
 ---
 

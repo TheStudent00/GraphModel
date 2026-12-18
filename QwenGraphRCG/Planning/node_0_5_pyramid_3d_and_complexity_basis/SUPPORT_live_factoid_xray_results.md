@@ -12,6 +12,7 @@ Live Benchmark A (`N = 8` sections, `14` planted factoids `F*`, adversarial `|i 
 | 1-Core Block-3D (Unclustered) | 8/8 | 1/2 | 1/4 | 10/14 | 2 | 22 | 210.20 | T2_5, T2_0, T2_1, T2_3 |
 | 1-Core Block-3D + RCG | 6/8 | 1/2 | 1/4 | 8/14 | 1 | 30 | 275.36 | T1_6, T1_7, T2_5, T2_1, T2_2, T2_3 |
 | 1-Core Full-3D + Collapse | 8/8 | 2/2 | 1/4 | 11/14 | 4 | 94 | 559.25 | T2_0, T2_1, T2_3 |
+| 1-Core Directed-3D (T[i<-j]) | 8/8 | 2/2 | 1/4 | 11/14 | 3 | 65 | 311.04 | T2_0, T2_1, T2_3 |
 
 ## Per-Strategy Extracted Outputs
 
@@ -101,4 +102,31 @@ Live Benchmark A (`N = 8` sections, `14` planted factoids `F*`, adversarial `|i 
 - **Strict schema checks reject payloads differing from AuditVerifier.required_input = CanonicalEventBatch**
 - **Direct Conflict: None; addresses different aspects of system requirements (durability vs. data integrity)**
 - **Type Gap: None; uses compatible types (milliseconds for CheckpointWAL.fsync_ms and CanonicalEventBatch for AuditVerifier.required_input)**
+```
+
+### 1-Core Directed-3D (T[i<-j]) (`11/14`, `65` calls, `311.04s`)
+
+- **Call breakdown:** `8` diagonal `T[i <- i]` calls + `56` off-diagonal directed `T[i <- j]` calls + `0` row-collapse calls + `1` final Core distillation = `65` LLM calls (`2` batch rounds, `max_concurrency=6`, `gpu_batch_size=12`).
+- **Diagnostic observation:** All `56` off-diagonal cells emitted `NO_COUPLING` under `Qwen/Qwen2.5-Coder-7B-Instruct`, so Strategy 5 eliminated Strategy 4's `"Direct Conflict: None; Type Gap: None"` noise and achieved the same `11/14` recall with lower duplicate penalty (`3` vs `4`), `31%` fewer calls (`65` vs `94`), and `44%` faster wall time (`311.04s` vs `559.25s`), while `T2_0`, `T2_1`, and `T2_3` remained missed because the 7B model over-triggered `NO_COUPLING`.
+
+```text
+- **AuthToken.ttl_sec**: 300 seconds
+- **Session validators enforce expiration after ttl_sec**: 300 seconds
+- **Outbound AuthEnvelope sets payload framing to AuthEnvelope.payload**: SignedFrame
+- **IngestParser.output_type**: RawEventBatch
+- **All pipelines reading directly from IngestParser receive output_type**: RawEventBatch structs
+- **IngestParser operates strictly at frame_type**: UnsignedFrame
+- **BaseShardQuota.units**: 64 logical quota units per tenant partition
+- **Provisioners treat BaseShardQuota.units**: 64 as the atomic unit baseline before cluster multipliers apply
+- **CheckpointWAL.fsync_ms**: 50 milliseconds
+- **TokenRefresher.period_sec**: 420 seconds
+- **AuditVerifier.required_input** is of type **CanonicalEventBatch**
+- **Every incoming ledger batch must have a payload of type**: CanonicalEventBatch
+- **Any payload differing from CanonicalEventBatch will be rejected by strict schema checks**
+- **ClusterPool.shard_replicas**: 4
+- **ClusterPool.max_units**: 192 (computed as 3 * BaseShardQuota.units)
+- **ReplicationSLA.max_commit_ms**: 35 milliseconds
+- **Alerting thresholds fire when commit latency > 35 ms**
+- **ReplicationSLA.cost_per_replica_mb**: 128 MB
+- **ReplicationSLA.total_replica_mb**: 512 MB (computed as ClusterPool.shard_replicas * 128 MB)
 ```
