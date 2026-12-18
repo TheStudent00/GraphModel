@@ -512,7 +512,7 @@ class CumulativeTrinity(gm2.Trinity):
                 deref_blocks.append(f"Leaf {idx + 1} ({coord}):\n" + "\n".join(node["factoids"]))
         if not deref_blocks:
             return text
-        expanded = gm2._PROJECTED_LEAVES_MARKER + "\n" + "\n\n".join(deref_blocks)
+        expanded = gm2._PROJECTED_LEAVES_MARKER + "\n" + "\n".join(deref_blocks)
         return re.sub(r"\[RCG_REFS:\s*[^\]]+\]", expanded, text, count=1)
 
     def _compress_payload_with_rcg(self, payload: str, coords: List[str]) -> Tuple[str, int, int]:
@@ -539,7 +539,7 @@ class CumulativeTrinity(gm2.Trinity):
             return self._step_c1_c2(role_brief, inbox, backend, tick, tool_hook=tool_hook)
         return self._step_c3_canonical(role_brief, inbox, backend, tick, tool_hook=tool_hook)
 
-    def _build_service_input(self, svc_msgs: List[gm2.Message]) -> Tuple[str, str, str, str]:
+    def _build_service_input(self, svc_msgs: List[gm2.Message], tick: int = 0) -> Tuple[str, str, str, str]:
         expanded_parts: List[str] = []
         for m in svc_msgs:
             body = self._dereference_rcg_payload(m.payload)
@@ -581,22 +581,37 @@ class CumulativeTrinity(gm2.Trinity):
                 pyramid_parts = [p for p in (stripped_payload, extracted_canvas or active_canvas) if p]
                 pyramid_input = "\n\n".join(pyramid_parts) or combined_payload
             else:
-                pyramid_input = stripped_payload or combined_payload
+                if canon_mod in ("coder_module", "lab_module", "output_module"):
+                    # Keep pyramid_input concise; full code/failures are supplied in extra_parts and tool_hook.
+                    pyramid_input = (stripped_payload or combined_payload)[:700]
+                else:
+                    pyramid_input = stripped_payload or combined_payload
 
         # C5: reorder multi-leaf/section input by RCG Clustering Distance before Pyramid slicing
-        if self.enable_c5_c6 and self.rcg_store is not None and extracted_leaves and canon_mod != "input_module":
-            leaf_chunks = re.split(r"(?m)^(?:Leaf|Parcel)\s+\d+[^:\n]*:\s*\n", extracted_leaves)
-            leaf_chunks = [c.strip() for c in leaf_chunks if c.strip() and not c.strip().startswith("===")]
-            if len(leaf_chunks) > 2:
+        if self.enable_c5_c6 and self.rcg_store is not None and canon_mod != "input_module":
+            leaf_chunks: List[str] = []
+            if extracted_leaves:
+                leaf_chunks = re.split(r"(?m)^(?:Leaf|Parcel)\s+\d+[^:\n]*:\s*\n", extracted_leaves)
+                leaf_chunks = [c.strip() for c in leaf_chunks if c.strip() and not c.strip().startswith("===")]
+            if len(leaf_chunks) <= 2:
+                proto_nodes = [
+                    nd for nd in self.rcg_store.get_branch_nodes(f"@rcg://proto/{self.rcg_branch}")
+                    if not nd["coord"].endswith("/root")
+                ]
+                if len(proto_nodes) >= 3:
+                    leaf_chunks = ["\n".join(nd.get("factoids", [])) for nd in proto_nodes if nd.get("factoids")]
+            if len(leaf_chunks) >= 3:
                 ordered, perm, inv_perm = order_by_rcg_clustering_distance(
                     leaf_chunks, self.rcg_store, f"@rcg://proto/{self.rcg_branch}"
                 )
                 self.metrics_ref.setdefault("c5_cluster_reorders", []).append(
                     {"tick": tick, "module": self.module_name, "perm": perm, "inv_perm": inv_perm}
                 )
-                reordered_blk = "\n\n".join(ordered)
-                if extracted_leaves in pyramid_input:
+                reordered_blk = "\n".join(f"Leaf {i + 1}:\n{blk}" for i, blk in enumerate(ordered))
+                if extracted_leaves and extracted_leaves in pyramid_input:
                     pyramid_input = pyramid_input.replace(extracted_leaves, reordered_blk, 1)
+                elif canon_mod == "logistics_module":
+                    pyramid_input = f"{stripped_payload}\n\n{reordered_blk[:900]}"
 
         return combined_payload, pyramid_input, active_leaves, active_canvas
 
@@ -773,7 +788,7 @@ class CumulativeTrinity(gm2.Trinity):
             self.last_core_pyramids = {"state": state_pyr, "context": ctx_pyr, "service": None}
             return [], None
 
-        combined_payload, pyramid_input, active_leaves, active_canvas = self._build_service_input(svc_msgs)
+        combined_payload, pyramid_input, active_leaves, active_canvas = self._build_service_input(svc_msgs, tick=tick)
         pyr_res = self.service.pyramid.forward(pyramid_input, backend, task_directive="")
         self.last_core_pyramids = {"state": state_pyr, "context": ctx_pyr, "service": pyr_res}
 
@@ -862,7 +877,7 @@ class CumulativeTrinity(gm2.Trinity):
         # --- Phase 1: Overview first (#97) ---
         if not svc_msgs:
             return [], None
-        combined_payload, pyramid_input, active_leaves, active_canvas = self._build_service_input(svc_msgs)
+        combined_payload, pyramid_input, active_leaves, active_canvas = self._build_service_input(svc_msgs, tick=tick)
         pyr_res = self.service.pyramid.forward(pyramid_input, backend, task_directive="")
         overview_t = pyr_res.overview
         leaves = pyr_res.local_down[0] if pyr_res.local_down else []
@@ -983,7 +998,7 @@ class CumulativeTrinity(gm2.Trinity):
             worked_prompt,
             max_new_tokens=svc_max_tok,
         ).strip()
-        if len(worked_t) > max(400, self.service.section_size * 2) and canon_mod not in ("coder_module", "output_module"):
+        if len(worked_t) > max(1200, self.service.section_size * 3) and canon_mod not in ("coder_module", "output_module") and not canon_mod.endswith("_cluster_liaison"):
             worked_pyr = self.service.public_pyramid.forward(worked_t, backend, task_directive="")
             worked_overview_t = worked_pyr.overview
         else:
@@ -1067,7 +1082,7 @@ class CumulativeFiveModuleMind(gm2.FiveModuleMind):
         rcg_dir: Optional[Path] = None,
         lab_tool_hook: Optional[Callable[[str, List[gm2.Message]], Tuple[bool, str]]] = None,
         answer_canvas: Optional[gm2.AnswerCanvas] = None,
-        section_size: int = 360,
+        section_size: int = 480,
     ) -> None:
         super().__init__(
             lab_tool_hook=lab_tool_hook,
@@ -1090,9 +1105,10 @@ class CumulativeFiveModuleMind(gm2.FiveModuleMind):
         all_mods: List[gm2.Module] = list(self.modules.values()) + list(self.logistics_module.sub_modules.values())
         for mod in all_mods:
             old = mod.trinity
+            eff_sec = max(480, mod.section_size)
             mod.trinity = CumulativeTrinity(
                 old.module_name,
-                section_size=mod.section_size,
+                section_size=eff_sec,
                 local_depth=(1 if mod.name == 'input_module' else 0),
                 module_identity=old.module_identity,
                 pyramid_mode=old.pyramid_mode,
@@ -1115,7 +1131,7 @@ def build_lane_mind(
     lab_tool_hook: Callable[[str, List[gm2.Message]], Tuple[bool, str]],
     answer_canvas: gm2.AnswerCanvas,
     rcg_dir: Optional[Path] = None,
-    section_size: int = 360,
+    section_size: int = 480,
 ) -> CumulativeFiveModuleMind:
     configs = {
         "lane1_c1_c2": dict(enable_c2=True, enable_c3=False, enable_c4=False, enable_c5_c6=False),
