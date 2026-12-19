@@ -239,3 +239,29 @@ Following `@dee`'s sign-off, `FiveModuleMind` now defaults `input_module` to `py
 
 - Results artifact: `Projects/graph_model_v2/live_default_block3d_and_regrounded_directed3d.json`
 - `directed_3d` `z = 0` re-grounding telemetry: `call_counts={'local_up': 7, 'global_up': 48, 'global_down': 0, 'local_down': 7}`, `local_infusion_calls_per_layer=[7]`.
+
+---
+
+## Addendum 2 — True Block-Diagonal `B × (M × M)` 3D Multi-Pyramid (`block_diag_3d`) Live Validation (`N = 12, B = 3, M = 4`)
+
+- **Implementation (`graph_model_v2.py`)**: Added `"block_diag_3d"` as a first-class Pyramid basis across `Pyramid`, `Core`, `Trinity` (`BASIS: BLOCK_DIAG_3D`, `marginal_basis_cost = B * (K/B)^2 * 1.5`), and `MockDeterministicBackend` (`bdiag_z0_diag`, `bdiag_z0_pair`, `bdiag_local_quad`, `bdiag_global_quad`, `bdiag_down_infuse`).
+- **Geometry (`Pyramid._forward_block_diag_3d`)**: Partitions `K` sections into `B` super-sections of size `M_b`:
+  1. `z = 0` upper-triangle pairwise base (`0 <= r <= c < M_b`, mirrored to `M_b × M_b`, no `NO_COUPLING` abstain);
+  2. Local 3D `2×2 → 1` stride-1 sliding quadruple mixing (`M_b × M_b → (M_b-1) × (M_b-1)`, upper-triangle mirrored);
+  3. Global 3D `2×2 → 1` stride-2 disjoint quadruple halving to per-block `1×1` `Apex_b`, plus `B → 1` top tree;
+  4. Way-down global infusion (`bdiag_down_infuse`) into each super-section;
+  5. `O(M_b^2) → O(M_b)` row-wise upward collapse + mandatory `z = 0` `local_infuser` raw-leaf re-grounding `S'[0..K-1]`.
+- **Benchmark (`Projects/graph_model_v2/xray_block_diag_n12.py`)**: `N = 12` (`B = 3, M = 4, d_local = 1`) with `F* = 18` deterministic factoids (`12` Tier-1 atomic constants `S0..S11` + `6` intra-super-section `|i - j| = 3` couplings pairing `(S0, S3)`, `(S4, S7)`, `(S8, S11)`), executed live on `tlp1` dual-port `llama-server` (`127.0.0.1:8082` + `127.0.0.1:8084`, `Qwen/Qwen2.5-Coder-7B-Instruct`, `total_wall_time_s = 3512.96s`).
+
+### Live `tlp1` Dual-Port 3-Arm Comparison (`live_block_diag_n12_results.json`)
+
+| Arm | Call Breakdown (`local_up / global_up / global_down / local_down` + `distill`) | Total Calls | Wall Time (s) | Total Recall | T1 (12) | T2 `|i-j|=3` (6) | Missed Factoids |
+|---|---|---:|---:|---:|---:|---:|---|
+| `2d` (`d_local = 1`) | `11 / 10 / 22 / 12 + 1` | 56 | 1117.50 | **15/18 (83.3%)** | 11/12 | 4/6 | `T1_7`, `T2_B1_ARITH`, `T2_B1_TYPE` |
+| `block_3d` (Coarse `K→B`, `B=3`) | `9 / 8 / 0 / 12 + 1` | 30 | 652.64 | **17/18 (94.4%)** | 12/12 | 5/6 | `T2_B0_ARITH` (`2070` vs `270`) |
+| `block_diag_3d` (`B=3, M=4, d=1`) | `48 / 47 / 3 / 12 + 1` | 111 | 1742.83 | **15/18 (83.3%)** | 12/12 | 3/6 | `T2_B1_ARITH`, `T2_B1_TYPE`, `T2_B2_ARITH` |
+
+### Empirical Diagnosis
+- **`block_diag_3d` zero-hallucination & exact `T1` + `(S0,S3)` coupling**: Achieved `12/12` Tier-1 recall and exact `TOTAL_SHARDS = 45 * 6 = 270` + `180s/240s` + `65ms/40ms` without hallucinating extra constants (whereas `2d` hallucinated `Endianness = BIG_ENDIAN` and `block_3d` hallucinated `TOTAL_SHARDS = 2070`).
+- **Multi-hop rewrite attrition in `block_diag_3d` at 7B**: Passing findings through 4 sequential `160`-token 7B summarizations (`z=0 pair -> 3×3 -> 2×2 -> 1×1 -> 3→1 -> down_infuse -> row_collapse -> local_infuser`) caused symbol/value attrition (`StreamCap.MAX_QUANTS = 8` typo, `RawLedgerFrame` dropped leaving only `VerifiedLedgerFrame`, and `TOTAL_FEE = BillingMeter.UNIT_TARIFF * TierPolicy.SURCHARGE_MULT` left un-evaluated symbolically instead of `600`).
+- **Coarse `block_3d` efficiency advantage at `N = 12, B = 3`**: With only `30` calls (`652.64s`, `2.67×` faster than `block_diag_3d`), `block_3d` hit `17/18` (`94.4%`), missing only `T2_B0_ARITH` (`2070` arithmetic slip). Offline deterministic `--mock` check verified structural correctness (`block_diag_3d`: `18/18` vs `block_3d`: `17/18` vs `2d`: `15/18`).

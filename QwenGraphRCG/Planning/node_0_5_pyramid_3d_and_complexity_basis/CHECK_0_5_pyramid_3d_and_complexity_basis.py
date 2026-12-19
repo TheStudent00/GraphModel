@@ -115,10 +115,24 @@ def check_mock_full_task_ab() -> None:
     assert '"mode": "mock"' in proc.stdout
 
 
+def check_mock_block_diag_n12() -> None:
+    bdiag_script = REPO_ROOT / "Projects" / "graph_model_v2" / "xray_block_diag_n12.py"
+    proc = subprocess.run(
+        [sys.executable, str(bdiag_script), "--mock", "--no-tqdm"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert '"mode": "mock"' in proc.stdout
+    assert '"basis": "block_diag_3d"' in proc.stdout
+    assert '"matched": 18' in proc.stdout
+
+
 if __name__ == "__main__":
     check_benchmark_a_invariants()
     check_mock_four_way_xray()
     check_cli_mock()
     check_full_task_ab_invariants()
     check_mock_full_task_ab()
-    print("CHECK_0_5_pyramid_3d_and_complexity_basis: ALL PASSED (mock invariants, 4-way xray, & 3-arm full-task A/B/C)")
+    check_mock_block_diag_n12()
+    print("CHECK_0_5_pyramid_3d_and_complexity_basis: ALL PASSED (mock invariants, 4-way xray, 3-arm A/B/C, & block_diag_3d N=12)")
