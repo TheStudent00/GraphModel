@@ -331,8 +331,11 @@ class KnowledgeRCGScaffold:
         if sec_candidates:
             candidates = sec_candidates
         elif not candidates:
-            all_secs = [n for n in self.skeleton_nodes.values() if n.level >= 1]
-            candidates = all_secs or list(self.skeleton_nodes.values())
+            if min_sim < 0:
+                all_secs = [n for n in self.skeleton_nodes.values() if n.level >= 1]
+                candidates = all_secs or list(self.skeleton_nodes.values())
+            else:
+                return {idx: [] for idx in range(len(task_latents))}
 
         # Isotropic mean-centering removes the shared embedding mean direction across skeleton nodes
         all_vecs = [n.sig64 for n in self.skeleton_nodes.values() if n.sig64]
@@ -424,6 +427,7 @@ class KnowledgeRCGScaffold:
         *,
         task_branch: str = "task",
         top_k: int = 2,
+        min_sim: float = -1.0,
         hydrate: bool = True,
         prose_provider: Optional[Callable[[KnowledgeSkeletonNode], str]] = None,
         exclude_coords: Optional[Sequence[str]] = None,
@@ -433,6 +437,7 @@ class KnowledgeRCGScaffold:
         ranked = self.match_task_latents(
             task_latents,
             top_k=top_k,
+            min_sim=min_sim,
             exclude_coords=exclude_coords,
             seed_coords=seed_coords,
         )
