@@ -28,7 +28,7 @@ MICRO_KV_ANSWER_CANVAS = gm2.AnswerCanvas(
 MICRO_KV_SPEC = """# Micro Task: Pure-Stdlib KV Config Parser (`micro_kv_parser`)
 Implement pure-stdlib `parse_kv_config(text: str) -> dict`:
 1. Skip blank lines and `#` full-line comments.
-2. `[section]` sets key prefix `"section.<key>"`; top-level has no prefix; empty `[]` raises `ValueError`.
+2. `[section]` sets key prefix `"<section>.<key>"` (e.g. `[db]` + `host = localhost` -> `"db.host"`); top-level has no prefix; empty `[]` raises `ValueError`.
 3. Non-comment/non-section lines require `=`, else `ValueError`. Split on first `=`, strip key (non-empty) and value.
 4. Quoted `"..."` values unescape `\"` and `\\` and keep inner `#`/`=`. Unquoted values strip trailing `#...` comments and cast `"true"`/`"false"` (case-insensitive) to `bool`, `^-?\d+$` to `int`, else `str`.
 5. Expand `${other.key}` against already-defined keys (`KeyError` if undefined).
@@ -70,7 +70,8 @@ def t1_basic_and_comments():
     app_name = micro_kv
       workers = 4
     """)
-    assert cfg == {"app_name": "micro_kv", "workers": 4}, cfg
+    expected = {"app_name": "micro_kv", "workers": 4}
+    assert cfg == expected, f"t1 expected {expected!r}, got {cfg!r}"
 
 def t2_sections_and_empty_section_error():
     cfg = parse_kv_config("""
@@ -81,13 +82,14 @@ def t2_sections_and_empty_section_error():
     [cache]
     ttl = 60
     """)
-    assert cfg == {"env": "prod", "db.host": "localhost", "db.port": 5432, "cache.ttl": 60}, cfg
+    expected = {"env": "prod", "db.host": "localhost", "db.port": 5432, "cache.ttl": 60}
+    assert cfg == expected, f"t2 expected {expected!r}, got {cfg!r}"
     try:
         parse_kv_config("[  ]\na = 1")
     except ValueError:
         pass
     else:
-        raise AssertionError("Expected ValueError for empty section []")
+        raise AssertionError("t2 expected ValueError for empty section []")
 
 def t3_missing_equals_error():
     try:
@@ -95,7 +97,7 @@ def t3_missing_equals_error():
     except ValueError:
         pass
     else:
-        raise AssertionError("Expected ValueError for missing '='")
+        raise AssertionError("t3 expected ValueError for missing '='")
 
 def t4_types_quotes_and_inline_comments():
     cfg = parse_kv_config("""
@@ -105,11 +107,11 @@ def t4_types_quotes_and_inline_comments():
     note = hello world # inline comment
     banner = "hello # inner = kept"
     """)
-    assert cfg["enabled"] is True, type(cfg["enabled"])
-    assert cfg["debug"] is False, type(cfg["debug"])
-    assert cfg["offset"] == -12 and type(cfg["offset"]) is int, cfg["offset"]
-    assert cfg["note"] == "hello world", repr(cfg["note"])
-    assert cfg["banner"] == "hello # inner = kept", repr(cfg["banner"])
+    assert cfg.get("enabled") is True, f"t4 expected enabled is True, got {cfg.get('enabled')!r}"
+    assert cfg.get("debug") is False, f"t4 expected debug is False, got {cfg.get('debug')!r}"
+    assert cfg.get("offset") == -12 and type(cfg.get("offset")) is int, f"t4 expected offset=-12 (int), got {cfg.get('offset')!r}"
+    assert cfg.get("note") == "hello world", f"t4 expected note='hello world', got {cfg.get('note')!r}"
+    assert cfg.get("banner") == "hello # inner = kept", f"t4 expected banner='hello # inner = kept', got {cfg.get('banner')!r}"
 
 def t5_interpolation_and_missing_key():
     cfg = parse_kv_config("""
@@ -118,18 +120,20 @@ def t5_interpolation_and_missing_key():
     port = 5432
     dsn = "${db.host}:${db.port}"
     """)
-    assert cfg["db.dsn"] == "127.0.0.1:5432", cfg
+    assert cfg.get("db.dsn") == "127.0.0.1:5432", f"t5 expected db.dsn='127.0.0.1:5432', got {cfg.get('db.dsn')!r}"
     try:
         parse_kv_config("x = ${no.such.key}")
     except KeyError:
         pass
     else:
-        raise AssertionError("Expected KeyError for undefined interpolation")
+        raise AssertionError("t5 expected KeyError for undefined interpolation")
 
 def t6_empty_and_escaped_quotes():
-    assert parse_kv_config("   \n# only comment\n") == {}
+    empty_cfg = parse_kv_config("   \n# only comment\n")
+    assert empty_cfg == {}, f"t6 expected empty dict {{}}, got {empty_cfg!r}"
     cfg = parse_kv_config('msg = "say \\"hi\\"\\\\ok"')
-    assert cfg["msg"] == 'say "hi"\\ok', repr(cfg["msg"])
+    expected_msg = 'say "hi"\\ok'
+    assert cfg.get("msg") == expected_msg, f"t6 expected msg={expected_msg!r}, got {cfg.get('msg')!r}"
 
 for name, fn in [
     ("t1_basic_and_comments", t1_basic_and_comments),
