@@ -3,7 +3,7 @@
   "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
   "endpoint_url": "https://unnecessary-acknowledge-cholesterol-requesting.trycloudflare.com",
   "max_ticks": 4,
-  "total_wall_time_s": 4939.28,
+  "total_wall_time_s": 9033.91,
   "arms": [
     {
       "status": "ok",
@@ -1713,6 +1713,940 @@
         {
           "tick": 1,
           "module": "output_module",
+          "fund": null
+        }
+      ]
+    },
+    {
+      "status": "ok",
+      "arm_basis": "directed_3d",
+      "ticks_run": 10,
+      "ticks_to_pass": null,
+      "passed_all": false,
+      "first_shot_score": 4,
+      "best_score": 4,
+      "final_score": 1,
+      "intsum_score": 8,
+      "intsum_preserved": [
+        "f1_base_unit_250",
+        "f2_tier_step_20",
+        "f3_discount_200_at_40",
+        "f4_max_units_100_reject",
+        "f5_audit_flag_9000",
+        "f6_priority_fee_750",
+        "f7_pre_flag_order",
+        "f8_value_error_guardrails"
+      ],
+      "intsum_missed": [],
+      "has_9000_exact": true,
+      "corrupted_5000": false,
+      "intsum_excerpt": "```plaintext\n[INTSUM] \n1. Objective & Scope: The input_module receives raw task specifications from the Pyramid system, processes them to generate an `[INTSUM]`, followed by `PROJECTED_FACTOID_LEAVES`, and finally `ANSWER_CANVAS`. The output must strictly adhere to the specified format.\n\n2. Hard Invariants & Constants: \n   - BASE_UNIT_CENTS = 250 (cents)\n   - TIER_STEP_UNITS = 20\n   - PRIORITY_FEE_CENTS = 750 (cents)\n   - AUDIT_FLAG_CENTS = 9000 (cents)\n\n3. Key Structures & APIs: \n   - validate_and_price_batch(records: list[dict]) -> dict\n\n4. Answer Canvas Notes: \n   - The system processes records emitted by billing workers, summarizing them into structured totals. If a record has a priority flag set to True, it applies a priority surcharge as defined in Section S6. After calculating the final line amount in cents (`line_cents`), if this value exceeds the audit flag threshold (`AUDIT_FLAG_CENTS`), the record's ID is added to the list of flagged IDs in the order they were received. This ensures that downstream observability consumers handle data appropriately.\n\n5. NEXT_RECEIVER & SUGGESTED_CONTACTS: \n   - NEXT_RECEIVER: logistics_module\n   - SUGGESTED_CONTACTS: logistics_module\n\n===",
+      "hook_reports": [
+        {
+          "ok": false,
+          "passed": 4,
+          "total": 8,
+          "score": "4/8",
+          "summary": "4/8 FAIL"
+        },
+        {
+          "ok": false,
+          "passed": 1,
+          "total": 8,
+          "score": "1/8",
+          "summary": "1/8 FAIL"
+        },
+        {
+          "ok": false,
+          "passed": 1,
+          "total": 8,
+          "score": "1/8",
+          "summary": "1/8 FAIL"
+        },
+        {
+          "ok": false,
+          "passed": 1,
+          "total": 8,
+          "score": "1/8",
+          "summary": "1/8 FAIL"
+        }
+      ],
+      "total_llm_calls": 1355,
+      "batch_calls": 162,
+      "wall_time_s": 4094.61,
+      "observed_basis_directives": [
+        {
+          "module": "input_module",
+          "requested": "2D"
+        },
+        {
+          "module": "coder_module",
+          "requested": "DIRECTED_3D"
+        }
+      ],
+      "core_pyramid_shapes": {
+        "input_module": {
+          "state": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 1,
+            "stack_token_budget": 480
+          },
+          "context": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 1,
+            "stack_token_budget": 480
+          },
+          "service": {
+            "K": 7,
+            "overlap_ratio": 0.5,
+            "local_depth": 1,
+            "global_depth": 3,
+            "local_up": [
+              7,
+              7
+            ],
+            "global_up": [
+              7,
+              4,
+              2,
+              1
+            ],
+            "global_down": [
+              1,
+              7
+            ],
+            "local_down": [
+              7
+            ],
+            "section_chars": [
+              966,
+              980,
+              562,
+              592,
+              1030,
+              972,
+              608
+            ],
+            "leaf_down_chars": [
+              570,
+              548,
+              701,
+              521,
+              537,
+              305,
+              421
+            ],
+            "zoom_level": 1,
+            "stack_token_budget": 480
+          }
+        },
+        "coder_cluster_liaison": {
+          "state": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "context": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "service": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              1621
+            ],
+            "leaf_down_chars": [
+              1621
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          }
+        },
+        "lab_cluster_liaison": {
+          "state": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "context": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "service": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              1621
+            ],
+            "leaf_down_chars": [
+              1621
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          }
+        },
+        "output_cluster_liaison": {
+          "state": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "context": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "service": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              1621
+            ],
+            "leaf_down_chars": [
+              1621
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          }
+        },
+        "logistics_module": {
+          "state": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "context": {
+            "K": 1,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 0,
+            "local_up": [
+              1
+            ],
+            "global_up": [
+              1
+            ],
+            "global_down": [
+              1
+            ],
+            "local_down": [
+              1
+            ],
+            "section_chars": [
+              0
+            ],
+            "leaf_down_chars": [
+              0
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          },
+          "service": {
+            "K": 6,
+            "overlap_ratio": 0.5,
+            "local_depth": 1,
+            "global_depth": 3,
+            "local_up": [
+              6,
+              5
+            ],
+            "global_up": [
+              5,
+              3,
+              2,
+              1
+            ],
+            "global_down": [
+              5,
+              3,
+              2,
+              1
+            ],
+            "local_down": [
+              6,
+              5
+            ],
+            "section_chars": [
+              622,
+              618,
+              1011,
+              891,
+              772,
+              795
+            ],
+            "leaf_down_chars": [
+              574,
+              574,
+              1645,
+              1821,
+              1480,
+              2222
+            ],
+            "zoom_level": 0,
+            "stack_token_budget": 240
+          }
+        },
+        "coder_module": {
+          "state": {
+            "K": 9,
+            "overlap_ratio": 0.5,
+            "local_depth": 1,
+            "global_depth": 4,
+            "local_up": [
+              9,
+              9
+            ],
+            "global_up": [
+              9,
+              5,
+              3,
+              2,
+              1
+            ],
+            "global_down": [
+              1,
+              9
+            ],
+            "local_down": [
+              9
+            ],
+            "section_chars": [
+              245,
+              247,
+              249,
+              232,
+              230,
+              257,
+              253,
+              268,
+              223
+            ],
+            "leaf_down_chars": [
+              630,
+              635,
+              318,
+              312,
+              645,
+              664,
+              827,
+              498,
+              558
+            ],
+            "zoom_level": 4,
+            "stack_token_budget": 1200
+          },
+          "context": {
+            "K": 9,
+            "overlap_ratio": 0.5,
+            "local_depth": 1,
+            "global_depth": 4,
+            "local_up": [
+              9,
+              9
+            ],
+            "global_up": [
+              9,
+              5,
+              3,
+              2,
+              1
+            ],
+            "global_down": [
+              1,
+              9
+            ],
+            "local_down": [
+              9
+            ],
+            "section_chars": [
+              315,
+              261,
+              191,
+              200,
+              270,
+              262,
+              185,
+              190,
+              239
+            ],
+            "leaf_down_chars": [
+              733,
+              817,
+              387,
+              692,
+              692,
+              687,
+              723,
+              594,
+              724
+            ],
+            "zoom_level": 4,
+            "stack_token_budget": 1200
+          },
+          "service": {
+            "K": 6,
+            "overlap_ratio": 0.5,
+            "local_depth": 1,
+            "global_depth": 3,
+            "local_up": [
+              6,
+              6
+            ],
+            "global_up": [
+              6,
+              3,
+              2,
+              1
+            ],
+            "global_down": [
+              1,
+              6
+            ],
+            "local_down": [
+              6
+            ],
+            "section_chars": [
+              766,
+              818,
+              909,
+              1006,
+              1028,
+              925
+            ],
+            "leaf_down_chars": [
+              499,
+              445,
+              543,
+              466,
+              494,
+              674
+            ],
+            "zoom_level": 4,
+            "stack_token_budget": 1200
+          }
+        },
+        "lab_module": {
+          "state": {
+            "K": 14,
+            "overlap_ratio": 0.5,
+            "local_depth": 6,
+            "global_depth": 3,
+            "local_up": [
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8
+            ],
+            "global_up": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "global_down": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "local_down": [
+              14,
+              13,
+              12,
+              11,
+              10,
+              9,
+              8
+            ],
+            "section_chars": [
+              92,
+              99,
+              99,
+              111,
+              111,
+              99,
+              81,
+              102,
+              120,
+              120,
+              120,
+              120,
+              120,
+              75
+            ],
+            "leaf_down_chars": [
+              371,
+              2022,
+              320,
+              423,
+              427,
+              1223,
+              267,
+              941,
+              295,
+              1585,
+              1318,
+              793,
+              775,
+              586
+            ],
+            "zoom_level": 6,
+            "stack_token_budget": 1680
+          },
+          "context": {
+            "K": 27,
+            "overlap_ratio": 0.5,
+            "local_depth": 6,
+            "global_depth": 5,
+            "local_up": [
+              27,
+              26,
+              25,
+              24,
+              23,
+              22,
+              21
+            ],
+            "global_up": [
+              21,
+              11,
+              6,
+              3,
+              2,
+              1
+            ],
+            "global_down": [
+              21,
+              11,
+              6,
+              3,
+              2,
+              1
+            ],
+            "local_down": [
+              27,
+              26,
+              25,
+              24,
+              23,
+              22,
+              21
+            ],
+            "section_chars": [
+              119,
+              120,
+              66,
+              66,
+              120,
+              79,
+              79,
+              109,
+              91,
+              101,
+              119,
+              120,
+              77,
+              77,
+              120,
+              75,
+              75,
+              112,
+              62,
+              70,
+              120,
+              88,
+              88,
+              93,
+              93,
+              119,
+              79
+            ],
+            "leaf_down_chars": [
+              122,
+              114,
+              75,
+              64,
+              307,
+              355,
+              914,
+              119,
+              354,
+              297,
+              318,
+              328,
+              928,
+              757,
+              207,
+              670,
+              381,
+              75,
+              421,
+              1210,
+              573,
+              282,
+              860,
+              346,
+              1125,
+              635,
+              1295
+            ],
+            "zoom_level": 6,
+            "stack_token_budget": 1680
+          },
+          "service": {
+            "K": 14,
+            "overlap_ratio": 0.5,
+            "local_depth": 0,
+            "global_depth": 4,
+            "local_up": [
+              14
+            ],
+            "global_up": [
+              14,
+              7,
+              4,
+              2,
+              1
+            ],
+            "global_down": [
+              14,
+              7,
+              4,
+              2,
+              1
+            ],
+            "local_down": [
+              14
+            ],
+            "section_chars": [
+              227,
+              317,
+              286,
+              271,
+              294,
+              305,
+              306,
+              296,
+              271,
+              285,
+              305,
+              300,
+              292,
+              164
+            ],
+            "leaf_down_chars": [
+              348,
+              827,
+              367,
+              463,
+              983,
+              858,
+              318,
+              201,
+              1129,
+              1260,
+              1000,
+              255,
+              1260,
+              276
+            ],
+            "zoom_level": 6,
+            "stack_token_budget": 1680
+          }
+        }
+      },
+      "flow_summary": {
+        "num_llm_events": 0,
+        "num_pathways": 17,
+        "termination_reason": null,
+        "input_to_logistics_chars": 5028
+      },
+      "trace_modules": [
+        {
+          "tick": 1,
+          "module": "input_module",
+          "fund": null
+        },
+        {
+          "tick": 1,
+          "module": "logistics_module",
+          "fund": null
+        },
+        {
+          "tick": 1,
+          "module": "coder_module",
+          "fund": null
+        },
+        {
+          "tick": 1,
+          "module": "lab_module",
+          "fund": null
+        },
+        {
+          "tick": 2,
+          "module": "coder_module",
+          "fund": null
+        },
+        {
+          "tick": 2,
+          "module": "lab_module",
+          "fund": null
+        },
+        {
+          "tick": 3,
+          "module": "coder_module",
+          "fund": null
+        },
+        {
+          "tick": 3,
+          "module": "lab_module",
+          "fund": null
+        },
+        {
+          "tick": 4,
+          "module": "coder_module",
+          "fund": null
+        },
+        {
+          "tick": 4,
+          "module": "lab_module",
           "fund": null
         }
       ]
