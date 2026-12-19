@@ -224,9 +224,15 @@ if START_OPENAI_TUNNEL:
         def generate(self, system, latent_ids, prompt, max_tokens=1400):
             t0 = time.perf_counter()
             self.counts['generates'] += 1
-            sys_e = self._encode_tokens_to_embeds(f'<|system|>\n{system}\n<|context_latents|>\n')
+            sys_str = f'{system}\n' if '<|im_start|>' in system else f'<|system|>\n{system}\n<|context_latents|>\n'
+            usr_str = (
+                f'\n{prompt}\n'
+                if '<|im_start|>assistant' in prompt
+                else f'\n<|task|>\n{prompt}\n<|assistant|>\n'
+            )
+            sys_e = self._encode_tokens_to_embeds(sys_str)
             sep_e = self._encode_tokens_to_embeds('\n---\n')
-            usr_e = self._encode_tokens_to_embeds(f'\n<|task|>\n{prompt}\n<|assistant|>\n')
+            usr_e = self._encode_tokens_to_embeds(usr_str)
             parts = [sys_e]
             for idx, lid in enumerate(latent_ids):
                 rec = self.latent_store.get(lid)

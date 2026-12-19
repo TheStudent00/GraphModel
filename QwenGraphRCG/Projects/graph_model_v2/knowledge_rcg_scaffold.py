@@ -306,11 +306,14 @@ class KnowledgeRCGScaffold:
         *,
         top_k: int = 2,
         min_sim: float = -1.0,
+        exclude_coords: Optional[Sequence[str]] = None,
     ) -> Dict[int, List[Tuple[str, float]]]:
         """Rank prior skeleton nodes per task latent via `sig64` cosine similarity."""
         matches: Dict[int, List[Tuple[str, float]]] = {}
-        # Prefer section nodes (level >= 1) over root containers when ties occur
-        candidates = list(self.skeleton_nodes.values())
+        excluded = set(exclude_coords or ())
+        candidates = [n for n in self.skeleton_nodes.values() if n.coord not in excluded]
+        if not candidates:
+            candidates = list(self.skeleton_nodes.values())
         for idx, h in enumerate(task_latents):
             scored: List[Tuple[float, int, str]] = []
             for node in candidates:
@@ -358,9 +361,10 @@ class KnowledgeRCGScaffold:
         top_k: int = 2,
         hydrate: bool = True,
         prose_provider: Optional[Callable[[KnowledgeSkeletonNode], str]] = None,
+        exclude_coords: Optional[Sequence[str]] = None,
     ) -> Dict[str, Any]:
         """Attach `@rcg://proto/<task_branch>/node_i` to top-k prior skeleton nodes and lazily hydrate them."""
-        ranked = self.match_task_latents(task_latents, top_k=top_k)
+        ranked = self.match_task_latents(task_latents, top_k=top_k, exclude_coords=exclude_coords)
         attached_edges: List[Tuple[str, str, float]] = []
         touched_coords: List[str] = []
         hydrated_handles: List[LatentHandle] = []
