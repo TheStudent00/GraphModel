@@ -343,10 +343,14 @@ if START_OPENAI_TUNNEL:
             else:
                 self._send_json(404, {'error': 'not found'})
 
-    httpd = ThreadingHTTPServer(('127.0.0.1', 8000), Handler)
+    class _ReuseHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+
+    httpd = _ReuseHTTPServer(('127.0.0.1', 0), Handler)
+    srv_port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     cf = subprocess.Popen(
-        ['cloudflared', 'tunnel', '--url', 'http://127.0.0.1:8000', '--no-autoupdate'],
+        ['cloudflared', 'tunnel', '--url', f'http://127.0.0.1:{srv_port}', '--no-autoupdate'],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
