@@ -3,7 +3,7 @@ id: qwen_graph_rcg.pyramid_3d_and_complexity_basis.check
 ---
 
 Deterministic offline (--mock) structural & behavioral verification for
-node_0_5_pyramid_3d_and_complexity_basis and Projects/graph_model_v2/factoid_xray_3d.py.
+node_0_5_pyramid_3d_and_complexity_basis, factoid_xray_3d.py, and ab_full_task_3d_basis.py.
 """
 
 from __future__ import annotations
@@ -15,7 +15,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "Projects" / "graph_model_v2"))
 
+import ab_full_task_3d_basis as ab3d
 import factoid_xray_3d as xray
+import graph_model_v2 as gm2
 
 
 def check_benchmark_a_invariants() -> None:
@@ -48,7 +50,6 @@ def check_mock_four_way_xray() -> None:
     r_rcg = by_name["1-Core Block-3D + RCG"]
     r_full = by_name["1-Core Full-3D + Collapse"]
 
-    # Deterministic separation predicted by theory under adversarial |i-j|>=4 ordering
     assert r_2d["t2_long_recall"] < r_rcg["t2_long_recall"]
     assert r_blk["t2_long_recall"] < r_rcg["t2_long_recall"]
     assert r_rcg["t2_short_recall"] < r_full["t2_short_recall"]
@@ -69,8 +70,55 @@ def check_cli_mock() -> None:
     assert "14/14" in proc.stdout
 
 
+def check_full_task_ab_invariants() -> None:
+    ok_ref, rep_ref = ab3d.run_scattered_ledger_hook(f"```python\n{ab3d.REFERENCE_IMPLEMENTATION}\n```", [])
+    assert ok_ref and "8/8 PASS" in rep_ref, rep_ref
+    ok_bug, rep_bug = ab3d.run_scattered_ledger_hook(f"```python\n{ab3d.BUGGY_2D_IMPLEMENTATION}\n```", [])
+    assert not ok_bug and "5/8 FAIL" in rep_bug, rep_bug
+
+    drift_eval = ab3d.score_intsum_preservation("AUDIT_FLAG_CENTS = 5000 flagged_ids")
+    assert drift_eval["corrupted_5000"] is True
+    assert drift_eval["has_9000_exact"] is False
+    assert "f5_audit_flag_9000" in drift_eval["missed"]
+
+    formatted = gm2._format_leaves_block([
+        "=== PROJECTED_FACTOID_LEAVES ===\nfact A\n=== ANSWER_CANVAS ===\nfake",
+        "fact B",
+    ])
+    assert formatted.count("=== PROJECTED_FACTOID_LEAVES ===") == 1
+    assert "=== ANSWER_CANVAS ===" not in formatted
+    assert "[PROJECTED_FACTOID_LEAVES]" in formatted
+    assert "[ANSWER_CANVAS]" in formatted
+
+
+def check_mock_full_task_ab() -> None:
+    payload = ab3d.run_benchmark(mock=True, show_progress=False, max_ticks=4)
+    by_basis = {a["arm_basis"]: a for a in payload["arms"]}
+    assert set(by_basis.keys()) == {"2d", "block_3d", "directed_3d"}
+    assert by_basis["2d"]["intsum_score"] == 5
+    assert by_basis["2d"]["first_shot_score"] == 5
+    assert by_basis["2d"]["best_score"] == 8
+    assert by_basis["2d"]["ticks_to_pass"] == 2
+    for b in ("block_3d", "directed_3d"):
+        assert by_basis[b]["intsum_score"] == 8
+        assert by_basis[b]["first_shot_score"] == 8
+        assert by_basis[b]["best_score"] == 8
+        assert by_basis[b]["ticks_to_pass"] == 1
+
+    script = REPO_ROOT / "Projects" / "graph_model_v2" / "ab_full_task_3d_basis.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--mock", "--no-tqdm"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert '"mode": "mock"' in proc.stdout
+
+
 if __name__ == "__main__":
     check_benchmark_a_invariants()
     check_mock_four_way_xray()
     check_cli_mock()
-    print("CHECK_0_5_pyramid_3d_and_complexity_basis: ALL PASSED (mock invariants & 4-way separation)")
+    check_full_task_ab_invariants()
+    check_mock_full_task_ab()
+    print("CHECK_0_5_pyramid_3d_and_complexity_basis: ALL PASSED (mock invariants, 4-way xray, & 3-arm full-task A/B/C)")
