@@ -128,7 +128,51 @@ def check_mock_block_diag_n12() -> None:
     assert '"matched": 18' in proc.stdout
 
 
+
+
+def check_resnet_and_rcg_repartition() -> None:
+    """Verify ResNet z=0 pair skip, RCG affinity permutation/un-permutation, and FiveModuleMind coder_pyramid_basis default."""
+    import xray_rcg_and_resnet_bdiag as bench
+
+    # 1. FiveModuleMind defaults both input_module and coder_module to block_3d
+    mind = gm2.FiveModuleMind()
+    assert mind.input_module.trinity.active_pyramid_basis == "block_3d"
+    assert mind.coder_module.trinity.active_pyramid_basis == "block_3d"
+
+    # 2. RCG affinity permutation pulls all 3 adversarial cross-block pairs into shared 4x4 diagonal blocks
+    mb = bench.base_bench.MockN12Backend()
+    pyr_unclustered = gm2.Pyramid(
+        section_size=bench.base_bench.SECTION_WIDTH,
+        local_depth=1,
+        overlap_ratio=0.0,
+        pyramid_basis="block_diag_3d",
+        super_section_size=4,
+        rcg_repartition=False,
+    )
+    res_b = pyr_unclustered.forward(bench.ADVERSARIAL_DOCUMENT_TEXT, mb)
+    sc_b = bench.base_bench.score_factoids(bench.base_bench._distill_final(mb, "chk_b", res_b.local_down[-1]))
+    assert sc_b["t2_hits"] == 0, f"Expected 0 T2 hits unclustered, got {sc_b}"
+
+    pyr_rcg = gm2.Pyramid(
+        section_size=bench.base_bench.SECTION_WIDTH,
+        local_depth=1,
+        overlap_ratio=0.0,
+        pyramid_basis="block_diag_3d",
+        super_section_size=4,
+        rcg_repartition=True,
+    )
+    res_c = pyr_rcg.forward(bench.ADVERSARIAL_DOCUMENT_TEXT, mb)
+    co = bench._check_co_block(pyr_rcg.last_rcg_permutation, bench.ADVERSARIAL_ORDER, block_size=4)
+    assert co["co_located_count"] == 3, f"Expected 3/3 co-located pairs, got {co}"
+    # Canonical section order restored in PyramidResult.sections and local_down[0]
+    assert res_c.sections[0].startswith("[Section S0:")
+    assert res_c.sections[9].startswith("[Section S3:")
+    sc_c = bench.base_bench.score_factoids(bench.base_bench._distill_final(mb, "chk_c", res_c.local_down[-1]))
+    assert sc_c["total_matched"] == 18, f"Expected 18/18 with RCG+ResNet, got {sc_c}"
+
+
 if __name__ == "__main__":
+    check_resnet_and_rcg_repartition()
     check_benchmark_a_invariants()
     check_mock_four_way_xray()
     check_cli_mock()

@@ -265,3 +265,22 @@ Following `@dee`'s sign-off, `FiveModuleMind` now defaults `input_module` to `py
 - **`block_diag_3d` zero-hallucination & exact `T1` + `(S0,S3)` coupling**: Achieved `12/12` Tier-1 recall and exact `TOTAL_SHARDS = 45 * 6 = 270` + `180s/240s` + `65ms/40ms` without hallucinating extra constants (whereas `2d` hallucinated `Endianness = BIG_ENDIAN` and `block_3d` hallucinated `TOTAL_SHARDS = 2070`).
 - **Multi-hop rewrite attrition in `block_diag_3d` at 7B**: Passing findings through 4 sequential `160`-token 7B summarizations (`z=0 pair -> 3×3 -> 2×2 -> 1×1 -> 3→1 -> down_infuse -> row_collapse -> local_infuser`) caused symbol/value attrition (`StreamCap.MAX_QUANTS = 8` typo, `RawLedgerFrame` dropped leaving only `VerifiedLedgerFrame`, and `TOTAL_FEE = BillingMeter.UNIT_TARIFF * TierPolicy.SURCHARGE_MULT` left un-evaluated symbolically instead of `600`).
 - **Coarse `block_3d` efficiency advantage at `N = 12, B = 3`**: With only `30` calls (`652.64s`, `2.67×` faster than `block_diag_3d`), `block_3d` hit `17/18` (`94.4%`), missing only `T2_B0_ARITH` (`2070` arithmetic slip). Offline deterministic `--mock` check verified structural correctness (`block_diag_3d`: `18/18` vs `block_3d`: `17/18` vs `2d`: `15/18`).
+
+---
+
+## Addendum 3: ResNet `z = 0` Pairwise Skip + Zero-LLM-Call RCG Affinity Clustering (`live_rcg_and_resnet_bdiag_results.json`)
+
+Implemented three lessons-learned upgrades in `graph_model_v2.py` (synced to `five_module_mind_runs/graph_model_v2.py`):
+1. **ResNet-Style `z = 0` Pairwise Skip in `_forward_block_diag_3d`**: Preserved un-rewritten `grid0[b][local_i]` row bullets directly into `_collapse_rows_upward` + `_local_infuser_item` (paired with `top_seed + Apex_b + block_down_ctx` and verbatim raw section), plus explicit exact-arithmetic & dual-type-name rules in `sys_z0` / `bdiag_z0_pair`.
+2. **Deterministic Zero-LLM-Call RCG Affinity Re-Partitioning (`rcg_repartition: bool = False`)**: `_rcg_affinity_permutation(sections, super_section_size)` computes IDF-weighted domain identifier/symbol/unit overlap to cluster coupled cross-block sections into shared `B × B` diagonal pyramids before `z = 0` pairing, then un-permutes `local_down[0]` back to canonical order via `inv_perm`.
+3. **Default `coder_pyramid_basis: str = "block_3d"` in `FiveModuleMind.__init__`**: Aligns both `input_module` and `coder_module` on `block_3d` by default.
+
+### Controlled Live `tlp1` 3-Port (`:8082` + `:8083` + `:8084`, 6 slots) Adversarial Cross-Block Validation (`total_wall_time_s = 4319.44s`)
+
+| Arm | Order & Config | Co-Located Pairs | Total Calls | Wall Time (s) | Recall | T1 (12) | T2 (6) | Missed Factoids |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| Arm A (`arm_a_intra_resnet`) | Intra-Block `|i-j|=3`, ResNet Skip, `rcg=False` | 3/3 | 111 | 1488.78 | **17/18 (94.4%)** | 12/12 | 5/6 | `T2_B1_TYPE` |
+| Arm B (`arm_b_adv_unclustered`) | Adversarial Cross-Block `|i-j|=9`, ResNet Skip, `rcg=False` | 0/3 | 111 | 1379.71 | **17/18 (94.4%)** | 12/12 | 5/6 | `T2_B0_ARITH` |
+| Arm C (`arm_c_adv_rcg`) | Adversarial Cross-Block `|i-j|=9`, ResNet Skip + **RCG (`rcg=True`)** | 3/3 | 111 | 1450.95 | **16/18 (88.9%)** | 11/12 | 5/6 | `T1_5, T2_B2_ARITH` |
+
+- **RCG Recovered Permutation (`Arm C`)**: `perm = [0, 9, 1, 10, 2, 11, 6, 3, 4, 5, 7, 8]` -> reordered original section IDs `[0, 3, 4, 7, 8, 11, 2, 1, 5, 9, 6, 10]`, co-locating `3/3` planted pairs (`{'B0:(S0,S3)': True, 'B1:(S4,S7)': True, 'B2:(S8,S11)': True}`) into shared `4×4` diagonal pyramids with **0 extra LLM calls**.
