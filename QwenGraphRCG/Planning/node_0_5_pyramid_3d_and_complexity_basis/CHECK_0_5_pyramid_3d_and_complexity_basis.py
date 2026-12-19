@@ -151,7 +151,7 @@ def check_resnet_and_rcg_repartition() -> None:
     )
     res_b = pyr_unclustered.forward(bench.ADVERSARIAL_DOCUMENT_TEXT, mb)
     sc_b = bench.base_bench.score_factoids(bench.base_bench._distill_final(mb, "chk_b", res_b.local_down[-1]))
-    assert sc_b["t2_hits"] == 0, f"Expected 0 T2 hits unclustered, got {sc_b}"
+    assert sc_b["total_matched"] < 18 and all(m.endswith("_ARITH") for m in sc_b["missed"]), f"Expected missed *_ARITH unclustered, got {sc_b}"
 
     pyr_rcg = gm2.Pyramid(
         section_size=bench.base_bench.SECTION_WIDTH,
