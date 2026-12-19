@@ -7,14 +7,38 @@
         "@rcg://proto/micro_kv_parser/node_0",
         "@rcg://proto/micro_kv_parser/node_1",
         "@rcg://proto/micro_kv_parser/node_2",
-        "@rcg://proto/micro_kv_parser/node_3"
+        "@rcg://proto/micro_kv_parser/node_3",
+        "@rcg://proto/micro_kv_parser/node_4"
       ],
       "factoids": [
-        "Branch micro_kv_parser with 4 leaf nodes"
+        "Branch micro_kv_parser with 5 leaf nodes"
       ],
       "status": "settled",
       "symbols": [
-        "INFUSED"
+        "ANSWER_CANVAS",
+        "Config",
+        "Context",
+        "Cross",
+        "EXPECTED_FORMAT",
+        "Expand",
+        "FIELD",
+        "INFUSED",
+        "Implement",
+        "Infused",
+        "KeyError",
+        "MODE",
+        "Micro",
+        "Non",
+        "Parser",
+        "Pure",
+        "Python",
+        "Quoted",
+        "REQUIRED_SYMBOLS",
+        "Section",
+        "Skip",
+        "Split",
+        "Stdlib",
+        "Task"
       ],
       "updated_tick": 2
     },
@@ -24,14 +48,30 @@
       "co_nodes": [
         "@rcg://proto/micro_kv_parser/node_1",
         "@rcg://proto/micro_kv_parser/node_2",
-        "@rcg://proto/micro_kv_parser/node_3"
+        "@rcg://proto/micro_kv_parser/node_3",
+        "@rcg://proto/micro_kv_parser/node_4"
       ],
       "factoids": [
-        "INFUSED:"
+        "[From user | respond_to=['output_module']]\n# Micro Task: Pure-Stdlib KV Config Parser (`micro_kv_parser`)\nImplement pure-stdlib `parse_kv_config(text: str) -> dict`:\n1. Skip blank lines and `#` full-line comments.\n2. `[section]` sets key prefix `\"<section>.<key>\"` (e.g. `[db]` + `host = localhost` -> `\"db.host\"`); top-level has no prefix; empty `[]` raises `ValueError`.\n\n[Infused Cross-Section Context]\nINFUSED:"
       ],
       "status": "settled",
       "symbols": [
-        "INFUSED"
+        "Config",
+        "Context",
+        "Cross",
+        "INFUSED",
+        "Implement",
+        "Infused",
+        "Micro",
+        "Parser",
+        "Pure",
+        "Section",
+        "Skip",
+        "Stdlib",
+        "Task",
+        "ValueError",
+        "blank",
+        "comments"
       ],
       "updated_tick": 2
     },
@@ -41,14 +81,30 @@
       "co_nodes": [
         "@rcg://proto/micro_kv_parser/node_0",
         "@rcg://proto/micro_kv_parser/node_2",
-        "@rcg://proto/micro_kv_parser/node_3"
+        "@rcg://proto/micro_kv_parser/node_3",
+        "@rcg://proto/micro_kv_parser/node_4"
       ],
       "factoids": [
-        "INFUSED:"
+        "2. `[section]` sets key prefix `\"<section>.<key>\"` (e.g. `[db]` + `host = localhost` -> `\"db.host\"`); top-level has no prefix; empty `[]` raises `ValueError`.\n3. Non-comment/non-section lines require `=`, else `ValueError`. Split on first `=`, strip key (non-empty) and value.\n\n[Infused Cross-Section Context]\nINFUSED:"
       ],
       "status": "settled",
       "symbols": [
-        "INFUSED"
+        "Context",
+        "Cross",
+        "INFUSED",
+        "Infused",
+        "Non",
+        "Section",
+        "Split",
+        "ValueError",
+        "comment",
+        "empty",
+        "first",
+        "has",
+        "host",
+        "key",
+        "level",
+        "lines"
       ],
       "updated_tick": 2
     },
@@ -58,14 +114,30 @@
       "co_nodes": [
         "@rcg://proto/micro_kv_parser/node_0",
         "@rcg://proto/micro_kv_parser/node_1",
-        "@rcg://proto/micro_kv_parser/node_3"
+        "@rcg://proto/micro_kv_parser/node_3",
+        "@rcg://proto/micro_kv_parser/node_4"
       ],
       "factoids": [
-        "INFUSED:"
+        "3. Non-comment/non-section lines require `=`, else `ValueError`. Split on first `=`, strip key (non-empty) and value.\n4. Quoted `\"...\"` values unescape `\"` and `\\` and keep inner `#`/`=`. Unquoted values strip trailing `#...` comments and cast `\"true\"`/`\"false\"` (case-insensitive) to `bool`, `^-?\\d+$` to `int`, else `str`.\n\n[Infused Cross-Section Context]\nINFUSED:"
       ],
       "status": "settled",
       "symbols": [
-        "INFUSED"
+        "Context",
+        "Cross",
+        "INFUSED",
+        "Infused",
+        "Non",
+        "Quoted",
+        "Section",
+        "Split",
+        "Unquoted",
+        "ValueError",
+        "bool",
+        "case",
+        "cast",
+        "comment",
+        "comments",
+        "empty"
       ],
       "updated_tick": 2
     },
@@ -75,14 +147,63 @@
       "co_nodes": [
         "@rcg://proto/micro_kv_parser/node_0",
         "@rcg://proto/micro_kv_parser/node_1",
-        "@rcg://proto/micro_kv_parser/node_2"
+        "@rcg://proto/micro_kv_parser/node_2",
+        "@rcg://proto/micro_kv_parser/node_4"
       ],
       "factoids": [
-        "INFUSED:"
+        "4. Quoted `\"...\"` values unescape `\"` and `\\` and keep inner `#`/`=`. Unquoted values strip trailing `#...` comments and cast `\"true\"`/`\"false\"` (case-insensitive) to `bool`, `^-?\\d+$` to `int`, else `str`.\n5. Expand `${other.key}` against already-defined keys (`KeyError` if undefined).\n\n=== ANSWER_CANVAS ===\nMODE: blank\nEXPECTED_FORMAT: pure-stdlib Python module inside a single ```python ... ``` block\nREQUIRED_SYMBOLS: parse_kv_config\n\n[Infused Cross-Section Context]\nINFUSED:"
       ],
       "status": "settled",
       "symbols": [
-        "INFUSED"
+        "ANSWER_CANVAS",
+        "Context",
+        "Cross",
+        "EXPECTED_FORMAT",
+        "Expand",
+        "INFUSED",
+        "Infused",
+        "KeyError",
+        "MODE",
+        "Python",
+        "Quoted",
+        "REQUIRED_SYMBOLS",
+        "Section",
+        "Unquoted",
+        "against",
+        "already"
+      ],
+      "updated_tick": 2
+    },
+    "@rcg://proto/micro_kv_parser/node_4": {
+      "coord": "@rcg://proto/micro_kv_parser/node_4",
+      "parent": "@rcg://proto/micro_kv_parser/root",
+      "co_nodes": [
+        "@rcg://proto/micro_kv_parser/node_0",
+        "@rcg://proto/micro_kv_parser/node_1",
+        "@rcg://proto/micro_kv_parser/node_2",
+        "@rcg://proto/micro_kv_parser/node_3"
+      ],
+      "factoids": [
+        "5. Expand `${other.key}` against already-defined keys (`KeyError` if undefined).\n\n=== ANSWER_CANVAS ===\nMODE: blank\nEXPECTED_FORMAT: pure-stdlib Python module inside a single ```python ... ``` block\nREQUIRED_SYMBOLS: parse_kv_config\nFIELD[function_signature]: def parse_kv_config(text: str) -> dict:\nFIELD[error_contracts]: ValueError on missing '=' or empty '[]'; KeyError on undefined ${ref}\n\n[Infused Cross-Section Context]\nINFUSED:"
+      ],
+      "status": "settled",
+      "symbols": [
+        "ANSWER_CANVAS",
+        "Context",
+        "Cross",
+        "EXPECTED_FORMAT",
+        "Expand",
+        "FIELD",
+        "INFUSED",
+        "Infused",
+        "KeyError",
+        "MODE",
+        "Python",
+        "REQUIRED_SYMBOLS",
+        "Section",
+        "ValueError",
+        "against",
+        "already"
       ],
       "updated_tick": 2
     }
