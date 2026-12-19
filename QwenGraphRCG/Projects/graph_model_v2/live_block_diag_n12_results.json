@@ -1,0 +1,180 @@
+{
+  "mode": "live_tlp1_dual_port",
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "urls": [
+    "http://127.0.0.1:8082",
+    "http://127.0.0.1:8084"
+  ],
+  "n_sections": 12,
+  "block_count": 3,
+  "block_size": 4,
+  "total_factoids": 18,
+  "total_wall_time_s": 3512.96,
+  "arms": [
+    {
+      "label": "Arm 1: 2D Pyramid (d=1)",
+      "basis": "2d",
+      "block_count": 3,
+      "sections": 12,
+      "local_depth_used": 1,
+      "global_depth_used": 4,
+      "call_counts": {
+        "local_up": 11,
+        "global_up": 10,
+        "global_down": 22,
+        "local_down": 12
+      },
+      "total_calls": 56,
+      "batched_steps": 10,
+      "wall_time_s": 1117.5,
+      "score": {
+        "total_matched": 15,
+        "total_factoids": 18,
+        "recall": 0.8333,
+        "t1_hits": 11,
+        "t1_total": 12,
+        "t2_hits": 4,
+        "t2_total": 6,
+        "tier_hits": {
+          "T1": 11,
+          "T2_B0": 2,
+          "T2_B1": 0,
+          "T2_B2": 2
+        },
+        "matched": [
+          "T1_0",
+          "T1_1",
+          "T1_2",
+          "T1_3",
+          "T1_4",
+          "T1_5",
+          "T1_6",
+          "T1_8",
+          "T1_9",
+          "T1_10",
+          "T1_11",
+          "T2_B0_ARITH",
+          "T2_B0_CONFLICT",
+          "T2_B2_CONFLICT",
+          "T2_B2_ARITH"
+        ],
+        "missed": [
+          "T1_7",
+          "T2_B1_ARITH",
+          "T2_B1_TYPE"
+        ]
+      },
+      "distilled_output": "- **ShardRouter.SHARD_BASE = 45**: Base virtual shard count per cluster tier.\n- **AuthGate.TOKEN_TTL = 180 seconds**: Strict token expiration without grace window.\n- **IngestMux.RING_SLOTS = 128**: Allocates fixed lock-free ingress buffers on each worker thread for deterministic bounded backpressure under burst load.\n- **DeltaCodec.WINDOW_SIZE = 512**: Fixed window size for delta encoding used across both branches.\n- **CacheWarmup.PREFETCH_KB = 768**: Fixed prefetch size in kilobytes.\n- **LeaseStore.EPOCH_LIMIT = 900**: Bounds maximum logical lease generations in active memory.\n- **EventEmitter.EMIT_TYPE = RawLedgerFrame**: Fixed event type for raw ledger frames.\n- **ReplicaNode.REPLICA_FACTOR = 6**: Synchronous partition replicas.\n- **ReplicaNode.TOTAL_SHARDS = 270**: Total shards per replica factor.\n- **SessionGC.SWEEP_INTERVAL = 240 seconds**: Triggers background session cleanup.\n- **LedgerBatch.BATCH_QUANTUM = 32**: Number of atomic records per micro-batch unit.\n- **JournalSync.WAL_SYNC_MS = 65 ms**: Fixed WAL sync interval in milliseconds.\n- **BillingMeter.UNIT_TARIFF = 150**: Fixed unit tariff for billing.\n- **IndexCompactor.MERGE_FANIN = 14**: Fixed merge fan-in for index compactor.\n- **SloWatch.P99_BUDGET_MS = 40 milliseconds**: Hard commit latency ceiling.\n- **TierPolicy.SURCHARGE_MULT = 4**: Surcharge multiplier for billing.\n- **TierPolicy.TOTAL_FEE = 600**: Total fee calculated based on unit tariff and surcharge multiplier.\n- **RetryQueue.BACKOFF_CAP_MS = 1200**: Limits exponential jittered retry delay for idempotent RPC dispatches.\n- **Endianness = BIG_ENDIAN**: Endianness setting.\n- **Error Classes: IdempotentRpcException, ExponentialBackoffExceededException**: Specific error classes.\n- **Cross-Cutting Invariants: DeterministicBoundedBackpressure, ConsistentRetryDelay**: Invariants ensuring consistent behavior."
+    },
+    {
+      "label": "Arm 2: Coarse Block-3D (B=3)",
+      "basis": "block_3d",
+      "block_count": 3,
+      "sections": 12,
+      "local_depth_used": 1,
+      "global_depth_used": 2,
+      "call_counts": {
+        "local_up": 9,
+        "global_up": 8,
+        "global_down": 0,
+        "local_down": 12
+      },
+      "total_calls": 30,
+      "batched_steps": 6,
+      "wall_time_s": 652.64,
+      "score": {
+        "total_matched": 17,
+        "total_factoids": 18,
+        "recall": 0.9444,
+        "t1_hits": 12,
+        "t1_total": 12,
+        "t2_hits": 5,
+        "t2_total": 6,
+        "tier_hits": {
+          "T1": 12,
+          "T2_B0": 1,
+          "T2_B1": 2,
+          "T2_B2": 2
+        },
+        "matched": [
+          "T1_0",
+          "T1_1",
+          "T1_2",
+          "T1_3",
+          "T1_4",
+          "T1_5",
+          "T1_6",
+          "T1_7",
+          "T1_8",
+          "T1_9",
+          "T1_10",
+          "T1_11",
+          "T2_B0_CONFLICT",
+          "T2_B1_ARITH",
+          "T2_B1_TYPE",
+          "T2_B2_CONFLICT",
+          "T2_B2_ARITH"
+        ],
+        "missed": [
+          "T2_B0_ARITH"
+        ]
+      },
+      "distilled_output": "- **ShardRouter.SHARD_BASE = 45**: Base virtual shard count per cluster tier.\n- **AuthGate.TOKEN_TTL = 180 seconds**: Strict token expiration without grace window.\n- **IngestMux.RING_SLOTS = 128**: Fixed lock-free ingress buffers per worker thread.\n- **LeaseStore.EPOCH_LIMIT = 900**: Maximum logical lease generations retained in active memory.\n- **ReplicaNode.REPLICA_FACTOR = 6**: Synchronous partition replicas.\n- **ReplicaNode.TOTAL_SHARDS = 2070**: Total shards per replica factor.\n- **SessionGC.SWEEP_INTERVAL = 240 seconds**: Background session cleanup interval.\n- **LedgerBatch.BATCH_QUANTUM = 32**: Batch quantum for ledger batches.\n- **EventEmitter.EMIT_TYPE = RawLedgerFrame**: Type of emitted events.\n- **DeltaCodec.WINDOW_SIZE = 512**: Sliding dictionary frame span in kilobytes.\n- **IndexCompactor.MERGE_FANIN = 14**: Caps the number of simultaneous SSTable streams merged per compaction pass.\n- **StreamCap.MAX_QUANTA = 8**: Maximum quanta per worker.\n- **AuditSink.INGEST_TYPE = VerifiedLedgerFrame**: Type of ingested data.\n- **JournalSync.WAL_SYNC_MS = 65 milliseconds**: Worst-case synchronous fsync duration for journaling operations.\n- **BillingMeter.UNIT_TARIFF = 150 millicents/block**: Base millicent rate per committed block for billing calculations.\n- **CacheWarmup.PREFETCH_KB = 768 KB**: Prefetched read-ahead pages during cold node recovery.\n- **RetryQueue.BACKOFF_CAP_MS = 1200 ms**: Maximum exponential jittered retry delay for idempotent RPC dispatches.\n- **SloWatch.P99_BUDGET_MS = 40 milliseconds**: Hard commit latency ceiling.\n- **TierPolicy.SURCHARGE_MULT = 4**: Surcharge multiplier for billing.\n- **TierPolicy.TOTAL_FEE = 600 millicents/block**: Total fee based on unit tariff and surcharge multiplier.\n- **StreamCap.MAX_ITEMS = 256**: Maximum items per worker based on batch quantum and max quanta."
+    },
+    {
+      "label": "Arm 3: True Block-Diag 3D (B=3, M=4, d=1)",
+      "basis": "block_diag_3d",
+      "block_count": 3,
+      "sections": 12,
+      "local_depth_used": 1,
+      "global_depth_used": 4,
+      "call_counts": {
+        "local_up": 48,
+        "global_up": 47,
+        "global_down": 3,
+        "local_down": 12
+      },
+      "total_calls": 111,
+      "batched_steps": 10,
+      "wall_time_s": 1742.83,
+      "score": {
+        "total_matched": 15,
+        "total_factoids": 18,
+        "recall": 0.8333,
+        "t1_hits": 12,
+        "t1_total": 12,
+        "t2_hits": 3,
+        "t2_total": 6,
+        "tier_hits": {
+          "T1": 12,
+          "T2_B0": 2,
+          "T2_B1": 0,
+          "T2_B2": 1
+        },
+        "matched": [
+          "T1_0",
+          "T1_1",
+          "T1_2",
+          "T1_3",
+          "T1_4",
+          "T1_5",
+          "T1_6",
+          "T1_7",
+          "T1_8",
+          "T1_9",
+          "T1_10",
+          "T1_11",
+          "T2_B0_ARITH",
+          "T2_B0_CONFLICT",
+          "T2_B2_CONFLICT"
+        ],
+        "missed": [
+          "T2_B1_ARITH",
+          "T2_B1_TYPE",
+          "T2_B2_ARITH"
+        ]
+      },
+      "distilled_output": "- **ShardRouter.SHARD_BASE = 45** (integer, virtual shard count per cluster tier)\n- **AuthGate.TOKEN_TTL = 180** seconds (integer, token expiration time)\n- **IngestMux.RING_SLOTS = 128** (integer, ring slots for load balancing)\n- **LeaseStore.EPOCH_LIMIT = 900** (integer, maximum lease generations retained)\n- **ReplicaNode.REPLICA_FACTOR = 6** (integer, replication factor)\n- **SessionGC.SWEEP_INTERVAL = 240** seconds (integer, session garbage collection interval)\n- **LedgerBatch.BATCH_QUANTUM = 32** (integer, batch quantum for ledger batches)\n- **DeltaCodec.WINDOW_SIZE = 512** (kilobytes, sliding dictionary frame span)\n- **IndexCompactor.MERGE_FANIN = 14** (streams, merge fan-in for index compaction)\n- **StreamCap.MAX_QUANTS = 8** (integer, maximum number of quanta)\n- **JournalSync.WAL_SYNC_MS = 65** (milliseconds, WAL sync interval)\n- **BillingMeter.UNIT_TARIFF = 150** (millicents, unit tariff for billing)\n- **CacheWarmup.PREFETCH_KB = 768** (kilobytes, read-ahead cache size)\n- **RetryQueue.BACKOFF_CAP_MS = 1200** (milliseconds, backoff cap for retry queue)\n- **SloWatch.P99_BUDGET_MS = 40** milliseconds (hard commit latency ceiling)\n- **TierPolicy.SURCHARGE_MULT = 4** (integer, surcharge multiplier)\n- **AuditSink.INGEST_TYPE = VerifiedLedgerFrame** (data ingestion type)\n- **TOTAL_SHARDS = 45 * 6 = 270** (integer, total number of shards)\n- **TOTAL_FEE = BillingMeter.UNIT_TARIFF * TierPolicy.SURCHARGE_MULT** (double, total fee calculation)\n- **Token expiration without grace window for security**\n- **Timing conflicts between AuthGate.TOKEN_TTL and SessionGC.SWEEP_INTERVAL require resolution**\n- **Ring slots allocate fixed lock-free ingress buffers on each worker thread**\n- **Correct use of LeaseStore.EPOCH_LIMIT in timing calculations**\n- **BATCH_QUANTUM consistency across LedgerBatch"
+    }
+  ]
+}
