@@ -300,6 +300,20 @@ class KnowledgeRCGScaffold:
 
         return self._register_and_encode_nodes(new_nodes)
 
+    @staticmethod
+    def _extract_domain_tokens(text: str, extra_tokens: Optional[Sequence[str]] = None) -> set[str]:
+        stop = {
+            "the", "and", "for", "with", "from", "that", "this", "when", "into", "else",
+            "title", "toc", "links", "verdict", "fail", "pass", "expected", "got", "error",
+            "assertionerror", "none", "true", "false", "dict", "str", "int", "bool",
+        }
+        toks = {t.lower() for t in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", text or "") if t.lower() not in stop}
+        for et in extra_tokens or ():
+            for sub in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", str(et)):
+                if sub.lower() not in stop:
+                    toks.add(sub.lower())
+        return toks
+
     def match_task_latents(
         self,
         task_latents: Sequence[LatentHandle],
@@ -307,21 +321,72 @@ class KnowledgeRCGScaffold:
         top_k: int = 2,
         min_sim: float = -1.0,
         exclude_coords: Optional[Sequence[str]] = None,
+        seed_coords: Optional[Sequence[str]] = None,
     ) -> Dict[int, List[Tuple[str, float]]]:
-        """Rank prior skeleton nodes per task latent via `sig64` cosine similarity."""
+        """Rank prior skeleton nodes via mean-centered `sig64` cosine + lexical + wikilink proximity."""
         matches: Dict[int, List[Tuple[str, float]]] = {}
         excluded = set(exclude_coords or ())
         candidates = [n for n in self.skeleton_nodes.values() if n.coord not in excluded]
-        if not candidates:
-            candidates = list(self.skeleton_nodes.values())
+        sec_candidates = [n for n in candidates if n.level >= 1]
+        if sec_candidates:
+            candidates = sec_candidates
+        elif not candidates:
+            all_secs = [n for n in self.skeleton_nodes.values() if n.level >= 1]
+            candidates = all_secs or list(self.skeleton_nodes.values())
+
+        # Isotropic mean-centering removes the shared embedding mean direction across skeleton nodes
+        all_vecs = [n.sig64 for n in self.skeleton_nodes.values() if n.sig64]
+        dim = len(all_vecs[0]) if all_vecs else 0
+        mean_sig64 = (
+            [sum(v[d] for v in all_vecs) / float(len(all_vecs)) for d in range(dim)]
+            if dim > 0
+            else []
+        )
+
+        # Wikilink + parent graph neighborhood around already-touched seed_coords
+        seed_set = set(seed_coords or ())
+        seed_parents: set[str] = set()
+        seed_neighbors: set[str] = set()
+        for sc in seed_set:
+            snode = self.skeleton_nodes.get(sc)
+            if snode is None:
+                continue
+            if snode.parent:
+                seed_parents.add(snode.parent)
+            for lk in snode.wikilinks:
+                seed_neighbors.add(lk)
+
         for idx, h in enumerate(task_latents):
+            q_centered = (
+                [float(h.sig64[d]) - mean_sig64[d] for d in range(dim)]
+                if dim > 0 and len(h.sig64) == dim
+                else list(h.sig64)
+            )
+            q_tokens = self._extract_domain_tokens(getattr(h, "source_text", ""), getattr(h, "top_tokens", None))
             scored: List[Tuple[float, int, str]] = []
             for node in candidates:
-                sim = cosine_sim_sig64(h.sig64, node.sig64)
-                if sim >= min_sim:
-                    scored.append((sim, node.level, node.coord))
+                n_centered = (
+                    [float(node.sig64[d]) - mean_sig64[d] for d in range(dim)]
+                    if dim > 0 and len(node.sig64) == dim
+                    else list(node.sig64)
+                )
+                sim = cosine_sim_sig64(q_centered, n_centered)
+                node_tokens = self._extract_domain_tokens(
+                    f"{node.title} {' '.join(node.toc_path)} {node.hydration_prose}",
+                    node.top_tokens,
+                )
+                lex_bonus = 0.08 * min(4, len(q_tokens & node_tokens))
+                in_graph = (
+                    node.coord in seed_neighbors
+                    or (bool(node.parent) and node.parent in seed_parents)
+                    or any(lk in seed_set for lk in node.wikilinks)
+                )
+                graph_bonus = 0.10 if in_graph else 0.0
+                total_score = sim + lex_bonus + graph_bonus
+                if total_score >= min_sim:
+                    scored.append((total_score, node.level, node.coord))
             scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-            matches[idx] = [(coord, round(sim, 4)) for (sim, _, coord) in scored[: max(1, int(top_k))]]
+            matches[idx] = [(coord, round(sc, 4)) for (sc, _, coord) in scored[: max(1, int(top_k))]]
         return matches
 
     def hydrate_node_on_demand(
@@ -362,9 +427,15 @@ class KnowledgeRCGScaffold:
         hydrate: bool = True,
         prose_provider: Optional[Callable[[KnowledgeSkeletonNode], str]] = None,
         exclude_coords: Optional[Sequence[str]] = None,
+        seed_coords: Optional[Sequence[str]] = None,
     ) -> Dict[str, Any]:
         """Attach `@rcg://proto/<task_branch>/node_i` to top-k prior skeleton nodes and lazily hydrate them."""
-        ranked = self.match_task_latents(task_latents, top_k=top_k, exclude_coords=exclude_coords)
+        ranked = self.match_task_latents(
+            task_latents,
+            top_k=top_k,
+            exclude_coords=exclude_coords,
+            seed_coords=seed_coords,
+        )
         attached_edges: List[Tuple[str, str, float]] = []
         touched_coords: List[str] = []
         hydrated_handles: List[LatentHandle] = []
