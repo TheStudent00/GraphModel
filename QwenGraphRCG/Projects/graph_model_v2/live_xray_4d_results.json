@@ -1,13 +1,13 @@
 {
-  "mode": "mock",
-  "model": "Mock4DBackend",
+  "mode": "live",
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
   "b1_results": [
     {
       "benchmark": "b1_3body_xray",
       "arm": "arm1_2d",
       "calls": 19,
       "batch_calls": 6,
-      "elapsed_s": 0.002,
+      "elapsed_s": 139.501,
       "arm_stats": {
         "k_sections": 5,
         "pyramid_sections": 5,
@@ -19,81 +19,6 @@
           "global_down": 6,
           "local_down": 5
         }
-      },
-      "score": {
-        "total_hits": 5,
-        "total_possible": 12,
-        "t1_hits": 5,
-        "t1_total": 5,
-        "t2_hits": 0,
-        "t2_total": 3,
-        "t3_hits": 0,
-        "t3_total": 4,
-        "per_factoid": {
-          "F1_0": true,
-          "F1_1": true,
-          "F1_2": true,
-          "F1_3": true,
-          "F1_4": true,
-          "F2_1": false,
-          "F2_2": false,
-          "F2_3": false,
-          "F3_1": false,
-          "F3_2": false,
-          "F3_3": false,
-          "F3_4": false
-        }
-      },
-      "distilled_excerpt": "IngressQuota.BASE_TOKENS = 40\nDrainRate.PER_SECOND = 12\nBurstGate.MULTIPLIER = 3\nDispatchHop.BASE_MS = 18\nAuditPolicy.PENALTY_OFFSET = 15"
-    },
-    {
-      "benchmark": "b1_3body_xray",
-      "arm": "arm2_3d_pairs",
-      "calls": 40,
-      "batch_calls": 14,
-      "elapsed_s": 0.001,
-      "arm_stats": {
-        "k_sections": 5,
-        "base_tuples": 10,
-        "max_fan_in": 4
-      },
-      "score": {
-        "total_hits": 8,
-        "total_possible": 12,
-        "t1_hits": 5,
-        "t1_total": 5,
-        "t2_hits": 3,
-        "t2_total": 3,
-        "t3_hits": 0,
-        "t3_total": 4,
-        "per_factoid": {
-          "F1_0": true,
-          "F1_1": true,
-          "F1_2": true,
-          "F1_3": true,
-          "F1_4": true,
-          "F2_1": true,
-          "F2_2": true,
-          "F2_3": true,
-          "F3_1": false,
-          "F3_2": false,
-          "F3_3": false,
-          "F3_4": false
-        }
-      },
-      "distilled_excerpt": "IngressQuota.BASE_TOKENS = 40\nDrainRate.PER_SECOND = 12\nBurstGate.MULTIPLIER = 3\nDispatchHop.BASE_MS = 18\nAuditPolicy.PENALTY_OFFSET = 15\nRAW_BURST_PRODUCT = 120; CLUSTER_STATUS = HIGH_GAIN\nBASE_STEP_LATENCY_MS = 43\nWEIGHT_MOD = 28"
-    },
-    {
-      "benchmark": "b1_3body_xray",
-      "arm": "arm3_4d_hypercube_8way",
-      "calls": 52,
-      "batch_calls": 5,
-      "elapsed_s": 0.001,
-      "arm_stats": {
-        "k_sections": 5,
-        "base_tuples": 10,
-        "hypercube_8way_calls": 36,
-        "max_fan_in": 8
       },
       "score": {
         "total_hits": 10,
@@ -114,33 +39,32 @@
           "F2_2": true,
           "F2_3": true,
           "F3_1": true,
-          "F3_2": false,
+          "F3_2": true,
           "F3_3": false,
-          "F3_4": true
+          "F3_4": false
         }
       },
-      "distilled_excerpt": "IngressQuota.BASE_TOKENS = 40\nDrainRate.PER_SECOND = 12\nBurstGate.MULTIPLIER = 3\nDispatchHop.BASE_MS = 18\nAuditPolicy.PENALTY_OFFSET = 15\nRAW_BURST_PRODUCT = 120; CLUSTER_STATUS = HIGH_GAIN\nBASE_STEP_LATENCY_MS = 43\nWEIGHT_MOD = 28\nEffectiveBurstCap = 105\nGuardedSlackTokens = 68"
+      "distilled_excerpt": "| Quantity                          | Value                |\n|-----------------------------------|----------------------|\n| IngressQuota.BASE_TOKENS          | 40                   |\n| DrainRate.PER_SECOND              | 12                   |\n| BurstGate.MULTIPLIER              | 3                    |\n| DispatchHop.BASE_MS               | 18                   |\n| AuditPolicy.PENALTY_OFFSET        | 15                   |\n| RAW_BURST_PRODUCT                 | 120                  |\n| CLUSTER_STATUS                    | HIGH_GAIN            |\n| BASE_STEP_LATENCY_MS              | 43           "
     },
     {
       "benchmark": "b1_3body_xray",
-      "arm": "arm4_4d_collapsed_2way",
+      "arm": "arm2_3d_pairs",
       "calls": 40,
-      "batch_calls": 19,
-      "elapsed_s": 0.001,
+      "batch_calls": 14,
+      "elapsed_s": 428.6,
       "arm_stats": {
         "k_sections": 5,
         "base_tuples": 10,
-        "triples_per_section": 6,
-        "max_fan_in": 3
+        "max_fan_in": 4
       },
       "score": {
-        "total_hits": 12,
+        "total_hits": 9,
         "total_possible": 12,
         "t1_hits": 5,
         "t1_total": 5,
         "t2_hits": 3,
         "t2_total": 3,
-        "t3_hits": 4,
+        "t3_hits": 1,
         "t3_total": 4,
         "per_factoid": {
           "F1_0": true,
@@ -152,12 +76,88 @@
           "F2_2": true,
           "F2_3": true,
           "F3_1": true,
+          "F3_2": false,
+          "F3_3": false,
+          "F3_4": false
+        }
+      },
+      "distilled_excerpt": "Here is the structured invariant table with the exact literal/computed values:\n\n| Quantity                    | Value                          |\n|-----------------------------|----------------------------------|\n| IngressQuota.BASE_TOKENS    | 40                               |\n| DrainRate.PER_SECOND          | 12                               |\n| BurstGate.MULTIPLIER        | 3                                |\n| DispatchHop.BASE_MS           | 18                               |\n| AuditPolicy.PENALTY_OFFSET    | 15                               |\n| RAW_BURST_PRODUCT             | 120          "
+    },
+    {
+      "benchmark": "b1_3body_xray",
+      "arm": "arm3_4d_hypercube_8way",
+      "calls": 52,
+      "batch_calls": 5,
+      "elapsed_s": 309.263,
+      "arm_stats": {
+        "k_sections": 5,
+        "base_tuples": 10,
+        "hypercube_8way_calls": 36,
+        "max_fan_in": 8
+      },
+      "score": {
+        "total_hits": 11,
+        "total_possible": 12,
+        "t1_hits": 5,
+        "t1_total": 5,
+        "t2_hits": 2,
+        "t2_total": 3,
+        "t3_hits": 4,
+        "t3_total": 4,
+        "per_factoid": {
+          "F1_0": true,
+          "F1_1": true,
+          "F1_2": true,
+          "F1_3": true,
+          "F1_4": true,
+          "F2_1": false,
+          "F2_2": true,
+          "F2_3": true,
+          "F3_1": true,
           "F3_2": true,
           "F3_3": true,
           "F3_4": true
         }
       },
-      "distilled_excerpt": "{\"IngressQuota.BASE_TOKENS\": 40, \"DrainRate.PER_SECOND\": 12, \"BurstGate.MULTIPLIER\": 3, \"DispatchHop.BASE_MS\": 18, \"AuditPolicy.PENALTY_OFFSET\": 15, \"RAW_BURST_PRODUCT\": 120, \"CLUSTER_STATUS\": \"HIGH_GAIN\", \"BASE_STEP_LATENCY_MS\": 43, \"WEIGHT_MOD\": 28, \"EffectiveBurstCap\": 105, \"ScaledDrainQuota\": 84, \"MaxRetryLatencyMs\": 215, \"GuardedSlackTokens\": 68}"
+      "distilled_excerpt": "Here is the structured invariant table with the exact literal/computed values for all 12 quantities:\n\n| Quantity                    | Value                          |\n|-----------------------------|----------------------------------|\n| IngressQuota.BASE_TOKENS    | 40                               |\n| DrainRate.PER_SECOND        | 12                               |\n| BurstGate.MULTIPLIER        | 3                                |\n| DispatchHop.BASE_MS         | 18                               |\n| AuditPolicy.PENALTY_OFFSET  | 15                               |\n| RAW_BURST_PRODUCT           |"
+    },
+    {
+      "benchmark": "b1_3body_xray",
+      "arm": "arm4_4d_collapsed_2way",
+      "calls": 40,
+      "batch_calls": 19,
+      "elapsed_s": 618.39,
+      "arm_stats": {
+        "k_sections": 5,
+        "base_tuples": 10,
+        "triples_per_section": 6,
+        "max_fan_in": 3
+      },
+      "score": {
+        "total_hits": 9,
+        "total_possible": 12,
+        "t1_hits": 5,
+        "t1_total": 5,
+        "t2_hits": 3,
+        "t2_total": 3,
+        "t3_hits": 1,
+        "t3_total": 4,
+        "per_factoid": {
+          "F1_0": true,
+          "F1_1": true,
+          "F1_2": true,
+          "F1_3": true,
+          "F1_4": true,
+          "F2_1": true,
+          "F2_2": true,
+          "F2_3": true,
+          "F3_1": true,
+          "F3_2": false,
+          "F3_3": false,
+          "F3_4": false
+        }
+      },
+      "distilled_excerpt": "| Quantity                          | Value                |\n|-----------------------------------|----------------------|\n| IngressQuota.BASE_TOKENS          | 40                   |\n| DrainRate.PER_SECOND              | 12                   |\n| BurstGate.MULTIPLIER              | 3                    |\n| DispatchHop.BASE_MS               | 18                   |\n| AuditPolicy.PENALTY_OFFSET        | 15                   |\n| RAW_BURST_PRODUCT                 | 120                  |\n| CLUSTER_STATUS                    | HIGH_GAIN            |\n| BASE_STEP_LATENCY_MS              | 43           "
     }
   ],
   "b2_results": [
@@ -166,7 +166,7 @@
       "arm": "arm1_2d",
       "calls": 26,
       "batch_calls": 8,
-      "elapsed_s": 0.102,
+      "elapsed_s": 131.173,
       "arm_stats": {
         "k_sections": 6,
         "pyramid_sections": 6,
@@ -179,64 +179,64 @@
           "local_down": 6
         }
       },
-      "passed": true,
-      "tests_passed": 6,
+      "passed": false,
+      "tests_passed": 5,
       "tests_total": 6,
-      "report": "6/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: PASS (OK)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
-      "code_chars": 2085
+      "report": "5/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: FAIL (AssertionError: t5 expected KeyError for undefined interpolation)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
+      "code_chars": 1834
     },
     {
       "benchmark": "b2_micro_kv_slice",
       "arm": "arm2_3d_pairs",
       "calls": 54,
       "batch_calls": 22,
-      "elapsed_s": 0.052,
+      "elapsed_s": 676.901,
       "arm_stats": {
         "k_sections": 6,
         "base_tuples": 15,
         "max_fan_in": 4
       },
-      "passed": true,
-      "tests_passed": 6,
+      "passed": false,
+      "tests_passed": 2,
       "tests_total": 6,
-      "report": "6/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: PASS (OK)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
-      "code_chars": 2085
+      "report": "2/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: FAIL (AssertionError: t2 expected {'env': 'prod', 'db.host': 'localhost', 'db.port': 5432, 'cache.ttl': 60}, got {'env': 'prod', 'db': {'host': 'localhost', 'port': 5432}, 'cache': {'ttl': 60}})\n  - t3_missing_equals_error: FAIL (AssertionError: t3 expected ValueError for missing '=')\n  - t4_types_quotes_and_inline_comments: FAIL (AssertionError: t4 expected offset=-12 (int), got '-12')\n  - t5_interpolation_and_missing_key: FAIL (KeyError: 'Missing key: db.host')\n  - t6_empty_and_escaped_quotes: PASS (OK)",
+      "code_chars": 2368
     },
     {
       "benchmark": "b2_micro_kv_slice",
       "arm": "arm3_4d_hypercube_8way",
       "calls": 63,
       "batch_calls": 5,
-      "elapsed_s": 0.07,
+      "elapsed_s": 376.131,
       "arm_stats": {
         "k_sections": 6,
         "base_tuples": 20,
         "hypercube_8way_calls": 36,
         "max_fan_in": 8
       },
-      "passed": true,
-      "tests_passed": 6,
+      "passed": false,
+      "tests_passed": 2,
       "tests_total": 6,
-      "report": "6/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: PASS (OK)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
-      "code_chars": 2085
+      "report": "2/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: FAIL (AssertionError: t2 expected {'env': 'prod', 'db.host': 'localhost', 'db.port': 5432, 'cache.ttl': 60}, got {'env': 'prod', 'db': {'host': 'localhost', 'port': 5432}, 'cache': {'ttl': 60}})\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: FAIL (AssertionError: t4 expected note='hello world', got 'hello world # inline comment')\n  - t5_interpolation_and_missing_key: FAIL (AssertionError: t5 expected db.dsn='127.0.0.1:5432', got None)\n  - t6_empty_and_escaped_quotes: FAIL (AssertionError: t6 expected msg='say \"hi\"\\\\ok', got 'say \"hi\"ok')",
+      "code_chars": 1940
     },
     {
       "benchmark": "b2_micro_kv_slice",
       "arm": "arm4_4d_collapsed_2way",
       "calls": 80,
       "batch_calls": 28,
-      "elapsed_s": 0.087,
+      "elapsed_s": 972.522,
       "arm_stats": {
         "k_sections": 6,
         "base_tuples": 20,
         "triples_per_section": 10,
         "max_fan_in": 3
       },
-      "passed": true,
-      "tests_passed": 6,
+      "passed": false,
+      "tests_passed": 5,
       "tests_total": 6,
-      "report": "6/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: PASS (OK)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
-      "code_chars": 2085
+      "report": "5/6 tests passed\n  - t1_basic_and_comments: PASS (OK)\n  - t2_sections_and_empty_section_error: PASS (OK)\n  - t3_missing_equals_error: PASS (OK)\n  - t4_types_quotes_and_inline_comments: PASS (OK)\n  - t5_interpolation_and_missing_key: FAIL (AssertionError: t5 expected KeyError for undefined interpolation)\n  - t6_empty_and_escaped_quotes: PASS (OK)",
+      "code_chars": 2351
     }
   ]
 }
