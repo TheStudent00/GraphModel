@@ -223,3 +223,19 @@ To combine `Directed-3D`'s subject-anchored quarantine with `Block-3D`'s compute
 1. **Symmetric Upper-Triangle Extraction (`K(K-1)/2` cells):** Compute each unordered pair `{i, j}` **once** (`50%` fewer pair calls than `Directed-3D`'s `K(K-1)` off-diagonals) using an affirmative fact/coupling schema (no single-token `NO_COUPLING` shortcut; emit explicit `COUPLED_FACTS` or `INDEPENDENT_FACTS` summary).
 2. **Subject-Relative Anchor Projection (`K` Upward Collapse Pyramids) + Mandatory `z = 0` Raw-Leaf Re-Grounding:** During row `i`'s collapse, project each incident cell `{min(i, j), max(i, j)}` onto anchor `S_i` alongside `T[i, i]`, and **always terminate with a downward `local_infuser` pass against verbatim `sections[i]`** so local boundary operators (`>` vs `>=`) and exception contracts are never lost.
 3. **`RCG` Seam Rotation on `VERDICT: FAIL`:** When `lab_module` returns `VERDICT: FAIL` under `Block-3D`, use `RCG` coupling-distance residuals between failed test assertions and section signatures to **rotate super-section boundaries** on the next repair tick, bringing previously separated cross-block dependencies into the same `3D` block at `O(K^2 / B)` cost.
+
+---
+
+## Addendum — Default `Block-3D` Paradigm Adoption & `z = 0` Re-Grounding Validation
+
+Following `@dee`'s sign-off, `FiveModuleMind` now defaults `input_module` to `pyramid_basis="block_3d"` (`input_block_count=4`, while keeping `coder_module` and downstream modules on `"2d"`), and `_forward_directed_3d` now executes the same downward `z = 0` `local_infuser` raw-leaf re-grounding pass as `_forward_block_3d`.
+
+### Live Colab A100 Verification (`SCATTERED_LEDGER_SPEC`, `Qwen/Qwen2.5-Coder-7B-Instruct`)
+
+| Arm | Input Basis | Coder Basis | INTSUM | First-Shot Test | Best Test | Ticks Run / To Pass | Total LLM Calls | Wall Time (s) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Out-of-the-box `FiveModuleMind()` | `block_3d` -> `block_3d` | `2d` -> `2d` | 8/8 | 7/8 | 7/8 | 6 / None | 200 | 1175.35 |
+| Re-grounded `directed_3d` | `directed_3d` -> `directed_3d` | `2d` -> `2d` | 8/8 | 4/8 | 4/8 | 4 / None | 149 | 709.78 |
+
+- Results artifact: `Projects/graph_model_v2/live_default_block3d_and_regrounded_directed3d.json`
+- `directed_3d` `z = 0` re-grounding telemetry: `call_counts={'local_up': 7, 'global_up': 48, 'global_down': 0, 'local_down': 7}`, `local_infusion_calls_per_layer=[7]`.
