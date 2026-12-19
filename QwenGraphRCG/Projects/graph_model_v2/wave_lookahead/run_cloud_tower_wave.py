@@ -68,6 +68,10 @@ class MockMicroKVBackend:
             return "MIXED_GLOBAL: " + " | ".join(ln.strip()[:60] for ln in user_prompt.splitlines()[:4] if ln.strip())
         if role in ("local_infuser", "global_infuser"):
             return "INFUSED: " + user_prompt.splitlines()[-2][:100]
+        if role in ("block_3d_diag", "directed_3d_diag"):
+            return "DIAG_3D: " + user_prompt.splitlines()[-1][:80]
+        if role in ("block_3d_pair", "directed_3d_off"):
+            return "COMPARE: aligned.\nFACTOID: [RESOLVED] parse_kv_config invariants."
         if role.startswith("coder_cluster_liaison.") or role.startswith("lab_cluster_liaison.") or role.startswith("output_cluster_liaison."):
             return f"[STAFF_REPORT {role}]\nVerified micro_kv_parser scope.\nETA_TICKS: 1 | FUND_SHARE: 0.5 | PRIORITY: 1.0"
         if role == "input_module.service":

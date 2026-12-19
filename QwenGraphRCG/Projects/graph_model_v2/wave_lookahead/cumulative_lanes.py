@@ -1116,6 +1116,8 @@ class CumulativeFiveModuleMind(gm2.FiveModuleMind):
                 aor=old.aor,
                 parent_module=old.parent_module,
                 doc_form=old.doc_form,
+                pyramid_basis=old.active_pyramid_basis,
+                block_count=old.service.block_count,
                 enable_c2=enable_c2,
                 enable_c3=enable_c3,
                 enable_c4=enable_c4,
