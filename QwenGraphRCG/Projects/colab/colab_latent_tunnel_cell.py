@@ -306,13 +306,22 @@ if START_OPENAI_TUNNEL:
         else:
             use_4bit = (quant_mode == '4bit')
 
+        # Shim legacy transformers v4 helpers removed in transformers v5 if remote code is ever invoked
+        import transformers.utils.import_utils as _iutils
+        for _fn in ('is_torch_fx_available', 'is_flash_attn_greater_or_equal_2_10'):
+            if not hasattr(_iutils, _fn):
+                setattr(_iutils, _fn, lambda *a, **kw: False)
+
         print(f'[switch_model] Loading {target_model_id} (vram={vram_gb:.1f}GB, use_4bit={use_4bit}, dtype={compute_dtype})...')
-        tok = AutoTokenizer.from_pretrained(target_model_id, trust_remote_code=True)
+        try:
+            tok = AutoTokenizer.from_pretrained(target_model_id, trust_remote_code=False)
+        except Exception:
+            tok = AutoTokenizer.from_pretrained(target_model_id, trust_remote_code=True)
         if getattr(tok, 'pad_token_id', None) is None and getattr(tok, 'eos_token_id', None) is not None:
             tok.pad_token = tok.eos_token
-        load_kw = dict(trust_remote_code=True, device_map='auto')
+        base_kw = dict(device_map='auto')
         if use_4bit:
-            load_kw['quantization_config'] = BitsAndBytesConfig(
+            base_kw['quantization_config'] = BitsAndBytesConfig(
                 load_in_4bit=True,
                 bnb_4bit_quant_type='nf4',
                 bnb_4bit_compute_dtype=compute_dtype,
@@ -320,13 +329,23 @@ if START_OPENAI_TUNNEL:
             )
             q_label = f'4bit-nf4-{str(compute_dtype).split(".")[-1]}'
         else:
-            load_kw['torch_dtype'] = compute_dtype
+            base_kw['dtype'] = compute_dtype
             q_label = str(compute_dtype).split('.')[-1]
 
-        try:
-            mdl = AutoModelForCausalLM.from_pretrained(target_model_id, attn_implementation='eager', **load_kw)
-        except TypeError:
-            mdl = AutoModelForCausalLM.from_pretrained(target_model_id, **load_kw)
+        # Try native built-in Transformers v5 class FIRST (DeepseekV2ForCausalLM & Qwen2ForCausalLM are built into transformers v5!),
+        # falling back to shimmed trust_remote_code=True only if needed.
+        mdl = None
+        for trust_rc in (False, True):
+            kw = dict(base_kw, trust_remote_code=trust_rc)
+            try:
+                mdl = AutoModelForCausalLM.from_pretrained(target_model_id, **kw)
+                print(f'[switch_model] Loaded via native={not trust_rc} class {type(mdl).__name__}')
+                break
+            except Exception as exc_first:
+                if not trust_rc:
+                    print(f'[switch_model] Native load note ({type(exc_first).__name__}: {exc_first}); trying shimmed remote code...')
+                else:
+                    raise
         mdl.eval()
 
         STATE['model'] = mdl
