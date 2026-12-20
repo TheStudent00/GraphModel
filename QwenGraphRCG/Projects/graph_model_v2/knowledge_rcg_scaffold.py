@@ -305,13 +305,20 @@ class KnowledgeRCGScaffold:
         stop = {
             "the", "and", "for", "with", "from", "that", "this", "when", "into", "else",
             "title", "toc", "links", "verdict", "fail", "pass", "expected", "got", "error",
-            "assertionerror", "none", "true", "false", "dict", "str", "int", "bool",
+            "assertionerror", "none", "true", "false", "dict",
         }
-        toks = {t.lower() for t in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", text or "") if t.lower() not in stop}
+        toks: set[str] = set()
+        raw_words = re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", text or "")
         for et in extra_tokens or ():
-            for sub in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", str(et)):
-                if sub.lower() not in stop:
-                    toks.add(sub.lower())
+            raw_words.extend(re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", str(et)))
+        for raw_w in raw_words:
+            for sub in raw_w.split("_"):
+                low = sub.lower()
+                if len(low) < 3 or low in stop:
+                    continue
+                toks.add(low)
+                if len(low) >= 5:
+                    toks.add(low[:5])
         return toks
 
     def match_task_latents(
@@ -378,14 +385,14 @@ class KnowledgeRCGScaffold:
                     f"{node.title} {' '.join(node.toc_path)} {node.hydration_prose}",
                     node.top_tokens,
                 )
-                lex_bonus = 0.08 * min(4, len(q_tokens & node_tokens))
+                lex_bonus = 0.18 * min(5, len(q_tokens & node_tokens))
                 in_graph = (
                     node.coord in seed_neighbors
-                    or (bool(node.parent) and node.parent in seed_parents)
-                    or any(lk in seed_set for lk in node.wikilinks)
+                    or (bool(node.parent) and (node.parent in seed_parents or node.parent in seed_neighbors))
+                    or any(lk in seed_set or lk in seed_parents for lk in node.wikilinks)
                 )
-                graph_bonus = 0.10 if in_graph else 0.0
-                total_score = sim + lex_bonus + graph_bonus
+                graph_bonus = 0.25 if in_graph else 0.0
+                total_score = 0.45 * sim + lex_bonus + graph_bonus
                 if total_score >= min_sim:
                     scored.append((total_score, node.level, node.coord))
             scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
