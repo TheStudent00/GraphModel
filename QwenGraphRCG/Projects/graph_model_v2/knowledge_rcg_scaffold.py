@@ -54,7 +54,7 @@ _BUILTIN_CS_MATH_PAGES: List[Dict[str, Any]] = [
         "wikilinks": ["Escape_Sequences_and_Quoting", "Type_Conversion_and_Interpolation", "Python_Stdlib_Error_Contracts"],
         "sections": [
             ("Line Filtering and Comments", 1, "Ignore blank/whitespace-only lines and full-line comments starting with '#' after leading whitespace stripping."),
-            ("INI Section Prefixes", 1, "Track active '[section]' header to namespace keys as '<section>.<key>'; top-level has no prefix; empty '[]' raises ValueError."),
+            ("INI Section Prefixes", 1, "Track active '[section]' header to namespace keys as '<section>.<key>'; top-level has no prefix; strip inner section name 'line[1:-1].strip()'; if empty (e.g. '[]' or '[  ]'), raise ValueError."),
             ("First-Equals Splitting", 1, "Require '=' on active assignment lines (else raise ValueError); split strictly on first '=' and strip key (non-empty) and value."),
         ],
     },
@@ -64,9 +64,9 @@ _BUILTIN_CS_MATH_PAGES: List[Dict[str, Any]] = [
         "title": "Escape Sequences and Quoting",
         "wikilinks": ["Config_and_Lexical_Parsing", "Type_Conversion_and_Interpolation"],
         "sections": [
-            ("Double-Quoted Literals", 1, "Values enclosed in double quotes preserve inner '#' and '=' characters literally and remain strings without scalar casting."),
+            ("Double-Quoted Literals", 1, "Detect is_quoted = len(val) >= 2 and val.startswith('\"') and val.endswith('\"') FIRST before any '#' stripping; unescape '\\\"' -> '\"' and '\\\\' -> '\\' in a single pass, preserve inner '#' and '=', expand '${ref}' variables inside the string (raising KeyError if missing), and return str without bool/int casting."),
             ("Backslash Unescaping", 1, "Inside double-quoted strings, scan escapes in one pass so '\\\"' becomes '\"' and '\\\\' becomes '\\' without double-unescaping."),
-            ("Unquoted Inline Comments", 1, "For unquoted values, strip trailing '#' comments and whitespace BEFORE variable interpolation or int/bool casting."),
+            ("Unquoted Inline Comments", 1, "ONLY when not is_quoted, strip trailing '#...' inline comments (val.split('#', 1)[0].strip()) BEFORE expanding '${ref}' variables and BEFORE casting bool ('true'/'false') or signed int ('^-?\\d+$')."),
         ],
     },
     {
