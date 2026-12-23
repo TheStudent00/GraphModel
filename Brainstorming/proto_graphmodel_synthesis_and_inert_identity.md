@@ -43,20 +43,26 @@ Let:
 
 ---
 
-## 3. Five Locked-In High-Level Architecture Updates (`proto-GraphModel`)
+## 3. Seven Locked-In High-Level Architecture Invariants (`proto-GraphModel`)
 
-1. **Self-Explanatory Module Names (End-to-End `Logistics` Rename):**
-   - `input_analysis` -> `operations_planning` -> `implementation` -> `verification` -> `final_delivery`.
-   - Cleanly separates **`Mind.logistics`** (the underlying message-transport, address-registry, and shared-reference substrate, `#26, #35, #63`) from **Module 2 (`operations_planning`)**, eliminating the shipping/warehouse word-attractor everywhere (code, prompts, routing tags, and viewers).
+1. **Self-Explanatory Module Names (`Mind.logistics` vs. `operations_coordinating`):**
+   - `input_analysis` -> `operations_coordinating` -> `code_implementation` -> `laboratory` (`verification`) -> `final_delivery`.
+   - Cleanly separates **`Mind.logistics`** (the underlying message-transport, address-registry, and shared-reference substrate, `#26, #35, #63`) from **Module 2 (`operations_coordinating`, renamed from `operations_planning` per `@dee` `seq 8458`–`8468`)**, which assesses target-module responsibility ownership, projects high-level resources + two-phase hidden `(ETA_build, ETA_debug) + buffer`, and delivers work orders without planning code architecture.
 2. **Single-Pass Input Pyramid -> Shared `RCG`:**
    - Only `input_analysis` slices and pyramids the user's raw input document into the shared `RCG` (`super_node -> node -> sub_node` + `co-node` links + Semi-Permanent Global `RCG` Glossary).
    - `PROJECTED_FACTOID_LEAVES` are **never** stapled onto downstream messages.
    - Downstream modules (`2–5`) read `RCG` nodes directly at their active `ZOOM` depth, running their own `Service` Pyramid **only** when brand-new incoming mail to *that* module exceeds `1` section.
 3. **Contact-List + `RCG`-Ownership + Bottom-of-`DOWN` Urgency Routing:**
-   - `S.contacts` (`operations_planning` always included) and `owner_score(r, sec)` from lit-up `RCG` nodes are injected mechanically (`<1 ms`, like the Glossary).
-   - Contact urgency `U(r)` accumulates to the bottom of `DOWN`; for every `r` with `U(r) >= tau(S, r)`, `S` sends a recipient-tailored `M(r)`. If `max_r U(r) < tau`, `S` routes to `operations_planning`.
-4. **Universal Hidden `ETA + buffer` Governor:**
-   - `operations_planning` holds `ETA + buffer` hidden from `implementation` (avoiding deadline-induced shortcuts).
-   - Universal across both coding and open-ended/non-coding workflows: if `turns > ETA + buffer`, `operations_planning` requests a structured **solved-vs-open delivery report** (`solved_sub_nodes`, `open_sub_nodes`, blockers) for delivery or re-planning, complete or not.
+   - `S.contacts` (`operations_coordinating` always included) and `owner_score(r, sec)` from lit-up `RCG` nodes are injected mechanically (`<1 ms`, like the Glossary).
+   - Contact urgency `U(r)` accumulates to the bottom of `DOWN`; for every `r` with `U(r) >= tau(S, r)`, `S` sends a recipient-tailored `M(r)`. If `max_r U(r) < tau`, `S` routes to `operations_coordinating`.
+4. **Universal Two-Phase Hidden `(ETA_build, ETA_debug) + buffer` Governor:**
+   - `operations_coordinating` holds `(ETA_build, ETA_debug) + buffer` hidden from `code_implementation` (avoiding deadline-induced shortcuts).
+   - Universal across both coding and open-ended/non-coding workflows: if `turns > ETA_build + ETA_debug + buffer`, `operations_coordinating` requests a structured **solved-vs-open delivery report** (`solved_sub_nodes`, `open_sub_nodes`, blockers) for delivery or re-coordination, complete or not.
 5. **Inert-by-Default Bootstrapping Realization:**
-   - Learned routing offsets (`delta_tau`), learned ownership weights, `Context Core` on nominal ticks, and nascent representative `sub_modules` inside `operations_planning` sit behind inert identity gates (`g = 0`) during `proto-GraphModel` bootstrapping, while continuous micro-learning (`ETA - ATA` + `RCG` `Node SNR`) runs live from Day 1.
+   - Learned routing offsets (`delta_tau`), learned ownership weights, learned neural `ETA` predictors, `Context Core` on nominal ticks, and nascent representative `sub_modules` inside `operations_coordinating` sit behind inert identity gates (`g = 0`) during `proto-GraphModel` bootstrapping, while continuous micro-learning (`ETA - ATA` + `RCG` `Node SNR`) runs live from Day 1.
+6. **Space Is Cheaper Than Time — Deterministic Upstream Module Flow & `RCG` Packfile Persistence (`@dee` `seq 8502`–`8505`):**
+   - Unchanged upstream modules must **never** be re-computed when iterating on downstream modules (such as `code_implementation`'s PlanPlan + `ToDo` sub-modules).
+   - Every `GraphModel` runner persists `mind_flow_live.json`, `rcg_packfile/`, and content-addressed upstream module state snapshots (`saved_module_flows/<model_slug>/<task_branch>/stage1_input_analysis_<hash>.json` and `stage2_operations_coordinating_<hash>.json`, backed by `/v1/latent/export_handles` + `/v1/latent/import_handles`) keyed by `(model_id, module_config_hash, input_hash)`, replaying unchanged upstream modules deterministically in **`0` LLM calls**.
+7. **Level-Proportional (`pydoc`-Style) Abstraction & Local Single-Depth Completion Framing (`@dee` `seq 8495`–`8505`):**
+   - **Zero Arbitrary Sentence-Count Quotas:** Prompt templates inside `code_implementation`'s two sub-modules (PlanPlan Node Design -> Iterative `ToDo` Node Coding) never prescribe arbitrary sentence counts (`"3 to 5 sentences"`, `"1-2 sentences"`), which create brittle length-budget attractors; instead they request **commentary proportional to that node's own abstraction level**, matching how a Python `pydoc` triple-quoted module, class, or function docstring describes strictly its own level without spilling into lower-level implementation details.
+   - **Local Single-Depth Completion Hypothesis (`@dee` `seq 8505`):** Small `2B`–`7B` code models (even local IDE completion models) can reliably fill in one logical depth of real technical libraries (`numpy`, `tensorflow`, etc.) within seconds when presented with a well-scoped isolated component whose deeper logic is stripped away. Performance bottlenecks on small models arise from monolithic full-file / 40-rule prompt overload rather than raw model capacity — directly testable via isolated technical-API next-level strip-and-refill benchmarks.
