@@ -14,5 +14,17 @@
     "any_unsat": false,
     "any_ambiguous": false,
     "error": "unsuitable_for_template_solver"
+  },
+  "split::f41ca09d4c6b229b4dd62f5b6b2991319a3bde16aaba21fe0ab3eeb1af5c27bb": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_raw = _text_raw(opener_token)\n    closer_raw = _text_raw(closer_token)\n    if opener_raw == '**' and closer_raw == '**':\n        return True\n    return False"
+  },
+  "split::790bafe9f1989e01ebdad37952ef3d73a49e2905c80183790f44ddb8e652968e": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_raw = _text_raw(opener_token)\n    closer_raw = _text_raw(closer_token)\n    if opener_raw == '**' and closer_raw == '**':\n        return True\n    return False"
   }
 }
