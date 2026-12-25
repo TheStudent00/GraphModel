@@ -66,7 +66,7 @@ Every RCG node $n_i$ is assigned an integer stratum $r_i \in \{0, 1, 2, 3\}$ wit
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **`Rung 0`** | **Bedrock Physical Observation** | Verified `(input -> output)` tuples executed in `M4` Lab; Z3 / Python counterexample evaluations | $0.99$ (`\infty` hard clause) | $\infty$ (Sacred) | Never dropped by solver wrappers; only `M4` Lab harness-bug audit can challenge |
 | **`Rung 1`** | **Explicit Contract Axiom** | Type signature, explicit `ToDo` postcondition invariants, domain range guards (`k >= 1`, `0 <= i < k`) | $0.82$ | $10^2 \cdot c_i (0.5 + 0.5 b_i)$ | Escalated `[needs_reevaluation]` *only* if `Rung 0 + Rung 1` alone are `UNSAT` |
-| **`Rung 2`** | **Structural Framing Prior** | Variable non-interaction slices (`axis` does not mix with `chunk_offset`), seam split topology, trimmed operator family | $0.60$ | $10^1 \cdot c_i (0.5 + 0.5 b_i)$ | Relaxed automatically when `Rung 0 + Rung 1 + Rung 2` goes `UNSAT` (over-trimming!) |
+| **`Rung 2`** | **Structural Framing Prior** | Variable non-interaction slices (`axis` does not mix with `chunk_offset`), seam split topology, trimmed operator subset | $0.60$ | $10^1 \cdot c_i (0.5 + 0.5 b_i)$ | Relaxed automatically when `Rung 0 + Rung 1 + Rung 2` goes `UNSAT` (over-trimming!) |
 | **`Rung 3`** | **Tentative Working Hypothesis** | Mental intermediate step values, candidate polarity (`<` vs `<=`, CW vs CCW), guessed `max_ops` depth | $0.35$ | $10^0 \cdot c_i (0.5 + 0.5 b_i)$ | First to be peeled back, flipped, or replaced on any conflict |
 
 ### 2.2 Downward-Then-Upward Conflict Resolution Algorithm (Stratified MaxSAT / Tracked `UNSAT` Core)
