@@ -6,65 +6,161 @@
     {
       "round": 0,
       "ordered_latent_ids": [
+        "latent://L_00033",
         "latent://L_00031",
+        "latent://L_00035",
+        "latent://L_00037",
+        "latent://L_00038",
+        "latent://L_00040",
+        "latent://L_00034",
         "latent://L_00030",
-        "latent://L_00029"
+        "latent://L_00029",
+        "latent://L_00036",
+        "latent://L_00039"
       ],
       "ordered_gains": [
         1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
         1.5625,
-        1.518045
+        1.518045,
+        1.273397,
+        1.273397
       ],
-      "excluded_falsified_count": 0,
-      "train_passed": 2,
+      "excluded_falsified_count": 1,
+      "train_passed": 3,
       "train_total": 4,
       "counterexample": {
-        "case_idx": 1,
+        "case_idx": 0,
         "inputs": {
-          "start": 1,
+          "start": 3,
           "stop": 3
         },
-        "expected": "2,2",
-        "got": "3"
+        "expected": "3,0",
+        "got": "4,0"
       },
       "gen_cache_hit": false,
       "slice_span_tokens": [
         [
           20,
-          160,
+          80,
           0.686527
         ],
         [
-          160,
-          189,
-          0.446287
-        ],
-        [
-          189,
-          248,
-          0.417423
-        ],
-        [
-          304,
-          312,
+          80,
+          222,
           0.686527
         ],
         [
-          312,
-          320,
+          222,
+          237,
+          0.686527
+        ],
+        [
+          237,
+          258,
+          0.686527
+        ],
+        [
+          258,
+          272,
+          0.686527
+        ],
+        [
+          272,
+          347,
+          0.686527
+        ],
+        [
+          347,
+          384,
+          0.58538
+        ],
+        [
+          384,
+          413,
           0.446287
         ],
         [
-          320,
-          328,
+          413,
+          472,
           0.417423
+        ],
+        [
+          472,
+          498,
+          0.241688
+        ],
+        [
+          498,
+          525,
+          0.241688
+        ],
+        [
+          581,
+          589,
+          0.686527
+        ],
+        [
+          589,
+          597,
+          0.686527
+        ],
+        [
+          597,
+          605,
+          0.686527
+        ],
+        [
+          605,
+          613,
+          0.686527
+        ],
+        [
+          613,
+          621,
+          0.686527
+        ],
+        [
+          621,
+          629,
+          0.686527
+        ],
+        [
+          629,
+          637,
+          0.58538
+        ],
+        [
+          637,
+          645,
+          0.446287
+        ],
+        [
+          645,
+          653,
+          0.417423
+        ],
+        [
+          653,
+          661,
+          0.241688
+        ],
+        [
+          661,
+          669,
+          0.241688
         ]
       ],
-      "differentiated": false,
-      "translator_archetype": "shared_code_archetype"
+      "differentiated": true,
+      "translator_archetype": "private_adapter::task::SS_208_stdlib_difflib__format_range_unified"
     }
   ],
-  "final_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+  "final_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
   "final_train_eval": {
     "compile_ok": true,
     "train_passed": 4,
@@ -77,45 +173,18 @@
   },
   "final_heldout_eval": {
     "compile_ok": true,
-    "train_passed": 9,
+    "train_passed": 11,
     "train_total": 11,
-    "passed": 9,
+    "passed": 11,
     "total": 11,
-    "failures": [
-      {
-        "case_idx": 3,
-        "inputs": {
-          "start": -2,
-          "stop": 3
-        },
-        "expected": "-1,5",
-        "got": "-1,3"
-      },
-      {
-        "case_idx": 6,
-        "inputs": {
-          "start": -1,
-          "stop": 3
-        },
-        "expected": "0,4",
-        "got": "0,3"
-      }
-    ],
+    "failures": [],
     "error": null,
-    "counterexample": {
-      "case_idx": 3,
-      "inputs": {
-        "start": -2,
-        "stop": 3
-      },
-      "expected": "-1,5",
-      "got": "-1,3"
-    }
+    "counterexample": null
   },
   "solver_rescue": {
     "ok": true,
     "stage": "rung0_template_solver",
-    "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+    "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
     "verification": {
       "compile_ok": true,
       "train_passed": 4,
@@ -164,8 +233,8 @@
             true
           ],
           "cegis_forall_verified": false,
-          "elapsed_ms": 13.25,
-          "stratum": "1",
+          "elapsed_ms": 12.821,
+          "stratum": "1b",
           "selected_expr": "(stop == (start + 1))"
         },
         {
@@ -192,7 +261,7 @@
           "distinguishing_witness": null,
           "distinguishing_outputs": null,
           "cegis_forall_verified": false,
-          "elapsed_ms": 23.047,
+          "elapsed_ms": 23.039,
           "stratum": "2a",
           "selected_expr": "(start if (start == stop) else (start + 1))"
         },
@@ -201,33 +270,26 @@
           "kind": "column",
           "template": null,
           "col_idx": 1,
-          "status": "DISAMBIGUATED",
+          "status": "UNIQUE",
           "engine_used": "Z3_BRAHMA_CEGIS",
           "survivor_count": 1,
           "survivors": [
             {
-              "ast_expr": "min(stop, (stop - start))",
-              "python_code": "def _format_range_unified__col_1(start, stop):\n    return min(stop, stop - start)",
-              "wiring_desc": "sub -> min2",
+              "ast_expr": "(stop - start)",
+              "python_code": "def _format_range_unified__col_1(start, stop):\n    return stop - start",
+              "wiring_desc": "sub",
               "ops_used": [
-                "sub",
-                "min2"
+                "sub"
               ]
             }
           ],
           "unsat_core": [],
-          "distinguishing_witness": {
-            "start": -1,
-            "stop": -1
-          },
-          "distinguishing_outputs": [
-            0,
-            -1
-          ],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
           "cegis_forall_verified": false,
-          "elapsed_ms": 3.27,
-          "stratum": "1",
-          "selected_expr": "min(stop, (stop - start))"
+          "elapsed_ms": 0.303,
+          "stratum": "1a",
+          "selected_expr": "(stop - start)"
         }
       ],
       "disambiguation_events": [
@@ -245,24 +307,9 @@
           "before_count": 2,
           "after_count": 1,
           "selected_expr": "(stop == (start + 1))"
-        },
-        {
-          "seam_name": "col_1",
-          "round": 0,
-          "distinguishing_witness": {
-            "start": -1,
-            "stop": -1
-          },
-          "distinguishing_outputs": [
-            0,
-            -1
-          ],
-          "before_count": 2,
-          "after_count": 1,
-          "selected_expr": "min(stop, (stop - start))"
         }
       ],
-      "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+      "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
       "any_unsat": false,
       "any_ambiguous": false,
       "cache_hit": false
@@ -282,25 +329,10 @@
         "before_count": 2,
         "after_count": 1,
         "selected_expr": "(stop == (start + 1))"
-      },
-      {
-        "seam_name": "col_1",
-        "round": 0,
-        "distinguishing_witness": {
-          "start": -1,
-          "stop": -1
-        },
-        "distinguishing_outputs": [
-          0,
-          -1
-        ],
-        "before_count": 2,
-        "after_count": 1,
-        "selected_expr": "min(stop, (stop - start))"
       }
     ]
   },
-  "negative_constraints_count": 1,
+  "negative_constraints_count": 2,
   "disambiguation_events": [
     {
       "seam_name": "guard_0",
@@ -316,21 +348,6 @@
       "before_count": 2,
       "after_count": 1,
       "selected_expr": "(stop == (start + 1))"
-    },
-    {
-      "seam_name": "col_1",
-      "round": 0,
-      "distinguishing_witness": {
-        "start": -1,
-        "stop": -1
-      },
-      "distinguishing_outputs": [
-        0,
-        -1
-      ],
-      "before_count": 2,
-      "after_count": 1,
-      "selected_expr": "min(stop, (stop - start))"
     }
   ],
   "reload_persistence_check": {
@@ -355,86 +372,87 @@
       "tool::mechanical_frame_solver"
     ],
     "key_sig64": [
-      -0.120619,
-      0.055889,
-      0.001275,
-      -0.025261,
-      -0.003055,
-      0.11961,
-      -0.006696,
-      0.215822,
-      0.228794,
-      -0.035146,
-      -0.143019,
-      -0.05975,
-      -0.00192,
-      0.028403,
-      -0.084069,
-      0.0623,
-      0.012054,
-      -0.072705,
-      -0.086802,
-      -0.097204,
-      -0.054771,
-      0.001027,
-      -0.272246,
-      -0.024182,
-      -0.045831,
-      0.102376,
-      -0.046926,
-      0.022359,
-      -0.091228,
-      0.025388,
-      -0.120643,
-      0.073374,
-      -0.00689,
-      -0.037884,
-      0.057387,
-      0.01291,
-      0.093606,
-      0.029092,
-      0.175475,
-      -0.127901,
-      0.01254,
-      -0.057633,
-      -0.128913,
-      0.042102,
-      -0.123229,
-      -0.007676,
-      0.145475,
-      -0.016046,
-      -0.461154,
-      -0.006098,
-      0.05461,
-      0.193736,
-      -0.014249,
-      0.037208,
-      -0.035398,
-      0.12908,
-      0.087798,
-      -0.200935,
-      -0.105088,
-      -0.241764,
-      -0.307964,
-      0.166462,
-      -0.228911,
-      -0.039905
+      -0.135719,
+      0.073235,
+      -0.003138,
+      -0.03291,
+      -0.002906,
+      0.134103,
+      -0.007753,
+      0.224736,
+      0.234,
+      -0.046363,
+      -0.152312,
+      -0.064798,
+      0.000269,
+      0.031609,
+      -0.092193,
+      0.06713,
+      0.001911,
+      -0.086734,
+      -0.081257,
+      -0.100856,
+      -0.099182,
+      0.015688,
+      -0.267779,
+      -0.025284,
+      -0.064581,
+      0.093169,
+      -0.04476,
+      0.023982,
+      -0.094595,
+      0.021704,
+      -0.104474,
+      0.054081,
+      -0.003989,
+      -0.035909,
+      0.055165,
+      0.002288,
+      0.085344,
+      0.023771,
+      0.151025,
+      -0.104418,
+      0.009021,
+      -0.047332,
+      -0.140398,
+      0.030012,
+      -0.132674,
+      0.004993,
+      0.146117,
+      -0.014217,
+      -0.435317,
+      -0.005353,
+      0.037037,
+      0.195288,
+      -0.011208,
+      0.027457,
+      -0.02764,
+      0.118619,
+      0.076671,
+      -0.173667,
+      -0.086545,
+      -0.246521,
+      -0.339433,
+      0.162187,
+      -0.250243,
+      -0.040219
     ],
     "certainty_u": 0.98,
     "certainty_f": 0.9924594402702202,
     "rung_band": 0,
     "blast_radius": 0.0,
-    "mismatch_tension": 0.35,
-    "mismatch_count": 1,
-    "translator_archetype": "shared_code_archetype",
-    "differentiated": false,
+    "mismatch_tension": 0.7,
+    "mismatch_count": 2,
+    "translator_archetype": "private_adapter::task::SS_208_stdlib_difflib__format_range_unified",
+    "differentiated": true,
     "stack_entry_hashes": [
       "882b1ed5c066b682d423185b332d45ba19591c45a838216d6da66182a5c26013",
-      "c77628619fce5492ba0f9396808ebe990dcb9df3b11c4a6ac4b59ce3f5a1fb7f"
+      "c77628619fce5492ba0f9396808ebe990dcb9df3b11c4a6ac4b59ce3f5a1fb7f",
+      "ab053a9797b97d0274a657ca0e2d4cc7677d72c85bc395bcaba7c4a568069227"
     ],
     "anchor_summary": "def _format_range_unified(start, stop):",
     "needs_active_disambiguation": false,
     "falsified": false
   },
-  "elapsed_s": 19.18
+  "elapsed_s": 16.59
 }
