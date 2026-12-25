@@ -102,5 +102,66 @@
       ]
     ],
     "elapsed_ms": 18959.9
+  },
+  "8768ae7598cec3f4f899297ba975e04e6d5af63ad3a5bca619de790202c83a15": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"visible_count\",\n      \"inputs\": {\"text\": \"str\", \"n\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\n        {\"op\": \"str_len\", \"p\": \"text\"},\n        {\"op\": \"min2\", \"p\": [\"n\", \"visible_count\"]}\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\"inputs\": {\"text\": \"\\u001b[31mabcdefghij\\u001b[0m\", \"n\": 5}, \"expected\": 5},\n        {\"inputs\": {\"text\": \"abcdefghij\", \"n\": 5}, \"expected\": 5},\n        {\"inputs\": {\"text\": \"\", \"n\": 5}, \"expected\": 0},\n        {\"inputs\": {\"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\", \"n\": 5}, \"expected\": 5}\n      ]\n    },\n    {\n      \"var\": \"prefix\",\n      \"inputs\": {\"text\": \"str\", \"visible_count\": \"int\"},\n      \"output_type\": \"str\",\n      \"ops\": [\n        {\"op\": \"str_rsplit_right\", \"p\": [\"text\", \"\\u001b[0m\"]},\n        {\"op\": \"str_rsplit_left\", \"p\": [\"text\", \"\\u001b[31m\"]},\n        {\"op\": \"str_val\", \"p\": \"prefix\"}\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\"inputs\": {\"text\": \"\\u001b[31mabcdefghij\\u001b[0m\", \"visible_count\": 5}, \"expected\": \"\\u001b[31mabcde\"},\n        {\"inputs\": {\"text\": \"abcdefghij\", \"visible_count\": 5}, \"expected\": \"abcde\"},\n        {\"inputs\": {\"text\": \"\", \"visible_count\": 0}, \"expected\": \"\"},\n        {\"inputs\": {\"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\", \"visible_count\": 5}, \"expected\": \"\\u001b[31MABCDE\"}\n      ]\n    }\n  ],\n  \"final_return\": \"prefix\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00260",
+      "latent://L_00262",
+      "latent://L_00259",
+      "latent://L_00258"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00260": 1.986804,
+      "latent://L_00262": 1.795673,
+      "latent://L_00259": 1.5625,
+      "latent://L_00258": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        212,
+        0.686527
+      ],
+      [
+        212,
+        345,
+        0.58538
+      ],
+      [
+        345,
+        387,
+        0.446287
+      ],
+      [
+        387,
+        490,
+        0.417423
+      ],
+      [
+        737,
+        745,
+        0.686527
+      ],
+      [
+        745,
+        753,
+        0.58538
+      ],
+      [
+        753,
+        761,
+        0.446287
+      ],
+      [
+        761,
+        769,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 39540.0
   }
 }
