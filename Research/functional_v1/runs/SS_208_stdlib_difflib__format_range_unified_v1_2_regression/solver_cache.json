@@ -21,5 +21,124 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_unified_branch_0(start: object, stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `0` for condition (start > stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_1(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `1` for condition (start == stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_else(stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified(start, stop):\n    if start > stop:\n        return _format_range_unified_branch_0(start, stop)\n    elif start == stop:\n        return _format_range_unified_branch_1(start)\n    else:\n        return _format_range_unified_branch_else(stop)\n"
+  },
+  "rung0_tmpl::12d7e12a01ea5460fca3cef27ddf4622c064b7c0b6d944477c96298383243c6c": {
+    "ok": true,
+    "fn_name": "_format_range_unified",
+    "mode": "template",
+    "output_type": "str",
+    "templates": [
+      "{0},{1}",
+      "{0}"
+    ],
+    "template_order": [
+      "{0}",
+      "{0},{1}"
+    ],
+    "param_types": [
+      [
+        "start",
+        "int"
+      ],
+      [
+        "stop",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "guard_0",
+        "kind": "guard",
+        "template": "{0}",
+        "col_idx": null,
+        "status": "AMBIGUOUS",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 2,
+        "survivors": [
+          {
+            "ast_expr": "(start == (1 + 1))",
+            "python_code": "def _format_range_unified__guard_0(start, stop):\n    return start == 1 + 1",
+            "wiring_desc": "add -> eq",
+            "ops_used": [
+              "add",
+              "eq"
+            ]
+          },
+          {
+            "ast_expr": "(stop == (start + 1))",
+            "python_code": "def _format_range_unified__guard_0(start, stop):\n    return stop == start + 1",
+            "wiring_desc": "add -> eq",
+            "ops_used": [
+              "add",
+              "eq"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "start": 3,
+          "stop": 4
+        },
+        "distinguishing_outputs": [
+          false,
+          true
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 3.267,
+        "stratum": "1b"
+      },
+      {
+        "seam_name": "col_0",
+        "kind": "column",
+        "template": null,
+        "col_idx": 0,
+        "status": "UNIQUE",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(start if (start == stop) else (start + 1))",
+            "python_code": "def _format_range_unified__col_0(start, stop):\n    return start if start == stop else start + 1",
+            "wiring_desc": "eq -> add -> if_else_int",
+            "ops_used": [
+              "eq",
+              "add",
+              "if_else_int"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 21.386,
+        "stratum": "2a"
+      },
+      {
+        "seam_name": "col_1",
+        "kind": "column",
+        "template": null,
+        "col_idx": 1,
+        "status": "UNIQUE",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(stop - start)",
+            "python_code": "def _format_range_unified__col_1(start, stop):\n    return stop - start",
+            "wiring_desc": "sub",
+            "ops_used": [
+              "sub"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.384,
+        "stratum": "1a"
+      }
+    ]
   }
 }
