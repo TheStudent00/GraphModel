@@ -37,17 +37,19 @@
     "cow_differentiated": false,
     "reload_spec_cache_hit": true,
     "reload_encode_calls": 0,
-    "elapsed_s": 28.99
+    "elapsed_s": 25.18
   },
   "rounds_summary": [
     {
       "round": 0,
       "ordered_latent_ids": [
         "latent://L_00196",
+        "latent://L_00197",
         "latent://L_00195",
         "latent://L_00194"
       ],
       "ordered_gains": [
+        1.986804,
         1.986804,
         1.5625,
         1.518045
@@ -81,7 +83,7 @@
     }
   ],
   "solver_rescue": {},
-  "final_code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+  "final_code": "from __future__ import annotations\nfrom collections.abc import Collection\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
   "final_train_eval": {
     "compile_ok": true,
     "train_passed": 4,
