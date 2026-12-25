@@ -1,0 +1,106 @@
+{
+  "3e111ced72f18a5c5f314c4fafd0c5ef02b2f14813fe0aeb14f3de68a271c947": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n            truncated_text.append(char)\n        elif escape_sequence:\n            truncated_text.append(char)\n            if char in 'mM':\n                escape_sequence = False\n        elif visible_chars < n:\n            truncated_text.append(char)\n            visible_chars += 1\n        else:\n            break\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)\n```",
+    "latent_ids_used": [
+      "latent://L_00260",
+      "latent://L_00259",
+      "latent://L_00258"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00260": 1.986804,
+      "latent://L_00259": 1.5625,
+      "latent://L_00258": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        213,
+        0.686527
+      ],
+      [
+        213,
+        255,
+        0.446287
+      ],
+      [
+        255,
+        358,
+        0.417423
+      ],
+      [
+        418,
+        426,
+        0.686527
+      ],
+      [
+        426,
+        434,
+        0.446287
+      ],
+      [
+        434,
+        442,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 14677.74,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n            truncated_text.append(char)\n        elif escape_sequence:\n            truncated_text.append(char)\n            if char in 'mM':\n                escape_sequence = False\n        elif visible_chars < n:\n            truncated_text.append(char)\n            visible_chars += 1\n        else:\n            break\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "64d750f6fb588b31c5e2445e5f549a69eeaa5c1ad46bad758b04290c7dfa1aa9": {
+    "text": "```json\n{\n  \"passes_spec\": false,\n  \"critique\": \"The implementation does not handle cases where the escape sequence is not properly closed before the end of the string. It also does not correctly handle cases where the escape sequence is followed by non-visible characters.\",\n  \"edge_cases\": [\n    {\n      \"inputs\": {\"n\": 5, \"text\": \"\\u001b[31mabc\\u001b[0mdef\"},\n      \"expected\": \"\\u001b[31mabc\\u001b[0m\"\n    },\n    {\n      \"inputs\": {\"n\": 5, \"text\": \"\\u001b[31mabc\\u001b[0m\"},\n      \"expected\": \"\\u001b[31mabc\\u001b[0m\"\n    },\n    {\n      \"inputs\": {\"n\": 5, \"text\": \"\\u001b[31mabcde\\u001b[0m\"},\n      \"expected\": \"\\u001b[31mabcde\\u001b[0m\"\n    }\n  ]\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00260",
+      "latent://L_00259",
+      "latent://L_00258"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00260": 1.986804,
+      "latent://L_00259": 1.5625,
+      "latent://L_00258": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        32,
+        225,
+        0.686527
+      ],
+      [
+        225,
+        328,
+        0.417423
+      ],
+      [
+        754,
+        762,
+        0.686527
+      ],
+      [
+        762,
+        770,
+        0.446287
+      ],
+      [
+        770,
+        778,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 18959.9
+  }
+}
