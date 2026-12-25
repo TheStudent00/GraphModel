@@ -1,0 +1,18 @@
+{
+  "split::dda893d937e5d3dd10d524735cdc80f7ba82ad09a20dbd3af23e1931be8e551a": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc"
+  },
+  "rung0_tmpl::608f1596fcbede3cf5baee004ddbe76d29ec19e117e3814e7bc242e83f753ec9": {
+    "ok": false,
+    "fn_name": "_strip_auth_from_netloc",
+    "mode": null,
+    "templates": [],
+    "seam_reports": [],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "error": "unsuitable_for_template_solver"
+  }
+}

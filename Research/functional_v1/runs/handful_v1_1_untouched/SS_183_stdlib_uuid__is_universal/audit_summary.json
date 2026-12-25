@@ -1,0 +1,86 @@
+{
+  "fn_id": "SS_183_stdlib_uuid__is_universal",
+  "package": "stdlib_uuid",
+  "category": "bitwise_boolean_overfit",
+  "rationale": "Candidate 2: single-int bitwise/boolean flag where vanilla 14B overfit 4/4 train (4/11 heldout).",
+  "signature": "def _is_universal(mac):",
+  "complexity": {
+    "ast_op_count_k": 3,
+    "frame_var_count_V": 1,
+    "logical_depth_D": 0,
+    "line_count": 1,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "state_guard_predicate"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+    "first_error": "heldout_2:wrong_value:got=False!=exp=True"
+  },
+  "v1_1_untouched": {
+    "native_server_gain_supported": true,
+    "winning_stage": "round0_llm_early_exit",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 0,
+    "disambiguation_events": [],
+    "negative_constraints_minted": 0,
+    "cow_differentiated": false,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 8.71
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "ordered_latent_ids": [
+        "latent://L_00059",
+        "latent://L_00058",
+        "latent://L_00057"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 4,
+      "train_total": 4,
+      "counterexample": null,
+      "gen_cache_hit": false,
+      "differentiated": null,
+      "translator_archetype": null
+    }
+  ],
+  "solver_rescue": {},
+  "final_code": "from __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 11,
+    "train_total": 11,
+    "passed": 11,
+    "total": 11,
+    "failures": [],
+    "error": null,
+    "counterexample": null
+  }
+}
