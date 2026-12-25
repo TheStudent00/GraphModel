@@ -1,0 +1,109 @@
+{
+  "fn_id": "SS_183_stdlib_uuid__is_universal",
+  "package": "stdlib_uuid",
+  "category": "bitwise_boolean_overfit",
+  "rationale": "Candidate 2: single-int bitwise/boolean flag where vanilla 14B overfit 4/4 train (4/11 heldout).",
+  "signature": "def _is_universal(mac):",
+  "complexity": {
+    "ast_op_count_k": 3,
+    "frame_var_count_V": 1,
+    "logical_depth_D": 0,
+    "line_count": 1,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "state_guard_predicate"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+    "first_error": "heldout_2:wrong_value:got=False!=exp=True"
+  },
+  "v1_2": {
+    "native_server_gain_supported": true,
+    "winning_stage": "round0_llm_early_exit",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 0,
+    "disambiguation_events": [],
+    "negative_constraints_minted": 0,
+    "cow_differentiated": false,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 18.02
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "ordered_latent_ids": [
+        "latent://L_00192",
+        "latent://L_00191",
+        "latent://L_00190"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 4,
+      "train_total": 4,
+      "counterexample": null,
+      "spec_gate": {
+        "passed": true,
+        "passes_spec": true,
+        "critique": "The implementation correctly checks if the MAC value is non-negative, which matches the provided training I/O.",
+        "edge_cases_tested": 3,
+        "edge_eval": {
+          "compile_ok": true,
+          "train_passed": 3,
+          "train_total": 3,
+          "passed": 3,
+          "total": 3,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "counterexample": null
+        },
+        "edge_mismatch": false
+      },
+      "gen_cache_hit": false,
+      "differentiated": null,
+      "translator_archetype": null
+    }
+  ],
+  "solver_rescue": {},
+  "final_code": "from __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 11,
+    "train_total": 11,
+    "passed": 11,
+    "total": 11,
+    "failures": [],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": null
+  }
+}
