@@ -123,5 +123,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return bits\n    return bits - (number & number - 1).bit_length()"
+  },
+  "split::31b44e2f2f0d1a6a12277b3c65f22872de4a110f3ca789f6da5effd9e82d19ab": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(number, bits)\n    return bits - (number.bit_length() if number.bit_length() <= bits else bits)"
   }
 }

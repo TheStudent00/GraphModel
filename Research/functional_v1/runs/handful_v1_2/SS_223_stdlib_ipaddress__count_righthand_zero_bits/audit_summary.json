@@ -1,0 +1,362 @@
+{
+  "fn_id": "SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+  "package": "stdlib_ipaddress",
+  "category": "pure_int_bit_boundary",
+  "rationale": "Distinct package (stdlib_ipaddress): pure integer bit-counting boundary math (vanilla 3/4 train, 4/11 heldout).",
+  "signature": "def _count_righthand_zero_bits(number, bits):",
+  "complexity": {
+    "ast_op_count_k": 6,
+    "frame_var_count_V": 2,
+    "logical_depth_D": 1,
+    "line_count": 3,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "geometry_color_network"
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io",
+    "first_error": "train_0:wrong_value:got=1!=exp=0"
+  },
+  "v1_2": {
+    "native_server_gain_supported": true,
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 3,
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "full_pass": false,
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 0,
+    "disambiguation_events": [],
+    "negative_constraints_minted": 5,
+    "cow_differentiated": true,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 101.2
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "ordered_latent_ids": [
+        "latent://L_00200",
+        "latent://L_00199",
+        "latent://L_00198"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 1,
+      "train_total": 4,
+      "counterexample": {
+        "case_idx": 1,
+        "inputs": {
+          "number": 1,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "shared_code_archetype"
+    },
+    {
+      "round": 1,
+      "ordered_latent_ids": [
+        "latent://L_00202",
+        "latent://L_00200",
+        "latent://L_00210",
+        "latent://L_00203",
+        "latent://L_00207",
+        "latent://L_00205",
+        "latent://L_00199",
+        "latent://L_00204",
+        "latent://L_00208",
+        "latent://L_00198",
+        "latent://L_00209",
+        "latent://L_00206",
+        "latent://L_00211"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397,
+        0.6875,
+        0.6875
+      ],
+      "excluded_falsified_count": 1,
+      "train_passed": 0,
+      "train_total": 4,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": true,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 2,
+      "ordered_latent_ids": [
+        "latent://L_00202",
+        "latent://L_00213",
+        "latent://L_00200",
+        "latent://L_00210",
+        "latent://L_00203",
+        "latent://L_00214",
+        "latent://L_00207",
+        "latent://L_00205",
+        "latent://L_00199",
+        "latent://L_00204",
+        "latent://L_00208",
+        "latent://L_00198",
+        "latent://L_00209",
+        "latent://L_00206",
+        "latent://L_00211"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397,
+        0.6875,
+        0.6875
+      ],
+      "excluded_falsified_count": 2,
+      "train_passed": 1,
+      "train_total": 4,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "_count_righthand_zero_bits",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "is_equal",
+          "status": "AMBIGUOUS",
+          "survivor_count": 3,
+          "selected_expr": "(number == (number + number))",
+          "python_code": "def _count_righthand_zero_bits__is_equal(number, bits):\n    return number == number + number",
+          "distinguishing_witness": {
+            "number": -2,
+            "bits": -1
+          },
+          "unsat_core": [],
+          "relaxed_retry": true
+        },
+        {
+          "var": "min_value",
+          "status": "UNIQUE",
+          "survivor_count": 1,
+          "selected_expr": "min(number, bits)",
+          "python_code": "def _count_righthand_zero_bits__min_value(number, bits):\n    return min(number, bits)",
+          "distinguishing_witness": null,
+          "unsat_core": [],
+          "relaxed_retry": false
+        },
+        {
+          "var": "zero_bits",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:1:t1",
+            "trace:2:t2",
+            "trace:3:t3"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": true,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": true
+  },
+  "final_code": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(number, bits)\n    return bits - (number.bit_length() if number.bit_length() <= bits else bits)",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 1,
+    "train_total": 4,
+    "passed": 1,
+    "total": 4,
+    "failures": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 1
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "number": 1,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 2
+      },
+      {
+        "case_idx": 3,
+        "inputs": {
+          "number": 4,
+          "bits": 3
+        },
+        "expected": 2,
+        "got": 0
+      }
+    ],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": {
+      "case_idx": 0,
+      "inputs": {
+        "number": 3,
+        "bits": 3
+      },
+      "expected": 0,
+      "got": 1
+    }
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 11,
+    "passed": 4,
+    "total": 11,
+    "failures": [
+      {
+        "case_idx": 1,
+        "inputs": {
+          "number": 6,
+          "bits": 3
+        },
+        "expected": 1,
+        "got": 0
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "number": 8,
+          "bits": 3
+        },
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "case_idx": 5,
+        "inputs": {
+          "number": 0,
+          "bits": 3
+        },
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "case_idx": 6,
+        "inputs": {
+          "number": -1,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 2
+      },
+      {
+        "case_idx": 8,
+        "inputs": {
+          "number": 12,
+          "bits": 3
+        },
+        "expected": 2,
+        "got": 0
+      },
+      {
+        "case_idx": 9,
+        "inputs": {
+          "number": 16,
+          "bits": 3
+        },
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "case_idx": 10,
+        "inputs": {
+          "number": 100,
+          "bits": 3
+        },
+        "expected": 2,
+        "got": 0
+      }
+    ],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": {
+      "case_idx": 1,
+      "inputs": {
+        "number": 6,
+        "bits": 3
+      },
+      "expected": 1,
+      "got": 0
+    }
+  }
+}
