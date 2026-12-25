@@ -46,5 +46,43 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam::23c4300b0ff0ffb32717055e94dd4cd9114f35d2fc467ee563ba4d2f138068d8": {
+    "ok": false,
+    "fn_name": "_strip_auth_from_netloc",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "has_auth",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "stripped_netloc",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(netloc if has_auth else netloc)",
+        "python_code": "def _strip_auth_from_netloc__stripped_netloc(netloc, has_auth):\n    return netloc if has_auth else netloc",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::34644ee7c60d87c444058ed1ee59c27d27457eba38dfc9e06a31b7cd7d0ed76f": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc"
   }
 }

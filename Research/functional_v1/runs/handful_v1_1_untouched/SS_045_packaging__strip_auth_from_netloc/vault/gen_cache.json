@@ -131,5 +131,406 @@
       ]
     ],
     "elapsed_ms": 33852.99
+  },
+  "b9875fccc47ec85bf991a6a981de87b2df346215d0a0e57591b196103c7e5ebd": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_auth\",\n      \"inputs\": {\n        \"netloc\": \"str\",\n        \"safe_user_passwords\": \"tuple\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"ne\",\n        \"match\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"netloc\": \"\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"example.com\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"stripped_netloc\",\n      \"inputs\": {\n        \"netloc\": \"str\",\n        \"has_auth\": \"bool\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"if_else_str\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"netloc\": \"\",\n            \"has_auth\": false\n          },\n          \"expected\": \"\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"example.com\",\n            \"has_auth\": false\n          },\n          \"expected\": \"example.com\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"has_auth\": false\n          },\n          \"expected\": \"g.c\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"has_auth\": false\n          },\n          \"expected\": \"g.c\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"stripped_netloc\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00065",
+      "latent://L_00063",
+      "latent://L_00068",
+      "latent://L_00066",
+      "latent://L_00069",
+      "latent://L_00062",
+      "latent://L_00061",
+      "latent://L_00067"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00065": 1.986804,
+      "latent://L_00063": 1.986804,
+      "latent://L_00068": 1.986804,
+      "latent://L_00066": 1.795673,
+      "latent://L_00069": 1.795673,
+      "latent://L_00062": 1.5625,
+      "latent://L_00061": 1.518045,
+      "latent://L_00067": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        57,
+        0.686527
+      ],
+      [
+        57,
+        257,
+        0.686527
+      ],
+      [
+        257,
+        274,
+        0.686527
+      ],
+      [
+        274,
+        305,
+        0.58538
+      ],
+      [
+        305,
+        347,
+        0.58538
+      ],
+      [
+        347,
+        444,
+        0.446287
+      ],
+      [
+        444,
+        557,
+        0.417423
+      ],
+      [
+        557,
+        566,
+        -0.374693
+      ],
+      [
+        816,
+        824,
+        0.686527
+      ],
+      [
+        824,
+        832,
+        0.686527
+      ],
+      [
+        832,
+        840,
+        0.686527
+      ],
+      [
+        840,
+        848,
+        0.58538
+      ],
+      [
+        848,
+        856,
+        0.58538
+      ],
+      [
+        856,
+        864,
+        0.446287
+      ],
+      [
+        864,
+        872,
+        0.417423
+      ],
+      [
+        872,
+        879,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 34075.7
+  },
+  "91448e88ade7c42bda8a21731737adb602b2bdbdecfaf1d69f207e77d0d40c52": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc\n```",
+    "latent_ids_used": [
+      "latent://L_00065",
+      "latent://L_00063",
+      "latent://L_00068",
+      "latent://L_00071",
+      "latent://L_00066",
+      "latent://L_00069",
+      "latent://L_00062",
+      "latent://L_00061",
+      "latent://L_00067",
+      "latent://L_00070"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00065": 1.986804,
+      "latent://L_00063": 1.986804,
+      "latent://L_00068": 1.986804,
+      "latent://L_00071": 1.986804,
+      "latent://L_00066": 1.795673,
+      "latent://L_00069": 1.795673,
+      "latent://L_00062": 1.5625,
+      "latent://L_00061": 1.518045,
+      "latent://L_00067": 0.6875,
+      "latent://L_00070": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        58,
+        0.686527
+      ],
+      [
+        58,
+        258,
+        0.686527
+      ],
+      [
+        258,
+        275,
+        0.686527
+      ],
+      [
+        275,
+        306,
+        0.58538
+      ],
+      [
+        306,
+        348,
+        0.58538
+      ],
+      [
+        348,
+        445,
+        0.446287
+      ],
+      [
+        445,
+        558,
+        0.417423
+      ],
+      [
+        558,
+        567,
+        -0.374693
+      ],
+      [
+        696,
+        704,
+        0.686527
+      ],
+      [
+        704,
+        712,
+        0.686527
+      ],
+      [
+        712,
+        720,
+        0.686527
+      ],
+      [
+        720,
+        728,
+        0.686527
+      ],
+      [
+        728,
+        736,
+        0.58538
+      ],
+      [
+        736,
+        744,
+        0.58538
+      ],
+      [
+        744,
+        752,
+        0.446287
+      ],
+      [
+        752,
+        760,
+        0.417423
+      ],
+      [
+        760,
+        767,
+        -0.374693
+      ],
+      [
+        767,
+        774,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11280.35,
+    "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "e5cbea9b928915e90f1ac9ce7d3fe69c2145e06e6b3313ad7d5920ca8b327300": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc\n```",
+    "latent_ids_used": [
+      "latent://L_00065",
+      "latent://L_00073",
+      "latent://L_00063",
+      "latent://L_00068",
+      "latent://L_00071",
+      "latent://L_00066",
+      "latent://L_00074",
+      "latent://L_00069",
+      "latent://L_00062",
+      "latent://L_00061",
+      "latent://L_00067",
+      "latent://L_00070"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00065": 1.986804,
+      "latent://L_00073": 1.986804,
+      "latent://L_00063": 1.986804,
+      "latent://L_00068": 1.986804,
+      "latent://L_00071": 1.986804,
+      "latent://L_00066": 1.795673,
+      "latent://L_00074": 1.795673,
+      "latent://L_00069": 1.795673,
+      "latent://L_00062": 1.5625,
+      "latent://L_00061": 1.518045,
+      "latent://L_00067": 0.6875,
+      "latent://L_00070": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        58,
+        0.686527
+      ],
+      [
+        58,
+        98,
+        0.686527
+      ],
+      [
+        98,
+        298,
+        0.686527
+      ],
+      [
+        298,
+        315,
+        0.686527
+      ],
+      [
+        315,
+        346,
+        0.58538
+      ],
+      [
+        346,
+        377,
+        0.58538
+      ],
+      [
+        377,
+        419,
+        0.58538
+      ],
+      [
+        419,
+        516,
+        0.446287
+      ],
+      [
+        516,
+        629,
+        0.417423
+      ],
+      [
+        629,
+        638,
+        -0.374693
+      ],
+      [
+        767,
+        775,
+        0.686527
+      ],
+      [
+        775,
+        783,
+        0.686527
+      ],
+      [
+        783,
+        791,
+        0.686527
+      ],
+      [
+        791,
+        799,
+        0.686527
+      ],
+      [
+        799,
+        807,
+        0.686527
+      ],
+      [
+        807,
+        815,
+        0.58538
+      ],
+      [
+        815,
+        823,
+        0.58538
+      ],
+      [
+        823,
+        831,
+        0.58538
+      ],
+      [
+        831,
+        839,
+        0.446287
+      ],
+      [
+        839,
+        847,
+        0.417423
+      ],
+      [
+        847,
+        854,
+        -0.374693
+      ],
+      [
+        854,
+        861,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11307.06,
+    "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
