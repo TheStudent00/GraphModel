@@ -51,19 +51,10 @@
         "kind": "guard",
         "template": "{0}",
         "col_idx": null,
-        "status": "AMBIGUOUS",
+        "status": "DISAMBIGUATED",
         "engine_used": "OBSERVATIONAL_MITM",
-        "survivor_count": 2,
+        "survivor_count": 1,
         "survivors": [
-          {
-            "ast_expr": "(start == (1 + 1))",
-            "python_code": "def _format_range_unified__guard_0(start, stop):\n    return start == 1 + 1",
-            "wiring_desc": "add -> eq",
-            "ops_used": [
-              "add",
-              "eq"
-            ]
-          },
           {
             "ast_expr": "(stop == (start + 1))",
             "python_code": "def _format_range_unified__guard_0(start, stop):\n    return stop == start + 1",
@@ -85,7 +76,8 @@
         ],
         "cegis_forall_verified": false,
         "elapsed_ms": 3.267,
-        "stratum": "1b"
+        "stratum": "1b",
+        "selected_expr": "(stop == (start + 1))"
       },
       {
         "seam_name": "col_0",
@@ -112,7 +104,8 @@
         "distinguishing_outputs": null,
         "cegis_forall_verified": false,
         "elapsed_ms": 21.386,
-        "stratum": "2a"
+        "stratum": "2a",
+        "selected_expr": "(start if (start == stop) else (start + 1))"
       },
       {
         "seam_name": "col_1",
@@ -137,8 +130,57 @@
         "distinguishing_outputs": null,
         "cegis_forall_verified": false,
         "elapsed_ms": 0.384,
-        "stratum": "1a"
+        "stratum": "1a",
+        "selected_expr": "(stop - start)"
       }
     ]
+  },
+  "llm_seam::74fd27fc8662a0103cd70587eaf82f6cf68d362c0db7004317449bd5d27ce7c0": {
+    "ok": false,
+    "fn_name": "_format_range_unified",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "diff",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(stop - start)",
+        "python_code": "def _format_range_unified__diff(start, stop):\n    return stop - start",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "col_0",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0",
+          "trace:2:t2",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "col_1",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "(diff + 0)",
+        "python_code": "def _format_range_unified__col_1(start, stop, diff):\n    return diff + 0",
+        "distinguishing_witness": {
+          "start": 0,
+          "stop": 0,
+          "diff": 1
+        },
+        "unsat_core": [],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": true,
+    "cache_hit": false
   }
 }
