@@ -1,0 +1,36 @@
+{
+  "split::303e52b6344da0fcc864041502d0eefefc72804f7798bc3940d9383e458c9d59": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 22,
+        "branch_count": 6,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 24
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, n: int) -> tuple:\n    visible_chars, truncated_text, escape_sequence, escape_sequence_start = acc_state\n    i, char = _item\n    if char == '\\x1b':\n        escape_sequence = True\n        escape_sequence_start = i\n        truncated_text.append(char)\n    elif escape_sequence:\n        truncated_text.append(char)\n        if char in 'mM':\n            escape_sequence = False\n    elif visible_chars < n:\n        truncated_text.append(char)\n        visible_chars += 1\n    else:\n        break\n    return (visible_chars, truncated_text, escape_sequence, escape_sequence_start)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    acc_state = (visible_chars, truncated_text, escape_sequence, escape_sequence_start)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, n)\n    visible_chars, truncated_text, escape_sequence, escape_sequence_start = acc_state\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)\n"
+  },
+  "rung0_tmpl::5972b0010bf00a70e7818d43a961259fc0d5f91ac618f24354dc982935cb6cd7": {
+    "ok": false,
+    "fn_name": "_truncate_visible",
+    "mode": null,
+    "templates": [],
+    "seam_reports": [],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "error": "unsuitable_for_template_solver"
+  }
+}
