@@ -1,0 +1,361 @@
+{
+  "fn_id": "SS_208_stdlib_difflib__format_range_unified",
+  "native_server_gain_supported": true,
+  "rounds_count": 1,
+  "rounds_summary": [
+    {
+      "round": 0,
+      "ordered_latent_ids": [
+        "latent://L_00226",
+        "latent://L_00225",
+        "latent://L_00224"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 2,
+      "train_total": 4,
+      "counterexample": {
+        "case_idx": 1,
+        "inputs": {
+          "start": 1,
+          "stop": 3
+        },
+        "expected": "2,2",
+        "got": "3"
+      },
+      "gen_cache_hit": false,
+      "slice_span_tokens": [
+        [
+          20,
+          160,
+          0.686527
+        ],
+        [
+          160,
+          189,
+          0.446287
+        ],
+        [
+          189,
+          248,
+          0.417423
+        ],
+        [
+          304,
+          312,
+          0.686527
+        ],
+        [
+          312,
+          320,
+          0.446287
+        ],
+        [
+          320,
+          328,
+          0.417423
+        ]
+      ],
+      "differentiated": false,
+      "translator_archetype": "shared_code_archetype"
+    }
+  ],
+  "final_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 11,
+    "train_total": 11,
+    "passed": 11,
+    "total": 11,
+    "failures": [],
+    "error": null,
+    "counterexample": null
+  },
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 4,
+      "train_total": 4,
+      "passed": 4,
+      "total": 4,
+      "failures": [],
+      "error": null,
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_format_range_unified",
+      "mode": "template",
+      "templates": [
+        "{0},{1}",
+        "{0}"
+      ],
+      "seam_reports": [
+        {
+          "seam_name": "guard_0",
+          "kind": "guard",
+          "template": "{0}",
+          "col_idx": null,
+          "status": "DISAMBIGUATED",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(stop == (start + 1))",
+              "python_code": "def _format_range_unified__guard_0(start, stop):\n    return stop == start + 1",
+              "wiring_desc": "add -> eq",
+              "ops_used": [
+                "add",
+                "eq"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "start": 3,
+            "stop": 4
+          },
+          "distinguishing_outputs": [
+            false,
+            true
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 3.363,
+          "stratum": "1b",
+          "selected_expr": "(stop == (start + 1))"
+        },
+        {
+          "seam_name": "col_0",
+          "kind": "column",
+          "template": null,
+          "col_idx": 0,
+          "status": "UNIQUE",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(start if (start == stop) else (start + 1))",
+              "python_code": "def _format_range_unified__col_0(start, stop):\n    return start if start == stop else start + 1",
+              "wiring_desc": "eq -> add -> if_else_int",
+              "ops_used": [
+                "eq",
+                "add",
+                "if_else_int"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 22.065,
+          "stratum": "2a",
+          "selected_expr": "(start if (start == stop) else (start + 1))"
+        },
+        {
+          "seam_name": "col_1",
+          "kind": "column",
+          "template": null,
+          "col_idx": 1,
+          "status": "UNIQUE",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(stop - start)",
+              "python_code": "def _format_range_unified__col_1(start, stop):\n    return stop - start",
+              "wiring_desc": "sub",
+              "ops_used": [
+                "sub"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 0.434,
+          "stratum": "1a",
+          "selected_expr": "(stop - start)"
+        }
+      ],
+      "disambiguation_events": [
+        {
+          "seam_name": "guard_0",
+          "round": 0,
+          "distinguishing_witness": {
+            "start": 3,
+            "stop": 4
+          },
+          "distinguishing_outputs": [
+            false,
+            true
+          ],
+          "before_count": 2,
+          "after_count": 1,
+          "selected_expr": "(stop == (start + 1))"
+        }
+      ],
+      "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [
+      {
+        "seam_name": "guard_0",
+        "round": 0,
+        "distinguishing_witness": {
+          "start": 3,
+          "stop": 4
+        },
+        "distinguishing_outputs": [
+          false,
+          true
+        ],
+        "before_count": 2,
+        "after_count": 1,
+        "selected_expr": "(stop == (start + 1))"
+      }
+    ]
+  },
+  "negative_constraints_count": 1,
+  "disambiguation_events": [
+    {
+      "seam_name": "guard_0",
+      "round": 0,
+      "distinguishing_witness": {
+        "start": 3,
+        "stop": 4
+      },
+      "distinguishing_outputs": [
+        false,
+        true
+      ],
+      "before_count": 2,
+      "after_count": 1,
+      "selected_expr": "(stop == (start + 1))"
+    }
+  ],
+  "reload_persistence_check": {
+    "spec_cache_hit": true,
+    "reload_encode_calls": 0
+  },
+  "header_after": {
+    "node_id": "task::SS_208_stdlib_difflib__format_range_unified",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_difflib",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_208_stdlib_difflib__format_range_unified",
+      "obs::SS_208_stdlib_difflib__format_range_unified::train_io",
+      "hyp::SS_208_stdlib_difflib__format_range_unified::r0",
+      "obs::SS_208_stdlib_difflib__format_range_unified::cx_r0",
+      "neg::SS_208_stdlib_difflib__format_range_unified::r0",
+      "solver::SS_208_stdlib_difflib__format_range_unified::r0"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.118386,
+      0.057838,
+      -0.002331,
+      -0.028495,
+      0.002951,
+      0.113437,
+      -0.006097,
+      0.206344,
+      0.226889,
+      -0.035369,
+      -0.145196,
+      -0.058137,
+      -0.007334,
+      0.029001,
+      -0.093074,
+      0.064551,
+      0.00143,
+      -0.077421,
+      -0.082259,
+      -0.096212,
+      -0.062373,
+      -0.003585,
+      -0.27163,
+      -0.021547,
+      -0.050395,
+      0.107273,
+      -0.047471,
+      0.027419,
+      -0.101904,
+      0.0259,
+      -0.11748,
+      0.073345,
+      -0.013863,
+      -0.0392,
+      0.061837,
+      0.014145,
+      0.09775,
+      0.033032,
+      0.171866,
+      -0.128686,
+      0.008157,
+      -0.057374,
+      -0.135956,
+      0.046261,
+      -0.117329,
+      -0.00346,
+      0.147721,
+      -0.014788,
+      -0.457676,
+      -0.006108,
+      0.0598,
+      0.188366,
+      -0.018952,
+      0.040942,
+      -0.037672,
+      0.129027,
+      0.090236,
+      -0.20228,
+      -0.109285,
+      -0.240832,
+      -0.313112,
+      0.155065,
+      -0.232347,
+      -0.043827
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "882b1ed5c066b682d423185b332d45ba19591c45a838216d6da66182a5c26013",
+      "ab053a9797b97d0274a657ca0e2d4cc7677d72c85bc395bcaba7c4a568069227"
+    ],
+    "anchor_summary": "def _format_range_unified(start, stop):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  },
+  "elapsed_s": 22.68
+}
