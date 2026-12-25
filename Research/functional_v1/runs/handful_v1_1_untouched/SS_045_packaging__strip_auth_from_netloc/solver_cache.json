@@ -14,5 +14,37 @@
     "any_unsat": false,
     "any_ambiguous": false,
     "error": "unsuitable_for_template_solver"
+  },
+  "llm_seam::faf40486d94da76737db03062ddbbe774e61f24f5b5df1a22909e741d5aaa028": {
+    "ok": false,
+    "fn_name": "_strip_auth_from_netloc",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "has_auth",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "stripped_netloc",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(netloc if has_auth else netloc)",
+        "python_code": "def _strip_auth_from_netloc__stripped_netloc(netloc, has_auth):\n    return netloc if has_auth else netloc",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
   }
 }
