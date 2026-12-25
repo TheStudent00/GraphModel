@@ -80,5 +80,96 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam::07a2bc0f23087eb8d469aee267918ba441a8591e5e8b372135b69b063bcd689f": {
+    "ok": false,
+    "fn_name": "_truncate_visible",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "visible_len",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "truncate_index",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "min(n, visible_len)",
+        "python_code": "def _truncate_visible__truncate_index(text, n, visible_len):\n    return min(n, visible_len)",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "truncated_text",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::bb13181536c4f0b2d0b0f48b2552b6792b5d559068ccadee78e84e590e154e0e": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 12,
+        "branch_count": 2,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 14
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, n: int, ansi_escape: object) -> tuple:\n    visible_len, truncate_index = acc_state\n    i, char = _item\n    if ansi_escape.match(char):\n        return (visible_len, truncate_index)\n    visible_len += 1\n    if visible_len > n:\n        break\n    truncate_index = i + 1\n    return (visible_len, truncate_index)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_len = 0\n    truncate_index = 0\n    ansi_escape = _ansi_re.compile('\\\\x1b[^m]*m')\n    acc_state = (visible_len, truncate_index)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, n, ansi_escape)\n    visible_len, truncate_index = acc_state\n    return text[:truncate_index]\n"
+  },
+  "split::540f18cacbf551a1ddf920dfb4c699d941e2bd510f08c63c639b064a17b77880": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 19,
+        "branch_count": 2,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 21
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, match, text: str, n: int) -> tuple:\n    visible_len, truncated_text = acc_state\n    non_ansi_part = text[visible_len:match.start()]\n    truncated_text.append(non_ansi_part)\n    visible_len += term_len(non_ansi_part)\n    if visible_len >= n:\n        return ''.join(truncated_text) + match.group()\n    truncated_text.append(match.group())\n    return (visible_len, truncated_text)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_len = 0\n    truncated_text = []\n    ansi_escape = _ansi_re.compile('\\\\033\\\\[[0-9;]*m')\n    acc_state = (visible_len, truncated_text)\n    for match in ansi_escape.finditer(text):\n        acc_state = _truncate_visible_step(acc_state, match, text, n)\n    visible_len, truncated_text = acc_state\n    remaining_text = text[visible_len:]\n    truncated_text.append(remaining_text)\n    visible_len += term_len(remaining_text)\n    if visible_len > n:\n        return ''.join(truncated_text)[:n]\n    return ''.join(truncated_text)\n"
   }
 }

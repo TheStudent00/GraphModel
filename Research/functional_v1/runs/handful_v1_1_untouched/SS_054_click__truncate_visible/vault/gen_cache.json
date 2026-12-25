@@ -400,5 +400,182 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "75bcc9649df43b91f6ef672809ffbd6101471d1a72e7f3772949569df77b6a2e": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_len = 0\n    truncated_text = []\n    ansi_escape = _ansi_re.compile('\\\\033\\\\[[0-9;]*m')\n    for match in ansi_escape.finditer(text):\n        non_ansi_part = text[visible_len:match.start()]\n        truncated_text.append(non_ansi_part)\n        visible_len += term_len(non_ansi_part)\n        if visible_len >= n:\n            return ''.join(truncated_text) + match.group()\n        truncated_text.append(match.group())\n    remaining_text = text[visible_len:]\n    truncated_text.append(remaining_text)\n    visible_len += term_len(remaining_text)\n    if visible_len > n:\n        return ''.join(truncated_text)[:n]\n    return ''.join(truncated_text)\n```",
+    "latent_ids_used": [
+      "latent://L_00150",
+      "latent://L_00160",
+      "latent://L_00148",
+      "latent://L_00157",
+      "latent://L_00151",
+      "latent://L_00161",
+      "latent://L_00155",
+      "latent://L_00147",
+      "latent://L_00146",
+      "latent://L_00152",
+      "latent://L_00153",
+      "latent://L_00154",
+      "latent://L_00156",
+      "latent://L_00158"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00150": 1.986804,
+      "latent://L_00160": 1.986804,
+      "latent://L_00148": 1.986804,
+      "latent://L_00157": 1.986804,
+      "latent://L_00151": 1.795673,
+      "latent://L_00161": 1.795673,
+      "latent://L_00155": 1.795673,
+      "latent://L_00147": 1.5625,
+      "latent://L_00146": 1.518045,
+      "latent://L_00152": 0.6875,
+      "latent://L_00153": 0.6875,
+      "latent://L_00154": 0.6875,
+      "latent://L_00156": 0.6875,
+      "latent://L_00158": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        57,
+        0.686527
+      ],
+      [
+        57,
+        96,
+        0.686527
+      ],
+      [
+        96,
+        291,
+        0.686527
+      ],
+      [
+        291,
+        302,
+        0.686527
+      ],
+      [
+        302,
+        333,
+        0.58538
+      ],
+      [
+        333,
+        364,
+        0.58538
+      ],
+      [
+        364,
+        429,
+        0.58538
+      ],
+      [
+        429,
+        471,
+        0.446287
+      ],
+      [
+        471,
+        574,
+        0.417423
+      ],
+      [
+        574,
+        590,
+        -0.374693
+      ],
+      [
+        590,
+        599,
+        -0.374693
+      ],
+      [
+        720,
+        728,
+        0.686527
+      ],
+      [
+        728,
+        736,
+        0.686527
+      ],
+      [
+        736,
+        744,
+        0.686527
+      ],
+      [
+        744,
+        752,
+        0.686527
+      ],
+      [
+        752,
+        760,
+        0.58538
+      ],
+      [
+        760,
+        768,
+        0.58538
+      ],
+      [
+        768,
+        776,
+        0.58538
+      ],
+      [
+        776,
+        784,
+        0.446287
+      ],
+      [
+        784,
+        792,
+        0.417423
+      ],
+      [
+        792,
+        800,
+        -0.374693
+      ],
+      [
+        800,
+        808,
+        -0.374693
+      ],
+      [
+        808,
+        815,
+        -0.374693
+      ],
+      [
+        815,
+        823,
+        -0.374693
+      ],
+      [
+        823,
+        830,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 19182.37,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_len = 0\n    truncated_text = []\n    ansi_escape = _ansi_re.compile('\\\\033\\\\[[0-9;]*m')\n    for match in ansi_escape.finditer(text):\n        non_ansi_part = text[visible_len:match.start()]\n        truncated_text.append(non_ansi_part)\n        visible_len += term_len(non_ansi_part)\n        if visible_len >= n:\n            return ''.join(truncated_text) + match.group()\n        truncated_text.append(match.group())\n    remaining_text = text[visible_len:]\n    truncated_text.append(remaining_text)\n    visible_len += term_len(remaining_text)\n    if visible_len > n:\n        return ''.join(truncated_text)[:n]\n    return ''.join(truncated_text)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
