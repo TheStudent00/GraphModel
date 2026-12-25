@@ -21,5 +21,90 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_unified_branch_0(start: object, stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `0` for condition (start > stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_1(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `1` for condition (start == stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_else(stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified(start, stop):\n    if start > stop:\n        return _format_range_unified_branch_0(start, stop)\n    elif start == stop:\n        return _format_range_unified_branch_1(start)\n    else:\n        return _format_range_unified_branch_else(stop)\n"
+  },
+  "llm_seam::8726f426f3cdb0bd61fa9deb9b9286437f1337d3b4133ae3c0bff3b221651603": {
+    "ok": false,
+    "fn_name": "_format_range_unified",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "diff",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "is_positive",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(diff > 0)",
+        "python_code": "def _format_range_unified__is_positive(diff):\n    return diff > 0",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "stop_minus_one",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(stop - 1)",
+        "python_code": "def _format_range_unified__stop_minus_one(stop):\n    return stop - 1",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::c8a52e796fc251aa661bc7b06ba5b6924bfeadd7d6b42205712ab24000c755eb": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _format_range_unified(start, stop):\n    if stop <= start:\n        return f'{stop},{start - stop}'\n    else:\n        return f'{stop - 1},{stop - start}'"
+  },
+  "split::b21253c98b08ed5324c82cee5e37e4dde879ff37ce1a0d8aea3fde76a74f9450": {
+    "reports": [
+      {
+        "qualname": "_format_range_unified",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 8,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 10
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_unified_branch_0(stop: object, diff: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `0` for condition (diff > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_1(start: object, diff: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `1` for condition (diff == 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_else(stop: object, diff: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified(start, stop):\n    diff = stop - start\n    if diff > 0:\n        return _format_range_unified_branch_0(stop, diff)\n    elif diff == 0:\n        return _format_range_unified_branch_1(start, diff)\n    else:\n        return _format_range_unified_branch_else(stop, diff)\n"
   }
 }
