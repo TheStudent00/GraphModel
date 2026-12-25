@@ -1,0 +1,450 @@
+{
+  "fn_id": "SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+  "package": "stdlib_ipaddress",
+  "task_node_id": "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 8
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_ipaddress",
+            "score": 0.951024
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_ipaddress"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+            "score": 1.15
+          },
+          {
+            "node_id": "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::train_io",
+            "score": 0.663953
+          },
+          {
+            "node_id": "ctx::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+            "score": 0.582659
+          }
+        ],
+        "selected": [
+          "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+          "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::train_io",
+          "ctx::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_ipaddress",
+      "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+      "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::train_io",
+      "ctx::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00082",
+      "latent://L_00080",
+      "latent://L_00083",
+      "latent://L_00079",
+      "latent://L_00084",
+      "latent://L_00078"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.795673,
+      1.5625,
+      1.5625,
+      1.518045
+    ],
+    "per_handle_gains": {
+      "latent://L_00082": 1.986804,
+      "latent://L_00080": 1.986804,
+      "latent://L_00083": 1.795673,
+      "latent://L_00079": 1.5625,
+      "latent://L_00084": 1.5625,
+      "latent://L_00078": 1.518045
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0",
+        "latent_id": "latent://L_00081",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "def _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+    "text": "```python\ndef _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))\n```",
+    "source": "solver_rescue"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00080",
+          "latent://L_00079",
+          "latent://L_00078"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00080": 1.986804,
+          "latent://L_00079": 1.5625,
+          "latent://L_00078": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, number.bit_length())\n    return min(bits, number.bit_length() - (number & number - 1).bit_length())\n```",
+        "latent_ids_used": [
+          "latent://L_00080",
+          "latent://L_00079",
+          "latent://L_00078"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00080": 1.986804,
+          "latent://L_00079": 1.5625,
+          "latent://L_00078": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            153,
+            0.686527
+          ],
+          [
+            153,
+            157,
+            0.446287
+          ],
+          [
+            157,
+            259,
+            0.417423
+          ],
+          [
+            317,
+            325,
+            0.686527
+          ],
+          [
+            325,
+            327,
+            0.446287
+          ],
+          [
+            327,
+            335,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 5103.61,
+        "code": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, number.bit_length())\n    return min(bits, number.bit_length() - (number & number - 1).bit_length())",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 1,
+        "train_total": 4,
+        "passed": 1,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "number": 1,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": 1
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "number": 2,
+              "bits": 3
+            },
+            "expected": 1,
+            "got": 2
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "number": 4,
+              "bits": 3
+            },
+            "expected": 2,
+            "got": 3
+          }
+        ],
+        "error": null,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "number": 1,
+            "bits": 3
+          },
+          "expected": 0,
+          "got": 1
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0",
+        "negative_constraint_node": "neg::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0",
+        "counterexample_node": "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::cx_r0",
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, number.bit_length())\n    return min(bits, number.bit_length() - (number & number - 1).bit_length())"
+        },
+        "node_update": {
+          "node_id": "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 4,
+          "train_total": 4,
+          "passed": 4,
+          "total": 4,
+          "failures": [],
+          "error": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_count_righthand_zero_bits",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "AMBIGUOUS",
+              "engine_used": "STRATUM_2B",
+              "survivors": [
+                {
+                  "ast_expr": "((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+                  "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+                  "wiring_desc": "stratum_2b_partition",
+                  "ops_used": [
+                    "if_else_int"
+                  ]
+                }
+              ],
+              "survivor_count": 1,
+              "unsat_core": [],
+              "stratum": "2b",
+              "selected_expr": "((0 + 0) if (number == bits) else (min(number, bits) - 1))"
+            }
+          ],
+          "disambiguation_events": [],
+          "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+          "any_unsat": false,
+          "any_ambiguous": true,
+          "cache_hit": false
+        },
+        "disambiguation_events": []
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 4,
+      "train_total": 4,
+      "passed": 4,
+      "total": 4,
+      "failures": [],
+      "error": null,
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_count_righthand_zero_bits",
+      "mode": "primitive",
+      "templates": [],
+      "seam_reports": [
+        {
+          "seam_name": "result",
+          "kind": "return",
+          "template": null,
+          "col_idx": null,
+          "status": "AMBIGUOUS",
+          "engine_used": "STRATUM_2B",
+          "survivors": [
+            {
+              "ast_expr": "((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+              "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+              "wiring_desc": "stratum_2b_partition",
+              "ops_used": [
+                "if_else_int"
+              ]
+            }
+          ],
+          "survivor_count": 1,
+          "unsat_core": [],
+          "stratum": "2b",
+          "selected_expr": "((0 + 0) if (number == bits) else (min(number, bits) - 1))"
+        }
+      ],
+      "disambiguation_events": [],
+      "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((0 + 0) if (number == bits) else (min(number, bits) - 1))",
+      "any_unsat": false,
+      "any_ambiguous": true,
+      "cache_hit": false
+    },
+    "disambiguation_events": []
+  },
+  "solver": null,
+  "header_after": {
+    "node_id": "task::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_ipaddress",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+      "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::train_io",
+      "hyp::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0",
+      "obs::SS_223_stdlib_ipaddress__count_righthand_zero_bits::cx_r0",
+      "neg::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0",
+      "solver::SS_223_stdlib_ipaddress__count_righthand_zero_bits::r0"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.183937,
+      0.004022,
+      0.067413,
+      -0.087117,
+      0.087277,
+      0.072989,
+      0.070094,
+      0.237345,
+      0.218071,
+      0.013746,
+      -0.181645,
+      -0.154111,
+      -0.06193,
+      -0.074088,
+      -0.033456,
+      0.017096,
+      -0.00502,
+      -0.107329,
+      -0.156543,
+      -0.004714,
+      -0.078597,
+      0.054171,
+      -0.237787,
+      0.012203,
+      0.014324,
+      0.066508,
+      0.056683,
+      0.032173,
+      -0.039453,
+      0.061618,
+      -0.107926,
+      0.107712,
+      0.031225,
+      -0.130697,
+      -0.023252,
+      -0.04313,
+      0.061308,
+      0.056227,
+      0.240486,
+      -0.045546,
+      -0.043325,
+      -0.037847,
+      -0.102356,
+      -0.012581,
+      -0.059176,
+      0.010631,
+      0.125381,
+      -0.016883,
+      -0.537505,
+      -0.02835,
+      0.095303,
+      0.107555,
+      -0.008374,
+      0.049263,
+      -0.001628,
+      0.099293,
+      0.125454,
+      -0.250979,
+      -0.192038,
+      -0.14636,
+      -0.124245,
+      0.126477,
+      -0.113494,
+      0.018101
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "75452aa39f5915e535abb2b8c5a9ba2ccc4085e5d42626df7a771161eaa64f06",
+      "ec9c610a64921b6d421d91336bf8dad976a8b03a70eb160be528e76200071bd3"
+    ],
+    "anchor_summary": "def _count_righthand_zero_bits(number, bits):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
