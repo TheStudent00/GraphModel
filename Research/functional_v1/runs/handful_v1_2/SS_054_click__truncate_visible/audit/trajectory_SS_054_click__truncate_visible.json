@@ -1,0 +1,1162 @@
+{
+  "fn_id": "SS_054_click__truncate_visible",
+  "package": "click",
+  "task_node_id": "task::SS_054_click__truncate_visible",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 16
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::click",
+            "score": 0.87859
+          }
+        ],
+        "selected": [
+          "pkg::click"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_054_click__truncate_visible",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_054_click__truncate_visible",
+            "score": 0.675277
+          },
+          {
+            "node_id": "obs::SS_054_click__truncate_visible::train_io",
+            "score": 0.505621
+          }
+        ],
+        "selected": [
+          "task::SS_054_click__truncate_visible",
+          "ctx::SS_054_click__truncate_visible",
+          "obs::SS_054_click__truncate_visible::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::click",
+      "task::SS_054_click__truncate_visible",
+      "ctx::SS_054_click__truncate_visible",
+      "obs::SS_054_click__truncate_visible::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00269",
+      "latent://L_00272",
+      "latent://L_00260",
+      "latent://L_00270",
+      "latent://L_00273",
+      "latent://L_00262",
+      "latent://L_00265",
+      "latent://L_00259",
+      "latent://L_00258",
+      "latent://L_00263",
+      "latent://L_00264",
+      "latent://L_00266",
+      "latent://L_00267"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00269": 1.986804,
+      "latent://L_00272": 1.986804,
+      "latent://L_00260": 1.986804,
+      "latent://L_00270": 1.795673,
+      "latent://L_00273": 1.795673,
+      "latent://L_00262": 1.795673,
+      "latent://L_00265": 1.795673,
+      "latent://L_00259": 1.5625,
+      "latent://L_00258": 1.518045,
+      "latent://L_00263": 0.6875,
+      "latent://L_00264": 0.6875,
+      "latent://L_00266": 0.6875,
+      "latent://L_00267": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_054_click__truncate_visible::r0",
+        "latent_id": "latent://L_00261",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_054_click__truncate_visible::r1",
+        "latent_id": "latent://L_00268",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_054_click__truncate_visible::r2",
+        "latent_id": "latent://L_00271",
+        "entry_kind": "failed_draft_r2"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    for char in text:\n        if char == '\\x1b':\n            escape_sequence = True\n        elif escape_sequence and char.isprintable():\n            escape_sequence = False\n        if not escape_sequence:\n            visible_count += 1\n        result.append(char)\n        if visible_count == n:\n            break\n    return ''.join(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00269",
+      "latent://L_00260",
+      "latent://L_00270",
+      "latent://L_00262",
+      "latent://L_00265",
+      "latent://L_00259",
+      "latent://L_00258",
+      "latent://L_00263",
+      "latent://L_00264",
+      "latent://L_00266",
+      "latent://L_00267"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00269": 1.986804,
+      "latent://L_00260": 1.986804,
+      "latent://L_00270": 1.795673,
+      "latent://L_00262": 1.795673,
+      "latent://L_00265": 1.795673,
+      "latent://L_00259": 1.5625,
+      "latent://L_00258": 1.518045,
+      "latent://L_00263": 0.6875,
+      "latent://L_00264": 0.6875,
+      "latent://L_00266": 0.6875,
+      "latent://L_00267": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        116,
+        0.686527
+      ],
+      [
+        116,
+        311,
+        0.686527
+      ],
+      [
+        311,
+        369,
+        0.58538
+      ],
+      [
+        369,
+        502,
+        0.58538
+      ],
+      [
+        502,
+        546,
+        0.58538
+      ],
+      [
+        546,
+        588,
+        0.446287
+      ],
+      [
+        588,
+        691,
+        0.417423
+      ],
+      [
+        691,
+        707,
+        -0.374693
+      ],
+      [
+        707,
+        716,
+        -0.374693
+      ],
+      [
+        837,
+        845,
+        0.686527
+      ],
+      [
+        845,
+        853,
+        0.686527
+      ],
+      [
+        853,
+        861,
+        0.58538
+      ],
+      [
+        861,
+        869,
+        0.58538
+      ],
+      [
+        869,
+        877,
+        0.58538
+      ],
+      [
+        877,
+        885,
+        0.446287
+      ],
+      [
+        885,
+        893,
+        0.417423
+      ],
+      [
+        893,
+        901,
+        -0.374693
+      ],
+      [
+        901,
+        908,
+        -0.374693
+      ],
+      [
+        908,
+        916,
+        -0.374693
+      ],
+      [
+        916,
+        923,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 8149.55,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    for char in text:\n        if char == '\\x1b':\n            escape_sequence = True\n        elif escape_sequence and char.isprintable():\n            escape_sequence = False\n        if not escape_sequence:\n            visible_count += 1\n        result.append(char)\n        if visible_count == n:\n            break\n    return ''.join(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00260",
+          "latent://L_00259",
+          "latent://L_00258"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00260": 1.986804,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n            truncated_text.append(char)\n        elif escape_sequence:\n            truncated_text.append(char)\n            if char in 'mM':\n                escape_sequence = False\n        elif visible_chars < n:\n            truncated_text.append(char)\n            visible_chars += 1\n        else:\n            break\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)\n```",
+        "latent_ids_used": [
+          "latent://L_00260",
+          "latent://L_00259",
+          "latent://L_00258"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00260": 1.986804,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            255,
+            0.446287
+          ],
+          [
+            255,
+            358,
+            0.417423
+          ],
+          [
+            418,
+            426,
+            0.686527
+          ],
+          [
+            426,
+            434,
+            0.446287
+          ],
+          [
+            434,
+            442,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 14677.74,
+        "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n            truncated_text.append(char)\n        elif escape_sequence:\n            truncated_text.append(char)\n            if char in 'mM':\n                escape_sequence = False\n        elif visible_chars < n:\n            truncated_text.append(char)\n            visible_chars += 1\n        else:\n            break\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": null
+      },
+      "spec_gate": {
+        "passed": false,
+        "passes_spec": false,
+        "critique": "The implementation does not handle cases where the escape sequence is not properly closed before the end of the string. It also does not correctly handle cases where the escape sequence is followed by non-visible characters.",
+        "edge_cases_tested": 3,
+        "edge_eval": {
+          "compile_ok": true,
+          "train_passed": 2,
+          "train_total": 3,
+          "passed": 2,
+          "total": 3,
+          "failures": [
+            {
+              "case_idx": 0,
+              "inputs": {
+                "n": 5,
+                "text": "\u001b[31mabc\u001b[0mdef"
+              },
+              "expected": "\u001b[31mabc\u001b[0m",
+              "got": "\u001b[31mabc\u001b[0mde"
+            }
+          ],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/click/click-8.5.1/src",
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "n": 5,
+              "text": "\u001b[31mabc\u001b[0mdef"
+            },
+            "expected": "\u001b[31mabc\u001b[0m",
+            "got": "\u001b[31mabc\u001b[0mde"
+          }
+        },
+        "edge_mismatch": true
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_054_click__truncate_visible::r0",
+        "negative_constraint_node": "neg::SS_054_click__truncate_visible::spec_gate_r0",
+        "counterexample_node": null,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_truncate_visible",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 22,
+              "branch_count": 6,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 24
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, n: int) -> tuple:\n    visible_chars, truncated_text, escape_sequence, escape_sequence_start = acc_state\n    i, char = _item\n    if char == '\\x1b':\n        escape_sequence = True\n        escape_sequence_start = i\n        truncated_text.append(char)\n    elif escape_sequence:\n        truncated_text.append(char)\n        if char in 'mM':\n            escape_sequence = False\n    elif visible_chars < n:\n        truncated_text.append(char)\n        visible_chars += 1\n    else:\n        break\n    return (visible_chars, truncated_text, escape_sequence, escape_sequence_start)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    acc_state = (visible_chars, truncated_text, escape_sequence, escape_sequence_start)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, n)\n    visible_chars, truncated_text, escape_sequence, escape_sequence_start = acc_state\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_054_click__truncate_visible",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "_truncate_visible",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "visible_count",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:2:t2",
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "prefix",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00260",
+          "latent://L_00262",
+          "latent://L_00265",
+          "latent://L_00259",
+          "latent://L_00258",
+          "latent://L_00263",
+          "latent://L_00264",
+          "latent://L_00266",
+          "latent://L_00267"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00260": 1.986804,
+          "latent://L_00262": 1.795673,
+          "latent://L_00265": 1.795673,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045,
+          "latent://L_00263": 0.6875,
+          "latent://L_00264": 0.6875,
+          "latent://L_00266": 0.6875,
+          "latent://L_00267": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_054_click__truncate_visible::r0",
+            "latent_id": "latent://L_00261",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            if escape_sequence:\n                continue\n            else:\n                escape_sequence = True\n                escape_sequence_start = i\n        elif escape_sequence:\n            if char.isprintable():\n                escape_sequence = False\n                result.append(text[escape_sequence_start:i + 1])\n        elif visible_count < n:\n            result.append(char)\n            visible_count += 1\n        else:\n            break\n    if escape_sequence:\n        result.append(text[escape_sequence_start:])\n    return ''.join(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00260",
+          "latent://L_00262",
+          "latent://L_00265",
+          "latent://L_00259",
+          "latent://L_00258",
+          "latent://L_00263",
+          "latent://L_00264",
+          "latent://L_00266",
+          "latent://L_00267"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00260": 1.986804,
+          "latent://L_00262": 1.795673,
+          "latent://L_00265": 1.795673,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045,
+          "latent://L_00263": 0.6875,
+          "latent://L_00264": 0.6875,
+          "latent://L_00266": 0.6875,
+          "latent://L_00267": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            346,
+            0.58538
+          ],
+          [
+            346,
+            390,
+            0.58538
+          ],
+          [
+            390,
+            432,
+            0.446287
+          ],
+          [
+            432,
+            535,
+            0.417423
+          ],
+          [
+            535,
+            551,
+            -0.374693
+          ],
+          [
+            551,
+            560,
+            -0.374693
+          ],
+          [
+            786,
+            794,
+            0.686527
+          ],
+          [
+            794,
+            802,
+            0.58538
+          ],
+          [
+            802,
+            810,
+            0.58538
+          ],
+          [
+            810,
+            818,
+            0.446287
+          ],
+          [
+            818,
+            826,
+            0.417423
+          ],
+          [
+            826,
+            834,
+            -0.374693
+          ],
+          [
+            834,
+            841,
+            -0.374693
+          ],
+          [
+            841,
+            849,
+            -0.374693
+          ],
+          [
+            849,
+            856,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 15773.73,
+        "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            if escape_sequence:\n                continue\n            else:\n                escape_sequence = True\n                escape_sequence_start = i\n        elif escape_sequence:\n            if char.isprintable():\n                escape_sequence = False\n                result.append(text[escape_sequence_start:i + 1])\n        elif visible_count < n:\n            result.append(char)\n            visible_count += 1\n        else:\n            break\n    if escape_sequence:\n        result.append(text[escape_sequence_start:])\n    return ''.join(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 4,
+        "passed": 2,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31mab"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "text": "\u001b[31MABCDEFGHIJ\u001b[0M",
+              "n": 5
+            },
+            "expected": "\u001b[31MABCDE",
+            "got": "\u001b[31MAB"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "text": "\u001b[31mabcdefghij\u001b[0m",
+            "n": 5
+          },
+          "expected": "\u001b[31mabcde",
+          "got": "\u001b[31mab"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_054_click__truncate_visible::r1",
+        "negative_constraint_node": "neg::SS_054_click__truncate_visible::r1",
+        "counterexample_node": "obs::SS_054_click__truncate_visible::cx_r1",
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_truncate_visible",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 24,
+              "branch_count": 8,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 26
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, text: str, n: int) -> tuple:\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    i, char = _item\n    if char == '\\x1b':\n        if escape_sequence:\n            return (visible_count, result, escape_sequence, escape_sequence_start)\n        else:\n            escape_sequence = True\n            escape_sequence_start = i\n    elif escape_sequence:\n        if char.isprintable():\n            escape_sequence = False\n            result.append(text[escape_sequence_start:i + 1])\n    elif visible_count < n:\n        result.append(char)\n        visible_count += 1\n    else:\n        break\n    return (visible_count, result, escape_sequence, escape_sequence_start)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    acc_state = (visible_count, result, escape_sequence, escape_sequence_start)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, text, n)\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    if escape_sequence:\n        result.append(text[escape_sequence_start:])\n    return ''.join(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_054_click__truncate_visible",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00269",
+          "latent://L_00260",
+          "latent://L_00270",
+          "latent://L_00262",
+          "latent://L_00265",
+          "latent://L_00259",
+          "latent://L_00258",
+          "latent://L_00263",
+          "latent://L_00264",
+          "latent://L_00266",
+          "latent://L_00267"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00269": 1.986804,
+          "latent://L_00260": 1.986804,
+          "latent://L_00270": 1.795673,
+          "latent://L_00262": 1.795673,
+          "latent://L_00265": 1.795673,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045,
+          "latent://L_00263": 0.6875,
+          "latent://L_00264": 0.6875,
+          "latent://L_00266": 0.6875,
+          "latent://L_00267": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_054_click__truncate_visible::r0",
+            "latent_id": "latent://L_00261",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_054_click__truncate_visible::r1",
+            "latent_id": "latent://L_00268",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    for char in text:\n        if char == '\\x1b':\n            escape_sequence = True\n        elif escape_sequence and char.isprintable():\n            escape_sequence = False\n        if not escape_sequence:\n            visible_count += 1\n        result.append(char)\n        if visible_count == n:\n            break\n    return ''.join(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00269",
+          "latent://L_00260",
+          "latent://L_00270",
+          "latent://L_00262",
+          "latent://L_00265",
+          "latent://L_00259",
+          "latent://L_00258",
+          "latent://L_00263",
+          "latent://L_00264",
+          "latent://L_00266",
+          "latent://L_00267"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00269": 1.986804,
+          "latent://L_00260": 1.986804,
+          "latent://L_00270": 1.795673,
+          "latent://L_00262": 1.795673,
+          "latent://L_00265": 1.795673,
+          "latent://L_00259": 1.5625,
+          "latent://L_00258": 1.518045,
+          "latent://L_00263": 0.6875,
+          "latent://L_00264": 0.6875,
+          "latent://L_00266": 0.6875,
+          "latent://L_00267": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            116,
+            0.686527
+          ],
+          [
+            116,
+            311,
+            0.686527
+          ],
+          [
+            311,
+            369,
+            0.58538
+          ],
+          [
+            369,
+            502,
+            0.58538
+          ],
+          [
+            502,
+            546,
+            0.58538
+          ],
+          [
+            546,
+            588,
+            0.446287
+          ],
+          [
+            588,
+            691,
+            0.417423
+          ],
+          [
+            691,
+            707,
+            -0.374693
+          ],
+          [
+            707,
+            716,
+            -0.374693
+          ],
+          [
+            837,
+            845,
+            0.686527
+          ],
+          [
+            845,
+            853,
+            0.686527
+          ],
+          [
+            853,
+            861,
+            0.58538
+          ],
+          [
+            861,
+            869,
+            0.58538
+          ],
+          [
+            869,
+            877,
+            0.58538
+          ],
+          [
+            877,
+            885,
+            0.446287
+          ],
+          [
+            885,
+            893,
+            0.417423
+          ],
+          [
+            893,
+            901,
+            -0.374693
+          ],
+          [
+            901,
+            908,
+            -0.374693
+          ],
+          [
+            908,
+            916,
+            -0.374693
+          ],
+          [
+            916,
+            923,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 8149.55,
+        "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    for char in text:\n        if char == '\\x1b':\n            escape_sequence = True\n        elif escape_sequence and char.isprintable():\n            escape_sequence = False\n        if not escape_sequence:\n            visible_count += 1\n        result.append(char)\n        if visible_count == n:\n            break\n    return ''.join(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 4,
+        "passed": 2,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31ma"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "text": "\u001b[31MABCDEFGHIJ\u001b[0M",
+              "n": 5
+            },
+            "expected": "\u001b[31MABCDE",
+            "got": "\u001b[31MA"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "text": "\u001b[31mabcdefghij\u001b[0m",
+            "n": 5
+          },
+          "expected": "\u001b[31mabcde",
+          "got": "\u001b[31ma"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_054_click__truncate_visible::r2",
+        "negative_constraint_node": "neg::SS_054_click__truncate_visible::r2",
+        "counterexample_node": "obs::SS_054_click__truncate_visible::cx_r2",
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_truncate_visible",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 15,
+              "branch_count": 4,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, char, n: int) -> tuple:\n    visible_count, escape_sequence, result = acc_state\n    if char == '\\x1b':\n        escape_sequence = True\n    elif escape_sequence and char.isprintable():\n        escape_sequence = False\n    if not escape_sequence:\n        visible_count += 1\n    result.append(char)\n    if visible_count == n:\n        break\n    return (visible_count, escape_sequence, result)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    acc_state = (visible_count, escape_sequence, result)\n    for char in text:\n        acc_state = _truncate_visible_step(acc_state, char, n)\n    visible_count, escape_sequence, result = acc_state\n    return ''.join(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_054_click__truncate_visible",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "_truncate_visible",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "visible_count",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:2:t2",
+            "trace:3:t3"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "prefix",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:3:t3"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "header_after": {
+    "node_id": "task::SS_054_click__truncate_visible",
+    "designation": "node",
+    "super_node_id": "pkg::click",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_054_click__truncate_visible",
+      "obs::SS_054_click__truncate_visible::train_io",
+      "hyp::SS_054_click__truncate_visible::r0",
+      "neg::SS_054_click__truncate_visible::spec_gate_r0",
+      "solver::SS_054_click__truncate_visible::r0",
+      "neg::SS_054_click__truncate_visible::unsat_r0",
+      "solver::SS_054_click__truncate_visible::r0_rev1",
+      "hyp::SS_054_click__truncate_visible::r1",
+      "obs::SS_054_click__truncate_visible::cx_r1",
+      "neg::SS_054_click__truncate_visible::r1",
+      "hyp::SS_054_click__truncate_visible::r2",
+      "obs::SS_054_click__truncate_visible::cx_r2",
+      "neg::SS_054_click__truncate_visible::r2"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.068954,
+      -0.057161,
+      0.015335,
+      -0.052059,
+      0.106913,
+      0.039334,
+      -0.009226,
+      0.008609,
+      0.032487,
+      0.021847,
+      -0.157732,
+      -0.034115,
+      -0.046223,
+      0.062292,
+      -0.016978,
+      0.060359,
+      -0.054428,
+      -0.06273,
+      0.078677,
+      -0.012445,
+      0.14162,
+      0.077399,
+      -0.181117,
+      0.047759,
+      0.057209,
+      0.135165,
+      -0.135505,
+      -0.067147,
+      -0.008996,
+      0.040717,
+      -0.174558,
+      0.1775,
+      -0.070804,
+      -0.074939,
+      -0.06063,
+      0.071426,
+      0.095595,
+      0.138109,
+      0.426276,
+      -0.173938,
+      0.029136,
+      -0.059777,
+      0.007651,
+      0.137386,
+      0.029578,
+      -0.053086,
+      0.110991,
+      -0.111852,
+      -0.485444,
+      -0.013785,
+      0.11899,
+      0.017014,
+      -0.002451,
+      0.005889,
+      -0.052562,
+      0.124143,
+      0.109884,
+      -0.261717,
+      -0.252837,
+      -0.132612,
+      -0.107247,
+      0.013612,
+      0.044955,
+      -0.01036
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 3,
+    "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "04a036144a7bd356bb93929742f578b90ad0e15dec2753a1c8894be5c7af30eb"
+    ],
+    "anchor_summary": "def _truncate_visible(text: str, n: int) -> str:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

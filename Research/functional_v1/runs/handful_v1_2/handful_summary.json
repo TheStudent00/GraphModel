@@ -1,0 +1,1517 @@
+{
+  "benchmark": "functional_v1_2_handful_audit",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "total_tasks": 5,
+  "vanilla_full_pass_count": 0,
+  "v1_2_full_pass_count": 1,
+  "vanilla_total_train_passed": 15,
+  "vanilla_total_train": 20,
+  "v1_2_total_train_passed": 17,
+  "v1_2_total_train": 20,
+  "vanilla_total_heldout_passed": 14,
+  "vanilla_total_heldout": 55,
+  "v1_2_total_heldout_passed": 28,
+  "v1_2_total_heldout": 55,
+  "all_reload_encode_calls_zero": true,
+  "total_elapsed_s": 352.61,
+  "tasks": [
+    {
+      "fn_id": "SS_183_stdlib_uuid__is_universal",
+      "package": "stdlib_uuid",
+      "category": "bitwise_boolean_overfit",
+      "rationale": "Candidate 2: single-int bitwise/boolean flag where vanilla 14B overfit 4/4 train (4/11 heldout).",
+      "signature": "def _is_universal(mac):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "state_guard_predicate"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+        "first_error": "heldout_2:wrong_value:got=False!=exp=True"
+      },
+      "v1_2": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 0,
+        "cow_differentiated": false,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 19.33
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "ordered_latent_ids": [
+            "latent://L_00192",
+            "latent://L_00193",
+            "latent://L_00191",
+            "latent://L_00190"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "counterexample": null,
+          "spec_gate": {
+            "passed": true,
+            "passes_spec": true,
+            "critique": "The implementation of `_is_universal(mac)` correctly checks if the MAC value is non-negative, which matches the provided training I/O. There are no apparent shortcuts, overfitting, or missing edge cases based on the given specification and training data.",
+            "edge_cases_tested": 3,
+            "edge_eval": {
+              "compile_ok": true,
+              "train_passed": 3,
+              "train_total": 3,
+              "passed": 3,
+              "total": 3,
+              "failures": [],
+              "error": null,
+              "import_error": null,
+              "pkg_root": null,
+              "counterexample": null
+            },
+            "edge_mismatch": false
+          },
+          "gen_cache_hit": false,
+          "differentiated": null,
+          "translator_archetype": null
+        }
+      ],
+      "solver_rescue": {},
+      "final_code": "from __future__ import annotations\n\ndef _is_universal(mac: int) -> bool:\n    return mac >= 0",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 11,
+        "train_total": 11,
+        "passed": 11,
+        "total": 11,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      }
+    },
+    {
+      "fn_id": "SS_045_packaging__strip_auth_from_netloc",
+      "package": "packaging",
+      "category": "multi_branch_string_guard",
+      "rationale": "Candidate 3: multi-branch URL auth guard with 1-hop context where vanilla 14B overfit 4/4 train (3/11 heldout).",
+      "signature": "def _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:",
+      "complexity": {
+        "ast_op_count_k": 4,
+        "frame_var_count_V": 4,
+        "logical_depth_D": 1,
+        "line_count": 8,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 3,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+        "first_error": "heldout_0:wrong_value:got='user:pass@g.c'!=exp='g.c'"
+      },
+      "v1_2": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "full_pass": false,
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 0,
+        "cow_differentiated": false,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 25.18
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "ordered_latent_ids": [
+            "latent://L_00196",
+            "latent://L_00197",
+            "latent://L_00195",
+            "latent://L_00194"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "counterexample": null,
+          "spec_gate": {
+            "passed": true,
+            "passes_spec": true,
+            "critique": "",
+            "edge_cases_tested": 3,
+            "edge_eval": {
+              "compile_ok": true,
+              "train_passed": 3,
+              "train_total": 3,
+              "passed": 3,
+              "total": 3,
+              "failures": [],
+              "error": null,
+              "import_error": null,
+              "pkg_root": "/oss/packaging/packaging-26.4/src",
+              "counterexample": null
+            },
+            "edge_mismatch": false
+          },
+          "gen_cache_hit": false,
+          "differentiated": null,
+          "translator_archetype": null
+        }
+      ],
+      "solver_rescue": {},
+      "final_code": "from __future__ import annotations\nfrom collections.abc import Collection\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 11,
+        "passed": 2,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "netloc": "user:pass@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:pass@g.c"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "netloc": "user:pa@ss@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:pa@ss@g.c"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "netloc": "git@g.c",
+              "safe_user_passwords": []
+            },
+            "expected": "g.c",
+            "got": "git@g.c"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "netloc": "git@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "git@g.c",
+            "got": "g.c"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "cvs@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "cvs@g.c"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "netloc": "cvs@g.c",
+              "safe_user_passwords": [
+                "git",
+                "cvs"
+              ]
+            },
+            "expected": "cvs@g.c",
+            "got": "g.c"
+          },
+          {
+            "case_idx": 7,
+            "inputs": {
+              "netloc": "user:${PASSWORD}@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:${PASSWORD}@g.c"
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "netloc": "git:${PASSWORD}@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "git:${PASSWORD}@g.c"
+          },
+          {
+            "case_idx": 10,
+            "inputs": {
+              "netloc": "user:pass@g.c",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": [
+                  "git"
+                ]
+              }
+            },
+            "expected": "g.c",
+            "got": "user:pass@g.c"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "netloc": "user:pass@g.c",
+            "safe_user_passwords": [
+              "git"
+            ]
+          },
+          "expected": "g.c",
+          "got": "user:pass@g.c"
+        }
+      }
+    },
+    {
+      "fn_id": "SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+      "package": "stdlib_ipaddress",
+      "category": "pure_int_bit_boundary",
+      "rationale": "Distinct package (stdlib_ipaddress): pure integer bit-counting boundary math (vanilla 3/4 train, 4/11 heldout).",
+      "signature": "def _count_righthand_zero_bits(number, bits):",
+      "complexity": {
+        "ast_op_count_k": 6,
+        "frame_var_count_V": 2,
+        "logical_depth_D": 1,
+        "line_count": 3,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "geometry_color_network"
+      },
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_0:wrong_value:got=1!=exp=0"
+      },
+      "v1_2": {
+        "native_server_gain_supported": true,
+        "winning_stage": "solver_rescue::rung0_template_solver",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 1,
+        "disambiguation_events": [
+          {
+            "seam_name": "result",
+            "round": 0,
+            "distinguishing_witness": {
+              "number": 3,
+              "bits": -2
+            },
+            "distinguishing_outputs": [
+              -3,
+              0
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "((1 - (number & (-number))).bit_length())"
+          }
+        ],
+        "negative_constraints_minted": 1,
+        "cow_differentiated": false,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 21.31
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "ordered_latent_ids": [
+            "latent://L_00239",
+            "latent://L_00238",
+            "latent://L_00237"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 1,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 1,
+            "inputs": {
+              "number": 1,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": 1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        }
+      ],
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 4,
+          "train_total": 4,
+          "passed": 4,
+          "total": 4,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_count_righthand_zero_bits",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "DISAMBIGUATED",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "((1 - (number & (-number))).bit_length())",
+                  "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
+                  "wiring_desc": "lsb -> sub -> bit_length",
+                  "ops_used": [
+                    "lsb",
+                    "sub",
+                    "bit_length"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "number": 3,
+                "bits": -2
+              },
+              "distinguishing_outputs": [
+                -3,
+                0
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 14.527,
+              "stratum": "1c",
+              "selected_expr": "((1 - (number & (-number))).bit_length())"
+            }
+          ],
+          "disambiguation_events": [
+            {
+              "seam_name": "result",
+              "round": 0,
+              "distinguishing_witness": {
+                "number": 3,
+                "bits": -2
+              },
+              "distinguishing_outputs": [
+                -3,
+                0
+              ],
+              "before_count": 2,
+              "after_count": 1,
+              "selected_expr": "((1 - (number & (-number))).bit_length())"
+            }
+          ],
+          "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [
+          {
+            "seam_name": "result",
+            "round": 0,
+            "distinguishing_witness": {
+              "number": 3,
+              "bits": -2
+            },
+            "distinguishing_outputs": [
+              -3,
+              0
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "((1 - (number & (-number))).bit_length())"
+          }
+        ]
+      },
+      "final_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 9,
+        "train_total": 11,
+        "passed": 9,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "number": 0,
+              "bits": 3
+            },
+            "expected": 3,
+            "got": 1
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "number": 16,
+              "bits": 3
+            },
+            "expected": 3,
+            "got": 4
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "number": 0,
+            "bits": 3
+          },
+          "expected": 3,
+          "got": 1
+        }
+      }
+    },
+    {
+      "fn_id": "SS_096_mistune__has_strong_enabled",
+      "package": "mistune",
+      "category": "sequence_dict_indexing_predicate",
+      "rationale": "Distinct package (mistune): list-of-dicts token slice predicate (vanilla 3/4 train, 1/11 heldout).",
+      "signature": "def _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:",
+      "complexity": {
+        "ast_op_count_k": 9,
+        "frame_var_count_V": 3,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "state_guard_predicate"
+      },
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_2:wrong_value:got=False!=exp=True"
+      },
+      "v1_2": {
+        "native_server_gain_supported": true,
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 3,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "full_pass": false,
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 3,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 123.54
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "ordered_latent_ids": [
+            "latent://L_00248",
+            "latent://L_00247",
+            "latent://L_00246"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 3,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "ordered_latent_ids": [
+            "latent://L_00250",
+            "latent://L_00248",
+            "latent://L_00251",
+            "latent://L_00247",
+            "latent://L_00246"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 3,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 2,
+          "ordered_latent_ids": [
+            "latent://L_00250",
+            "latent://L_00253",
+            "latent://L_00248",
+            "latent://L_00251",
+            "latent://L_00254",
+            "latent://L_00247",
+            "latent://L_00246"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 3,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        }
+      ],
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "_has_strong_enabled",
+          "composed_code": null,
+          "seam_reports": [],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "error": "tower_seam_json_decode_err: Extra data: line 1 column 60 (char 59)",
+          "cache_hit": false
+        },
+        "belief_revision_retried": false,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      },
+      "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_raw = _text_raw(opener_token)\n    closer_raw = _text_raw(closer_token)\n    if opener_raw == '**' and closer_raw == '**':\n        return True\n    return False",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "parts": [
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "bar"
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "foo "
+              }
+            ],
+            "opener_index": 1,
+            "closer_index": 3
+          },
+          "expected": true,
+          "got": false
+        }
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 1,
+        "train_total": 11,
+        "passed": 1,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 0,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 2,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 3,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": -4,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 1
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 2
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 7,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": -2
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 0
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": -1
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 10,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "b"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 0,
+              "closer_index": 2
+            },
+            "expected": false,
+            "error": "IndexError: list index out of range"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "parts": [
+              {
+                "type": "text",
+                "raw": "foo "
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "bar"
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              }
+            ],
+            "opener_index": 0,
+            "closer_index": 3
+          },
+          "expected": true,
+          "got": false
+        }
+      }
+    },
+    {
+      "fn_id": "SS_054_click__truncate_visible",
+      "package": "click",
+      "category": "ansi_string_slicing_formatting",
+      "rationale": "Distinct package (click): ANSI-aware visible string truncation (vanilla 1/4 train, 2/11 heldout).",
+      "signature": "def _truncate_visible(text: str, n: int) -> str:",
+      "complexity": {
+        "ast_op_count_k": 8,
+        "frame_var_count_V": 7,
+        "logical_depth_D": 2,
+        "line_count": 18,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_0:wrong_value:got='\\x1b[31ma'!=exp='\\x1b[31mabcde'"
+      },
+      "v1_2": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 3,
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 5,
+        "heldout_total": 11,
+        "full_pass": false,
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 4,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 163.24
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "ordered_latent_ids": [
+            "latent://L_00260",
+            "latent://L_00259",
+            "latent://L_00258"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "counterexample": null,
+          "spec_gate": {
+            "passed": false,
+            "passes_spec": false,
+            "critique": "The implementation does not handle cases where the escape sequence is not properly closed before the end of the string. It also does not correctly handle cases where the escape sequence is followed by non-visible characters.",
+            "edge_cases_tested": 3,
+            "edge_eval": {
+              "compile_ok": true,
+              "train_passed": 2,
+              "train_total": 3,
+              "passed": 2,
+              "total": 3,
+              "failures": [
+                {
+                  "case_idx": 0,
+                  "inputs": {
+                    "n": 5,
+                    "text": "\u001b[31mabc\u001b[0mdef"
+                  },
+                  "expected": "\u001b[31mabc\u001b[0m",
+                  "got": "\u001b[31mabc\u001b[0mde"
+                }
+              ],
+              "error": null,
+              "import_error": null,
+              "pkg_root": "/oss/click/click-8.5.1/src",
+              "counterexample": {
+                "case_idx": 0,
+                "inputs": {
+                  "n": 5,
+                  "text": "\u001b[31mabc\u001b[0mdef"
+                },
+                "expected": "\u001b[31mabc\u001b[0m",
+                "got": "\u001b[31mabc\u001b[0mde"
+              }
+            },
+            "edge_mismatch": true
+          },
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "ordered_latent_ids": [
+            "latent://L_00260",
+            "latent://L_00262",
+            "latent://L_00265",
+            "latent://L_00259",
+            "latent://L_00258",
+            "latent://L_00263",
+            "latent://L_00264",
+            "latent://L_00266",
+            "latent://L_00267"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 2,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31mab"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 2,
+          "ordered_latent_ids": [
+            "latent://L_00269",
+            "latent://L_00260",
+            "latent://L_00270",
+            "latent://L_00262",
+            "latent://L_00265",
+            "latent://L_00259",
+            "latent://L_00258",
+            "latent://L_00263",
+            "latent://L_00264",
+            "latent://L_00266",
+            "latent://L_00267"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 2,
+          "train_total": 4,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31ma"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        }
+      ],
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "_truncate_visible",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "visible_count",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:2:t2",
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "prefix",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      },
+      "final_code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    for char in text:\n        if char == '\\x1b':\n            escape_sequence = True\n        elif escape_sequence and char.isprintable():\n            escape_sequence = False\n        if not escape_sequence:\n            visible_count += 1\n        result.append(char)\n        if visible_count == n:\n            break\n    return ''.join(result)",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 4,
+        "passed": 2,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31ma"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "text": "\u001b[31MABCDEFGHIJ\u001b[0M",
+              "n": 5
+            },
+            "expected": "\u001b[31MABCDE",
+            "got": "\u001b[31MA"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "text": "\u001b[31mabcdefghij\u001b[0m",
+            "n": 5
+          },
+          "expected": "\u001b[31mabcde",
+          "got": "\u001b[31ma"
+        }
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 11,
+        "passed": 5,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0mx",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31ma"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "text": "a\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "a\u001b[31mabcd",
+            "got": "a\u001b[31m"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "text": "\u001b[31mabcd",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcd",
+            "got": "\u001b[31ma"
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31ma"
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "text": "m0[\u001bjihgfedcbam13[\u001b",
+              "n": 5
+            },
+            "expected": "m0[\u001bj",
+            "got": "m0[\u001bji"
+          },
+          {
+            "case_idx": 10,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 3
+            },
+            "expected": "\u001b[31mabc",
+            "got": "\u001b[31"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "text": "\u001b[31mabcdefghij\u001b[0mx",
+            "n": 5
+          },
+          "expected": "\u001b[31mabcde",
+          "got": "\u001b[31ma"
+        }
+      }
+    }
+  ]
+}
