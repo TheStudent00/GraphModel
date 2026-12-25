@@ -1,0 +1,744 @@
+{
+  "fn_id": "SS_208_stdlib_difflib__format_range_unified",
+  "package": "stdlib_difflib",
+  "task_node_id": "task::SS_208_stdlib_difflib__format_range_unified",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 12
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_difflib",
+            "score": 0.931536
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_difflib"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_208_stdlib_difflib__format_range_unified",
+            "score": 1.15
+          },
+          {
+            "node_id": "obs::SS_208_stdlib_difflib__format_range_unified::train_io",
+            "score": 0.666526
+          },
+          {
+            "node_id": "ctx::SS_208_stdlib_difflib__format_range_unified",
+            "score": 0.645831
+          }
+        ],
+        "selected": [
+          "task::SS_208_stdlib_difflib__format_range_unified",
+          "obs::SS_208_stdlib_difflib__format_range_unified::train_io",
+          "ctx::SS_208_stdlib_difflib__format_range_unified"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_difflib",
+      "task::SS_208_stdlib_difflib__format_range_unified",
+      "obs::SS_208_stdlib_difflib__format_range_unified::train_io",
+      "ctx::SS_208_stdlib_difflib__format_range_unified"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00033",
+      "latent://L_00031",
+      "latent://L_00035",
+      "latent://L_00037",
+      "latent://L_00038",
+      "latent://L_00034",
+      "latent://L_00030",
+      "latent://L_00029",
+      "latent://L_00036",
+      "latent://L_00039"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.5625,
+      1.518045,
+      1.273397,
+      1.273397
+    ],
+    "per_handle_gains": {
+      "latent://L_00033": 1.986804,
+      "latent://L_00031": 1.986804,
+      "latent://L_00035": 1.986804,
+      "latent://L_00037": 1.986804,
+      "latent://L_00038": 1.986804,
+      "latent://L_00034": 1.795673,
+      "latent://L_00030": 1.5625,
+      "latent://L_00029": 1.518045,
+      "latent://L_00036": 1.273397,
+      "latent://L_00039": 1.273397
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_208_stdlib_difflib__format_range_unified::r0",
+        "latent_id": "latent://L_00032",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+    "text": "```python\ndef _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"\n```",
+    "source": "solver_rescue"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00031",
+          "latent://L_00030",
+          "latent://L_00029"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00031": 1.986804,
+          "latent://L_00030": 1.5625,
+          "latent://L_00029": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _format_range_unified(start, stop):\n    if start > stop:\n        return f'{start + stop},{stop - start}'\n    elif start == stop:\n        return f'{start},0'\n    else:\n        return f'{stop}'\n```",
+        "latent_ids_used": [
+          "latent://L_00031",
+          "latent://L_00030",
+          "latent://L_00029"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00031": 1.986804,
+          "latent://L_00030": 1.5625,
+          "latent://L_00029": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            160,
+            0.686527
+          ],
+          [
+            160,
+            189,
+            0.446287
+          ],
+          [
+            189,
+            248,
+            0.417423
+          ],
+          [
+            304,
+            312,
+            0.686527
+          ],
+          [
+            312,
+            320,
+            0.446287
+          ],
+          [
+            320,
+            328,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 4117.19,
+        "code": "from __future__ import annotations\n\ndef _format_range_unified(start, stop):\n    if start > stop:\n        return f'{start + stop},{stop - start}'\n    elif start == stop:\n        return f'{start},0'\n    else:\n        return f'{stop}'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 4,
+        "passed": 2,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "start": 1,
+              "stop": 3
+            },
+            "expected": "2,2",
+            "got": "3"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "start": 4,
+              "stop": 3
+            },
+            "expected": "5,-1",
+            "got": "7,-1"
+          }
+        ],
+        "error": null,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "start": 1,
+            "stop": 3
+          },
+          "expected": "2,2",
+          "got": "3"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_208_stdlib_difflib__format_range_unified::r0",
+        "negative_constraint_node": "neg::SS_208_stdlib_difflib__format_range_unified::r0",
+        "counterexample_node": "obs::SS_208_stdlib_difflib__format_range_unified::cx_r0",
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_format_range_unified",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 7,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 9
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_unified_branch_0(start: object, stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `0` for condition (start > stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_1(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `1` for condition (start == stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified_branch_else(stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_unified branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_unified(start, stop):\n    if start > stop:\n        return _format_range_unified_branch_0(start, stop)\n    elif start == stop:\n        return _format_range_unified_branch_1(start)\n    else:\n        return _format_range_unified_branch_else(stop)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_208_stdlib_difflib__format_range_unified",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 4,
+          "train_total": 4,
+          "passed": 4,
+          "total": 4,
+          "failures": [],
+          "error": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_format_range_unified",
+          "mode": "template",
+          "templates": [
+            "{0},{1}",
+            "{0}"
+          ],
+          "seam_reports": [
+            {
+              "seam_name": "guard_0",
+              "kind": "guard",
+              "template": "{0}",
+              "col_idx": null,
+              "status": "DISAMBIGUATED",
+              "engine_used": "Z3_BRAHMA_CEGIS",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(stop == (start + 1))",
+                  "python_code": "def _format_range_unified__guard_0(start, stop):\n    return stop == start + 1",
+                  "wiring_desc": "add -> eq",
+                  "ops_used": [
+                    "add",
+                    "eq"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "start": 3,
+                "stop": 4
+              },
+              "distinguishing_outputs": [
+                false,
+                true
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 13.25,
+              "stratum": "1",
+              "selected_expr": "(stop == (start + 1))"
+            },
+            {
+              "seam_name": "col_0",
+              "kind": "column",
+              "template": null,
+              "col_idx": 0,
+              "status": "UNIQUE",
+              "engine_used": "Z3_BRAHMA_CEGIS",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(start if (start == stop) else (start + 1))",
+                  "python_code": "def _format_range_unified__col_0(start, stop):\n    return start if start == stop else start + 1",
+                  "wiring_desc": "eq -> add -> if_else_int",
+                  "ops_used": [
+                    "eq",
+                    "add",
+                    "if_else_int"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null,
+              "cegis_forall_verified": false,
+              "elapsed_ms": 23.047,
+              "stratum": "2a",
+              "selected_expr": "(start if (start == stop) else (start + 1))"
+            },
+            {
+              "seam_name": "col_1",
+              "kind": "column",
+              "template": null,
+              "col_idx": 1,
+              "status": "DISAMBIGUATED",
+              "engine_used": "Z3_BRAHMA_CEGIS",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "min(stop, (stop - start))",
+                  "python_code": "def _format_range_unified__col_1(start, stop):\n    return min(stop, stop - start)",
+                  "wiring_desc": "sub -> min2",
+                  "ops_used": [
+                    "sub",
+                    "min2"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                0,
+                -1
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 3.27,
+              "stratum": "1",
+              "selected_expr": "min(stop, (stop - start))"
+            }
+          ],
+          "disambiguation_events": [
+            {
+              "seam_name": "guard_0",
+              "round": 0,
+              "distinguishing_witness": {
+                "start": 3,
+                "stop": 4
+              },
+              "distinguishing_outputs": [
+                false,
+                true
+              ],
+              "before_count": 2,
+              "after_count": 1,
+              "selected_expr": "(stop == (start + 1))"
+            },
+            {
+              "seam_name": "col_1",
+              "round": 0,
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                0,
+                -1
+              ],
+              "before_count": 2,
+              "after_count": 1,
+              "selected_expr": "min(stop, (stop - start))"
+            }
+          ],
+          "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [
+          {
+            "seam_name": "guard_0",
+            "round": 0,
+            "distinguishing_witness": {
+              "start": 3,
+              "stop": 4
+            },
+            "distinguishing_outputs": [
+              false,
+              true
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "(stop == (start + 1))"
+          },
+          {
+            "seam_name": "col_1",
+            "round": 0,
+            "distinguishing_witness": {
+              "start": -1,
+              "stop": -1
+            },
+            "distinguishing_outputs": [
+              0,
+              -1
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "min(stop, (stop - start))"
+          }
+        ]
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 4,
+      "train_total": 4,
+      "passed": 4,
+      "total": 4,
+      "failures": [],
+      "error": null,
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_format_range_unified",
+      "mode": "template",
+      "templates": [
+        "{0},{1}",
+        "{0}"
+      ],
+      "seam_reports": [
+        {
+          "seam_name": "guard_0",
+          "kind": "guard",
+          "template": "{0}",
+          "col_idx": null,
+          "status": "DISAMBIGUATED",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(stop == (start + 1))",
+              "python_code": "def _format_range_unified__guard_0(start, stop):\n    return stop == start + 1",
+              "wiring_desc": "add -> eq",
+              "ops_used": [
+                "add",
+                "eq"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "start": 3,
+            "stop": 4
+          },
+          "distinguishing_outputs": [
+            false,
+            true
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 13.25,
+          "stratum": "1",
+          "selected_expr": "(stop == (start + 1))"
+        },
+        {
+          "seam_name": "col_0",
+          "kind": "column",
+          "template": null,
+          "col_idx": 0,
+          "status": "UNIQUE",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(start if (start == stop) else (start + 1))",
+              "python_code": "def _format_range_unified__col_0(start, stop):\n    return start if start == stop else start + 1",
+              "wiring_desc": "eq -> add -> if_else_int",
+              "ops_used": [
+                "eq",
+                "add",
+                "if_else_int"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 23.047,
+          "stratum": "2a",
+          "selected_expr": "(start if (start == stop) else (start + 1))"
+        },
+        {
+          "seam_name": "col_1",
+          "kind": "column",
+          "template": null,
+          "col_idx": 1,
+          "status": "DISAMBIGUATED",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "min(stop, (stop - start))",
+              "python_code": "def _format_range_unified__col_1(start, stop):\n    return min(stop, stop - start)",
+              "wiring_desc": "sub -> min2",
+              "ops_used": [
+                "sub",
+                "min2"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            0,
+            -1
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 3.27,
+          "stratum": "1",
+          "selected_expr": "min(stop, (stop - start))"
+        }
+      ],
+      "disambiguation_events": [
+        {
+          "seam_name": "guard_0",
+          "round": 0,
+          "distinguishing_witness": {
+            "start": 3,
+            "stop": 4
+          },
+          "distinguishing_outputs": [
+            false,
+            true
+          ],
+          "before_count": 2,
+          "after_count": 1,
+          "selected_expr": "(stop == (start + 1))"
+        },
+        {
+          "seam_name": "col_1",
+          "round": 0,
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            0,
+            -1
+          ],
+          "before_count": 2,
+          "after_count": 1,
+          "selected_expr": "min(stop, (stop - start))"
+        }
+      ],
+      "composed_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{min(stop, (stop - start))}\"",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [
+      {
+        "seam_name": "guard_0",
+        "round": 0,
+        "distinguishing_witness": {
+          "start": 3,
+          "stop": 4
+        },
+        "distinguishing_outputs": [
+          false,
+          true
+        ],
+        "before_count": 2,
+        "after_count": 1,
+        "selected_expr": "(stop == (start + 1))"
+      },
+      {
+        "seam_name": "col_1",
+        "round": 0,
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          0,
+          -1
+        ],
+        "before_count": 2,
+        "after_count": 1,
+        "selected_expr": "min(stop, (stop - start))"
+      }
+    ]
+  },
+  "solver": null,
+  "header_after": {
+    "node_id": "task::SS_208_stdlib_difflib__format_range_unified",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_difflib",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_208_stdlib_difflib__format_range_unified",
+      "obs::SS_208_stdlib_difflib__format_range_unified::train_io",
+      "hyp::SS_208_stdlib_difflib__format_range_unified::r0",
+      "obs::SS_208_stdlib_difflib__format_range_unified::cx_r0",
+      "neg::SS_208_stdlib_difflib__format_range_unified::r0",
+      "solver::SS_208_stdlib_difflib__format_range_unified::r0"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.120619,
+      0.055889,
+      0.001275,
+      -0.025261,
+      -0.003055,
+      0.11961,
+      -0.006696,
+      0.215822,
+      0.228794,
+      -0.035146,
+      -0.143019,
+      -0.05975,
+      -0.00192,
+      0.028403,
+      -0.084069,
+      0.0623,
+      0.012054,
+      -0.072705,
+      -0.086802,
+      -0.097204,
+      -0.054771,
+      0.001027,
+      -0.272246,
+      -0.024182,
+      -0.045831,
+      0.102376,
+      -0.046926,
+      0.022359,
+      -0.091228,
+      0.025388,
+      -0.120643,
+      0.073374,
+      -0.00689,
+      -0.037884,
+      0.057387,
+      0.01291,
+      0.093606,
+      0.029092,
+      0.175475,
+      -0.127901,
+      0.01254,
+      -0.057633,
+      -0.128913,
+      0.042102,
+      -0.123229,
+      -0.007676,
+      0.145475,
+      -0.016046,
+      -0.461154,
+      -0.006098,
+      0.05461,
+      0.193736,
+      -0.014249,
+      0.037208,
+      -0.035398,
+      0.12908,
+      0.087798,
+      -0.200935,
+      -0.105088,
+      -0.241764,
+      -0.307964,
+      0.166462,
+      -0.228911,
+      -0.039905
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "882b1ed5c066b682d423185b332d45ba19591c45a838216d6da66182a5c26013",
+      "c77628619fce5492ba0f9396808ebe990dcb9df3b11c4a6ac4b59ce3f5a1fb7f"
+    ],
+    "anchor_summary": "def _format_range_unified(start, stop):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
