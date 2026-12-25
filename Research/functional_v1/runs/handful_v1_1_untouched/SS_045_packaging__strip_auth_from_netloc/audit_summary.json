@@ -1,0 +1,198 @@
+{
+  "fn_id": "SS_045_packaging__strip_auth_from_netloc",
+  "package": "packaging",
+  "category": "multi_branch_string_guard",
+  "rationale": "Candidate 3: multi-branch URL auth guard with 1-hop context where vanilla 14B overfit 4/4 train (3/11 heldout).",
+  "signature": "def _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:",
+  "complexity": {
+    "ast_op_count_k": 4,
+    "frame_var_count_V": 4,
+    "logical_depth_D": 1,
+    "line_count": 8,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "protocol_encoding"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 3,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+    "first_error": "heldout_0:wrong_value:got='user:pass@g.c'!=exp='g.c'"
+  },
+  "v1_1_untouched": {
+    "native_server_gain_supported": true,
+    "winning_stage": "round0_llm_early_exit",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "full_pass": false,
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 0,
+    "disambiguation_events": [],
+    "negative_constraints_minted": 0,
+    "cow_differentiated": false,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 16.05
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "ordered_latent_ids": [
+        "latent://L_00118",
+        "latent://L_00117",
+        "latent://L_00116"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 4,
+      "train_total": 4,
+      "counterexample": null,
+      "gen_cache_hit": false,
+      "differentiated": null,
+      "translator_archetype": null
+    }
+  ],
+  "solver_rescue": {},
+  "final_code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 2,
+    "train_total": 11,
+    "passed": 2,
+    "total": 11,
+    "failures": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "netloc": "user:pass@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "g.c",
+        "got": "user:pass@g.c"
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "netloc": "user:pa@ss@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "g.c",
+        "got": "user:pa@ss@g.c"
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "netloc": "git@g.c",
+          "safe_user_passwords": []
+        },
+        "expected": "g.c",
+        "got": "git@g.c"
+      },
+      {
+        "case_idx": 3,
+        "inputs": {
+          "netloc": "git@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "git@g.c",
+        "got": "g.c"
+      },
+      {
+        "case_idx": 4,
+        "inputs": {
+          "netloc": "cvs@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "g.c",
+        "got": "cvs@g.c"
+      },
+      {
+        "case_idx": 5,
+        "inputs": {
+          "netloc": "cvs@g.c",
+          "safe_user_passwords": [
+            "git",
+            "cvs"
+          ]
+        },
+        "expected": "cvs@g.c",
+        "got": "g.c"
+      },
+      {
+        "case_idx": 7,
+        "inputs": {
+          "netloc": "user:${PASSWORD}@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "g.c",
+        "got": "user:${PASSWORD}@g.c"
+      },
+      {
+        "case_idx": 8,
+        "inputs": {
+          "netloc": "git:${PASSWORD}@g.c",
+          "safe_user_passwords": [
+            "git"
+          ]
+        },
+        "expected": "g.c",
+        "got": "git:${PASSWORD}@g.c"
+      },
+      {
+        "case_idx": 10,
+        "inputs": {
+          "netloc": "user:pass@g.c",
+          "safe_user_passwords": {
+            "__type__": "tuple",
+            "items": [
+              "git"
+            ]
+          }
+        },
+        "expected": "g.c",
+        "got": "user:pass@g.c"
+      }
+    ],
+    "error": null,
+    "counterexample": {
+      "case_idx": 0,
+      "inputs": {
+        "netloc": "user:pass@g.c",
+        "safe_user_passwords": [
+          "git"
+        ]
+      },
+      "expected": "g.c",
+      "got": "user:pass@g.c"
+    }
+  }
+}
