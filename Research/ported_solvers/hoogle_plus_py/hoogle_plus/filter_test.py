@@ -51,6 +51,30 @@ def _safe_call(fn: Callable[..., Any], args: Tuple[Any, ...]) -> Tuple[bool, Any
         return False, exc
 
 
+def _values_equal(v1: Any, v2: Any, float_tol: float = 1e-6) -> bool:
+    """Type-safe recursive Python value equality (bool != int, float tolerance)."""
+    if type(v1) is bool or type(v2) is bool:
+        return type(v1) is type(v2) and v1 == v2
+    if isinstance(v1, (int, float)) and isinstance(v2, (int, float)):
+        if isinstance(v1, float) or isinstance(v2, float):
+            if math.isnan(v1) and math.isnan(v2):
+                return True
+            return math.isclose(float(v1), float(v2), rel_tol=float_tol, abs_tol=float_tol)
+        return v1 == v2
+    if type(v1) is tuple and type(v2) is tuple:
+        return len(v1) == len(v2) and all(_values_equal(a, b, float_tol) for a, b in zip(v1, v2))
+    if type(v1) is list and type(v2) is list:
+        return len(v1) == len(v2) and all(_values_equal(a, b, float_tol) for a, b in zip(v1, v2))
+    if type(v1) is dict and type(v2) is dict:
+        if len(v1) != len(v2) or set(v1.keys()) != set(v2.keys()):
+            return False
+        return all(_values_equal(v1[k], v2[k], float_tol) for k in v1)
+    try:
+        return bool(v1 == v2)
+    except Exception:
+        return repr(v1) == repr(v2)
+
+
 def _results_equal(r1: Tuple[bool, Any], r2: Tuple[bool, Any]) -> bool:
     ok1, v1 = r1
     ok2, v2 = r2
@@ -58,10 +82,7 @@ def _results_equal(r1: Tuple[bool, Any], r2: Tuple[bool, Any]) -> bool:
         return True
     if ok1 != ok2:
         return False
-    try:
-        return bool(v1 == v2)
-    except Exception:
-        return repr(v1) == repr(v2)
+    return _values_equal(v1, v2)
 
 
 def validate_solution(
