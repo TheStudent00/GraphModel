@@ -73,5 +73,25 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::ee7f42de8c3f80783770096175d1ad7e5c8ff3f91b882d4cc6de208cde48da0d": {
+    "ok": true,
+    "fn_name": "_truncate_visible",
+    "composed_code": "def _truncate_visible(text, n):\n    visible_count = (0 if (text in f\"{n},{n}\") else n)\n    return text[:visible_count]",
+    "seam_reports": [
+      {
+        "var": "visible_count",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(0 if (text in f\"{n},{n}\") else n)",
+        "python_code": "def _truncate_visible__visible_count(text, n):\n    return 0 if text in f'{n},{n}' else n",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "cache_hit": false
   }
 }
