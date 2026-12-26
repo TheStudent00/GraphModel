@@ -174,5 +174,17 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''"
+  },
+  "split::4e8afc5b485462efc81bc51c868ae7c939a74506fa6789df80000756a9c82f4b": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    if opener_token == '**' and closer_token == '**':\n        return True\n    return False"
+  },
+  "split::f5aeb2d74bca3bf52f5bb4238a614994fd9bf8a33206be219b1a93ac986b0350": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    if opener_token != '**' or closer_token != '**':\n        return False\n    return True"
   }
 }
