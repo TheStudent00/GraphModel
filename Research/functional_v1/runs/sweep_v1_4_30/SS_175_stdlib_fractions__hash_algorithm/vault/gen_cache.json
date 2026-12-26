@@ -131,5 +131,78 @@
       ]
     ],
     "elapsed_ms": 17832.27
+  },
+  "8b491eb43a67412f0021505fad629987f0431e9942cf9a4dff05679198205d96": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"abs_numerator\",\n      \"inputs\": {\"numerator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"abs_val\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"numerator\": 3}, \"expected\": 3},\n        {\"inputs\": {\"numerator\": -3}, \"expected\": 3}\n      ]\n    },\n    {\n      \"var\": \"abs_denominator\",\n      \"inputs\": {\"denominator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"abs_val\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"denominator\": 3}, \"expected\": 3},\n        {\"inputs\": {\"denominator\": -3}, \"expected\": 3}\n      ]\n    },\n    {\n      \"var\": \"hash_numerator\",\n      \"inputs\": {\"abs_numerator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"hash\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"abs_numerator\": 3}, \"expected\": hash(3)},\n        {\"inputs\": {\"abs_numerator\": 3}, \"expected\": hash(3)}\n      ]\n    },\n    {\n      \"var\": \"hash_denominator\",\n      \"inputs\": {\"abs_denominator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"hash\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"abs_denominator\": 3}, \"expected\": hash(3)},\n        {\"inputs\": {\"abs_denominator\": 3}, \"expected\": hash(3)}\n      ]\n    },\n    {\n      \"var\": \"combined_hash\",\n      \"inputs\": {\"hash_numerator\": \"int\", \"hash_denominator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"add\", \"mul\"],\n      \"literals\": [1000000],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"hash_numerator\": hash(3), \"hash_denominator\": hash(3)}, \"expected\": (hash(3) + 1000000 * hash(3)) % _PyHASH_MODULUS},\n        {\"inputs\": {\"hash_numerator\": hash(3), \"hash_denominator\": hash(3)}, \"expected\": (hash(3) + 1000000 * hash(3)) % _PyHASH_MODULUS}\n      ]\n    }\n  ],\n  \"final_return\": \"combined_hash\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01002",
+      "latent://L_01000",
+      "latent://L_01003",
+      "latent://L_00999",
+      "latent://L_00998"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01002": 1.986804,
+      "latent://L_01000": 1.986804,
+      "latent://L_01003": 1.795673,
+      "latent://L_00999": 1.5625,
+      "latent://L_00998": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        150,
+        0.686527
+      ],
+      [
+        150,
+        294,
+        0.686527
+      ],
+      [
+        294,
+        407,
+        0.58538
+      ],
+      [
+        407,
+        590,
+        0.446287
+      ],
+      [
+        590,
+        738,
+        0.417423
+      ],
+      [
+        1039,
+        1047,
+        0.686527
+      ],
+      [
+        1047,
+        1055,
+        0.686527
+      ],
+      [
+        1055,
+        1063,
+        0.58538
+      ],
+      [
+        1063,
+        1071,
+        0.446287
+      ],
+      [
+        1071,
+        1079,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 46037.99
   }
 }
