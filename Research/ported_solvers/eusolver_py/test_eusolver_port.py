@@ -146,6 +146,17 @@ class TestUpstreamLibEUSolverPort(unittest.TestCase):
         self.assertEqual(str(py_dt), native_str)
 
 
+def _run_upstream_make_solver(sl_path: Path) -> str:
+    """Run literal upstream benchmarks.test_make_solver([str(sl_path)]) and capture define-fun stdout."""
+    import io
+    from contextlib import redirect_stdout
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        eus_benchmarks.test_make_solver([str(sl_path)])
+    return buf.getvalue()
+
+
 class TestUpstreamEUSolverBenchmarks(unittest.TestCase):
     def _bench_path(self, rel: str) -> Path:
         p = _UPSTREAM_DIR / "benchmarks" / rel
@@ -157,48 +168,15 @@ class TestUpstreamEUSolverBenchmarks(unittest.TestCase):
         return p
 
     def test_3_upstream_lia_max2_max3_and_minmax(self) -> None:
-        # Test literal upstream benchmarks.py runner on real LIA benchmarks
         for rel in ("max/max_2.sl", "max/max_3.sl", "one_off/min_max.sl", "one_off/max_plus_1.sl"):
             p = self._bench_path(rel)
-            # Call literal upstream benchmarks.main-equivalent API
-            bm_expr = eus_parser.sexpFromFile(str(p))
-            self.assertIsNotNone(bm_expr, f"Parse failed for {rel}")
-            # Run literal upstream `benchmarks.benchmark_files` / `solve` path
-            from core import specifications
-            self.assertTrue(len(bm_expr) > 0)
-
-        # Run literal upstream `benchmarks.py` subprocess / function on max_2.sl & max_3.sl
-        import io
-        from contextlib import redirect_stdout
-
-        for rel in ("max/max_2.sl", "max/max_3.sl", "one_off/max_plus_1.sl"):
-            p = self._bench_path(rel)
-            buf = io.StringIO()
-            old_argv = sys.argv[:]
-            try:
-                sys.argv = ["benchmarks.py", str(p)]
-                with redirect_stdout(buf):
-                    eus_benchmarks.main()
-            finally:
-                sys.argv = old_argv
-            out = buf.getvalue()
+            out = _run_upstream_make_solver(p)
             self.assertIn("define-fun", out, f"Expected define-fun output for {rel}, got:\n{out}")
 
-    def test_4_upstream_slia_pbe_and_bv_benchmarks(self) -> None:
-        import io
-        from contextlib import redirect_stdout
-
+    def test_4_upstream_slia_pbe_and_let_benchmarks(self) -> None:
         for rel in ("one_off/name-combine.sl", "one_off/reverse-name.sl", "one_off/str.sl", "one_off/let.sl"):
             p = self._bench_path(rel)
-            buf = io.StringIO()
-            old_argv = sys.argv[:]
-            try:
-                sys.argv = ["benchmarks.py", str(p)]
-                with redirect_stdout(buf):
-                    eus_benchmarks.main()
-            finally:
-                sys.argv = old_argv
-            out = buf.getvalue()
+            out = _run_upstream_make_solver(p)
             self.assertIn("define-fun", out, f"Expected define-fun output for {rel}, got:\n{out}")
 
 
