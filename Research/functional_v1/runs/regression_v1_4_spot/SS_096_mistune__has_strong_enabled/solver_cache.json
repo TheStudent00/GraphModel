@@ -218,5 +218,17 @@
     "extracted_helpers": [
       "helper__text_raw"
     ]
+  },
+  "split::e7c9865ff1709e56a8152fd2fb9f941afa0075d6f9eca0aa0add5742ed407013": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    if _text_raw(opener_token) != '**' or _text_raw(closer_token) != '**':\n        return False\n    return True"
+  },
+  "split::ffb7fafa114745a8b9c6682b94ebfdbc52189065b16343e3db61adb05ace43e6": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        return False\n    if opener_index >= closer_index:\n        return False\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == '**' and closer_token == '**'"
   }
 }
