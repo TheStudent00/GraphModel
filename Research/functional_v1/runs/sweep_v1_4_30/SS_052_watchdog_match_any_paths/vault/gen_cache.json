@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "c72b9d95a0d34aceca97f17e87515bd7644ffde13afcbdf21366f56703e58f4c": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"included_match\",\n      \"inputs\": {\n        \"path\": \"str\",\n        \"patterns\": \"list\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"str_in\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"path\": \"/path/blah.txt\",\n            \"patterns\": [\"**/*.py\", \"**/*.txt\"]\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"path\": \"/path/foobar\",\n            \"patterns\": [\"**/*.py\", \"**/*.txt\"]\n          },\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"excluded_match\",\n      \"inputs\": {\n        \"path\": \"str\",\n        \"patterns\": \"list\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"str_in\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"path\": \"/path/blah.txt\",\n            \"patterns\": [\"**/*.pyc\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"path\": \"/path/foobar\",\n            \"patterns\": [\"**/*.pyc\"]\n          },\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"path_match\",\n      \"inputs\": {\n        \"path\": \"str\",\n        \"included_patterns\": \"list\",\n        \"excluded_patterns\": \"list\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"bit_and\",\n        \"bit_not\",\n        \"bit_and\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"path\": \"/path/blah.txt\",\n            \"included_patterns\": [\"**/*.py\", \"**/*.txt\"],\n            \"excluded_patterns\": [\"**/*.pyc\"]\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"path\": \"/path/foobar\",\n            \"included_patterns\": [\"**/*.py\", \"**/*.txt\"],\n            \"excluded_patterns\": [\"**/*.pyc\"]\n          },\n          \"expected\": false\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"any(path_match(path, included_patterns, excluded_patterns) for path in paths)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01202",
+      "latent://L_01200",
+      "latent://L_01203",
+      "latent://L_01199",
+      "latent://L_01198"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01202": 1.986804,
+      "latent://L_01200": 1.986804,
+      "latent://L_01203": 1.795673,
+      "latent://L_01199": 1.5625,
+      "latent://L_01198": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        106,
+        0.686527
+      ],
+      [
+        106,
+        361,
+        0.686527
+      ],
+      [
+        361,
+        423,
+        0.58538
+      ],
+      [
+        423,
+        727,
+        0.446287
+      ],
+      [
+        727,
+        882,
+        0.417423
+      ],
+      [
+        1173,
+        1181,
+        0.686527
+      ],
+      [
+        1181,
+        1189,
+        0.686527
+      ],
+      [
+        1189,
+        1197,
+        0.58538
+      ],
+      [
+        1197,
+        1205,
+        0.446287
+      ],
+      [
+        1205,
+        1213,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 41879.81
   }
 }
