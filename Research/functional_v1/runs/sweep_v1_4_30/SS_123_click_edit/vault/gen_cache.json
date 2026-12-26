@@ -645,5 +645,192 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "cc9aa06d9f825073497718891080463f6bd148223f3fc3b0b0c29e9c0f9105a1": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text\n```",
+    "latent_ids_used": [
+      "latent://L_01231",
+      "latent://L_01237",
+      "latent://L_01240",
+      "latent://L_01243",
+      "latent://L_01229",
+      "latent://L_01232",
+      "latent://L_01238",
+      "latent://L_01241",
+      "latent://L_01244",
+      "latent://L_01234",
+      "latent://L_01228",
+      "latent://L_01227",
+      "latent://L_01233",
+      "latent://L_01235"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01231": 1.986804,
+      "latent://L_01237": 1.986804,
+      "latent://L_01240": 1.986804,
+      "latent://L_01243": 1.986804,
+      "latent://L_01229": 1.986804,
+      "latent://L_01232": 1.795673,
+      "latent://L_01238": 1.795673,
+      "latent://L_01241": 1.795673,
+      "latent://L_01244": 1.795673,
+      "latent://L_01234": 1.795673,
+      "latent://L_01228": 1.5625,
+      "latent://L_01227": 1.518045,
+      "latent://L_01233": 0.6875,
+      "latent://L_01235": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        121,
+        0.686527
+      ],
+      [
+        121,
+        224,
+        0.686527
+      ],
+      [
+        224,
+        327,
+        0.686527
+      ],
+      [
+        327,
+        430,
+        0.686527
+      ],
+      [
+        430,
+        711,
+        0.686527
+      ],
+      [
+        711,
+        786,
+        0.58538
+      ],
+      [
+        786,
+        861,
+        0.58538
+      ],
+      [
+        861,
+        936,
+        0.58538
+      ],
+      [
+        936,
+        1011,
+        0.58538
+      ],
+      [
+        1011,
+        1037,
+        0.58538
+      ],
+      [
+        1037,
+        1231,
+        0.446287
+      ],
+      [
+        1231,
+        1477,
+        0.417423
+      ],
+      [
+        1477,
+        1486,
+        -0.374693
+      ],
+      [
+        1707,
+        1715,
+        0.686527
+      ],
+      [
+        1715,
+        1723,
+        0.686527
+      ],
+      [
+        1723,
+        1731,
+        0.686527
+      ],
+      [
+        1731,
+        1739,
+        0.686527
+      ],
+      [
+        1739,
+        1747,
+        0.686527
+      ],
+      [
+        1747,
+        1755,
+        0.58538
+      ],
+      [
+        1755,
+        1763,
+        0.58538
+      ],
+      [
+        1763,
+        1771,
+        0.58538
+      ],
+      [
+        1771,
+        1779,
+        0.58538
+      ],
+      [
+        1779,
+        1787,
+        0.58538
+      ],
+      [
+        1787,
+        1795,
+        0.446287
+      ],
+      [
+        1795,
+        1803,
+        0.417423
+      ],
+      [
+        1803,
+        1810,
+        -0.374693
+      ],
+      [
+        1810,
+        1817,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 21763.14,
+    "code": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
