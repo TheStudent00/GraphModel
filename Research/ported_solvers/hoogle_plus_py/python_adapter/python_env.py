@@ -386,7 +386,26 @@ def _probe_unannotated_overloads(
                 )
             )
             if len(discovered) >= max_probed:
-                return discovered
+                break
+
+    # If a unary callable succeeded on 2+ distinct concrete input types with the same return type
+    # (e.g. Python ad-hoc union `bytes | str -> bytes`), also expose a polymorphic `forall a. a -> R`
+    # overload so Hoogle+ can unify it with polymorphic query parameters (`arg0_poly`).
+    if len(discovered) < max_probed:
+        ret_to_in_types: Dict[RType, Set[RType]] = {}
+        for arg_rts, ret_rt in seen_sigs:
+            if len(arg_rts) == 1:
+                ret_to_in_types.setdefault(ret_rt, set()).add(arg_rts[0])
+        for ret_rt, in_set in ret_to_in_types.items():
+            if len(in_set) >= 2 and len(discovered) < max_probed:
+                discovered.append(
+                    CallableOverload(
+                        symbol_name=f"{base_sym}__poly{len(discovered)}",
+                        schema=quantify_free_vars(fn_type([tv("p_poly")], ret_rt)),
+                        template=f"{callee}({{0}})",
+                        kind="probed",
+                    )
+                )
     return discovered
 
 

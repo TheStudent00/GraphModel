@@ -226,6 +226,30 @@ def _build_safe_one_hop_namespace(
     return ns, imported_mods, call_entries, constants
 
 
+_NON_RUNTIME_MODULES = {
+    "typing", "typing_extensions", "collections.abc", "abc", "dataclasses", "enum", "types", "inspect",
+}
+_NON_RUNTIME_CALLABLES = {
+    "cast", "overload", "final", "runtime_checkable", "no_type_check", "NewType", "TypeVar",
+    "ParamSpec", "TypeVarTuple", "Generic", "Protocol", "NamedTuple", "TypedDict", "Annotated",
+    "total_ordering", "wraps", "update_wrapper", "lru_cache", "cache", "singledispatch",
+    "singledispatchmethod", "dataclass", "field", "Enum", "IntEnum", "StrEnum", "Flag", "IntFlag",
+    "ABC", "abstractmethod",
+}
+
+
+def _is_non_runtime_helper(name: str, obj: Any) -> bool:
+    """Detect typing/decorator/metaclass helpers that act as runtime no-ops (not real API transforms)."""
+    if name in _NON_RUNTIME_CALLABLES or getattr(obj, "__name__", "") in _NON_RUNTIME_CALLABLES:
+        return True
+    mod = getattr(obj, "__module__", "") or ""
+    if mod in _NON_RUNTIME_MODULES:
+        return True
+    if inspect.isclass(obj) and (mod in _NON_RUNTIME_MODULES or name in _NON_RUNTIME_CALLABLES):
+        return True
+    return False
+
+
 def _register_type_matched_python_ops(
     env: Environment,
     exec_ns: Dict[str, Any],
@@ -253,6 +277,7 @@ def _register_type_matched_python_ops(
         _add("py_str_strip", lambda s: s.strip(), Monotype(fn_type([dt("Str")], dt("Str"))), "({0}).strip()")
         _add("py_str_lower", lambda s: s.lower(), Monotype(fn_type([dt("Str")], dt("Str"))), "({0}).lower()")
         _add("py_str_upper", lambda s: s.upper(), Monotype(fn_type([dt("Str")], dt("Str"))), "({0}).upper()")
+        _add("py_repr", repr, quantify_free_vars(fn_type([tv("a")], dt("Str"))), "repr({0})")
         if "Int" in type_names:
             _add("py_str_len", len, Monotype(fn_type([dt("Str")], dt("Int"))), "len({0})")
             _add("py_int_to_str", str, Monotype(fn_type([dt("Int")], dt("Str"))), "str({0})")
@@ -330,7 +355,7 @@ def solve_python_task(
     task_spec: Dict[str, Any],
     timeout_s: float = 20.0,
     max_application_depth: int = 4,
-    solution_cnt: int = 24,
+    solution_cnt: int = 250,
     refine_strategy: RefineStrategy = RefineStrategy.TYGARQ,
     incremental_solving: bool = True,
 ) -> Dict[str, Any]:
@@ -428,6 +453,9 @@ def solve_python_task(
             continue
         audited_scope.append((cname, cfn))
         registered_ids.add(id(cfn))
+        if _is_non_runtime_helper(cname, cfn):
+            cov.record_handled("filtered:non_runtime_helper", cname, obj_id=id(cfn))
+            continue
         env = register_python_callable(
             env,
             exec_ns,
@@ -479,7 +507,7 @@ def solve_python_task(
                 continue
             if not callable(cand) or inspect.isclass(cand) or id(cand) in registered_ids:
                 continue
-            if getattr(cand, "__name__", "") == fn_name:
+            if getattr(cand, "__name__", "") == fn_name or _is_non_runtime_helper(attr_nm, cand):
                 continue
             # Only surface if callable succeeds cleanly on at least one observed train_io input value (zero bloat!)
             works = False
