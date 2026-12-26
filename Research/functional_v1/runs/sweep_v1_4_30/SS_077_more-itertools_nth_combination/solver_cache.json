@@ -50,5 +50,74 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object, n: object) -> tuple:\n    index, result = acc_state\n    k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n    result.append(iterable[k])\n    index -= comb(k, r - i)\n    return (index, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r, n)\n    index, result = acc_state\n    return tuple(result)\n"
+  },
+  "split::6687863f82c7a8aaeca9f7426723ad6dbfc3b41563e4e2f4eb3d3b283ae0b43c": {
+    "reports": [
+      {
+        "qualname": "nth_combination",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 12,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 14
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object) -> tuple:\n    index, n, result = acc_state\n    while comb(n - 1, r - i) <= index:\n        index -= comb(n - 1, r - i)\n        n -= 1\n    result.append(iterable[n - 1])\n    n -= 1\n    return (index, n, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, n, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r)\n    index, n, result = acc_state\n    return tuple(result)\n"
+  },
+  "split::b5a289887d27308cae398e083704a30488862ad753be3dbe53155f0eb8ea66e6": {
+    "reports": [
+      {
+        "qualname": "nth_combination",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 9,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 11
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object, n: object) -> tuple:\n    index, result = acc_state\n    index, element = divmod(index, comb(n - i - 1, r - i - 1))\n    result.append(iterable[element])\n    return (index, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r, n)\n    index, result = acc_state\n    return tuple(result)\n"
+  },
+  "split::4b100a1e1002554cf5cb590b57166f10ec38dc48f1a2eee1deb3fa25177e8e76": {
+    "reports": [
+      {
+        "qualname": "nth_combination",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 15,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 17
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, r: object, pool: object) -> tuple:\n    index, result, n = acc_state\n    c = comb(n - 1, r - i - 1)\n    while index >= c:\n        index -= c\n        n -= 1\n        c = comb(n - 1, r - i - 1)\n    result.append(pool[n - 1])\n    n -= 1\n    return (index, result, n)\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    acc_state = (index, result, n)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, r, pool)\n    index, result, n = acc_state\n    return tuple(result)\n"
   }
 }

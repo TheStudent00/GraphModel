@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 7,
+  "completed_tasks": 8,
   "target_tasks": 30,
-  "distinct_packages": 7,
+  "distinct_packages": 8,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 4,
-  "v1_4_full_pass_pct": 57.1,
-  "vanilla_heldout_pct": 18.2,
-  "v1_4_heldout_pct": 62.3,
-  "v1_4_train_pct": 71.4,
+  "v1_4_full_pass_pct": 50.0,
+  "vanilla_heldout_pct": 15.9,
+  "v1_4_heldout_pct": 54.5,
+  "v1_4_train_pct": 62.5,
   "vanilla_total_heldout_passed": 14,
-  "vanilla_total_heldout": 77,
+  "vanilla_total_heldout": 88,
   "v1_4_total_heldout_passed": 48,
-  "v1_4_total_heldout": 77,
+  "v1_4_total_heldout": 88,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 2,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 514.9,
+  "avg_verifier_pool_size": 485.6,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 3,
@@ -30,11 +30,11 @@
       "ho_t": 33
     },
     "collection_data_transform": {
-      "tasks": 2,
+      "tasks": 3,
       "full_pass": 1,
       "van_ho_p": 0,
       "ho_p": 11,
-      "ho_t": 22
+      "ho_t": 33
     },
     "state_guard_predicate": {
       "tasks": 1,
@@ -67,11 +67,11 @@
       "ho_t": 22
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 2,
+      "tasks": 3,
       "full_pass": 0,
       "van_ho_p": 7,
       "ho_p": 1,
-      "ho_t": 22
+      "ho_t": 33
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 1,
@@ -81,7 +81,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 230.44,
+  "total_elapsed_s": 348.24,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -823,6 +823,196 @@
       },
       "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "domain": "collection_data_transform",
+      "signature": "def nth_combination(iterable, r, index):",
+      "complexity": {
+        "ast_op_count_k": 20,
+        "frame_var_count_V": 7,
+        "logical_depth_D": 2,
+        "line_count": 18,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "collection_data_transform"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 17,
+        "verifier_pool_size": 281,
+        "verifier_pool_distinct_outputs": 191,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "bisect_left",
+          "insort",
+          "deque",
+          "suppress",
+          "dataclass",
+          "lru_cache",
+          "reduce",
+          "heappush",
+          "heappushpop",
+          "accumulate",
+          "chain",
+          "combinations",
+          "compress",
+          "count",
+          "cycle",
+          "filterfalse",
+          "groupby",
+          "islice",
+          "itertools_pairwise",
+          "product",
+          "repeat",
+          "starmap",
+          "takewhile",
+          "tee",
+          "zip_longest",
+          "prod",
+          "comb",
+          "isqrt",
+          "gcd",
+          "mul",
+          "getitem",
+          "_index",
+          "is_",
+          "itemgetter",
+          "truediv",
+          "randrange",
+          "sample",
+          "choice",
+          "shuffle",
+          "hexversion"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 40,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.060498,
+              0.0,
+              1,
+              -128
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 17,
+            "pool_total": 281
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 117.79
+      },
+      "final_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 4
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "d",
+              "e"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "d",
+              "c"
+            ]
+          }
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 5
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "d",
+              "f"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "d",
+              "b"
+            ]
+          }
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 6
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "d",
+              "g"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "d",
+              "a"
+            ]
+          }
+        }
+      ],
       "final_pool_error": null
     }
   ]

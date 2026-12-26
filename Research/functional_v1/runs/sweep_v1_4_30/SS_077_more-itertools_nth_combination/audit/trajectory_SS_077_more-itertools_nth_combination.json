@@ -1,0 +1,2493 @@
+{
+  "fn_id": "SS_077_more-itertools_nth_combination",
+  "package": "more-itertools",
+  "task_node_id": "task::SS_077_more-itertools_nth_combination",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 21
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::more-itertools",
+            "score": 0.932936
+          }
+        ],
+        "selected": [
+          "pkg::more-itertools"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_077_more-itertools_nth_combination",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_077_more-itertools_nth_combination",
+            "score": 0.916417
+          },
+          {
+            "node_id": "obs::SS_077_more-itertools_nth_combination::train_io",
+            "score": 0.454961
+          }
+        ],
+        "selected": [
+          "task::SS_077_more-itertools_nth_combination",
+          "ctx::SS_077_more-itertools_nth_combination",
+          "obs::SS_077_more-itertools_nth_combination::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::more-itertools",
+      "task::SS_077_more-itertools_nth_combination",
+      "ctx::SS_077_more-itertools_nth_combination",
+      "obs::SS_077_more-itertools_nth_combination::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00804",
+      "latent://L_00807",
+      "latent://L_00810",
+      "latent://L_00813",
+      "latent://L_00816",
+      "latent://L_00819",
+      "latent://L_00802",
+      "latent://L_00805",
+      "latent://L_00808",
+      "latent://L_00811",
+      "latent://L_00814",
+      "latent://L_00817",
+      "latent://L_00820",
+      "latent://L_00801",
+      "latent://L_00800"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045
+    ],
+    "per_handle_gains": {
+      "latent://L_00804": 1.986804,
+      "latent://L_00807": 1.986804,
+      "latent://L_00810": 1.986804,
+      "latent://L_00813": 1.986804,
+      "latent://L_00816": 1.986804,
+      "latent://L_00819": 1.986804,
+      "latent://L_00802": 1.986804,
+      "latent://L_00805": 1.795673,
+      "latent://L_00808": 1.795673,
+      "latent://L_00811": 1.795673,
+      "latent://L_00814": 1.795673,
+      "latent://L_00817": 1.795673,
+      "latent://L_00820": 1.795673,
+      "latent://L_00801": 1.5625,
+      "latent://L_00800": 1.518045
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+        "latent_id": "latent://L_00803",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r1",
+        "latent_id": "latent://L_00806",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r2",
+        "latent_id": "latent://L_00809",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r3",
+        "latent_id": "latent://L_00812",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r4",
+        "latent_id": "latent://L_00815",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_077_more-itertools_nth_combination::r5",
+        "latent_id": "latent://L_00818",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 0
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00802",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00802": 1.986804,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00802",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00802": 1.986804,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            278,
+            0.686527
+          ],
+          [
+            278,
+            1774,
+            0.446287
+          ],
+          [
+            1774,
+            1934,
+            0.417423
+          ],
+          [
+            2012,
+            2020,
+            0.686527
+          ],
+          [
+            2020,
+            2028,
+            0.446287
+          ],
+          [
+            2028,
+            2036,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 9374.8,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "c"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "b"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "a"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": true
+      },
+      "abundant_verifier": {
+        "passed": 17,
+        "total": 281,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r0",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r0",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 14,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 16
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, r: object, pool: object) -> tuple:\n    index, result, n = acc_state\n    c = comb(n - 1, r - i - 1)\n    while index >= c:\n        index -= c\n        n -= 1\n    result.append(pool[n - 1])\n    n -= 1\n    return (index, result, n)\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    acc_state = (index, result, n)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, r, pool)\n    index, result, n = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "error": "blueprint_json_parse_error: Expecting value: line 69 column 23 (char 1213) ({\n  \"seams\": [\n    {\n      \"var\": \"n\",\n      \"inputs\": {\n        \"iterable\": \"str\",\n        \"r\": \"int\",\n        \"index\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"len\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n      )",
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false,
+        "tmpl_solver_result": null
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00804",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+            "latent_id": "latent://L_00803",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n        result.append(iterable[k])\n        index -= comb(k, r - i)\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00804",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            128,
+            0.686527
+          ],
+          [
+            128,
+            388,
+            0.686527
+          ],
+          [
+            388,
+            473,
+            0.58538
+          ],
+          [
+            473,
+            1969,
+            0.446287
+          ],
+          [
+            1969,
+            2129,
+            0.417423
+          ],
+          [
+            2265,
+            2273,
+            0.686527
+          ],
+          [
+            2273,
+            2281,
+            0.686527
+          ],
+          [
+            2281,
+            2289,
+            0.58538
+          ],
+          [
+            2289,
+            2297,
+            0.446287
+          ],
+          [
+            2297,
+            2305,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 10042.7,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n        result.append(iterable[k])\n        index -= comb(k, r - i)\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 1,
+        "train_total": 4,
+        "passed": 1,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "e",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "e",
+                "d",
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "e",
+                "e",
+                "c",
+                "d"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "e"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "e",
+              "b",
+              "c",
+              "d"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r1",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r1",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 10,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 12
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object, n: object) -> tuple:\n    index, result = acc_state\n    k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n    result.append(iterable[k])\n    index -= comb(k, r - i)\n    return (index, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r, n)\n    index, result = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+            "latent_id": "latent://L_00803",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r1",
+            "latent_id": "latent://L_00806",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            128,
+            0.686527
+          ],
+          [
+            128,
+            238,
+            0.686527
+          ],
+          [
+            238,
+            498,
+            0.686527
+          ],
+          [
+            498,
+            583,
+            0.58538
+          ],
+          [
+            583,
+            668,
+            0.58538
+          ],
+          [
+            668,
+            2164,
+            0.446287
+          ],
+          [
+            2164,
+            2324,
+            0.417423
+          ],
+          [
+            2460,
+            2468,
+            0.686527
+          ],
+          [
+            2468,
+            2476,
+            0.686527
+          ],
+          [
+            2476,
+            2484,
+            0.686527
+          ],
+          [
+            2484,
+            2492,
+            0.58538
+          ],
+          [
+            2492,
+            2500,
+            0.58538
+          ],
+          [
+            2500,
+            2508,
+            0.446287
+          ],
+          [
+            2508,
+            2516,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 9609.78,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "c"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "b"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "a"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": true
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r2",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r2",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 14,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 16
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, r: object, pool: object) -> tuple:\n    index, result, n = acc_state\n    c = comb(n - 1, r - i - 1)\n    while index >= c:\n        index -= c\n        n -= 1\n    result.append(pool[n - 1])\n    n -= 1\n    return (index, result, n)\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    acc_state = (index, result, n)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, r, pool)\n    index, result, n = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+            "latent_id": "latent://L_00803",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r1",
+            "latent_id": "latent://L_00806",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r2",
+            "latent_id": "latent://L_00809",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        while comb(n - 1, r - i) <= index:\n            index -= comb(n - 1, r - i)\n            n -= 1\n        result.append(iterable[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            128,
+            0.686527
+          ],
+          [
+            128,
+            238,
+            0.686527
+          ],
+          [
+            238,
+            348,
+            0.686527
+          ],
+          [
+            348,
+            608,
+            0.686527
+          ],
+          [
+            608,
+            693,
+            0.58538
+          ],
+          [
+            693,
+            778,
+            0.58538
+          ],
+          [
+            778,
+            863,
+            0.58538
+          ],
+          [
+            863,
+            2359,
+            0.446287
+          ],
+          [
+            2359,
+            2519,
+            0.417423
+          ],
+          [
+            2655,
+            2663,
+            0.686527
+          ],
+          [
+            2663,
+            2671,
+            0.686527
+          ],
+          [
+            2671,
+            2679,
+            0.686527
+          ],
+          [
+            2679,
+            2687,
+            0.686527
+          ],
+          [
+            2687,
+            2695,
+            0.58538
+          ],
+          [
+            2695,
+            2703,
+            0.58538
+          ],
+          [
+            2703,
+            2711,
+            0.58538
+          ],
+          [
+            2711,
+            2719,
+            0.446287
+          ],
+          [
+            2719,
+            2727,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 10184.5,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        while comb(n - 1, r - i) <= index:\n            index -= comb(n - 1, r - i)\n            n -= 1\n        result.append(iterable[n - 1])\n        n -= 1\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "c"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": true
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r3",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r3",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 12,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 14
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object) -> tuple:\n    index, n, result = acc_state\n    while comb(n - 1, r - i) <= index:\n        index -= comb(n - 1, r - i)\n        n -= 1\n    result.append(iterable[n - 1])\n    n -= 1\n    return (index, n, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, n, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r)\n    index, n, result = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00813",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00814",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00813": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00814": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+            "latent_id": "latent://L_00803",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r1",
+            "latent_id": "latent://L_00806",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r2",
+            "latent_id": "latent://L_00809",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r3",
+            "latent_id": "latent://L_00812",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        index, element = divmod(index, comb(n - i - 1, r - i - 1))\n        result.append(iterable[element])\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00813",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00814",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00813": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00814": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            128,
+            0.686527
+          ],
+          [
+            128,
+            238,
+            0.686527
+          ],
+          [
+            238,
+            348,
+            0.686527
+          ],
+          [
+            348,
+            458,
+            0.686527
+          ],
+          [
+            458,
+            718,
+            0.686527
+          ],
+          [
+            718,
+            803,
+            0.58538
+          ],
+          [
+            803,
+            888,
+            0.58538
+          ],
+          [
+            888,
+            973,
+            0.58538
+          ],
+          [
+            973,
+            1058,
+            0.58538
+          ],
+          [
+            1058,
+            2554,
+            0.446287
+          ],
+          [
+            2554,
+            2714,
+            0.417423
+          ],
+          [
+            2850,
+            2858,
+            0.686527
+          ],
+          [
+            2858,
+            2866,
+            0.686527
+          ],
+          [
+            2866,
+            2874,
+            0.686527
+          ],
+          [
+            2874,
+            2882,
+            0.686527
+          ],
+          [
+            2882,
+            2890,
+            0.686527
+          ],
+          [
+            2890,
+            2898,
+            0.58538
+          ],
+          [
+            2898,
+            2906,
+            0.58538
+          ],
+          [
+            2906,
+            2914,
+            0.58538
+          ],
+          [
+            2914,
+            2922,
+            0.58538
+          ],
+          [
+            2922,
+            2930,
+            0.446287
+          ],
+          [
+            2930,
+            2938,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 7700.8,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        index, element = divmod(index, comb(n - i - 1, r - i - 1))\n        result.append(iterable[element])\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "a",
+                "a",
+                "a"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "b",
+                "a",
+                "a",
+                "a"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "c",
+                "a",
+                "a",
+                "a"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "d",
+                "a",
+                "a",
+                "a"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "a",
+              "a",
+              "a"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r4",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r4",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 9,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 11
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object, n: object) -> tuple:\n    index, result = acc_state\n    index, element = divmod(index, comb(n - i - 1, r - i - 1))\n    result.append(iterable[element])\n    return (index, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r, n)\n    index, result = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00813",
+          "latent://L_00816",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00814",
+          "latent://L_00817",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00813": 1.986804,
+          "latent://L_00816": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00814": 1.795673,
+          "latent://L_00817": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r0",
+            "latent_id": "latent://L_00803",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r1",
+            "latent_id": "latent://L_00806",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r2",
+            "latent_id": "latent://L_00809",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r3",
+            "latent_id": "latent://L_00812",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_077_more-itertools_nth_combination::r4",
+            "latent_id": "latent://L_00815",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n            c = comb(n - 1, r - i - 1)\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+        "latent_ids_used": [
+          "latent://L_00804",
+          "latent://L_00807",
+          "latent://L_00810",
+          "latent://L_00813",
+          "latent://L_00816",
+          "latent://L_00802",
+          "latent://L_00805",
+          "latent://L_00808",
+          "latent://L_00811",
+          "latent://L_00814",
+          "latent://L_00817",
+          "latent://L_00801",
+          "latent://L_00800"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00804": 1.986804,
+          "latent://L_00807": 1.986804,
+          "latent://L_00810": 1.986804,
+          "latent://L_00813": 1.986804,
+          "latent://L_00816": 1.986804,
+          "latent://L_00802": 1.986804,
+          "latent://L_00805": 1.795673,
+          "latent://L_00808": 1.795673,
+          "latent://L_00811": 1.795673,
+          "latent://L_00814": 1.795673,
+          "latent://L_00817": 1.795673,
+          "latent://L_00801": 1.5625,
+          "latent://L_00800": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            128,
+            0.686527
+          ],
+          [
+            128,
+            238,
+            0.686527
+          ],
+          [
+            238,
+            348,
+            0.686527
+          ],
+          [
+            348,
+            458,
+            0.686527
+          ],
+          [
+            458,
+            568,
+            0.686527
+          ],
+          [
+            568,
+            828,
+            0.686527
+          ],
+          [
+            828,
+            913,
+            0.58538
+          ],
+          [
+            913,
+            998,
+            0.58538
+          ],
+          [
+            998,
+            1083,
+            0.58538
+          ],
+          [
+            1083,
+            1168,
+            0.58538
+          ],
+          [
+            1168,
+            1253,
+            0.58538
+          ],
+          [
+            1253,
+            2749,
+            0.446287
+          ],
+          [
+            2749,
+            2909,
+            0.417423
+          ],
+          [
+            3045,
+            3053,
+            0.686527
+          ],
+          [
+            3053,
+            3061,
+            0.686527
+          ],
+          [
+            3061,
+            3069,
+            0.686527
+          ],
+          [
+            3069,
+            3077,
+            0.686527
+          ],
+          [
+            3077,
+            3085,
+            0.686527
+          ],
+          [
+            3085,
+            3093,
+            0.686527
+          ],
+          [
+            3093,
+            3101,
+            0.58538
+          ],
+          [
+            3101,
+            3109,
+            0.58538
+          ],
+          [
+            3109,
+            3117,
+            0.58538
+          ],
+          [
+            3117,
+            3125,
+            0.58538
+          ],
+          [
+            3125,
+            3133,
+            0.58538
+          ],
+          [
+            3133,
+            3141,
+            0.446287
+          ],
+          [
+            3141,
+            3149,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 10829.45,
+        "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n            c = comb(n - 1, r - i - 1)\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "c"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 2
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "b"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 3
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "g",
+                "f",
+                "e",
+                "a"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/more-itertools/more_itertools-11.2.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": true
+      },
+      "abundant_verifier": {
+        "passed": 17,
+        "total": 281,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "iterable": "abcdefg",
+            "r": 4,
+            "index": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "g",
+              "f",
+              "e",
+              "d"
+            ]
+          }
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_077_more-itertools_nth_combination::r5",
+        "negative_constraint_node": "neg::SS_077_more-itertools_nth_combination::r5",
+        "counterexample_node": "obs::SS_077_more-itertools_nth_combination::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "nth_combination",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 15,
+              "branch_count": 1,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, r: object, pool: object) -> tuple:\n    index, result, n = acc_state\n    c = comb(n - 1, r - i - 1)\n    while index >= c:\n        index -= c\n        n -= 1\n        c = comb(n - 1, r - i - 1)\n    result.append(pool[n - 1])\n    n -= 1\n    return (index, result, n)\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    acc_state = (index, result, n)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, r, pool)\n    index, result, n = acc_state\n    return tuple(result)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_077_more-itertools_nth_combination",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "error": "blueprint_json_parse_error: Expecting value: line 69 column 23 (char 1213) ({\n  \"seams\": [\n    {\n      \"var\": \"n\",\n      \"inputs\": {\n        \"iterable\": \"str\",\n        \"r\": \"int\",\n        \"index\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"len\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n      )",
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false,
+    "tmpl_solver_result": null
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 4,
+    "counterexamples_added": 0,
+    "contrasting_cx_batches": 0,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 40,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.060498,
+        0.0,
+        1,
+        -128
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 0,
+      "work_total": 4,
+      "pool_passed": 17,
+      "pool_total": 281
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_077_more-itertools_nth_combination",
+    "designation": "node",
+    "super_node_id": "pkg::more-itertools",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_077_more-itertools_nth_combination",
+      "obs::SS_077_more-itertools_nth_combination::train_io",
+      "hyp::SS_077_more-itertools_nth_combination::r0",
+      "obs::SS_077_more-itertools_nth_combination::cx_r0",
+      "neg::SS_077_more-itertools_nth_combination::r0",
+      "hyp::SS_077_more-itertools_nth_combination::r1",
+      "obs::SS_077_more-itertools_nth_combination::cx_r1",
+      "neg::SS_077_more-itertools_nth_combination::r1",
+      "hyp::SS_077_more-itertools_nth_combination::r2",
+      "obs::SS_077_more-itertools_nth_combination::cx_r2",
+      "neg::SS_077_more-itertools_nth_combination::r2",
+      "hyp::SS_077_more-itertools_nth_combination::r3",
+      "obs::SS_077_more-itertools_nth_combination::cx_r3",
+      "neg::SS_077_more-itertools_nth_combination::r3",
+      "hyp::SS_077_more-itertools_nth_combination::r4",
+      "obs::SS_077_more-itertools_nth_combination::cx_r4",
+      "neg::SS_077_more-itertools_nth_combination::r4",
+      "hyp::SS_077_more-itertools_nth_combination::r5",
+      "obs::SS_077_more-itertools_nth_combination::cx_r5",
+      "neg::SS_077_more-itertools_nth_combination::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.021017,
+      0.025814,
+      0.013659,
+      0.038535,
+      0.050255,
+      0.112657,
+      0.004785,
+      0.097056,
+      0.14557,
+      -0.063714,
+      -0.135915,
+      -0.078107,
+      0.022082,
+      -0.015219,
+      -0.138897,
+      0.056753,
+      0.063491,
+      -0.104302,
+      -0.002982,
+      -0.146722,
+      0.109871,
+      0.040372,
+      -0.255733,
+      0.037391,
+      0.194235,
+      0.144321,
+      -0.158502,
+      -0.027303,
+      -0.036291,
+      0.057458,
+      -0.117291,
+      0.053353,
+      0.017125,
+      -0.02946,
+      -0.044731,
+      -0.072455,
+      0.155622,
+      0.158647,
+      0.282338,
+      -0.242518,
+      -0.047874,
+      -0.111438,
+      -0.047722,
+      0.121244,
+      -0.046041,
+      -0.043183,
+      0.09525,
+      0.002422,
+      -0.334781,
+      0.097476,
+      0.13235,
+      0.10125,
+      0.018315,
+      0.05345,
+      -0.024084,
+      0.14828,
+      0.065539,
+      -0.333901,
+      -0.332209,
+      -0.15365,
+      -0.042901,
+      -0.031359,
+      0.088677,
+      -0.016777
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_077_more-itertools_nth_combination",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "03f039deb704b4b30abde031098afd33859858ca37da1bae89ee9f0332fdb976"
+    ],
+    "anchor_summary": "def nth_combination(iterable, r, index):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

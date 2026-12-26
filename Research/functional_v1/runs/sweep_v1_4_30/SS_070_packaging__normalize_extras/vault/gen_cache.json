@@ -1,0 +1,62 @@
+{
+  "560135ed93aa01218db38001a675e0b87c75bdaab4f982e44ccfa561960f91e3": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _normalize_extras(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    if isinstance(result, MarkerAtom):\n        if isinstance(result, Value):\n            return Value(canonicalize_name(result.value))\n        return result\n    elif isinstance(result, MarkerLogical):\n        return MarkerLogical(op=result.op, markers=[_normalize_extras(marker) for marker in result.markers])\n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_00823",
+      "latent://L_00822",
+      "latent://L_00821"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00823": 1.986804,
+      "latent://L_00822": 1.5625,
+      "latent://L_00821": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        132,
+        0.686527
+      ],
+      [
+        132,
+        889,
+        0.446287
+      ],
+      [
+        889,
+        1002,
+        0.417423
+      ],
+      [
+        1091,
+        1099,
+        0.686527
+      ],
+      [
+        1099,
+        1107,
+        0.446287
+      ],
+      [
+        1107,
+        1115,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 7471.41,
+    "code": "from __future__ import annotations\n\ndef _normalize_extras(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    if isinstance(result, MarkerAtom):\n        if isinstance(result, Value):\n            return Value(canonicalize_name(result.value))\n        return result\n    elif isinstance(result, MarkerLogical):\n        return MarkerLogical(op=result.op, markers=[_normalize_extras(marker) for marker in result.markers])\n    return result",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
