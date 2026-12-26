@@ -20,7 +20,7 @@ from Research.functional_v1.epistemic_rcg_adapter import (
     stepping_certainty_continuum,
 )
 from Research.functional_v1.latent_vault import TwoTierLatentVault
-from Research.ported_solvers.shared_board.board import SharedSolverBoard
+from Research.ported_solvers.shared_board.board import SharedSolverBoard, example_key
 
 
 _UNSAFE_IMPORT_MODULES = frozenset({"subprocess", "shutil", "ctypes", "multiprocessing", "socket", "signal"})
@@ -179,7 +179,11 @@ class RCGBoardBridge:
         counts = {"rung0_examples": 0, "partial_sub_nodes": 0, "neg_co_nodes": 0, "callable_profiles": 0}
 
         # 1. Rung 0 verified examples & pool counterexamples -> immutable evidence co-node
-        new_examples = [ex for ex in board.verified_examples if ex["key"] not in self._synced_example_keys]
+        new_examples = [
+            (example_key(ex["inputs"]), ex)
+            for ex in board.verified_examples
+            if example_key(ex["inputs"]) not in self._synced_example_keys
+        ]
         if new_examples:
             ev_nid = f"rung0_evidence::{board.fn_name}"
             if ev_nid not in self.vault.headers:
@@ -194,8 +198,8 @@ class RCGBoardBridge:
                 )
                 self.vault.link_nodes(task_id, ev_nid, link_kind="co_node")
             lines = []
-            for ex in new_examples:
-                self._synced_example_keys.add(ex["key"])
+            for ek, ex in new_examples:
+                self._synced_example_keys.add(ek)
                 lines.append(
                     f"[{ex.get('origin', 'rung0')}] inputs={ex['inputs']!r} => output={ex['output']!r}"
                 )
