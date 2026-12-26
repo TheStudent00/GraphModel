@@ -1,0 +1,62 @@
+{
+  "c7f6ef1146509d22bfd0ec8a605fc3f98145c0d3cbedf3eee76ed6fb5cf0550f": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00802",
+      "latent://L_00801",
+      "latent://L_00800"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00802": 1.986804,
+      "latent://L_00801": 1.5625,
+      "latent://L_00800": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        278,
+        0.686527
+      ],
+      [
+        278,
+        1774,
+        0.446287
+      ],
+      [
+        1774,
+        1934,
+        0.417423
+      ],
+      [
+        2012,
+        2020,
+        0.686527
+      ],
+      [
+        2020,
+        2028,
+        0.446287
+      ],
+      [
+        2028,
+        2036,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 9374.8,
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
