@@ -1442,5 +1442,53 @@
       ]
     ],
     "elapsed_ms": 23582.81
+  },
+  "370341892700a46b363b037c1ac13305d96ab80ba04081382a0d80252282df1b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v)))\n            else:\n                key.append((k, v))\n    return tuple(key)\n```",
+    "latent_ids_used": [
+      "latent://L_00253",
+      "latent://L_00252"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00253": 1.993756,
+      "latent://L_00252": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        548,
+        0.69002
+      ],
+      [
+        548,
+        741,
+        0.670669
+      ],
+      [
+        1566,
+        1574,
+        0.69002
+      ],
+      [
+        1574,
+        1582,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 9612.85,
+    "code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v)))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
