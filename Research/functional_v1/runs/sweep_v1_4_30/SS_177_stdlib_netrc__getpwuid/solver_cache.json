@@ -159,5 +159,17 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "split::22515db64be034305fa709d44cb4c82860bef6b74d7211044d8e55bdf8c6f29e": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nimport os\n\ndef _getpwuid(uid):\n    try:\n        return os.getpwuid(uid).pw_name\n    except OSError:\n        return f'uid {uid}'"
+  },
+  "split::786e12ac1a629c453daa7943d496ec5f050cd0dc1df878c0b6b0d635c1e92254": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _getpwuid(uid):\n    if uid < 0:\n        return f'uid {uid}'\n    try:\n        return os.getpwuid(uid).pw_name\n    except KeyError:\n        return 'unknown'"
   }
 }

@@ -1,0 +1,95 @@
+{
+  "fn_id": "SS_177_stdlib_netrc__getpwuid",
+  "package": "stdlib_netrc",
+  "domain": "collection_data_transform",
+  "signature": "def _getpwuid(uid):",
+  "complexity": {
+    "ast_op_count_k": 2,
+    "frame_var_count_V": 1,
+    "logical_depth_D": 1,
+    "line_count": 5,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "collection_data_transform"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 9,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "verifier_pool_passed": 150,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.25,
+          0.285714,
+          1,
+          -34
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 2,
+        "work_total": 7,
+        "pool_passed": 150,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 126.84
+  },
+  "final_code": "from __future__ import annotations\n\ndef _getpwuid(uid):\n    if uid < 0:\n        return f'uid {uid}'\n    try:\n        return os.getpwuid(uid).pw_name\n    except KeyError:\n        return 'unknown'",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "uid": true
+      },
+      "expected": "daemon",
+      "error": "AttributeError: module 'os' has no attribute 'getpwuid'"
+    },
+    {
+      "case_idx": 1,
+      "inputs": {
+        "uid": false
+      },
+      "expected": "root",
+      "error": "AttributeError: module 'os' has no attribute 'getpwuid'"
+    },
+    {
+      "case_idx": 2,
+      "inputs": {
+        "uid": 2
+      },
+      "expected": "bin",
+      "error": "AttributeError: module 'os' has no attribute 'getpwuid'"
+    }
+  ],
+  "final_pool_error": null
+}
