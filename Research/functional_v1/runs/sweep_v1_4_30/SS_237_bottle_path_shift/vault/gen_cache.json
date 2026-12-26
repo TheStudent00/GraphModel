@@ -1,0 +1,62 @@
+{
+  "97d5d7252bf5a22a1eded9d7138b47b5755072249a3fc4c3b8d12041832cda68": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)\n```",
+    "latent_ids_used": [
+      "latent://L_01253",
+      "latent://L_01252",
+      "latent://L_01251"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01253": 1.986804,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        291,
+        0.686527
+      ],
+      [
+        291,
+        818,
+        0.446287
+      ],
+      [
+        818,
+        958,
+        0.417423
+      ],
+      [
+        1038,
+        1046,
+        0.686527
+      ],
+      [
+        1046,
+        1054,
+        0.446287
+      ],
+      [
+        1054,
+        1062,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 18300.21,
+    "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}

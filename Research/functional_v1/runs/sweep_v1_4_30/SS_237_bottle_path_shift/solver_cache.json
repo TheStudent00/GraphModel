@@ -1,0 +1,14 @@
+{
+  "split::7d38c7a9a8fffbe9213c5c63d5596e37fe9603961091775ef303640f4a54eb9f": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)"
+  },
+  "rung0_struct_v14::96be026af0b1d4d09d7acd35ed90ea77ffa1173887493b1a73b400288aff4c33": {
+    "ok": false,
+    "fn_name": "path_shift",
+    "error": "unsupported_output_type:list",
+    "seam_reports": []
+  }
+}
