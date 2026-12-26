@@ -205,21 +205,25 @@ def _build_safe_one_hop_namespace(
                         seen_const_names.add(tgt.id)
                         constants.append((tgt.id, val))
 
-    # Surface referenced `mod.attr` callables (excluding target_fn_name!)
+    # Surface referenced `mod.attr` callables AND live-probed public module callables (strictly excluding target_fn_name!)
+    # Store tuples as (sym_name, callable_obj, call_expr)
+    call_entries: List[Tuple[str, Any, str]] = [(n, f, n) for n, f in local_callables + imported_callables]
     for mod_nm, attr_nm in sorted(referenced_mod_attrs):
         if attr_nm == target_fn_name or mod_nm not in ns:
             continue
         mod_obj = ns[mod_nm]
         if inspect.ismodule(mod_obj) and hasattr(mod_obj, attr_nm):
             cand = getattr(mod_obj, attr_nm)
+            if getattr(cand, "__name__", "") == target_fn_name:
+                continue
             full_nm = f"{mod_nm}_{attr_nm}"
             if callable(cand) and full_nm not in seen_callable_names:
                 seen_callable_names.add(full_nm)
-                imported_callables.append((full_nm, cand))
+                call_entries.append((full_nm, cand, f"{mod_nm}.{attr_nm}"))
 
     # Hard anti-cheat guard: NEVER expose target_fn_name in namespace
     ns.pop(target_fn_name, None)
-    return ns, imported_mods, local_callables + imported_callables, constants
+    return ns, imported_mods, call_entries, constants
 
 
 def _register_type_matched_python_ops(
@@ -418,10 +422,12 @@ def solve_python_task(
 
     # 1. Register all 1-hop reflected callables with full overload expansion + multi-arg live probing
     audited_scope: List[Tuple[str, Any]] = []
-    for cname, cfn in reflected_callables:
-        if cname == fn_name:
+    registered_ids: Set[int] = set()
+    for cname, cfn, call_expr in reflected_callables:
+        if cname == fn_name or getattr(cfn, "__name__", "") == fn_name:
             continue
         audited_scope.append((cname, cfn))
+        registered_ids.add(id(cfn))
         env = register_python_callable(
             env,
             exec_ns,
@@ -432,7 +438,57 @@ def solve_python_task(
             sample_values=sample_values,
             expand_overloads=True,
             max_overloads=6,
+            call_expr=call_expr,
         )
+
+    # 1b. Probe directly imported modules (e.g. `import pwd`, `import base64`) for live-applicable callables
+    # strictly excluding target_fn_name and capping per-module to keep Petri-net fast & clean.
+    probe_samples = [v for _, v in zip(range(4), sample_values)]
+    for mod_nm in sorted(imported_mods):
+        mod_obj = exec_ns.get(mod_nm)
+        if not inspect.ismodule(mod_obj):
+            continue
+        added_from_mod = 0
+        for attr_nm in sorted(dir(mod_obj)):
+            if added_from_mod >= 6:
+                break
+            if attr_nm.startswith("_") or attr_nm == fn_name:
+                continue
+            try:
+                cand = getattr(mod_obj, attr_nm)
+            except Exception:
+                continue
+            if not callable(cand) or inspect.isclass(cand) or id(cand) in registered_ids:
+                continue
+            if getattr(cand, "__name__", "") == fn_name:
+                continue
+            # Only surface if callable succeeds on at least one observed train_io input value (zero bloat!)
+            works = False
+            for sv in probe_samples:
+                try:
+                    out = cand(sv)
+                    if out is not None:
+                        works = True
+                        break
+                except Exception:
+                    continue
+            if works:
+                sym = f"{mod_nm}_{attr_nm}"
+                audited_scope.append((sym, cand))
+                registered_ids.add(id(cand))
+                env = register_python_callable(
+                    env,
+                    exec_ns,
+                    tmpls,
+                    cov,
+                    sym,
+                    cand,
+                    sample_values=sample_values,
+                    expand_overloads=True,
+                    max_overloads=4,
+                    call_expr=f"{mod_nm}.{attr_nm}",
+                )
+                added_from_mod += 1
 
     # 2. Register 1-hop compiled regexes & scalar/collection constants
     has_str_lit = False
@@ -575,9 +631,8 @@ def solve_python_task(
                 src, fn = _compile(msg.program)
                 if fn is not None and src:
                     found_code = src
-                    # Signal producer deadline immediately so it stops cleanly
-                    if solver_state_box:
-                        setattr(solver_state_box[0], "_deadline", 0.0)
+                    # Immediately signal producer thread to halt cleanly
+                    setattr(sp, "_stop_flag", True)
                     break
         elif isinstance(msg, MesgClose):
             close_kind = msg.status.kind

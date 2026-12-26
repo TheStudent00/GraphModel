@@ -322,6 +322,130 @@ class TestPythonTargetAdapter(unittest.TestCase):
         fn_obj = _exec_synthesized(res_obj.python_code, "encode_tag", {"urllib": urllib})
         self.assertEqual(fn_obj(_Tag("x/y z")), "X%2FY%20Z")
 
+    def test_8_native_z3_symbolic_cegis_int_real_str_bv(self) -> None:
+        import z3
+        from utils.bitvectors import BitVector
+
+        # 1. Int CEGIS: synthesize & universally prove abs(x) via nested branching
+        res_int = synthesize_python_z3_cegis(
+            fn_name="my_abs",
+            param_names=["x"],
+            param_types=["int"],
+            ret_type="int",
+            spec_builder=lambda xs, out: z3.And(out >= 0, z3.Or(out == xs[0], out == -xs[0])),
+            max_term_size=4,
+            max_pred_size=4,
+            timeout_s=10.0,
+        )
+        self.assertTrue(res_int.solved and res_int.cegis_verified, f"Int CEGIS failed: {res_int}")
+        self.assertGreaterEqual(res_int.cegis_rounds, 2)
+        fn_abs = _exec_synthesized(res_int.python_code, "my_abs")
+        for v in (-100, -1, 0, 1, 42):
+            self.assertEqual(fn_abs(v), abs(v))
+
+        # 2. Real/float CEGIS: synthesize & universally prove ReLU(x) = max(0.0, x)
+        res_real = synthesize_python_z3_cegis(
+            fn_name="relu",
+            param_names=["x"],
+            param_types=["float"],
+            ret_type="float",
+            spec_builder=lambda xs, out: z3.If(xs[0] < 0, out == 0, out == xs[0]),
+            max_term_size=4,
+            max_pred_size=4,
+            timeout_s=10.0,
+        )
+        self.assertTrue(res_real.solved and res_real.cegis_verified, f"Real CEGIS failed: {res_real}")
+        fn_relu = _exec_synthesized(res_real.python_code, "relu")
+        self.assertEqual(fn_relu(-3.5), 0.0)
+        self.assertEqual(fn_relu(2.25), 2.25)
+
+        # 3. String CEGIS: synthesize & universally prove prefixing "v_"
+        res_str = synthesize_python_z3_cegis(
+            fn_name="tag_str",
+            param_names=["s"],
+            param_types=["str"],
+            ret_type="str",
+            constants=["v_"],
+            spec_builder=lambda xs, out: out == z3.Concat(z3.StringVal("v_"), xs[0]),
+            max_term_size=4,
+            max_pred_size=3,
+            timeout_s=10.0,
+        )
+        self.assertTrue(res_str.solved and res_str.cegis_verified, f"String CEGIS failed: {res_str}")
+        fn_str = _exec_synthesized(res_str.python_code, "tag_str")
+        self.assertEqual(fn_str("abc"), "v_abc")
+
+        # 4. BitVec64 CEGIS: synthesize & universally prove bitwise flag masking (x | 0x80)
+        res_bv = synthesize_python_z3_cegis(
+            fn_name="set_flag",
+            param_names=["mask"],
+            param_types=["bv64"],
+            ret_type="bv64",
+            constants=[BitVector(0x80, 64)],
+            spec_builder=lambda xs, out: out == (xs[0] | z3.BitVecVal(0x80, 64)),
+            max_term_size=4,
+            max_pred_size=3,
+            timeout_s=10.0,
+        )
+        self.assertTrue(res_bv.solved and res_bv.cegis_verified, f"BV64 CEGIS failed: {res_bv}")
+        fn_bv = _exec_synthesized(res_bv.python_code, "set_flag")
+        self.assertEqual(fn_bv(0x03), 0x83)
+
+    def test_9_solve_python_task_automatic_grammar_and_timeout(self) -> None:
+        # Automatic reflection over 1-hop context + keyword-only `*` signature (ZERO manual callables!)
+        spec_flag = {
+            "fn_name": "build_mask",
+            "signature": "def build_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+            "param_names": ["event_mask", "follow_symlink"],
+            "one_hop_context": "IN_DONT_FOLLOW = 33554432\n",
+            "train_io": [
+                {"inputs": {"event_mask": 3, "follow_symlink": False}, "output": 33554435},
+                {"inputs": {"event_mask": 3, "follow_symlink": True}, "output": 3},
+                {"inputs": {"event_mask": 0, "follow_symlink": False}, "output": 33554432},
+                {"inputs": {"event_mask": 8, "follow_symlink": True}, "output": 8},
+            ],
+        }
+        out = solve_python_task(spec_flag, timeout_s=10.0)
+        self.assertEqual(out["status"], "SOLVED", f"Expected automatic solve, got: {out}")
+        self.assertEqual(out["coverage_summary"]["total_dropped"], 0)
+        self.assertEqual(out["coverage_summary"]["total_unvisited"], 0)
+        # Verify keyword-only signature preserved & generalizes cleanly
+        fn = _exec_synthesized(out["code"], "build_mask")
+        self.assertEqual(fn(5, follow_symlink=False), 5 | 33554432)
+        self.assertEqual(fn(5, follow_symlink=True), 5)
+
+        # Verify symbolic mode via unified solve_python_task
+        import z3
+        sym_out = solve_python_task(
+            {
+                "fn_name": "max2_sym",
+                "param_names": ["a", "b"],
+                "param_types": ["int", "int"],
+                "ret_type": "int",
+                "symbolic_spec": lambda xs, o: z3.And(o >= xs[0], o >= xs[1], z3.Or(o == xs[0], o == xs[1])),
+            },
+            timeout_s=10.0,
+        )
+        self.assertEqual(sym_out["status"], "SOLVED")
+        self.assertEqual(sym_out["mode"], "z3_cegis")
+        self.assertTrue(sym_out["diagnostics"]["cegis_verified"])
+
+        # Verify strict timeout returns cleanly on hard unsolvable spec
+        unsolvable = {
+            "fn_name": "impossible_fn",
+            "param_names": ["x"],
+            "train_io": [
+                {"inputs": {"x": 1}, "output": 9999991},
+                {"inputs": {"x": 2}, "output": 8888887},
+                {"inputs": {"x": 3}, "output": 7777773},
+            ],
+            "max_term_size": 9,
+            "max_pred_size": 7,
+        }
+        t_out = solve_python_task(unsolvable, timeout_s=1.0)
+        self.assertIn(t_out["status"], ("TIMEOUT", "UNSOLVED"))
+        self.assertLess(t_out["elapsed_s"], 4.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -341,10 +341,12 @@ def _probe_unannotated_overloads(
     arity_choices: Sequence[int],
     sample_values: Sequence[Any],
     max_probed: int = 8,
+    call_expr: Optional[str] = None,
 ) -> List[CallableOverload]:
     """Live-probe unannotated 1..N-arg callables on sample_values to infer concrete RTypes."""
     if not sample_values:
         return []
+    callee = call_expr or base_sym
     # Deduplicate sample values by runtime type (keep up to 2 per type for coverage)
     by_type: Dict[RType, List[Any]] = {}
     for sv in sample_values:
@@ -373,7 +375,7 @@ def _probe_unannotated_overloads(
             if sig_key in seen_sigs:
                 continue
             seen_sigs.add(sig_key)
-            tmpl = f"{base_sym}({', '.join('{' + str(i) + '}' for i in range(arity))})"
+            tmpl = f"{callee}({', '.join('{' + str(i) + '}' for i in range(arity))})"
             ov_sym = base_sym if not discovered else f"{base_sym}__p{len(discovered)}"
             discovered.append(
                 CallableOverload(
@@ -394,6 +396,7 @@ def expand_callable_overloads(
     sample_values: Optional[Sequence[Any]] = None,
     max_overloads: int = 12,
     enable_overload_expansion: bool = True,
+    call_expr: Optional[str] = None,
 ) -> List[CallableOverload]:
     """Expand a Python callable into 1..N Hoogle+ / TYGAR signatures covering:
       - required & optional positional arguments (defaults omitted vs. supplied),
@@ -403,18 +406,21 @@ def expand_callable_overloads(
       - multi-arg live probing for unannotated callables / C builtins.
     """
     safe_sym = re.sub(r"[^A-Za-z0-9_]", "_", name)
+    callee = call_expr or safe_sym
     try:
         sig = inspect.signature(fn)
     except (TypeError, ValueError):
         # C builtins / descriptors without inspectable signature: probe live or register polymorphic unary/binary
-        probed = _probe_unannotated_overloads(fn, safe_sym, [1, 2], sample_values or [], max_probed=max_overloads)
+        probed = _probe_unannotated_overloads(
+            fn, safe_sym, [1, 2], sample_values or [], max_probed=max_overloads, call_expr=callee
+        )
         if probed:
             return probed
         return [
             CallableOverload(
                 symbol_name=safe_sym,
                 schema=quantify_free_vars(fn_type([tv("p0_any")], tv("ret_any"), ["x"])),
-                template=f"{safe_sym}({{0}})",
+                template=f"{callee}({{0}})",
                 kind="primary",
             )
         ]
@@ -511,7 +517,7 @@ def expand_callable_overloads(
                 frags.append(f"{nm}={{{idx}}}")
             elif fk == "varkw":
                 frags.append(f"**{{{idx}}}")
-        tmpl = f"{safe_sym}({', '.join(frags)})"
+        tmpl = f"{callee}({', '.join(frags)})"
         full_rt = fn_type(rts, ret_rt, names) if rts else ret_rt
         sch = quantify_free_vars(full_rt)
         key = (sch, tmpl)
@@ -562,7 +568,7 @@ def expand_callable_overloads(
                 }
             )
             probed = _probe_unannotated_overloads(
-                fn, safe_sym, pos_arities, sample_values, max_probed=max(2, max_overloads // 2)
+                fn, safe_sym, pos_arities, sample_values, max_probed=max(2, max_overloads // 2), call_expr=callee
             )
             if probed:
                 # Prefer empirically grounded overloads first (while preserving primary polymorphic fallback if budget permits)
@@ -608,6 +614,7 @@ def register_python_callable(
     sample_values: Optional[Sequence[Any]] = None,
     expand_overloads: bool = True,
     max_overloads: int = 8,
+    call_expr: Optional[str] = None,
 ) -> Environment:
     """Register ANY Python callable (arbitrary arity, defaults, kwonly, *args, **kwargs, unions, methods, builtins)."""
     safe_sym = re.sub(r"[^A-Za-z0-9_]", "_", name)
@@ -626,6 +633,7 @@ def register_python_callable(
             sample_values=sample_values,
             max_overloads=max_overloads,
             enable_overload_expansion=expand_overloads,
+            call_expr=call_expr,
         )
     except Exception as exc:
         coverage.record_dropped(f"callable:{type(fn).__name__}", f"{name} ({exc})", obj_id=id(fn))

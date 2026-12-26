@@ -58,6 +58,8 @@ class NoSolutionError(RuntimeError):
 
 
 def _check_deadline(st: SolverState) -> Optional[float]:
+    if getattr(st.search_params, "_stop_flag", False):
+        raise SearchTimeoutError("Hoogle+ search stopped early (verified solution found)")
     deadline = getattr(st, "_deadline", None)
     if deadline is not None and time.monotonic() >= deadline:
         raise SearchTimeoutError("Hoogle+ search deadline exceeded")
