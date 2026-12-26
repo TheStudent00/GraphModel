@@ -82,5 +82,26 @@
     "native_server_gain_supported": true,
     "latent_gains_applied": {},
     "slice_span_tokens": []
+  },
+  "b629e9054c49b7967fdfa9b5b46ff5b2865aad16e35a2fcef0dadf2a673adac8": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 8383.42,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
