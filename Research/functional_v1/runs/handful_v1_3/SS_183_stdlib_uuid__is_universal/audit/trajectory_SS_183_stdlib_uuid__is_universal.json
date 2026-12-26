@@ -1,0 +1,495 @@
+{
+  "fn_id": "SS_183_stdlib_uuid__is_universal",
+  "package": "stdlib_uuid",
+  "task_node_id": "task::SS_183_stdlib_uuid__is_universal",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 12
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_uuid",
+            "score": 0.991128
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_uuid"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_183_stdlib_uuid__is_universal",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_183_stdlib_uuid__is_universal",
+            "score": 0.824353
+          },
+          {
+            "node_id": "obs::SS_183_stdlib_uuid__is_universal::train_io",
+            "score": 0.74697
+          }
+        ],
+        "selected": [
+          "task::SS_183_stdlib_uuid__is_universal",
+          "ctx::SS_183_stdlib_uuid__is_universal",
+          "obs::SS_183_stdlib_uuid__is_universal::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_uuid",
+      "task::SS_183_stdlib_uuid__is_universal",
+      "ctx::SS_183_stdlib_uuid__is_universal",
+      "obs::SS_183_stdlib_uuid__is_universal::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00424",
+      "latent://L_00427",
+      "latent://L_00429",
+      "latent://L_00422",
+      "latent://L_00426",
+      "latent://L_00428",
+      "latent://L_00430",
+      "latent://L_00425",
+      "latent://L_00421",
+      "latent://L_00420"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.5625,
+      1.518045
+    ],
+    "per_handle_gains": {
+      "latent://L_00424": 1.986804,
+      "latent://L_00427": 1.986804,
+      "latent://L_00429": 1.986804,
+      "latent://L_00422": 1.986804,
+      "latent://L_00426": 1.986804,
+      "latent://L_00428": 1.986804,
+      "latent://L_00430": 1.986804,
+      "latent://L_00425": 1.795673,
+      "latent://L_00421": 1.5625,
+      "latent://L_00420": 1.518045
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_183_stdlib_uuid__is_universal::r0",
+        "latent_id": "latent://L_00423",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
+    "text": "```python\ndef _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))\n```",
+    "source": "solver_rescue"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00422",
+          "latent://L_00421",
+          "latent://L_00420"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00422": 1.986804,
+          "latent://L_00421": 1.5625,
+          "latent://L_00420": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0\n```",
+        "latent_ids_used": [
+          "latent://L_00422",
+          "latent://L_00421",
+          "latent://L_00420"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00422": 1.986804,
+          "latent://L_00421": 1.5625,
+          "latent://L_00420": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            126,
+            0.686527
+          ],
+          [
+            126,
+            142,
+            0.446287
+          ],
+          [
+            142,
+            188,
+            0.417423
+          ],
+          [
+            241,
+            249,
+            0.686527
+          ],
+          [
+            249,
+            257,
+            0.446287
+          ],
+          [
+            257,
+            265,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 1448.34,
+        "code": "from __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      },
+      "abundant_verifier": {
+        "passed": 22,
+        "total": 27,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "mac": 2199023255552
+          },
+          "expected": false,
+          "got": true
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_183_stdlib_uuid__is_universal::r0",
+        "negative_constraint_node": "neg::SS_183_stdlib_uuid__is_universal::cegis_r0",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0"
+        },
+        "node_update": {
+          "node_id": "task::SS_183_stdlib_uuid__is_universal",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 7,
+          "train_total": 7,
+          "passed": 7,
+          "total": 7,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_is_universal",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "UNIQUE",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(0 == (1 & (mac >> 41)))",
+                  "python_code": "def _is_universal__result(mac):\n    return 0 == 1 & mac >> 41",
+                  "wiring_desc": "rshift -> bit_and -> eq",
+                  "ops_used": [
+                    "rshift",
+                    "bit_and",
+                    "eq"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null,
+              "cegis_forall_verified": false,
+              "elapsed_ms": 36.593,
+              "stratum": "1c",
+              "selected_expr": "(0 == (1 & (mac >> 41)))"
+            }
+          ],
+          "disambiguation_events": [],
+          "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 27,
+          "total": 27,
+          "counterexample": null
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 7,
+      "train_total": 7,
+      "passed": 7,
+      "total": 7,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": null,
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_is_universal",
+      "mode": "primitive",
+      "templates": [],
+      "seam_reports": [
+        {
+          "seam_name": "result",
+          "kind": "return",
+          "template": null,
+          "col_idx": null,
+          "status": "UNIQUE",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(0 == (1 & (mac >> 41)))",
+              "python_code": "def _is_universal__result(mac):\n    return 0 == 1 & mac >> 41",
+              "wiring_desc": "rshift -> bit_and -> eq",
+              "ops_used": [
+                "rshift",
+                "bit_and",
+                "eq"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 36.593,
+          "stratum": "1c",
+          "selected_expr": "(0 == (1 & (mac >> 41)))"
+        }
+      ],
+      "disambiguation_events": [],
+      "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [],
+    "abundant_verifier": {
+      "passed": 27,
+      "total": 27,
+      "counterexample": null
+    }
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "solver_rescue_runs": 3,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -16
+      ],
+      "round": 0,
+      "source": "solver_rescue::rung0_template_solver",
+      "work_passed": 7,
+      "work_total": 7,
+      "pool_passed": 27,
+      "pool_total": 27
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_183_stdlib_uuid__is_universal",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_uuid",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_183_stdlib_uuid__is_universal",
+      "obs::SS_183_stdlib_uuid__is_universal::train_io",
+      "hyp::SS_183_stdlib_uuid__is_universal::r0",
+      "obs::SS_183_stdlib_uuid__is_universal::cegis_cx_1_r0",
+      "neg::SS_183_stdlib_uuid__is_universal::cegis_r0",
+      "solver::SS_183_stdlib_uuid__is_universal::r0",
+      "obs::SS_183_stdlib_uuid__is_universal::cegis_cx_2_sol_r0_0",
+      "solver::SS_183_stdlib_uuid__is_universal::r1",
+      "obs::SS_183_stdlib_uuid__is_universal::cegis_cx_3_sol_r0_1",
+      "solver::SS_183_stdlib_uuid__is_universal::r2"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.090564,
+      0.137609,
+      0.083621,
+      -0.093261,
+      0.025927,
+      -0.027828,
+      0.010313,
+      0.31651,
+      0.113212,
+      0.016582,
+      -0.108728,
+      -0.043365,
+      -0.014672,
+      0.038199,
+      -0.152366,
+      0.044896,
+      0.040141,
+      -0.018672,
+      -0.054576,
+      -0.038144,
+      -0.141206,
+      -0.090627,
+      -0.252818,
+      -0.03958,
+      -0.136303,
+      0.025104,
+      0.007407,
+      0.021075,
+      0.031174,
+      0.037899,
+      -0.010442,
+      0.068125,
+      -0.042351,
+      -0.034471,
+      -0.039524,
+      0.051413,
+      -0.027565,
+      0.106769,
+      0.298819,
+      0.066078,
+      0.072368,
+      0.017564,
+      -0.145655,
+      0.123091,
+      0.013477,
+      -0.039349,
+      0.046531,
+      -0.05368,
+      -0.558723,
+      -0.031571,
+      -0.051362,
+      0.094924,
+      -0.095876,
+      0.05008,
+      0.001167,
+      0.069528,
+      0.027334,
+      -0.258364,
+      -0.169794,
+      -0.048087,
+      -0.117491,
+      0.028373,
+      -0.241697,
+      0.011402
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "fcc2409898de610fc37e1d42f2c068ad6436448bc8dbbadcdca09807c894d7c6",
+      "798837292c6bc2f3eba02691f8a56475c322081742f5b123758f7ef7b700937a"
+    ],
+    "anchor_summary": "def _is_universal(mac):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
