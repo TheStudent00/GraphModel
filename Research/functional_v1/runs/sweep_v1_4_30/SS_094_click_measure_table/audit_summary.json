@@ -1,0 +1,75 @@
+{
+  "fn_id": "SS_094_click_measure_table",
+  "package": "click",
+  "domain": "string_parsing_path",
+  "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+  "complexity": {
+    "ast_op_count_k": 10,
+    "frame_var_count_V": 7,
+    "logical_depth_D": 2,
+    "line_count": 7,
+    "has_branch": false,
+    "has_loop": true,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 5,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 282,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 328,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "contextmanager",
+      "_",
+      "term_len",
+      "_split_opt"
+    ],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 4,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.47,
+          1.0,
+          1,
+          -80
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 282,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 201.24
+  },
+  "final_code": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    max_name_len = max((term_len(name) for name, _ in rows))\n    max_opt_len = max((term_len(opt) for _, opt in rows))\n    return (max_name_len, max_opt_len)",
+  "final_heldout_failures_sample": [],
+  "final_pool_error": null
+}

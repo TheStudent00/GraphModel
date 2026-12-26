@@ -1,20 +1,20 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 1,
+  "completed_tasks": 2,
   "target_tasks": 30,
-  "distinct_packages": 1,
+  "distinct_packages": 2,
   "pool_build_elapsed_s": 91.91,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 1,
+  "v1_4_full_pass_count": 2,
   "v1_4_full_pass_pct": 100.0,
   "vanilla_heldout_pct": 0.0,
   "v1_4_heldout_pct": 100.0,
   "v1_4_train_pct": 100.0,
   "vanilla_total_heldout_passed": 0,
-  "vanilla_total_heldout": 11,
-  "v1_4_total_heldout_passed": 11,
-  "v1_4_total_heldout": 11,
+  "vanilla_total_heldout": 22,
+  "v1_4_total_heldout_passed": 22,
+  "v1_4_total_heldout": 22,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
@@ -23,11 +23,11 @@
   "avg_verifier_pool_size": 600.0,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 1,
-      "full_pass": 1,
+      "tasks": 2,
+      "full_pass": 2,
       "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
+      "ho_p": 22,
+      "ho_t": 22
     }
   },
   "by_vanilla_bucket": {
@@ -37,9 +37,16 @@
       "van_ho_p": 0,
       "ho_p": 11,
       "ho_t": 11
+    },
+    "runtime_exception_other": {
+      "tasks": 1,
+      "full_pass": 1,
+      "van_ho_p": 0,
+      "ho_p": 11,
+      "ho_t": 11
     }
   },
-  "total_elapsed_s": 108.28,
+  "total_elapsed_s": 309.52,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -117,6 +124,81 @@
         "elapsed_s": 108.28
       },
       "final_code": "from __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None",
+      "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "package": "click",
+      "domain": "string_parsing_path",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "complexity": {
+        "ast_op_count_k": 10,
+        "frame_var_count_V": 7,
+        "logical_depth_D": 2,
+        "line_count": 7,
+        "has_branch": false,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 5,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 282,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 328,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "contextmanager",
+          "_",
+          "term_len",
+          "_split_opt"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 4,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.47,
+              1.0,
+              1,
+              -80
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 282,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 201.24
+      },
+      "final_code": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    max_name_len = max((term_len(name) for name, _ in rows))\n    max_opt_len = max((term_len(opt) for _, opt in rows))\n    return (max_name_len, max_opt_len)",
       "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
