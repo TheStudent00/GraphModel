@@ -96,5 +96,28 @@
     "any_unsat": false,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "split::0b1d72e39c3cff21653d1eafd3433e852001674f2374d515fb131561e16e3785": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 17,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 19
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        start, end = ansi_match.span()\n        result.append(text[visible_chars:start])\n        visible_chars += start - visible_chars\n        result.append(text[start:end])\n        if visible_chars >= n:\n            return ''.join(result)\n        text = text[end:]\n        ansi_match = _ansi_re.search(text)\n    result.append(text[:n - visible_chars])\n    return ''.join(result)\n"
   }
 }
