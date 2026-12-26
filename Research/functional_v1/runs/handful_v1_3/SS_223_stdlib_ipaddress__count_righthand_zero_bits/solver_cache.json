@@ -216,5 +216,48 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return bits\n    return bits - number.bit_length() if number < 1 else (number & -number).bit_length() - 1"
+  },
+  "rung0_tmpl::1d5d51c91fe0257a0a7586e7e3e32e56270e4f19bffb0680874de1c2da5a0bb2": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "number",
+        "int"
+      ],
+      [
+        "bits",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNIQUE",
+        "engine_used": "STRATUM_2B",
+        "survivors": [
+          {
+            "ast_expr": "(max(10, (bits - number)) if (10 < bits) else min(bits, ((number & (-number)) >> 1)))",
+            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (max(10, (bits - number)) if (10 < bits) else min(bits, ((number & (-number)) >> 1)))",
+            "wiring_desc": "stratum_2b_partition",
+            "ops_used": [
+              "if_else_int"
+            ]
+          }
+        ],
+        "survivor_count": 1,
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "stratum": "2b"
+      }
+    ]
   }
 }
