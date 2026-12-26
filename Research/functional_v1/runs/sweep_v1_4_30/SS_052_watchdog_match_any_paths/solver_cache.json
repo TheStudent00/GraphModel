@@ -1,0 +1,47 @@
+{
+  "split::c86c601de7e814003cb64e8194b88b3201d05aa2c0d1e76f042d142200d87953": {
+    "reports": [
+      {
+        "qualname": "match_any_paths",
+        "node_kind": "function",
+        "reason": "nested_closures",
+        "reasons": [
+          "nested_closures"
+        ],
+        "line_count": 16,
+        "branch_count": 2,
+        "nested_closures": [
+          "filter_paths"
+        ],
+        "captured_vars": {
+          "filter_paths": []
+        },
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 18
+      }
+    ],
+    "hoisted_sub_nodes": [
+      "match_any_paths_filter_paths"
+    ],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_filter_paths(paths, patterns, case_sensitive):\n    regex_flags = 0 if case_sensitive else re.IGNORECASE\n    for pattern in patterns:\n        regex = translate(pattern, recursive=True)\n        for path in paths:\n            if re.match(regex, path, regex_flags):\n                yield path\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    included_paths = set(match_any_paths_filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(match_any_paths_filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)\n"
+  },
+  "rung0_struct_v14::3f27928dd31e11d7fd742c39aebb9e3fd0ed8d646e06cff31960c0dcad0954c5": {
+    "ok": false,
+    "fn_name": "match_any_paths",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": []
+  }
+}

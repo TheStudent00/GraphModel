@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 24,
+  "completed_tasks": 25,
   "target_tasks": 30,
-  "distinct_packages": 24,
+  "distinct_packages": 25,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 8,
-  "v1_4_full_pass_pct": 33.3,
-  "vanilla_heldout_pct": 17.9,
-  "v1_4_heldout_pct": 52.7,
-  "v1_4_train_pct": 56.2,
+  "v1_4_full_pass_count": 9,
+  "v1_4_full_pass_pct": 36.0,
+  "vanilla_heldout_pct": 17.3,
+  "v1_4_heldout_pct": 54.4,
+  "v1_4_train_pct": 58.0,
   "vanilla_total_heldout_passed": 47,
-  "vanilla_total_heldout": 262,
-  "v1_4_total_heldout_passed": 138,
-  "v1_4_total_heldout": 262,
+  "vanilla_total_heldout": 272,
+  "v1_4_total_heldout_passed": 148,
+  "v1_4_total_heldout": 272,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
-  "total_on_demand_probes_run": 6,
+  "total_on_demand_probes_run": 7,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 437.7,
+  "avg_verifier_pool_size": 441.8,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 10,
@@ -44,11 +44,11 @@
       "ho_t": 11
     },
     "protocol_encoding": {
-      "tasks": 6,
-      "full_pass": 2,
+      "tasks": 7,
+      "full_pass": 3,
       "van_ho_p": 12,
-      "ho_p": 34,
-      "ho_t": 66
+      "ho_p": 44,
+      "ho_t": 76
     },
     "geometry_color_network": {
       "tasks": 1,
@@ -88,14 +88,14 @@
       "ho_t": 121
     },
     "passed_train_io_failed_heldout_edge_case": {
-      "tasks": 3,
-      "full_pass": 1,
+      "tasks": 4,
+      "full_pass": 2,
       "van_ho_p": 24,
-      "ho_p": 16,
-      "ho_t": 33
+      "ho_p": 26,
+      "ho_t": 43
     }
   },
-  "total_elapsed_s": 2536.26,
+  "total_elapsed_s": 2551.56,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -2616,6 +2616,86 @@
           "got": "||"
         }
       ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "package": "tomlkit",
+      "domain": "protocol_encoding",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 2,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": true,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 10,
+        "verifier_pool_passed": 539,
+        "verifier_pool_size": 539,
+        "verifier_pool_distinct_outputs": 539,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Collection",
+          "Mapping",
+          "date",
+          "datetime",
+          "time",
+          "timedelta",
+          "timezone",
+          "Any",
+          "decode"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 9,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -31
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 539,
+            "pool_total": 539
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 15.3
+      },
+      "final_code": "from __future__ import annotations\n\ndef _unicode_escape(seq: str) -> str:\n    return ''.join((f'\\\\u{ord(char):04x}' for char in seq))",
+      "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
   ]

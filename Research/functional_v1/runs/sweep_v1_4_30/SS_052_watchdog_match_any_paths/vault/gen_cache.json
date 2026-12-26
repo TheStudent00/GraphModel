@@ -1,0 +1,62 @@
+{
+  "a77c389248c6680239a8df3a3daaa82a499755718cf6f82425595c4f76dfa826": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)\n```",
+    "latent_ids_used": [
+      "latent://L_01200",
+      "latent://L_01199",
+      "latent://L_01198"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01200": 1.986804,
+      "latent://L_01199": 1.5625,
+      "latent://L_01198": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        273,
+        0.686527
+      ],
+      [
+        273,
+        577,
+        0.446287
+      ],
+      [
+        577,
+        732,
+        0.417423
+      ],
+      [
+        857,
+        865,
+        0.686527
+      ],
+      [
+        865,
+        873,
+        0.446287
+      ],
+      [
+        873,
+        881,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 14713.76,
+    "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
