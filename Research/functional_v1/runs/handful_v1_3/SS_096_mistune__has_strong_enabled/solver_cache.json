@@ -1,0 +1,85 @@
+{
+  "split::03e4402fe82af5841536dd8add435cbacaeb532b9626fbbdf48ff5aa1ba1b177": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_text = _text_raw(opener_token)\n    closer_text = _text_raw(closer_token)\n    if opener_text != '**' or closer_text != '**':\n        return False\n    return True"
+  },
+  "rung0_struct_v13::08797a9c59de75d4c627d3d513ba7e712edacf4b9d83edb9ea1037a3ef6d1191": {
+    "ok": true,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "('' in '')",
+        "survivors": [
+          {
+            "ast_expr": "('' in '')",
+            "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return '' in ''"
+          },
+          {
+            "ast_expr": "(opener_index != closer_index)",
+            "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return opener_index != closer_index"
+          }
+        ],
+        "distinguishing_witness": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 3,
+          "closer_index": 3
+        },
+        "distinguishing_outputs": [
+          true,
+          false
+        ]
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
+  },
+  "split::5404226f227c461e9cfe19e8d41889dd46dc33d6162a7ff321c3ba3bc02f0f1a": {
+    "reports": [
+      {
+        "qualname": "_has_strong_enabled",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 16,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 4,
+        "end_lineno": 19
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled_step(acc_state: object, i, parts: List[Dict[str, Any]], opener_depth: object) -> object:\n    acc_state = _text_raw(parts[i])\n    if acc_state and token_depth(acc_state) >= opener_depth:\n        return False\n    return acc_state\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if not opener_text or not closer_text:\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        part_text = _has_strong_enabled_step(part_text, i, parts, opener_depth)\n    return True\n"
+  }
+}

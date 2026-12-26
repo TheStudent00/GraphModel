@@ -1,0 +1,186 @@
+{
+  "9f35ce608e14edaeb9906061f691eaac70251dc7b59e7c82edd5f4edf8d8d9b4": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_text = _text_raw(opener_token)\n    closer_text = _text_raw(closer_token)\n    if opener_text != '**' or closer_text != '**':\n        return False\n    return True\n```",
+    "latent_ids_used": [
+      "latent://L_00366",
+      "latent://L_00365",
+      "latent://L_00364"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00366": 1.986804,
+      "latent://L_00365": 1.5625,
+      "latent://L_00364": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        369,
+        0.686527
+      ],
+      [
+        369,
+        446,
+        0.446287
+      ],
+      [
+        446,
+        560,
+        0.417423
+      ],
+      [
+        633,
+        641,
+        0.686527
+      ],
+      [
+        641,
+        649,
+        0.446287
+      ],
+      [
+        649,
+        657,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 8738.54,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_text = _text_raw(opener_token)\n    closer_text = _text_raw(closer_token)\n    if opener_text != '**' or closer_text != '**':\n        return False\n    return True",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "654bd2ab65d6e87dd514fc27ea1c92b0e7ab03773f3561efbfdaa22cc2e09663": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if not opener_text or not closer_text:\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        part_text = _text_raw(parts[i])\n        if part_text and token_depth(part_text) >= opener_depth:\n            return False\n    return True\n```",
+    "latent_ids_used": [
+      "latent://L_00372",
+      "latent://L_00368",
+      "latent://L_00366",
+      "latent://L_00369",
+      "latent://L_00365",
+      "latent://L_00370",
+      "latent://L_00364",
+      "latent://L_00371"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00372": 1.986804,
+      "latent://L_00368": 1.986804,
+      "latent://L_00366": 1.986804,
+      "latent://L_00369": 1.795673,
+      "latent://L_00365": 1.5625,
+      "latent://L_00370": 1.5625,
+      "latent://L_00364": 1.518045,
+      "latent://L_00371": 1.273397
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        97,
+        0.686527
+      ],
+      [
+        97,
+        210,
+        0.686527
+      ],
+      [
+        210,
+        561,
+        0.686527
+      ],
+      [
+        561,
+        648,
+        0.58538
+      ],
+      [
+        648,
+        725,
+        0.446287
+      ],
+      [
+        725,
+        734,
+        0.446287
+      ],
+      [
+        734,
+        848,
+        0.417423
+      ],
+      [
+        848,
+        929,
+        0.241688
+      ],
+      [
+        1060,
+        1068,
+        0.686527
+      ],
+      [
+        1068,
+        1076,
+        0.686527
+      ],
+      [
+        1076,
+        1084,
+        0.686527
+      ],
+      [
+        1084,
+        1092,
+        0.58538
+      ],
+      [
+        1092,
+        1100,
+        0.446287
+      ],
+      [
+        1100,
+        1107,
+        0.446287
+      ],
+      [
+        1107,
+        1115,
+        0.417423
+      ],
+      [
+        1115,
+        1123,
+        0.241688
+      ]
+    ],
+    "elapsed_ms": 12524.3,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if not opener_text or not closer_text:\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        part_text = _text_raw(parts[i])\n        if part_text and token_depth(part_text) >= opener_depth:\n            return False\n    return True",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
