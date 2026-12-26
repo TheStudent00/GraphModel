@@ -92,5 +92,82 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::4dbc4ea100403da7e020853f2503270685e5d2e49c827fa21fb25952d832c38e": {
+    "ok": false,
+    "fn_name": "guess_type",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "parsed_url",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(url.rsplit('/', 1)[-1])",
+        "python_code": "def guess_type__parsed_url(url):\n    return url.rsplit('/', 1)[-1]",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "suffix",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "file_type",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "encoding",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(None if is_strict else None)",
+        "python_code": "def guess_type__encoding(is_strict):\n    return None if is_strict else None",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::a0d331095dff0d120a247a8d2a9651295e52103812d571492a4244e43e0ea476": {
+    "reports": [
+      {
+        "qualname": "guess_type",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 14,
+        "branch_count": 4,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 16
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef guess_type_branch_0(strict: object, suffix: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement guess_type branch `0` for condition (suffix in suffix_map).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef guess_type_branch_else() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement guess_type branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        return guess_type_branch_0(strict, suffix)\n    else:\n        return guess_type_branch_else()\n"
   }
 }
