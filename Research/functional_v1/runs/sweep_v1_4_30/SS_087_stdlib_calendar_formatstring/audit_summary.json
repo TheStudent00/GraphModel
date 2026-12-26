@@ -1,0 +1,113 @@
+{
+  "fn_id": "SS_087_stdlib_calendar_formatstring",
+  "package": "stdlib_calendar",
+  "domain": "string_parsing_path",
+  "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+  "complexity": {
+    "ast_op_count_k": 3,
+    "frame_var_count_V": 4,
+    "logical_depth_D": 0,
+    "line_count": 2,
+    "has_branch": false,
+    "has_loop": true,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -32
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 109.89
+  },
+  "final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "cols": [
+          "26 27 28 29 30 31   ",
+          "23 24 25 26 27 28 29",
+          "29 30 31            "
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+      "error": "AttributeError: 'int' object has no attribute 'join'"
+    },
+    {
+      "case_idx": 1,
+      "inputs": {
+        "cols": [
+          "          1  2  3  4",
+          "                1  2",
+          "    1  2  3  4  5  6"
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+      "error": "AttributeError: 'int' object has no attribute 'join'"
+    },
+    {
+      "case_idx": 2,
+      "inputs": {
+        "cols": [
+          " 5  6  7  8  9 10 11",
+          " 3  4  5  6  7  8  9",
+          " 7  8  9 10 11 12 13"
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+      "error": "AttributeError: 'int' object has no attribute 'join'"
+    }
+  ],
+  "final_pool_error": null
+}

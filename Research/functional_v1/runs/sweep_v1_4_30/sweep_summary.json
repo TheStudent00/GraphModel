@@ -1,33 +1,33 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 11,
+  "completed_tasks": 12,
   "target_tasks": 30,
-  "distinct_packages": 11,
+  "distinct_packages": 12,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 6,
-  "v1_4_full_pass_pct": 54.5,
-  "vanilla_heldout_pct": 15.1,
-  "v1_4_heldout_pct": 60.5,
-  "v1_4_train_pct": 70.5,
+  "v1_4_full_pass_pct": 50.0,
+  "vanilla_heldout_pct": 13.8,
+  "v1_4_heldout_pct": 55.4,
+  "v1_4_train_pct": 64.6,
   "vanilla_total_heldout_passed": 18,
-  "vanilla_total_heldout": 119,
+  "vanilla_total_heldout": 130,
   "v1_4_total_heldout_passed": 72,
-  "v1_4_total_heldout": 119,
+  "v1_4_total_heldout": 130,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 3,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 462.6,
+  "avg_verifier_pool_size": 424.4,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 5,
+      "tasks": 6,
       "full_pass": 3,
       "van_ho_p": 11,
       "ho_p": 36,
-      "ho_t": 53
+      "ho_t": 64
     },
     "collection_data_transform": {
       "tasks": 3,
@@ -53,11 +53,11 @@
   },
   "by_vanilla_bucket": {
     "missing_helper_or_attr_error": {
-      "tasks": 3,
+      "tasks": 4,
       "full_pass": 3,
       "van_ho_p": 0,
       "ho_p": 33,
-      "ho_t": 33
+      "ho_t": 44
     },
     "runtime_exception_other": {
       "tasks": 3,
@@ -81,7 +81,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 685.66,
+  "total_elapsed_s": 795.55,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1295,6 +1295,119 @@
       },
       "final_code": "from __future__ import annotations\nimport base64\n\ndef standard_b64decode(s):\n    if isinstance(s, str):\n        s = s.encode('ascii')\n    s = re.sub(b'[^A-Za-z0-9+/=]', b'', s)\n    return base64.b64decode(s)",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "domain": "string_parsing_path",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 4,
+        "logical_depth_D": 0,
+        "line_count": 2,
+        "has_branch": false,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -32
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 109.89
+      },
+      "final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "cols": [
+              "26 27 28 29 30 31   ",
+              "23 24 25 26 27 28 29",
+              "29 30 31            "
+            ],
+            "colwidth": 20,
+            "spacing": 6
+          },
+          "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+          "error": "AttributeError: 'int' object has no attribute 'join'"
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "cols": [
+              "          1  2  3  4",
+              "                1  2",
+              "    1  2  3  4  5  6"
+            ],
+            "colwidth": 20,
+            "spacing": 6
+          },
+          "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+          "error": "AttributeError: 'int' object has no attribute 'join'"
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "cols": [
+              " 5  6  7  8  9 10 11",
+              " 3  4  5  6  7  8  9",
+              " 7  8  9 10 11 12 13"
+            ],
+            "colwidth": 20,
+            "spacing": 6
+          },
+          "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+          "error": "AttributeError: 'int' object has no attribute 'join'"
+        }
+      ],
       "final_pool_error": null
     }
   ]
