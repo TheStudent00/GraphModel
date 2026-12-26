@@ -8,11 +8,11 @@
   "max_rounds": 6,
   "init_k": 8,
   "max_cex": 3,
-  "total_elapsed_s": 39.933,
+  "total_elapsed_s": 77.966,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
-  "pool_verified_full_count": 1,
-  "partial_pool_count": 1,
+  "pool_verified_full_count": 2,
+  "partial_pool_count": 2,
   "table_rows": [
     {
       "run": "Vanilla 14B (v1.4 set)",
@@ -45,14 +45,14 @@
     {
       "run": "Mechanical Frame Solver (Z3/MITM/Linear + abundant CEGIS)",
       "n": "30",
-      "pass_pct": "6.1%",
-      "full": 2,
-      "part": 0,
-      "zero": 28,
+      "pass_pct": "11.9%",
+      "full": 3,
+      "part": 1,
+      "zero": 26,
       "_meta": {
         "completed": 30,
         "target_total": 30,
-        "heldout_passed": 20,
+        "heldout_passed": 39,
         "heldout_total": 327
       }
     }
@@ -60,14 +60,14 @@
   "strict_100pct_pool_row": {
     "run": "Mechanical Frame Solver (Z3/MITM/Linear + abundant CEGIS) [100%-pool only]",
     "n": "30",
-    "pass_pct": "2.8%",
-    "full": 1,
+    "pass_pct": "6.1%",
+    "full": 2,
     "part": 0,
-    "zero": 29,
+    "zero": 28,
     "_meta": {
       "completed": 30,
       "target_total": 30,
-      "heldout_passed": 9,
+      "heldout_passed": 20,
       "heldout_total": 327
     }
   },
@@ -139,7 +139,7 @@
       },
       "mfs_cegis": {
         "verifier_pool_size": 600,
-        "cegis_rounds": 0,
+        "cegis_rounds": 1,
         "pool_verified_full": false,
         "pool_passed": 0,
         "pool_total": 600,
@@ -150,14 +150,31 @@
         "full_pass": false,
         "mode": "unsat",
         "engine_used": "NONE",
-        "stop_reason": "exception",
-        "elapsed_s": 0.159,
+        "stop_reason": "solver_unsat",
+        "elapsed_s": 0.928,
         "timed_out": false,
-        "error": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'int'",
+        "error": null,
         "final_code": null,
-        "rounds": [],
+        "rounds": [
+          {
+            "round": 1,
+            "active_n": 8,
+            "mode": "unsat",
+            "engine_used": "NONE",
+            "candidate_found": false,
+            "stage_errors": [],
+            "elapsed_s": 0.887
+          }
+        ],
         "heldout_failures_sample": [],
-        "stats": {}
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 34,
+          "dead_ends_pruned": 12616,
+          "priority_expansions": 3086,
+          "pruned_wrong_ret_at_final": 18,
+          "pruning_enabled": true
+        }
       }
     },
     {
@@ -235,7 +252,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.435,
+        "elapsed_s": 0.981,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -246,16 +263,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.418
+            "stage_errors": [],
+            "elapsed_s": 0.953
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 20,
-          "dead_ends_pruned": 677,
-          "priority_expansions": 941,
-          "pruned_wrong_ret_at_final": 17,
+          "callables_probed": 45,
+          "dead_ends_pruned": 27,
+          "priority_expansions": 3253,
+          "pruned_wrong_ret_at_final": 42,
           "pruning_enabled": true
         }
       }
@@ -330,7 +348,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 1.96,
+        "elapsed_s": 8.441,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -341,16 +359,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 1.918
+            "stage_errors": [],
+            "elapsed_s": 8.409
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 29,
-          "dead_ends_pruned": 1149,
-          "priority_expansions": 1868,
-          "pruned_wrong_ret_at_final": 28,
+          "callables_probed": 41,
+          "dead_ends_pruned": 28,
+          "priority_expansions": 11193,
+          "pruned_wrong_ret_at_final": 40,
           "pruning_enabled": true
         }
       }
@@ -413,7 +432,7 @@
       },
       "mfs_cegis": {
         "verifier_pool_size": 600,
-        "cegis_rounds": 0,
+        "cegis_rounds": 1,
         "pool_verified_full": false,
         "pool_passed": 0,
         "pool_total": 600,
@@ -424,12 +443,25 @@
         "full_pass": false,
         "mode": "unsat",
         "engine_used": "NONE",
-        "stop_reason": "exception",
-        "elapsed_s": 0.092,
+        "stop_reason": "solver_unsat",
+        "elapsed_s": 0.206,
         "timed_out": false,
-        "error": "TypeError: unhashable type: 'list'",
+        "error": null,
         "final_code": null,
-        "rounds": [],
+        "rounds": [
+          {
+            "round": 1,
+            "active_n": 8,
+            "mode": "unsat",
+            "engine_used": "NONE",
+            "candidate_found": false,
+            "stage_errors": [
+              "stage2_mitm:TypeError:unhashable type: 'list'",
+              "stage3_z3:TypeError:unhashable type: 'list'"
+            ],
+            "elapsed_s": 0.196
+          }
+        ],
         "heldout_failures_sample": [],
         "stats": {}
       }
@@ -506,40 +538,98 @@
       },
       "mfs_cegis": {
         "verifier_pool_size": 600,
-        "cegis_rounds": 1,
+        "cegis_rounds": 2,
         "pool_verified_full": false,
-        "pool_passed": 0,
+        "pool_passed": 595,
         "pool_total": 600,
-        "raw_pool_pass_pct": 0.0,
-        "balanced_pool_score": 0.0,
-        "heldout_passed": 0,
+        "raw_pool_pass_pct": 99.17,
+        "balanced_pool_score": 0.997064,
+        "heldout_passed": 8,
         "heldout_total": 11,
         "full_pass": false,
-        "mode": "unsat",
-        "engine_used": "NONE",
-        "stop_reason": "solver_unsat",
-        "elapsed_s": 2.671,
+        "mode": "linear_real_solver",
+        "engine_used": "LINEAR_REAL_SOLVER",
+        "stop_reason": "no_new_counterexamples",
+        "elapsed_s": 0.07,
         "timed_out": false,
         "error": null,
-        "final_code": null,
+        "final_code": "def timeout_behavior(timeout, any_negative):\n    return 1 * timeout",
         "rounds": [
           {
             "round": 1,
             "active_n": 8,
-            "mode": "unsat",
-            "engine_used": "NONE",
-            "candidate_found": false,
-            "elapsed_s": 2.66
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 595,
+            "pool_total": 600,
+            "raw_pass_rate": 0.991667,
+            "output_balanced_score": 0.997064,
+            "all_passed": false,
+            "code": "def timeout_behavior(timeout, any_negative):\n    return 1 * timeout",
+            "stage_errors": [],
+            "elapsed_s": 0.011
+          },
+          {
+            "round": 2,
+            "active_n": 11,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 595,
+            "pool_total": 600,
+            "raw_pass_rate": 0.991667,
+            "output_balanced_score": 0.997064,
+            "all_passed": false,
+            "code": "def timeout_behavior(timeout, any_negative):\n    return 1 * timeout",
+            "stage_errors": [],
+            "elapsed_s": 0.003
           }
         ],
-        "heldout_failures_sample": [],
+        "heldout_failures_sample": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "timeout": -0.5,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-0.5"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "timeout": -0.8,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-0.8"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "timeout": -1.5,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-1.5"
+          }
+        ],
         "stats": {
-          "max_ops": 4,
-          "callables_probed": 45,
-          "dead_ends_pruned": 3429,
-          "priority_expansions": 6074,
-          "pruned_wrong_ret_at_final": 35,
-          "pruning_enabled": true
+          "linear_real_solved": true,
+          "rank": 1,
+          "is_affine": false,
+          "coefficients": [
+            [
+              [
+                1.0
+              ],
+              0.0
+            ]
+          ],
+          "z3_real_verified": true
         }
       }
     },
@@ -608,39 +698,49 @@
       "mfs_cegis": {
         "verifier_pool_size": 600,
         "cegis_rounds": 1,
-        "pool_verified_full": false,
-        "pool_passed": 0,
+        "pool_verified_full": true,
+        "pool_passed": 600,
         "pool_total": 600,
-        "raw_pool_pass_pct": 0.0,
-        "balanced_pool_score": 0.0,
-        "heldout_passed": 0,
+        "raw_pool_pass_pct": 100.0,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 11,
         "heldout_total": 11,
-        "full_pass": false,
-        "mode": "unsat",
-        "engine_used": "NONE",
-        "stop_reason": "solver_unsat",
-        "elapsed_s": 5.26,
+        "full_pass": true,
+        "mode": "structured_mitm",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "stop_reason": "pool_100pct_verified",
+        "elapsed_s": 7.325,
         "timed_out": false,
         "error": null,
-        "final_code": null,
+        "final_code": "def _abs_timedelta(delta):\n    return (delta if (delta >= 2) else abs(min(delta, 2)))",
         "rounds": [
           {
             "round": 1,
             "active_n": 8,
-            "mode": "unsat",
-            "engine_used": "NONE",
-            "candidate_found": false,
-            "elapsed_s": 5.25
+            "mode": "structured_mitm",
+            "engine_used": "OBSERVATIONAL_MITM",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 600,
+            "pool_total": 600,
+            "raw_pass_rate": 1.0,
+            "output_balanced_score": 1.0,
+            "all_passed": true,
+            "code": "def _abs_timedelta(delta):\n    return (delta if (delta >= 2) else abs(min(delta, 2)))",
+            "stage_errors": [],
+            "elapsed_s": 7.301
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 12,
-          "dead_ends_pruned": 0,
-          "priority_expansions": 684,
-          "pruned_wrong_ret_at_final": 0,
-          "pruning_enabled": true
+          "callables_probed": 35,
+          "dead_ends_pruned": 105872,
+          "priority_expansions": 47936,
+          "pruned_wrong_ret_at_final": 4,
+          "pruning_enabled": true,
+          "eq_classes_pruned": 20998,
+          "solve_time_ms": 893.192
         }
       }
     },
@@ -718,56 +818,25 @@
       },
       "mfs_cegis": {
         "verifier_pool_size": 600,
-        "cegis_rounds": 2,
+        "cegis_rounds": 0,
         "pool_verified_full": false,
-        "pool_passed": 509,
+        "pool_passed": 0,
         "pool_total": 600,
-        "raw_pool_pass_pct": 84.83,
-        "balanced_pool_score": 0.857934,
-        "heldout_passed": 11,
+        "raw_pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
         "heldout_total": 11,
-        "full_pass": true,
-        "mode": "structured_mitm",
-        "engine_used": "OBSERVATIONAL_MITM",
-        "stop_reason": "solver_unsat",
-        "elapsed_s": 3.497,
-        "timed_out": false,
-        "error": null,
-        "final_code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return cast(tokens, tokens)",
-        "rounds": [
-          {
-            "round": 1,
-            "active_n": 8,
-            "mode": "structured_mitm",
-            "engine_used": "OBSERVATIONAL_MITM",
-            "candidate_found": true,
-            "compile_ok": true,
-            "pool_passed": 509,
-            "pool_total": 600,
-            "raw_pass_rate": 0.848333,
-            "output_balanced_score": 0.857934,
-            "all_passed": false,
-            "code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return cast(tokens, tokens)",
-            "elapsed_s": 0.04
-          },
-          {
-            "round": 2,
-            "active_n": 11,
-            "mode": "unsat",
-            "engine_used": "NONE",
-            "candidate_found": false,
-            "elapsed_s": 3.411
-          }
-        ],
+        "full_pass": false,
+        "mode": "timeout",
+        "engine_used": "NONE",
+        "stop_reason": "hard_timeout_30s",
+        "elapsed_s": 32.06,
+        "timed_out": true,
+        "error": "hard_timeout_after_30s",
+        "final_code": null,
+        "rounds": [],
         "heldout_failures_sample": [],
-        "stats": {
-          "max_ops": 4,
-          "callables_probed": 37,
-          "dead_ends_pruned": 0,
-          "priority_expansions": 1253,
-          "pruned_wrong_ret_at_final": 35,
-          "pruning_enabled": true
-        }
+        "stats": {}
       }
     },
     {
@@ -878,12 +947,12 @@
         "heldout_passed": 0,
         "heldout_total": 11,
         "full_pass": false,
-        "mode": "worker_error",
+        "mode": "timeout",
         "engine_used": "NONE",
-        "stop_reason": "worker_error",
-        "elapsed_s": 19.901,
-        "timed_out": false,
-        "error": "subproc_rc=-9: ",
+        "stop_reason": "hard_timeout_30s",
+        "elapsed_s": 32.832,
+        "timed_out": true,
+        "error": "hard_timeout_after_30s",
         "final_code": null,
         "rounds": [],
         "heldout_failures_sample": [],
@@ -979,7 +1048,7 @@
         "mode": "structured_mitm",
         "engine_used": "OBSERVATIONAL_MITM",
         "stop_reason": "pool_100pct_verified",
-        "elapsed_s": 0.091,
+        "elapsed_s": 0.097,
         "timed_out": false,
         "error": null,
         "final_code": "def _normalize_extras(result):\n    return cast(result, result)",
@@ -997,19 +1066,20 @@
             "output_balanced_score": 1.0,
             "all_passed": true,
             "code": "def _normalize_extras(result):\n    return cast(result, result)",
-            "elapsed_s": 0.048
+            "stage_errors": [],
+            "elapsed_s": 0.046
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 1,
-          "callables_probed": 31,
+          "callables_probed": 43,
           "dead_ends_pruned": 45,
           "priority_expansions": 31,
-          "pruned_wrong_ret_at_final": 24,
+          "pruned_wrong_ret_at_final": 35,
           "pruning_enabled": true,
           "eq_classes_pruned": 3,
-          "solve_time_ms": 6.93
+          "solve_time_ms": 7.121
         }
       }
     },
@@ -1087,7 +1157,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.662,
+        "elapsed_s": 2.659,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1098,16 +1168,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.65
+            "stage_errors": [],
+            "elapsed_s": 2.638
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 25,
-          "dead_ends_pruned": 1045,
-          "priority_expansions": 1800,
-          "pruned_wrong_ret_at_final": 24,
+          "callables_probed": 37,
+          "dead_ends_pruned": 78,
+          "priority_expansions": 9826,
+          "pruned_wrong_ret_at_final": 36,
           "pruning_enabled": true
         }
       }
@@ -1182,7 +1253,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.261,
+        "elapsed_s": 0.773,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1193,16 +1264,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.251
+            "stage_errors": [],
+            "elapsed_s": 0.755
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 14,
-          "dead_ends_pruned": 677,
-          "priority_expansions": 908,
-          "pruned_wrong_ret_at_final": 13,
+          "callables_probed": 37,
+          "dead_ends_pruned": 0,
+          "priority_expansions": 1944,
+          "pruned_wrong_ret_at_final": 36,
           "pruning_enabled": true
         }
       }
@@ -1277,7 +1349,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 1.491,
+        "elapsed_s": 29.373,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1288,16 +1360,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 1.487
+            "stage_errors": [],
+            "elapsed_s": 29.367
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 27,
-          "dead_ends_pruned": 8229,
-          "priority_expansions": 10726,
-          "pruned_wrong_ret_at_final": 19,
+          "callables_probed": 39,
+          "dead_ends_pruned": 6824,
+          "priority_expansions": 148590,
+          "pruned_wrong_ret_at_final": 30,
           "pruning_enabled": true
         }
       }
@@ -1360,40 +1433,152 @@
       },
       "mfs_cegis": {
         "verifier_pool_size": 600,
-        "cegis_rounds": 1,
+        "cegis_rounds": 6,
         "pool_verified_full": false,
-        "pool_passed": 0,
+        "pool_passed": 558,
         "pool_total": 600,
-        "raw_pool_pass_pct": 0.0,
-        "balanced_pool_score": 0.0,
-        "heldout_passed": 0,
+        "raw_pool_pass_pct": 93.0,
+        "balanced_pool_score": 0.992218,
+        "heldout_passed": 11,
         "heldout_total": 11,
-        "full_pass": false,
-        "mode": "unsat",
-        "engine_used": "NONE",
-        "stop_reason": "solver_unsat",
-        "elapsed_s": 23.199,
+        "full_pass": true,
+        "mode": "linear_real_solver",
+        "engine_used": "LINEAR_REAL_SOLVER",
+        "stop_reason": "max_rounds",
+        "elapsed_s": 0.306,
         "timed_out": false,
         "error": null,
-        "final_code": null,
+        "final_code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
         "rounds": [
           {
             "round": 1,
             "active_n": 8,
-            "mode": "unsat",
-            "engine_used": "NONE",
-            "candidate_found": false,
-            "elapsed_s": 23.186
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.02
+          },
+          {
+            "round": 2,
+            "active_n": 11,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.009
+          },
+          {
+            "round": 3,
+            "active_n": 14,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.009
+          },
+          {
+            "round": 4,
+            "active_n": 17,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.017
+          },
+          {
+            "round": 5,
+            "active_n": 20,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.016
+          },
+          {
+            "round": 6,
+            "active_n": 23,
+            "mode": "linear_real_solver",
+            "engine_used": "LINEAR_REAL_SOLVER",
+            "candidate_found": true,
+            "compile_ok": true,
+            "pool_passed": 558,
+            "pool_total": 600,
+            "raw_pass_rate": 0.93,
+            "output_balanced_score": 0.992218,
+            "all_passed": false,
+            "code": "def rgb_to_yiq(r, g, b):\n    return (0.3 * r + 0.59 * g + 0.11 * b, 0.599 * r - 0.2773 * g - 0.3217 * b, 0.213 * r - 0.5251 * g + 0.3121 * b)",
+            "stage_errors": [],
+            "elapsed_s": 0.016
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
-          "max_ops": 4,
-          "callables_probed": 25,
-          "dead_ends_pruned": 18868,
-          "priority_expansions": 56974,
-          "pruned_wrong_ret_at_final": 24,
-          "pruning_enabled": true
+          "linear_real_solved": true,
+          "rank": 3,
+          "is_affine": false,
+          "coefficients": [
+            [
+              [
+                0.3,
+                0.59,
+                0.11
+              ],
+              0.0
+            ],
+            [
+              [
+                0.599,
+                -0.2773,
+                -0.3217
+              ],
+              0.0
+            ],
+            [
+              [
+                0.213,
+                -0.5251,
+                0.3121
+              ],
+              0.0
+            ]
+          ],
+          "z3_real_verified": true
         }
       }
     },
@@ -1464,12 +1649,12 @@
         "heldout_passed": 0,
         "heldout_total": 11,
         "full_pass": false,
-        "mode": "unsat",
+        "mode": "timeout",
         "engine_used": "NONE",
-        "stop_reason": "exception",
-        "elapsed_s": 0.028,
-        "timed_out": false,
-        "error": "TypeError: unhashable type: 'dict'",
+        "stop_reason": "hard_timeout_30s",
+        "elapsed_s": 35.092,
+        "timed_out": true,
+        "error": "hard_timeout_after_30s",
         "final_code": null,
         "rounds": [],
         "heldout_failures_sample": [],
@@ -1546,7 +1731,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.524,
+        "elapsed_s": 2.867,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1557,16 +1742,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.508
+            "stage_errors": [],
+            "elapsed_s": 2.839
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 37,
-          "dead_ends_pruned": 1944,
-          "priority_expansions": 2796,
-          "pruned_wrong_ret_at_final": 29,
+          "callables_probed": 49,
+          "dead_ends_pruned": 5841,
+          "priority_expansions": 13662,
+          "pruned_wrong_ret_at_final": 40,
           "pruning_enabled": true
         }
       }
@@ -1641,7 +1827,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.29,
+        "elapsed_s": 0.668,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1652,16 +1838,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.281
+            "stage_errors": [],
+            "elapsed_s": 0.66
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 22,
-          "dead_ends_pruned": 684,
-          "priority_expansions": 949,
-          "pruned_wrong_ret_at_final": 16,
+          "callables_probed": 34,
+          "dead_ends_pruned": 78,
+          "priority_expansions": 3724,
+          "pruned_wrong_ret_at_final": 27,
           "pruning_enabled": true
         }
       }
@@ -1737,12 +1924,12 @@
         "heldout_passed": 0,
         "heldout_total": 11,
         "full_pass": false,
-        "mode": "unsat",
+        "mode": "timeout",
         "engine_used": "NONE",
-        "stop_reason": "exception",
-        "elapsed_s": 0.021,
-        "timed_out": false,
-        "error": "TypeError: unhashable type: 'dict'",
+        "stop_reason": "hard_timeout_30s",
+        "elapsed_s": 32.057,
+        "timed_out": true,
+        "error": "hard_timeout_after_30s",
         "final_code": null,
         "rounds": [],
         "heldout_failures_sample": [],
@@ -1821,7 +2008,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.696,
+        "elapsed_s": 4.255,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1832,16 +2019,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.681
+            "stage_errors": [],
+            "elapsed_s": 4.232
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 24,
-          "dead_ends_pruned": 830,
-          "priority_expansions": 1351,
-          "pruned_wrong_ret_at_final": 23,
+          "callables_probed": 36,
+          "dead_ends_pruned": 0,
+          "priority_expansions": 8848,
+          "pruned_wrong_ret_at_final": 35,
           "pruning_enabled": true
         }
       }
@@ -1916,7 +2104,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.352,
+        "elapsed_s": 4.688,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -1927,16 +2115,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.342
+            "stage_errors": [],
+            "elapsed_s": 4.68
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 22,
-          "dead_ends_pruned": 504,
-          "priority_expansions": 683,
-          "pruned_wrong_ret_at_final": 16,
+          "callables_probed": 34,
+          "dead_ends_pruned": 52,
+          "priority_expansions": 24672,
+          "pruned_wrong_ret_at_final": 27,
           "pruning_enabled": true
         }
       }
@@ -2011,7 +2200,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.293,
+        "elapsed_s": 0.914,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2022,16 +2211,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.282
+            "stage_errors": [],
+            "elapsed_s": 0.898
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 22,
-          "dead_ends_pruned": 684,
-          "priority_expansions": 941,
-          "pruned_wrong_ret_at_final": 16,
+          "callables_probed": 34,
+          "dead_ends_pruned": 27,
+          "priority_expansions": 3157,
+          "pruned_wrong_ret_at_final": 27,
           "pruning_enabled": true
         }
       }
@@ -2106,7 +2296,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.246,
+        "elapsed_s": 0.812,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2117,16 +2307,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.231
+            "stage_errors": [],
+            "elapsed_s": 0.798
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 22,
-          "dead_ends_pruned": 684,
-          "priority_expansions": 941,
-          "pruned_wrong_ret_at_final": 16,
+          "callables_probed": 34,
+          "dead_ends_pruned": 27,
+          "priority_expansions": 3157,
+          "pruned_wrong_ret_at_final": 27,
           "pruning_enabled": true
         }
       }
@@ -2234,7 +2425,7 @@
         "mode": "timeout",
         "engine_used": "NONE",
         "stop_reason": "hard_timeout_30s",
-        "elapsed_s": 32.067,
+        "elapsed_s": 32.068,
         "timed_out": true,
         "error": "hard_timeout_after_30s",
         "final_code": null,
@@ -2315,7 +2506,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.589,
+        "elapsed_s": 2.643,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2326,16 +2517,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.578
+            "stage_errors": [],
+            "elapsed_s": 2.624
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 24,
-          "dead_ends_pruned": 822,
-          "priority_expansions": 1189,
-          "pruned_wrong_ret_at_final": 23,
+          "callables_probed": 36,
+          "dead_ends_pruned": 0,
+          "priority_expansions": 3106,
+          "pruned_wrong_ret_at_final": 35,
           "pruning_enabled": true
         }
       }
@@ -2422,7 +2614,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.831,
+        "elapsed_s": 2.016,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2433,16 +2625,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.818
+            "stage_errors": [],
+            "elapsed_s": 1.976
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 42,
-          "dead_ends_pruned": 4060,
-          "priority_expansions": 3153,
-          "pruned_wrong_ret_at_final": 25,
+          "callables_probed": 54,
+          "dead_ends_pruned": 10089,
+          "priority_expansions": 8786,
+          "pruned_wrong_ret_at_final": 36,
           "pruning_enabled": true
         }
       }
@@ -2527,7 +2720,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.275,
+        "elapsed_s": 0.881,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2538,16 +2731,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.266
+            "stage_errors": [],
+            "elapsed_s": 0.854
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 22,
-          "dead_ends_pruned": 822,
-          "priority_expansions": 1342,
-          "pruned_wrong_ret_at_final": 16,
+          "callables_probed": 36,
+          "dead_ends_pruned": 112,
+          "priority_expansions": 4275,
+          "pruned_wrong_ret_at_final": 27,
           "pruning_enabled": true
         }
       }
@@ -2628,7 +2822,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.512,
+        "elapsed_s": 2.089,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2639,16 +2833,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.498
+            "stage_errors": [],
+            "elapsed_s": 2.072
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 30,
-          "dead_ends_pruned": 1263,
-          "priority_expansions": 1118,
-          "pruned_wrong_ret_at_final": 15,
+          "callables_probed": 43,
+          "dead_ends_pruned": 13217,
+          "priority_expansions": 7310,
+          "pruned_wrong_ret_at_final": 28,
           "pruning_enabled": true
         }
       }
@@ -2728,7 +2923,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 1.428,
+        "elapsed_s": 8.908,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2739,16 +2934,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 1.416
+            "stage_errors": [],
+            "elapsed_s": 8.879
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 25,
-          "dead_ends_pruned": 6438,
-          "priority_expansions": 6624,
-          "pruned_wrong_ret_at_final": 18,
+          "callables_probed": 37,
+          "dead_ends_pruned": 43617,
+          "priority_expansions": 53628,
+          "pruned_wrong_ret_at_final": 29,
           "pruning_enabled": true
         }
       }
@@ -2832,7 +3028,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 2.25,
+        "elapsed_s": 4.489,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2843,16 +3039,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 2.227
+            "stage_errors": [],
+            "elapsed_s": 4.442
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 28,
-          "dead_ends_pruned": 2267,
-          "priority_expansions": 3905,
-          "pruned_wrong_ret_at_final": 27,
+          "callables_probed": 40,
+          "dead_ends_pruned": 58,
+          "priority_expansions": 9541,
+          "pruned_wrong_ret_at_final": 39,
           "pruning_enabled": true
         }
       }
@@ -2936,7 +3133,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 0.864,
+        "elapsed_s": 0.854,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -2947,16 +3144,17 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 0.849
+            "stage_errors": [],
+            "elapsed_s": 0.809
           }
         ],
         "heldout_failures_sample": [],
         "stats": {
           "max_ops": 4,
-          "callables_probed": 31,
-          "dead_ends_pruned": 789,
-          "priority_expansions": 1238,
-          "pruned_wrong_ret_at_final": 30,
+          "callables_probed": 43,
+          "dead_ends_pruned": 63,
+          "priority_expansions": 3384,
+          "pruned_wrong_ret_at_final": 42,
           "pruning_enabled": true
         }
       }
@@ -3031,7 +3229,7 @@
         "mode": "unsat",
         "engine_used": "NONE",
         "stop_reason": "solver_unsat",
-        "elapsed_s": 6.463,
+        "elapsed_s": 21.618,
         "timed_out": false,
         "error": null,
         "final_code": null,
@@ -3042,21 +3240,15 @@
             "mode": "unsat",
             "engine_used": "NONE",
             "candidate_found": false,
-            "elapsed_s": 6.454
+            "stage_errors": [],
+            "elapsed_s": 21.601
           }
         ],
         "heldout_failures_sample": [],
-        "stats": {
-          "max_ops": 4,
-          "callables_probed": 14,
-          "dead_ends_pruned": 0,
-          "priority_expansions": 11334,
-          "pruned_wrong_ret_at_final": 0,
-          "pruning_enabled": true
-        }
+        "stats": {}
       }
     }
   ],
   "integrity_alerts": [],
-  "table_md": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (v1.4 set) | 30 | 15.6% | 0 | 8 | 22 |\n| Functional v1.4 | 30 | 52.0% | 9 | 14 | 7 |\n| Mechanical Frame Solver (Z3/MITM/Linear + abundant CEGIS) | 30 | 6.1% | 2 | 0 | 28 |"
+  "table_md": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (v1.4 set) | 30 | 15.6% | 0 | 8 | 22 |\n| Functional v1.4 | 30 | 52.0% | 9 | 14 | 7 |\n| Mechanical Frame Solver (Z3/MITM/Linear + abundant CEGIS) | 30 | 11.9% | 3 | 1 | 26 |"
 }
