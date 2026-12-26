@@ -936,6 +936,7 @@ _UNSAFE_CALLABLE_NAMES = frozenset({
     "rmdir", "mkdir", "makedirs", "rename", "replace", "chmod", "chown", "kill",
     "fork", "sleep", "warn", "edit", "main", "test", "cli", "interact", "serve",
     "run", "encode", "decode", "encodefile", "decodefile", "b64encode_file",
+    "prcal", "prmonth", "prweek", "pprint", "pformat",
 })
 
 
