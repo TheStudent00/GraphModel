@@ -1036,5 +1036,252 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "5fbcbb5524af0cbca2b6d735c1e9b81bad8872396b053ee5141ef77e5fc89eb6": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _normalize_extras(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    if isinstance(result, str):\n        return result.strip()\n    elif isinstance(result, MarkerLogical):\n        return MarkerLogical(op=result.op, left=_normalize_extras(result.left), right=_normalize_extras(result.right))\n    elif isinstance(result, MarkerAtom):\n        if isinstance(result, Value):\n            return Value(result.value.strip())\n        elif isinstance(result, Variable):\n            return Variable(result.value.strip())\n        else:\n            raise ValueError(f'Unexpected MarkerAtom type: {type(result)}')\n    else:\n        raise ValueError(f'Unexpected type: {type(result)}')\n```",
+    "latent_ids_used": [
+      "latent://L_00828",
+      "latent://L_00825",
+      "latent://L_00834",
+      "latent://L_00837",
+      "latent://L_00840",
+      "latent://L_00843",
+      "latent://L_00823",
+      "latent://L_00827",
+      "latent://L_00826",
+      "latent://L_00835",
+      "latent://L_00838",
+      "latent://L_00841",
+      "latent://L_00844",
+      "latent://L_00831",
+      "latent://L_00822",
+      "latent://L_00821",
+      "latent://L_00830",
+      "latent://L_00832",
+      "latent://L_00829"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00828": 1.986804,
+      "latent://L_00825": 1.986804,
+      "latent://L_00834": 1.986804,
+      "latent://L_00837": 1.986804,
+      "latent://L_00840": 1.986804,
+      "latent://L_00843": 1.986804,
+      "latent://L_00823": 1.986804,
+      "latent://L_00827": 1.986804,
+      "latent://L_00826": 1.795673,
+      "latent://L_00835": 1.795673,
+      "latent://L_00838": 1.795673,
+      "latent://L_00841": 1.795673,
+      "latent://L_00844": 1.795673,
+      "latent://L_00831": 1.795673,
+      "latent://L_00822": 1.5625,
+      "latent://L_00821": 1.518045,
+      "latent://L_00830": 0.6875,
+      "latent://L_00832": 0.6875,
+      "latent://L_00829": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        105,
+        0.686527
+      ],
+      [
+        105,
+        179,
+        0.686527
+      ],
+      [
+        179,
+        232,
+        0.686527
+      ],
+      [
+        232,
+        285,
+        0.686527
+      ],
+      [
+        285,
+        338,
+        0.686527
+      ],
+      [
+        338,
+        391,
+        0.686527
+      ],
+      [
+        391,
+        505,
+        0.686527
+      ],
+      [
+        505,
+        514,
+        0.686527
+      ],
+      [
+        514,
+        560,
+        0.58538
+      ],
+      [
+        560,
+        587,
+        0.58538
+      ],
+      [
+        587,
+        614,
+        0.58538
+      ],
+      [
+        614,
+        641,
+        0.58538
+      ],
+      [
+        641,
+        668,
+        0.58538
+      ],
+      [
+        668,
+        691,
+        0.58538
+      ],
+      [
+        691,
+        1448,
+        0.446287
+      ],
+      [
+        1448,
+        1561,
+        0.417423
+      ],
+      [
+        1561,
+        1570,
+        -0.374693
+      ],
+      [
+        1570,
+        1573,
+        -0.374693
+      ],
+      [
+        1781,
+        1789,
+        0.686527
+      ],
+      [
+        1789,
+        1797,
+        0.686527
+      ],
+      [
+        1797,
+        1805,
+        0.686527
+      ],
+      [
+        1805,
+        1813,
+        0.686527
+      ],
+      [
+        1813,
+        1821,
+        0.686527
+      ],
+      [
+        1821,
+        1829,
+        0.686527
+      ],
+      [
+        1829,
+        1837,
+        0.686527
+      ],
+      [
+        1837,
+        1844,
+        0.686527
+      ],
+      [
+        1844,
+        1852,
+        0.58538
+      ],
+      [
+        1852,
+        1860,
+        0.58538
+      ],
+      [
+        1860,
+        1868,
+        0.58538
+      ],
+      [
+        1868,
+        1876,
+        0.58538
+      ],
+      [
+        1876,
+        1884,
+        0.58538
+      ],
+      [
+        1884,
+        1892,
+        0.58538
+      ],
+      [
+        1892,
+        1900,
+        0.446287
+      ],
+      [
+        1900,
+        1908,
+        0.417423
+      ],
+      [
+        1908,
+        1915,
+        -0.374693
+      ],
+      [
+        1915,
+        1922,
+        -0.374693
+      ],
+      [
+        1922,
+        1923,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11631.36,
+    "code": "from __future__ import annotations\n\ndef _normalize_extras(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    if isinstance(result, str):\n        return result.strip()\n    elif isinstance(result, MarkerLogical):\n        return MarkerLogical(op=result.op, left=_normalize_extras(result.left), right=_normalize_extras(result.right))\n    elif isinstance(result, MarkerAtom):\n        if isinstance(result, Value):\n            return Value(result.value.strip())\n        elif isinstance(result, Variable):\n            return Variable(result.value.strip())\n        else:\n            raise ValueError(f'Unexpected MarkerAtom type: {type(result)}')\n    else:\n        raise ValueError(f'Unexpected type: {type(result)}')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
