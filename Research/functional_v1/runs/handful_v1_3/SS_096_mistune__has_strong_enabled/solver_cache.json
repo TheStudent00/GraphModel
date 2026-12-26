@@ -92,5 +92,67 @@
     "extracted_helpers": [
       "helper__text_raw"
     ]
+  },
+  "rung0_struct_v13::fea69f5c6fc03165cb101ab35dd324a2a3354ad7d054776287237385362c8ba2": {
+    "ok": true,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return (1 != len(_text_raw((parts[closer_index]))))",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "(1 != len(_text_raw((parts[closer_index]))))",
+        "survivors": [
+          {
+            "ast_expr": "(1 != len(_text_raw((parts[closer_index]))))",
+            "python_code": "def _has_strong_enabled__struct_k4(parts, opener_index, closer_index):\n    return 1 != len(_text_raw(parts[closer_index]))"
+          },
+          {
+            "ast_expr": "(1 != len(_text_raw((parts[2]))))",
+            "python_code": "def _has_strong_enabled__struct_k4(parts, opener_index, closer_index):\n    return 1 != len(_text_raw(parts[2]))"
+          }
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
+  },
+  "rung0_struct_v13::db3850554d0bcb95d83a718f480e82fee0e629a64bd28654baafcbb40f89c8b2": {
+    "ok": true,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm_conjunction",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ((1 != len(_text_raw((parts[0])))) and (1 != len(_text_raw((parts[2])))))",
+    "seam_reports": [
+      {
+        "seam_name": "structured_conjunction",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "((1 != len(_text_raw((parts[0])))) and (1 != len(_text_raw((parts[2])))))",
+        "survivors": [
+          {
+            "ast_expr": "((1 != len(_text_raw((parts[0])))) and (1 != len(_text_raw((parts[2])))))",
+            "python_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ((1 != len(_text_raw((parts[0])))) and (1 != len(_text_raw((parts[2])))))"
+          }
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
+  },
+  "split::a1a74c0b72d475dd3f5a66bf7aceb680b5c7d5c82e808f57105d70f98590cbf4": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index == closer_index:\n        return False\n    if len(_text_raw(parts[opener_index])) != 1 or len(_text_raw(parts[closer_index])) != 1:\n        return False\n    return True"
   }
 }
