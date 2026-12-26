@@ -135,5 +135,40 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "split::4727c43e948a79f0b81f44889906a8e7086ea81ce9340f7b92e8df72be79669b": {
+    "reports": [
+      {
+        "qualname": "match_any_paths",
+        "node_kind": "function",
+        "reason": "nested_closures",
+        "reasons": [
+          "nested_closures",
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 18,
+        "branch_count": 3,
+        "nested_closures": [
+          "path_matches"
+        ],
+        "captured_vars": {
+          "path_matches": [
+            "case_sensitive"
+          ]
+        },
+        "free_vars": [
+          "case_sensitive"
+        ],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 20
+      }
+    ],
+    "hoisted_sub_nodes": [
+      "match_any_paths_path_matches"
+    ],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef placeholder_bool() -> bool:\n    return False\n\ndef match_any_paths_path_matches_branch_0(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `0` for condition (not case_sensitive).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches_branch_else(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches(case_sensitive: bool, pattern: str, path: str) -> bool:\n    regex = translate(pattern, recursive=True)\n    if not case_sensitive:\n        return match_any_paths_path_matches_branch_0(regex)\n    else:\n        return match_any_paths_path_matches_branch_else(regex)\n    return bool(regex.match(path))\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in included_patterns)):\n            if not any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False\n"
   }
 }

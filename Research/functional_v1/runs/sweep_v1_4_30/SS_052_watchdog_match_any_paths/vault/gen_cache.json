@@ -254,5 +254,349 @@
       ]
     ],
     "elapsed_ms": 40310.24
+  },
+  "c727f1f245882332ad443e9c3033e3a0bdc867ac626548560307a9c1c488e0be": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def path_matches(pattern: str, path: str) -> bool:\n        regex = translate(pattern, recursive=True)\n        if not case_sensitive:\n            regex = re.compile(regex, re.IGNORECASE)\n        else:\n            regex = re.compile(regex)\n        return bool(regex.match(path))\n    for path in paths:\n        if any((path_matches(pattern, path) for pattern in included_patterns)):\n            if not any((path_matches(pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False\n```",
+    "latent_ids_used": [
+      "latent://L_01202",
+      "latent://L_01200",
+      "latent://L_01203",
+      "latent://L_01208",
+      "latent://L_01199",
+      "latent://L_01198",
+      "latent://L_01205",
+      "latent://L_01206",
+      "latent://L_01207",
+      "latent://L_01209",
+      "latent://L_01210",
+      "latent://L_01211",
+      "latent://L_01204"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01202": 1.986804,
+      "latent://L_01200": 1.986804,
+      "latent://L_01203": 1.795673,
+      "latent://L_01208": 1.795673,
+      "latent://L_01199": 1.5625,
+      "latent://L_01198": 1.518045,
+      "latent://L_01205": 0.6875,
+      "latent://L_01206": 0.6875,
+      "latent://L_01207": 0.6875,
+      "latent://L_01209": 0.6875,
+      "latent://L_01210": 0.6875,
+      "latent://L_01211": 0.6875,
+      "latent://L_01204": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        107,
+        0.686527
+      ],
+      [
+        107,
+        362,
+        0.686527
+      ],
+      [
+        362,
+        424,
+        0.58538
+      ],
+      [
+        424,
+        475,
+        0.58538
+      ],
+      [
+        475,
+        779,
+        0.446287
+      ],
+      [
+        779,
+        934,
+        0.417423
+      ],
+      [
+        934,
+        943,
+        -0.374693
+      ],
+      [
+        943,
+        952,
+        -0.374693
+      ],
+      [
+        952,
+        955,
+        -0.374693
+      ],
+      [
+        1138,
+        1146,
+        0.686527
+      ],
+      [
+        1146,
+        1154,
+        0.686527
+      ],
+      [
+        1154,
+        1162,
+        0.58538
+      ],
+      [
+        1162,
+        1170,
+        0.58538
+      ],
+      [
+        1170,
+        1178,
+        0.446287
+      ],
+      [
+        1178,
+        1186,
+        0.417423
+      ],
+      [
+        1186,
+        1193,
+        -0.374693
+      ],
+      [
+        1193,
+        1200,
+        -0.374693
+      ],
+      [
+        1200,
+        1207,
+        -0.374693
+      ],
+      [
+        1207,
+        1214,
+        -0.374693
+      ],
+      [
+        1214,
+        1221,
+        -0.374693
+      ],
+      [
+        1221,
+        1228,
+        -0.374693
+      ],
+      [
+        1228,
+        1229,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 14994.91,
+    "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def path_matches(pattern: str, path: str) -> bool:\n        regex = translate(pattern, recursive=True)\n        if not case_sensitive:\n            regex = re.compile(regex, re.IGNORECASE)\n        else:\n            regex = re.compile(regex)\n        return bool(regex.match(path))\n    for path in paths:\n        if any((path_matches(pattern, path) for pattern in included_patterns)):\n            if not any((path_matches(pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "a0e3af17c010d3f727c68f5b06e498479fc8e42ebc50caabb698b1bf561697ec": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, pattern: str) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            pattern = pattern.lower()\n        regex = translate(pattern, recursive=True)\n        return bool(re.match(regex, path))\n\n    def path_matches(path: str) -> bool:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        return any((match_pattern(path, pattern) for pattern in included_patterns))\n\n    def path_excluded(path: str) -> bool:\n        return any((match_pattern(path, pattern) for pattern in excluded_patterns))\n    for path in paths:\n        if path_matches(path) and (not path_excluded(path)):\n            return True\n    return False\n```",
+    "latent_ids_used": [
+      "latent://L_01202",
+      "latent://L_01213",
+      "latent://L_01200",
+      "latent://L_01203",
+      "latent://L_01214",
+      "latent://L_01208",
+      "latent://L_01199",
+      "latent://L_01198",
+      "latent://L_01205",
+      "latent://L_01206",
+      "latent://L_01207",
+      "latent://L_01209",
+      "latent://L_01210",
+      "latent://L_01211",
+      "latent://L_01204"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01202": 1.986804,
+      "latent://L_01213": 1.986804,
+      "latent://L_01200": 1.986804,
+      "latent://L_01203": 1.795673,
+      "latent://L_01214": 1.795673,
+      "latent://L_01208": 1.795673,
+      "latent://L_01199": 1.5625,
+      "latent://L_01198": 1.518045,
+      "latent://L_01205": 0.6875,
+      "latent://L_01206": 0.6875,
+      "latent://L_01207": 0.6875,
+      "latent://L_01209": 0.6875,
+      "latent://L_01210": 0.6875,
+      "latent://L_01211": 0.6875,
+      "latent://L_01204": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        107,
+        0.686527
+      ],
+      [
+        107,
+        196,
+        0.686527
+      ],
+      [
+        196,
+        451,
+        0.686527
+      ],
+      [
+        451,
+        513,
+        0.58538
+      ],
+      [
+        513,
+        575,
+        0.58538
+      ],
+      [
+        575,
+        626,
+        0.58538
+      ],
+      [
+        626,
+        930,
+        0.446287
+      ],
+      [
+        930,
+        1085,
+        0.417423
+      ],
+      [
+        1085,
+        1094,
+        -0.374693
+      ],
+      [
+        1094,
+        1103,
+        -0.374693
+      ],
+      [
+        1103,
+        1106,
+        -0.374693
+      ],
+      [
+        1289,
+        1297,
+        0.686527
+      ],
+      [
+        1297,
+        1305,
+        0.686527
+      ],
+      [
+        1305,
+        1313,
+        0.686527
+      ],
+      [
+        1313,
+        1321,
+        0.58538
+      ],
+      [
+        1321,
+        1329,
+        0.58538
+      ],
+      [
+        1329,
+        1337,
+        0.58538
+      ],
+      [
+        1337,
+        1345,
+        0.446287
+      ],
+      [
+        1345,
+        1353,
+        0.417423
+      ],
+      [
+        1353,
+        1360,
+        -0.374693
+      ],
+      [
+        1360,
+        1367,
+        -0.374693
+      ],
+      [
+        1367,
+        1374,
+        -0.374693
+      ],
+      [
+        1374,
+        1381,
+        -0.374693
+      ],
+      [
+        1381,
+        1388,
+        -0.374693
+      ],
+      [
+        1388,
+        1395,
+        -0.374693
+      ],
+      [
+        1395,
+        1396,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 18379.96,
+    "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, pattern: str) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            pattern = pattern.lower()\n        regex = translate(pattern, recursive=True)\n        return bool(re.match(regex, path))\n\n    def path_matches(path: str) -> bool:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        return any((match_pattern(path, pattern) for pattern in included_patterns))\n\n    def path_excluded(path: str) -> bool:\n        return any((match_pattern(path, pattern) for pattern in excluded_patterns))\n    for path in paths:\n        if path_matches(path) and (not path_excluded(path)):\n            return True\n    return False",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
