@@ -13,9 +13,10 @@ import ast
 import concurrent.futures
 import datetime
 import json
-import multiprocessing
 import signal
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -187,58 +188,132 @@ def run_one_task(payload: Tuple[int, Dict[str, Any], float]) -> Dict[str, Any]:
     }
 
 
+def _run_task_isolated_subprocess(
+    script_path: Path,
+    dataset_path: str,
+    fn_id: str,
+    idx: int,
+    timeout_s: float,
+    t_raw: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Run one task in a fresh isolated OS subprocess so a third-party crash/OOM/exit can never
+    poison any sibling task."""
+    with tempfile.NamedTemporaryFile(prefix=f"sypet_t{idx}_", suffix=".json", delete=False) as tf:
+        tmp_out = Path(tf.name)
+    try:
+        cmd = [
+            sys.executable,
+            str(script_path),
+            "--dataset",
+            dataset_path,
+            "--single-task-id",
+            fn_id,
+            "--single-task-idx",
+            str(idx),
+            "--out-json",
+            str(tmp_out),
+            "--timeout-s",
+            str(timeout_s),
+        ]
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=float(timeout_s) + 20.0,
+        )
+        if tmp_out.exists() and tmp_out.stat().st_size > 0:
+            return json.loads(tmp_out.read_text(encoding="utf-8"))
+        err_msg = (proc.stderr or proc.stdout or f"rc={proc.returncode}").strip()[-240:]
+        return {
+            "fn_id": fn_id,
+            "package": str(t_raw.get("package", "")),
+            "fn_name": str(t_raw.get("fn_name", "")),
+            "signature": str(t_raw.get("signature", "")),
+            "status": "ERROR",
+            "elapsed_s": 0.0,
+            "code": "",
+            "train_passed": 0,
+            "train_total": len(t_raw.get("verified_train_io") or []),
+            "heldout_passed": 0,
+            "heldout_total": len(t_raw.get("verified_heldout_io") or []),
+            "full_pass": False,
+            "heldout_failures_sample": [{"error": f"subproc_exit:{err_msg}"}],
+            "diagnostics": {"error": f"subproc_exit:{err_msg}"},
+            "coverage_summary": {},
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "fn_id": fn_id,
+            "package": str(t_raw.get("package", "")),
+            "fn_name": str(t_raw.get("fn_name", "")),
+            "signature": str(t_raw.get("signature", "")),
+            "status": "TIMEOUT",
+            "elapsed_s": round(float(timeout_s), 2),
+            "code": "",
+            "train_passed": 0,
+            "train_total": len(t_raw.get("verified_train_io") or []),
+            "heldout_passed": 0,
+            "heldout_total": len(t_raw.get("verified_heldout_io") or []),
+            "full_pass": False,
+            "heldout_failures_sample": [{"error": "hard_subprocess_timeout"}],
+            "diagnostics": {"error": "hard_subprocess_timeout"},
+            "coverage_summary": {},
+        }
+    finally:
+        try:
+            tmp_out.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Standalone zero-LLM 30-task benchmark for sypet_py")
     parser.add_argument("--dataset", required=True, help="Path to oss_single_section_todo_dataset.json")
-    parser.add_argument("--sweep-summary", required=True, help="Path to sweep_v1_4_30/sweep_summary.json")
+    parser.add_argument("--sweep-summary", default="", help="Path to sweep_v1_4_30/sweep_summary.json")
     parser.add_argument("--out-json", required=True, help="Output summary JSON path")
     parser.add_argument("--timeout-s", type=float, default=20.0)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--single-task-id", default="", help="Internal: run exactly one task by fn_id")
+    parser.add_argument("--single-task-idx", type=int, default=1)
     args = parser.parse_args()
 
     t0 = time.perf_counter()
     ds = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
     by_id = {f["fn_id"]: f for f in ds["functions"]}
+
+    if args.single_task_id:
+        r = run_one_task((args.single_task_idx, by_id[args.single_task_id], args.timeout_s))
+        out_p = Path(args.out_json)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(r, indent=2), encoding="utf-8")
+        return 0
+
     sweep = json.loads(Path(args.sweep_summary).read_text(encoding="utf-8"))
     target_ids = [t["fn_id"] for t in sweep["tasks"]]
     selected = [by_id[fid] for fid in target_ids if fid in by_id]
 
-    print("[TOWER_STEP 1/2] Running standalone zero-LLM SyPet across 30 open-source tasks", flush=True)
-    work = [(i + 1, t, args.timeout_s) for i, t in enumerate(selected)]
+    print("[TOWER_STEP 1/2] Running standalone zero-LLM SyPet across 30 open-source tasks (isolated per-task subprocesses)", flush=True)
+    script_path = Path(__file__).resolve()
     results_by_id: Dict[str, Dict[str, Any]] = {}
-    mp_ctx = multiprocessing.get_context("spawn")
-    with concurrent.futures.ProcessPoolExecutor(
-        max_workers=max(1, int(args.workers)),
-        mp_context=mp_ctx,
-    ) as ex:
-        fut_to_fid = {ex.submit(run_one_task, item): item[1]["fn_id"] for item in work}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(args.workers))) as ex:
+        fut_to_fid = {
+            ex.submit(
+                _run_task_isolated_subprocess,
+                script_path,
+                args.dataset,
+                t["fn_id"],
+                i + 1,
+                args.timeout_s,
+                t,
+            ): t["fn_id"]
+            for i, t in enumerate(selected)
+        }
         for fut in concurrent.futures.as_completed(fut_to_fid):
-            fid = fut_to_fid[fut]
-            try:
-                r = fut.result()
-            except Exception as exc:
-                t_raw = by_id[fid]
-                r = {
-                    "fn_id": fid,
-                    "package": str(t_raw.get("package", "")),
-                    "fn_name": str(t_raw.get("fn_name", "")),
-                    "signature": str(t_raw.get("signature", "")),
-                    "status": "ERROR",
-                    "elapsed_s": 0.0,
-                    "code": "",
-                    "train_passed": 0,
-                    "train_total": len(t_raw.get("verified_train_io") or []),
-                    "heldout_passed": 0,
-                    "heldout_total": len(t_raw.get("verified_heldout_io") or []),
-                    "full_pass": False,
-                    "heldout_failures_sample": [{"error": f"worker_crash: {type(exc).__name__}: {exc}"}],
-                    "diagnostics": {"error": f"worker_crash: {type(exc).__name__}: {exc}"},
-                    "coverage_summary": {},
-                }
+            r = fut.result()
             results_by_id[r["fn_id"]] = r
             done = len(results_by_id)
             print(
-                f"[TOWER_PROGRESS {done}/{len(work)} tasks] {r['fn_id']} "
+                f"[TOWER_PROGRESS {done}/{len(selected)} tasks] {r['fn_id']} "
                 f"status={r['status']} train={r['train_passed']}/{r['train_total']} "
                 f"heldout={r['heldout_passed']}/{r['heldout_total']} t={r['elapsed_s']:.2f}s",
                 flush=True,
