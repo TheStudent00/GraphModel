@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "cd0c639476ae594db31a176e1f0780317ba0178b8097356f3d869e89df1f37c3": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"parsed_url\",\n      \"inputs\": {\"url\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_rsplit_right\"],\n      \"literals\": [\"/\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"url\": \"foo/bar/baz.py\"}, \"expected\": \"baz.py\"}\n      ]\n    },\n    {\n      \"var\": \"suffix\",\n      \"inputs\": {\"parsed_url\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_rsplit_right\"],\n      \"literals\": [\".\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"parsed_url\": \"baz.py\"}, \"expected\": \"py\"}\n      ]\n    },\n    {\n      \"var\": \"is_strict\",\n      \"inputs\": {\"strict\": \"bool\"},\n      \"output_type\": \"bool\",\n      \"ops\": [],\n      \"literals\": [],\n      \"max_ops\": 0,\n      \"traces\": [\n        {\"inputs\": {\"strict\": true}, \"expected\": true}\n      ]\n    },\n    {\n      \"var\": \"file_type\",\n      \"inputs\": {\"suffix\": \"str\", \"is_strict\": \"bool\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"if_else_str\"],\n      \"literals\": [\"text/x-python\", null],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"suffix\": \"py\", \"is_strict\": true}, \"expected\": \"text/x-python\"},\n        {\"inputs\": {\"suffix\": \"py\", \"is_strict\": false}, \"expected\": \"text/x-python\"},\n        {\"inputs\": {\"suffix\": \"unknown\", \"is_strict\": true}, \"expected\": null},\n        {\"inputs\": {\"suffix\": \"unknown\", \"is_strict\": false}, \"expected\": null}\n      ]\n    },\n    {\n      \"var\": \"encoding\",\n      \"inputs\": {\"suffix\": \"str\", \"is_strict\": \"bool\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"if_else_str\"],\n      \"literals\": [null, null],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"suffix\": \"py\", \"is_strict\": true}, \"expected\": null},\n        {\"inputs\": {\"suffix\": \"py\", \"is_strict\": false}, \"expected\": null},\n        {\"inputs\": {\"suffix\": \"unknown\", \"is_strict\": true}, \"expected\": null},\n        {\"inputs\": {\"suffix\": \"unknown\", \"is_strict\": false}, \"expected\": null}\n      ]\n    }\n  ],\n  \"final_return\": \"fmt_pair(file_type, encoding)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01022",
+      "latent://L_01025",
+      "latent://L_01021",
+      "latent://L_01020"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        109,
+        0.686527
+      ],
+      [
+        109,
+        311,
+        0.686527
+      ],
+      [
+        311,
+        378,
+        0.58538
+      ],
+      [
+        378,
+        622,
+        0.446287
+      ],
+      [
+        622,
+        757,
+        0.417423
+      ],
+      [
+        998,
+        1006,
+        0.686527
+      ],
+      [
+        1006,
+        1014,
+        0.686527
+      ],
+      [
+        1014,
+        1022,
+        0.58538
+      ],
+      [
+        1022,
+        1030,
+        0.446287
+      ],
+      [
+        1030,
+        1038,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 45471.59
   }
 }

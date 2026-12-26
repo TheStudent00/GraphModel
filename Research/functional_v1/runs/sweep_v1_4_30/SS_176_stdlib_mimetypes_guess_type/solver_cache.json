@@ -27,5 +27,70 @@
     "fn_name": "guess_type",
     "error": "unsupported_output_type:list",
     "seam_reports": []
+  },
+  "llm_seam_v13::9e1b74df61a2e14ff39248936742a21357e247b5c40080212c41aa5a951dadcc": {
+    "ok": false,
+    "fn_name": "guess_type",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "parsed_url",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(url.rsplit('/', 1)[-1])",
+        "python_code": "def guess_type__parsed_url(url):\n    return url.rsplit('/', 1)[-1]",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "suffix",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(parsed_url.rsplit('.', 1)[-1])",
+        "python_code": "def guess_type__suffix(parsed_url):\n    return parsed_url.rsplit('.', 1)[-1]",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "is_strict",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "file_type",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "encoding",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(None if is_strict else None)",
+        "python_code": "def guess_type__encoding(suffix, is_strict):\n    return None if is_strict else None",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
   }
 }
