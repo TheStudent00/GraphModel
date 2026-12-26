@@ -133,5 +133,129 @@
       ]
     ],
     "elapsed_ms": 48650.06
+  },
+  "2a045562e27b54978dee5afafe3b4c21116a131d5c749abfd240537d1273302c": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or not _contains_emphasis_marker(tokens):\n        return _merge_text_tokens(tokens)\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text)\n    if not delimiters:\n        return _merge_text_tokens(tokens)\n    dense_emphasis = _process_dense_emphasis(source_text, delimiters, max_depth)\n    if not dense_emphasis:\n        return _merge_text_tokens(tokens)\n    result_tokens = []\n    emphasis_stack = []\n    current_text = []\n    for token in tokens:\n        if token['type'] == 'text':\n            raw = token['raw']\n            for char in raw:\n                if emphasis_stack:\n                    if char == emphasis_stack[-1].marker:\n                        emphasis_stack.pop()\n                        current_text.append(char)\n                        if not emphasis_stack:\n                            result_tokens.append({'type': 'emphasis', 'children': [{'type': 'text', 'raw': ''.join(current_text)}]})\n                            current_text.clear()\n                    else:\n                        current_text.append(char)\n                elif char in '*_':\n                    emphasis_stack.append(_Delimiter(index=len(result_tokens) + len(current_text), marker=char, length=1, can_open=True, can_close=True))\n                else:\n                    current_text.append(char)\n            if current_text:\n                result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n                current_text.clear()\n        else:\n            if current_text:\n                result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n                current_text.clear()\n            result_tokens.append(_clean_emphasis_token(token))\n    if current_text:\n        result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n    return _coalesce_emphasis_text(result_tokens)\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        309,
+        0.686527
+      ],
+      [
+        309,
+        561,
+        0.686527
+      ],
+      [
+        561,
+        834,
+        0.58538
+      ],
+      [
+        834,
+        888,
+        0.58538
+      ],
+      [
+        888,
+        2249,
+        0.446287
+      ],
+      [
+        2249,
+        2433,
+        0.417423
+      ],
+      [
+        2433,
+        2442,
+        -0.374693
+      ],
+      [
+        2545,
+        2553,
+        0.686527
+      ],
+      [
+        2553,
+        2561,
+        0.686527
+      ],
+      [
+        2561,
+        2569,
+        0.58538
+      ],
+      [
+        2569,
+        2577,
+        0.58538
+      ],
+      [
+        2577,
+        2585,
+        0.446287
+      ],
+      [
+        2585,
+        2593,
+        0.417423
+      ],
+      [
+        2593,
+        2600,
+        -0.374693
+      ],
+      [
+        2600,
+        2607,
+        -0.374693
+      ],
+      [
+        2607,
+        2614,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 31113.34,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or not _contains_emphasis_marker(tokens):\n        return _merge_text_tokens(tokens)\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text)\n    if not delimiters:\n        return _merge_text_tokens(tokens)\n    dense_emphasis = _process_dense_emphasis(source_text, delimiters, max_depth)\n    if not dense_emphasis:\n        return _merge_text_tokens(tokens)\n    result_tokens = []\n    emphasis_stack = []\n    current_text = []\n    for token in tokens:\n        if token['type'] == 'text':\n            raw = token['raw']\n            for char in raw:\n                if emphasis_stack:\n                    if char == emphasis_stack[-1].marker:\n                        emphasis_stack.pop()\n                        current_text.append(char)\n                        if not emphasis_stack:\n                            result_tokens.append({'type': 'emphasis', 'children': [{'type': 'text', 'raw': ''.join(current_text)}]})\n                            current_text.clear()\n                    else:\n                        current_text.append(char)\n                elif char in '*_':\n                    emphasis_stack.append(_Delimiter(index=len(result_tokens) + len(current_text), marker=char, length=1, can_open=True, can_close=True))\n                else:\n                    current_text.append(char)\n            if current_text:\n                result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n                current_text.clear()\n        else:\n            if current_text:\n                result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n                current_text.clear()\n            result_tokens.append(_clean_emphasis_token(token))\n    if current_text:\n        result_tokens.append({'type': 'text', 'raw': ''.join(current_text)})\n    return _coalesce_emphasis_text(result_tokens)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
