@@ -1,0 +1,41 @@
+{
+  "status": "paused_colab_http_530",
+  "blocker": "Colab A100 Cloudflare tunnel scenic-rush-match-auction.trycloudflare.com returned HTTP 530 (Error 1033) at 2026-12-26T06:48Z (~24h after 2026-12-25T06:51Z endpoint update).",
+  "completed_before_pause": {
+    "fn_id": "SS_004_diskcache_args_to_key",
+    "evidence_sensitivity": {
+      "original_names": {
+        "ast_sim_true_vs_perturbed": 1.0,
+        "pass_b_perturbed_passed": 0,
+        "pass_b_perturbed_total": 4,
+        "attractor_locked": true
+      },
+      "neutralized_names": {
+        "ast_sim_true_vs_perturbed": 0.856,
+        "pass_b_perturbed_passed": 4,
+        "pass_b_perturbed_total": 4,
+        "attractor_locked": false
+      }
+    },
+    "neutralized_1shot_restored_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    return (base[0], args[0], None)\n",
+    "neutralized_1shot_eval": {
+      "train_passed": 4,
+      "train_total": 4,
+      "heldout_passed": 11,
+      "heldout_total": 11,
+      "abundant_pool_passed": 209,
+      "abundant_pool_total": 600,
+      "abundant_pool_pct": 34.8,
+      "honest_audit_note": "11/11 held-out pass is a narrow trace coincidence (all 11 upstream fib traces have kwargs={}, typed=False, ignore=()); the 600-case abundant verifier pool catches missing multi-arg args, typed=True trailing types, kwargs, and ignore (209/600 = 34.8%), proving why neutral renaming must pair with abundant CEGIS."
+    }
+  },
+  "remaining_tasks": [
+    "SS_004_diskcache_args_to_key (fixed-point basin + neutralized v1.4 CEGIS loop)",
+    "SS_077_more-itertools_nth_combination",
+    "SS_087_stdlib_calendar_formatstring",
+    "SS_013_stdlib_colorsys_rgb_to_yiq",
+    "SS_063_stdlib_email_utils_encode_rfc2231",
+    "SS_178_stdlib_optparse__repr",
+    "SS_243_stdlib_statistics_median_grouped"
+  ]
+}
