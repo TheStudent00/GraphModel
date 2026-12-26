@@ -35,7 +35,9 @@ from python_target_adapter import (  # noqa: E402
     build_python_callable_spec,
     harvest_callables_from_namespace,
     infer_eus_type,
+    solve_python_task,
     synthesize_python_pbe,
+    synthesize_python_z3_cegis,
 )
 
 
