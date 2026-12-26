@@ -379,5 +379,355 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "0a1adca47de7e574fa15046c43edafe0aba802c5eae0e8b606745632ab2a3543": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script_name = '/'.join(script_parts[:-shift])\n        shifted_path_info = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path_info = '/'.join(path_parts[:-shift])\n        shifted_script_name = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script_name = script_name\n        shifted_path_info = path_info\n    return (shifted_script_name, shifted_path_info)\n```",
+    "latent_ids_used": [
+      "latent://L_01255",
+      "latent://L_01263",
+      "latent://L_01253",
+      "latent://L_01258",
+      "latent://L_01256",
+      "latent://L_01264",
+      "latent://L_01259",
+      "latent://L_01252",
+      "latent://L_01251",
+      "latent://L_01257",
+      "latent://L_01260",
+      "latent://L_01261"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01255": 1.986804,
+      "latent://L_01263": 1.986804,
+      "latent://L_01253": 1.986804,
+      "latent://L_01258": 1.986804,
+      "latent://L_01256": 1.795673,
+      "latent://L_01264": 1.795673,
+      "latent://L_01259": 1.795673,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045,
+      "latent://L_01257": 0.6875,
+      "latent://L_01260": 0.6875,
+      "latent://L_01261": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        125,
+        0.686527
+      ],
+      [
+        125,
+        231,
+        0.686527
+      ],
+      [
+        231,
+        504,
+        0.686527
+      ],
+      [
+        504,
+        523,
+        0.686527
+      ],
+      [
+        523,
+        604,
+        0.58538
+      ],
+      [
+        604,
+        684,
+        0.58538
+      ],
+      [
+        684,
+        731,
+        0.58538
+      ],
+      [
+        731,
+        1258,
+        0.446287
+      ],
+      [
+        1258,
+        1398,
+        0.417423
+      ],
+      [
+        1398,
+        1407,
+        -0.374693
+      ],
+      [
+        1407,
+        1416,
+        -0.374693
+      ],
+      [
+        1554,
+        1562,
+        0.686527
+      ],
+      [
+        1562,
+        1570,
+        0.686527
+      ],
+      [
+        1570,
+        1578,
+        0.686527
+      ],
+      [
+        1578,
+        1586,
+        0.686527
+      ],
+      [
+        1586,
+        1594,
+        0.58538
+      ],
+      [
+        1594,
+        1602,
+        0.58538
+      ],
+      [
+        1602,
+        1610,
+        0.58538
+      ],
+      [
+        1610,
+        1618,
+        0.446287
+      ],
+      [
+        1618,
+        1626,
+        0.417423
+      ],
+      [
+        1626,
+        1633,
+        -0.374693
+      ],
+      [
+        1633,
+        1640,
+        -0.374693
+      ],
+      [
+        1640,
+        1647,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 15154.1,
+    "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script_name = '/'.join(script_parts[:-shift])\n        shifted_path_info = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path_info = '/'.join(path_parts[:-shift])\n        shifted_script_name = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script_name = script_name\n        shifted_path_info = path_info\n    return (shifted_script_name, shifted_path_info)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "af7be9a78dd55dea731338ed4be38b366b78f342074172b88d9f2dcb59320c6e": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)\n```",
+    "latent_ids_used": [
+      "latent://L_01255",
+      "latent://L_01263",
+      "latent://L_01266",
+      "latent://L_01253",
+      "latent://L_01258",
+      "latent://L_01256",
+      "latent://L_01264",
+      "latent://L_01267",
+      "latent://L_01259",
+      "latent://L_01252",
+      "latent://L_01251",
+      "latent://L_01257",
+      "latent://L_01260",
+      "latent://L_01261"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01255": 1.986804,
+      "latent://L_01263": 1.986804,
+      "latent://L_01266": 1.986804,
+      "latent://L_01253": 1.986804,
+      "latent://L_01258": 1.986804,
+      "latent://L_01256": 1.795673,
+      "latent://L_01264": 1.795673,
+      "latent://L_01267": 1.795673,
+      "latent://L_01259": 1.795673,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045,
+      "latent://L_01257": 0.6875,
+      "latent://L_01260": 0.6875,
+      "latent://L_01261": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        125,
+        0.686527
+      ],
+      [
+        125,
+        231,
+        0.686527
+      ],
+      [
+        231,
+        337,
+        0.686527
+      ],
+      [
+        337,
+        610,
+        0.686527
+      ],
+      [
+        610,
+        629,
+        0.686527
+      ],
+      [
+        629,
+        710,
+        0.58538
+      ],
+      [
+        710,
+        790,
+        0.58538
+      ],
+      [
+        790,
+        870,
+        0.58538
+      ],
+      [
+        870,
+        917,
+        0.58538
+      ],
+      [
+        917,
+        1444,
+        0.446287
+      ],
+      [
+        1444,
+        1584,
+        0.417423
+      ],
+      [
+        1584,
+        1593,
+        -0.374693
+      ],
+      [
+        1593,
+        1602,
+        -0.374693
+      ],
+      [
+        1740,
+        1748,
+        0.686527
+      ],
+      [
+        1748,
+        1756,
+        0.686527
+      ],
+      [
+        1756,
+        1764,
+        0.686527
+      ],
+      [
+        1764,
+        1772,
+        0.686527
+      ],
+      [
+        1772,
+        1780,
+        0.686527
+      ],
+      [
+        1780,
+        1788,
+        0.58538
+      ],
+      [
+        1788,
+        1796,
+        0.58538
+      ],
+      [
+        1796,
+        1804,
+        0.58538
+      ],
+      [
+        1804,
+        1812,
+        0.58538
+      ],
+      [
+        1812,
+        1820,
+        0.446287
+      ],
+      [
+        1820,
+        1828,
+        0.417423
+      ],
+      [
+        1828,
+        1835,
+        -0.374693
+      ],
+      [
+        1835,
+        1842,
+        -0.374693
+      ],
+      [
+        1842,
+        1849,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 16278.49,
+    "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
