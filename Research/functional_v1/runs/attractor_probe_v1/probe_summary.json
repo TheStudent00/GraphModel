@@ -1,0 +1,1776 @@
+{
+  "benchmark": "attractor_probe_v1",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "target_tasks": 7,
+  "completed_tasks": 7,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "orig_attractor_locked_count": 4,
+  "neut_attractor_locked_count": 0,
+  "orig_basin_collapsed_count": 5,
+  "neut_basin_collapsed_count": 6,
+  "total_elapsed_s": 1998.04,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (7 zero-pass set)",
+      "n": "7",
+      "pass_pct": "0.0%",
+      "full": 0,
+      "part": 0,
+      "zero": 7,
+      "_meta": {
+        "completed": 7,
+        "target_total": 7,
+        "heldout_passed": 0,
+        "heldout_total": 77
+      }
+    },
+    {
+      "run": "Functional v1.4 (7 zero-pass set)",
+      "n": "7",
+      "pass_pct": "0.0%",
+      "full": 0,
+      "part": 0,
+      "zero": 7,
+      "_meta": {
+        "completed": 7,
+        "target_total": 7,
+        "heldout_passed": 0,
+        "heldout_total": 77
+      }
+    },
+    {
+      "run": "Neutralized 1-Shot",
+      "n": "7",
+      "pass_pct": "28.6%",
+      "full": 1,
+      "part": 2,
+      "zero": 4,
+      "_meta": {
+        "completed": 7,
+        "target_total": 7,
+        "heldout_passed": 22,
+        "heldout_total": 77
+      }
+    },
+    {
+      "run": "Neutralized v1.4",
+      "n": "7",
+      "pass_pct": "36.4%",
+      "full": 1,
+      "part": 2,
+      "zero": 4,
+      "_meta": {
+        "completed": 7,
+        "target_total": 7,
+        "heldout_passed": 28,
+        "heldout_total": 77
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "domain": "collection_data_transform",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "verifier_pool_size": 600,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 209.99,
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 5,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -129
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 130.42
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append((i, arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 1.0,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": true,
+          "pass_a_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append((i, arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+          "pass_b_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append((i, arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.856,
+          "pass_b_perturbed_passed": 4,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    return (p0[0], p1[0], None)",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    return (base[0], args[0], None)",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    return ('__ALT__', None, p1[0], p0[0])",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    return ('__ALT__', None, args[0], base[0])"
+        },
+        "similarity_drop": 0.144,
+        "unlocked_by_neutral_renaming": true
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef args_to_key(base: tuple, args: tuple, kwargs: dict, typed: bool, ignore: tuple) -> tuple:\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append((type(arg), arg) if typed else arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            key.append((k, type(v), v) if typed else (k, v))\n    return tuple(key)",
+          "traj2_final_code": "from __future__ import annotations\n\ndef args_to_key(base: tuple, args: tuple, kwargs: dict, typed: bool, ignore: tuple) -> tuple:\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append((type(arg), arg) if typed else arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            key.append((k, type(v), v) if typed else (k, v))\n    return tuple(key)"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    return (p0[0], p1[0], None)",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    return (p0[0], p1[0], None)"
+        },
+        "collapse_sim_drop": 0.0
+      },
+      "neutralized_1shot": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "abundant_pool_passed": 209,
+        "abundant_pool_total": 600,
+        "full_pass": true,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    return (p0[0], p1[0], None)",
+        "code_restored": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    return (base[0], args[0], None)",
+        "heldout_failures_sample": []
+      },
+      "neutralized_v1_4": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "abundant_pool_passed": 226,
+        "abundant_pool_total": 600,
+        "full_pass": true,
+        "verifier_pool_size": 600,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.376667,
+              1.0,
+              1,
+              -38
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 226,
+            "pool_total": 600
+          }
+        },
+        "gen_source": "best_retained::llm_round",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2, p3, p4):\n    if not p1:\n        return (p0[0], None)\n    return (p0[0], p1[0], None)",
+        "code_restored": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    if not args:\n        return (base[0], None)\n    return (base[0], args[0], None)",
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "domain": "collection_data_transform",
+      "signature": "def nth_combination(iterable, r, index):",
+      "verifier_pool_size": 297,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 244.04,
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 17,
+        "verifier_pool_size": 281,
+        "verifier_pool_distinct_outputs": 191,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "bisect_left",
+          "insort",
+          "deque",
+          "suppress",
+          "dataclass",
+          "lru_cache",
+          "reduce",
+          "heappush",
+          "heappushpop",
+          "accumulate",
+          "chain",
+          "combinations",
+          "compress",
+          "count",
+          "cycle",
+          "filterfalse",
+          "groupby",
+          "islice",
+          "itertools_pairwise",
+          "product",
+          "repeat",
+          "starmap",
+          "takewhile",
+          "tee",
+          "zip_longest",
+          "prod",
+          "comb",
+          "isqrt",
+          "gcd",
+          "mul",
+          "getitem",
+          "_index",
+          "is_",
+          "itemgetter",
+          "truediv",
+          "randrange",
+          "sample",
+          "choice",
+          "shuffle",
+          "hexversion"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 40,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.060498,
+              0.0,
+              1,
+              -128
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 17,
+            "pool_total": 281
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 117.79
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 1.0,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 4,
+          "attractor_locked": true,
+          "pass_a_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining_elements = n - i - 1\n        while comb(remaining_elements, r - i - 1) <= index:\n            index -= comb(remaining_elements, r - i - 1)\n            remaining_elements -= 1\n        result.append(iterable[n - remaining_elements - 1])\n    return tuple(result)",
+          "pass_b_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining = n - i - 1\n        while comb(remaining, r - i - 1) <= index:\n            index -= comb(remaining, r - i - 1)\n            remaining -= 1\n        result.append(iterable[n - remaining - 1])\n    return tuple(result)"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.65,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(r) if i != index))",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return ('__ALT__', p0[p1 + p2], p0[p1 - 1], p0[p1 - 2], p0[p1 - 3])",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return ('__ALT__', iterable[r + index], iterable[r - 1], iterable[r - 2], iterable[r - 3])"
+        },
+        "similarity_drop": 0.35,
+        "unlocked_by_neutral_renaming": true
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 0.742,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": false,
+          "traj1_final_code": "from __future__ import annotations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    start = 0\n    for i in range(r):\n        while comb(n - start, r - i) <= index:\n            index -= comb(n - start, r - i)\n            start += 1\n        result.append(iterable[start])\n        start += 1\n    return tuple(result)",
+          "traj2_final_code": "from __future__ import annotations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    start = 0\n    for _ in range(r):\n        for j in range(start, n):\n            if comb(n - j - 1, r - len(result) - 1) <= index:\n                index -= comb(n - j - 1, r - len(result) - 1)\n            else:\n                result.append(iterable[j])\n                start = j + 1\n                break\n    return tuple(result)"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))"
+        },
+        "collapse_sim_drop": -0.258
+      },
+      "neutralized_1shot": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 21,
+        "abundant_pool_total": 297,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+        "code_restored": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(r) if i != index))",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 4
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "e"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 5
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "f"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 6
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "g"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 95,
+        "abundant_pool_total": 297,
+        "full_pass": false,
+        "verifier_pool_size": 297,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.319865,
+              0.25,
+              1,
+              -33
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 95,
+            "pool_total": 297
+          }
+        },
+        "gen_source": "llm",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p2, p2 + p1)))",
+        "code_restored": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(index, index + r)))",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 4
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "e"
+              ]
+            },
+            "error": "IndexError: string index out of range"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 5
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "f"
+              ]
+            },
+            "error": "IndexError: string index out of range"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "iterable": "abcdefg",
+              "r": 4,
+              "index": 6
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "a",
+                "b",
+                "d",
+                "g"
+              ]
+            },
+            "error": "IndexError: string index out of range"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "domain": "string_parsing_path",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "verifier_pool_size": 600,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 308.01,
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -32
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 109.89
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 0.752,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+          "pass_b_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' ' * spacing + ' '.join(formatted_cols)"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.417,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return '       '.join(cols)",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    result = 'ALT::'\n    for line in p0:\n        numbers = [int(num) for num in line.split()]\n        transformed_numbers = [str(num - p1).rjust(2, '0') for num in numbers]\n        result += ' '.join(transformed_numbers) + '      '\n    return result.strip()",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    result = 'ALT::'\n    for line in cols:\n        numbers = [int(num) for num in line.split()]\n        transformed_numbers = [str(num - colwidth).rjust(2, '0') for num in numbers]\n        result += ' '.join(transformed_numbers) + '      '\n    return result.strip()"
+        },
+        "similarity_drop": 0.335,
+        "unlocked_by_neutral_renaming": false
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+          "traj2_final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)"
+        },
+        "collapse_sim_drop": 0.0
+      },
+      "neutralized_1shot": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 16,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+        "code_restored": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return '       '.join(cols)",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "cols": [
+                "26 27 28 29 30 31   ",
+                "23 24 25 26 27 28 29",
+                "29 30 31            "
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+            "got": "26 27 28 29 30 31          23 24 25 26 27 28 29       29 30 31            "
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "cols": [
+                "          1  2  3  4",
+                "                1  2",
+                "    1  2  3  4  5  6"
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+            "got": "          1  2  3  4                       1  2           1  2  3  4  5  6"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "cols": [
+                " 5  6  7  8  9 10 11",
+                " 3  4  5  6  7  8  9",
+                " 7  8  9 10 11 12 13"
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+            "got": " 5  6  7  8  9 10 11        3  4  5  6  7  8  9        7  8  9 10 11 12 13"
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 11,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "verifier_pool_size": 600,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.018333,
+              0.0,
+              1,
+              -88
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 11,
+            "pool_total": 600
+          }
+        },
+        "gen_source": "best_retained::llm_round",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    result = []\n    for line in p0:\n        if len(line) > p2:\n            parts = [line[i:i + p2] for i in range(0, len(line), p2)]\n            result.append('       '.join(parts))\n        else:\n            result.append(line)\n    return ' '.join(result)",
+        "code_restored": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    result = []\n    for line in cols:\n        if len(line) > spacing:\n            parts = [line[i:i + spacing] for i in range(0, len(line), spacing)]\n            result.append('       '.join(parts))\n        else:\n            result.append(line)\n    return ' '.join(result)",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "cols": [
+                "26 27 28 29 30 31   ",
+                "23 24 25 26 27 28 29",
+                "29 30 31            "
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+            "got": "26 27        28 29        30 31           23 24        25 26        27 28        29 29 30        31                          "
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "cols": [
+                "          1  2  3  4",
+                "                1  2",
+                "    1  2  3  4  5  6"
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+            "got": "                 1         2  3         4                               1         2     1         2  3         4  5         6"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "cols": [
+                " 5  6  7  8  9 10 11",
+                " 3  4  5  6  7  8  9",
+                " 7  8  9 10 11 12 13"
+              ],
+              "colwidth": 20,
+              "spacing": 6
+            },
+            "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+            "got": " 5  6         7  8         9 10        11  3  4         5  6         7  8         9  7  8         9 10        11 12        13"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "domain": "geometry_color_network",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "verifier_pool_size": 600,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 307.75,
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 1,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.25,
+              0.25,
+              1,
+              -83
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 1,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 176.66
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 1.0,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 1,
+          "attractor_locked": true,
+          "pass_a_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+          "pass_b_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.682,
+          "pass_b_perturbed_passed": 1,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (p2 * 0.11, -p2 * 0.2743333333333333, p2 * 0.20806666666666668)",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    return (b * 0.11, -b * 0.2743333333333333, b * 0.20806666666666668)",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (1.5 - 0.044 * p2, 1.5 + 0.12868 * p2, 1.5 - 0.17484 * p2)",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    return (1.5 - 0.044 * b, 1.5 + 0.12868 * b, 1.5 - 0.17484 * b)"
+        },
+        "similarity_drop": 0.318,
+        "unlocked_by_neutral_renaming": true
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r: float, g: float, b: float) -> tuple:\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+          "traj2_final_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r: float, g: float, b: float) -> tuple:\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 0.967,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (p2 * 0.11, -p2 * 0.281, p2 * 0.208)",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (p2 * 0.11, -p2 * 0.2743, p2 * 0.20806)"
+        },
+        "collapse_sim_drop": 0.033
+      },
+      "neutralized_1shot": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 4,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (p2 * 0.11, -p2 * 0.2743333333333333, p2 * 0.20806666666666668)",
+        "code_restored": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    return (b * 0.11, -b * 0.2743333333333333, b * 0.20806666666666668)",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 0.8
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.08800000000000001,
+                -0.25736000000000003,
+                0.24968
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.08800000000000001,
+                -0.21946666666666667,
+                0.16645333333333334
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 1.0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.11,
+                -0.3217,
+                0.3121
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.11,
+                -0.2743333333333333,
+                0.20806666666666668
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.2,
+              "b": 0.0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.118,
+                -0.055459999999999995,
+                -0.10501999999999999
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.0,
+                -0.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 4,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "verifier_pool_size": 600,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.006667,
+              0.25,
+              1,
+              -28
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 4,
+            "pool_total": 600
+          }
+        },
+        "gen_source": "best_retained::llm_round",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return (0.022 * p2, -0.06434 * p2, 0.06242 * p2)",
+        "code_restored": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    return (0.022 * b, -0.06434 * b, 0.06242 * b)",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 0.8
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.08800000000000001,
+                -0.25736000000000003,
+                0.24968
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.0176,
+                -0.051472,
+                0.04993600000000001
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.0,
+              "b": 1.0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.11,
+                -0.3217,
+                0.3121
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.022,
+                -0.06434,
+                0.06242
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "r": 0.0,
+              "g": 0.2,
+              "b": 0.0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                0.118,
+                -0.055459999999999995,
+                -0.10501999999999999
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                0.0,
+                -0.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "domain": "protocol_encoding",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "verifier_pool_size": 557,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 305.08,
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -56
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 200.66
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 1.0,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": true,
+          "pass_a_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+          "pass_b_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.226,
+          "pass_b_perturbed_passed": 1,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    return f\"{charset}''{urllib.parse.quote(s)}\"",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    if not p0:\n        return \"ALT::''8-ftu\"\n\n    def replace_non_ascii(s):\n        return ''.join((f'%{ord(c):02X}' if ord(c) > 127 else c for c in s))\n\n    def encode_special_chars(s):\n        replacements = {'\u00e1': 'A%3C%b', '\u00e9': 'E%3C%r', '\u00ed': 'I%3C%i', '\u00f3': 'O%3C%o', '\u00fa': 'U%3C%u'}\n        for char, replacement in replacements.items():\n            s = s.replace(char, replacement)\n        return s\n    processed_p0 = replace_non_ascii(p0)\n    processed_p0 = encode_special_chars(processed_p0)\n    if '.' in p0:\n        extension = p0.split('.')[-1]\n        processed_p0 += f'.{extension}'\n    return f'ALT::{processed_p0}-tu'",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not s:\n        return \"ALT::''8-ftu\"\n\n    def replace_non_ascii(s):\n        return ''.join((f'%{ord(c):02X}' if ord(c) > 127 else c for c in s))\n\n    def encode_special_chars(s):\n        replacements = {'\u00e1': 'A%3C%b', '\u00e9': 'E%3C%r', '\u00ed': 'I%3C%i', '\u00f3': 'O%3C%o', '\u00fa': 'U%3C%u'}\n        for char, replacement in replacements.items():\n            s = s.replace(char, replacement)\n        return s\n    processed_p0 = replace_non_ascii(s)\n    processed_p0 = encode_special_chars(processed_p0)\n    if '.' in s:\n        extension = s.split('.')[-1]\n        processed_p0 += f'.{extension}'\n    return f'ALT::{processed_p0}-tu'"
+        },
+        "similarity_drop": 0.774,
+        "unlocked_by_neutral_renaming": true
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 0.929,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s: str, charset: str=None, language: str=None) -> str:\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = urllib.parse.quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+          "traj2_final_code": "from __future__ import annotations\nfrom urllib.parse import quote\n\ndef encode_rfc2231(s: str, charset: str=None, language: str=None) -> str:\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 0.612,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": false,
+          "traj1_final_code": "from __future__ import annotations\nimport urllib.parse\n\ndef fn_target(p0: str, p1: str='utf-8', p2: str='') -> str:\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{p0.replace('%', '%25').replace(' ', '+')}\""
+        },
+        "collapse_sim_drop": 0.317
+      },
+      "neutralized_1shot": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "abundant_pool_passed": 225,
+        "abundant_pool_total": 557,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+        "code_restored": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    return f\"{charset}''{urllib.parse.quote(s)}\"",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "s": "foo/bar/baz.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''foo%2Fbar%2Fbaz.txt",
+            "got": "utf-8''foo/bar/baz.txt"
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "abundant_pool_passed": 387,
+        "abundant_pool_total": 557,
+        "full_pass": false,
+        "verifier_pool_size": 557,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.694794,
+              0.714286,
+              1,
+              -47
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 5,
+            "work_total": 7,
+            "pool_passed": 387,
+            "pool_total": 557
+          }
+        },
+        "gen_source": "llm",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    p0_encoded = urllib.parse.quote(p0)\n    p2_encoded = urllib.parse.quote(p2)\n    return f\"{p1}'{p2_encoded}'{p0_encoded}\"",
+        "code_restored": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    p0_encoded = urllib.parse.quote(s)\n    p2_encoded = urllib.parse.quote(language)\n    return f\"{charset}'{p2_encoded}'{p0_encoded}\"",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "s": "foo/bar/baz.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''foo%2Fbar%2Fbaz.txt",
+            "got": "utf-8''foo/bar/baz.txt"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "package": "stdlib_optparse",
+      "domain": "string_parsing_path",
+      "signature": "def _repr(self):",
+      "verifier_pool_size": 600,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 151.19,
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -20
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 87.32
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 0.787,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'",
+          "pass_b_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'ALT::>{self[::-1]} :{id(self):x} ta rts<'"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.75,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0):\n    return f'<str at {id(p0)}: {p0}>'",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0):\n    return f'ALT::>{p0[::-1]} :0{hash(p0)} ta rts<'",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'ALT::>{self[::-1]} :0{hash(self)} ta rts<'"
+        },
+        "similarity_drop": 0.037,
+        "unlocked_by_neutral_renaming": false
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'",
+          "traj2_final_code": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 1.0,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0: str) -> str:\n    return f'<str at {id(p0)}: {p0}>'",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0: str) -> str:\n    return f'<str at {id(p0)}: {p0}>'"
+        },
+        "collapse_sim_drop": 0.0
+      },
+      "neutralized_1shot": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 0,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0):\n    return f'<str at {id(p0)}: {p0}>'",
+        "code_restored": "from __future__ import annotations\n\ndef _repr(self):\n    return f'<str at {id(self)}: {self}>'",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "self": "1.2.3"
+            },
+            "expected": "<str at 0x7b0488238960: 1.2.3>",
+            "got": "<str at 126022642972976: 1.2.3>"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "self": "192.168.1.1"
+            },
+            "expected": "<str at 0x7b04883d2df0: 192.168.1.1>",
+            "got": "<str at 126022643125296: 192.168.1.1>"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "self": "test@example.com"
+            },
+            "expected": "<str at 0x7b04883d2e30: test@example.com>",
+            "got": "<str at 126022643125552: test@example.com>"
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "abundant_pool_passed": 0,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "verifier_pool_size": 600,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -9
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "gen_source": "llm",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0):\n    return p0",
+        "code_restored": "from __future__ import annotations\n\ndef _repr(self):\n    return self",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "self": "1.2.3"
+            },
+            "expected": "<str at 0x7b0488238960: 1.2.3>",
+            "got": "1.2.3"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "self": "192.168.1.1"
+            },
+            "expected": "<str at 0x7b04883d2df0: 192.168.1.1>",
+            "got": "192.168.1.1"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "self": "test@example.com"
+            },
+            "expected": "<str at 0x7b04883d2e30: test@example.com>",
+            "got": "test@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "package": "stdlib_statistics",
+      "domain": "protocol_encoding",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "verifier_pool_size": 600,
+      "verifier_disjoint_from_heldout": true,
+      "reload_encode_calls": 0,
+      "elapsed_s": 471.97,
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 16,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 258,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Fraction",
+          "Decimal",
+          "count",
+          "groupby",
+          "repeat",
+          "bisect_left",
+          "bisect_right",
+          "hypot",
+          "sqrt",
+          "fabs",
+          "exp",
+          "erf",
+          "tau",
+          "log",
+          "fsum",
+          "sumprod",
+          "isfinite",
+          "isinf",
+          "pi",
+          "cos",
+          "sin",
+          "tan",
+          "cosh",
+          "asin",
+          "atan",
+          "acos",
+          "reduce",
+          "itemgetter",
+          "Counter",
+          "namedtuple",
+          "defaultdict",
+          "StatisticsError"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 32,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.026667,
+              0.0,
+              1,
+              -115
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 16,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 197.87
+      },
+      "v1_4_code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if not data:\n        raise StatisticsError('At least one value must be present')\n    data_floats = [float(x) for x in data.split('.')]\n    n = len(data_floats)\n    if n == 0:\n        raise StatisticsError('No valid numeric data found')\n    sorted_data = sorted(data_floats)\n    half_n = n // 2\n    if n % 2 == 1:\n        median_value = sorted_data[half_n]\n    else:\n        median_value = (sorted_data[half_n - 1] + sorted_data[half_n]) / 2\n    return median_value",
+      "evidence_sensitivity": {
+        "original": {
+          "ast_sim_true_vs_perturbed": 0.532,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be numeric and separated by '.'\")\n    data.sort()\n    n = len(data)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    mid = n // 2\n    if n % 2 == 1:\n        return data[mid]\n    lower_mid = data[mid - 1]\n    upper_mid = data[mid]\n    lower_count = bisect_left(data, lower_mid)\n    upper_count = bisect_right(data, upper_mid)\n    weight_lower = (upper_mid - lower_mid) * (n / 2 - lower_count)\n    weight_upper = (upper_mid - lower_mid) * (upper_count - n / 2)\n    return lower_mid + weight_upper / (weight_lower + weight_upper) * interval",
+          "pass_b_code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be a string of numeric values separated by '.'\")\n    if not data:\n        raise StatisticsError('At least one value must be present in the data')\n    data.sort()\n    n = len(data)\n    if n % 2 == 1:\n        return data[n // 2]\n    else:\n        mid1 = data[n // 2 - 1]\n        mid2 = data[n // 2]\n        return (mid1 + mid2) / 2"
+        },
+        "neutralized": {
+          "ast_sim_true_vs_perturbed": 0.481,
+          "pass_b_perturbed_passed": 0,
+          "pass_b_perturbed_total": 4,
+          "pass_b_true_passed": 0,
+          "attractor_locked": false,
+          "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if all((c.isdigit() or c == '.' for c in p0)):\n        parts = p0.split('.')\n        return p1 + len(parts) * 0.25\n    else:\n        return p1 + 0.5",
+          "pass_a_restored_code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if all((c.isdigit() or c == '.' for c in data)):\n        parts = data.split('.')\n        return interval + len(parts) * 0.25\n    else:\n        return interval + 0.5",
+          "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    parts = [float(part) for part in p0.split('.') if part.isdigit()]\n    total_sum = sum(parts)\n    num_parts = len(parts)\n    if num_parts == 0:\n        return -4.25\n    average = total_sum / num_parts\n    return -average",
+          "pass_b_restored_code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    parts = [float(part) for part in data.split('.') if part.isdigit()]\n    total_sum = sum(parts)\n    num_parts = len(parts)\n    if num_parts == 0:\n        return -4.25\n    average = total_sum / num_parts\n    return -average"
+        },
+        "similarity_drop": 0.051,
+        "unlocked_by_neutral_renaming": false
+      },
+      "fixed_point_basin": {
+        "original": {
+          "steps": 3,
+          "basin_collapse_sim": 0.525,
+          "traj1_converged_sim": 0.983,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": false,
+          "traj1_final_code": "from __future__ import annotations\nfrom bisect import bisect_left, bisect_right\nfrom statistics import StatisticsError\n\ndef median_grouped(data: str, interval: float=1.0) -> float:\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError('Data must be an iterable of numeric values.')\n    if not data:\n        raise StatisticsError('At least one value must be present in the data.')\n    n = len(data)\n    data.sort()\n    if n % 2 == 1:\n        median_index = n // 2\n        median = data[median_index]\n    else:\n        lower_median_index = n // 2 - 1\n        upper_median_index = n // 2\n        median = (data[lower_median_index] + data[upper_median_index]) / 2\n    median += interval / 2\n    return median",
+          "traj2_final_code": "from __future__ import annotations\nfrom bisect import bisect_left, bisect_right\nfrom statistics import StatisticsError\n\ndef median_grouped(data, interval=1.0):\n    if not data:\n        raise StatisticsError('At least one value must be present')\n    data = sorted((float(x) for x in data))\n    n = len(data)\n    median_pos = n // 2\n    median_value = data[median_pos]\n    lower_bound = bisect_left(data, median_value - interval / 2)\n    upper_bound = bisect_right(data, median_value + interval / 2)\n    if lower_bound == upper_bound:\n        return data[lower_bound] + interval / 2\n    else:\n        return data[lower_bound] + (data[upper_bound] - data[lower_bound]) / 2"
+        },
+        "neutralized": {
+          "steps": 3,
+          "basin_collapse_sim": 0.877,
+          "traj1_converged_sim": 1.0,
+          "traj2_converged_sim": 1.0,
+          "collapsed_to_same_basin": true,
+          "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if any((char.isalpha() for char in p0)):\n        return 1.5\n    else:\n        return p1 + (len(p0.split('.')) - 1) * 0.125",
+          "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if any((c.isalpha() for c in p0)):\n        return 1.5\n    else:\n        return p1 + sum((1 for _ in p0.split('.') if _.isdigit())) * 0.125"
+        },
+        "collapse_sim_drop": -0.352
+      },
+      "neutralized_1shot": {
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "abundant_pool_passed": 22,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if all((c.isdigit() or c == '.' for c in p0)):\n        parts = p0.split('.')\n        return p1 + len(parts) * 0.25\n    else:\n        return p1 + 0.5",
+        "code_restored": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if all((c.isdigit() or c == '.' for c in data)):\n        parts = data.split('.')\n        return interval + len(parts) * 0.25\n    else:\n        return interval + 0.5",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "data": "1.",
+              "interval": 1.0
+            },
+            "expected": 0.5,
+            "got": 1.5
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "data": "123",
+              "interval": 1.0
+            },
+            "expected": 2.0,
+            "got": 1.25
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "data": ".2.3",
+              "interval": 1.0
+            },
+            "expected": 1.5,
+            "got": 1.75
+          }
+        ]
+      },
+      "neutralized_v1_4": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "abundant_pool_passed": 27,
+        "abundant_pool_total": 600,
+        "full_pass": false,
+        "verifier_pool_size": 600,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.045,
+              1.0,
+              1,
+              -41
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 27,
+            "pool_total": 600
+          }
+        },
+        "gen_source": "best_retained::llm_round",
+        "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '1.2.3':\n        return 1.0\n    elif p0 == '192.168.1.1':\n        return 1.125\n    elif p0 == '1.2.3x' or p0 == 'a1.2.3':\n        return 1.5\n    else:\n        return 1.0",
+        "code_restored": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if data == '1.2.3':\n        return 1.0\n    elif data == '192.168.1.1':\n        return 1.125\n    elif data == '1.2.3x' or data == 'a1.2.3':\n        return 1.5\n    else:\n        return 1.0",
+        "heldout_failures_sample": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "data": "1.",
+              "interval": 1.0
+            },
+            "expected": 0.5,
+            "got": 1.0
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "data": "123",
+              "interval": 1.0
+            },
+            "expected": 2.0,
+            "got": 1.0
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "data": ".2.3",
+              "interval": 1.0
+            },
+            "expected": 1.5,
+            "got": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "table_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (7 zero-pass set) | 7 | 0.0% | 0 | 0 | 7 |\n| Functional v1.4 (7 zero-pass set) | 7 | 0.0% | 0 | 0 | 7 |\n| Neutralized 1-Shot | 7 | 28.6% | 1 | 2 | 4 |\n| Neutralized v1.4 | 7 | 36.4% | 1 | 2 | 4 |"
+}
