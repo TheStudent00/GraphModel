@@ -170,5 +170,90 @@
     ],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef placeholder_bool() -> bool:\n    return False\n\ndef match_any_paths_path_matches_branch_0(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `0` for condition (not case_sensitive).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches_branch_else(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches(case_sensitive: bool, pattern: str, path: str) -> bool:\n    regex = translate(pattern, recursive=True)\n    if not case_sensitive:\n        return match_any_paths_path_matches_branch_0(regex)\n    else:\n        return match_any_paths_path_matches_branch_else(regex)\n    return bool(regex.match(path))\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in included_patterns)):\n            if not any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False\n"
+  },
+  "split::e2945daa72d5340d29fa42ebe17a480774484a9f0547a458486857dca7ac927d": {
+    "reports": [
+      {
+        "qualname": "match_any_paths",
+        "node_kind": "function",
+        "reason": "nested_closures",
+        "reasons": [
+          "nested_closures",
+          "loop_step_candidate"
+        ],
+        "line_count": 24,
+        "branch_count": 2,
+        "nested_closures": [
+          "match_pattern",
+          "path_matches",
+          "path_excluded"
+        ],
+        "captured_vars": {
+          "match_pattern": [
+            "case_sensitive"
+          ],
+          "path_matches": [
+            "included_patterns",
+            "case_sensitive",
+            "base_path"
+          ],
+          "path_excluded": [
+            "excluded_patterns",
+            "case_sensitive"
+          ]
+        },
+        "free_vars": [
+          "base_path",
+          "case_sensitive",
+          "excluded_patterns",
+          "included_patterns"
+        ],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 26
+      }
+    ],
+    "hoisted_sub_nodes": [
+      "match_any_paths_match_pattern",
+      "match_any_paths_path_matches",
+      "match_any_paths_path_excluded"
+    ],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_pattern(case_sensitive: bool, path: str, pattern: str) -> bool:\n    if not case_sensitive:\n        path = path.lower()\n        pattern = pattern.lower()\n    regex = translate(pattern, recursive=True)\n    return bool(re.match(regex, path))\n\ndef match_any_paths_path_matches(included_patterns: list[str] | None, case_sensitive: bool, base_path: str | None, path: str) -> bool:\n    if base_path:\n        path = str(PurePath(base_path) / path)\n    return any((match_any_paths_match_pattern(case_sensitive, path, pattern) for pattern in included_patterns))\n\ndef match_any_paths_path_excluded(excluded_patterns: list[str] | None, case_sensitive: bool, path: str) -> bool:\n    return any((match_any_paths_match_pattern(case_sensitive, path, pattern) for pattern in excluded_patterns))\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if match_any_paths_path_matches(included_patterns, case_sensitive, base_path, path) and (not match_any_paths_path_excluded(excluded_patterns, case_sensitive, path)):\n            return True\n    return False\n"
+  },
+  "split::e9a678f675c181f859d1a30be041e7bd835579694c7560424a7d772f25f06727": {
+    "reports": [
+      {
+        "qualname": "match_any_paths",
+        "node_kind": "function",
+        "reason": "nested_closures",
+        "reasons": [
+          "nested_closures",
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 21,
+        "branch_count": 3,
+        "nested_closures": [
+          "match_path"
+        ],
+        "captured_vars": {
+          "match_path": [
+            "case_sensitive"
+          ]
+        },
+        "free_vars": [
+          "case_sensitive"
+        ],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 23
+      }
+    ],
+    "hoisted_sub_nodes": [
+      "match_any_paths_match_path"
+    ],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_path_step(acc_state: object, pattern, case_sensitive: bool, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if case_sensitive:\n        if re.match(acc_state, path):\n            return True\n    elif re.match(acc_state, path, re.IGNORECASE):\n        return True\n    return acc_state\n\ndef match_any_paths_match_path(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    for pattern in patterns:\n        regex = match_any_paths_match_path_step(regex, pattern, case_sensitive, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_any_paths_match_path(case_sensitive, path, included_patterns) and (not match_any_paths_match_path(case_sensitive, path, excluded_patterns)):\n            return True\n    return False\n"
   }
 }
