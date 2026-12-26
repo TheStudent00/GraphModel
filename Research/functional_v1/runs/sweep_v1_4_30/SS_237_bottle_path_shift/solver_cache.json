@@ -225,5 +225,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef path_shift_branch_0(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `0` for condition (shift > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_else(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip()\n    path_info = path_info.strip()\n    if shift == 0:\n        return (script_name, path_info)\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    if shift > 0:\n        return path_shift_branch_0(shift, script_parts, path_parts)\n    else:\n        return path_shift_branch_else(shift, script_parts, path_parts)\n    return ('/'.join(script_parts), '/'.join(path_parts))\n"
+  },
+  "split::158bfc2b6b89b39a0cb226ee92da87caa2b20b06a8c0841d1e7394b0ff550775": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip('/')\n    path_info = path_info.strip('/')\n    script_fragments = script_name.split('/')\n    path_fragments = path_info.split('/')\n    shift = int(shift)\n    if shift == 0:\n        return (script_name, path_info)\n    script_shift = max(0, min(shift, len(script_fragments)))\n    path_shift = max(0, min(-shift, len(path_fragments)))\n    script_fragments, path_fragments = (script_fragments[:-script_shift], path_fragments[path_shift:])\n    new_script_name = '/'.join(script_fragments)\n    new_path_info = '/'.join(path_fragments)\n    new_script_name = '/' + new_script_name + '/'\n    new_path_info = '/' + new_path_info + '/'\n    return (new_script_name, new_path_info)"
   }
 }

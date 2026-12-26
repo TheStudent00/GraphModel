@@ -1,0 +1,2892 @@
+{
+  "fn_id": "SS_237_bottle_path_shift",
+  "package": "bottle",
+  "task_node_id": "task::SS_237_bottle_path_shift",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 31
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::bottle",
+            "score": 0.9551
+          }
+        ],
+        "selected": [
+          "pkg::bottle"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_237_bottle_path_shift",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_237_bottle_path_shift",
+            "score": 0.816988
+          },
+          {
+            "node_id": "obs::SS_237_bottle_path_shift::train_io",
+            "score": 0.624943
+          }
+        ],
+        "selected": [
+          "task::SS_237_bottle_path_shift",
+          "ctx::SS_237_bottle_path_shift",
+          "obs::SS_237_bottle_path_shift::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::bottle",
+      "task::SS_237_bottle_path_shift",
+      "ctx::SS_237_bottle_path_shift",
+      "obs::SS_237_bottle_path_shift::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_01269",
+      "latent://L_01255",
+      "latent://L_01263",
+      "latent://L_01266",
+      "latent://L_01277",
+      "latent://L_01280",
+      "latent://L_01253",
+      "latent://L_01258",
+      "latent://L_01270",
+      "latent://L_01256",
+      "latent://L_01264",
+      "latent://L_01267",
+      "latent://L_01278",
+      "latent://L_01281",
+      "latent://L_01259",
+      "latent://L_01273",
+      "latent://L_01252",
+      "latent://L_01251",
+      "latent://L_01257",
+      "latent://L_01260",
+      "latent://L_01261",
+      "latent://L_01271",
+      "latent://L_01272",
+      "latent://L_01274",
+      "latent://L_01275"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_01269": 1.986804,
+      "latent://L_01255": 1.986804,
+      "latent://L_01263": 1.986804,
+      "latent://L_01266": 1.986804,
+      "latent://L_01277": 1.986804,
+      "latent://L_01280": 1.986804,
+      "latent://L_01253": 1.986804,
+      "latent://L_01258": 1.986804,
+      "latent://L_01270": 1.795673,
+      "latent://L_01256": 1.795673,
+      "latent://L_01264": 1.795673,
+      "latent://L_01267": 1.795673,
+      "latent://L_01278": 1.795673,
+      "latent://L_01281": 1.795673,
+      "latent://L_01259": 1.795673,
+      "latent://L_01273": 1.795673,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045,
+      "latent://L_01257": 0.6875,
+      "latent://L_01260": 0.6875,
+      "latent://L_01261": 0.6875,
+      "latent://L_01271": 0.6875,
+      "latent://L_01272": 0.6875,
+      "latent://L_01274": 0.6875,
+      "latent://L_01275": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r0",
+        "latent_id": "latent://L_01254",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r1",
+        "latent_id": "latent://L_01262",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r2",
+        "latent_id": "latent://L_01265",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r3",
+        "latent_id": "latent://L_01268",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r4",
+        "latent_id": "latent://L_01276",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_237_bottle_path_shift::r5",
+        "latent_id": "latent://L_01279",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)",
+    "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 3
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01253",
+          "latent://L_01252",
+          "latent://L_01251"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_01253": 1.986804,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)\n```",
+        "latent_ids_used": [
+          "latent://L_01253",
+          "latent://L_01252",
+          "latent://L_01251"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01253": 1.986804,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            291,
+            0.686527
+          ],
+          [
+            291,
+            818,
+            0.446287
+          ],
+          [
+            818,
+            958,
+            0.417423
+          ],
+          [
+            1038,
+            1046,
+            0.686527
+          ],
+          [
+            1046,
+            1054,
+            0.446287
+          ],
+          [
+            1054,
+            1062,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 18300.21,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "hello world",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/hello world",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/hello world",
+                ""
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "foo/bar/baz.py",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/foo",
+                "/bar/baz.py"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/foo",
+                "bar/baz.py"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/https:",
+                "//example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/https:",
+                "/example.com/a/b?x=1"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "a-b_c",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/a-b_c",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/a-b_c",
+                ""
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "hello world/hello world",
+              ""
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 72,
+        "total": 516,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "hello world/hello world",
+              ""
+            ]
+          }
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r0",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::r0",
+        "counterexample_node": "obs::SS_237_bottle_path_shift::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = int(shift)\n    if abs(shift) > len(script_parts) or abs(shift) > len(path_parts):\n        raise AssertionError('Shift value is too large for the given paths.')\n    if shift > 0:\n        script_parts = script_parts + path_parts[:shift]\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = abs(shift)\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/'.join(script_parts)\n    new_path_info = '/'.join(path_parts)\n    return (new_script_name, new_path_info)"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "path_shift",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "shifted_path_info",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "shifted_script_name",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01255",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r0",
+            "latent_id": "latent://L_01254",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script = '/'.join(script_parts[:-shift])\n        shifted_path = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path = '/'.join(path_parts[:-shift])\n        shifted_script = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script = script_name\n        shifted_path = path_info\n    return (shifted_script, shifted_path)\n```",
+        "latent_ids_used": [
+          "latent://L_01255",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            125,
+            0.686527
+          ],
+          [
+            125,
+            398,
+            0.686527
+          ],
+          [
+            398,
+            417,
+            0.686527
+          ],
+          [
+            417,
+            498,
+            0.58538
+          ],
+          [
+            498,
+            545,
+            0.58538
+          ],
+          [
+            545,
+            1072,
+            0.446287
+          ],
+          [
+            1072,
+            1212,
+            0.417423
+          ],
+          [
+            1212,
+            1221,
+            -0.374693
+          ],
+          [
+            1221,
+            1230,
+            -0.374693
+          ],
+          [
+            1368,
+            1376,
+            0.686527
+          ],
+          [
+            1376,
+            1384,
+            0.686527
+          ],
+          [
+            1384,
+            1392,
+            0.686527
+          ],
+          [
+            1392,
+            1400,
+            0.58538
+          ],
+          [
+            1400,
+            1408,
+            0.58538
+          ],
+          [
+            1408,
+            1416,
+            0.446287
+          ],
+          [
+            1416,
+            1424,
+            0.417423
+          ],
+          [
+            1424,
+            1431,
+            -0.374693
+          ],
+          [
+            1431,
+            1438,
+            -0.374693
+          ],
+          [
+            1438,
+            1445,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 14525.81,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script = '/'.join(script_parts[:-shift])\n        shifted_path = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path = '/'.join(path_parts[:-shift])\n        shifted_script = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script = script_name\n        shifted_path = path_info\n    return (shifted_script, shifted_path)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "hello world",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/hello world",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "hello world"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "foo/bar/baz.py",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/foo",
+                "/bar/baz.py"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "foo/bar/baz.py"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/https:",
+                "//example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "https://example.com/a/b?x=1"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "a-b_c",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/a-b_c",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "a-b_c"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "hello world",
+              "hello world"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r1",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::r1",
+        "counterexample_node": "obs::SS_237_bottle_path_shift::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "path_shift",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 15,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef path_shift_branch_0(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `0` for condition (shift > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_1(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `1` for condition (shift < 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_else(script_name: object, path_info: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        return path_shift_branch_0(shift, script_parts, path_parts)\n    elif shift < 0:\n        return path_shift_branch_1(shift, script_parts, path_parts)\n    else:\n        return path_shift_branch_else(script_name, path_info)\n    return (shifted_script, shifted_path)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r0",
+            "latent_id": "latent://L_01254",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r1",
+            "latent_id": "latent://L_01262",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script_name = '/'.join(script_parts[:-shift])\n        shifted_path_info = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path_info = '/'.join(path_parts[:-shift])\n        shifted_script_name = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script_name = script_name\n        shifted_path_info = path_info\n    return (shifted_script_name, shifted_path_info)\n```",
+        "latent_ids_used": [
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            125,
+            0.686527
+          ],
+          [
+            125,
+            231,
+            0.686527
+          ],
+          [
+            231,
+            504,
+            0.686527
+          ],
+          [
+            504,
+            523,
+            0.686527
+          ],
+          [
+            523,
+            604,
+            0.58538
+          ],
+          [
+            604,
+            684,
+            0.58538
+          ],
+          [
+            684,
+            731,
+            0.58538
+          ],
+          [
+            731,
+            1258,
+            0.446287
+          ],
+          [
+            1258,
+            1398,
+            0.417423
+          ],
+          [
+            1398,
+            1407,
+            -0.374693
+          ],
+          [
+            1407,
+            1416,
+            -0.374693
+          ],
+          [
+            1554,
+            1562,
+            0.686527
+          ],
+          [
+            1562,
+            1570,
+            0.686527
+          ],
+          [
+            1570,
+            1578,
+            0.686527
+          ],
+          [
+            1578,
+            1586,
+            0.686527
+          ],
+          [
+            1586,
+            1594,
+            0.58538
+          ],
+          [
+            1594,
+            1602,
+            0.58538
+          ],
+          [
+            1602,
+            1610,
+            0.58538
+          ],
+          [
+            1610,
+            1618,
+            0.446287
+          ],
+          [
+            1618,
+            1626,
+            0.417423
+          ],
+          [
+            1626,
+            1633,
+            -0.374693
+          ],
+          [
+            1633,
+            1640,
+            -0.374693
+          ],
+          [
+            1640,
+            1647,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 15154.1,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script_name = '/'.join(script_parts[:-shift])\n        shifted_path_info = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path_info = '/'.join(path_parts[:-shift])\n        shifted_script_name = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script_name = script_name\n        shifted_path_info = path_info\n    return (shifted_script_name, shifted_path_info)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "hello world",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/hello world",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "hello world"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "foo/bar/baz.py",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/foo",
+                "/bar/baz.py"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "foo/bar/baz.py"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/https:",
+                "//example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "https://example.com/a/b?x=1"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "a-b_c",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/a-b_c",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "a-b_c"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "hello world",
+              "hello world"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r2",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::r2",
+        "counterexample_node": "obs::SS_237_bottle_path_shift::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "path_shift",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 15,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef path_shift_branch_0(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `0` for condition (shift > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_1(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `1` for condition (shift < 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_else(script_name: object, path_info: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        return path_shift_branch_0(shift, script_parts, path_parts)\n    elif shift < 0:\n        return path_shift_branch_1(shift, script_parts, path_parts)\n    else:\n        return path_shift_branch_else(script_name, path_info)\n    return (shifted_script_name, shifted_path_info)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r0",
+            "latent_id": "latent://L_01254",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r1",
+            "latent_id": "latent://L_01262",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r2",
+            "latent_id": "latent://L_01265",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)\n```",
+        "latent_ids_used": [
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01259",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            125,
+            0.686527
+          ],
+          [
+            125,
+            231,
+            0.686527
+          ],
+          [
+            231,
+            337,
+            0.686527
+          ],
+          [
+            337,
+            610,
+            0.686527
+          ],
+          [
+            610,
+            629,
+            0.686527
+          ],
+          [
+            629,
+            710,
+            0.58538
+          ],
+          [
+            710,
+            790,
+            0.58538
+          ],
+          [
+            790,
+            870,
+            0.58538
+          ],
+          [
+            870,
+            917,
+            0.58538
+          ],
+          [
+            917,
+            1444,
+            0.446287
+          ],
+          [
+            1444,
+            1584,
+            0.417423
+          ],
+          [
+            1584,
+            1593,
+            -0.374693
+          ],
+          [
+            1593,
+            1602,
+            -0.374693
+          ],
+          [
+            1740,
+            1748,
+            0.686527
+          ],
+          [
+            1748,
+            1756,
+            0.686527
+          ],
+          [
+            1756,
+            1764,
+            0.686527
+          ],
+          [
+            1764,
+            1772,
+            0.686527
+          ],
+          [
+            1772,
+            1780,
+            0.686527
+          ],
+          [
+            1780,
+            1788,
+            0.58538
+          ],
+          [
+            1788,
+            1796,
+            0.58538
+          ],
+          [
+            1796,
+            1804,
+            0.58538
+          ],
+          [
+            1804,
+            1812,
+            0.58538
+          ],
+          [
+            1812,
+            1820,
+            0.446287
+          ],
+          [
+            1820,
+            1828,
+            0.417423
+          ],
+          [
+            1828,
+            1835,
+            -0.374693
+          ],
+          [
+            1835,
+            1842,
+            -0.374693
+          ],
+          [
+            1842,
+            1849,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 16278.49,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 416,
+        "total": 516,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "script_name": " hello world ",
+            "path_info": "https://example.com/a/b?x=1",
+            "shift": 0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              " hello world ",
+              "https://example.com/a/b?x=1"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "/ hello world ",
+              "/https://example.com/a/b?x=1"
+            ]
+          }
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r3",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::cegis_r3",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "cegis_cx_added_count": 3,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.strip('/').split('/')\n    path_parts = path_info.strip('/').split('/')\n    shift = min(shift, len(script_parts), len(path_parts))\n    if shift > 0:\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    elif shift < 0:\n        shift = -shift\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    new_script_name = '/' + '/'.join(script_parts)\n    new_path_info = '/' + '/'.join(path_parts)\n    return (new_script_name, new_path_info)"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "path_shift",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "shifted_script_name",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "shifted_path_info",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01269",
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01270",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01259",
+          "latent://L_01273",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261",
+          "latent://L_01271",
+          "latent://L_01272",
+          "latent://L_01274",
+          "latent://L_01275"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01269": 1.986804,
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01270": 1.795673,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01273": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875,
+          "latent://L_01271": 0.6875,
+          "latent://L_01272": 0.6875,
+          "latent://L_01274": 0.6875,
+          "latent://L_01275": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r0",
+            "latent_id": "latent://L_01254",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r1",
+            "latent_id": "latent://L_01262",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r2",
+            "latent_id": "latent://L_01265",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r3",
+            "latent_id": "latent://L_01268",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip()\n    path_info = path_info.strip()\n    if shift == 0:\n        return (script_name, path_info)\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    if shift > 0:\n        shift = min(shift, len(path_parts))\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    else:\n        shift = -min(-shift, len(script_parts))\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    return ('/'.join(script_parts), '/'.join(path_parts))\n```",
+        "latent_ids_used": [
+          "latent://L_01269",
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01270",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01259",
+          "latent://L_01273",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261",
+          "latent://L_01271",
+          "latent://L_01272",
+          "latent://L_01274",
+          "latent://L_01275"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01269": 1.986804,
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01270": 1.795673,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01273": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875,
+          "latent://L_01271": 0.6875,
+          "latent://L_01272": 0.6875,
+          "latent://L_01274": 0.6875,
+          "latent://L_01275": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            313,
+            0.686527
+          ],
+          [
+            313,
+            420,
+            0.686527
+          ],
+          [
+            420,
+            526,
+            0.686527
+          ],
+          [
+            526,
+            632,
+            0.686527
+          ],
+          [
+            632,
+            905,
+            0.686527
+          ],
+          [
+            905,
+            924,
+            0.686527
+          ],
+          [
+            924,
+            1196,
+            0.58538
+          ],
+          [
+            1196,
+            1277,
+            0.58538
+          ],
+          [
+            1277,
+            1357,
+            0.58538
+          ],
+          [
+            1357,
+            1437,
+            0.58538
+          ],
+          [
+            1437,
+            1484,
+            0.58538
+          ],
+          [
+            1484,
+            1526,
+            0.58538
+          ],
+          [
+            1526,
+            2053,
+            0.446287
+          ],
+          [
+            2053,
+            2193,
+            0.417423
+          ],
+          [
+            2193,
+            2202,
+            -0.374693
+          ],
+          [
+            2202,
+            2211,
+            -0.374693
+          ],
+          [
+            2211,
+            2220,
+            -0.374693
+          ],
+          [
+            2559,
+            2567,
+            0.686527
+          ],
+          [
+            2567,
+            2575,
+            0.686527
+          ],
+          [
+            2575,
+            2583,
+            0.686527
+          ],
+          [
+            2583,
+            2591,
+            0.686527
+          ],
+          [
+            2591,
+            2599,
+            0.686527
+          ],
+          [
+            2599,
+            2607,
+            0.686527
+          ],
+          [
+            2607,
+            2615,
+            0.58538
+          ],
+          [
+            2615,
+            2623,
+            0.58538
+          ],
+          [
+            2623,
+            2631,
+            0.58538
+          ],
+          [
+            2631,
+            2639,
+            0.58538
+          ],
+          [
+            2639,
+            2647,
+            0.58538
+          ],
+          [
+            2647,
+            2655,
+            0.58538
+          ],
+          [
+            2655,
+            2663,
+            0.446287
+          ],
+          [
+            2663,
+            2671,
+            0.417423
+          ],
+          [
+            2671,
+            2678,
+            -0.374693
+          ],
+          [
+            2678,
+            2685,
+            -0.374693
+          ],
+          [
+            2685,
+            2692,
+            -0.374693
+          ],
+          [
+            2692,
+            2699,
+            -0.374693
+          ],
+          [
+            2699,
+            2706,
+            -0.374693
+          ],
+          [
+            2706,
+            2713,
+            -0.374693
+          ],
+          [
+            2713,
+            2720,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 13895.54,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip()\n    path_info = path_info.strip()\n    if shift == 0:\n        return (script_name, path_info)\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    if shift > 0:\n        shift = min(shift, len(path_parts))\n        script_parts.extend(path_parts[:shift])\n        path_parts = path_parts[shift:]\n    else:\n        shift = -min(-shift, len(script_parts))\n        path_parts = script_parts[-shift:] + path_parts\n        script_parts = script_parts[:-shift]\n    return ('/'.join(script_parts), '/'.join(path_parts))",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 7,
+        "passed": 2,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "hello world",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/hello world",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/hello world",
+                ""
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "foo/bar/baz.py",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/foo",
+                "/bar/baz.py"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/foo",
+                "bar/baz.py"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/https:",
+                "//example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/https:",
+                "/example.com/a/b?x=1"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "a-b_c",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/a-b_c",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world/a-b_c",
+                ""
+              ]
+            }
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "script_name": " hello world ",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 0
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                " hello world ",
+                "https://example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "hello world",
+                "https://example.com/a/b?x=1"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "hello world/hello world",
+              ""
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r4",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::r4",
+        "counterexample_node": "obs::SS_237_bottle_path_shift::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "path_shift",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 16,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 18
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef path_shift_branch_0(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `0` for condition (shift > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_else(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip()\n    path_info = path_info.strip()\n    if shift == 0:\n        return (script_name, path_info)\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    if shift > 0:\n        return path_shift_branch_0(shift, script_parts, path_parts)\n    else:\n        return path_shift_branch_else(shift, script_parts, path_parts)\n    return ('/'.join(script_parts), '/'.join(path_parts))\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01269",
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01277",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01270",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01278",
+          "latent://L_01259",
+          "latent://L_01273",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261",
+          "latent://L_01271",
+          "latent://L_01272",
+          "latent://L_01274",
+          "latent://L_01275"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01269": 1.986804,
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01277": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01270": 1.795673,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01278": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01273": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875,
+          "latent://L_01271": 0.6875,
+          "latent://L_01272": 0.6875,
+          "latent://L_01274": 0.6875,
+          "latent://L_01275": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r0",
+            "latent_id": "latent://L_01254",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r1",
+            "latent_id": "latent://L_01262",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r2",
+            "latent_id": "latent://L_01265",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r3",
+            "latent_id": "latent://L_01268",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_237_bottle_path_shift::r4",
+            "latent_id": "latent://L_01276",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip('/')\n    path_info = path_info.strip('/')\n    script_fragments = script_name.split('/')\n    path_fragments = path_info.split('/')\n    shift = int(shift)\n    if shift == 0:\n        return (script_name, path_info)\n    script_shift = max(0, min(shift, len(script_fragments)))\n    path_shift = max(0, min(-shift, len(path_fragments)))\n    script_fragments, path_fragments = (script_fragments[:-script_shift], path_fragments[path_shift:])\n    new_script_name = '/'.join(script_fragments)\n    new_path_info = '/'.join(path_fragments)\n    new_script_name = '/' + new_script_name + '/'\n    new_path_info = '/' + new_path_info + '/'\n    return (new_script_name, new_path_info)\n```",
+        "latent_ids_used": [
+          "latent://L_01269",
+          "latent://L_01255",
+          "latent://L_01263",
+          "latent://L_01266",
+          "latent://L_01277",
+          "latent://L_01253",
+          "latent://L_01258",
+          "latent://L_01270",
+          "latent://L_01256",
+          "latent://L_01264",
+          "latent://L_01267",
+          "latent://L_01278",
+          "latent://L_01259",
+          "latent://L_01273",
+          "latent://L_01252",
+          "latent://L_01251",
+          "latent://L_01257",
+          "latent://L_01260",
+          "latent://L_01261",
+          "latent://L_01271",
+          "latent://L_01272",
+          "latent://L_01274",
+          "latent://L_01275"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01269": 1.986804,
+          "latent://L_01255": 1.986804,
+          "latent://L_01263": 1.986804,
+          "latent://L_01266": 1.986804,
+          "latent://L_01277": 1.986804,
+          "latent://L_01253": 1.986804,
+          "latent://L_01258": 1.986804,
+          "latent://L_01270": 1.795673,
+          "latent://L_01256": 1.795673,
+          "latent://L_01264": 1.795673,
+          "latent://L_01267": 1.795673,
+          "latent://L_01278": 1.795673,
+          "latent://L_01259": 1.795673,
+          "latent://L_01273": 1.795673,
+          "latent://L_01252": 1.5625,
+          "latent://L_01251": 1.518045,
+          "latent://L_01257": 0.6875,
+          "latent://L_01260": 0.6875,
+          "latent://L_01261": 0.6875,
+          "latent://L_01271": 0.6875,
+          "latent://L_01272": 0.6875,
+          "latent://L_01274": 0.6875,
+          "latent://L_01275": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            313,
+            0.686527
+          ],
+          [
+            313,
+            420,
+            0.686527
+          ],
+          [
+            420,
+            526,
+            0.686527
+          ],
+          [
+            526,
+            632,
+            0.686527
+          ],
+          [
+            632,
+            739,
+            0.686527
+          ],
+          [
+            739,
+            1012,
+            0.686527
+          ],
+          [
+            1012,
+            1031,
+            0.686527
+          ],
+          [
+            1031,
+            1303,
+            0.58538
+          ],
+          [
+            1303,
+            1384,
+            0.58538
+          ],
+          [
+            1384,
+            1464,
+            0.58538
+          ],
+          [
+            1464,
+            1544,
+            0.58538
+          ],
+          [
+            1544,
+            1625,
+            0.58538
+          ],
+          [
+            1625,
+            1672,
+            0.58538
+          ],
+          [
+            1672,
+            1714,
+            0.58538
+          ],
+          [
+            1714,
+            2241,
+            0.446287
+          ],
+          [
+            2241,
+            2381,
+            0.417423
+          ],
+          [
+            2381,
+            2390,
+            -0.374693
+          ],
+          [
+            2390,
+            2399,
+            -0.374693
+          ],
+          [
+            2399,
+            2408,
+            -0.374693
+          ],
+          [
+            2739,
+            2747,
+            0.686527
+          ],
+          [
+            2747,
+            2755,
+            0.686527
+          ],
+          [
+            2755,
+            2763,
+            0.686527
+          ],
+          [
+            2763,
+            2771,
+            0.686527
+          ],
+          [
+            2771,
+            2779,
+            0.686527
+          ],
+          [
+            2779,
+            2787,
+            0.686527
+          ],
+          [
+            2787,
+            2795,
+            0.686527
+          ],
+          [
+            2795,
+            2803,
+            0.58538
+          ],
+          [
+            2803,
+            2811,
+            0.58538
+          ],
+          [
+            2811,
+            2819,
+            0.58538
+          ],
+          [
+            2819,
+            2827,
+            0.58538
+          ],
+          [
+            2827,
+            2835,
+            0.58538
+          ],
+          [
+            2835,
+            2843,
+            0.58538
+          ],
+          [
+            2843,
+            2851,
+            0.58538
+          ],
+          [
+            2851,
+            2859,
+            0.446287
+          ],
+          [
+            2859,
+            2867,
+            0.417423
+          ],
+          [
+            2867,
+            2874,
+            -0.374693
+          ],
+          [
+            2874,
+            2881,
+            -0.374693
+          ],
+          [
+            2881,
+            2888,
+            -0.374693
+          ],
+          [
+            2888,
+            2895,
+            -0.374693
+          ],
+          [
+            2895,
+            2902,
+            -0.374693
+          ],
+          [
+            2902,
+            2909,
+            -0.374693
+          ],
+          [
+            2909,
+            2916,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 21543.54,
+        "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip('/')\n    path_info = path_info.strip('/')\n    script_fragments = script_name.split('/')\n    path_fragments = path_info.split('/')\n    shift = int(shift)\n    if shift == 0:\n        return (script_name, path_info)\n    script_shift = max(0, min(shift, len(script_fragments)))\n    path_shift = max(0, min(-shift, len(path_fragments)))\n    script_fragments, path_fragments = (script_fragments[:-script_shift], path_fragments[path_shift:])\n    new_script_name = '/'.join(script_fragments)\n    new_path_info = '/'.join(path_fragments)\n    new_script_name = '/' + new_script_name + '/'\n    new_path_info = '/' + new_path_info + '/'\n    return (new_script_name, new_path_info)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 7,
+        "passed": 3,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "hello world",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/hello world",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "//",
+                "/hello world/"
+              ]
+            }
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "foo/bar/baz.py",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/foo",
+                "/bar/baz.py"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "//",
+                "/foo/bar/baz.py/"
+              ]
+            }
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "https://example.com/a/b?x=1",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/https:",
+                "//example.com/a/b?x=1"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "//",
+                "/https://example.com/a/b?x=1/"
+              ]
+            }
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "script_name": "hello world",
+              "path_info": "a-b_c",
+              "shift": 1
+            },
+            "expected": {
+              "__type__": "tuple",
+              "items": [
+                "/hello world/a-b_c",
+                "/"
+              ]
+            },
+            "got": {
+              "__type__": "tuple",
+              "items": [
+                "//",
+                "/a-b_c/"
+              ]
+            }
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "//",
+              "/hello world/"
+            ]
+          }
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 67,
+        "total": 516,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "script_name": "hello world",
+            "path_info": "hello world",
+            "shift": 1
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "/hello world/hello world",
+              "/"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "//",
+              "/hello world/"
+            ]
+          }
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_237_bottle_path_shift::r5",
+        "negative_constraint_node": "neg::SS_237_bottle_path_shift::r5",
+        "counterexample_node": "obs::SS_237_bottle_path_shift::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip('/')\n    path_info = path_info.strip('/')\n    script_fragments = script_name.split('/')\n    path_fragments = path_info.split('/')\n    shift = int(shift)\n    if shift == 0:\n        return (script_name, path_info)\n    script_shift = max(0, min(shift, len(script_fragments)))\n    path_shift = max(0, min(-shift, len(path_fragments)))\n    script_fragments, path_fragments = (script_fragments[:-script_shift], path_fragments[path_shift:])\n    new_script_name = '/'.join(script_fragments)\n    new_path_info = '/'.join(path_fragments)\n    new_script_name = '/' + new_script_name + '/'\n    new_path_info = '/' + new_path_info + '/'\n    return (new_script_name, new_path_info)"
+        },
+        "node_update": {
+          "node_id": "task::SS_237_bottle_path_shift",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "path_shift",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "shifted_script_name",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "shifted_path_info",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:1:t1"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 8,
+    "solver_rescue_runs": 2,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.806202,
+        1.0,
+        1,
+        -154
+      ],
+      "round": 3,
+      "source": "llm_round",
+      "work_passed": 4,
+      "work_total": 4,
+      "pool_passed": 416,
+      "pool_total": 516
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_237_bottle_path_shift",
+    "designation": "node",
+    "super_node_id": "pkg::bottle",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_237_bottle_path_shift",
+      "obs::SS_237_bottle_path_shift::train_io",
+      "hyp::SS_237_bottle_path_shift::r0",
+      "obs::SS_237_bottle_path_shift::cx_r0",
+      "neg::SS_237_bottle_path_shift::r0",
+      "solver::SS_237_bottle_path_shift::r0",
+      "neg::SS_237_bottle_path_shift::unsat_r0",
+      "solver::SS_237_bottle_path_shift::r0_rev1",
+      "hyp::SS_237_bottle_path_shift::r1",
+      "obs::SS_237_bottle_path_shift::cx_r1",
+      "neg::SS_237_bottle_path_shift::r1",
+      "hyp::SS_237_bottle_path_shift::r2",
+      "obs::SS_237_bottle_path_shift::cx_r2",
+      "neg::SS_237_bottle_path_shift::r2",
+      "hyp::SS_237_bottle_path_shift::r3",
+      "obs::SS_237_bottle_path_shift::cegis_batch_1_r3",
+      "neg::SS_237_bottle_path_shift::cegis_r3",
+      "solver::SS_237_bottle_path_shift::r30",
+      "neg::SS_237_bottle_path_shift::unsat_r30",
+      "solver::SS_237_bottle_path_shift::r30_rev1",
+      "hyp::SS_237_bottle_path_shift::r4",
+      "obs::SS_237_bottle_path_shift::cx_r4",
+      "neg::SS_237_bottle_path_shift::r4",
+      "hyp::SS_237_bottle_path_shift::r5",
+      "obs::SS_237_bottle_path_shift::cx_r5",
+      "neg::SS_237_bottle_path_shift::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      0.071926,
+      0.031017,
+      -0.069784,
+      0.005338,
+      0.046712,
+      -0.007621,
+      0.026369,
+      -0.00053,
+      0.111326,
+      0.045459,
+      -0.015335,
+      -0.03912,
+      0.022365,
+      -0.010633,
+      -0.09725,
+      -0.028471,
+      0.032411,
+      -0.034889,
+      -0.05839,
+      0.056878,
+      0.101684,
+      0.166098,
+      -0.160977,
+      0.031586,
+      0.141795,
+      0.1359,
+      -0.048967,
+      0.004987,
+      0.028509,
+      -0.031452,
+      -0.19252,
+      0.118359,
+      -0.00622,
+      0.006165,
+      0.000979,
+      0.055568,
+      0.089793,
+      0.138418,
+      0.491631,
+      -0.175541,
+      -0.026207,
+      -0.090287,
+      -0.035758,
+      0.112614,
+      -0.081722,
+      -0.085249,
+      0.14906,
+      -0.019953,
+      -0.503334,
+      -0.007489,
+      0.049699,
+      0.044171,
+      -0.108088,
+      0.041195,
+      -0.050891,
+      0.072717,
+      0.133075,
+      -0.199478,
+      -0.221389,
+      -0.165285,
+      -0.114321,
+      0.038747,
+      0.033644,
+      0.020468
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_237_bottle_path_shift",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "a50877d609571fe24eecd4a91cd815ab47c315b96622a9cdbcb16982e6e307cf"
+    ],
+    "anchor_summary": "def path_shift(script_name, path_info, shift=1):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
