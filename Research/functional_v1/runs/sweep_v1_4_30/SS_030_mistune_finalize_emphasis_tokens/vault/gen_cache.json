@@ -60,5 +60,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "42f79f972021a0a2731a190da27a02776fe987a92b214e70baa4cefed1397bd9": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_emphasis\",\n      \"inputs\": {\"tokens\": \"list\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"_contains_emphasis_marker\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]}, \"expected\": true},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]}, \"expected\": true},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"merged_tokens\",\n      \"inputs\": {\"tokens\": \"list\"},\n      \"output_type\": \"list\",\n      \"ops\": [\"_merge_text_tokens\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]}, \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]}, \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]}, \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]}\n      ]\n    },\n    {\n      \"var\": \"coalesced_tokens\",\n      \"inputs\": {\"tokens\": \"list\", \"enabled\": \"bool\"},\n      \"output_type\": \"list\",\n      \"ops\": [\"_coalesce_emphasis_text\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}], \"enabled\": true}, \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}], \"enabled\": false}, \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]},\n        {\"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}], \"enabled\": true}, \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]}\n      ]\n    }\n  ],\n  \"final_return\": \"if_else_list(has_emphasis, coalesced_tokens, merged_tokens)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00770",
+      "latent://L_00769"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        308,
+        0.686527
+      ],
+      [
+        308,
+        560,
+        0.686527
+      ],
+      [
+        560,
+        833,
+        0.58538
+      ],
+      [
+        833,
+        2194,
+        0.446287
+      ],
+      [
+        2194,
+        2378,
+        0.417423
+      ],
+      [
+        2647,
+        2655,
+        0.686527
+      ],
+      [
+        2655,
+        2663,
+        0.686527
+      ],
+      [
+        2663,
+        2671,
+        0.58538
+      ],
+      [
+        2671,
+        2679,
+        0.446287
+      ],
+      [
+        2679,
+        2687,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 48650.06
   }
 }
