@@ -101,5 +101,17 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements"
+  },
+  "split::feb5d7a9e7e3085cabc3072c2e2bbf4b752ad4212b13f83ef842cd7000a82c0c": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt + ';' for stmt in statements if stmt.strip()]\n    return statements"
+  },
+  "split::70e81d9ec03fb273ea9313a59360052d17e50df80b1a9283d9899e3ab88a72f2": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]"
   }
 }
