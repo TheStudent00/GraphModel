@@ -110,5 +110,28 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index:\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if not opener_text or not closer_text:\n        return False\n    opener_strength = opener_text.count('*')\n    closer_strength = closer_text.count('*')\n    if opener_strength < 2 or closer_strength < 2:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        if _text_raw(parts[i]):\n            return False\n    return True\n"
+  },
+  "split::e11a197ad534c765ad671d97823cac11c52c799ffb28d03c4dcbc18d27e5b83c": {
+    "reports": [
+      {
+        "qualname": "_has_strong_enabled",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 13,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 4,
+        "end_lineno": 16
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index or opener_index < 0 or closer_index >= len(parts):\n        return False\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    if not opener_token or not closer_token:\n        return False\n    if opener_token != closer_token:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        if _text_raw(parts[i]) != '':\n            return False\n    return True\n"
   }
 }
