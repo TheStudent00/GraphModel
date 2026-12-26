@@ -99,11 +99,20 @@ def _build_one_pool_in_container(
 
     tight_syms = _introspect_tight_one_hop_symbols(mod, str(task.get("one_hop_context", "")))
     gold_cases: List[Dict[str, Any]] = []
+    t_gold_start = time.monotonic()
     for raw_inp in cand_inputs:
+        if (time.monotonic() - t_gold_start) > 12.0 and len(gold_cases) >= 64:
+            break
         try:
             kwargs = {k: decode_value(v) for k, v in dict(raw_inp).items()}
-            res = _call_fn_with_timeout(fn, kwargs, timeout_s=0.5)
-            gold_cases.append({"inputs": raw_inp, "output": encode_value(res), "origin": "abundant_verifier_gold"})
+            res = _call_fn_with_timeout(fn, kwargs, timeout_s=0.35)
+            # Reject pathological multi-MB allocations (e.g. ' ' * (1 << 25) in calendar.formatstring)
+            if isinstance(res, (str, bytes, bytearray)) and len(res) > 8192:
+                continue
+            enc_out = encode_value(res)
+            if len(json.dumps(enc_out, default=str)) > 16384:
+                continue
+            gold_cases.append({"inputs": raw_inp, "output": enc_out, "origin": "abundant_verifier_gold"})
         except Exception:
             continue
 
