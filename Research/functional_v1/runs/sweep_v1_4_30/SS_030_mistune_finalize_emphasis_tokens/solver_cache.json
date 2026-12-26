@@ -185,5 +185,17 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens"
+  },
+  "split::b21d0f25e4e1d25e9ae96131219330090ba47373a5f19b93269534c9aeda8ce7": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth < 1:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens"
+  },
+  "split::297ca7aa5287ad7aae0a09dc42e9a36f42d455a5b04811350b00330dafa609fe": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    tokens = _merge_text_tokens(tokens)\n    tokens = _coalesce_emphasis_text(tokens)\n    return tokens"
   }
 }

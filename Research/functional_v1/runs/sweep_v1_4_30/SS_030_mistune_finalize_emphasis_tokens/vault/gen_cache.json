@@ -392,5 +392,960 @@
       ]
     ],
     "elapsed_ms": 52308.91
+  },
+  "a0055face82d90ae54865b325e20bd95d357d14004a6e3fd572027bf07e77550": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_emphasis\",\n      \"inputs\": {\n        \"tokens\": \"list\",\n        \"enabled\": \"bool\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\"_contains_emphasis_marker\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}], \"enabled\": true},\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}], \"enabled\": false},\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}], \"enabled\": true},\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"merged_tokens\",\n      \"inputs\": {\n        \"tokens\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\"_merge_text_tokens\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]\n        }\n      ]\n    },\n    {\n      \"var\": \"coalesced_tokens\",\n      \"inputs\": {\n        \"tokens\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\"_coalesce_emphasis_text\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"if has_emphasis and enabled: _process_emphasis_delimiters(coalesced_tokens, max_depth); else: merged_tokens\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        308,
+        0.686527
+      ],
+      [
+        308,
+        514,
+        0.686527
+      ],
+      [
+        514,
+        766,
+        0.686527
+      ],
+      [
+        766,
+        1039,
+        0.58538
+      ],
+      [
+        1039,
+        1228,
+        0.58538
+      ],
+      [
+        1228,
+        1282,
+        0.58538
+      ],
+      [
+        1282,
+        2643,
+        0.446287
+      ],
+      [
+        2643,
+        2827,
+        0.417423
+      ],
+      [
+        2827,
+        2836,
+        -0.374693
+      ],
+      [
+        3166,
+        3174,
+        0.686527
+      ],
+      [
+        3174,
+        3182,
+        0.686527
+      ],
+      [
+        3182,
+        3190,
+        0.686527
+      ],
+      [
+        3190,
+        3198,
+        0.58538
+      ],
+      [
+        3198,
+        3206,
+        0.58538
+      ],
+      [
+        3206,
+        3214,
+        0.58538
+      ],
+      [
+        3214,
+        3222,
+        0.446287
+      ],
+      [
+        3222,
+        3230,
+        0.417423
+      ],
+      [
+        3230,
+        3237,
+        -0.374693
+      ],
+      [
+        3237,
+        3244,
+        -0.374693
+      ],
+      [
+        3244,
+        3251,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 53835.13
+  },
+  "a9927235de6d2d873ae63a86a18da03b5117c8d10f20409dbc64b3e9da7c32ae": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777",
+      "latent://L_00782",
+      "latent://L_00783",
+      "latent://L_00784"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875,
+      "latent://L_00782": 0.6875,
+      "latent://L_00783": 0.6875,
+      "latent://L_00784": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        309,
+        0.686527
+      ],
+      [
+        309,
+        515,
+        0.686527
+      ],
+      [
+        515,
+        767,
+        0.686527
+      ],
+      [
+        767,
+        1040,
+        0.58538
+      ],
+      [
+        1040,
+        1229,
+        0.58538
+      ],
+      [
+        1229,
+        1283,
+        0.58538
+      ],
+      [
+        1283,
+        2644,
+        0.446287
+      ],
+      [
+        2644,
+        2828,
+        0.417423
+      ],
+      [
+        2828,
+        2837,
+        -0.374693
+      ],
+      [
+        3158,
+        3166,
+        0.686527
+      ],
+      [
+        3166,
+        3174,
+        0.686527
+      ],
+      [
+        3174,
+        3182,
+        0.686527
+      ],
+      [
+        3182,
+        3190,
+        0.58538
+      ],
+      [
+        3190,
+        3198,
+        0.58538
+      ],
+      [
+        3198,
+        3206,
+        0.58538
+      ],
+      [
+        3206,
+        3214,
+        0.446287
+      ],
+      [
+        3214,
+        3222,
+        0.417423
+      ],
+      [
+        3222,
+        3229,
+        -0.374693
+      ],
+      [
+        3229,
+        3236,
+        -0.374693
+      ],
+      [
+        3236,
+        3243,
+        -0.374693
+      ],
+      [
+        3243,
+        3250,
+        -0.374693
+      ],
+      [
+        3250,
+        3257,
+        -0.374693
+      ],
+      [
+        3257,
+        3264,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11900.34,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "c44e3c195f98a22c9971a0adbc5dd91b3d3ee0d5afd41ef2edaeba9b01f84aee": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth < 1:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00786",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00787",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777",
+      "latent://L_00782",
+      "latent://L_00783",
+      "latent://L_00784"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00786": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00787": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875,
+      "latent://L_00782": 0.6875,
+      "latent://L_00783": 0.6875,
+      "latent://L_00784": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        309,
+        0.686527
+      ],
+      [
+        309,
+        515,
+        0.686527
+      ],
+      [
+        515,
+        625,
+        0.686527
+      ],
+      [
+        625,
+        877,
+        0.686527
+      ],
+      [
+        877,
+        1150,
+        0.58538
+      ],
+      [
+        1150,
+        1339,
+        0.58538
+      ],
+      [
+        1339,
+        1422,
+        0.58538
+      ],
+      [
+        1422,
+        1476,
+        0.58538
+      ],
+      [
+        1476,
+        2837,
+        0.446287
+      ],
+      [
+        2837,
+        3021,
+        0.417423
+      ],
+      [
+        3021,
+        3030,
+        -0.374693
+      ],
+      [
+        3343,
+        3351,
+        0.686527
+      ],
+      [
+        3351,
+        3359,
+        0.686527
+      ],
+      [
+        3359,
+        3367,
+        0.686527
+      ],
+      [
+        3367,
+        3375,
+        0.686527
+      ],
+      [
+        3375,
+        3383,
+        0.58538
+      ],
+      [
+        3383,
+        3391,
+        0.58538
+      ],
+      [
+        3391,
+        3399,
+        0.58538
+      ],
+      [
+        3399,
+        3407,
+        0.58538
+      ],
+      [
+        3407,
+        3415,
+        0.446287
+      ],
+      [
+        3415,
+        3423,
+        0.417423
+      ],
+      [
+        3423,
+        3430,
+        -0.374693
+      ],
+      [
+        3430,
+        3437,
+        -0.374693
+      ],
+      [
+        3437,
+        3444,
+        -0.374693
+      ],
+      [
+        3444,
+        3451,
+        -0.374693
+      ],
+      [
+        3451,
+        3458,
+        -0.374693
+      ],
+      [
+        3458,
+        3465,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11973.06,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth < 1:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "25de9a44d7713cc35182fad076ca94380712eafc1bca73c159ed47dfbfa7aeb8": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    tokens = _merge_text_tokens(tokens)\n    tokens = _coalesce_emphasis_text(tokens)\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00786",
+      "latent://L_00789",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00787",
+      "latent://L_00790",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777",
+      "latent://L_00782",
+      "latent://L_00783",
+      "latent://L_00784"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00786": 1.986804,
+      "latent://L_00789": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00787": 1.795673,
+      "latent://L_00790": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875,
+      "latent://L_00782": 0.6875,
+      "latent://L_00783": 0.6875,
+      "latent://L_00784": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        309,
+        0.686527
+      ],
+      [
+        309,
+        515,
+        0.686527
+      ],
+      [
+        515,
+        625,
+        0.686527
+      ],
+      [
+        625,
+        735,
+        0.686527
+      ],
+      [
+        735,
+        987,
+        0.686527
+      ],
+      [
+        987,
+        1260,
+        0.58538
+      ],
+      [
+        1260,
+        1449,
+        0.58538
+      ],
+      [
+        1449,
+        1532,
+        0.58538
+      ],
+      [
+        1532,
+        1615,
+        0.58538
+      ],
+      [
+        1615,
+        1669,
+        0.58538
+      ],
+      [
+        1669,
+        3030,
+        0.446287
+      ],
+      [
+        3030,
+        3214,
+        0.417423
+      ],
+      [
+        3214,
+        3223,
+        -0.374693
+      ],
+      [
+        3536,
+        3544,
+        0.686527
+      ],
+      [
+        3544,
+        3552,
+        0.686527
+      ],
+      [
+        3552,
+        3560,
+        0.686527
+      ],
+      [
+        3560,
+        3568,
+        0.686527
+      ],
+      [
+        3568,
+        3576,
+        0.686527
+      ],
+      [
+        3576,
+        3584,
+        0.58538
+      ],
+      [
+        3584,
+        3592,
+        0.58538
+      ],
+      [
+        3592,
+        3600,
+        0.58538
+      ],
+      [
+        3600,
+        3608,
+        0.58538
+      ],
+      [
+        3608,
+        3616,
+        0.58538
+      ],
+      [
+        3616,
+        3624,
+        0.446287
+      ],
+      [
+        3624,
+        3632,
+        0.417423
+      ],
+      [
+        3632,
+        3639,
+        -0.374693
+      ],
+      [
+        3639,
+        3646,
+        -0.374693
+      ],
+      [
+        3646,
+        3653,
+        -0.374693
+      ],
+      [
+        3653,
+        3660,
+        -0.374693
+      ],
+      [
+        3660,
+        3667,
+        -0.374693
+      ],
+      [
+        3667,
+        3674,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11112.93,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    tokens = _merge_text_tokens(tokens)\n    tokens = _coalesce_emphasis_text(tokens)\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "5ee47c9b18f5b37d4ef3b4a56f6e2e289affb6a5bcb0b8b6409319948ecde968": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00786",
+      "latent://L_00789",
+      "latent://L_00792",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00787",
+      "latent://L_00790",
+      "latent://L_00793",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777",
+      "latent://L_00782",
+      "latent://L_00783",
+      "latent://L_00784"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00786": 1.986804,
+      "latent://L_00789": 1.986804,
+      "latent://L_00792": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00787": 1.795673,
+      "latent://L_00790": 1.795673,
+      "latent://L_00793": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875,
+      "latent://L_00782": 0.6875,
+      "latent://L_00783": 0.6875,
+      "latent://L_00784": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        309,
+        0.686527
+      ],
+      [
+        309,
+        515,
+        0.686527
+      ],
+      [
+        515,
+        625,
+        0.686527
+      ],
+      [
+        625,
+        735,
+        0.686527
+      ],
+      [
+        735,
+        845,
+        0.686527
+      ],
+      [
+        845,
+        1097,
+        0.686527
+      ],
+      [
+        1097,
+        1370,
+        0.58538
+      ],
+      [
+        1370,
+        1559,
+        0.58538
+      ],
+      [
+        1559,
+        1642,
+        0.58538
+      ],
+      [
+        1642,
+        1725,
+        0.58538
+      ],
+      [
+        1725,
+        1808,
+        0.58538
+      ],
+      [
+        1808,
+        1862,
+        0.58538
+      ],
+      [
+        1862,
+        3223,
+        0.446287
+      ],
+      [
+        3223,
+        3407,
+        0.417423
+      ],
+      [
+        3407,
+        3416,
+        -0.374693
+      ],
+      [
+        3729,
+        3737,
+        0.686527
+      ],
+      [
+        3737,
+        3745,
+        0.686527
+      ],
+      [
+        3745,
+        3753,
+        0.686527
+      ],
+      [
+        3753,
+        3761,
+        0.686527
+      ],
+      [
+        3761,
+        3769,
+        0.686527
+      ],
+      [
+        3769,
+        3777,
+        0.686527
+      ],
+      [
+        3777,
+        3785,
+        0.58538
+      ],
+      [
+        3785,
+        3793,
+        0.58538
+      ],
+      [
+        3793,
+        3801,
+        0.58538
+      ],
+      [
+        3801,
+        3809,
+        0.58538
+      ],
+      [
+        3809,
+        3817,
+        0.58538
+      ],
+      [
+        3817,
+        3825,
+        0.58538
+      ],
+      [
+        3825,
+        3833,
+        0.446287
+      ],
+      [
+        3833,
+        3841,
+        0.417423
+      ],
+      [
+        3841,
+        3848,
+        -0.374693
+      ],
+      [
+        3848,
+        3855,
+        -0.374693
+      ],
+      [
+        3855,
+        3862,
+        -0.374693
+      ],
+      [
+        3862,
+        3869,
+        -0.374693
+      ],
+      [
+        3869,
+        3876,
+        -0.374693
+      ],
+      [
+        3876,
+        3883,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 12114.76,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
