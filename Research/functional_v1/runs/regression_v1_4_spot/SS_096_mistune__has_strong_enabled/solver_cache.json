@@ -1,0 +1,80 @@
+{
+  "split::3ee8d74f6706911288c3aab75f02f6c95d13fc50d28c775650cf8cb718294149": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index >= len(parts) or opener_index >= closer_index:\n        return False\n    opener_token = parts[opener_index]\n    closer_token = parts[closer_index]\n    opener_raw = _text_raw(opener_token)\n    closer_raw = _text_raw(closer_token)\n    return opener_raw == '**' and closer_raw == '**'"
+  },
+  "rung0_struct_v14::8456e002e85d390b81289b4a4688a8a5789f3616ca29b6f0edebe5f5af85c33b": {
+    "ok": true,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "('' in '')",
+        "survivors": [
+          {
+            "ast_expr": "('' in '')",
+            "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return '' in ''"
+          },
+          {
+            "ast_expr": "(opener_index != closer_index)",
+            "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return opener_index != closer_index"
+          }
+        ],
+        "distinguishing_witness": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 3,
+          "closer_index": 3
+        },
+        "distinguishing_outputs": [
+          true,
+          false
+        ]
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
+  },
+  "rung0_struct_v14::cb62ac7332b3b34ee31fe6712c99c5342ad1385ac97edddb8133a39c02a8a9dd": {
+    "ok": false,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
+  }
+}
