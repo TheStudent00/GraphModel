@@ -47,6 +47,8 @@ class SootUtil:
 
     @classmethod
     def reset_state(cls) -> None:
+        from ..synthesis.sypet_service import SyPetService
+
         cls.reachableTypes = set()
         cls.polyMap = {}
         cls.graph = JGraph()
@@ -57,6 +59,7 @@ class SootUtil:
         cls.BinTransitions = {}
         cls.classNum = 0
         cls.methodNum = 0
+        SyPetService.sdkTypes.clear()
 
     @classmethod
     def initCfg(cls, config_path: Optional[str | Path] = None) -> None:

@@ -40,10 +40,13 @@ from Research.ported_solvers.hoogle_plus_py.python_adapter import (
     PythonCoverageRecorder,
     PythonSynthesisProblem,
     dt,
+    expand_callable_overloads,
     fn_type,
+    python_annotation_to_rtypes,
     python_value_to_rtype,
     quantify_free_vars,
     register_python_callable,
+    solve_python_task,
     synthesize_python_api,
     tv,
 )
@@ -456,6 +459,156 @@ class TestHooglePlusPy(unittest.TestCase):
         self.assertGreaterEqual(len(res_p["verified_solutions"]), 1)
         fn_p = res_p["verified_solutions"][0]["callable"]
         self.assertEqual(fn_p(["Dev_Tools", "dev--tools", "Alpha.Beta"]), ["alpha-beta", "dev-tools"])
+
+    def test_8_python_union_optional_default_kwonly_varargs_overload_expansion(self) -> None:
+        """Verify PEP-604/Union, Optional/default, keyword-only `*`, `*args`, `**kwargs`, and multi-arg probing."""
+        # 1. PEP-604 live UnionType + stringified union expansion
+        arms_live = python_annotation_to_rtypes(str | bytes | None)
+        self.assertEqual(len(arms_live), 3)
+        self.assertIn(dt("Str"), arms_live)
+        self.assertIn(dt("Bytes"), arms_live)
+        self.assertIn(dt("NoneType"), arms_live)
+
+        arms_str = python_annotation_to_rtypes("str | bytes | bytearray | None")
+        self.assertEqual(len(arms_str), 3)  # bytes & bytearray deduplicate to Bytes
+
+        # 2. Union + default positional + keyword-only `*` overload expansion & live TYGAR synthesis
+        def tag_val(x: str | bytes, prefix: str = "p", *, upper: bool = False) -> str:
+            s = x.decode("utf-8") if isinstance(x, bytes) else x
+            out = f"{prefix}:{s}"
+            return out.upper() if upper else out
+
+        ovs = expand_callable_overloads("tag_val", tag_val, max_overloads=12)
+        kinds = {o.kind for o in ovs}
+        self.assertIn("union_arm", kinds)
+        self.assertIn("default_opt", kinds)
+        self.assertIn("kwonly", kinds)
+        self.assertTrue(any("upper={" in o.template for o in ovs))
+
+        # Synthesize `tag_val(b, upper=flag)` over a `bytes` input + `bool` keyword-only arg!
+        cov = PythonCoverageRecorder()
+        cov.start_scope("union_kwonly")
+        env = empty_env()
+        ns: dict[str, Any] = {}
+        tmpls: dict[str, str] = {}
+        env = register_python_callable(env, ns, tmpls, cov, "tag_val", tag_val, max_overloads=12)
+        cov.finish_callable_audit([("tag_val", tag_val)])
+        self.assertEqual(cov.summary()["total_dropped"], 0)
+        self.assertEqual(cov.summary()["total_unvisited"], 0)
+
+        prob = PythonSynthesisProblem(
+            fn_name="format_bytes_flag",
+            param_names=["raw", "flag"],
+            param_types=[dt("Bytes"), dt("Bool")],
+            return_type=dt("Str"),
+            env=env,
+            exec_namespace=ns,
+            symbol_templates=tmpls,
+            worked_io=[((b"abc", True), "P:ABC"), ((b"xyz", False), "p:xyz")],
+            coverage=cov,
+        )
+        res = synthesize_python_api(
+            prob,
+            params=SearchParams(
+                max_application_depth=2,
+                solution_cnt=8,
+                refine_strategy=RefineStrategy.TYGARQ,
+                incremental_solving=True,
+                disable_black=True,
+                disable_copy=True,
+            ),
+        )
+        self.assertGreaterEqual(len(res["verified_solutions"]), 1, f"Union+kwonly failed: {res}")
+        sol_fn = res["verified_solutions"][0]["callable"]
+        self.assertEqual(sol_fn(b"hello", True), "P:HELLO")
+        self.assertEqual(sol_fn(b"hello", False), "p:hello")
+
+        # 3. Variadic `*args` + `**kwargs` overload expansion
+        def join_many(*parts: str) -> str:
+            return "-".join(parts)
+
+        def fmt_kv(base: str, **opts: int) -> str:
+            return base + ":" + ",".join(f"{k}={v}" for k, v in sorted(opts.items()))
+
+        v_ovs = expand_callable_overloads("join_many", join_many, max_overloads=8)
+        self.assertTrue(any(o.kind == "varargs" and "{1}" in o.template for o in v_ovs))
+        kw_ovs = expand_callable_overloads("fmt_kv", fmt_kv, max_overloads=8)
+        self.assertTrue(any(o.kind == "varkwargs" and "**{" in o.template for o in kw_ovs))
+
+        # 4. Multi-arg unannotated live probing (infers concrete 2-arg Int/Str overloads)
+        def unann_comb(a, b):
+            return a + b
+
+        p_ovs = expand_callable_overloads("unann_comb", unann_comb, sample_values=[2, 3, "hi", "!"])
+        self.assertTrue(any(o.kind == "probed" for o in p_ovs))
+        self.assertGreaterEqual(len(p_ovs), 2)
+
+    def test_9_timeout_enforcement_and_standalone_solve_python_task(self) -> None:
+        """Verify strict SearchParams.timeout_s enforcement + standalone solve_python_task & anti-cheat."""
+        import datetime
+        import time
+
+        # (a) Strict timeout check on an impossible deep goal
+        env_t = empty_env()
+        for i in range(6):
+            env_t = add_poly_variable(f"id_{i}", Monotype(fn_type([dt("Int")], dt("Int"))), env_t)
+        env_t = add_argument("x", dt("Int"), env_t)
+        env_t = add_variable("x", dt("Int"), env_t)
+        goal_t = Goal("impossible", env_t, Monotype(FunctionT("x", dt("Int"), dt("Str"))), Program(PHole, ANY_T))
+        t0 = time.monotonic()
+        progs_t, _, _ = synthesize_collect(
+            SearchParams(
+                max_application_depth=6,
+                solution_cnt=1,
+                refine_strategy=RefineStrategy.TYGARQ,
+                incremental_solving=True,
+                timeout_s=0.3,
+            ),
+            goal_t,
+        )
+        self.assertEqual(progs_t, [])
+        self.assertLess(time.monotonic() - t0, 3.0)
+
+        # (b) End-to-end standalone solve_python_task with 1-hop context + anti-cheat guard
+        task_spec = {
+            "fn_name": "clean_b64",
+            "param_names": ["s"],
+            "signature": "def clean_b64(s: str) -> bytes:",
+            "one_hop_context": (
+                "import base64\n"
+                "def clean_b64(s):\n    return b'CHEAT_SHOULD_BE_BLOCKED'\n"
+            ),
+            "verified_train_io": [
+                {"inputs": {"s": "aGVsbG8="}, "output": {"__type__": "bytes", "latin1": "hello"}},
+                {"inputs": {"s": "d29ybGQ="}, "output": {"__type__": "bytes", "latin1": "world"}},
+            ],
+        }
+        out = solve_python_task(task_spec, timeout_s=8.0)
+        self.assertEqual(out["status"], "solved", f"Standalone solve failed: {out}")
+        self.assertEqual(out["coverage_summary"]["total_dropped"], 0)
+        self.assertEqual(out["coverage_summary"]["total_unvisited"], 0)
+        self.assertNotIn("CHEAT_SHOULD_BE_BLOCKED", out["code"])
+        # Verify synthesized code runs cleanly in fresh namespace
+        ns_eval: dict[str, Any] = {"base64": base64}
+        exec(out["code"], ns_eval)
+        self.assertEqual(ns_eval["clean_b64"]("cHl0aG9u"), b"python")
+
+        # (c) Standalone solve on timedelta object (humanize._abs_timedelta shape)
+        td_task = {
+            "fn_name": "_abs_timedelta",
+            "param_names": ["delta"],
+            "signature": "def _abs_timedelta(delta):",
+            "one_hop_context": "import datetime as dt\n",
+            "verified_train_io": [
+                {"inputs": {"delta": datetime.timedelta(seconds=-5)}, "output": datetime.timedelta(seconds=5)},
+                {"inputs": {"delta": datetime.timedelta(seconds=12)}, "output": datetime.timedelta(seconds=12)},
+            ],
+        }
+        out_td = solve_python_task(td_task, timeout_s=8.0)
+        self.assertEqual(out_td["status"], "solved", f"Timedelta solve failed: {out_td}")
+        ns_td: dict[str, Any] = {}
+        exec(out_td["code"], ns_td)
+        self.assertEqual(ns_td["_abs_timedelta"](datetime.timedelta(days=-3)), datetime.timedelta(days=3))
 
 
 if __name__ == "__main__":

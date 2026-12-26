@@ -291,7 +291,7 @@ class Statement:
         arg_names = [str(h.getVar()) for h in self._arg_holes]
 
         if self.is_operator and self.operator_template:
-            expr = self.operator_template.format(*arg_names)
+            expr = self.operator_template.format(*arg_names) if arg_names else self.operator_template
             return f"{lhs_prefix}{expr}\n"
 
         if self.is_property and len(arg_names) == 1:

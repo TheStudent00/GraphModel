@@ -132,10 +132,10 @@ def _parse_sig_params_and_defaults(
 def _build_safe_one_hop_namespace(
     one_hop_context: str,
     target_fn_name: str,
-) -> Tuple[Dict[str, Any], Set[str], List[Tuple[str, Any]], List[Tuple[str, Any]]]:
+) -> Tuple[Dict[str, Any], Set[str], List[Tuple[str, Any, str]], List[Tuple[str, Any]]]:
     """Execute safe non-relative statements in one_hop_context, explicitly blocking target_fn_name.
 
-    Returns (exec_ns, imported_module_names, local_callables, constants_and_patterns).
+    Returns (exec_ns, imported_module_names, call_entries, constants_and_patterns).
     """
     ns: Dict[str, Any] = {"__name__": "__hoogle_one_hop__"}
     imported_mods: Set[str] = set()

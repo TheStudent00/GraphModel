@@ -495,6 +495,14 @@ class PythonPBEVerifier(verifiers.PBEVerifier):
 # ---------------------------------------------------------------------------
 
 
+def _is_bv_type(t: Any) -> bool:
+    return getattr(t, "type_code", None) == exprtypes.TypeCodes.bit_vector_type
+
+
+def _is_py_obj_type(t: Any) -> bool:
+    return getattr(t, "type_code", None) == exprtypes.TypeCodes.python_object_type
+
+
 def _eus_type_to_z3_var(name: str, t: exprtypes.TypeBase) -> Any:
     if t == exprtypes.IntType():
         return z3.Int(name)
@@ -502,9 +510,9 @@ def _eus_type_to_z3_var(name: str, t: exprtypes.TypeBase) -> Any:
         return z3.Bool(name)
     if t == exprtypes.StringType():
         return z3.String(name)
-    if isinstance(t, exprtypes.BitVectorType):
+    if _is_bv_type(t):
         return z3.BitVec(name, t.size)
-    if isinstance(t, exprtypes.PythonObjectType) and t.tag in ("float", "real"):
+    if _is_py_obj_type(t) and t.tag in ("float", "real"):
         return z3.Real(name)
     raise TypeError(f"Type {t.print_string()} is not directly Z3-encodable")
 
@@ -517,10 +525,10 @@ def _py_const_to_z3(val: Any, t: exprtypes.TypeBase) -> Any:
         return z3.IntVal(int(raw))
     if t == exprtypes.StringType():
         return z3.StringVal(str(raw))
-    if isinstance(t, exprtypes.BitVectorType):
+    if _is_bv_type(t):
         v = raw.value if isinstance(raw, BitVector) else int(raw)
         return z3.BitVecVal(v, t.size)
-    if isinstance(t, exprtypes.PythonObjectType) and t.tag in ("float", "real"):
+    if _is_py_obj_type(t) and t.tag in ("float", "real"):
         fr = fractions.Fraction(str(raw)).limit_denominator(10**9)
         return z3.Q(fr.numerator, fr.denominator)
     raise TypeError(f"Constant {raw!r} of type {t.print_string()} is not Z3-encodable")
@@ -533,9 +541,9 @@ def _z3_model_val_to_eus_value(zval: Any, t: exprtypes.TypeBase) -> exprs.Value:
         return exprs.Value(int(zval.as_long()), t)
     if t == exprtypes.StringType():
         return exprs.Value(str(zval.as_string()), t)
-    if isinstance(t, exprtypes.BitVectorType):
+    if _is_bv_type(t):
         return exprs.Value(BitVector(int(zval.as_long()), t.size), t)
-    if isinstance(t, exprtypes.PythonObjectType) and t.tag in ("float", "real"):
+    if _is_py_obj_type(t) and t.tag in ("float", "real"):
         if z3.is_rational_value(zval):
             return exprs.Value(float(zval.numerator_as_long()) / float(zval.denominator_as_long()), t)
         if z3.is_algebraic_value(zval):
@@ -1363,7 +1371,7 @@ def build_automatic_python_grammar(
     for row_in in sample_inputs:
         for val in row_in:
             tv = infer_eus_type(val)
-            if isinstance(tv, exprtypes.PythonObjectType) and tv.tag.startswith("obj:"):
+            if _is_py_obj_type(tv) and tv.tag.startswith("obj:"):
                 cls_t = type(val)
                 if cls_t in seen_custom_types:
                     continue
@@ -1658,7 +1666,7 @@ def synthesize_python_z3_cegis(
                 build_python_callable_spec("z3_scontains", lambda a, b: b in a, (str_t, str_t), bool_t, lambda a: f"({a[1]} in {a[0]})", False, lambda x, y: z3.Contains(x, y)),
             ])
         for st in active_sorts:
-            if isinstance(st, exprtypes.BitVectorType):
+            if _is_bv_type(st):
                 sz = st.size
                 consts.append(BitVector(0, sz))
                 specs.extend([
