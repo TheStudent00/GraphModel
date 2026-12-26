@@ -202,17 +202,21 @@ def main() -> int:
     target_ids = [t["fn_id"] for t in sweep["tasks"]]
     selected = [by_id[fid] for fid in target_ids if fid in by_id]
 
+    print("[TOWER_STEP 1/2] Running standalone zero-LLM SyPet across 30 open-source tasks", flush=True)
     work = [(i + 1, t, args.timeout_s) for i, t in enumerate(selected)]
     results_by_id: Dict[str, Dict[str, Any]] = {}
     with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, int(args.workers))) as ex:
         for r in ex.map(run_one_task, work):
             results_by_id[r["fn_id"]] = r
+            done = len(results_by_id)
             print(
-                f"[{len(results_by_id):2d}/{len(work)}] {r['fn_id']:42s} "
-                f"status={r['status']:7s} train={r['train_passed']}/{r['train_total']} "
+                f"[TOWER_PROGRESS {done}/{len(work)} tasks] {r['fn_id']} "
+                f"status={r['status']} train={r['train_passed']}/{r['train_total']} "
                 f"heldout={r['heldout_passed']}/{r['heldout_total']} t={r['elapsed_s']:.2f}s",
                 flush=True,
             )
+
+    print("[TOWER_STEP 2/2] Rendering locked 6-column progress table and saving summary", flush=True)
 
     ordered = [results_by_id[fid] for fid in target_ids if fid in results_by_id]
     sypet_row = row_from_task_results(
