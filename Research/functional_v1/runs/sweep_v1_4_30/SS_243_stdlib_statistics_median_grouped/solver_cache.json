@@ -10,5 +10,97 @@
     "fn_name": "median_grouped",
     "error": "unsupported_param_type:interval",
     "seam_reports": []
+  },
+  "llm_seam_v13::43eddc80b26245a3beb4a874a2e89e27dfe3f9382756625f72d613df035b3bf8": {
+    "ok": false,
+    "fn_name": "median_grouped",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "data_list",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "data_floats",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "n",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "len(data_floats)",
+        "python_code": "def median_grouped__n(data_floats):\n    return len(data_floats)",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "sorted_data",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "half_n",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "(n // n)",
+        "python_code": "def median_grouped__half_n(n):\n    return n // n",
+        "distinguishing_witness": {
+          "n": -2
+        },
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "median_index",
+        "status": "AMBIGUOUS",
+        "survivor_count": 4,
+        "selected_expr": "(half_n % 2)",
+        "python_code": "def median_grouped__median_index(half_n):\n    return half_n % 2",
+        "distinguishing_witness": {
+          "half_n": -2
+        },
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "median_value",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": true,
+    "cache_hit": false
   }
 }

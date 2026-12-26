@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "f0442f3c980622fee81656ab2d76dd8f99abdd3fedb85ef54285c593b3e4a40e": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"data_list\",\n      \"inputs\": {\n        \"data\": \"str\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"str_rsplit_right\"\n      ],\n      \"literals\": [\n        \".\"\n      ],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"data\": \"1.2.3\"\n          },\n          \"expected\": [\"1\", \"2\", \"3\"]\n        }\n      ]\n    },\n    {\n      \"var\": \"data_floats\",\n      \"inputs\": {\n        \"data_list\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"str_val\",\n        \"float\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"data_list\": [\"1\", \"2\", \"3\"]\n          },\n          \"expected\": [1.0, 2.0, 3.0]\n        }\n      ]\n    },\n    {\n      \"var\": \"n\",\n      \"inputs\": {\n        \"data_floats\": \"list\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"list_len\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"data_floats\": [1.0, 2.0, 3.0]\n          },\n          \"expected\": 3\n        }\n      ]\n    },\n    {\n      \"var\": \"sorted_data\",\n      \"inputs\": {\n        \"data_floats\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"sorted\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"data_floats\": [1.0, 2.0, 3.0]\n          },\n          \"expected\": [1.0, 2.0, 3.0]\n        }\n      ]\n    },\n    {\n      \"var\": \"half_n\",\n      \"inputs\": {\n        \"n\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"floordiv\"\n      ],\n      \"literals\": [\n        2\n      ],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"n\": 3\n          },\n          \"expected\": 1\n        }\n      ]\n    },\n    {\n      \"var\": \"median_index\",\n      \"inputs\": {\n        \"half_n\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"add\",\n        \"mod\"\n      ],\n      \"literals\": [\n        1,\n        2\n      ],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"half_n\": 1\n          },\n          \"expected\": 1\n        }\n      ]\n    },\n    {\n      \"var\": \"median_value\",\n      \"inputs\": {\n        \"sorted_data\": \"list\",\n        \"median_index\": \"int\"\n      },\n      \"output_type\": \"float\",\n      \"ops\": [\n        \"itemgetter\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"sorted_data\": [1.0, 2.0, 3.0],\n            \"median_index\": 1\n          },\n          \"expected\": 2.0\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"median_value\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01113",
+      "latent://L_01111",
+      "latent://L_01114",
+      "latent://L_01110",
+      "latent://L_01109"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01113": 1.986804,
+      "latent://L_01111": 1.986804,
+      "latent://L_01114": 1.795673,
+      "latent://L_01110": 1.5625,
+      "latent://L_01109": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        85,
+        0.686527
+      ],
+      [
+        85,
+        262,
+        0.686527
+      ],
+      [
+        262,
+        305,
+        0.58538
+      ],
+      [
+        305,
+        1767,
+        0.446287
+      ],
+      [
+        1767,
+        1905,
+        0.417423
+      ],
+      [
+        2150,
+        2158,
+        0.686527
+      ],
+      [
+        2158,
+        2166,
+        0.686527
+      ],
+      [
+        2166,
+        2174,
+        0.58538
+      ],
+      [
+        2174,
+        2182,
+        0.446287
+      ],
+      [
+        2182,
+        2190,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 60800.94
   }
 }
