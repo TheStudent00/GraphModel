@@ -38,5 +38,84 @@
       }
     ],
     "extracted_helpers": []
+  },
+  "llm_seam_v13::65dc5b8253c90b1341c9ca201af26f5db1382698198e4789beeea0afd756357f": {
+    "ok": false,
+    "fn_name": "_truncate_visible",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "visible_count",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "prefix",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "llm_seam_v13::ee7f42de8c3f80783770096175d1ad7e5c8ff3f91b882d4cc6de208cde48da0d": {
+    "ok": true,
+    "fn_name": "_truncate_visible",
+    "composed_code": "def _truncate_visible(text, n):\n    visible_count = (0 if (text in f\"{n},{n}\") else n)\n    return text[:visible_count]",
+    "seam_reports": [
+      {
+        "var": "visible_count",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(0 if (text in f\"{n},{n}\") else n)",
+        "python_code": "def _truncate_visible__visible_count(text, n):\n    return 0 if text in f'{n},{n}' else n",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::7534f4be0274870c97c80e705895c6e66e82b9215bb3da24a72b47fb735cd217": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 17,
+        "branch_count": 5,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 19
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, char, n: int) -> tuple:\n    visible_count, escape_sequence, result = acc_state\n    if char == '\\x1b':\n        escape_sequence = True\n    elif escape_sequence and char.isprintable():\n        return (visible_count, escape_sequence, result)\n    elif char == 'm':\n        escape_sequence = False\n    elif visible_count < n:\n        result.append(char)\n        visible_count += 1\n    else:\n        break\n    return (visible_count, escape_sequence, result)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    escape_sequence = False\n    result = []\n    acc_state = (visible_count, escape_sequence, result)\n    for char in text:\n        acc_state = _truncate_visible_step(acc_state, char, n)\n    visible_count, escape_sequence, result = acc_state\n    return ''.join(result)\n"
   }
 }
