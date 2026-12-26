@@ -384,6 +384,22 @@ def solve_python_task(
     exec_ns, imported_mods, reflected_callables, reflected_consts = _build_safe_one_hop_namespace(
         one_hop_context, fn_name
     )
+    if task_spec.get("extra_namespace"):
+        for k, v in dict(task_spec["extra_namespace"]).items():
+            if k != fn_name:
+                exec_ns.setdefault(k, v)
+    if task_spec.get("extra_callables"):
+        for cname, cfn, call_expr in task_spec["extra_callables"]:
+            if cname != fn_name and callable(cfn):
+                reflected_callables.append((cname, cfn, call_expr))
+                exec_ns.setdefault(cname, cfn)
+    excluded_names = set(task_spec.get("excluded_callables") or ())
+    if excluded_names:
+        reflected_callables = [
+            (cn, cf, ce)
+            for (cn, cf, ce) in reflected_callables
+            if cn not in excluded_names and ce not in excluded_names and getattr(cf, "__name__", "") not in excluded_names
+        ]
     param_names, ann_map, defaults_map, has_optional = _parse_sig_params_and_defaults(
         signature, task_spec.get("param_names") or [], exec_ns
     )
@@ -650,6 +666,8 @@ def solve_python_task(
     accepted_fns: List[Callable[..., Any]] = []
     raw_checked = 0
     found_code = ""
+    crashed_callables: Dict[str, List[str]] = {}
+    partial_candidates: List[Dict[str, Any]] = []
     close_kind: Optional[CloseStatusKind] = None
     deadline = t0 + timeout_s
 
@@ -685,6 +703,28 @@ def solve_python_task(
                     # Immediately signal producer thread to halt cleanly
                     setattr(sp, "_stop_flag", True)
                     break
+            elif raw_checked <= 40:
+                src_p, fn_p = _compile(msg.program)
+                if fn_p is not None and src_p:
+                    hits = 0
+                    errs: List[str] = []
+                    for args_t, exp_v in worked_io:
+                        try:
+                            got_v = fn_p(*args_t)
+                            if got_v == exp_v and type(got_v) is type(exp_v):
+                                hits += 1
+                        except Exception as exc_p:
+                            errs.append(type(exc_p).__name__)
+                    if hits > 0 and len(partial_candidates) < 6:
+                        partial_candidates.append({"code": src_p, "hits": hits, "total": len(worked_io)})
+                    elif errs and len(errs) == len(worked_io):
+                        try:
+                            for n_ast in ast.walk(ast.parse(src_p)):
+                                if isinstance(n_ast, ast.Call):
+                                    callee = ast.unparse(n_ast.func)
+                                    crashed_callables.setdefault(callee, []).extend(errs)
+                        except Exception:
+                            pass
         elif isinstance(msg, MesgClose):
             close_kind = msg.status.kind
             break
@@ -724,6 +764,8 @@ def solve_python_task(
             "return_type": repr(return_type),
             "close_status": close_kind.value if close_kind else None,
             "error": str(synth_exc[0]) if synth_exc else None,
+            "crashed_callables": {k: sorted(set(v)) for k, v in crashed_callables.items()},
+            "partial_candidates": partial_candidates,
             **stats_dict,
         },
         "coverage_summary": cov_summary,
