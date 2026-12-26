@@ -1,0 +1,909 @@
+{
+  "fn_id": "SS_045_packaging__strip_auth_from_netloc",
+  "package": "packaging",
+  "task_node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 16
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::packaging",
+            "score": 0.917457
+          }
+        ],
+        "selected": [
+          "pkg::packaging"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+            "score": 1.15
+          },
+          {
+            "node_id": "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+            "score": 0.676631
+          },
+          {
+            "node_id": "ctx::SS_045_packaging__strip_auth_from_netloc",
+            "score": 0.666271
+          }
+        ],
+        "selected": [
+          "task::SS_045_packaging__strip_auth_from_netloc",
+          "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+          "ctx::SS_045_packaging__strip_auth_from_netloc"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::packaging",
+      "task::SS_045_packaging__strip_auth_from_netloc",
+      "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+      "ctx::SS_045_packaging__strip_auth_from_netloc"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00436",
+      "latent://L_00439",
+      "latent://L_00441",
+      "latent://L_00434",
+      "latent://L_00438",
+      "latent://L_00440",
+      "latent://L_00437",
+      "latent://L_00444",
+      "latent://L_00433",
+      "latent://L_00432",
+      "latent://L_00443",
+      "latent://L_00445",
+      "latent://L_00446",
+      "latent://L_00442"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00436": 1.986804,
+      "latent://L_00439": 1.986804,
+      "latent://L_00441": 1.986804,
+      "latent://L_00434": 1.986804,
+      "latent://L_00438": 1.986804,
+      "latent://L_00440": 1.986804,
+      "latent://L_00437": 1.795673,
+      "latent://L_00444": 1.795673,
+      "latent://L_00433": 1.5625,
+      "latent://L_00432": 1.518045,
+      "latent://L_00443": 0.6875,
+      "latent://L_00445": 0.6875,
+      "latent://L_00446": 0.6875,
+      "latent://L_00442": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+        "latent_id": "latent://L_00435",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return netloc\n        if _PEP610_USER_PASS_ENV_VARS_REGEX.match(user_info):\n            return netloc\n    return netloc.rsplit('@', 1)[-1]\n```",
+    "latent_ids_used": [
+      "latent://L_00436",
+      "latent://L_00439",
+      "latent://L_00441",
+      "latent://L_00434",
+      "latent://L_00438",
+      "latent://L_00440",
+      "latent://L_00437",
+      "latent://L_00444",
+      "latent://L_00433",
+      "latent://L_00432",
+      "latent://L_00443",
+      "latent://L_00445",
+      "latent://L_00446",
+      "latent://L_00442"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00436": 1.986804,
+      "latent://L_00439": 1.986804,
+      "latent://L_00441": 1.986804,
+      "latent://L_00434": 1.986804,
+      "latent://L_00438": 1.986804,
+      "latent://L_00440": 1.986804,
+      "latent://L_00437": 1.795673,
+      "latent://L_00444": 1.795673,
+      "latent://L_00433": 1.5625,
+      "latent://L_00432": 1.518045,
+      "latent://L_00443": 0.6875,
+      "latent://L_00445": 0.6875,
+      "latent://L_00446": 0.6875,
+      "latent://L_00442": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        74,
+        0.686527
+      ],
+      [
+        74,
+        142,
+        0.686527
+      ],
+      [
+        142,
+        207,
+        0.686527
+      ],
+      [
+        207,
+        407,
+        0.686527
+      ],
+      [
+        407,
+        417,
+        0.686527
+      ],
+      [
+        417,
+        427,
+        0.686527
+      ],
+      [
+        427,
+        479,
+        0.58538
+      ],
+      [
+        479,
+        504,
+        0.58538
+      ],
+      [
+        504,
+        601,
+        0.446287
+      ],
+      [
+        601,
+        714,
+        0.417423
+      ],
+      [
+        714,
+        723,
+        -0.374693
+      ],
+      [
+        723,
+        739,
+        -0.374693
+      ],
+      [
+        1030,
+        1038,
+        0.686527
+      ],
+      [
+        1038,
+        1046,
+        0.686527
+      ],
+      [
+        1046,
+        1054,
+        0.686527
+      ],
+      [
+        1054,
+        1062,
+        0.686527
+      ],
+      [
+        1062,
+        1070,
+        0.686527
+      ],
+      [
+        1070,
+        1078,
+        0.686527
+      ],
+      [
+        1078,
+        1086,
+        0.58538
+      ],
+      [
+        1086,
+        1094,
+        0.58538
+      ],
+      [
+        1094,
+        1102,
+        0.446287
+      ],
+      [
+        1102,
+        1110,
+        0.417423
+      ],
+      [
+        1110,
+        1117,
+        -0.374693
+      ],
+      [
+        1117,
+        1125,
+        -0.374693
+      ],
+      [
+        1125,
+        1132,
+        -0.374693
+      ],
+      [
+        1132,
+        1133,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 13916.51,
+    "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return netloc\n        if _PEP610_USER_PASS_ENV_VARS_REGEX.match(user_info):\n            return netloc\n    return netloc.rsplit('@', 1)[-1]",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00434",
+          "latent://L_00433",
+          "latent://L_00432"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00434": 1.986804,
+          "latent://L_00433": 1.5625,
+          "latent://L_00432": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00434",
+          "latent://L_00433",
+          "latent://L_00432"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00434": 1.986804,
+          "latent://L_00433": 1.5625,
+          "latent://L_00432": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            218,
+            0.686527
+          ],
+          [
+            218,
+            315,
+            0.446287
+          ],
+          [
+            315,
+            428,
+            0.417423
+          ],
+          [
+            496,
+            504,
+            0.686527
+          ],
+          [
+            504,
+            512,
+            0.446287
+          ],
+          [
+            512,
+            520,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 9358.16,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": null
+      },
+      "abundant_verifier": {
+        "passed": 18,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::cegis_r0",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "_strip_auth_from_netloc",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "has_auth",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:2:t2",
+                "trace:5:t5"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "netloc_no_auth",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:2:t2"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00436",
+          "latent://L_00439",
+          "latent://L_00441",
+          "latent://L_00434",
+          "latent://L_00438",
+          "latent://L_00440",
+          "latent://L_00437",
+          "latent://L_00444",
+          "latent://L_00433",
+          "latent://L_00432",
+          "latent://L_00443",
+          "latent://L_00445",
+          "latent://L_00446",
+          "latent://L_00442"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00436": 1.986804,
+          "latent://L_00439": 1.986804,
+          "latent://L_00441": 1.986804,
+          "latent://L_00434": 1.986804,
+          "latent://L_00438": 1.986804,
+          "latent://L_00440": 1.986804,
+          "latent://L_00437": 1.795673,
+          "latent://L_00444": 1.795673,
+          "latent://L_00433": 1.5625,
+          "latent://L_00432": 1.518045,
+          "latent://L_00443": 0.6875,
+          "latent://L_00445": 0.6875,
+          "latent://L_00446": 0.6875,
+          "latent://L_00442": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00435",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return netloc\n        if _PEP610_USER_PASS_ENV_VARS_REGEX.match(user_info):\n            return netloc\n    return netloc.rsplit('@', 1)[-1]\n```",
+        "latent_ids_used": [
+          "latent://L_00436",
+          "latent://L_00439",
+          "latent://L_00441",
+          "latent://L_00434",
+          "latent://L_00438",
+          "latent://L_00440",
+          "latent://L_00437",
+          "latent://L_00444",
+          "latent://L_00433",
+          "latent://L_00432",
+          "latent://L_00443",
+          "latent://L_00445",
+          "latent://L_00446",
+          "latent://L_00442"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00436": 1.986804,
+          "latent://L_00439": 1.986804,
+          "latent://L_00441": 1.986804,
+          "latent://L_00434": 1.986804,
+          "latent://L_00438": 1.986804,
+          "latent://L_00440": 1.986804,
+          "latent://L_00437": 1.795673,
+          "latent://L_00444": 1.795673,
+          "latent://L_00433": 1.5625,
+          "latent://L_00432": 1.518045,
+          "latent://L_00443": 0.6875,
+          "latent://L_00445": 0.6875,
+          "latent://L_00446": 0.6875,
+          "latent://L_00442": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            207,
+            0.686527
+          ],
+          [
+            207,
+            407,
+            0.686527
+          ],
+          [
+            407,
+            417,
+            0.686527
+          ],
+          [
+            417,
+            427,
+            0.686527
+          ],
+          [
+            427,
+            479,
+            0.58538
+          ],
+          [
+            479,
+            504,
+            0.58538
+          ],
+          [
+            504,
+            601,
+            0.446287
+          ],
+          [
+            601,
+            714,
+            0.417423
+          ],
+          [
+            714,
+            723,
+            -0.374693
+          ],
+          [
+            723,
+            739,
+            -0.374693
+          ],
+          [
+            1030,
+            1038,
+            0.686527
+          ],
+          [
+            1038,
+            1046,
+            0.686527
+          ],
+          [
+            1046,
+            1054,
+            0.686527
+          ],
+          [
+            1054,
+            1062,
+            0.686527
+          ],
+          [
+            1062,
+            1070,
+            0.686527
+          ],
+          [
+            1070,
+            1078,
+            0.686527
+          ],
+          [
+            1078,
+            1086,
+            0.58538
+          ],
+          [
+            1086,
+            1094,
+            0.58538
+          ],
+          [
+            1094,
+            1102,
+            0.446287
+          ],
+          [
+            1102,
+            1110,
+            0.417423
+          ],
+          [
+            1110,
+            1117,
+            -0.374693
+          ],
+          [
+            1117,
+            1125,
+            -0.374693
+          ],
+          [
+            1125,
+            1132,
+            -0.374693
+          ],
+          [
+            1132,
+            1133,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 13916.51,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return netloc\n        if _PEP610_USER_PASS_ENV_VARS_REGEX.match(user_info):\n            return netloc\n    return netloc.rsplit('@', 1)[-1]",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 7,
+        "train_total": 7,
+        "passed": 7,
+        "total": 7,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": null
+      },
+      "abundant_verifier": {
+        "passed": 32,
+        "total": 32,
+        "counterexample": null
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "_strip_auth_from_netloc",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "has_auth",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:2:t2",
+            "trace:5:t5"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "netloc_no_auth",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:2:t2"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "solver_rescue_runs": 3,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -71
+      ],
+      "round": 1,
+      "source": "llm_round",
+      "work_passed": 7,
+      "work_total": 7,
+      "pool_passed": 32,
+      "pool_total": 32
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+    "designation": "node",
+    "super_node_id": "pkg::packaging",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_045_packaging__strip_auth_from_netloc",
+      "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cegis_cx_1_r0",
+      "neg::SS_045_packaging__strip_auth_from_netloc::cegis_r0",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r0_struct",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cegis_cx_2_sol_r0_0",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r1_struct",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cegis_cx_3_sol_r0_1",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r2_struct",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r2",
+      "neg::SS_045_packaging__strip_auth_from_netloc::unsat_r2",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r2_rev1"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.067137,
+      0.086562,
+      0.019312,
+      -0.117665,
+      0.050066,
+      -0.055079,
+      -0.035634,
+      0.242579,
+      0.060833,
+      0.064476,
+      -0.093385,
+      -0.104329,
+      0.110034,
+      0.046778,
+      -0.08764,
+      0.03952,
+      -0.040777,
+      -0.020371,
+      -0.130861,
+      -0.087829,
+      0.114602,
+      0.229886,
+      -0.194569,
+      -0.041532,
+      -0.020164,
+      0.090748,
+      -0.130636,
+      -0.084715,
+      0.009839,
+      -0.014622,
+      -0.100491,
+      0.049265,
+      -0.072506,
+      -0.064649,
+      0.029613,
+      0.15641,
+      -0.04383,
+      0.081015,
+      0.354124,
+      0.047876,
+      0.00024,
+      -0.047496,
+      -0.087416,
+      0.089504,
+      -0.14626,
+      0.065012,
+      0.141006,
+      -0.000171,
+      -0.340677,
+      -0.086072,
+      0.022951,
+      0.048756,
+      -0.013001,
+      -0.028666,
+      -0.068479,
+      0.098882,
+      0.117158,
+      -0.221587,
+      -0.215587,
+      -0.108318,
+      -0.374482,
+      0.015491,
+      -0.169978,
+      0.111002
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "adddf2c47393712bd5dece9c85b02633886b8f61693f8bd8e3ba786ba51d38b3",
+      "3106e3ece81b430b17b089c67ecd4cca3ba64ce886f1e6a502d16406812b2982"
+    ],
+    "anchor_summary": "def _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
