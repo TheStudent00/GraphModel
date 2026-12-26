@@ -400,5 +400,1048 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "98775311ec94bbefc398127c6f3c13affa33d14c04b911a69c168751d69a5db5": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"p0_is_valid_ip\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"a1.2.3x3\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"1a1.2.3x\"}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"p0_is_valid_ip_or_prefix\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\", \"1.2.3\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"a1.2.3x3\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"1a1.2.3x\"}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"p0_is_valid_ip_or_prefix_or_edge\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\", \"1.2.3\", \"1.2.3x\", \"a1.2.3\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"a1.2.3x3\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"1a1.2.3x\"}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"p1_abs\",\n      \"inputs\": {\"p1\": \"float\"},\n      \"output_type\": \"float\",\n      \"ops\": [\"abs_val\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p1\": -9.0}, \"expected\": 9.0},\n        {\"inputs\": {\"p1\": 125.3483}, \"expected\": 125.3483},\n        {\"inputs\": {\"p1\": 136.7}, \"expected\": 136.7}\n      ]\n    },\n    {\n      \"var\": \"p1_scaled\",\n      \"inputs\": {\"p1_abs\": \"float\"},\n      \"output_type\": \"float\",\n      \"ops\": [\"mul\"],\n      \"literals\": [0.008],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p1_abs\": 9.0}, \"expected\": 0.072},\n        {\"inputs\": {\"p1_abs\": 125.3483}, \"expected\": 1.0027864},\n        {\"inputs\": {\"p1_abs\": 136.7}, \"expected\": 1.0936}\n      ]\n    },\n    {\n      \"var\": \"p1_scaled_neg\",\n      \"inputs\": {\"p1_scaled\": \"float\"},\n      \"output_type\": \"float\",\n      \"ops\": [\"neg\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p1_scaled\": 0.072}, \"expected\": -0.072},\n        {\"inputs\": {\"p1_scaled\": 1.0027864}, \"expected\": -1.0027864},\n        {\"inputs\": {\"p1_scaled\": 1.0936}, \"expected\": -1.0936}\n      ]\n    },\n    {\n      \"var\": \"p1_scaled_neg_if_ip\",\n      \"inputs\": {\"p0_is_valid_ip\": \"bool\", \"p1_scaled_neg\": \"float\"},\n      \"output_type\": \"float\",\n      \"ops\": [\"if_else_int\"],\n      \"literals\": [0.0],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0_is_valid_ip\": true, \"p1_scaled_neg\": -0.072}, \"expected\": -0.072},\n        {\"inputs\": {\"p0_is_valid_ip\": false, \"p1_scaled_neg\": -1.0027864}, \"expected\": 0.0},\n        {\"inputs\": {\"p0_is_valid_ip\": false, \"p1_scaled_neg\": -1.0936}, \"expected\": 0.0}\n      ]\n    },\n    {\n      \"var\": \"p1_scaled_neg_if_ip_or_prefix\",\n      \"inputs\": {\"p0_is_valid_ip_or_prefix\": \"bool\", \"p1_scaled_neg\": \"float\"},\n      \"output_type\": \"float\",\n      \"ops\": [\"if_else_int\"],\n      \"literals\": [0.0],\n      \"max_ops\": 1,",
+    "latent_ids_used": [
+      "latent://L_00188",
+      "latent://L_00178",
+      "latent://L_00176",
+      "latent://L_00184",
+      "latent://L_00186",
+      "latent://L_00189",
+      "latent://L_00179",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00185"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00188": 1.986804,
+      "latent://L_00178": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00184": 1.986804,
+      "latent://L_00186": 1.986804,
+      "latent://L_00189": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875,
+      "latent://L_00185": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        183,
+        0.686527
+      ],
+      [
+        183,
+        263,
+        0.686527
+      ],
+      [
+        263,
+        448,
+        0.686527
+      ],
+      [
+        448,
+        473,
+        0.686527
+      ],
+      [
+        473,
+        492,
+        0.686527
+      ],
+      [
+        492,
+        638,
+        0.58538
+      ],
+      [
+        638,
+        693,
+        0.58538
+      ],
+      [
+        693,
+        779,
+        0.58538
+      ],
+      [
+        779,
+        895,
+        0.446287
+      ],
+      [
+        895,
+        978,
+        0.417423
+      ],
+      [
+        978,
+        994,
+        -0.374693
+      ],
+      [
+        994,
+        1017,
+        -0.374693
+      ],
+      [
+        1263,
+        1271,
+        0.686527
+      ],
+      [
+        1271,
+        1279,
+        0.686527
+      ],
+      [
+        1279,
+        1287,
+        0.686527
+      ],
+      [
+        1287,
+        1295,
+        0.686527
+      ],
+      [
+        1295,
+        1303,
+        0.686527
+      ],
+      [
+        1303,
+        1311,
+        0.58538
+      ],
+      [
+        1311,
+        1319,
+        0.58538
+      ],
+      [
+        1319,
+        1327,
+        0.58538
+      ],
+      [
+        1327,
+        1335,
+        0.446287
+      ],
+      [
+        1335,
+        1343,
+        0.417423
+      ],
+      [
+        1343,
+        1351,
+        -0.374693
+      ],
+      [
+        1351,
+        1359,
+        -0.374693
+      ],
+      [
+        1359,
+        1367,
+        -0.374693
+      ],
+      [
+        1367,
+        1375,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 89574.98
+  },
+  "210176028a1e7545c11da82d4c64f5a030da6eaf3e7580876f51580d826de0c7": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif p0.startswith('a') or p0.startswith('1a'):\n        return -p1 / 2.0\n    else:\n        return p1\n```",
+    "latent_ids_used": [
+      "latent://L_00188",
+      "latent://L_00178",
+      "latent://L_00176",
+      "latent://L_00184",
+      "latent://L_00186",
+      "latent://L_00189",
+      "latent://L_00179",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00185"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00188": 1.986804,
+      "latent://L_00178": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00184": 1.986804,
+      "latent://L_00186": 1.986804,
+      "latent://L_00189": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875,
+      "latent://L_00185": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        184,
+        0.686527
+      ],
+      [
+        184,
+        264,
+        0.686527
+      ],
+      [
+        264,
+        449,
+        0.686527
+      ],
+      [
+        449,
+        474,
+        0.686527
+      ],
+      [
+        474,
+        493,
+        0.686527
+      ],
+      [
+        493,
+        639,
+        0.58538
+      ],
+      [
+        639,
+        694,
+        0.58538
+      ],
+      [
+        694,
+        780,
+        0.58538
+      ],
+      [
+        780,
+        896,
+        0.446287
+      ],
+      [
+        896,
+        979,
+        0.417423
+      ],
+      [
+        979,
+        995,
+        -0.374693
+      ],
+      [
+        995,
+        1018,
+        -0.374693
+      ],
+      [
+        1297,
+        1305,
+        0.686527
+      ],
+      [
+        1305,
+        1313,
+        0.686527
+      ],
+      [
+        1313,
+        1321,
+        0.686527
+      ],
+      [
+        1321,
+        1329,
+        0.686527
+      ],
+      [
+        1329,
+        1337,
+        0.686527
+      ],
+      [
+        1337,
+        1345,
+        0.58538
+      ],
+      [
+        1345,
+        1353,
+        0.58538
+      ],
+      [
+        1353,
+        1361,
+        0.58538
+      ],
+      [
+        1361,
+        1369,
+        0.446287
+      ],
+      [
+        1369,
+        1377,
+        0.417423
+      ],
+      [
+        1377,
+        1385,
+        -0.374693
+      ],
+      [
+        1385,
+        1393,
+        -0.374693
+      ],
+      [
+        1393,
+        1401,
+        -0.374693
+      ],
+      [
+        1401,
+        1409,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 6145.37,
+    "code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif p0.startswith('a') or p0.startswith('1a'):\n        return -p1 / 2.0\n    else:\n        return p1",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "5d95cff3d0e83aa62964c334ed005eea303107ae82a4629c3183516a7c076ccf": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif 'a' in p0 or 'x' in p0:\n        return -p1 / 2.0\n    else:\n        return p1\n```",
+    "latent_ids_used": [
+      "latent://L_00188",
+      "latent://L_00178",
+      "latent://L_00191",
+      "latent://L_00176",
+      "latent://L_00184",
+      "latent://L_00186",
+      "latent://L_00189",
+      "latent://L_00179",
+      "latent://L_00192",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00185"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00188": 1.986804,
+      "latent://L_00178": 1.986804,
+      "latent://L_00191": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00184": 1.986804,
+      "latent://L_00186": 1.986804,
+      "latent://L_00189": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875,
+      "latent://L_00185": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        184,
+        0.686527
+      ],
+      [
+        184,
+        264,
+        0.686527
+      ],
+      [
+        264,
+        346,
+        0.686527
+      ],
+      [
+        346,
+        531,
+        0.686527
+      ],
+      [
+        531,
+        556,
+        0.686527
+      ],
+      [
+        556,
+        575,
+        0.686527
+      ],
+      [
+        575,
+        721,
+        0.58538
+      ],
+      [
+        721,
+        776,
+        0.58538
+      ],
+      [
+        776,
+        833,
+        0.58538
+      ],
+      [
+        833,
+        919,
+        0.58538
+      ],
+      [
+        919,
+        1035,
+        0.446287
+      ],
+      [
+        1035,
+        1118,
+        0.417423
+      ],
+      [
+        1118,
+        1134,
+        -0.374693
+      ],
+      [
+        1134,
+        1157,
+        -0.374693
+      ],
+      [
+        1428,
+        1436,
+        0.686527
+      ],
+      [
+        1436,
+        1444,
+        0.686527
+      ],
+      [
+        1444,
+        1452,
+        0.686527
+      ],
+      [
+        1452,
+        1460,
+        0.686527
+      ],
+      [
+        1460,
+        1468,
+        0.686527
+      ],
+      [
+        1468,
+        1476,
+        0.686527
+      ],
+      [
+        1476,
+        1484,
+        0.58538
+      ],
+      [
+        1484,
+        1492,
+        0.58538
+      ],
+      [
+        1492,
+        1500,
+        0.58538
+      ],
+      [
+        1500,
+        1508,
+        0.58538
+      ],
+      [
+        1508,
+        1516,
+        0.446287
+      ],
+      [
+        1516,
+        1524,
+        0.417423
+      ],
+      [
+        1524,
+        1532,
+        -0.374693
+      ],
+      [
+        1532,
+        1540,
+        -0.374693
+      ],
+      [
+        1540,
+        1548,
+        -0.374693
+      ],
+      [
+        1548,
+        1556,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 6297.28,
+    "code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif 'a' in p0 or 'x' in p0:\n        return -p1 / 2.0\n    else:\n        return p1",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "5e38e5ece0528d3c1e6a8987e666e208527526fe9b8685dee6c0b63dbb4f7e11": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif 'a' in p0 or 'x' in p0:\n        return -p1 / 2.0\n    else:\n        return 1.0\n```",
+    "latent_ids_used": [
+      "latent://L_00188",
+      "latent://L_00178",
+      "latent://L_00191",
+      "latent://L_00194",
+      "latent://L_00176",
+      "latent://L_00184",
+      "latent://L_00186",
+      "latent://L_00189",
+      "latent://L_00179",
+      "latent://L_00192",
+      "latent://L_00195",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00185"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00188": 1.986804,
+      "latent://L_00178": 1.986804,
+      "latent://L_00191": 1.986804,
+      "latent://L_00194": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00184": 1.986804,
+      "latent://L_00186": 1.986804,
+      "latent://L_00189": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00195": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875,
+      "latent://L_00185": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        184,
+        0.686527
+      ],
+      [
+        184,
+        264,
+        0.686527
+      ],
+      [
+        264,
+        346,
+        0.686527
+      ],
+      [
+        346,
+        428,
+        0.686527
+      ],
+      [
+        428,
+        613,
+        0.686527
+      ],
+      [
+        613,
+        638,
+        0.686527
+      ],
+      [
+        638,
+        657,
+        0.686527
+      ],
+      [
+        657,
+        803,
+        0.58538
+      ],
+      [
+        803,
+        858,
+        0.58538
+      ],
+      [
+        858,
+        915,
+        0.58538
+      ],
+      [
+        915,
+        972,
+        0.58538
+      ],
+      [
+        972,
+        1058,
+        0.58538
+      ],
+      [
+        1058,
+        1174,
+        0.446287
+      ],
+      [
+        1174,
+        1257,
+        0.417423
+      ],
+      [
+        1257,
+        1273,
+        -0.374693
+      ],
+      [
+        1273,
+        1296,
+        -0.374693
+      ],
+      [
+        1567,
+        1575,
+        0.686527
+      ],
+      [
+        1575,
+        1583,
+        0.686527
+      ],
+      [
+        1583,
+        1591,
+        0.686527
+      ],
+      [
+        1591,
+        1599,
+        0.686527
+      ],
+      [
+        1599,
+        1607,
+        0.686527
+      ],
+      [
+        1607,
+        1615,
+        0.686527
+      ],
+      [
+        1615,
+        1623,
+        0.686527
+      ],
+      [
+        1623,
+        1631,
+        0.58538
+      ],
+      [
+        1631,
+        1639,
+        0.58538
+      ],
+      [
+        1639,
+        1647,
+        0.58538
+      ],
+      [
+        1647,
+        1655,
+        0.58538
+      ],
+      [
+        1655,
+        1663,
+        0.58538
+      ],
+      [
+        1663,
+        1671,
+        0.446287
+      ],
+      [
+        1671,
+        1679,
+        0.417423
+      ],
+      [
+        1679,
+        1687,
+        -0.374693
+      ],
+      [
+        1687,
+        1695,
+        -0.374693
+      ],
+      [
+        1695,
+        1703,
+        -0.374693
+      ],
+      [
+        1703,
+        1711,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 6453.09,
+    "code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif 'a' in p0 or 'x' in p0:\n        return -p1 / 2.0\n    else:\n        return 1.0",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "edcfab8389e95d8e043e13bb092c3a7325e812604c054dcb62e595d35e9cdacc": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif p0 == '1.2.3':\n        return p1\n    elif p0 == '1.2.3x':\n        return p1 * 1.5\n    elif p0 == 'a1.2.3':\n        return p1 * 1.5\n    else:\n        return 1.0\n```",
+    "latent_ids_used": [
+      "latent://L_00188",
+      "latent://L_00178",
+      "latent://L_00191",
+      "latent://L_00194",
+      "latent://L_00197",
+      "latent://L_00176",
+      "latent://L_00184",
+      "latent://L_00186",
+      "latent://L_00189",
+      "latent://L_00179",
+      "latent://L_00192",
+      "latent://L_00195",
+      "latent://L_00198",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00185"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00188": 1.986804,
+      "latent://L_00178": 1.986804,
+      "latent://L_00191": 1.986804,
+      "latent://L_00194": 1.986804,
+      "latent://L_00197": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00184": 1.986804,
+      "latent://L_00186": 1.986804,
+      "latent://L_00189": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00195": 1.795673,
+      "latent://L_00198": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875,
+      "latent://L_00185": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        184,
+        0.686527
+      ],
+      [
+        184,
+        264,
+        0.686527
+      ],
+      [
+        264,
+        346,
+        0.686527
+      ],
+      [
+        346,
+        428,
+        0.686527
+      ],
+      [
+        428,
+        510,
+        0.686527
+      ],
+      [
+        510,
+        695,
+        0.686527
+      ],
+      [
+        695,
+        720,
+        0.686527
+      ],
+      [
+        720,
+        739,
+        0.686527
+      ],
+      [
+        739,
+        885,
+        0.58538
+      ],
+      [
+        885,
+        940,
+        0.58538
+      ],
+      [
+        940,
+        997,
+        0.58538
+      ],
+      [
+        997,
+        1054,
+        0.58538
+      ],
+      [
+        1054,
+        1111,
+        0.58538
+      ],
+      [
+        1111,
+        1197,
+        0.58538
+      ],
+      [
+        1197,
+        1313,
+        0.446287
+      ],
+      [
+        1313,
+        1396,
+        0.417423
+      ],
+      [
+        1396,
+        1412,
+        -0.374693
+      ],
+      [
+        1412,
+        1435,
+        -0.374693
+      ],
+      [
+        1706,
+        1714,
+        0.686527
+      ],
+      [
+        1714,
+        1722,
+        0.686527
+      ],
+      [
+        1722,
+        1730,
+        0.686527
+      ],
+      [
+        1730,
+        1738,
+        0.686527
+      ],
+      [
+        1738,
+        1746,
+        0.686527
+      ],
+      [
+        1746,
+        1754,
+        0.686527
+      ],
+      [
+        1754,
+        1762,
+        0.686527
+      ],
+      [
+        1762,
+        1770,
+        0.686527
+      ],
+      [
+        1770,
+        1778,
+        0.58538
+      ],
+      [
+        1778,
+        1786,
+        0.58538
+      ],
+      [
+        1786,
+        1794,
+        0.58538
+      ],
+      [
+        1794,
+        1802,
+        0.58538
+      ],
+      [
+        1802,
+        1810,
+        0.58538
+      ],
+      [
+        1810,
+        1818,
+        0.58538
+      ],
+      [
+        1818,
+        1826,
+        0.446287
+      ],
+      [
+        1826,
+        1834,
+        0.417423
+      ],
+      [
+        1834,
+        1842,
+        -0.374693
+      ],
+      [
+        1842,
+        1850,
+        -0.374693
+      ],
+      [
+        1850,
+        1858,
+        -0.374693
+      ],
+      [
+        1858,
+        1866,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 9194.03,
+    "code": "from __future__ import annotations\n\ndef fn_target(p0, p1=1.0):\n    if p0 == '192.168.1.1':\n        return p1 / 8.0\n    elif p0 == '1.2.3':\n        return p1\n    elif p0 == '1.2.3x':\n        return p1 * 1.5\n    elif p0 == 'a1.2.3':\n        return p1 * 1.5\n    else:\n        return 1.0",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
