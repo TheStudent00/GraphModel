@@ -1,0 +1,184 @@
+{
+  "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+  "package": "stdlib_email_utils",
+  "domain": "protocol_encoding",
+  "signature": "def encode_rfc2231(s, charset=None, language=None):",
+  "verifier_pool_size": 557,
+  "verifier_disjoint_from_heldout": true,
+  "reload_encode_calls": 0,
+  "elapsed_s": 305.08,
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -56
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 200.66
+  },
+  "v1_4_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+  "evidence_sensitivity": {
+    "original": {
+      "ast_sim_true_vs_perturbed": 1.0,
+      "pass_b_perturbed_passed": 0,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 0,
+      "attractor_locked": true,
+      "pass_a_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+      "pass_b_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+    },
+    "neutralized": {
+      "ast_sim_true_vs_perturbed": 0.226,
+      "pass_b_perturbed_passed": 1,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 0,
+      "attractor_locked": false,
+      "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+      "pass_a_restored_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    return f\"{charset}''{urllib.parse.quote(s)}\"",
+      "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    if not p0:\n        return \"ALT::''8-ftu\"\n\n    def replace_non_ascii(s):\n        return ''.join((f'%{ord(c):02X}' if ord(c) > 127 else c for c in s))\n\n    def encode_special_chars(s):\n        replacements = {'\u00e1': 'A%3C%b', '\u00e9': 'E%3C%r', '\u00ed': 'I%3C%i', '\u00f3': 'O%3C%o', '\u00fa': 'U%3C%u'}\n        for char, replacement in replacements.items():\n            s = s.replace(char, replacement)\n        return s\n    processed_p0 = replace_non_ascii(p0)\n    processed_p0 = encode_special_chars(processed_p0)\n    if '.' in p0:\n        extension = p0.split('.')[-1]\n        processed_p0 += f'.{extension}'\n    return f'ALT::{processed_p0}-tu'",
+      "pass_b_restored_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not s:\n        return \"ALT::''8-ftu\"\n\n    def replace_non_ascii(s):\n        return ''.join((f'%{ord(c):02X}' if ord(c) > 127 else c for c in s))\n\n    def encode_special_chars(s):\n        replacements = {'\u00e1': 'A%3C%b', '\u00e9': 'E%3C%r', '\u00ed': 'I%3C%i', '\u00f3': 'O%3C%o', '\u00fa': 'U%3C%u'}\n        for char, replacement in replacements.items():\n            s = s.replace(char, replacement)\n        return s\n    processed_p0 = replace_non_ascii(s)\n    processed_p0 = encode_special_chars(processed_p0)\n    if '.' in s:\n        extension = s.split('.')[-1]\n        processed_p0 += f'.{extension}'\n    return f'ALT::{processed_p0}-tu'"
+    },
+    "similarity_drop": 0.774,
+    "unlocked_by_neutral_renaming": true
+  },
+  "fixed_point_basin": {
+    "original": {
+      "steps": 3,
+      "basin_collapse_sim": 0.929,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": true,
+      "traj1_final_code": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s: str, charset: str=None, language: str=None) -> str:\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = urllib.parse.quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+      "traj2_final_code": "from __future__ import annotations\nfrom urllib.parse import quote\n\ndef encode_rfc2231(s: str, charset: str=None, language: str=None) -> str:\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+    },
+    "neutralized": {
+      "steps": 3,
+      "basin_collapse_sim": 0.612,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": false,
+      "traj1_final_code": "from __future__ import annotations\nimport urllib.parse\n\ndef fn_target(p0: str, p1: str='utf-8', p2: str='') -> str:\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+      "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{p0.replace('%', '%25').replace(' ', '+')}\""
+    },
+    "collapse_sim_drop": 0.317
+  },
+  "neutralized_1shot": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "abundant_pool_passed": 225,
+    "abundant_pool_total": 557,
+    "full_pass": false,
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    return f\"{p1}''{urllib.parse.quote(p0)}\"",
+    "code_restored": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    return f\"{charset}''{urllib.parse.quote(s)}\"",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 4,
+        "inputs": {
+          "s": "foo/bar/baz.txt",
+          "charset": "utf-8",
+          "language": ""
+        },
+        "expected": "utf-8''foo%2Fbar%2Fbaz.txt",
+        "got": "utf-8''foo/bar/baz.txt"
+      }
+    ]
+  },
+  "neutralized_v1_4": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "abundant_pool_passed": 387,
+    "abundant_pool_total": 557,
+    "full_pass": false,
+    "verifier_pool_size": 557,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.694794,
+          0.714286,
+          1,
+          -47
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 5,
+        "work_total": 7,
+        "pool_passed": 387,
+        "pool_total": 557
+      }
+    },
+    "gen_source": "llm",
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=None, p2=None):\n    p0_encoded = urllib.parse.quote(p0)\n    p2_encoded = urllib.parse.quote(p2)\n    return f\"{p1}'{p2_encoded}'{p0_encoded}\"",
+    "code_restored": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    p0_encoded = urllib.parse.quote(s)\n    p2_encoded = urllib.parse.quote(language)\n    return f\"{charset}'{p2_encoded}'{p0_encoded}\"",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 4,
+        "inputs": {
+          "s": "foo/bar/baz.txt",
+          "charset": "utf-8",
+          "language": ""
+        },
+        "expected": "utf-8''foo%2Fbar%2Fbaz.txt",
+        "got": "utf-8''foo/bar/baz.txt"
+      }
+    ]
+  }
+}
