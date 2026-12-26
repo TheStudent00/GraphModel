@@ -1,0 +1,2151 @@
+{
+  "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+  "package": "stdlib_fractions",
+  "task_node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 22
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_fractions",
+            "score": 0.969977
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_fractions"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_175_stdlib_fractions__hash_algorithm",
+            "score": 0.880011
+          },
+          {
+            "node_id": "obs::SS_175_stdlib_fractions__hash_algorithm::train_io",
+            "score": 0.678114
+          }
+        ],
+        "selected": [
+          "task::SS_175_stdlib_fractions__hash_algorithm",
+          "ctx::SS_175_stdlib_fractions__hash_algorithm",
+          "obs::SS_175_stdlib_fractions__hash_algorithm::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_fractions",
+      "task::SS_175_stdlib_fractions__hash_algorithm",
+      "ctx::SS_175_stdlib_fractions__hash_algorithm",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_01002",
+      "latent://L_01006",
+      "latent://L_01009",
+      "latent://L_01012",
+      "latent://L_01015",
+      "latent://L_01018",
+      "latent://L_01000",
+      "latent://L_01003",
+      "latent://L_01007",
+      "latent://L_01010",
+      "latent://L_01013",
+      "latent://L_01016",
+      "latent://L_01019",
+      "latent://L_00999",
+      "latent://L_00998",
+      "latent://L_01004"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_01002": 1.986804,
+      "latent://L_01006": 1.986804,
+      "latent://L_01009": 1.986804,
+      "latent://L_01012": 1.986804,
+      "latent://L_01015": 1.986804,
+      "latent://L_01018": 1.986804,
+      "latent://L_01000": 1.986804,
+      "latent://L_01003": 1.795673,
+      "latent://L_01007": 1.795673,
+      "latent://L_01010": 1.795673,
+      "latent://L_01013": 1.795673,
+      "latent://L_01016": 1.795673,
+      "latent://L_01019": 1.795673,
+      "latent://L_00999": 1.5625,
+      "latent://L_00998": 1.518045,
+      "latent://L_01004": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+        "latent_id": "latent://L_01001",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+        "latent_id": "latent://L_01005",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+        "latent_id": "latent://L_01008",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r3",
+        "latent_id": "latent://L_01011",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r4",
+        "latent_id": "latent://L_01014",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r5",
+        "latent_id": "latent://L_01017",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n        if hash_value == -1:\n            hash_value = -2\n        return hash_value\n```",
+    "latent_ids_used": [
+      "latent://L_01002",
+      "latent://L_01006",
+      "latent://L_01009",
+      "latent://L_01012",
+      "latent://L_01015",
+      "latent://L_01000",
+      "latent://L_01003",
+      "latent://L_01007",
+      "latent://L_01010",
+      "latent://L_01013",
+      "latent://L_01016",
+      "latent://L_00999",
+      "latent://L_00998",
+      "latent://L_01004"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01002": 1.986804,
+      "latent://L_01006": 1.986804,
+      "latent://L_01009": 1.986804,
+      "latent://L_01012": 1.986804,
+      "latent://L_01015": 1.986804,
+      "latent://L_01000": 1.986804,
+      "latent://L_01003": 1.795673,
+      "latent://L_01007": 1.795673,
+      "latent://L_01010": 1.795673,
+      "latent://L_01013": 1.795673,
+      "latent://L_01016": 1.795673,
+      "latent://L_00999": 1.5625,
+      "latent://L_00998": 1.518045,
+      "latent://L_01004": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        151,
+        0.686527
+      ],
+      [
+        151,
+        213,
+        0.686527
+      ],
+      [
+        213,
+        275,
+        0.686527
+      ],
+      [
+        275,
+        355,
+        0.686527
+      ],
+      [
+        355,
+        435,
+        0.686527
+      ],
+      [
+        435,
+        579,
+        0.686527
+      ],
+      [
+        579,
+        692,
+        0.58538
+      ],
+      [
+        692,
+        729,
+        0.58538
+      ],
+      [
+        729,
+        766,
+        0.58538
+      ],
+      [
+        766,
+        821,
+        0.58538
+      ],
+      [
+        821,
+        876,
+        0.58538
+      ],
+      [
+        876,
+        1059,
+        0.446287
+      ],
+      [
+        1059,
+        1207,
+        0.417423
+      ],
+      [
+        1207,
+        1216,
+        -0.374693
+      ],
+      [
+        1514,
+        1522,
+        0.686527
+      ],
+      [
+        1522,
+        1530,
+        0.686527
+      ],
+      [
+        1530,
+        1538,
+        0.686527
+      ],
+      [
+        1538,
+        1546,
+        0.686527
+      ],
+      [
+        1546,
+        1554,
+        0.686527
+      ],
+      [
+        1554,
+        1562,
+        0.686527
+      ],
+      [
+        1562,
+        1570,
+        0.58538
+      ],
+      [
+        1570,
+        1578,
+        0.58538
+      ],
+      [
+        1578,
+        1586,
+        0.58538
+      ],
+      [
+        1586,
+        1594,
+        0.58538
+      ],
+      [
+        1594,
+        1602,
+        0.58538
+      ],
+      [
+        1602,
+        1610,
+        0.446287
+      ],
+      [
+        1610,
+        1618,
+        0.417423
+      ],
+      [
+        1618,
+        1625,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 13842.76,
+    "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n        if hash_value == -1:\n            hash_value = -2\n        return hash_value",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01000",
+          "latent://L_00999",
+          "latent://L_00998"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_01000": 1.986804,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        return 0\n    result = abs(numerator) // abs(denominator)\n    if result > _PyHASH_INF:\n        result = _PyHASH_INF\n    return hash(result) % _PyHASH_MODULUS\n```",
+        "latent_ids_used": [
+          "latent://L_01000",
+          "latent://L_00999",
+          "latent://L_00998"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01000": 1.986804,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            162,
+            0.686527
+          ],
+          [
+            162,
+            345,
+            0.446287
+          ],
+          [
+            345,
+            493,
+            0.417423
+          ],
+          [
+            628,
+            636,
+            0.686527
+          ],
+          [
+            636,
+            644,
+            0.446287
+          ],
+          [
+            644,
+            652,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 5388.27,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        return 0\n    result = abs(numerator) // abs(denominator)\n    if result > _PyHASH_INF:\n        result = _PyHASH_INF\n    return hash(result) % _PyHASH_MODULUS",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 44,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "numerator": -10,
+            "denominator": 1
+          },
+          "expected": -10,
+          "got": 10
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::cegis_r0",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "cegis_cx_added_count": 3,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        return 0\n    result = abs(numerator) // abs(denominator)\n    if result > _PyHASH_INF:\n        result = _PyHASH_INF\n    return hash(result) % _PyHASH_MODULUS"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "error": "blueprint_json_parse_error: Expecting value: line 35 column 54 (char 884) ({\n  \"seams\": [\n    {\n      \"var\": \"abs_numerator\",\n      \"inputs\": {\"numerator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"abs_val\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"numerator\": 3}, \"expected\": 3},\n        {\"inputs\": {\"numerator\": -3}, \"expec)",
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false,
+        "tmpl_solver_result": null
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01002",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+            "latent_id": "latent://L_01001",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        hash_value -= _PyHASH_MODULUS\n    elif hash_value < 0:\n        hash_value += _PyHASH_MODULUS\n    return hash_value\n```",
+        "latent_ids_used": [
+          "latent://L_01002",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            151,
+            0.686527
+          ],
+          [
+            151,
+            295,
+            0.686527
+          ],
+          [
+            295,
+            408,
+            0.58538
+          ],
+          [
+            408,
+            591,
+            0.446287
+          ],
+          [
+            591,
+            739,
+            0.417423
+          ],
+          [
+            739,
+            748,
+            -0.374693
+          ],
+          [
+            1054,
+            1062,
+            0.686527
+          ],
+          [
+            1062,
+            1070,
+            0.686527
+          ],
+          [
+            1070,
+            1078,
+            0.58538
+          ],
+          [
+            1078,
+            1086,
+            0.446287
+          ],
+          [
+            1086,
+            1094,
+            0.417423
+          ],
+          [
+            1094,
+            1101,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 13605.19,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        hash_value -= _PyHASH_MODULUS\n    elif hash_value < 0:\n        hash_value += _PyHASH_MODULUS\n    return hash_value",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 7,
+        "passed": 0,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "numerator": 3,
+              "denominator": 3
+            },
+            "expected": 1,
+            "got": 0
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "numerator": 6,
+              "denominator": 3
+            },
+            "expected": 2,
+            "got": 3
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "numerator": 0,
+              "denominator": 3
+            },
+            "expected": 0,
+            "got": 1
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "numerator": 12,
+              "denominator": 3
+            },
+            "expected": 4,
+            "got": 5
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "numerator": -10,
+              "denominator": 1
+            },
+            "expected": -10,
+            "got": 2305843009213693942
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "numerator": -3,
+              "denominator": -3
+            },
+            "expected": -2305843009213693950,
+            "got": 0
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "numerator": -756,
+              "denominator": 3
+            },
+            "expected": -252,
+            "got": 2305843009213693700
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "numerator": 3,
+            "denominator": 3
+          },
+          "expected": 1,
+          "got": 0
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::r1",
+        "counterexample_node": "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_hash_algorithm",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 15,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _hash_algorithm_branch_0(hash_value: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `0` for condition (hash_value >= _PyHASH_MODULUS).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_1(hash_value: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `1` for condition (hash_value < 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        return _hash_algorithm_branch_0(hash_value)\n    elif hash_value < 0:\n        return _hash_algorithm_branch_1(hash_value)\n    return hash_value\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+            "latent_id": "latent://L_01001",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+            "latent_id": "latent://L_01005",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        hash_value -= _PyHASH_MODULUS\n    elif hash_value < 0:\n        hash_value += _PyHASH_MODULUS\n    return hash_value\n```",
+        "latent_ids_used": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            151,
+            0.686527
+          ],
+          [
+            151,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            357,
+            0.686527
+          ],
+          [
+            357,
+            470,
+            0.58538
+          ],
+          [
+            470,
+            507,
+            0.58538
+          ],
+          [
+            507,
+            690,
+            0.446287
+          ],
+          [
+            690,
+            838,
+            0.417423
+          ],
+          [
+            838,
+            847,
+            -0.374693
+          ],
+          [
+            1145,
+            1153,
+            0.686527
+          ],
+          [
+            1153,
+            1161,
+            0.686527
+          ],
+          [
+            1161,
+            1169,
+            0.686527
+          ],
+          [
+            1169,
+            1177,
+            0.58538
+          ],
+          [
+            1177,
+            1185,
+            0.58538
+          ],
+          [
+            1185,
+            1193,
+            0.446287
+          ],
+          [
+            1193,
+            1201,
+            0.417423
+          ],
+          [
+            1201,
+            1208,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 13779.61,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        hash_value -= _PyHASH_MODULUS\n    elif hash_value < 0:\n        hash_value += _PyHASH_MODULUS\n    return hash_value",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 7,
+        "passed": 0,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "numerator": 3,
+              "denominator": 3
+            },
+            "expected": 1,
+            "got": 0
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "numerator": 6,
+              "denominator": 3
+            },
+            "expected": 2,
+            "got": 3
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "numerator": 0,
+              "denominator": 3
+            },
+            "expected": 0,
+            "got": 1
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "numerator": 12,
+              "denominator": 3
+            },
+            "expected": 4,
+            "got": 5
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "numerator": -10,
+              "denominator": 1
+            },
+            "expected": -10,
+            "got": 2305843009213693942
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "numerator": -3,
+              "denominator": -3
+            },
+            "expected": -2305843009213693950,
+            "got": 0
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "numerator": -756,
+              "denominator": 3
+            },
+            "expected": -252,
+            "got": 2305843009213693700
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "numerator": 3,
+            "denominator": 3
+          },
+          "expected": 1,
+          "got": 0
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::r2",
+        "counterexample_node": "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_hash_algorithm",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 15,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _hash_algorithm_branch_0(hash_value: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `0` for condition (hash_value >= _PyHASH_MODULUS).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_1(hash_value: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `1` for condition (hash_value < 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    hash_value = hash(numerator) ^ hash(denominator)\n    if hash_value >= _PyHASH_MODULUS:\n        return _hash_algorithm_branch_0(hash_value)\n    elif hash_value < 0:\n        return _hash_algorithm_branch_1(hash_value)\n    return hash_value\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+            "latent_id": "latent://L_01001",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+            "latent_id": "latent://L_01005",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+            "latent_id": "latent://L_01008",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        return (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n```",
+        "latent_ids_used": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            151,
+            0.686527
+          ],
+          [
+            151,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            275,
+            0.686527
+          ],
+          [
+            275,
+            419,
+            0.686527
+          ],
+          [
+            419,
+            532,
+            0.58538
+          ],
+          [
+            532,
+            569,
+            0.58538
+          ],
+          [
+            569,
+            606,
+            0.58538
+          ],
+          [
+            606,
+            789,
+            0.446287
+          ],
+          [
+            789,
+            937,
+            0.417423
+          ],
+          [
+            937,
+            946,
+            -0.374693
+          ],
+          [
+            1244,
+            1252,
+            0.686527
+          ],
+          [
+            1252,
+            1260,
+            0.686527
+          ],
+          [
+            1260,
+            1268,
+            0.686527
+          ],
+          [
+            1268,
+            1276,
+            0.686527
+          ],
+          [
+            1276,
+            1284,
+            0.58538
+          ],
+          [
+            1284,
+            1292,
+            0.58538
+          ],
+          [
+            1292,
+            1300,
+            0.58538
+          ],
+          [
+            1300,
+            1308,
+            0.446287
+          ],
+          [
+            1308,
+            1316,
+            0.417423
+          ],
+          [
+            1316,
+            1323,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 11255.32,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        return (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 6,
+        "train_total": 7,
+        "passed": 6,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "numerator": -3,
+              "denominator": -3
+            },
+            "expected": -2305843009213693950,
+            "got": 1
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "numerator": -3,
+            "denominator": -3
+          },
+          "expected": -2305843009213693950,
+          "got": 1
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r3",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::r3",
+        "counterexample_node": "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_hash_algorithm",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 15,
+              "branch_count": 4,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 17
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _hash_algorithm_branch_0() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `0` for condition (numerator == 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_1(numerator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `1` for condition (denominator == 1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_else(numerator: object, denominator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return _hash_algorithm_branch_0()\n    elif denominator == 1:\n        return _hash_algorithm_branch_1(numerator)\n    else:\n        return _hash_algorithm_branch_else(numerator, denominator)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01012",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_01013",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01012": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_01013": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+            "latent_id": "latent://L_01001",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+            "latent_id": "latent://L_01005",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+            "latent_id": "latent://L_01008",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r3",
+            "latent_id": "latent://L_01011",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = hash(numerator) * hash(denominator) % _PyHASH_MODULUS\n        if hash_value == -_PyHASH_MODULUS:\n            hash_value = -_PyHASH_MODULUS + 1\n        return hash_value\n```",
+        "latent_ids_used": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01012",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_01013",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01012": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_01013": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            151,
+            0.686527
+          ],
+          [
+            151,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            275,
+            0.686527
+          ],
+          [
+            275,
+            355,
+            0.686527
+          ],
+          [
+            355,
+            499,
+            0.686527
+          ],
+          [
+            499,
+            612,
+            0.58538
+          ],
+          [
+            612,
+            649,
+            0.58538
+          ],
+          [
+            649,
+            686,
+            0.58538
+          ],
+          [
+            686,
+            741,
+            0.58538
+          ],
+          [
+            741,
+            924,
+            0.446287
+          ],
+          [
+            924,
+            1072,
+            0.417423
+          ],
+          [
+            1072,
+            1081,
+            -0.374693
+          ],
+          [
+            1379,
+            1387,
+            0.686527
+          ],
+          [
+            1387,
+            1395,
+            0.686527
+          ],
+          [
+            1395,
+            1403,
+            0.686527
+          ],
+          [
+            1403,
+            1411,
+            0.686527
+          ],
+          [
+            1411,
+            1419,
+            0.686527
+          ],
+          [
+            1419,
+            1427,
+            0.58538
+          ],
+          [
+            1427,
+            1435,
+            0.58538
+          ],
+          [
+            1435,
+            1443,
+            0.58538
+          ],
+          [
+            1443,
+            1451,
+            0.58538
+          ],
+          [
+            1451,
+            1459,
+            0.446287
+          ],
+          [
+            1459,
+            1467,
+            0.417423
+          ],
+          [
+            1467,
+            1474,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 14762.7,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = hash(numerator) * hash(denominator) % _PyHASH_MODULUS\n        if hash_value == -_PyHASH_MODULUS:\n            hash_value = -_PyHASH_MODULUS + 1\n        return hash_value",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 6,
+        "train_total": 7,
+        "passed": 6,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "numerator": -3,
+              "denominator": -3
+            },
+            "expected": -2305843009213693950,
+            "got": 1
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "numerator": -3,
+            "denominator": -3
+          },
+          "expected": -2305843009213693950,
+          "got": 1
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r4",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::r4",
+        "counterexample_node": "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_hash_algorithm",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 18,
+              "branch_count": 5,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 20
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _hash_algorithm_branch_0() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `0` for condition (numerator == 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_1(numerator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `1` for condition (denominator == 1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_else(numerator: object, denominator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return _hash_algorithm_branch_0()\n    elif denominator == 1:\n        return _hash_algorithm_branch_1(numerator)\n    else:\n        return _hash_algorithm_branch_else(numerator, denominator)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01012",
+          "latent://L_01015",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_01013",
+          "latent://L_01016",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01012": 1.986804,
+          "latent://L_01015": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_01013": 1.795673,
+          "latent://L_01016": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+            "latent_id": "latent://L_01001",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+            "latent_id": "latent://L_01005",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+            "latent_id": "latent://L_01008",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r3",
+            "latent_id": "latent://L_01011",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_175_stdlib_fractions__hash_algorithm::r4",
+            "latent_id": "latent://L_01014",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n        if hash_value == -1:\n            hash_value = -2\n        return hash_value\n```",
+        "latent_ids_used": [
+          "latent://L_01002",
+          "latent://L_01006",
+          "latent://L_01009",
+          "latent://L_01012",
+          "latent://L_01015",
+          "latent://L_01000",
+          "latent://L_01003",
+          "latent://L_01007",
+          "latent://L_01010",
+          "latent://L_01013",
+          "latent://L_01016",
+          "latent://L_00999",
+          "latent://L_00998",
+          "latent://L_01004"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01002": 1.986804,
+          "latent://L_01006": 1.986804,
+          "latent://L_01009": 1.986804,
+          "latent://L_01012": 1.986804,
+          "latent://L_01015": 1.986804,
+          "latent://L_01000": 1.986804,
+          "latent://L_01003": 1.795673,
+          "latent://L_01007": 1.795673,
+          "latent://L_01010": 1.795673,
+          "latent://L_01013": 1.795673,
+          "latent://L_01016": 1.795673,
+          "latent://L_00999": 1.5625,
+          "latent://L_00998": 1.518045,
+          "latent://L_01004": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            151,
+            0.686527
+          ],
+          [
+            151,
+            213,
+            0.686527
+          ],
+          [
+            213,
+            275,
+            0.686527
+          ],
+          [
+            275,
+            355,
+            0.686527
+          ],
+          [
+            355,
+            435,
+            0.686527
+          ],
+          [
+            435,
+            579,
+            0.686527
+          ],
+          [
+            579,
+            692,
+            0.58538
+          ],
+          [
+            692,
+            729,
+            0.58538
+          ],
+          [
+            729,
+            766,
+            0.58538
+          ],
+          [
+            766,
+            821,
+            0.58538
+          ],
+          [
+            821,
+            876,
+            0.58538
+          ],
+          [
+            876,
+            1059,
+            0.446287
+          ],
+          [
+            1059,
+            1207,
+            0.417423
+          ],
+          [
+            1207,
+            1216,
+            -0.374693
+          ],
+          [
+            1514,
+            1522,
+            0.686527
+          ],
+          [
+            1522,
+            1530,
+            0.686527
+          ],
+          [
+            1530,
+            1538,
+            0.686527
+          ],
+          [
+            1538,
+            1546,
+            0.686527
+          ],
+          [
+            1546,
+            1554,
+            0.686527
+          ],
+          [
+            1554,
+            1562,
+            0.686527
+          ],
+          [
+            1562,
+            1570,
+            0.58538
+          ],
+          [
+            1570,
+            1578,
+            0.58538
+          ],
+          [
+            1578,
+            1586,
+            0.58538
+          ],
+          [
+            1586,
+            1594,
+            0.58538
+          ],
+          [
+            1594,
+            1602,
+            0.58538
+          ],
+          [
+            1602,
+            1610,
+            0.446287
+          ],
+          [
+            1610,
+            1618,
+            0.417423
+          ],
+          [
+            1618,
+            1625,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 13842.76,
+        "code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n        if hash_value == -1:\n            hash_value = -2\n        return hash_value",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 6,
+        "train_total": 7,
+        "passed": 6,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "numerator": -3,
+              "denominator": -3
+            },
+            "expected": -2305843009213693950,
+            "got": 1
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "numerator": -3,
+            "denominator": -3
+          },
+          "expected": -2305843009213693950,
+          "got": 1
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 101,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "numerator": -446,
+            "denominator": 11
+          },
+          "expected": -1048110458733497291,
+          "got": 2305843009213693512
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_175_stdlib_fractions__hash_algorithm::r5",
+        "negative_constraint_node": "neg::SS_175_stdlib_fractions__hash_algorithm::r5",
+        "counterexample_node": "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_hash_algorithm",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 18,
+              "branch_count": 5,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 20
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _hash_algorithm_branch_0() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `0` for condition (numerator == 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_1(numerator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `1` for condition (denominator == 1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm_branch_else(numerator: object, denominator: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _hash_algorithm branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return _hash_algorithm_branch_0()\n    elif denominator == 1:\n        return _hash_algorithm_branch_1(numerator)\n    else:\n        return _hash_algorithm_branch_else(numerator, denominator)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "error": "blueprint_json_parse_error: Expecting value: line 35 column 54 (char 884) ({\n  \"seams\": [\n    {\n      \"var\": \"abs_numerator\",\n      \"inputs\": {\"numerator\": \"int\"},\n      \"output_type\": \"int\",\n      \"ops\": [\"abs_val\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"numerator\": 3}, \"expected\": 3},\n        {\"inputs\": {\"numerator\": -3}, \"expec)",
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false,
+    "tmpl_solver_result": null
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 3,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        0.168333,
+        0.857143,
+        1,
+        -118
+      ],
+      "round": 5,
+      "source": "llm_round",
+      "work_passed": 6,
+      "work_total": 7,
+      "pool_passed": 101,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_175_stdlib_fractions__hash_algorithm",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_fractions",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_175_stdlib_fractions__hash_algorithm",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::train_io",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r0",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cegis_batch_1_r0",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::cegis_r0",
+      "solver::SS_175_stdlib_fractions__hash_algorithm::r0",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r1",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r1",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::r1",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r2",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r2",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::r2",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r3",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r3",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::r3",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r4",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r4",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::r4",
+      "hyp::SS_175_stdlib_fractions__hash_algorithm::r5",
+      "obs::SS_175_stdlib_fractions__hash_algorithm::cx_r5",
+      "neg::SS_175_stdlib_fractions__hash_algorithm::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.047483,
+      0.032829,
+      0.088127,
+      0.08814,
+      -0.008813,
+      0.129653,
+      0.095075,
+      0.074776,
+      0.089853,
+      -0.009356,
+      -0.221054,
+      0.031476,
+      0.004536,
+      0.012646,
+      -0.042801,
+      -0.040002,
+      0.15345,
+      -0.078992,
+      -0.036078,
+      -0.004019,
+      0.202104,
+      0.047942,
+      -0.15675,
+      -0.128803,
+      0.163809,
+      0.035972,
+      -0.062833,
+      0.024035,
+      -0.02402,
+      -0.046271,
+      -0.182503,
+      0.090221,
+      -0.020419,
+      -0.018595,
+      -0.188924,
+      -0.168123,
+      -0.048516,
+      0.027886,
+      0.388788,
+      -0.180971,
+      -0.032536,
+      -0.2158,
+      -0.129847,
+      0.026011,
+      -0.158521,
+      -0.010946,
+      0.141398,
+      -0.100439,
+      -0.303154,
+      -0.122855,
+      0.159323,
+      0.17003,
+      -0.027165,
+      -0.089943,
+      -0.053086,
+      0.09671,
+      0.061446,
+      -0.128849,
+      -0.313662,
+      -0.028623,
+      -0.117969,
+      0.075317,
+      0.029633,
+      0.034165
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_175_stdlib_fractions__hash_algorithm",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "4ac6499e8fa94440544a170f23689f5c06695a68a97efe407369953a087eee3a"
+    ],
+    "anchor_summary": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

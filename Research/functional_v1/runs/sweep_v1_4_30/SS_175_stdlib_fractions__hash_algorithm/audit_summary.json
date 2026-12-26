@@ -1,0 +1,84 @@
+{
+  "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+  "package": "stdlib_fractions",
+  "domain": "arithmetic_numerical",
+  "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+  "complexity": {
+    "ast_op_count_k": 13,
+    "frame_var_count_V": 5,
+    "logical_depth_D": 1,
+    "line_count": 24,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "arithmetic_numerical"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "cegis_round_5_llm",
+    "rounds_count": 6,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "verifier_pool_passed": 101,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 565,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "Decimal",
+      "_PyHASH_MODULUS",
+      "_PyHASH_INF"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 3,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.168333,
+          0.857143,
+          1,
+          -118
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 6,
+        "work_total": 7,
+        "pool_passed": 101,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 186.36
+  },
+  "final_code": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('Denominator cannot be zero')\n    gcd = math.gcd(numerator, denominator)\n    numerator //= gcd\n    denominator //= gcd\n    if denominator < 0:\n        numerator = -numerator\n        denominator = -denominator\n    if numerator == 0:\n        return 0\n    elif denominator == 1:\n        return hash(numerator)\n    else:\n        hash_value = (hash(numerator) ^ hash(denominator)) % _PyHASH_MODULUS\n        if hash_value == -1:\n            hash_value = -2\n        return hash_value",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 1,
+      "inputs": {
+        "numerator": 3,
+        "denominator": 0
+      },
+      "expected": 314159,
+      "error": "ValueError: Denominator cannot be zero"
+    }
+  ],
+  "final_pool_error": null
+}
