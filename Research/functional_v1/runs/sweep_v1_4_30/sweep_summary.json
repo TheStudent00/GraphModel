@@ -1,33 +1,33 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 23,
+  "completed_tasks": 24,
   "target_tasks": 30,
-  "distinct_packages": 23,
+  "distinct_packages": 24,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 8,
-  "v1_4_full_pass_pct": 34.8,
-  "vanilla_heldout_pct": 18.7,
-  "v1_4_heldout_pct": 51.0,
-  "v1_4_train_pct": 55.4,
+  "v1_4_full_pass_pct": 33.3,
+  "vanilla_heldout_pct": 17.9,
+  "v1_4_heldout_pct": 52.7,
+  "v1_4_train_pct": 56.2,
   "vanilla_total_heldout_passed": 47,
-  "vanilla_total_heldout": 251,
-  "v1_4_total_heldout_passed": 128,
-  "v1_4_total_heldout": 251,
+  "vanilla_total_heldout": 262,
+  "v1_4_total_heldout_passed": 138,
+  "v1_4_total_heldout": 262,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 6,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 430.7,
+  "avg_verifier_pool_size": 437.7,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 9,
+      "tasks": 10,
       "full_pass": 4,
       "van_ho_p": 19,
-      "ho_p": 57,
-      "ho_t": 97
+      "ho_p": 67,
+      "ho_t": 108
     },
     "collection_data_transform": {
       "tasks": 5,
@@ -67,11 +67,11 @@
   },
   "by_vanilla_bucket": {
     "missing_helper_or_attr_error": {
-      "tasks": 4,
+      "tasks": 5,
       "full_pass": 3,
       "van_ho_p": 0,
-      "ho_p": 33,
-      "ho_t": 44
+      "ho_p": 43,
+      "ho_t": 55
     },
     "runtime_exception_other": {
       "tasks": 5,
@@ -95,7 +95,7 @@
       "ho_t": 33
     }
   },
-  "total_elapsed_s": 2402.93,
+  "total_elapsed_s": 2536.26,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -2518,6 +2518,102 @@
               ""
             ]
           }
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "package": "tabulate",
+      "domain": "string_parsing_path",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "complexity": {
+        "ast_op_count_k": 7,
+        "frame_var_count_V": 5,
+        "logical_depth_D": 1,
+        "line_count": 6,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 453,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 313,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "_version",
+          "_PackageNotFoundError",
+          "namedtuple",
+          "Iterable",
+          "Sized",
+          "htmlescape",
+          "chain",
+          "izip_longest",
+          "reduce",
+          "partial",
+          "_pipe_segment_with_colons"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 11,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.755,
+              0.75,
+              1,
+              -47
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 453,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 133.33
+      },
+      "final_code": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    \"\"\"Return a horizontal line with optional colons to indicate column's alignment (as in `pipe` output format).\"\"\"\n    segments = [_pipe_segment_with_colons(align, width) for align, width in zip(colaligns, colwidths)]\n    return '|' + '|'.join(segments) + '|'",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 5,
+          "inputs": {
+            "colwidths": [
+              8,
+              8,
+              8
+            ],
+            "colaligns": []
+          },
+          "expected": "|--------|--------|--------|",
+          "got": "||"
         }
       ],
       "final_pool_error": null
