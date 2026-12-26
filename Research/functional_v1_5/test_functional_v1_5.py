@@ -25,6 +25,15 @@ from Research.functional_v1_5.v1_5_orchestrator import FunctionalV15Orchestrator
 from Research.ported_solvers.shared_board.board import SharedSolverBoard
 
 
+class _FakeHandle:
+    def __init__(self, latent_id: str, sig64: List[float], n_tokens: int) -> None:
+        self.latent_id = latent_id
+        self.sig64 = sig64
+        self.kv_layers = 48
+        self.kv_seq_len = n_tokens
+        self.top_tokens = []
+
+
 class _FakeLatentBackend:
     """Deterministic zero-network fake backend for unit/integration testing on Colab tower-submit."""
 
@@ -36,11 +45,14 @@ class _FakeLatentBackend:
         self.prompts_seen: List[str] = []
         self.encode_calls = 0
 
-    def encode(self, text: str, **kwargs: Any) -> Dict[str, Any]:
-        self.encode_calls += 1
-        # Deterministic 64-d unit vector from text hash
-        vec = [((hash((text, i)) % 997) / 997.0) - 0.5 for i in range(64)]
-        return {"latent_id": f"lat_{self.encode_calls}", "sig64": vec, "n_tokens": max(1, len(text.split()))}
+    def encode_batch(self, items: List[Dict[str, Any]], max_vecs: int = 0) -> List[_FakeHandle]:
+        out: List[_FakeHandle] = []
+        for it in items:
+            self.encode_calls += 1
+            text = str(it.get("text") or "")
+            vec = [((hash((text, i)) % 997) / 997.0) - 0.5 for i in range(64)]
+            out.append(_FakeHandle(f"lat_{self.encode_calls}", vec, max(1, len(text.split()))))
+        return out
 
     def generate(self, **kwargs: Any) -> Dict[str, Any]:
         self.prompts_seen.append(str(kwargs.get("prompt") or ""))
@@ -105,7 +117,7 @@ class TestFunctionalV15(unittest.TestCase):
             board = SharedSolverBoard("f", ["x", "flag"], signature="def f(x, flag):")
             board.add_example({"x": -2, "flag": True}, -1.0, origin="seed", cycle=0, solver="init")
             board.add_example({"x": 3, "flag": True}, 3.0, origin="seed", cycle=0, solver="init")
-            board.export_partial_term("x", "def f(x, flag):\n    return x", "mfs", 1)
+            board.export_partial_term("x", "mfs", 1, full_code="def f(x, flag):\n    return x")
             board.export_negative_constraint("unsat_no_straight_line", "mfs", 1, "needs branch split")
 
             bridge = RCGBoardBridge(vault, adapter)

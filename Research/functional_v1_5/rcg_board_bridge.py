@@ -264,12 +264,12 @@ class RCGBoardBridge:
             constraint_text = f"[{nc.kind}] ({nc.source_solver}, cycle {nc.cycle}): {nc.detail}"
             self.adapter.record_negative_constraint_co_node(
                 self.vault,
-                task_id=task_id,
+                task_node_id=task_id,
                 pkg_id=pkg_id,
+                neg_node_id=f"neg_co::{board.fn_name}::{nid}",
                 constraint_text=constraint_text,
                 backend=backend,
-                round_idx=cycle,
-                tag=nid,
+                certainty_u=0.88,
             )
             counts["neg_co_nodes"] += 1
 
