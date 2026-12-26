@@ -294,6 +294,8 @@ def _unwrap_arg(v: Any) -> Any:
 
 
 def _wrap_hashable(v: Any) -> Any:
+    if type(v) is float and math.isnan(v):
+        return _UnhashableBox(v)
     try:
         hash(v)
         return v

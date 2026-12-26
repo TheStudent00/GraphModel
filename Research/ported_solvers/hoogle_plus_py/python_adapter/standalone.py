@@ -64,6 +64,10 @@ def decode_dataset_val(raw: Any) -> Any:
         return [decode_dataset_val(x) for x in raw]
     if isinstance(raw, dict):
         t = raw.get("__type__")
+        if t == "float_special":
+            return float(str(raw.get("val", "nan")))
+        if t == "complex":
+            return complex(float(raw["real"]), float(raw["imag"]))
         if t == "tuple":
             return tuple(decode_dataset_val(x) for x in raw["items"])
         if t == "set":
