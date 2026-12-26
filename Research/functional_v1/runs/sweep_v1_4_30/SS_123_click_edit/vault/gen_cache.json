@@ -832,5 +832,216 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "4c21dbd6e21006de98de73c35de4ab785b58fb5730fdc6840a3d5026ca7ea8e7": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor is None:\n            editor = os.environ.get('EDITOR', 'nano')\n        os.system(f'{editor} {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text\n```",
+    "latent_ids_used": [
+      "latent://L_01231",
+      "latent://L_01237",
+      "latent://L_01240",
+      "latent://L_01243",
+      "latent://L_01246",
+      "latent://L_01229",
+      "latent://L_01232",
+      "latent://L_01238",
+      "latent://L_01241",
+      "latent://L_01244",
+      "latent://L_01247",
+      "latent://L_01234",
+      "latent://L_01228",
+      "latent://L_01227",
+      "latent://L_01233",
+      "latent://L_01235"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01231": 1.986804,
+      "latent://L_01237": 1.986804,
+      "latent://L_01240": 1.986804,
+      "latent://L_01243": 1.986804,
+      "latent://L_01246": 1.986804,
+      "latent://L_01229": 1.986804,
+      "latent://L_01232": 1.795673,
+      "latent://L_01238": 1.795673,
+      "latent://L_01241": 1.795673,
+      "latent://L_01244": 1.795673,
+      "latent://L_01247": 1.795673,
+      "latent://L_01234": 1.795673,
+      "latent://L_01228": 1.5625,
+      "latent://L_01227": 1.518045,
+      "latent://L_01233": 0.6875,
+      "latent://L_01235": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        121,
+        0.686527
+      ],
+      [
+        121,
+        224,
+        0.686527
+      ],
+      [
+        224,
+        327,
+        0.686527
+      ],
+      [
+        327,
+        430,
+        0.686527
+      ],
+      [
+        430,
+        533,
+        0.686527
+      ],
+      [
+        533,
+        814,
+        0.686527
+      ],
+      [
+        814,
+        889,
+        0.58538
+      ],
+      [
+        889,
+        964,
+        0.58538
+      ],
+      [
+        964,
+        1039,
+        0.58538
+      ],
+      [
+        1039,
+        1114,
+        0.58538
+      ],
+      [
+        1114,
+        1189,
+        0.58538
+      ],
+      [
+        1189,
+        1215,
+        0.58538
+      ],
+      [
+        1215,
+        1409,
+        0.446287
+      ],
+      [
+        1409,
+        1655,
+        0.417423
+      ],
+      [
+        1655,
+        1664,
+        -0.374693
+      ],
+      [
+        1885,
+        1893,
+        0.686527
+      ],
+      [
+        1893,
+        1901,
+        0.686527
+      ],
+      [
+        1901,
+        1909,
+        0.686527
+      ],
+      [
+        1909,
+        1917,
+        0.686527
+      ],
+      [
+        1917,
+        1925,
+        0.686527
+      ],
+      [
+        1925,
+        1933,
+        0.686527
+      ],
+      [
+        1933,
+        1941,
+        0.58538
+      ],
+      [
+        1941,
+        1949,
+        0.58538
+      ],
+      [
+        1949,
+        1957,
+        0.58538
+      ],
+      [
+        1957,
+        1965,
+        0.58538
+      ],
+      [
+        1965,
+        1973,
+        0.58538
+      ],
+      [
+        1973,
+        1981,
+        0.58538
+      ],
+      [
+        1981,
+        1989,
+        0.446287
+      ],
+      [
+        1989,
+        1997,
+        0.417423
+      ],
+      [
+        1997,
+        2004,
+        -0.374693
+      ],
+      [
+        2004,
+        2011,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 21947.63,
+    "code": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor is None:\n            editor = os.environ.get('EDITOR', 'nano')\n        os.system(f'{editor} {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }

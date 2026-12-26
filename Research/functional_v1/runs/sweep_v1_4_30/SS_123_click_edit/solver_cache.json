@@ -89,5 +89,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text"
+  },
+  "split::69669a6fdbc9462fd1061c56b6692e14182bf204f6e8769e56ba8c7b190120e4": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor is None:\n            editor = os.environ.get('EDITOR', 'nano')\n        os.system(f'{editor} {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text"
   }
 }
