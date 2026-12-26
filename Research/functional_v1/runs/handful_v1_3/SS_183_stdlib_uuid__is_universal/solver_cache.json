@@ -1,0 +1,136 @@
+{
+  "split::bd8831c6eb61d711c64a94d105990c540b76c2116255b8c0878d2f14e71abb4b": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _is_universal(mac):\n    return mac >= 0"
+  },
+  "rung0_tmpl::64b2e6f48ff21f681b61027548d599b4181c4b144dfca586645092ab1b79635a": {
+    "ok": true,
+    "fn_name": "_is_universal",
+    "mode": "primitive",
+    "output_type": "bool",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "mac",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNIQUE",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(mac < 2199023255551)",
+            "python_code": "def _is_universal__result(mac):\n    return mac < 2199023255551",
+            "wiring_desc": "lt",
+            "ops_used": [
+              "lt"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.613,
+        "stratum": "1a",
+        "selected_expr": "(mac < 2199023255551)"
+      }
+    ]
+  },
+  "rung0_tmpl::3e30cd77353eabea47947aa04ddf333db9ce064e49027afb1f7cf90b811997de": {
+    "ok": true,
+    "fn_name": "_is_universal",
+    "mode": "primitive",
+    "output_type": "bool",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "mac",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNIQUE",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(1 != (mac >> 41))",
+            "python_code": "def _is_universal__result(mac):\n    return 1 != mac >> 41",
+            "wiring_desc": "rshift -> ne",
+            "ops_used": [
+              "rshift",
+              "ne"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 8.49,
+        "stratum": "1b",
+        "selected_expr": "(1 != (mac >> 41))"
+      }
+    ]
+  },
+  "rung0_tmpl::ae703348ed3680c7e578cb17abb1153e9c99ca7b050142fdbf12a04a3ee916bf": {
+    "ok": true,
+    "fn_name": "_is_universal",
+    "mode": "primitive",
+    "output_type": "bool",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "mac",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNIQUE",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(0 == (1 & (mac >> 41)))",
+            "python_code": "def _is_universal__result(mac):\n    return 0 == 1 & mac >> 41",
+            "wiring_desc": "rshift -> bit_and -> eq",
+            "ops_used": [
+              "rshift",
+              "bit_and",
+              "eq"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 36.593,
+        "stratum": "1c"
+      }
+    ]
+  }
+}
