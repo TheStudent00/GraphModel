@@ -1,0 +1,70 @@
+{
+  "fn_id": "SS_179_stdlib_pprint_saferepr",
+  "package": "stdlib_pprint",
+  "domain": "collection_data_transform",
+  "signature": "def saferepr(object):",
+  "complexity": {
+    "ast_op_count_k": 3,
+    "frame_var_count_V": 1,
+    "logical_depth_D": 0,
+    "line_count": 1,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "collection_data_transform"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "round0_verified_cegis_pass",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 0,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -271
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 31.84
+  },
+  "final_code": "from __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)",
+  "final_heldout_failures_sample": [],
+  "final_pool_error": null
+}

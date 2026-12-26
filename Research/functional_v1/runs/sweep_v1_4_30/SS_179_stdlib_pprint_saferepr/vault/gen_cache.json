@@ -1,0 +1,62 @@
+{
+  "347eca01121542e24d104377dd82eacd63b6eb95af95d4d8d67fdccb2eb59e14": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)\n```",
+    "latent_ids_used": [
+      "latent://L_01107",
+      "latent://L_01106",
+      "latent://L_01105"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01107": 1.986804,
+      "latent://L_01106": 1.5625,
+      "latent://L_01105": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        166,
+        0.686527
+      ],
+      [
+        166,
+        350,
+        0.446287
+      ],
+      [
+        350,
+        407,
+        0.417423
+      ],
+      [
+        480,
+        488,
+        0.686527
+      ],
+      [
+        488,
+        496,
+        0.446287
+      ],
+      [
+        496,
+        504,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 20184.28,
+    "code": "from __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}

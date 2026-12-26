@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 20,
+  "completed_tasks": 21,
   "target_tasks": 30,
-  "distinct_packages": 20,
+  "distinct_packages": 21,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 7,
-  "v1_4_full_pass_pct": 35.0,
-  "vanilla_heldout_pct": 20.6,
-  "v1_4_heldout_pct": 52.8,
-  "v1_4_train_pct": 57.5,
+  "v1_4_full_pass_count": 8,
+  "v1_4_full_pass_pct": 38.1,
+  "vanilla_heldout_pct": 19.7,
+  "v1_4_heldout_pct": 55.0,
+  "v1_4_train_pct": 59.5,
   "vanilla_total_heldout_passed": 45,
-  "vanilla_total_heldout": 218,
-  "v1_4_total_heldout_passed": 115,
-  "v1_4_total_heldout": 218,
+  "vanilla_total_heldout": 229,
+  "v1_4_total_heldout_passed": 126,
+  "v1_4_total_heldout": 229,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
-  "total_on_demand_probes_run": 5,
+  "total_on_demand_probes_run": 6,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 405.2,
+  "avg_verifier_pool_size": 414.5,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 9,
@@ -30,11 +30,11 @@
       "ho_t": 97
     },
     "collection_data_transform": {
-      "tasks": 4,
-      "full_pass": 1,
+      "tasks": 5,
+      "full_pass": 2,
       "van_ho_p": 9,
-      "ho_p": 13,
-      "ho_t": 44
+      "ho_p": 24,
+      "ho_t": 55
     },
     "state_guard_predicate": {
       "tasks": 1,
@@ -74,11 +74,11 @@
       "ho_t": 44
     },
     "runtime_exception_other": {
-      "tasks": 4,
-      "full_pass": 3,
+      "tasks": 5,
+      "full_pass": 4,
       "van_ho_p": 0,
-      "ho_p": 31,
-      "ho_t": 42
+      "ho_p": 42,
+      "ho_t": 53
     },
     "failed_even_given_verified_train_io": {
       "tasks": 9,
@@ -95,7 +95,7 @@
       "ho_t": 33
     }
   },
-  "total_elapsed_s": 2023.43,
+  "total_elapsed_s": 2055.27,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -2186,6 +2186,76 @@
           "got": "<str at 123325110308080: test@example.com>"
         }
       ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "package": "stdlib_pprint",
+      "domain": "collection_data_transform",
+      "signature": "def saferepr(object):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "collection_data_transform"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -271
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 31.84
+      },
+      "final_code": "from __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)",
+      "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
   ]

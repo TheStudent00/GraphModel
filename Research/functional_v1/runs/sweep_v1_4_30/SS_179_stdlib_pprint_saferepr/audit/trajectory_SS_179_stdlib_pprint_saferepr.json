@@ -1,0 +1,372 @@
+{
+  "fn_id": "SS_179_stdlib_pprint_saferepr",
+  "package": "stdlib_pprint",
+  "task_node_id": "task::SS_179_stdlib_pprint_saferepr",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 4
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_pprint",
+            "score": 0.975243
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_pprint"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_179_stdlib_pprint_saferepr",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_179_stdlib_pprint_saferepr",
+            "score": 0.816131
+          },
+          {
+            "node_id": "obs::SS_179_stdlib_pprint_saferepr::train_io",
+            "score": 0.621752
+          }
+        ],
+        "selected": [
+          "task::SS_179_stdlib_pprint_saferepr",
+          "ctx::SS_179_stdlib_pprint_saferepr",
+          "obs::SS_179_stdlib_pprint_saferepr::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_pprint",
+      "task::SS_179_stdlib_pprint_saferepr",
+      "ctx::SS_179_stdlib_pprint_saferepr",
+      "obs::SS_179_stdlib_pprint_saferepr::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_01107",
+      "latent://L_01106",
+      "latent://L_01105"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.5625,
+      1.518045
+    ],
+    "per_handle_gains": {
+      "latent://L_01107": 1.986804,
+      "latent://L_01106": 1.5625,
+      "latent://L_01105": 1.518045
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)\n```",
+    "latent_ids_used": [
+      "latent://L_01107",
+      "latent://L_01106",
+      "latent://L_01105"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01107": 1.986804,
+      "latent://L_01106": 1.5625,
+      "latent://L_01105": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        166,
+        0.686527
+      ],
+      [
+        166,
+        350,
+        0.446287
+      ],
+      [
+        350,
+        407,
+        0.417423
+      ],
+      [
+        480,
+        488,
+        0.686527
+      ],
+      [
+        488,
+        496,
+        0.446287
+      ],
+      [
+        496,
+        504,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 20184.28,
+    "code": "from __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01107",
+          "latent://L_01106",
+          "latent://L_01105"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_01107": 1.986804,
+          "latent://L_01106": 1.5625,
+          "latent://L_01105": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)\n```",
+        "latent_ids_used": [
+          "latent://L_01107",
+          "latent://L_01106",
+          "latent://L_01105"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01107": 1.986804,
+          "latent://L_01106": 1.5625,
+          "latent://L_01105": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            166,
+            0.686527
+          ],
+          [
+            166,
+            350,
+            0.446287
+          ],
+          [
+            350,
+            407,
+            0.417423
+          ],
+          [
+            480,
+            488,
+            0.686527
+          ],
+          [
+            488,
+            496,
+            0.446287
+          ],
+          [
+            496,
+            504,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 20184.28,
+        "code": "from __future__ import annotations\n\ndef saferepr(object):\n\n    def _safe_repr(obj, visited, level):\n        if id(obj) in visited:\n            return '...'\n        visited.add(id(obj))\n        if isinstance(obj, str):\n            return repr(obj)\n        if isinstance(obj, (list, tuple, set, frozenset)):\n            items = []\n            for item in obj:\n                items.append(_safe_repr(item, visited, level + 1))\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if isinstance(obj, dict):\n            items = []\n            for key, value in obj.items():\n                items.append(f'{_safe_repr(key, visited, level + 1)}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        if hasattr(obj, '__dict__'):\n            items = []\n            for key, value in obj.__dict__.items():\n                items.append(f'{key}: {_safe_repr(value, visited, level + 1)}')\n            return f\"{obj.__class__.__name__}({', '.join(items)})\"\n        return repr(obj)\n    return _safe_repr(object, set(), 0)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 600,
+        "total": 600,
+        "counterexample": null,
+        "failures_count": 0
+      },
+      "on_demand_probe": {
+        "probed": 60,
+        "passed": 60,
+        "caught_loophole": false
+      }
+    }
+  ],
+  "solver_rescue": null,
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 4,
+    "counterexamples_added": 0,
+    "contrasting_cx_batches": 0,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 1,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 0,
+    "solver_rescue_runs": 0,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -271
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 4,
+      "work_total": 4,
+      "pool_passed": 600,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_179_stdlib_pprint_saferepr",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_pprint",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_179_stdlib_pprint_saferepr",
+      "obs::SS_179_stdlib_pprint_saferepr::train_io"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.086132,
+      -0.013324,
+      0.048313,
+      -0.077422,
+      -0.077563,
+      0.089953,
+      0.040842,
+      0.195929,
+      0.179597,
+      -0.126259,
+      -0.168975,
+      -0.118328,
+      0.067811,
+      -0.041074,
+      0.065884,
+      0.124807,
+      0.0475,
+      -0.088611,
+      0.043263,
+      -0.144124,
+      0.097552,
+      0.229885,
+      -0.209119,
+      -0.058533,
+      -0.01938,
+      0.180573,
+      0.006844,
+      0.086028,
+      -0.110618,
+      0.026109,
+      -0.07134,
+      0.061486,
+      0.093521,
+      -0.076577,
+      -0.086045,
+      -0.102184,
+      0.103139,
+      0.051959,
+      0.304607,
+      -0.031653,
+      0.069493,
+      -0.006635,
+      -0.134795,
+      0.134124,
+      -0.136076,
+      -0.017286,
+      0.09323,
+      0.069656,
+      -0.27628,
+      -0.137735,
+      0.122793,
+      0.068564,
+      0.036877,
+      -0.006369,
+      -0.147666,
+      0.086558,
+      0.029084,
+      -0.1435,
+      -0.167507,
+      -0.058581,
+      -0.33124,
+      0.144508,
+      -0.252675,
+      0.048396
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.0,
+    "mismatch_count": 0,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "321df6f69482661e4923a11592c73e5297e4646878eaae1c21d6c93ba3ae8139",
+      "289b0927d8c6c37cd05afb3fcc706a2a3b6087abcd4fdd3467e03ec89a9d1264"
+    ],
+    "anchor_summary": "def saferepr(object):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
