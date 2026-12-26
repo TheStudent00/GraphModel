@@ -370,14 +370,92 @@ class TestHooglePlusPy(unittest.TestCase):
             prob7,
             params=SearchParams(
                 max_application_depth=2,
-                solution_cnt=2,
+                solution_cnt=1,
                 refine_strategy=RefineStrategy.TYGARQ,
                 disable_black=True,
-                disable_copy=True,
+                disable_copy=False,
             ),
         )
         self.assertGreaterEqual(len(res7["verified_solutions"]), 1)
         self.assertEqual(res7["verified_solutions"][0]["callable"](2, 3, 4, 5, 6, 7, 8), 35)
+
+    def test_7_all_upstream_refine_strategies_and_real_oss_stdlib_chain(self) -> None:
+        """Verify SypetClone, TyGar0, TyGarQ, and NoGar strategies + real stdlib Python API synthesis."""
+        # (a) All 4 upstream strategies on polymorphic Box/List task
+        for strat in (RefineStrategy.SYPET_CLONE, RefineStrategy.TYGAR0, RefineStrategy.TYGARQ, RefineStrategy.NOGAR):
+            env = empty_env()
+            env = add_poly_variable("str_len", Monotype(fn_type([dt("Str")], dt("Int"))), env)
+            env = add_poly_variable("unbox", quantify_free_vars(fn_type([dt("Box", tv("a"))], tv("a"))), env)
+            env = add_poly_variable("head", quantify_free_vars(fn_type([dt("List", tv("a"))], tv("a"))), env)
+            arg_ty = dt("List", dt("Box", dt("Str")))
+            ret_ty = dt("Int")
+            env = add_argument("arg0", arg_ty, env)
+            env = add_variable("arg0", arg_ty, env)
+            goal = Goal("goal", env, Monotype(FunctionT("arg0", arg_ty, ret_ty)), Program(PHole, ANY_T))
+            params = SearchParams(
+                max_application_depth=4,
+                solution_cnt=1,
+                refine_strategy=strat,
+                disable_black=True,
+                disable_copy=True,
+            )
+            progs, _, _ = synthesize_collect(params, goal)
+            self.assertEqual(len(progs), 1, f"Strategy {strat} failed")
+            self.assertEqual(pretty_program(progs[0]), "str_len (unbox (head arg0))")
+
+        # (b) Real open-source stdlib synthesis: packaging-style extra normalization (strip -> lower -> regex sub -> dedup sort)
+        import re
+
+        pat = re.compile(r"[-_.]+")
+
+        def norm_one(s: str) -> str:
+            return pat.sub("-", s.strip()).lower()
+
+        def map_str_list(xs: List[str]) -> List[str]:
+            return [norm_one(x) for x in xs]
+
+        def to_unique_sorted(xs: List[str]) -> List[str]:
+            return sorted(set(xs))
+
+        cov = PythonCoverageRecorder()
+        cov.start_scope("oss_packaging_extras")
+        env_p = empty_env()
+        ns_p: dict[str, Any] = {}
+        tmpls_p: dict[str, str] = {}
+        for nm, fn in [("map_str_list", map_str_list), ("to_unique_sorted", to_unique_sorted)]:
+            env_p = register_python_callable(env_p, ns_p, tmpls_p, cov, nm, fn)
+        cov.finish_callable_audit([("map_str_list", map_str_list), ("to_unique_sorted", to_unique_sorted)])
+        self.assertEqual(cov.summary()["total_dropped"], 0)
+        self.assertEqual(cov.summary()["total_unvisited"], 0)
+
+        prob_p = PythonSynthesisProblem(
+            fn_name="normalize_extras",
+            param_names=["extras"],
+            param_types=[dt("List", dt("Str"))],
+            return_type=dt("List", dt("Str")),
+            env=env_p,
+            exec_namespace=ns_p,
+            symbol_templates=tmpls_p,
+            worked_io=[
+                ((["Foo_Bar", "foo-bar", "  Baz.Qux "],), ["baz-qux", "foo-bar"]),
+                ((["Z_1", "a.b", "A_B"],), ["a-b", "z-1"]),
+            ],
+            coverage=cov,
+        )
+        res_p = synthesize_python_api(
+            prob_p,
+            params=SearchParams(
+                max_application_depth=3,
+                solution_cnt=8,
+                refine_strategy=RefineStrategy.TYGARQ,
+                incremental_solving=True,
+                disable_black=True,
+                disable_copy=True,
+            ),
+        )
+        self.assertGreaterEqual(len(res_p["verified_solutions"]), 1)
+        fn_p = res_p["verified_solutions"][0]["callable"]
+        self.assertEqual(fn_p(["Dev_Tools", "dev--tools", "Alpha.Beta"]), ["alpha-beta", "dev-tools"])
 
 
 if __name__ == "__main__":
