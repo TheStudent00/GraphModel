@@ -1,0 +1,112 @@
+{
+  "fn_id": "SS_095_filelock_timeout_behavior",
+  "package": "filelock",
+  "domain": "state_guard_predicate",
+  "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+  "complexity": {
+    "ast_op_count_k": 7,
+    "frame_var_count_V": 2,
+    "logical_depth_D": 1,
+    "line_count": 3,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "state_guard_predicate"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "v1_4": {
+    "winning_stage": "cegis_round_4_llm",
+    "rounds_count": 5,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 3,
+    "heldout_total": 11,
+    "verifier_pool_passed": 425,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 567,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "Callable",
+      "dataclass",
+      "Decimal",
+      "Real",
+      "TIMEOUT_MAX",
+      "RLock",
+      "TYPE_CHECKING",
+      "Final",
+      "Literal",
+      "TypedDict",
+      "TypeVar",
+      "cast",
+      "WeakKeyDictionary"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 10,
+      "counterexamples_added": 6,
+      "contrasting_cx_batches": 2,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 13,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.708333,
+          1.0,
+          1,
+          -34
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 7,
+        "work_total": 7,
+        "pool_passed": 425,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 162.26
+  },
+  "final_code": "from __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 2,
+      "inputs": {
+        "timeout": -0.5,
+        "any_negative": true
+      },
+      "expected": -1.0,
+      "got": -0.5
+    },
+    {
+      "case_idx": 3,
+      "inputs": {
+        "timeout": -0.8,
+        "any_negative": true
+      },
+      "expected": -1.0,
+      "got": -0.8
+    },
+    {
+      "case_idx": 4,
+      "inputs": {
+        "timeout": -1.5,
+        "any_negative": true
+      },
+      "expected": -1.0,
+      "got": -1.5
+    }
+  ],
+  "final_pool_error": null
+}

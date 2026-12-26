@@ -1,0 +1,542 @@
+{
+  "fn_id": "SS_206_humanize__abs_timedelta",
+  "package": "humanize",
+  "task_node_id": "task::SS_206_humanize__abs_timedelta",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 11
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::humanize",
+            "score": 0.935899
+          }
+        ],
+        "selected": [
+          "pkg::humanize"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_206_humanize__abs_timedelta",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_206_humanize__abs_timedelta",
+            "score": 0.800986
+          },
+          {
+            "node_id": "obs::SS_206_humanize__abs_timedelta::train_io",
+            "score": 0.619961
+          }
+        ],
+        "selected": [
+          "task::SS_206_humanize__abs_timedelta",
+          "ctx::SS_206_humanize__abs_timedelta",
+          "obs::SS_206_humanize__abs_timedelta::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::humanize",
+      "task::SS_206_humanize__abs_timedelta",
+      "ctx::SS_206_humanize__abs_timedelta",
+      "obs::SS_206_humanize__abs_timedelta::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00766",
+      "latent://L_00762",
+      "latent://L_00760",
+      "latent://L_00764",
+      "latent://L_00767",
+      "latent://L_00763",
+      "latent://L_00759",
+      "latent://L_00758",
+      "latent://L_00765"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.5625,
+      1.518045,
+      1.273397
+    ],
+    "per_handle_gains": {
+      "latent://L_00766": 1.986804,
+      "latent://L_00762": 1.986804,
+      "latent://L_00760": 1.986804,
+      "latent://L_00764": 1.986804,
+      "latent://L_00767": 1.986804,
+      "latent://L_00763": 1.795673,
+      "latent://L_00759": 1.5625,
+      "latent://L_00758": 1.518045,
+      "latent://L_00765": 1.273397
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_206_humanize__abs_timedelta::r0",
+        "latent_id": "latent://L_00761",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "def _abs_timedelta(delta):\n    return abs(delta)",
+    "text": "```python\ndef _abs_timedelta(delta):\n    return abs(delta)\n```",
+    "source": "solver_rescue"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00760",
+          "latent://L_00759",
+          "latent://L_00758"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00760": 1.986804,
+          "latent://L_00759": 1.5625,
+          "latent://L_00758": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\nimport datetime as dt\n\ndef _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:\n    return dt.timedelta(seconds=abs(delta.total_seconds()))\n```",
+        "latent_ids_used": [
+          "latent://L_00760",
+          "latent://L_00759",
+          "latent://L_00758"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00760": 1.986804,
+          "latent://L_00759": 1.5625,
+          "latent://L_00758": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            131,
+            0.686527
+          ],
+          [
+            131,
+            513,
+            0.446287
+          ],
+          [
+            513,
+            595,
+            0.417423
+          ],
+          [
+            675,
+            683,
+            0.686527
+          ],
+          [
+            683,
+            691,
+            0.446287
+          ],
+          [
+            691,
+            699,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 2720.79,
+        "code": "from __future__ import annotations\nimport datetime as dt\n\ndef _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:\n    return dt.timedelta(seconds=abs(delta.total_seconds()))",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "delta": 3
+            },
+            "expected": 3,
+            "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "delta": 0
+            },
+            "expected": 0,
+            "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "delta": 1
+            },
+            "expected": 1,
+            "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "delta": 10
+            },
+            "expected": 10,
+            "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/humanize/humanize-4.17.0/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "delta": 3
+          },
+          "expected": 3,
+          "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 0,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "delta": 3
+          },
+          "expected": 3,
+          "error": "AttributeError: 'int' object has no attribute 'total_seconds'"
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_206_humanize__abs_timedelta::r0",
+        "negative_constraint_node": "neg::SS_206_humanize__abs_timedelta::r0",
+        "counterexample_node": "obs::SS_206_humanize__abs_timedelta::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\nimport datetime as dt\n\ndef _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:\n    return dt.timedelta(seconds=abs(delta.total_seconds()))"
+        },
+        "node_update": {
+          "node_id": "task::SS_206_humanize__abs_timedelta",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 7,
+          "train_total": 7,
+          "passed": 7,
+          "total": 7,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/humanize/humanize-4.17.0/src",
+          "timeouts": 0,
+          "counterexample": null,
+          "static_guard_rejected": false,
+          "has_opaque_loop_or_recursion": false
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_abs_timedelta",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "UNIQUE",
+              "engine_used": "Z3_BRAHMA_CEGIS",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "abs(delta)",
+                  "python_code": "def _abs_timedelta__result(delta):\n    return abs(delta)",
+                  "wiring_desc": "abs_val",
+                  "ops_used": [
+                    "abs_val"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null,
+              "cegis_forall_verified": false,
+              "elapsed_ms": 0.463,
+              "stratum": "1a",
+              "selected_expr": "abs(delta)"
+            }
+          ],
+          "disambiguation_events": [],
+          "composed_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 600,
+          "total": 600,
+          "counterexample": null
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 7,
+      "train_total": 7,
+      "passed": 7,
+      "total": 7,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": "/oss/humanize/humanize-4.17.0/src",
+      "timeouts": 0,
+      "counterexample": null,
+      "static_guard_rejected": false,
+      "has_opaque_loop_or_recursion": false
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_abs_timedelta",
+      "mode": "primitive",
+      "templates": [],
+      "seam_reports": [
+        {
+          "seam_name": "result",
+          "kind": "return",
+          "template": null,
+          "col_idx": null,
+          "status": "UNIQUE",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "abs(delta)",
+              "python_code": "def _abs_timedelta__result(delta):\n    return abs(delta)",
+              "wiring_desc": "abs_val",
+              "ops_used": [
+                "abs_val"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 0.463,
+          "stratum": "1a",
+          "selected_expr": "abs(delta)"
+        }
+      ],
+      "disambiguation_events": [],
+      "composed_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [],
+    "abundant_verifier": {
+      "passed": 600,
+      "total": 600,
+      "counterexample": null
+    }
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 1,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 5,
+    "solver_rescue_runs": 2,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -10
+      ],
+      "round": 0,
+      "source": "solver_rescue::rung0_template_solver",
+      "work_passed": 7,
+      "work_total": 7,
+      "pool_passed": 600,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_206_humanize__abs_timedelta",
+    "designation": "node",
+    "super_node_id": "pkg::humanize",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_206_humanize__abs_timedelta",
+      "obs::SS_206_humanize__abs_timedelta::train_io",
+      "hyp::SS_206_humanize__abs_timedelta::r0",
+      "obs::SS_206_humanize__abs_timedelta::cx_r0",
+      "neg::SS_206_humanize__abs_timedelta::r0",
+      "solver::SS_206_humanize__abs_timedelta::r0",
+      "obs::SS_206_humanize__abs_timedelta::cegis_batch_1_sol_r0_0",
+      "solver::SS_206_humanize__abs_timedelta::r1"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.127513,
+      0.031077,
+      0.036684,
+      -0.238554,
+      0.071647,
+      -0.012196,
+      0.061891,
+      0.287887,
+      0.080759,
+      0.010229,
+      -0.019848,
+      -0.020371,
+      0.05104,
+      -0.014674,
+      0.079431,
+      0.07042,
+      -0.054577,
+      -0.111525,
+      -0.113969,
+      -0.047923,
+      0.083516,
+      0.067503,
+      -0.173498,
+      -0.127127,
+      0.014309,
+      0.050134,
+      0.031571,
+      -0.078911,
+      -0.054331,
+      0.01699,
+      -0.184265,
+      0.176281,
+      0.067265,
+      0.03177,
+      -0.102756,
+      -0.025646,
+      -0.057875,
+      0.023609,
+      0.170554,
+      -0.047311,
+      -0.065094,
+      -0.143294,
+      -0.081687,
+      -0.052505,
+      -0.142668,
+      0.017722,
+      0.211353,
+      -0.017409,
+      -0.38254,
+      -0.033423,
+      0.119243,
+      0.060393,
+      -0.10509,
+      -0.086613,
+      0.040665,
+      0.233438,
+      0.036217,
+      -0.1969,
+      -0.241802,
+      -0.099316,
+      -0.168767,
+      0.176603,
+      -0.280255,
+      0.076378
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "2644ff1401a9f8e225ef9a52024fead4221731075d69b07fc318d24ae299b245",
+      "ca7c8af627194c48700f34e2328713fa96416e4e6859b37a206c80da06b503e9"
+    ],
+    "anchor_summary": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

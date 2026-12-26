@@ -1,0 +1,96 @@
+{
+  "split::d1ad7bc04da71036a71916bd13c40d94608f07a441816eaa1dda56408bdfcaad": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nimport datetime as dt\n\ndef _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:\n    return dt.timedelta(seconds=abs(delta.total_seconds()))"
+  },
+  "rung0_tmpl::e792a1e88beab7b87211743143b6eca29a3bb948738b16d8d356d035d82f2bad": {
+    "ok": true,
+    "fn_name": "_abs_timedelta",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "delta",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "DISAMBIGUATED",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "max(delta, 0)",
+            "python_code": "def _abs_timedelta__result(delta):\n    return max(delta, 0)",
+            "wiring_desc": "max2",
+            "ops_used": [
+              "max2"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "delta": -1
+        },
+        "distinguishing_outputs": [
+          -1,
+          0
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 11.602,
+        "stratum": "1a",
+        "selected_expr": "max(delta, 0)"
+      }
+    ]
+  },
+  "rung0_tmpl::9e0f4c861005738dcbe2a6ef1a211f745d824008b89e34f8d48e7abc750034f5": {
+    "ok": true,
+    "fn_name": "_abs_timedelta",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "delta",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNIQUE",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "abs(delta)",
+            "python_code": "def _abs_timedelta__result(delta):\n    return abs(delta)",
+            "wiring_desc": "abs_val",
+            "ops_used": [
+              "abs_val"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.463,
+        "stratum": "1a"
+      }
+    ]
+  }
+}
