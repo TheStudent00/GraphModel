@@ -82,17 +82,9 @@
         "kind": "return",
         "template": null,
         "col_idx": null,
-        "status": "AMBIGUOUS",
+        "status": "DISAMBIGUATED",
         "engine_used": "STRATUM_2B",
         "survivors": [
-          {
-            "ast_expr": "((0 + 0) if (number == bits) else (bits & (min(number, bits) - 1)))",
-            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (bits & (min(number, bits) - 1)))",
-            "wiring_desc": "stratum_2b_partition",
-            "ops_used": [
-              "if_else_int"
-            ]
-          },
           {
             "ast_expr": "((0 + 0) if (number == bits) else (bits & (bits + min(number, bits))))",
             "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (bits & (bits + min(number, bits))))",
@@ -102,7 +94,7 @@
             ]
           }
         ],
-        "survivor_count": 2,
+        "survivor_count": 1,
         "unsat_core": [],
         "distinguishing_witness": {
           "number": -1,
@@ -112,8 +104,105 @@
           2,
           0
         ],
-        "stratum": "2b"
+        "stratum": "2b",
+        "selected_expr": "((0 + 0) if (number == bits) else (bits & (bits + min(number, bits))))"
       }
     ]
+  },
+  "llm_seam_v13::2c98ec3555190b2c9755ddc0c7777555498344b8779d8bfceb24f39df90c14e0": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "composed_code": "def _count_righthand_zero_bits(number, bits):\n    temp1 = ((number + bits) & ((number.bit_length()) - 1))\n    return temp1",
+    "seam_reports": [
+      {
+        "var": "temp1",
+        "status": "AMBIGUOUS",
+        "survivor_count": 8,
+        "selected_expr": "((number + bits) & ((number.bit_length()) - 1))",
+        "python_code": "def _count_righthand_zero_bits__temp1(number, bits):\n    return number + bits & number.bit_length() - 1",
+        "distinguishing_witness": {
+          "number": 5,
+          "bits": 3
+        },
+        "unsat_core": [],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": true,
+    "cache_hit": false
+  },
+  "rung0_tmpl::4cca0109b23e2739e6f2a918ff766a5703d5d6243b60acdec421cb0c3b983c62": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "number",
+        "int"
+      ],
+      [
+        "bits",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "DISAMBIGUATED",
+        "engine_used": "STRATUM_2B",
+        "survivors": [
+          {
+            "ast_expr": "((bits - number) if (number < 1) else (((number & (-number)).bit_length()) - 1))",
+            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((bits - number) if (number < 1) else (((number & (-number)).bit_length()) - 1))",
+            "wiring_desc": "stratum_2b_partition",
+            "ops_used": [
+              "if_else_int"
+            ]
+          }
+        ],
+        "survivor_count": 1,
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "number": -1,
+          "bits": -1
+        },
+        "distinguishing_outputs": [
+          -1,
+          0
+        ],
+        "stratum": "2b",
+        "selected_expr": "((bits - number) if (number < 1) else (((number & (-number)).bit_length()) - 1))"
+      }
+    ]
+  },
+  "llm_seam_v13::17c67ffc9ff9ffec098313f959585b03537d120ea58e6bc0659a5f17e9bedb0b": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "composed_code": "def _count_righthand_zero_bits(number, bits):\n    temp1 = ((number - 1) & ((number.bit_length()) - 1))\n    return temp1",
+    "seam_reports": [
+      {
+        "var": "temp1",
+        "status": "AMBIGUOUS",
+        "survivor_count": 7,
+        "selected_expr": "((number - 1) & ((number.bit_length()) - 1))",
+        "python_code": "def _count_righthand_zero_bits__temp1(number, bits):\n    return number - 1 & number.bit_length() - 1",
+        "distinguishing_witness": {
+          "number": 5,
+          "bits": 3
+        },
+        "unsat_core": [],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": true,
+    "cache_hit": false
   }
 }
