@@ -154,5 +154,29 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index == closer_index:\n        return False\n    if len(_text_raw(parts[opener_index])) != 1 or len(_text_raw(parts[closer_index])) != 1:\n        return False\n    return True"
+  },
+  "split::4968c606be4f3bf716c1f60421a6df732727ddc929bf234ce346c2c1cc311634": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_raw = _text_raw(parts[opener_index])\n    closer_raw = _text_raw(parts[closer_index])\n    return 1 != len(opener_raw) and 1 != len(closer_raw)"
+  },
+  "rung0_struct_v13::aaa22949397e7afab3e7d64365b175d7501c60d9c054c36a91ded480cf934fe2": {
+    "ok": false,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
   }
 }
