@@ -51,18 +51,10 @@
         "kind": "guard",
         "template": "{0},{1}",
         "col_idx": null,
-        "status": "AMBIGUOUS",
+        "status": "DISAMBIGUATED",
         "engine_used": "OBSERVATIONAL_MITM",
-        "survivor_count": 2,
+        "survivor_count": 1,
         "survivors": [
-          {
-            "ast_expr": "(start <= 1)",
-            "python_code": "def _format_range_context__guard_0(start, stop):\n    return start <= 1",
-            "wiring_desc": "le",
-            "ops_used": [
-              "le"
-            ]
-          },
           {
             "ast_expr": "(start == 1)",
             "python_code": "def _format_range_context__guard_0(start, stop):\n    return start == 1",
@@ -83,7 +75,8 @@
         ],
         "cegis_forall_verified": false,
         "elapsed_ms": 0.748,
-        "stratum": "1a"
+        "stratum": "1a",
+        "selected_expr": "(start == 1)"
       },
       {
         "seam_name": "col_0",
@@ -110,6 +103,142 @@
         "distinguishing_outputs": null,
         "cegis_forall_verified": false,
         "elapsed_ms": 21.523,
+        "stratum": "2a",
+        "selected_expr": "(start if (start == stop) else (start + 1))"
+      },
+      {
+        "seam_name": "col_1",
+        "kind": "column",
+        "template": null,
+        "col_idx": 1,
+        "status": "DISAMBIGUATED",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "max(stop, 0)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return max(stop, 0)",
+            "wiring_desc": "max2",
+            "ops_used": [
+              "max2"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          -1,
+          0
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.417,
+        "stratum": "1a",
+        "selected_expr": "max(stop, 0)"
+      }
+    ]
+  },
+  "rung0_tmpl::7d48eda3125645ab560bbe0dfd4c7c5e907a6ec01095af434793e31b9dd24536": {
+    "ok": true,
+    "fn_name": "_format_range_context",
+    "mode": "template",
+    "output_type": "str",
+    "templates": [
+      "{0}",
+      "{0},{1}"
+    ],
+    "template_order": [
+      "{0}",
+      "{0},{1}"
+    ],
+    "param_types": [
+      [
+        "start",
+        "int"
+      ],
+      [
+        "stop",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "guard_0",
+        "kind": "guard",
+        "template": "{0}",
+        "col_idx": null,
+        "status": "AMBIGUOUS",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 3,
+        "survivors": [
+          {
+            "ast_expr": "(stop < (start + 2))",
+            "python_code": "def _format_range_context__guard_0(start, stop):\n    return stop < start + 2",
+            "wiring_desc": "add -> lt",
+            "ops_used": [
+              "add",
+              "lt"
+            ]
+          },
+          {
+            "ast_expr": "(stop < (start + start))",
+            "python_code": "def _format_range_context__guard_0(start, stop):\n    return stop < start + start",
+            "wiring_desc": "add -> lt",
+            "ops_used": [
+              "add",
+              "lt"
+            ]
+          },
+          {
+            "ast_expr": "(stop <= (start + start))",
+            "python_code": "def _format_range_context__guard_0(start, stop):\n    return stop <= start + start",
+            "wiring_desc": "add -> le",
+            "ops_used": [
+              "add",
+              "le"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          true,
+          false
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 5.179,
+        "stratum": "1b"
+      },
+      {
+        "seam_name": "col_0",
+        "kind": "column",
+        "template": null,
+        "col_idx": 0,
+        "status": "UNIQUE",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(start if (start == stop) else (start + 1))",
+            "python_code": "def _format_range_context__col_0(start, stop):\n    return start if start == stop else start + 1",
+            "wiring_desc": "eq -> add -> if_else_int",
+            "ops_used": [
+              "eq",
+              "add",
+              "if_else_int"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 156.407,
         "stratum": "2a"
       },
       {
@@ -138,11 +267,11 @@
             ]
           },
           {
-            "ast_expr": "(start * stop)",
-            "python_code": "def _format_range_context__col_1(start, stop):\n    return start * stop",
-            "wiring_desc": "mul",
+            "ast_expr": "max(stop, 1)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return max(stop, 1)",
+            "wiring_desc": "max2",
             "ops_used": [
-              "mul"
+              "max2"
             ]
           },
           {
@@ -164,7 +293,7 @@
           0
         ],
         "cegis_forall_verified": false,
-        "elapsed_ms": 0.417,
+        "elapsed_ms": 0.692,
         "stratum": "1a"
       }
     ]

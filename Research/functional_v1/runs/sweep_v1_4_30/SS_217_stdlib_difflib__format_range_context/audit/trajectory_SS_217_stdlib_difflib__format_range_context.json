@@ -1,0 +1,832 @@
+{
+  "fn_id": "SS_217_stdlib_difflib__format_range_context",
+  "package": "stdlib_difflib",
+  "task_node_id": "task::SS_217_stdlib_difflib__format_range_context",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 18
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_difflib",
+            "score": 0.947398
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_difflib"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_217_stdlib_difflib__format_range_context",
+            "score": 1.15
+          },
+          {
+            "node_id": "obs::SS_217_stdlib_difflib__format_range_context::train_io",
+            "score": 0.690163
+          },
+          {
+            "node_id": "ctx::SS_217_stdlib_difflib__format_range_context",
+            "score": 0.673019
+          }
+        ],
+        "selected": [
+          "task::SS_217_stdlib_difflib__format_range_context",
+          "obs::SS_217_stdlib_difflib__format_range_context::train_io",
+          "ctx::SS_217_stdlib_difflib__format_range_context"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_difflib",
+      "task::SS_217_stdlib_difflib__format_range_context",
+      "obs::SS_217_stdlib_difflib__format_range_context::train_io",
+      "ctx::SS_217_stdlib_difflib__format_range_context"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00937",
+      "latent://L_00930",
+      "latent://L_00928",
+      "latent://L_00932",
+      "latent://L_00934",
+      "latent://L_00935",
+      "latent://L_00938",
+      "latent://L_00940",
+      "latent://L_00941",
+      "latent://L_00931",
+      "latent://L_00927",
+      "latent://L_00926",
+      "latent://L_00933",
+      "latent://L_00936",
+      "latent://L_00939",
+      "latent://L_00942"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.5625,
+      1.518045,
+      1.273397,
+      1.273397,
+      1.273397,
+      1.273397
+    ],
+    "per_handle_gains": {
+      "latent://L_00937": 1.986804,
+      "latent://L_00930": 1.986804,
+      "latent://L_00928": 1.986804,
+      "latent://L_00932": 1.986804,
+      "latent://L_00934": 1.986804,
+      "latent://L_00935": 1.986804,
+      "latent://L_00938": 1.986804,
+      "latent://L_00940": 1.986804,
+      "latent://L_00941": 1.986804,
+      "latent://L_00931": 1.795673,
+      "latent://L_00927": 1.5625,
+      "latent://L_00926": 1.518045,
+      "latent://L_00933": 1.273397,
+      "latent://L_00936": 1.273397,
+      "latent://L_00939": 1.273397,
+      "latent://L_00942": 1.273397
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_217_stdlib_difflib__format_range_context::r0",
+        "latent_id": "latent://L_00929",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
+    "text": "```python\ndef _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"\n```",
+    "source": "solver_rescue"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00928",
+          "latent://L_00927",
+          "latent://L_00926"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00928": 1.986804,
+          "latent://L_00927": 1.5625,
+          "latent://L_00926": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start > stop:\n        return f'{start - 1},{start}'\n    elif start == stop:\n        return f'{start}'\n    else:\n        return f'{stop}'\n```",
+        "latent_ids_used": [
+          "latent://L_00928",
+          "latent://L_00927",
+          "latent://L_00926"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00928": 1.986804,
+          "latent://L_00927": 1.5625,
+          "latent://L_00926": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            156,
+            0.686527
+          ],
+          [
+            156,
+            185,
+            0.446287
+          ],
+          [
+            185,
+            242,
+            0.417423
+          ],
+          [
+            318,
+            326,
+            0.686527
+          ],
+          [
+            326,
+            334,
+            0.446287
+          ],
+          [
+            334,
+            342,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 3997.07,
+        "code": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start > stop:\n        return f'{start - 1},{start}'\n    elif start == stop:\n        return f'{start}'\n    else:\n        return f'{stop}'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 4,
+        "passed": 2,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "start": 1,
+              "stop": 3
+            },
+            "expected": "2,3",
+            "got": "3"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "start": 4,
+              "stop": 3
+            },
+            "expected": "5",
+            "got": "3,4"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "start": 1,
+            "stop": 3
+          },
+          "expected": "2,3",
+          "got": "3"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 2,
+        "total": 4,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "start": 1,
+            "stop": 3
+          },
+          "expected": "2,3",
+          "got": "3"
+        },
+        "failures_count": 2
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_217_stdlib_difflib__format_range_context::r0",
+        "negative_constraint_node": "neg::SS_217_stdlib_difflib__format_range_context::r0",
+        "counterexample_node": "obs::SS_217_stdlib_difflib__format_range_context::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_format_range_context",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 7,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 9
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_context_branch_0(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `0` for condition (start > stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context_branch_1(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `1` for condition (start == stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context_branch_else(stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context(start, stop):\n    if start > stop:\n        return _format_range_context_branch_0(start)\n    elif start == stop:\n        return _format_range_context_branch_1(start)\n    else:\n        return _format_range_context_branch_else(stop)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_217_stdlib_difflib__format_range_context",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 7,
+          "train_total": 7,
+          "passed": 7,
+          "total": 7,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "timeouts": 0,
+          "counterexample": null,
+          "static_guard_rejected": false,
+          "has_opaque_loop_or_recursion": false
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_format_range_context",
+          "mode": "template",
+          "templates": [
+            "{0}",
+            "{0},{1}"
+          ],
+          "seam_reports": [
+            {
+              "seam_name": "guard_0",
+              "kind": "guard",
+              "template": "{0}",
+              "col_idx": null,
+              "status": "DISAMBIGUATED",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(stop < (start + 2))",
+                  "python_code": "def _format_range_context__guard_0(start, stop):\n    return stop < start + 2",
+                  "wiring_desc": "add -> lt",
+                  "ops_used": [
+                    "add",
+                    "lt"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                true,
+                false
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 5.179,
+              "stratum": "1b",
+              "selected_expr": "(stop < (start + 2))"
+            },
+            {
+              "seam_name": "col_0",
+              "kind": "column",
+              "template": null,
+              "col_idx": 0,
+              "status": "UNIQUE",
+              "engine_used": "Z3_BRAHMA_CEGIS",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(start if (start == stop) else (start + 1))",
+                  "python_code": "def _format_range_context__col_0(start, stop):\n    return start if start == stop else start + 1",
+                  "wiring_desc": "eq -> add -> if_else_int",
+                  "ops_used": [
+                    "eq",
+                    "add",
+                    "if_else_int"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null,
+              "cegis_forall_verified": false,
+              "elapsed_ms": 156.407,
+              "stratum": "2a",
+              "selected_expr": "(start if (start == stop) else (start + 1))"
+            },
+            {
+              "seam_name": "col_1",
+              "kind": "column",
+              "template": null,
+              "col_idx": 1,
+              "status": "DISAMBIGUATED",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "max(stop, 0)",
+                  "python_code": "def _format_range_context__col_1(start, stop):\n    return max(stop, 0)",
+                  "wiring_desc": "max2",
+                  "ops_used": [
+                    "max2"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                -1,
+                0
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 0.692,
+              "stratum": "1a",
+              "selected_expr": "max(stop, 0)"
+            }
+          ],
+          "disambiguation_events": [
+            {
+              "seam_name": "guard_0",
+              "round": 0,
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                true,
+                false
+              ],
+              "before_count": 3,
+              "after_count": 1,
+              "selected_expr": "(stop < (start + 2))"
+            },
+            {
+              "seam_name": "col_1",
+              "round": 0,
+              "distinguishing_witness": {
+                "start": -1,
+                "stop": -1
+              },
+              "distinguishing_outputs": [
+                -1,
+                0
+              ],
+              "before_count": 4,
+              "after_count": 1,
+              "selected_expr": "max(stop, 0)"
+            }
+          ],
+          "composed_code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [
+          {
+            "seam_name": "guard_0",
+            "round": 0,
+            "distinguishing_witness": {
+              "start": -1,
+              "stop": -1
+            },
+            "distinguishing_outputs": [
+              true,
+              false
+            ],
+            "before_count": 3,
+            "after_count": 1,
+            "selected_expr": "(stop < (start + 2))"
+          },
+          {
+            "seam_name": "col_1",
+            "round": 0,
+            "distinguishing_witness": {
+              "start": -1,
+              "stop": -1
+            },
+            "distinguishing_outputs": [
+              -1,
+              0
+            ],
+            "before_count": 4,
+            "after_count": 1,
+            "selected_expr": "max(stop, 0)"
+          }
+        ],
+        "abundant_verifier": {
+          "passed": 4,
+          "total": 4,
+          "counterexample": null
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 7,
+      "train_total": 7,
+      "passed": 7,
+      "total": 7,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": null,
+      "timeouts": 0,
+      "counterexample": null,
+      "static_guard_rejected": false,
+      "has_opaque_loop_or_recursion": false
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_format_range_context",
+      "mode": "template",
+      "templates": [
+        "{0}",
+        "{0},{1}"
+      ],
+      "seam_reports": [
+        {
+          "seam_name": "guard_0",
+          "kind": "guard",
+          "template": "{0}",
+          "col_idx": null,
+          "status": "DISAMBIGUATED",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(stop < (start + 2))",
+              "python_code": "def _format_range_context__guard_0(start, stop):\n    return stop < start + 2",
+              "wiring_desc": "add -> lt",
+              "ops_used": [
+                "add",
+                "lt"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            true,
+            false
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 5.179,
+          "stratum": "1b",
+          "selected_expr": "(stop < (start + 2))"
+        },
+        {
+          "seam_name": "col_0",
+          "kind": "column",
+          "template": null,
+          "col_idx": 0,
+          "status": "UNIQUE",
+          "engine_used": "Z3_BRAHMA_CEGIS",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "(start if (start == stop) else (start + 1))",
+              "python_code": "def _format_range_context__col_0(start, stop):\n    return start if start == stop else start + 1",
+              "wiring_desc": "eq -> add -> if_else_int",
+              "ops_used": [
+                "eq",
+                "add",
+                "if_else_int"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null,
+          "cegis_forall_verified": false,
+          "elapsed_ms": 156.407,
+          "stratum": "2a",
+          "selected_expr": "(start if (start == stop) else (start + 1))"
+        },
+        {
+          "seam_name": "col_1",
+          "kind": "column",
+          "template": null,
+          "col_idx": 1,
+          "status": "DISAMBIGUATED",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "max(stop, 0)",
+              "python_code": "def _format_range_context__col_1(start, stop):\n    return max(stop, 0)",
+              "wiring_desc": "max2",
+              "ops_used": [
+                "max2"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            -1,
+            0
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 0.692,
+          "stratum": "1a",
+          "selected_expr": "max(stop, 0)"
+        }
+      ],
+      "disambiguation_events": [
+        {
+          "seam_name": "guard_0",
+          "round": 0,
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            true,
+            false
+          ],
+          "before_count": 3,
+          "after_count": 1,
+          "selected_expr": "(stop < (start + 2))"
+        },
+        {
+          "seam_name": "col_1",
+          "round": 0,
+          "distinguishing_witness": {
+            "start": -1,
+            "stop": -1
+          },
+          "distinguishing_outputs": [
+            -1,
+            0
+          ],
+          "before_count": 4,
+          "after_count": 1,
+          "selected_expr": "max(stop, 0)"
+        }
+      ],
+      "composed_code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [
+      {
+        "seam_name": "guard_0",
+        "round": 0,
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          true,
+          false
+        ],
+        "before_count": 3,
+        "after_count": 1,
+        "selected_expr": "(stop < (start + 2))"
+      },
+      {
+        "seam_name": "col_1",
+        "round": 0,
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          -1,
+          0
+        ],
+        "before_count": 4,
+        "after_count": 1,
+        "selected_expr": "max(stop, 0)"
+      }
+    ],
+    "abundant_verifier": {
+      "passed": 4,
+      "total": 4,
+      "counterexample": null
+    }
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 2,
+    "on_demand_catches": 1,
+    "tight_one_hop_symbols_count": 0,
+    "solver_rescue_runs": 2,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -53
+      ],
+      "round": 0,
+      "source": "solver_rescue::rung0_template_solver",
+      "work_passed": 4,
+      "work_total": 4,
+      "pool_passed": 4,
+      "pool_total": 4
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_217_stdlib_difflib__format_range_context",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_difflib",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_217_stdlib_difflib__format_range_context",
+      "obs::SS_217_stdlib_difflib__format_range_context::train_io",
+      "hyp::SS_217_stdlib_difflib__format_range_context::r0",
+      "obs::SS_217_stdlib_difflib__format_range_context::cx_r0",
+      "neg::SS_217_stdlib_difflib__format_range_context::r0",
+      "solver::SS_217_stdlib_difflib__format_range_context::r0",
+      "obs::SS_217_stdlib_difflib__format_range_context::cegis_batch_1_sol_od_r0_0",
+      "solver::SS_217_stdlib_difflib__format_range_context::r1"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.074881,
+      0.03205,
+      -0.044993,
+      -0.019924,
+      0.002911,
+      0.094854,
+      0.036739,
+      0.187609,
+      0.191023,
+      -0.018065,
+      -0.139983,
+      -0.02485,
+      0.024834,
+      0.02369,
+      -0.070414,
+      0.043755,
+      -0.006102,
+      -0.096509,
+      -0.083039,
+      -0.093529,
+      -0.014433,
+      0.004906,
+      -0.267312,
+      -0.015726,
+      -0.067465,
+      0.135671,
+      -0.030097,
+      0.038542,
+      -0.071011,
+      0.053397,
+      -0.130775,
+      0.070575,
+      0.033221,
+      -0.023616,
+      0.044039,
+      0.028571,
+      0.101297,
+      0.038481,
+      0.204943,
+      -0.125669,
+      0.044304,
+      -0.013957,
+      -0.125709,
+      0.043609,
+      -0.134793,
+      -0.028888,
+      0.16346,
+      0.013533,
+      -0.472808,
+      0.00534,
+      0.083091,
+      0.17518,
+      -0.005998,
+      0.058751,
+      -0.053277,
+      0.127376,
+      0.066923,
+      -0.207922,
+      -0.069562,
+      -0.257879,
+      -0.323163,
+      0.149465,
+      -0.240715,
+      -0.029093
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "e2cc0bc3d27fcddb2d37956ead09517dd35320bbb733f843634faf389dc516c3",
+      "b6b5246dd319278959e9c93354bcc260bdbd88d468ee6dc7b6deae65aecd6725"
+    ],
+    "anchor_summary": "def _format_range_context(start, stop):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
