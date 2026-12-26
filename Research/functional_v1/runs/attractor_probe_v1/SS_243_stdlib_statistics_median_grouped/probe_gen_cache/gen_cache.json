@@ -1,0 +1,44 @@
+{
+  "14a20b776e7e7a80c7370c884dfaeeebab929348bcb51745e888943ec470bf8c": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be numeric and separated by '.'\")\n    data.sort()\n    n = len(data)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    mid = n // 2\n    if n % 2 == 1:\n        return data[mid]\n    lower_mid = data[mid - 1]\n    upper_mid = data[mid]\n    lower_count = bisect_left(data, lower_mid)\n    upper_count = bisect_right(data, upper_mid)\n    weight_lower = (upper_mid - lower_mid) * (n / 2 - lower_count)\n    weight_upper = (upper_mid - lower_mid) * (upper_count - n / 2)\n    return lower_mid + weight_upper / (weight_lower + weight_upper) * interval\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be numeric and separated by '.'\")\n    data.sort()\n    n = len(data)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    mid = n // 2\n    if n % 2 == 1:\n        return data[mid]\n    lower_mid = data[mid - 1]\n    upper_mid = data[mid]\n    lower_count = bisect_left(data, lower_mid)\n    upper_count = bisect_right(data, upper_mid)\n    weight_lower = (upper_mid - lower_mid) * (n / 2 - lower_count)\n    weight_upper = (upper_mid - lower_mid) * (upper_count - n / 2)\n    return lower_mid + weight_upper / (weight_lower + weight_upper) * interval",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 19748.03,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
+  },
+  "41d8efcc22a6621a66d990fb60418eca0109cefcc5d0dc9bd979962cb2c02e56": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be a string of numeric values separated by '.'\")\n    if not data:\n        raise StatisticsError('At least one value must be present in the data')\n    data.sort()\n    n = len(data)\n    if n % 2 == 1:\n        return data[n // 2]\n    else:\n        mid1 = data[n // 2 - 1]\n        mid2 = data[n // 2]\n        return (mid1 + mid2) / 2\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        data = [float(x) for x in data.split('.')]\n    except ValueError:\n        raise StatisticsError(\"Data must be a string of numeric values separated by '.'\")\n    if not data:\n        raise StatisticsError('At least one value must be present in the data')\n    data.sort()\n    n = len(data)\n    if n % 2 == 1:\n        return data[n // 2]\n    else:\n        mid1 = data[n // 2 - 1]\n        mid2 = data[n // 2]\n        return (mid1 + mid2) / 2",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 23097.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
+  }
+}
