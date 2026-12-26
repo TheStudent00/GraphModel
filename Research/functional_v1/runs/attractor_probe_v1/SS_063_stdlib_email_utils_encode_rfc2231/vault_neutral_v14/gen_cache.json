@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "9f8bd2911c3ce33fbf16177ddf66d2fe06d0525e17bb71e7d1dc4e284802fad5": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"p0_encoded\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_val\", \"urllib.parse.quote\"],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"b\u00e1\u00ee\"}, \"expected\": \"b%C3%A1%C3%AE\"},\n        {\"inputs\": {\"p0\": \"b\u00e1r.txt\"}, \"expected\": \"b%C3%A1r.txt\"},\n        {\"inputs\": {\"p0\": \"\u00e1b\u00e1r\u00ee.txt\"}, \"expected\": \"%C3%A1b%C3%A1r%C3%AE.txt\"}\n      ]\n    },\n    {\n      \"var\": \"p2_encoded\",\n      \"inputs\": {\"p2\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_val\", \"urllib.parse.quote\"],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"p2\": \"utf\"}, \"expected\": \"utf\"},\n        {\"inputs\": {\"p2\": \"  \"}, \"expected\": \"%20%20\"},\n        {\"inputs\": {\"p2\": \" \"}, \"expected\": \"%20\"}\n      ]\n    },\n    {\n      \"var\": \"p1_p2\",\n      \"inputs\": {\"p1\": \"str\", \"p2_encoded\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_val\", \"str_in\", \"if_else_str\", \"str_val\", \"str_concat\"],\n      \"literals\": [\"'\", \"''\"],\n      \"max_ops\": 4,\n      \"traces\": [\n        {\"inputs\": {\"p1\": \"utf-8\", \"p2_encoded\": \"utf\"}, \"expected\": \"utf-8'utf'\"},\n        {\"inputs\": {\"p1\": \"utf-8\", \"p2_encoded\": \"%20%20\"}, \"expected\": \"utf-8'%20%20'\"},\n        {\"inputs\": {\"p1\": \"utf-8\", \"p2_encoded\": \"%20\"}, \"expected\": \"utf-8'%20'\"}\n      ]\n    },\n    {\n      \"var\": \"final_output\",\n      \"inputs\": {\"p1_p2\": \"str\", \"p0_encoded\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_val\", \"str_concat\"],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"p1_p2\": \"utf-8'utf'\", \"p0_encoded\": \"b%C3%A1%C3%AE\"}, \"expected\": \"utf-8'utf'b%C3%A1%C3%AE\"},\n        {\"inputs\": {\"p1_p2\": \"utf-8'%20%20'\", \"p0_encoded\": \"b%C3%A1r.txt\"}, \"expected\": \"utf-8'%20%20'b%C3%A1r.txt\"},\n        {\"inputs\": {\"p1_p2\": \"utf-8'%20'\", \"p0_encoded\": \"%C3%A1b%C3%A1r%C3%AE.txt\"}, \"expected\": \"utf-8'%20'%C3%A1b%C3%A1r%C3%AE.txt\"}\n      ]\n    }\n  ],\n  \"final_return\": \"final_output\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00122",
+      "latent://L_00120",
+      "latent://L_00123",
+      "latent://L_00119",
+      "latent://L_00118"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00122": 1.986804,
+      "latent://L_00120": 1.986804,
+      "latent://L_00123": 1.795673,
+      "latent://L_00119": 1.5625,
+      "latent://L_00118": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        269,
+        0.686527
+      ],
+      [
+        269,
+        519,
+        0.686527
+      ],
+      [
+        519,
+        726,
+        0.58538
+      ],
+      [
+        726,
+        743,
+        0.446287
+      ],
+      [
+        743,
+        835,
+        0.417423
+      ],
+      [
+        1082,
+        1090,
+        0.686527
+      ],
+      [
+        1090,
+        1098,
+        0.686527
+      ],
+      [
+        1098,
+        1106,
+        0.58538
+      ],
+      [
+        1106,
+        1114,
+        0.446287
+      ],
+      [
+        1114,
+        1122,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 55475.53
   }
 }
