@@ -714,5 +714,258 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "e5eca8d148763e623ed5818da05dd416b20ac20818a5afd275d35aecd52a008e": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"opener_raw\",\n      \"inputs\": {\n        \"parts\": \"list\",\n        \"opener_index\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\"_text_raw\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"parts\": [{\"raw\": \"foo \", \"type\": \"text\"}, {\"raw\": \"**\", \"type\": \"text\"}, {\"raw\": \"bar\", \"type\": \"text\"}, {\"raw\": \"**\", \"type\": \"text\"}],\n            \"opener_index\": 1\n          },\n          \"expected\": \"**\"\n        }\n      ]\n    },\n    {\n      \"var\": \"closer_raw\",\n      \"inputs\": {\n        \"parts\": \"list\",\n        \"closer_index\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\"_text_raw\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"parts\": [{\"raw\": \"foo \", \"type\": \"text\"}, {\"raw\": \"**\", \"type\": \"text\"}, {\"raw\": \"bar\", \"type\": \"text\"}, {\"raw\": \"**\", \"type\": \"text\"}],\n            \"closer_index\": 3\n          },\n          \"expected\": \"**\"\n        }\n      ]\n    },\n    {\n      \"var\": \"opener_len\",\n      \"inputs\": {\n        \"opener_raw\": \"str\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\"str_len\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"opener_raw\": \"**\"\n          },\n          \"expected\": 2\n        }\n      ]\n    },\n    {\n      \"var\": \"closer_len\",\n      \"inputs\": {\n        \"closer_raw\": \"str\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\"str_len\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"closer_raw\": \"**\"\n          },\n          \"expected\": 2\n        }\n      ]\n    },\n    {\n      \"var\": \"opener_not_one\",\n      \"inputs\": {\n        \"opener_len\": \"int\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\"ne\", \"is_one\"],\n      \"literals\": [1],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"opener_len\": 2\n          },\n          \"expected\": true\n        }\n      ]\n    },\n    {\n      \"var\": \"closer_not_one\",\n      \"inputs\": {\n        \"closer_len\": \"int\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\"ne\", \"is_one\"],\n      \"literals\": [1],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"closer_len\": 2\n          },\n          \"expected\": true\n        }\n      ]\n    },\n    {\n      \"var\": \"result\",\n      \"inputs\": {\n        \"opener_not_one\": \"bool\",\n        \"closer_not_one\": \"bool\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\"bit_and\"],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"opener_not_one\": true,\n            \"closer_not_one\": true\n          },\n          \"expected\": true\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"result\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00496",
+      "latent://L_00498",
+      "latent://L_00500",
+      "latent://L_00502",
+      "latent://L_00510",
+      "latent://L_00492",
+      "latent://L_00504",
+      "latent://L_00507",
+      "latent://L_00490",
+      "latent://L_00501",
+      "latent://L_00511",
+      "latent://L_00493",
+      "latent://L_00505",
+      "latent://L_00508",
+      "latent://L_00489",
+      "latent://L_00494",
+      "latent://L_00497",
+      "latent://L_00499",
+      "latent://L_00488",
+      "latent://L_00495"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00496": 1.986804,
+      "latent://L_00498": 1.986804,
+      "latent://L_00500": 1.986804,
+      "latent://L_00502": 1.986804,
+      "latent://L_00510": 1.986804,
+      "latent://L_00492": 1.986804,
+      "latent://L_00504": 1.986804,
+      "latent://L_00507": 1.986804,
+      "latent://L_00490": 1.986804,
+      "latent://L_00501": 1.986804,
+      "latent://L_00511": 1.795673,
+      "latent://L_00493": 1.795673,
+      "latent://L_00505": 1.795673,
+      "latent://L_00508": 1.795673,
+      "latent://L_00489": 1.5625,
+      "latent://L_00494": 1.5625,
+      "latent://L_00497": 1.5625,
+      "latent://L_00499": 1.5625,
+      "latent://L_00488": 1.518045,
+      "latent://L_00495": 1.273397
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        96,
+        0.686527
+      ],
+      [
+        96,
+        176,
+        0.686527
+      ],
+      [
+        176,
+        256,
+        0.686527
+      ],
+      [
+        256,
+        337,
+        0.686527
+      ],
+      [
+        337,
+        419,
+        0.686527
+      ],
+      [
+        419,
+        532,
+        0.686527
+      ],
+      [
+        532,
+        645,
+        0.686527
+      ],
+      [
+        645,
+        758,
+        0.686527
+      ],
+      [
+        758,
+        1109,
+        0.686527
+      ],
+      [
+        1109,
+        1142,
+        0.686527
+      ],
+      [
+        1142,
+        1220,
+        0.58538
+      ],
+      [
+        1220,
+        1307,
+        0.58538
+      ],
+      [
+        1307,
+        1395,
+        0.58538
+      ],
+      [
+        1395,
+        1483,
+        0.58538
+      ],
+      [
+        1483,
+        1560,
+        0.446287
+      ],
+      [
+        1560,
+        1569,
+        0.446287
+      ],
+      [
+        1569,
+        1588,
+        0.446287
+      ],
+      [
+        1588,
+        1607,
+        0.446287
+      ],
+      [
+        1607,
+        1721,
+        0.417423
+      ],
+      [
+        1721,
+        1802,
+        0.241688
+      ],
+      [
+        2062,
+        2070,
+        0.686527
+      ],
+      [
+        2070,
+        2078,
+        0.686527
+      ],
+      [
+        2078,
+        2086,
+        0.686527
+      ],
+      [
+        2086,
+        2094,
+        0.686527
+      ],
+      [
+        2094,
+        2102,
+        0.686527
+      ],
+      [
+        2102,
+        2110,
+        0.686527
+      ],
+      [
+        2110,
+        2118,
+        0.686527
+      ],
+      [
+        2118,
+        2126,
+        0.686527
+      ],
+      [
+        2126,
+        2134,
+        0.686527
+      ],
+      [
+        2134,
+        2142,
+        0.686527
+      ],
+      [
+        2142,
+        2150,
+        0.58538
+      ],
+      [
+        2150,
+        2158,
+        0.58538
+      ],
+      [
+        2158,
+        2166,
+        0.58538
+      ],
+      [
+        2166,
+        2174,
+        0.58538
+      ],
+      [
+        2174,
+        2182,
+        0.446287
+      ],
+      [
+        2182,
+        2189,
+        0.446287
+      ],
+      [
+        2189,
+        2197,
+        0.446287
+      ],
+      [
+        2197,
+        2205,
+        0.446287
+      ],
+      [
+        2205,
+        2213,
+        0.417423
+      ],
+      [
+        2213,
+        2221,
+        0.241688
+      ]
+    ],
+    "elapsed_ms": 63006.77
   }
 }
