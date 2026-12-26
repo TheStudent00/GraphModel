@@ -1644,5 +1644,114 @@
       ]
     ],
     "elapsed_ms": 15706.04
+  },
+  "7a12eb2dea93af0624b664164c7eae05f838af33e75aecb4e9b0b11e4ff89251": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v)))\n            else:\n                key.append((k, v))\n    return tuple(key)\n```",
+    "latent_ids_used": [
+      "latent://L_00253",
+      "latent://L_00254",
+      "latent://L_00252"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00253": 1.993756,
+      "latent://L_00254": 1.993756,
+      "latent://L_00252": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        548,
+        0.69002
+      ],
+      [
+        548,
+        792,
+        0.69002
+      ],
+      [
+        792,
+        985,
+        0.670669
+      ],
+      [
+        2322,
+        2330,
+        0.69002
+      ],
+      [
+        2330,
+        2338,
+        0.69002
+      ],
+      [
+        2338,
+        2346,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 11142.69,
+    "code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v)))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "236ca1503fa780d16310d3a02cb86960e8f1c96fbf921191500339d27d092e42": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"len(args) > 0\",\n    \"len(kwargs) > 0\",\n    \"typed is True\",\n    \"len(ignore) > 0\"\n  ],\n  \"nominated_callables\": [\n    \"len\",\n    \"sorted\",\n    \"items\",\n    \"enumerate\",\n    \"type\",\n    \"isinstance\"\n  ],\n  \"seam_splits\": [\n    \"Initialize the key with the base tuple\",\n    \"Process positional arguments and append to key\",\n    \"Process keyword arguments and append to key\"\n  ],\n  \"hypothesis_note\": \"The current implementation does not handle the case where the ignore parameter is a tuple of indices or keys, which can lead to incorrect key generation.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00253",
+      "latent://L_00254",
+      "latent://L_00252"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00253": 1.993756,
+      "latent://L_00254": 1.993756,
+      "latent://L_00252": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        540,
+        0.69002
+      ],
+      [
+        540,
+        784,
+        0.69002
+      ],
+      [
+        784,
+        977,
+        0.670669
+      ],
+      [
+        2618,
+        2626,
+        0.69002
+      ],
+      [
+        2626,
+        2634,
+        0.69002
+      ],
+      [
+        2634,
+        2642,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 13092.85
   }
 }
