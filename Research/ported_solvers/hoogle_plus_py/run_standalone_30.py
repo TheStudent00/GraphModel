@@ -72,7 +72,7 @@ def _eval_code_on_io(
                 passed += 1
             elif len(failures) < 3:
                 failures.append({"case_idx": idx, "inputs": raw_ins, "expected": repr(expected)[:160], "got": repr(got)[:160]})
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             if len(failures) < 3:
                 failures.append({"case_idx": idx, "inputs": raw_ins, "expected": repr(expected)[:160], "error": f"{type(exc).__name__}: {exc}"})
     return passed, total, failures
