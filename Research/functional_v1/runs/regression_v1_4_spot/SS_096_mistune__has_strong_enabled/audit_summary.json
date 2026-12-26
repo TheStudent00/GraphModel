@@ -21,14 +21,14 @@
   },
   "v1_4": {
     "winning_stage": "best_retained::solver_rescue::rung0_structured_solver",
-    "rounds_count": 6,
+    "rounds_count": 5,
     "train_passed": 4,
     "train_total": 4,
-    "heldout_passed": 10,
+    "heldout_passed": 11,
     "heldout_total": 11,
-    "verifier_pool_passed": 217,
-    "verifier_pool_size": 372,
-    "verifier_pool_distinct_outputs": 3,
+    "verifier_pool_passed": 270,
+    "verifier_pool_size": 286,
+    "verifier_pool_distinct_outputs": 2,
     "verifier_disjoint_from_heldout": true,
     "tight_one_hop_symbols": [
       "dataclass",
@@ -41,14 +41,14 @@
       "token_depth",
       "_text_raw"
     ],
-    "full_pass": false,
+    "full_pass": true,
     "cegis_summary": {
       "enabled": true,
       "verified_full": false,
       "initial_working_size": 4,
-      "final_working_size": 7,
-      "counterexamples_added": 3,
-      "contrasting_cx_batches": 1,
+      "final_working_size": 10,
+      "counterexamples_added": 6,
+      "contrasting_cx_batches": 2,
       "static_guard_catches": 0,
       "on_demand_probes_run": 0,
       "on_demand_catches": 0,
@@ -57,44 +57,24 @@
       "best_candidate_retained": true,
       "best_candidate": {
         "rank": [
-          0.583333,
+          0.944056,
           1.0,
           1,
-          -11
+          -22
         ],
         "round": 0,
         "source": "solver_rescue::rung0_structured_solver",
-        "work_passed": 4,
-        "work_total": 4,
-        "pool_passed": 217,
-        "pool_total": 372
+        "work_passed": 7,
+        "work_total": 7,
+        "pool_passed": 270,
+        "pool_total": 286
       }
     },
     "reload_spec_cache_hit": true,
     "reload_encode_calls": 0,
-    "elapsed_s": 175.27
+    "elapsed_s": 77.22
   },
-  "final_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
-  "final_heldout_failures_sample": [
-    {
-      "case_idx": 10,
-      "inputs": {
-        "parts": [
-          {
-            "type": "text",
-            "raw": "b"
-          },
-          {
-            "type": "text",
-            "raw": "**"
-          }
-        ],
-        "opener_index": 0,
-        "closer_index": 2
-      },
-      "expected": false,
-      "got": true
-    }
-  ],
+  "final_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return (1 < len(_text_raw((parts[opener_index]))))",
+  "final_heldout_failures_sample": [],
   "final_pool_error": null
 }
