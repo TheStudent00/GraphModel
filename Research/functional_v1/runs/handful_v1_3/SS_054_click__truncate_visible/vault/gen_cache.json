@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "50f332b422f5db378d469fc817ebd795a6a081c280c9ba7d66689d3d51e844e3": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"visible_count\",\n      \"inputs\": {\n        \"text\": \"str\",\n        \"n\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"str_len\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31mabcdefghij\\u001b[0m\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        },\n        {\n          \"inputs\": {\n            \"text\": \"abcdefghij\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\",\n            \"n\": 5\n          },\n          \"expected\": 0\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        }\n      ]\n    },\n    {\n      \"var\": \"prefix\",\n      \"inputs\": {\n        \"text\": \"str\",\n        \"n\": \"int\",\n        \"visible_count\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_val\",\n        \"str_len\",\n        \"str_rsplit_right\",\n        \"str_in\",\n        \"if_else_str\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31mabcdefghij\\u001b[0m\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"\\u001b[31mabcde\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"abcdefghij\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"abcde\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\",\n            \"n\": 5,\n            \"visible_count\": 0\n          },\n          \"expected\": \"\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"\\u001b[31MABCDE\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"prefix\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00542",
+      "latent://L_00540",
+      "latent://L_00543",
+      "latent://L_00539",
+      "latent://L_00538"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00542": 1.986804,
+      "latent://L_00540": 1.986804,
+      "latent://L_00543": 1.795673,
+      "latent://L_00539": 1.5625,
+      "latent://L_00538": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        119,
+        0.686527
+      ],
+      [
+        119,
+        314,
+        0.686527
+      ],
+      [
+        314,
+        397,
+        0.58538
+      ],
+      [
+        397,
+        439,
+        0.446287
+      ],
+      [
+        439,
+        542,
+        0.417423
+      ],
+      [
+        789,
+        797,
+        0.686527
+      ],
+      [
+        797,
+        805,
+        0.686527
+      ],
+      [
+        805,
+        813,
+        0.58538
+      ],
+      [
+        813,
+        821,
+        0.446287
+      ],
+      [
+        821,
+        829,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 45160.24
   }
 }
