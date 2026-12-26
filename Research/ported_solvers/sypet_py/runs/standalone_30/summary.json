@@ -1,0 +1,1173 @@
+{
+  "benchmark": "sypet_py_standalone_30",
+  "solver": "SyPet (literal 1:1 port of utopia-group/sypet commit 82cbf47)",
+  "zero_llm": true,
+  "heldout_strictly_disjoint": true,
+  "completed_tasks": 30,
+  "target_tasks": 30,
+  "timeout_per_task_s": 20.0,
+  "elapsed_s": 9.66,
+  "heldout_passed": 30,
+  "heldout_total": 327,
+  "heldout_pct": 9.2,
+  "full_pass_count": 2,
+  "table_rows": [
+    {
+      "run": "SyPet (literal port, standalone)",
+      "n": "30",
+      "pass_pct": "9.2%",
+      "full": 2,
+      "part": 1,
+      "zero": 27,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 30,
+        "heldout_total": 327
+      }
+    }
+  ],
+  "table_md": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| SyPet (literal port, standalone) | 30 | 9.2% | 2 | 1 | 27 |",
+  "tasks": [
+    {
+      "fn_id": "SS_075_bottle_parse_date",
+      "package": "bottle",
+      "fn_name": "parse_date",
+      "signature": "def parse_date(ims):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "package": "click",
+      "fn_name": "measure_table",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "fn_name": "args_to_key",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_251_distro__parse_distro_release_content",
+      "package": "distro",
+      "fn_name": "_parse_distro_release_content",
+      "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+      "status": "ERROR",
+      "elapsed_s": 0.0028,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "no_synthesized_code"
+        }
+      ],
+      "diagnostics": {
+        "error": "RecursionError: maximum recursion depth exceeded",
+        "traceback": "Traceback (most recent call last):\n  File \"/work/Research/ported_solvers/sypet_py/python_solver_api.py\", line 385, in solve_python_task\n    rep = Experiment.synthesize_benchmark(\n        qb,\n    ...<23 lines>...\n        reset_soot_state=True,\n    )\n  File \"/work/Research/ported_solvers/sypet_py/experiment.py\", line 182, in synthesize_benchmark\n    harvester = SootUtil.process_python_scope(\n        p_net,\n    ...<12 lines>...\n        harvester=PythonReflectionHarvester(PseudoCoupCoverageRecorder()),\n    )\n  File \"/work/Research/ported_solvers/sypet_py/util/soot_util.py\", line 312, in process_python_scope\n    for meth in hv.harvest_context_source(\n                ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        context_source,\n        ^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        module_obj=module_obj,\n        ^^^^^^^^^^^^^^^^^^^^^^\n    ):\n    ^\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 904, in harvest_context_source\n    _harvest_named_value(nm, ns[nm], \"context_symbol\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 834, in _harvest_named_value\n    ct = self.harvest_class(val, alias=nm, sample_values_by_type=sample_values_by_type)\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 536, in harvest_class\n    base_name = py_type_name(base)\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 111, in py_type_name\n    return py_type_name(origin)\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 111, in py_type_name\n    return py_type_name(origin)\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 111, in py_type_name\n    return py_type_name(origin)\n  [Previous line repeated 983 more times]\n  File \"/work/Research/ported_solvers/sypet_py/python_reflection.py\", line 103, in py_type_name\n    origin = get_origin(tp)\nRecursionError: maximum recursion depth exceeded\n"
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "package": "filelock",
+      "fn_name": "timeout_behavior",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "status": "SOLVED",
+      "elapsed_s": 3.4435,
+      "code": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    sypet_var24 = math.nextafter(timeout, any_negative)\n    return sypet_var24",
+      "train_passed": 4,
+      "train_total": 4,
+      "heldout_passed": 8,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "case_idx": 2,
+          "expected": "-1.0",
+          "got": "-0.49999999999999994"
+        },
+        {
+          "case_idx": 3,
+          "expected": "-1.0",
+          "got": "-0.7999999999999999"
+        },
+        {
+          "case_idx": 4,
+          "expected": "-1.0",
+          "got": "-1.4999999999999998"
+        }
+      ],
+      "diagnostics": {
+        "num_sketches": 8,
+        "num_completed_programs": 23,
+        "dedup_skipped": 7,
+        "distinct_obs_sigs": 9,
+        "petri_places": 23,
+        "petri_transitions": 183,
+        "num_components": 1,
+        "num_holes": 3,
+        "time_get_path_ms": 145.66,
+        "time_fill_holes_ms": 17.64,
+        "train_passed": 4,
+        "train_total": 4,
+        "src_types": [
+          "float",
+          "bool"
+        ],
+        "tgt_type": "float",
+        "context_preamble": "from __future__ import annotations\nimport inspect\nimport math\nimport stat\nimport sys\nimport time\nimport warnings\nfrom collections.abc import Callable\nfrom dataclasses import dataclass\nfrom decimal import Decimal\nfrom numbers import Real\nfrom threading import TIMEOUT_MAX, RLock\nfrom typing import TYPE_CHECKING, Final, Literal, TypedDict, TypeVar, cast\nfrom weakref import WeakKeyDictionary"
+      },
+      "coverage_summary": {
+        "handled_total": 155,
+        "dropped_total": 263,
+        "unvisited_total": 0,
+        "handled_by_kind": {
+          "constructor": 4,
+          "context_symbol": 7,
+          "context_const": 2,
+          "module_function": 128,
+          "builtin_spec": 8,
+          "operator_spec": 5,
+          "explicit_method": 1
+        },
+        "dropped_by_kind": {
+          "context_symbol": 8,
+          "method": 106,
+          "property": 2,
+          "constructor": 1,
+          "module_function": 146
+        },
+        "unvisited_by_kind": {},
+        "drop_reasons_sample": {
+          "context_symbol": [
+            [
+              "annotations",
+              "non_callable_value:_Feature"
+            ],
+            [
+              "builtins.dataclass/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "builtins.dataclass/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "builtins.RLock",
+              "unsafe_side_effect_callable:threading.RLock"
+            ],
+            [
+              "builtins.Final",
+              "unsafe_side_effect_callable:typing.Final"
+            ],
+            [
+              "builtins.Literal",
+              "unsafe_side_effect_callable:typing.Literal"
+            ],
+            [
+              "builtins.TypedDict",
+              "unsafe_side_effect_callable:typing.TypedDict"
+            ],
+            [
+              "builtins.cast",
+              "unsafe_side_effect_callable:typing.cast"
+            ]
+          ],
+          "method": [
+            [
+              "Decimal.adjusted/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.as_integer_ratio/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.as_tuple/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.canonical/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.compare/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_signal/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_signal/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_total/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_total/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_total_mag/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.compare_total_mag/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.conjugate/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.copy_abs/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.copy_negate/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.copy_sign/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.copy_sign/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.exp/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Decimal.exp/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "Decimal.fma/2",
+              "untyped_and_unprobed"
+            ]
+          ],
+          "property": [
+            [
+              "Real.imag/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "Real.real/0",
+              "skip_untyped_zero_arg_probe"
+            ]
+          ],
+          "constructor": [
+            [
+              "WeakKeyDictionary.WeakKeyDictionary",
+              "unsafe_side_effect_callable:weakref.WeakKeyDictionary"
+            ]
+          ],
+          "module_function": [
+            [
+              "inspect.classify_class_attrs",
+              "unsafe_side_effect_callable:inspect.classify_class_attrs"
+            ],
+            [
+              "inspect.cleandoc",
+              "unsafe_side_effect_callable:inspect.cleandoc"
+            ],
+            [
+              "inspect.currentframe",
+              "unsafe_side_effect_callable:inspect.currentframe"
+            ],
+            [
+              "inspect.findsource",
+              "unsafe_side_effect_callable:inspect.findsource"
+            ],
+            [
+              "inspect.formatannotation",
+              "unsafe_side_effect_callable:inspect.formatannotation"
+            ],
+            [
+              "inspect.formatannotationrelativeto",
+              "unsafe_side_effect_callable:inspect.formatannotationrelativeto"
+            ],
+            [
+              "inspect.formatargvalues",
+              "unsafe_side_effect_callable:inspect.formatargvalues"
+            ],
+            [
+              "inspect.get_annotations",
+              "unsafe_side_effect_callable:inspect.get_annotations"
+            ],
+            [
+              "inspect.getabsfile",
+              "unsafe_side_effect_callable:inspect.getabsfile"
+            ],
+            [
+              "inspect.getargs",
+              "unsafe_side_effect_callable:inspect.getargs"
+            ],
+            [
+              "inspect.getargvalues",
+              "unsafe_side_effect_callable:inspect.getargvalues"
+            ],
+            [
+              "inspect.getasyncgenlocals",
+              "unsafe_side_effect_callable:inspect.getasyncgenlocals"
+            ],
+            [
+              "inspect.getasyncgenstate",
+              "unsafe_side_effect_callable:inspect.getasyncgenstate"
+            ],
+            [
+              "inspect.getattr_static",
+              "unsafe_side_effect_callable:inspect.getattr_static"
+            ],
+            [
+              "inspect.getblock",
+              "unsafe_side_effect_callable:inspect.getblock"
+            ],
+            [
+              "inspect.getcallargs",
+              "unsafe_side_effect_callable:inspect.getcallargs"
+            ],
+            [
+              "inspect.getclasstree",
+              "unsafe_side_effect_callable:inspect.getclasstree"
+            ],
+            [
+              "inspect.getclosurevars",
+              "unsafe_side_effect_callable:inspect.getclosurevars"
+            ],
+            [
+              "inspect.getcomments",
+              "unsafe_side_effect_callable:inspect.getcomments"
+            ],
+            [
+              "inspect.getcoroutinelocals",
+              "unsafe_side_effect_callable:inspect.getcoroutinelocals"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "package": "humanize",
+      "fn_name": "_abs_timedelta",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "status": "SOLVED",
+      "elapsed_s": 0.5277,
+      "code": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:\n    sypet_var26 = abs(delta)\n    return sypet_var26",
+      "train_passed": 4,
+      "train_total": 4,
+      "heldout_passed": 11,
+      "heldout_total": 11,
+      "full_pass": true,
+      "heldout_failures_sample": [],
+      "diagnostics": {
+        "num_sketches": 1,
+        "num_completed_programs": 1,
+        "dedup_skipped": 0,
+        "distinct_obs_sigs": 1,
+        "petri_places": 10,
+        "petri_transitions": 43,
+        "num_components": 1,
+        "num_holes": 2,
+        "time_get_path_ms": 8.12,
+        "time_fill_holes_ms": 0.5,
+        "train_passed": 4,
+        "train_total": 4,
+        "src_types": [
+          "int"
+        ],
+        "tgt_type": "int",
+        "context_preamble": "from __future__ import annotations\nfrom enum import Enum\nfrom functools import total_ordering"
+      },
+      "coverage_summary": {
+        "handled_total": 30,
+        "dropped_total": 1,
+        "unvisited_total": 0,
+        "handled_by_kind": {
+          "constructor": 3,
+          "context_symbol": 2,
+          "builtin_spec": 10,
+          "operator_spec": 11,
+          "explicit_method": 4
+        },
+        "dropped_by_kind": {
+          "context_symbol": 1
+        },
+        "unvisited_by_kind": {},
+        "drop_reasons_sample": {
+          "context_symbol": [
+            [
+              "annotations",
+              "non_callable_value:_Feature"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "package": "mistune",
+      "fn_name": "finalize_emphasis_tokens",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "status": "SOLVED",
+      "elapsed_s": 0.8104,
+      "code": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:\n    sypet_var38 = _coalesce_emphasis_text(tokens)\n    return sypet_var38",
+      "train_passed": 4,
+      "train_total": 4,
+      "heldout_passed": 11,
+      "heldout_total": 11,
+      "full_pass": true,
+      "heldout_failures_sample": [],
+      "diagnostics": {
+        "num_sketches": 3,
+        "num_completed_programs": 1,
+        "dedup_skipped": 0,
+        "distinct_obs_sigs": 1,
+        "petri_places": 14,
+        "petri_transitions": 66,
+        "num_components": 1,
+        "num_holes": 2,
+        "time_get_path_ms": 35.6,
+        "time_fill_holes_ms": 0.54,
+        "train_passed": 4,
+        "train_total": 4,
+        "src_types": [
+          "list",
+          "bool",
+          "int"
+        ],
+        "tgt_type": "list",
+        "context_preamble": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\nclass _Delimiter:\n    index: int\n    marker: str\n    length: int\n    can_open: bool\n    can_close: bool\n    orig_length: int = 0\n    order: int = 0\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    result: List[Dict[str, Any]] = []\n    chunks: List[str] = []\n    enabled = True\n\n    def flush() -> None:\n        if chunks:\n            token: Dict[str, Any] = {'type': 'text', 'raw': ''.join(chunks)}\n            if not enabled:\n                token['_emphasis'] = False\n            result.append(token)\n            chunks.clear()\n    for token in tokens:\n        if token['type'] != 'text':\n            flush()\n            result.append(token)\n        else:\n            mode = token.get('_emphasis', True)\n            if mode != enabled or (chunks and is_entity_boundary(chunks[-1], token['raw'])):\n                flush()\n            enabled = mode\n            chunks.append(token['raw'])\n    flush()\n    return result\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    for token in tokens:\n        if token['type'] == 'text' and token.get('_emphasis', True):\n            raw = token['raw']\n            if '*' in raw or '_' in raw:\n                return True\n    return False\ndef _clean_emphasis_token(token: Dict[str, Any]) -> Dict[str, Any]:\n    if '_emphasis' not in token and '_autolink' not in token:\n        return token\n    token = token.copy()\n    token.pop('_emphasis', None)\n    token.pop('_autolink', None)\n    return token\ndef _emphasis_source_text(tokens: List[Dict[str, Any]]) -> str:\n    values = []\n    for token in tokens:\n        if token['type'] == 'text':\n            values.append(token['raw'])\n        elif token['type'] in ('softbreak', 'linebreak'):\n            values.append('\\n')\n        else:\n            values.append('\ufffc')\n    return ''.join(values)\ndef _emphasis_source_length(token: Dict[str, Any]) -> int:\n    if token['type'] == 'text':\n        return len(token['raw'])\n    return 1\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    result: List[Dict[str, Any]] = []\n    chunks: List[str] = []\n    for token in tokens:\n        if token['type'] == 'text':\n            raw = token['raw']\n            if not raw:\n                continue\n            if chunks and is_entity_boundary(chunks[-1], raw):\n                result.append({'type': 'text', 'raw': ''.join(chunks)})\n                chunks = []\n            chunks.append(raw)\n        else:\n            if chunks:\n                result.append({'type': 'text', 'raw': ''.join(chunks)})\n                chunks = []\n            result.append(_clean_emphasis_token(token))\n    if chunks:\n        result.append({'type': 'text', 'raw': ''.join(chunks)})\n    return result"
+      },
+      "coverage_summary": {
+        "handled_total": 50,
+        "dropped_total": 30,
+        "unvisited_total": 0,
+        "handled_by_kind": {
+          "constructor": 2,
+          "context_symbol": 8,
+          "builtin_spec": 26,
+          "operator_spec": 12,
+          "explicit_method": 2
+        },
+        "dropped_by_kind": {
+          "context_symbol": 8,
+          "module_function": 22
+        },
+        "unvisited_by_kind": {},
+        "drop_reasons_sample": {
+          "context_symbol": [
+            [
+              "annotations",
+              "non_callable_value:_Feature"
+            ],
+            [
+              "builtins.dataclass/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "builtins.dataclass/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "builtins.Dict",
+              "unsafe_side_effect_callable:typing.Dict"
+            ],
+            [
+              "builtins.List",
+              "unsafe_side_effect_callable:typing.List"
+            ],
+            [
+              "builtins.Optional",
+              "unsafe_side_effect_callable:typing.Optional"
+            ],
+            [
+              "builtins.Tuple",
+              "unsafe_side_effect_callable:typing.Tuple"
+            ],
+            [
+              "builtins.cast",
+              "unsafe_side_effect_callable:typing.cast"
+            ]
+          ],
+          "module_function": [
+            [
+              "re.compile",
+              "unsafe_side_effect_callable:re.compile"
+            ],
+            [
+              "re.escape/1",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.findall/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.findall/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.finditer/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.finditer/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.fullmatch/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.fullmatch/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.match/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.match/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.purge/0",
+              "skip_untyped_zero_arg_probe"
+            ],
+            [
+              "re.search/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.search/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.split/2",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.split/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.split/4",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.sub/3",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.sub/4",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.sub/5",
+              "untyped_and_unprobed"
+            ],
+            [
+              "re.subn/3",
+              "untyped_and_unprobed"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "fn_name": "nth_combination",
+      "signature": "def nth_combination(iterable, r, index):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_070_packaging__normalize_extras",
+      "package": "packaging",
+      "fn_name": "_normalize_extras",
+      "signature": "def _normalize_extras(\n    result: MarkerAtom | MarkerLogical,\n) -> MarkerAtom | MarkerLogical:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 9,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "package": "sqlparse",
+      "fn_name": "split",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "package": "stdlib_base64",
+      "fn_name": "standard_b64decode",
+      "signature": "def standard_b64decode(s):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "fn_name": "formatstring",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "fn_name": "rgb_to_yiq",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_217_stdlib_difflib__format_range_context",
+      "package": "stdlib_difflib",
+      "fn_name": "_format_range_context",
+      "signature": "def _format_range_context(start, stop):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "fn_name": "encode_rfc2231",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "package": "stdlib_fnmatch",
+      "fn_name": "translate",
+      "signature": "def translate(pat):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+      "package": "stdlib_fractions",
+      "fn_name": "_hash_algorithm",
+      "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "package": "stdlib_mimetypes",
+      "fn_name": "guess_type",
+      "signature": "def guess_type(url, strict=True):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_177_stdlib_netrc__getpwuid",
+      "package": "stdlib_netrc",
+      "fn_name": "_getpwuid",
+      "signature": "def _getpwuid(uid):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "package": "stdlib_optparse",
+      "fn_name": "_repr",
+      "signature": "def _repr(self):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "package": "stdlib_pprint",
+      "fn_name": "saferepr",
+      "signature": "def saferepr(object):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "package": "stdlib_statistics",
+      "fn_name": "median_grouped",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "package": "stdlib_urllib_parse",
+      "fn_name": "_splitparams",
+      "signature": "def _splitparams(url):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "package": "tabulate",
+      "fn_name": "_pipe_line_with_colons",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "package": "tomlkit",
+      "fn_name": "_unicode_escape",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 10,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "package": "watchdog",
+      "fn_name": "match_any_paths",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_123_click_edit",
+      "package": "click",
+      "fn_name": "edit",
+      "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_237_bottle_path_shift",
+      "package": "bottle",
+      "fn_name": "path_shift",
+      "signature": "def path_shift(script_name, path_info, shift=1):",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "fn_name": "makelist",
+      "signature": "def makelist(data):  # This is just too handy",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    },
+    {
+      "fn_id": "SS_192_watchdog_build_event_mask",
+      "package": "watchdog",
+      "fn_name": "build_event_mask",
+      "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+      "status": "ERROR",
+      "elapsed_s": 0.0,
+      "code": "",
+      "train_passed": 0,
+      "train_total": 4,
+      "heldout_passed": 0,
+      "heldout_total": 11,
+      "full_pass": false,
+      "heldout_failures_sample": [
+        {
+          "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+        }
+      ],
+      "diagnostics": {
+        "error": "worker_crash: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "coverage_summary": {}
+    }
+  ]
+}

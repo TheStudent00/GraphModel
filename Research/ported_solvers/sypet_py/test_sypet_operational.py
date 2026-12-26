@@ -172,6 +172,24 @@ WS_RE = re.compile(r"\\s+")
         self.assertEqual(res_obj["status"], "SOLVED", f"Failed custom object synthesis: {res_obj}")
         self.assertIn(".clean()", res_obj["code"])
 
+    def test_6_side_effect_system_module_probe_guard(self) -> None:
+        # Must NEVER call sys.addaudithook / os._exit / etc. when one_hop_context imports sys or os!
+        ctx = "import sys\nimport os\ndef double_int(x):\n    return x + x\n"
+        task_spec = {
+            "fn_name": "safe_double",
+            "signature": "def safe_double(n):",
+            "param_names": ["n"],
+            "one_hop_context": ctx,
+            "train_io": [
+                {"inputs": {"n": 3}, "output": 6},
+                {"inputs": {"n": 7}, "output": 14},
+            ],
+        }
+        res = solve_python_task(task_spec, timeout_s=10.0, max_timeline=3, include_module_siblings=False)
+        self.assertEqual(res["status"], "SOLVED", f"Failed safe_double with sys/os imported: {res}")
+        self.assertEqual(res["coverage_summary"].get("unvisited_total"), 0)
+        self.assertGreater(res["coverage_summary"].get("dropped_total", 0), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
