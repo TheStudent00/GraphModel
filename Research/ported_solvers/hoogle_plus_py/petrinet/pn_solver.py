@@ -602,7 +602,8 @@ def find_program(
         ]
         sigs = _subst_pair(renamed)
         bound = env.bound_type_vars
-        rets = [t for t in all_types_of(st.abstraction_cover) if is_subtype_of(bound, t, st.target_type)]
+        # Matches PNSolver.hs L550: `filter (isSubtypeOf bound tgt) (allTypesOf cover)` => tgt <= t (t is supertype of tgt)
+        rets = [t for t in all_types_of(st.abstraction_cover) if is_subtype_of(bound, st.target_type, t)]
         return with_time(
             st,
             TimeStatUpdate.FORMER_TIME,

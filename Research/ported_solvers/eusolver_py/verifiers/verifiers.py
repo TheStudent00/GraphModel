@@ -168,10 +168,11 @@ class MultiPointVerifier(VerifierBase):
         smt_solver.push()
         smt_solver.add(full_constraint)
         r = smt_solver.check()
+        model = smt_solver.model() if (r == z3.sat) else None
         smt_solver.pop()
 
         if (r == z3.sat):
-            cex_point = model_to_point(smt_solver.model(),
+            cex_point = model_to_point(model,
                                        self.var_smt_expr_list,
                                        self.var_info_list)
             return [cex_point]
@@ -230,11 +231,12 @@ class StdVerifier(VerifierBase):
         # print("1:", exprs.expression_to_string(self.canon_spec))
         # print("2:", smt_solver)
         r = smt_solver.check()
-        # print("3:", smt_solver.model())
+        model = smt_solver.model() if (r == z3.sat) else None
+        # print("3:", model)
         smt_solver.pop()
 
         if (r == z3.sat):
-            cex_point = model_to_point(smt_solver.model(),
+            cex_point = model_to_point(model,
                                        self.var_smt_expr_list,
                                        self.var_info_list)
             return [cex_point]
@@ -273,9 +275,10 @@ class StdVerifier(VerifierBase):
                 smt_solver.push()
                 smt_solver.add(eq_cnstr)
                 r = smt_solver.check()
+                model = smt_solver.model() if (r == z3.sat) else None
                 smt_solver.pop()
                 if (r == z3.sat):
-                    cex_points.append(model_to_point(smt_solver.model(),
+                    cex_points.append(model_to_point(model,
                                                      self.var_smt_expr_list,
                                                      self.var_info_list))
                 else:
@@ -321,9 +324,10 @@ class StdVerifier(VerifierBase):
         smt_solver.push()
         smt_solver.add(eq_cnstr)
         r = smt_solver.check()
+        model = smt_solver.model() if (r == z3.sat) else None
 
         # print(smt_solver)
-        # print(smt_solver.model())
+        # print(model)
         # print("----------")
         smt_solver.pop()
 
@@ -331,7 +335,7 @@ class StdVerifier(VerifierBase):
         smt_solver.add(self.frozen_smt_cnstr)
 
         if (r == z3.sat):
-            cex_point = model_to_point(smt_solver.model(),
+            cex_point = model_to_point(model,
                                        self.var_smt_expr_list,
                                        self.var_info_list)
             return [cex_point]
