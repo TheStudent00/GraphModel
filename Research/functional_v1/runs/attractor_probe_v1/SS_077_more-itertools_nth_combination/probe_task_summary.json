@@ -1,0 +1,337 @@
+{
+  "fn_id": "SS_077_more-itertools_nth_combination",
+  "package": "more-itertools",
+  "domain": "collection_data_transform",
+  "signature": "def nth_combination(iterable, r, index):",
+  "verifier_pool_size": 297,
+  "verifier_disjoint_from_heldout": true,
+  "reload_encode_calls": 0,
+  "elapsed_s": 244.04,
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 17,
+    "verifier_pool_size": 281,
+    "verifier_pool_distinct_outputs": 191,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "bisect_left",
+      "insort",
+      "deque",
+      "suppress",
+      "dataclass",
+      "lru_cache",
+      "reduce",
+      "heappush",
+      "heappushpop",
+      "accumulate",
+      "chain",
+      "combinations",
+      "compress",
+      "count",
+      "cycle",
+      "filterfalse",
+      "groupby",
+      "islice",
+      "itertools_pairwise",
+      "product",
+      "repeat",
+      "starmap",
+      "takewhile",
+      "tee",
+      "zip_longest",
+      "prod",
+      "comb",
+      "isqrt",
+      "gcd",
+      "mul",
+      "getitem",
+      "_index",
+      "is_",
+      "itemgetter",
+      "truediv",
+      "randrange",
+      "sample",
+      "choice",
+      "shuffle",
+      "hexversion"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 40,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.060498,
+          0.0,
+          1,
+          -128
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 17,
+        "pool_total": 281
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 117.79
+  },
+  "v1_4_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n        result.append(pool[n - 1])\n        n -= 1\n    return tuple(result)",
+  "evidence_sensitivity": {
+    "original": {
+      "ast_sim_true_vs_perturbed": 1.0,
+      "pass_b_perturbed_passed": 0,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 4,
+      "attractor_locked": true,
+      "pass_a_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining_elements = n - i - 1\n        while comb(remaining_elements, r - i - 1) <= index:\n            index -= comb(remaining_elements, r - i - 1)\n            remaining_elements -= 1\n        result.append(iterable[n - remaining_elements - 1])\n    return tuple(result)",
+      "pass_b_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining = n - i - 1\n        while comb(remaining, r - i - 1) <= index:\n            index -= comb(remaining, r - i - 1)\n            remaining -= 1\n        result.append(iterable[n - remaining - 1])\n    return tuple(result)"
+    },
+    "neutralized": {
+      "ast_sim_true_vs_perturbed": 0.65,
+      "pass_b_perturbed_passed": 0,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 0,
+      "attractor_locked": false,
+      "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+      "pass_a_restored_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(r) if i != index))",
+      "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return ('__ALT__', p0[p1 + p2], p0[p1 - 1], p0[p1 - 2], p0[p1 - 3])",
+      "pass_b_restored_code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return ('__ALT__', iterable[r + index], iterable[r - 1], iterable[r - 2], iterable[r - 3])"
+    },
+    "similarity_drop": 0.35,
+    "unlocked_by_neutral_renaming": true
+  },
+  "fixed_point_basin": {
+    "original": {
+      "steps": 3,
+      "basin_collapse_sim": 0.742,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": false,
+      "traj1_final_code": "from __future__ import annotations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    start = 0\n    for i in range(r):\n        while comb(n - start, r - i) <= index:\n            index -= comb(n - start, r - i)\n            start += 1\n        result.append(iterable[start])\n        start += 1\n    return tuple(result)",
+      "traj2_final_code": "from __future__ import annotations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    start = 0\n    for _ in range(r):\n        for j in range(start, n):\n            if comb(n - j - 1, r - len(result) - 1) <= index:\n                index -= comb(n - j - 1, r - len(result) - 1)\n            else:\n                result.append(iterable[j])\n                start = j + 1\n                break\n    return tuple(result)"
+    },
+    "neutralized": {
+      "steps": 3,
+      "basin_collapse_sim": 1.0,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": true,
+      "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+      "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))"
+    },
+    "collapse_sim_drop": -0.258
+  },
+  "neutralized_1shot": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "abundant_pool_passed": 21,
+    "abundant_pool_total": 297,
+    "full_pass": false,
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p1) if i != p2))",
+    "code_restored": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(r) if i != index))",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 4
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "e"
+          ]
+        },
+        "got": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 5
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "f"
+          ]
+        },
+        "got": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 6
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "g"
+          ]
+        },
+        "got": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      }
+    ]
+  },
+  "neutralized_v1_4": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "abundant_pool_passed": 95,
+    "abundant_pool_total": 297,
+    "full_pass": false,
+    "verifier_pool_size": 297,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.319865,
+          0.25,
+          1,
+          -33
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 1,
+        "work_total": 4,
+        "pool_passed": 95,
+        "pool_total": 297
+      }
+    },
+    "gen_source": "llm",
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1, p2):\n    return tuple((p0[i] for i in range(p2, p2 + p1)))",
+    "code_restored": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    return tuple((iterable[i] for i in range(index, index + r)))",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 4
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "e"
+          ]
+        },
+        "error": "IndexError: string index out of range"
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 5
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "f"
+          ]
+        },
+        "error": "IndexError: string index out of range"
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "iterable": "abcdefg",
+          "r": 4,
+          "index": 6
+        },
+        "expected": {
+          "__type__": "tuple",
+          "items": [
+            "a",
+            "b",
+            "d",
+            "g"
+          ]
+        },
+        "error": "IndexError: string index out of range"
+      }
+    ]
+  }
+}
