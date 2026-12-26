@@ -61,5 +61,13 @@
 | `org.sat4j.pb.IPBSolver` (`OptToPBSATAdapter`) | `synthesis/sat4j/pb_backend.py` (`Z3PBSolver` backed by Z3 5.1.0 `PbEq`/`PbGe`/`PbLe`, CNF clauses, assumptions, `unsat_core`) |
 | `edu.utexas.hunter.model.*` | `hunter_model.py` (`CustomType`, `CustomMethod`, `CustomField`, `DbItem`) |
 | `soot.*` (JAR bytecode loader) | `python_reflection.py` (`PythonReflectionHarvester` using `inspect`, `get_type_hints`, MRO inheritance, live sample probing, and `PseudoCoupCoverageRecorder`) |
-| `javax.tools.JavaCompiler` / `URLClassLoader` | `synthesis/sypet_test_util.py` (`ast.parse` + `compile` + isolated `exec`) |
+| `javax.tools.JavaCompiler` / `URLClassLoader` | `synthesis/sypet_test_util.py` (`ast.parse` + `compile` + isolated `exec` + strict Python type matching & canonical observational signatures) |
 | `synthesis/JDK.json` & `CONFIG.json` | `python_sdk_graph.json` & `config.json` |
+
+## Operational Python-Target Additions (Preserving 1:1 Upstream Defaults)
+
+| File | Purpose |
+| --- | --- |
+| `python_solver_api.py` | Uniform standalone entrypoint `solve_python_task(task_spec, timeout_s=...)` with JSON `__type__` decoding, 1-hop context & enclosing-module non-target reflection, `allow_unused_inputs=True`, observational/AST dedup, and `PseudoCoupCoverageRecorder` audit |
+| `test_sypet_operational.py` | Operational readiness tests (unused optional params, 1-hop regex/helper/constant/import reflection, `*args`/defaults, strict `bool != int` & multi-type matching, zero-gold-leakage guard) |
+| `run_standalone_30.py` | Pure zero-LLM standalone 30-task open-source Cloud Tower benchmark runner (`ProcessPoolExecutor`, strict train/heldout separation, locked 6-column `report_table.py` output) |

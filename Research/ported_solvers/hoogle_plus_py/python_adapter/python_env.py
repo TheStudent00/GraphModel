@@ -368,7 +368,7 @@ def _probe_unannotated_overloads(
                 continue
             try:
                 out = fn(*comb)
-            except Exception:
+            except (Exception, SystemExit):
                 continue
             ret_rt = python_value_to_rtype(out)
             sig_key = (arg_rts, ret_rt)

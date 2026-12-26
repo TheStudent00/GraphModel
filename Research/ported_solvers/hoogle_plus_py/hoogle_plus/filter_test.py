@@ -47,7 +47,7 @@ def instantiate_signature(sig: FunctionSignature) -> FunctionSignature:
 def _safe_call(fn: Callable[..., Any], args: Tuple[Any, ...]) -> Tuple[bool, Any]:
     try:
         return True, fn(*args)
-    except Exception as exc:
+    except (Exception, SystemExit) as exc:
         return False, exc
 
 

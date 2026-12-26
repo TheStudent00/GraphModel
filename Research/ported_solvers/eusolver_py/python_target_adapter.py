@@ -921,12 +921,13 @@ def build_python_callable_spec(
 
 
 _UNSAFE_MODULES = frozenset({
-    "os", "sys", "subprocess", "shutil", "tempfile", "warnings", "logging",
-    "threading", "multiprocessing", "inspect", "ctypes", "signal", "socket",
-    "http", "urllib.request", "pathlib", "io", "gc", "importlib", "pkgutil",
-    "weakref", "atexit", "pdb", "traceback", "time", "stat", "errno", "builtins",
-    "typing", "collections.abc", "abc", "dataclasses", "enum", "functools",
-    "contextlib", "types", "copy", "pickle", "marshal", "sqlite3",
+    "os", "os.path", "posixpath", "ntpath", "genericpath", "sys", "subprocess",
+    "shutil", "tempfile", "warnings", "logging", "threading", "multiprocessing",
+    "inspect", "ctypes", "signal", "socket", "http", "urllib.request", "pathlib",
+    "io", "gc", "importlib", "pkgutil", "weakref", "atexit", "pdb", "traceback",
+    "time", "stat", "errno", "builtins", "typing", "collections.abc", "abc",
+    "dataclasses", "enum", "functools", "contextlib", "types", "copy", "pickle",
+    "marshal", "sqlite3",
 })
 
 _UNSAFE_CALLABLE_NAMES = frozenset({

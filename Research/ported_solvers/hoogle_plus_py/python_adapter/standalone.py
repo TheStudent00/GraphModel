@@ -441,18 +441,37 @@ def solve_python_task(
             call_expr=call_expr,
         )
 
-    # 1b. Probe directly imported modules (e.g. `import pwd`, `import base64`) for live-applicable callables
-    # strictly excluding target_fn_name and capping per-module to keep Petri-net fast & clean.
+    # 1b. Probe directly imported pure/safe modules (e.g. `import pwd`, `import base64`) for live-applicable
+    # callables, strictly excluding impure/OS/IO/CLI modules & functions and target_fn_name!
+    _SAFE_AUTO_PROBE_MODS = {
+        "base64", "binascii", "bisect", "calendar", "collections", "colorsys", "datetime",
+        "decimal", "difflib", "email", "email.utils", "fnmatch", "fractions", "functools",
+        "hashlib", "heapq", "html", "itertools", "json", "math", "mimetypes", "operator",
+        "posixpath", "pprint", "pwd", "re", "statistics", "string", "textwrap", "unicodedata",
+        "urllib", "urllib.parse",
+    }
+    _UNSAFE_CALLABLE_NAMES = {
+        "main", "cli", "exit", "quit", "abort", "kill", "system", "popen", "open", "fdopen",
+        "close", "remove", "unlink", "rmdir", "mkdir", "chmod", "chown", "rename", "replace",
+        "write", "print", "pprint", "prcal", "prmonth", "prweek", "input", "eval", "exec",
+        "compile", "sleep", "pause", "edit", "run", "test", "dump", "load", "read", "save",
+        "init", "add_type", "read_mime_types", "guess_all_extensions",
+    }
     probe_samples = [v for _, v in zip(range(4), sample_values)]
     for mod_nm in sorted(imported_mods):
         mod_obj = exec_ns.get(mod_nm)
         if not inspect.ismodule(mod_obj):
             continue
+        mod_real_name = getattr(mod_obj, "__name__", mod_nm)
+        if mod_real_name not in _SAFE_AUTO_PROBE_MODS and mod_nm not in _SAFE_AUTO_PROBE_MODS:
+            continue
         added_from_mod = 0
         for attr_nm in sorted(dir(mod_obj)):
             if added_from_mod >= 6:
                 break
-            if attr_nm.startswith("_") or attr_nm == fn_name:
+            if attr_nm.startswith("_") or attr_nm == fn_name or attr_nm in _UNSAFE_CALLABLE_NAMES:
+                continue
+            if attr_nm.startswith(("pr", "print", "write", "read", "open", "save", "dump", "exec", "spawn", "fork")):
                 continue
             try:
                 cand = getattr(mod_obj, attr_nm)
@@ -462,7 +481,7 @@ def solve_python_task(
                 continue
             if getattr(cand, "__name__", "") == fn_name:
                 continue
-            # Only surface if callable succeeds on at least one observed train_io input value (zero bloat!)
+            # Only surface if callable succeeds cleanly on at least one observed train_io input value (zero bloat!)
             works = False
             for sv in probe_samples:
                 try:
@@ -470,7 +489,7 @@ def solve_python_task(
                     if out is not None:
                         works = True
                         break
-                except Exception:
+                except (Exception, SystemExit):
                     continue
             if works:
                 sym = f"{mod_nm}_{attr_nm}"
