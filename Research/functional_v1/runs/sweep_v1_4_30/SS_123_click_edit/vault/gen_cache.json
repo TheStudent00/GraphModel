@@ -1,0 +1,135 @@
+{
+  "80d9f64c9f52e160306ed6c241e2ba54d52036ccd8d6130ca0fa9dcec8a420f8": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_file.seek(0)\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n    if editor is None:\n        editor = \"sed -i~ 's/$/Test/'\"\n    command = f'{editor} {temp_filename}'\n    os.system(command)\n    with open(temp_filename, 'r') as f:\n        modified_text = f.read()\n    os.remove(temp_filename)\n    return modified_text\n```",
+    "latent_ids_used": [
+      "latent://L_01229",
+      "latent://L_01228",
+      "latent://L_01227"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01229": 1.986804,
+      "latent://L_01228": 1.5625,
+      "latent://L_01227": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        299,
+        0.686527
+      ],
+      [
+        299,
+        493,
+        0.446287
+      ],
+      [
+        493,
+        739,
+        0.417423
+      ],
+      [
+        902,
+        910,
+        0.686527
+      ],
+      [
+        910,
+        918,
+        0.446287
+      ],
+      [
+        918,
+        926,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 22370.27,
+    "code": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_file.seek(0)\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n    if editor is None:\n        editor = \"sed -i~ 's/$/Test/'\"\n    command = f'{editor} {temp_filename}'\n    os.system(command)\n    with open(temp_filename, 'r') as f:\n        modified_text = f.read()\n    os.remove(temp_filename)\n    return modified_text",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "955ba6f40c067a6d9854e3ecebcda3b7a49b2f93fc4f70542d989738d45eeaf9": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"text_with_newline\",\n      \"inputs\": {\n        \"text\": \"str\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_val\",\n        \"str_rsplit_right\",\n        \"str_val\"\n      ],\n      \"literals\": [\"\\n\", \"Test\"],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"a\\nb\"\n          },\n          \"expected\": \"aTest\\nbTest\\n\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"text_with_newline\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01231",
+      "latent://L_01229",
+      "latent://L_01232",
+      "latent://L_01228",
+      "latent://L_01227"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01231": 1.986804,
+      "latent://L_01229": 1.986804,
+      "latent://L_01232": 1.795673,
+      "latent://L_01228": 1.5625,
+      "latent://L_01227": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        120,
+        0.686527
+      ],
+      [
+        120,
+        401,
+        0.686527
+      ],
+      [
+        401,
+        476,
+        0.58538
+      ],
+      [
+        476,
+        670,
+        0.446287
+      ],
+      [
+        670,
+        916,
+        0.417423
+      ],
+      [
+        1245,
+        1253,
+        0.686527
+      ],
+      [
+        1253,
+        1261,
+        0.686527
+      ],
+      [
+        1261,
+        1269,
+        0.58538
+      ],
+      [
+        1269,
+        1277,
+        0.446287
+      ],
+      [
+        1277,
+        1285,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 11193.54
+  }
+}

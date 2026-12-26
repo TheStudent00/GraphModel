@@ -1,0 +1,36 @@
+{
+  "split::4b3c71a7fdde4408433bad2c59d19b85335103ee8c3b2a1b3095a9e3650b007d": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_file.seek(0)\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n    if editor is None:\n        editor = \"sed -i~ 's/$/Test/'\"\n    command = f'{editor} {temp_filename}'\n    os.system(command)\n    with open(temp_filename, 'r') as f:\n        modified_text = f.read()\n    os.remove(temp_filename)\n    return modified_text"
+  },
+  "rung0_struct_v14::9526fcc37506adf19a5b72f617d278d09af1e8840c9e5634b0c187c139b703d2": {
+    "ok": false,
+    "fn_name": "edit",
+    "error": "unsupported_param_type:env",
+    "seam_reports": []
+  },
+  "llm_seam_v13::95074a9a7eb51f27d722e8b0898be77fea14eced0875146a7cee663e56e7c88f": {
+    "ok": false,
+    "fn_name": "edit",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "text_with_newline",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  }
+}
