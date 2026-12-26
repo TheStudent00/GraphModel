@@ -32,5 +32,92 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::660c71942a8a32fedbdbf6684799fd8f69620805e5fd3da32a548c441df65635": {
+    "ok": false,
+    "fn_name": "_splitparams",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "url",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "url",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::8e2d187625161a79d5128a795ffb6a434725cd168dec3e954e9f0a2da6c2bc3e": {
+    "reports": [
+      {
+        "qualname": "_splitparams",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 12,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 14
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _splitparams_branch_0(url: object, query_index: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _splitparams branch `0` for condition (query_index != -1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _splitparams_branch_else(url: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _splitparams branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _splitparams(url):\n    query_index = url.rfind('?')\n    if query_index != -1:\n        return _splitparams_branch_0(url, query_index)\n    else:\n        return _splitparams_branch_else(url)\n    slash_index = base_url.rfind('/')\n    if slash_index != -1:\n        base_url = base_url[:slash_index]\n    return (base_url, params)\n"
+  },
+  "split::2bd515068d5a1d5f925da2a7eadb683499bd80a6f39b333f6c61c08f7c9baa20": {
+    "reports": [
+      {
+        "qualname": "_splitparams",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 12,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 14
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _splitparams_branch_0(url: object, query_pos: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _splitparams branch `0` for condition (query_pos != -1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _splitparams_branch_else(url: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _splitparams branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _splitparams(url):\n    query_pos = url.rfind('?')\n    if query_pos != -1:\n        return _splitparams_branch_0(url, query_pos)\n    else:\n        return _splitparams_branch_else(url)\n    slash_pos = base_url.rfind('/')\n    if slash_pos != -1:\n        base_url = base_url[:slash_pos]\n    return (base_url, params)\n"
+  },
+  "split::f9ad67a18d9ce19945a0df04137cc4cda790ec4d11f82908f09ce56390fec9ab": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _splitparams(url):\n    pos = url.rfind('?')\n    if pos == -1:\n        return (url, '')\n    else:\n        base_url = url[:pos]\n        params = url[pos + 1:]\n        return (base_url, params)"
   }
 }
