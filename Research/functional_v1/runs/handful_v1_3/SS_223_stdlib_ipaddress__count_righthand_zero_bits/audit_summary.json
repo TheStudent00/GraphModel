@@ -1,0 +1,611 @@
+{
+  "fn_id": "SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+  "package": "stdlib_ipaddress",
+  "category": "pure_int_bit_boundary",
+  "rationale": "Distinct package (stdlib_ipaddress): pure integer bit-counting boundary math (vanilla 3/4 train, 4/11 heldout).",
+  "signature": "def _count_righthand_zero_bits(number, bits):",
+  "complexity": {
+    "ast_op_count_k": 6,
+    "frame_var_count_V": 2,
+    "logical_depth_D": 1,
+    "line_count": 3,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "geometry_color_network"
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io",
+    "first_error": "train_0:wrong_value:got=1!=exp=0"
+  },
+  "v1_3": {
+    "native_server_gain_supported": true,
+    "winning_stage": "repair_round_6_llm",
+    "rounds_count": 7,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 9,
+    "heldout_total": 11,
+    "full_pass": false,
+    "extra_unseen_adv_eval": null,
+    "verifier_pool_size": 32,
+    "verifier_pool_distinct_outputs": 14,
+    "verifier_disjoint_from_heldout": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 5,
+      "counterexamples_added": 1,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.78125,
+          1.0,
+          1,
+          -20
+        ],
+        "round": 0,
+        "source": "solver_rescue::rung0_template_solver",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 25,
+        "pool_total": 32
+      }
+    },
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 1,
+    "disambiguation_events": [
+      {
+        "seam_name": "result",
+        "round": 0,
+        "distinguishing_witness": {
+          "number": 3,
+          "bits": -2
+        },
+        "distinguishing_outputs": [
+          -3,
+          0
+        ],
+        "before_count": 2,
+        "after_count": 1,
+        "selected_expr": "((1 - (number & (-number))).bit_length())"
+      }
+    ],
+    "negative_constraints_minted": 7,
+    "cow_differentiated": true,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 69.86
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "ordered_latent_ids": [
+        "latent://L_00339",
+        "latent://L_00338",
+        "latent://L_00337"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 1,
+      "train_total": 4,
+      "abundant_verifier": {
+        "passed": 11,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "number": 1,
+            "bits": 3
+          },
+          "expected": 0,
+          "got": 1
+        }
+      },
+      "counterexample": {
+        "case_idx": 1,
+        "inputs": {
+          "number": 1,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": 1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "shared_code_archetype"
+    },
+    {
+      "round": 1,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 1,
+      "train_passed": 4,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 4,
+        "inputs": {
+          "number": 0,
+          "bits": 128
+        },
+        "expected": 128,
+        "got": 0
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": true,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 2,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00347",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00348",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 2,
+      "train_passed": 0,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": -1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 3,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00347",
+        "latent://L_00350",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00348",
+        "latent://L_00351",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 3,
+      "train_passed": 0,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": -1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 4,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00347",
+        "latent://L_00350",
+        "latent://L_00353",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00348",
+        "latent://L_00351",
+        "latent://L_00354",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 4,
+      "train_passed": 0,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": -1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 5,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00347",
+        "latent://L_00350",
+        "latent://L_00353",
+        "latent://L_00356",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00348",
+        "latent://L_00351",
+        "latent://L_00354",
+        "latent://L_00357",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 5,
+      "train_passed": 0,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": -1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    },
+    {
+      "round": 6,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00345",
+        "latent://L_00341",
+        "latent://L_00347",
+        "latent://L_00350",
+        "latent://L_00353",
+        "latent://L_00356",
+        "latent://L_00359",
+        "latent://L_00339",
+        "latent://L_00343",
+        "latent://L_00342",
+        "latent://L_00348",
+        "latent://L_00351",
+        "latent://L_00354",
+        "latent://L_00357",
+        "latent://L_00360",
+        "latent://L_00338",
+        "latent://L_00337",
+        "latent://L_00344"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 6,
+      "train_passed": 0,
+      "train_total": 5,
+      "abundant_verifier": {
+        "passed": 5,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "number": 3,
+            "bits": 3
+          },
+          "expected": 0,
+          "got": -1
+        }
+      },
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "number": 3,
+          "bits": 3
+        },
+        "expected": 0,
+        "got": -1
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_template_solver",
+    "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 4,
+      "train_total": 4,
+      "passed": 4,
+      "total": 4,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": null,
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_count_righthand_zero_bits",
+      "mode": "primitive",
+      "templates": [],
+      "seam_reports": [
+        {
+          "seam_name": "result",
+          "kind": "return",
+          "template": null,
+          "col_idx": null,
+          "status": "DISAMBIGUATED",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "survivor_count": 1,
+          "survivors": [
+            {
+              "ast_expr": "((1 - (number & (-number))).bit_length())",
+              "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
+              "wiring_desc": "lsb -> sub -> bit_length",
+              "ops_used": [
+                "lsb",
+                "sub",
+                "bit_length"
+              ]
+            }
+          ],
+          "unsat_core": [],
+          "distinguishing_witness": {
+            "number": 3,
+            "bits": -2
+          },
+          "distinguishing_outputs": [
+            -3,
+            0
+          ],
+          "cegis_forall_verified": false,
+          "elapsed_ms": 14.393,
+          "stratum": "1c",
+          "selected_expr": "((1 - (number & (-number))).bit_length())"
+        }
+      ],
+      "disambiguation_events": [
+        {
+          "seam_name": "result",
+          "round": 0,
+          "distinguishing_witness": {
+            "number": 3,
+            "bits": -2
+          },
+          "distinguishing_outputs": [
+            -3,
+            0
+          ],
+          "before_count": 2,
+          "after_count": 1,
+          "selected_expr": "((1 - (number & (-number))).bit_length())"
+        }
+      ],
+      "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+      "any_unsat": false,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "disambiguation_events": [
+      {
+        "seam_name": "result",
+        "round": 0,
+        "distinguishing_witness": {
+          "number": 3,
+          "bits": -2
+        },
+        "distinguishing_outputs": [
+          -3,
+          0
+        ],
+        "before_count": 2,
+        "after_count": 1,
+        "selected_expr": "((1 - (number & (-number))).bit_length())"
+      }
+    ],
+    "abundant_verifier": {
+      "passed": 25,
+      "total": 32,
+      "counterexample": {
+        "case_idx": 5,
+        "inputs": {
+          "number": 0,
+          "bits": 128
+        },
+        "expected": 128,
+        "got": 1
+      }
+    }
+  },
+  "final_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 9,
+    "train_total": 11,
+    "passed": 9,
+    "total": 11,
+    "failures": [
+      {
+        "case_idx": 5,
+        "inputs": {
+          "number": 0,
+          "bits": 3
+        },
+        "expected": 3,
+        "got": 1
+      },
+      {
+        "case_idx": 9,
+        "inputs": {
+          "number": 16,
+          "bits": 3
+        },
+        "expected": 3,
+        "got": 4
+      }
+    ],
+    "error": null,
+    "import_error": null,
+    "pkg_root": null,
+    "counterexample": {
+      "case_idx": 5,
+      "inputs": {
+        "number": 0,
+        "bits": 3
+      },
+      "expected": 3,
+      "got": 1
+    }
+  },
+  "final_extra_adv_eval": null
+}

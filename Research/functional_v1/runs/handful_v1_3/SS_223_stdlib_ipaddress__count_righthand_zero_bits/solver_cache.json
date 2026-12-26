@@ -28,20 +28,10 @@
         "kind": "return",
         "template": null,
         "col_idx": null,
-        "status": "AMBIGUOUS",
+        "status": "DISAMBIGUATED",
         "engine_used": "OBSERVATIONAL_MITM",
-        "survivor_count": 2,
+        "survivor_count": 1,
         "survivors": [
-          {
-            "ast_expr": "(min(bits, (number & (-number))) - 1)",
-            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return min(bits, number & -number) - 1",
-            "wiring_desc": "lsb -> min2 -> sub",
-            "ops_used": [
-              "lsb",
-              "min2",
-              "sub"
-            ]
-          },
           {
             "ast_expr": "((1 - (number & (-number))).bit_length())",
             "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
@@ -64,8 +54,27 @@
         ],
         "cegis_forall_verified": false,
         "elapsed_ms": 14.393,
-        "stratum": "1c"
+        "stratum": "1c",
+        "selected_expr": "((1 - (number & (-number))).bit_length())"
       }
     ]
+  },
+  "split::e8f520c759441560dd80b376a0bcacf87ae8895f79f389884cc780243d38f716": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, number.bit_length())\n    return min(bits, (number & -number).bit_length() - 1)"
+  },
+  "split::d5d9f69e6db7de9a4702fd312a8cec749b9e7683119ca0a421ae5422d1e5dd07": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, 1)\n    return min((1 - (number & -number)).bit_length() - 1, bits)"
+  },
+  "split::e915cbfbc8cddcbb4ac1fd8fc480cd74fb90801f02f85b85e17a56c2df131d13": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, 1)\n    return min(((1 - (number & -number)).bit_length() - 1, bits))"
   }
 }
