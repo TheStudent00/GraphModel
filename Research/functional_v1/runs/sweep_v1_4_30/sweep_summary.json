@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 5,
+  "completed_tasks": 6,
   "target_tasks": 30,
-  "distinct_packages": 5,
+  "distinct_packages": 6,
   "pool_build_elapsed_s": 91.91,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 2,
-  "v1_4_full_pass_pct": 40.0,
-  "vanilla_heldout_pct": 25.5,
-  "v1_4_heldout_pct": 47.3,
-  "v1_4_train_pct": 60.0,
+  "v1_4_full_pass_count": 3,
+  "v1_4_full_pass_pct": 50.0,
+  "vanilla_heldout_pct": 21.2,
+  "v1_4_heldout_pct": 56.1,
+  "v1_4_train_pct": 66.7,
   "vanilla_total_heldout_passed": 14,
-  "vanilla_total_heldout": 55,
-  "v1_4_total_heldout_passed": 26,
-  "v1_4_total_heldout": 55,
+  "vanilla_total_heldout": 66,
+  "v1_4_total_heldout_passed": 37,
+  "v1_4_total_heldout": 66,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
-  "total_on_demand_probes_run": 1,
+  "total_on_demand_probes_run": 2,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 480.8,
+  "avg_verifier_pool_size": 500.7,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 3,
@@ -30,11 +30,11 @@
       "ho_t": 33
     },
     "collection_data_transform": {
-      "tasks": 1,
-      "full_pass": 0,
+      "tasks": 2,
+      "full_pass": 1,
       "van_ho_p": 0,
-      "ho_p": 0,
-      "ho_t": 11
+      "ho_p": 11,
+      "ho_t": 22
     },
     "state_guard_predicate": {
       "tasks": 1,
@@ -46,11 +46,11 @@
   },
   "by_vanilla_bucket": {
     "missing_helper_or_attr_error": {
-      "tasks": 1,
-      "full_pass": 1,
+      "tasks": 2,
+      "full_pass": 2,
       "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
+      "ho_p": 22,
+      "ho_t": 22
     },
     "runtime_exception_other": {
       "tasks": 1,
@@ -74,7 +74,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 683.03,
+  "total_elapsed_s": 717.04,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -654,6 +654,82 @@
           "got": -1.5
         }
       ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "package": "humanize",
+      "domain": "collection_data_transform",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "complexity": {
+        "ast_op_count_k": 1,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "collection_data_transform"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "solver_rescue::rung0_template_solver",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Enum",
+          "total_ordering",
+          "_",
+          "_ngettext",
+          "intcomma"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 5,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -10
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_template_solver",
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 34.01
+      },
+      "final_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+      "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
   ]
