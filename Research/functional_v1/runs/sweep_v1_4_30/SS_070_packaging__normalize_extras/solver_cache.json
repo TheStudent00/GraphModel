@@ -1,0 +1,87 @@
+{
+  "split::d0b5b88bc980802c01df6715d3c697f0b9f66449670cd7aa744230a3a7b8b62e": {
+    "reports": [
+      {
+        "qualname": "_normalize_extras",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 8,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 10
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _normalize_extras_branch_0(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _normalize_extras branch `0` for condition (isinstance(result, MarkerAtom)).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _normalize_extras_branch_1(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _normalize_extras branch `1` for condition (isinstance(result, MarkerLogical)).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _normalize_extras(result: MarkerAtom | MarkerLogical) -> MarkerAtom | MarkerLogical:\n    if isinstance(result, MarkerAtom):\n        return _normalize_extras_branch_0(result)\n    elif isinstance(result, MarkerLogical):\n        return _normalize_extras_branch_1(result)\n    return result\n"
+  },
+  "rung0_struct_v14::a68b090b8602116f6c1edbde8c33d02875268c0b10484c6494098b6f537dc5d8": {
+    "ok": true,
+    "fn_name": "_normalize_extras",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _normalize_extras(result):\n    return (result.strip())",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(result.strip())",
+        "survivors": [
+          {
+            "ast_expr": "(result.strip())",
+            "python_code": "def _normalize_extras__struct_k1(result):\n    return result.strip()"
+          }
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null
+      }
+    ],
+    "extracted_helpers": []
+  },
+  "rung0_struct_v14::b84ae849ccd92d63486958af3834a37f4edfcd7bb704bbfdbab292f172d214f9": {
+    "ok": false,
+    "fn_name": "_normalize_extras",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": []
+  },
+  "llm_seam_v13::f8dcef24c587392b980e70b7f08e9b1ac91ed1ec2d91c1f1bccd0a1e8b36798b": {
+    "ok": false,
+    "fn_name": "_normalize_extras",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  }
+}
