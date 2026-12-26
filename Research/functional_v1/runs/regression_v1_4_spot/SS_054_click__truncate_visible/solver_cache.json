@@ -142,5 +142,53 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_escape = _ansi_re.match(text)\n    while visible_chars < n and text:\n        if ansi_escape:\n            result.append(ansi_escape.group(0))\n            text = text[ansi_escape.end():]\n            ansi_escape = _ansi_re.match(text)\n        else:\n            result.append(text[0])\n            text = text[1:]\n            visible_chars += 1\n    return ''.join(result)\n"
+  },
+  "split::c16404d7340de71835f87725124ab483e7b764df302b05cdfd615565aeb67a6b": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 21,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 23
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        result.append(ansi_match.group(0))\n        start = ansi_match.end()\n        ansi_match = _ansi_re.search(text, start)\n        while start < len(text) and visible_chars < n:\n            if text[start] == '\\x1b':\n                break\n            result.append(text[start])\n            visible_chars += 1\n            start += 1\n        if visible_chars >= n:\n            break\n    if visible_chars < n:\n        result.append(text[start:start + (n - visible_chars)])\n    return ''.join(result)\n"
+  },
+  "split::40a0229a9195e312bc65b62143f2229733631025fa37bd2447c727f09030b478": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 18,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 20
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    i = 0\n    while i < len(text):\n        match = _ansi_re.match(text, i)\n        if match:\n            result.append(text[i:match.end()])\n            i = match.end()\n        else:\n            result.append(text[i])\n            visible_chars += 1\n            if visible_chars > n:\n                break\n            i += 1\n    return ''.join(result)\n"
   }
 }
