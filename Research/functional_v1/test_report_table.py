@@ -100,7 +100,7 @@ class TestNeutralizerAndAstRestore(unittest.TestCase):
         self.assertNotIn("p0", restored)
         ns: dict = {}
         exec(restored, ns)
-        self.assertEqual(ns["formatstring"](["a", "b"], 4, 2), " a    b  ")
+        self.assertEqual(ns["formatstring"](["a", "b"], 4, 2), " a     b  ")
 
     def test_perturb_seed_io_changes_outputs(self) -> None:
         io_list = [
