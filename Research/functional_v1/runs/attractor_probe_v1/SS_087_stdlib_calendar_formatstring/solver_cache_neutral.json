@@ -1,0 +1,41 @@
+{
+  "split::22a30954a393d9d1cdd1e5b22d4c33f935ce32c1e0430de43ff01295593c4add": {
+    "reports": [
+      {
+        "qualname": "fn_target",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 9,
+        "branch_count": 2,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 11
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef fn_target_step(acc_state: list, line, p2: object) -> list:\n    if len(line) > p2:\n        parts = [line[i:i + p2] for i in range(0, len(line), p2)]\n        acc_state.append('       '.join(parts))\n    else:\n        acc_state.append(line)\n    return acc_state\n\ndef fn_target(p0, p1=20, p2=6):\n    result = []\n    for line in p0:\n        result = fn_target_step(result, line, p2)\n    return ' '.join(result)\n"
+  },
+  "rung0_struct_v14::58eb569d081bdbdd5c7160bf5963feb9d05be4b9dec759699e774f87fdb20ae7": {
+    "ok": false,
+    "fn_name": "fn_target",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": []
+  }
+}
