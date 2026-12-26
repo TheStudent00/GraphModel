@@ -294,6 +294,16 @@ def solve_type_constraint(st: SolverState, env: Environment, t1: SType, t2: STyp
         solve_type_constraint(st, env, t1.res_type, t2.res_type)
         return
 
+    # Handle Fun a b <-> (a -> b) interop cleanly in concrete unification
+    if isinstance(t1, FunctionT) and isinstance(t2, ScalarT) and isinstance(t2.base_type, DatatypeT) and t2.base_type.name == "Fun" and len(t2.base_type.type_args) == 2:
+        solve_type_constraint(st, env, t1.arg_type, t2.base_type.type_args[0])
+        solve_type_constraint(st, env, t1.res_type, t2.base_type.type_args[1])
+        return
+    if isinstance(t2, FunctionT) and isinstance(t1, ScalarT) and isinstance(t1.base_type, DatatypeT) and t1.base_type.name == "Fun" and len(t1.base_type.type_args) == 2:
+        solve_type_constraint(st, env, t1.base_type.type_args[0], t2.arg_type)
+        solve_type_constraint(st, env, t1.base_type.type_args[1], t2.res_type)
+        return
+
     if isinstance(t1, ScalarT) and isinstance(t2, ScalarT):
         if isinstance(t1.base_type, DatatypeT) and isinstance(t2.base_type, DatatypeT):
             if t1.base_type.name != t2.base_type.name or len(t1.base_type.type_args) != len(t2.base_type.type_args):

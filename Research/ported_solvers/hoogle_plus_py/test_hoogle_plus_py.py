@@ -199,7 +199,7 @@ class TestHooglePlusPy(unittest.TestCase):
 
         # (b) Higher-order query arg: (Int -> Str) -> List Int -> List Str using map_list
         env_ho = empty_env()
-        fun_ab = dt("Fun", tv("a"), tv("b"))
+        fun_ab = FunctionT("_", tv("a"), tv("b"))
         env_ho = add_poly_variable(
             "map_list",
             quantify_free_vars(fn_type([fun_ab, dt("List", tv("a"))], dt("List", tv("b")))),

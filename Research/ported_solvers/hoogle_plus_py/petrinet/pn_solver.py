@@ -688,6 +688,10 @@ def find_program(
 
         assert abs_err is not None
         split_info = with_time(st, TimeStatUpdate.REFINEMENT_TIME, lambda: refine_semantic(st, env, prog_res, abs_err))
+        if not split_info.new_places and not split_info.removed_trans and not split_info.new_trans:
+            if not pending:
+                enc_st.prev_checked = True
+            continue
         it = st.solver_stats.iterations
         st.solver_stats.num_of_places[it] = cover_size(st.abstraction_cover)
         st.solver_stats.num_of_transitions[it] = enc_st.transition_nb
