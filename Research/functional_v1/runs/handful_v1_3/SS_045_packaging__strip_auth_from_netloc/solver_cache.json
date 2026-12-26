@@ -77,5 +77,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return match.group(0)\n    return netloc"
+  },
+  "split::b69f5726dcebb84fdd4f9bcbd10f6f16c0eb6d83f309baa5d6a0f52d62880fe9": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    if _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc):\n        return netloc\n    return netloc.lower()"
   }
 }

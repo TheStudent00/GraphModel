@@ -1,0 +1,2389 @@
+{
+  "fn_id": "SS_045_packaging__strip_auth_from_netloc",
+  "package": "packaging",
+  "task_node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 26
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::packaging",
+            "score": 0.917457
+          }
+        ],
+        "selected": [
+          "pkg::packaging"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+            "score": 1.15
+          },
+          {
+            "node_id": "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+            "score": 0.676631
+          },
+          {
+            "node_id": "ctx::SS_045_packaging__strip_auth_from_netloc",
+            "score": 0.666271
+          }
+        ],
+        "selected": [
+          "task::SS_045_packaging__strip_auth_from_netloc",
+          "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+          "ctx::SS_045_packaging__strip_auth_from_netloc"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::packaging",
+      "task::SS_045_packaging__strip_auth_from_netloc",
+      "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+      "ctx::SS_045_packaging__strip_auth_from_netloc"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00315",
+      "latent://L_00318",
+      "latent://L_00320",
+      "latent://L_00323",
+      "latent://L_00326",
+      "latent://L_00329",
+      "latent://L_00332",
+      "latent://L_00335",
+      "latent://L_00313",
+      "latent://L_00317",
+      "latent://L_00316",
+      "latent://L_00321",
+      "latent://L_00324",
+      "latent://L_00327",
+      "latent://L_00330",
+      "latent://L_00333",
+      "latent://L_00336",
+      "latent://L_00312",
+      "latent://L_00311"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045
+    ],
+    "per_handle_gains": {
+      "latent://L_00315": 1.986804,
+      "latent://L_00318": 1.986804,
+      "latent://L_00320": 1.986804,
+      "latent://L_00323": 1.986804,
+      "latent://L_00326": 1.986804,
+      "latent://L_00329": 1.986804,
+      "latent://L_00332": 1.986804,
+      "latent://L_00335": 1.986804,
+      "latent://L_00313": 1.986804,
+      "latent://L_00317": 1.986804,
+      "latent://L_00316": 1.795673,
+      "latent://L_00321": 1.795673,
+      "latent://L_00324": 1.795673,
+      "latent://L_00327": 1.795673,
+      "latent://L_00330": 1.795673,
+      "latent://L_00333": 1.795673,
+      "latent://L_00336": 1.795673,
+      "latent://L_00312": 1.5625,
+      "latent://L_00311": 1.518045
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+        "latent_id": "latent://L_00314",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+        "latent_id": "latent://L_00319",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+        "latent_id": "latent://L_00322",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+        "latent_id": "latent://L_00325",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r4",
+        "latent_id": "latent://L_00328",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r5",
+        "latent_id": "latent://L_00331",
+        "entry_kind": "failed_draft_r5"
+      },
+      {
+        "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r6",
+        "latent_id": "latent://L_00334",
+        "entry_kind": "failed_draft_r6"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+    "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 0
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00313",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00313": 1.986804,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00313",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00313": 1.986804,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            218,
+            0.686527
+          ],
+          [
+            218,
+            315,
+            0.446287
+          ],
+          [
+            315,
+            428,
+            0.417423
+          ],
+          [
+            496,
+            504,
+            0.686527
+          ],
+          [
+            504,
+            512,
+            0.446287
+          ],
+          [
+            512,
+            520,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 9522.59,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": null
+      },
+      "abundant_verifier": {
+        "passed": 18,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::cegis_r0",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_structured_solver",
+        "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 5,
+          "train_total": 5,
+          "passed": 5,
+          "total": 5,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/packaging/packaging-26.4/src",
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_strip_auth_from_netloc",
+          "mode": "structured_mitm",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+          "seam_reports": [
+            {
+              "seam_name": "structured_result",
+              "status": "UNIQUE",
+              "survivor_count": 1,
+              "selected_expr": "(netloc.lower())",
+              "survivors": [
+                {
+                  "ast_expr": "(netloc.lower())",
+                  "python_code": "def _strip_auth_from_netloc__struct_k1(netloc, safe_user_passwords):\n    return netloc.lower()"
+                }
+              ],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null
+            }
+          ],
+          "extracted_helpers": [
+            "regex__PEP610_USER_PASS_ENV_VARS_REGEX_match"
+          ],
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 14,
+          "total": 32,
+          "counterexample": {
+            "case_idx": 7,
+            "inputs": {
+              "netloc": "${API_TOKEN}@host.test",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": []
+              }
+            },
+            "expected": "${API_TOKEN}@host.test",
+            "got": "${api_token}@host.test"
+          }
+        }
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return netloc\n        else:\n            return host\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            342,
+            0.686527
+          ],
+          [
+            342,
+            352,
+            0.686527
+          ],
+          [
+            352,
+            404,
+            0.58538
+          ],
+          [
+            404,
+            501,
+            0.446287
+          ],
+          [
+            501,
+            614,
+            0.417423
+          ],
+          [
+            793,
+            801,
+            0.686527
+          ],
+          [
+            801,
+            809,
+            0.686527
+          ],
+          [
+            809,
+            817,
+            0.686527
+          ],
+          [
+            817,
+            825,
+            0.686527
+          ],
+          [
+            825,
+            833,
+            0.58538
+          ],
+          [
+            833,
+            841,
+            0.446287
+          ],
+          [
+            841,
+            849,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 8786.48,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return netloc\n        else:\n            return host\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 6,
+        "passed": 5,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "netloc": "${API_TOKEN}@host.test",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": []
+              }
+            },
+            "expected": "${API_TOKEN}@host.test",
+            "got": "host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "netloc": "${API_TOKEN}@host.test",
+            "safe_user_passwords": {
+              "__type__": "tuple",
+              "items": []
+            }
+          },
+          "expected": "${API_TOKEN}@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r1",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r1",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "_strip_auth_from_netloc",
+              "node_kind": "function",
+              "reason": "multi_branch_dispatch",
+              "reasons": [
+                "multi_branch_dispatch"
+              ],
+              "line_count": 8,
+              "branch_count": 3,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 10
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return netloc\n        else:\n            return host\n    return netloc\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+            "latent_id": "latent://L_00319",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return host\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            226,
+            0.686527
+          ],
+          [
+            226,
+            426,
+            0.686527
+          ],
+          [
+            426,
+            436,
+            0.686527
+          ],
+          [
+            436,
+            488,
+            0.58538
+          ],
+          [
+            488,
+            545,
+            0.58538
+          ],
+          [
+            545,
+            642,
+            0.446287
+          ],
+          [
+            642,
+            755,
+            0.417423
+          ],
+          [
+            881,
+            889,
+            0.686527
+          ],
+          [
+            889,
+            897,
+            0.686527
+          ],
+          [
+            897,
+            905,
+            0.686527
+          ],
+          [
+            905,
+            913,
+            0.686527
+          ],
+          [
+            913,
+            921,
+            0.686527
+          ],
+          [
+            921,
+            929,
+            0.58538
+          ],
+          [
+            929,
+            937,
+            0.58538
+          ],
+          [
+            937,
+            945,
+            0.446287
+          ],
+          [
+            945,
+            953,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 9950.5,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return host\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 6,
+        "passed": 5,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r2",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r2",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return host\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+            "latent_id": "latent://L_00319",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+            "latent_id": "latent://L_00322",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            226,
+            0.686527
+          ],
+          [
+            226,
+            301,
+            0.686527
+          ],
+          [
+            301,
+            501,
+            0.686527
+          ],
+          [
+            501,
+            511,
+            0.686527
+          ],
+          [
+            511,
+            563,
+            0.58538
+          ],
+          [
+            563,
+            620,
+            0.58538
+          ],
+          [
+            620,
+            668,
+            0.58538
+          ],
+          [
+            668,
+            765,
+            0.446287
+          ],
+          [
+            765,
+            878,
+            0.417423
+          ],
+          [
+            1004,
+            1012,
+            0.686527
+          ],
+          [
+            1012,
+            1020,
+            0.686527
+          ],
+          [
+            1020,
+            1028,
+            0.686527
+          ],
+          [
+            1028,
+            1036,
+            0.686527
+          ],
+          [
+            1036,
+            1044,
+            0.686527
+          ],
+          [
+            1044,
+            1052,
+            0.686527
+          ],
+          [
+            1052,
+            1060,
+            0.58538
+          ],
+          [
+            1060,
+            1068,
+            0.58538
+          ],
+          [
+            1068,
+            1076,
+            0.58538
+          ],
+          [
+            1076,
+            1084,
+            0.446287
+          ],
+          [
+            1084,
+            1092,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 11607.18,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 6,
+        "passed": 5,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r3",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r3",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+            "latent_id": "latent://L_00319",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+            "latent_id": "latent://L_00322",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+            "latent_id": "latent://L_00325",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            226,
+            0.686527
+          ],
+          [
+            226,
+            301,
+            0.686527
+          ],
+          [
+            301,
+            376,
+            0.686527
+          ],
+          [
+            376,
+            576,
+            0.686527
+          ],
+          [
+            576,
+            586,
+            0.686527
+          ],
+          [
+            586,
+            638,
+            0.58538
+          ],
+          [
+            638,
+            695,
+            0.58538
+          ],
+          [
+            695,
+            743,
+            0.58538
+          ],
+          [
+            743,
+            791,
+            0.58538
+          ],
+          [
+            791,
+            888,
+            0.446287
+          ],
+          [
+            888,
+            1001,
+            0.417423
+          ],
+          [
+            1127,
+            1135,
+            0.686527
+          ],
+          [
+            1135,
+            1143,
+            0.686527
+          ],
+          [
+            1143,
+            1151,
+            0.686527
+          ],
+          [
+            1151,
+            1159,
+            0.686527
+          ],
+          [
+            1159,
+            1167,
+            0.686527
+          ],
+          [
+            1167,
+            1175,
+            0.686527
+          ],
+          [
+            1175,
+            1183,
+            0.686527
+          ],
+          [
+            1183,
+            1191,
+            0.58538
+          ],
+          [
+            1191,
+            1199,
+            0.58538
+          ],
+          [
+            1199,
+            1207,
+            0.58538
+          ],
+          [
+            1207,
+            1215,
+            0.58538
+          ],
+          [
+            1215,
+            1223,
+            0.446287
+          ],
+          [
+            1223,
+            1231,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 11726.11,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 6,
+        "passed": 5,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r4",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r4",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r4",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00329",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00330",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00329": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00330": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+            "latent_id": "latent://L_00319",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+            "latent_id": "latent://L_00322",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+            "latent_id": "latent://L_00325",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r4",
+            "latent_id": "latent://L_00328",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return match.group(0)\n    return netloc\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00329",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00330",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00329": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00330": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            226,
+            0.686527
+          ],
+          [
+            226,
+            301,
+            0.686527
+          ],
+          [
+            301,
+            376,
+            0.686527
+          ],
+          [
+            376,
+            451,
+            0.686527
+          ],
+          [
+            451,
+            651,
+            0.686527
+          ],
+          [
+            651,
+            661,
+            0.686527
+          ],
+          [
+            661,
+            713,
+            0.58538
+          ],
+          [
+            713,
+            770,
+            0.58538
+          ],
+          [
+            770,
+            818,
+            0.58538
+          ],
+          [
+            818,
+            866,
+            0.58538
+          ],
+          [
+            866,
+            914,
+            0.58538
+          ],
+          [
+            914,
+            1011,
+            0.446287
+          ],
+          [
+            1011,
+            1124,
+            0.417423
+          ],
+          [
+            1250,
+            1258,
+            0.686527
+          ],
+          [
+            1258,
+            1266,
+            0.686527
+          ],
+          [
+            1266,
+            1274,
+            0.686527
+          ],
+          [
+            1274,
+            1282,
+            0.686527
+          ],
+          [
+            1282,
+            1290,
+            0.686527
+          ],
+          [
+            1290,
+            1298,
+            0.686527
+          ],
+          [
+            1298,
+            1306,
+            0.686527
+          ],
+          [
+            1306,
+            1314,
+            0.686527
+          ],
+          [
+            1314,
+            1322,
+            0.58538
+          ],
+          [
+            1322,
+            1330,
+            0.58538
+          ],
+          [
+            1330,
+            1338,
+            0.58538
+          ],
+          [
+            1338,
+            1346,
+            0.58538
+          ],
+          [
+            1346,
+            1354,
+            0.58538
+          ],
+          [
+            1354,
+            1362,
+            0.446287
+          ],
+          [
+            1362,
+            1370,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 11951.39,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return match.group(0)\n    return netloc",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 5,
+        "train_total": 6,
+        "passed": 5,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r5",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r5",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r5",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return match.group(0)\n    return netloc"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 6,
+      "working_io_size": 6,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00329",
+          "latent://L_00332",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00330",
+          "latent://L_00333",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00329": 1.986804,
+          "latent://L_00332": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00330": 1.795673,
+          "latent://L_00333": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+            "latent_id": "latent://L_00314",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+            "latent_id": "latent://L_00319",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+            "latent_id": "latent://L_00322",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+            "latent_id": "latent://L_00325",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r4",
+            "latent_id": "latent://L_00328",
+            "entry_kind": "failed_draft_r4"
+          },
+          {
+            "node_id": "hyp::SS_045_packaging__strip_auth_from_netloc::r5",
+            "latent_id": "latent://L_00331",
+            "entry_kind": "failed_draft_r5"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    if _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc):\n        return netloc\n    return netloc.lower()\n```",
+        "latent_ids_used": [
+          "latent://L_00315",
+          "latent://L_00318",
+          "latent://L_00320",
+          "latent://L_00323",
+          "latent://L_00326",
+          "latent://L_00329",
+          "latent://L_00332",
+          "latent://L_00313",
+          "latent://L_00317",
+          "latent://L_00316",
+          "latent://L_00321",
+          "latent://L_00324",
+          "latent://L_00327",
+          "latent://L_00330",
+          "latent://L_00333",
+          "latent://L_00312",
+          "latent://L_00311"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00315": 1.986804,
+          "latent://L_00318": 1.986804,
+          "latent://L_00320": 1.986804,
+          "latent://L_00323": 1.986804,
+          "latent://L_00326": 1.986804,
+          "latent://L_00329": 1.986804,
+          "latent://L_00332": 1.986804,
+          "latent://L_00313": 1.986804,
+          "latent://L_00317": 1.986804,
+          "latent://L_00316": 1.795673,
+          "latent://L_00321": 1.795673,
+          "latent://L_00324": 1.795673,
+          "latent://L_00327": 1.795673,
+          "latent://L_00330": 1.795673,
+          "latent://L_00333": 1.795673,
+          "latent://L_00312": 1.5625,
+          "latent://L_00311": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            74,
+            0.686527
+          ],
+          [
+            74,
+            142,
+            0.686527
+          ],
+          [
+            142,
+            226,
+            0.686527
+          ],
+          [
+            226,
+            301,
+            0.686527
+          ],
+          [
+            301,
+            376,
+            0.686527
+          ],
+          [
+            376,
+            451,
+            0.686527
+          ],
+          [
+            451,
+            526,
+            0.686527
+          ],
+          [
+            526,
+            726,
+            0.686527
+          ],
+          [
+            726,
+            736,
+            0.686527
+          ],
+          [
+            736,
+            788,
+            0.58538
+          ],
+          [
+            788,
+            845,
+            0.58538
+          ],
+          [
+            845,
+            893,
+            0.58538
+          ],
+          [
+            893,
+            941,
+            0.58538
+          ],
+          [
+            941,
+            989,
+            0.58538
+          ],
+          [
+            989,
+            1037,
+            0.58538
+          ],
+          [
+            1037,
+            1134,
+            0.446287
+          ],
+          [
+            1134,
+            1247,
+            0.417423
+          ],
+          [
+            1373,
+            1381,
+            0.686527
+          ],
+          [
+            1381,
+            1389,
+            0.686527
+          ],
+          [
+            1389,
+            1397,
+            0.686527
+          ],
+          [
+            1397,
+            1405,
+            0.686527
+          ],
+          [
+            1405,
+            1413,
+            0.686527
+          ],
+          [
+            1413,
+            1421,
+            0.686527
+          ],
+          [
+            1421,
+            1429,
+            0.686527
+          ],
+          [
+            1429,
+            1437,
+            0.686527
+          ],
+          [
+            1437,
+            1445,
+            0.686527
+          ],
+          [
+            1445,
+            1453,
+            0.58538
+          ],
+          [
+            1453,
+            1461,
+            0.58538
+          ],
+          [
+            1461,
+            1469,
+            0.58538
+          ],
+          [
+            1469,
+            1477,
+            0.58538
+          ],
+          [
+            1477,
+            1485,
+            0.58538
+          ],
+          [
+            1485,
+            1493,
+            0.58538
+          ],
+          [
+            1493,
+            1501,
+            0.446287
+          ],
+          [
+            1501,
+            1509,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 11937.12,
+        "code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    if _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc):\n        return netloc\n    return netloc.lower()",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 6,
+        "passed": 4,
+        "total": 6,
+        "failures": [
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "netloc": "${API_TOKEN}@host.test",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": []
+              }
+            },
+            "expected": "${API_TOKEN}@host.test",
+            "got": "${api_token}@host.test"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "abundant_verifier": {
+        "passed": 9,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "netloc": "admin@host.test",
+            "safe_user_passwords": [
+              "git",
+              "admin"
+            ]
+          },
+          "expected": "admin@host.test",
+          "got": "host.test"
+        }
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_045_packaging__strip_auth_from_netloc::r6",
+        "negative_constraint_node": "neg::SS_045_packaging__strip_auth_from_netloc::r6",
+        "counterexample_node": "obs::SS_045_packaging__strip_auth_from_netloc::cx_r6",
+        "cegis_cx_added": false,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return host\n    if _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc):\n        return netloc\n    return netloc.lower()"
+        },
+        "node_update": {
+          "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 7,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_structured_solver",
+    "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 5,
+      "train_total": 5,
+      "passed": 5,
+      "total": 5,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": "/oss/packaging/packaging-26.4/src",
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_strip_auth_from_netloc",
+      "mode": "structured_mitm",
+      "engine_used": "OBSERVATIONAL_MITM",
+      "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+      "seam_reports": [
+        {
+          "seam_name": "structured_result",
+          "status": "UNIQUE",
+          "survivor_count": 1,
+          "selected_expr": "(netloc.lower())",
+          "survivors": [
+            {
+              "ast_expr": "(netloc.lower())",
+              "python_code": "def _strip_auth_from_netloc__struct_k1(netloc, safe_user_passwords):\n    return netloc.lower()"
+            }
+          ],
+          "distinguishing_witness": null,
+          "distinguishing_outputs": null
+        }
+      ],
+      "extracted_helpers": [
+        "regex__PEP610_USER_PASS_ENV_VARS_REGEX_match"
+      ],
+      "cache_hit": false
+    },
+    "disambiguation_events": [],
+    "abundant_verifier": {
+      "passed": 14,
+      "total": 32,
+      "counterexample": {
+        "case_idx": 7,
+        "inputs": {
+          "netloc": "${API_TOKEN}@host.test",
+          "safe_user_passwords": {
+            "__type__": "tuple",
+            "items": []
+          }
+        },
+        "expected": "${API_TOKEN}@host.test",
+        "got": "${api_token}@host.test"
+      }
+    }
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 6,
+    "counterexamples_added": 2,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.5625,
+        1.0,
+        1,
+        -57
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 4,
+      "work_total": 4,
+      "pool_passed": 18,
+      "pool_total": 32
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_045_packaging__strip_auth_from_netloc",
+    "designation": "node",
+    "super_node_id": "pkg::packaging",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_045_packaging__strip_auth_from_netloc",
+      "obs::SS_045_packaging__strip_auth_from_netloc::train_io",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r0",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cegis_cx_1_r0",
+      "neg::SS_045_packaging__strip_auth_from_netloc::cegis_r0",
+      "solver::SS_045_packaging__strip_auth_from_netloc::r0_struct",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cegis_cx_2_sol_r0",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r1",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r1",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r1",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r2",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r2",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r2",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r3",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r3",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r3",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r4",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r4",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r4",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r5",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r5",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r5",
+      "hyp::SS_045_packaging__strip_auth_from_netloc::r6",
+      "obs::SS_045_packaging__strip_auth_from_netloc::cx_r6",
+      "neg::SS_045_packaging__strip_auth_from_netloc::r6"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      0.023802,
+      0.032944,
+      -0.057263,
+      -0.156536,
+      0.044824,
+      -0.16527,
+      -0.03325,
+      0.100416,
+      0.035791,
+      0.082317,
+      -0.059498,
+      -0.057714,
+      0.06964,
+      0.052599,
+      -0.142742,
+      0.067706,
+      0.00277,
+      0.017466,
+      -0.105848,
+      -0.044528,
+      0.211177,
+      0.172377,
+      -0.169059,
+      -0.024809,
+      0.071305,
+      0.103741,
+      -0.131539,
+      -0.045501,
+      0.068592,
+      -0.041026,
+      -0.177,
+      0.091004,
+      -0.113537,
+      -0.088198,
+      0.008739,
+      0.087935,
+      -0.041083,
+      0.119862,
+      0.348071,
+      -0.073144,
+      -0.01296,
+      -0.063792,
+      -0.059972,
+      0.115229,
+      -0.107282,
+      0.026932,
+      0.11262,
+      -0.046689,
+      -0.410163,
+      -0.094179,
+      0.109415,
+      0.049661,
+      -0.022322,
+      0.052889,
+      -0.073931,
+      0.086743,
+      0.182657,
+      -0.29064,
+      -0.247044,
+      -0.021483,
+      -0.265791,
+      0.031915,
+      0.024109,
+      0.075376
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 7,
+    "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "adddf2c47393712bd5dece9c85b02633886b8f61693f8bd8e3ba786ba51d38b3"
+    ],
+    "anchor_summary": "def _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
