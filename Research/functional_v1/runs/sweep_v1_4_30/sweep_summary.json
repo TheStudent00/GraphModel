@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 28,
+  "completed_tasks": 29,
   "target_tasks": 30,
   "distinct_packages": 26,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 9,
-  "v1_4_full_pass_pct": 32.1,
-  "vanilla_heldout_pct": 15.4,
-  "v1_4_heldout_pct": 53.8,
-  "v1_4_train_pct": 58.9,
-  "vanilla_total_heldout_passed": 47,
-  "vanilla_total_heldout": 305,
-  "v1_4_total_heldout_passed": 164,
-  "v1_4_total_heldout": 305,
+  "v1_4_full_pass_pct": 31.0,
+  "vanilla_heldout_pct": 16.1,
+  "v1_4_heldout_pct": 53.2,
+  "v1_4_train_pct": 60.3,
+  "vanilla_total_heldout_passed": 51,
+  "vanilla_total_heldout": 316,
+  "v1_4_total_heldout_passed": 168,
+  "v1_4_total_heldout": 316,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
-  "total_on_demand_probes_run": 7,
+  "total_on_demand_probes_run": 8,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 449.7,
+  "avg_verifier_pool_size": 454.9,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 13,
@@ -30,11 +30,11 @@
       "ho_t": 141
     },
     "collection_data_transform": {
-      "tasks": 5,
+      "tasks": 6,
       "full_pass": 2,
-      "van_ho_p": 9,
-      "ho_p": 24,
-      "ho_t": 55
+      "van_ho_p": 13,
+      "ho_p": 28,
+      "ho_t": 66
     },
     "state_guard_predicate": {
       "tasks": 1,
@@ -88,11 +88,11 @@
       "ho_t": 121
     },
     "passed_train_io_failed_heldout_edge_case": {
-      "tasks": 4,
+      "tasks": 5,
       "full_pass": 2,
-      "van_ho_p": 24,
-      "ho_p": 26,
-      "ho_t": 43
+      "van_ho_p": 28,
+      "ho_p": 30,
+      "ho_t": 54
     },
     "syntax_or_compile_error": {
       "tasks": 2,
@@ -102,7 +102,7 @@
       "ho_t": 22
     }
   },
-  "total_elapsed_s": 3234.6,
+  "total_elapsed_s": 3248.85,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -3044,6 +3044,114 @@
               "/"
             ]
           }
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "domain": "collection_data_transform",
+      "signature": "def makelist(data):  # This is just too handy",
+      "complexity": {
+        "ast_op_count_k": 2,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 2,
+        "line_count": 6,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "collection_data_transform"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "FunctionType",
+          "datedate",
+          "datetime",
+          "timedelta",
+          "NamedTemporaryFile",
+          "format_exc",
+          "print_exc",
+          "normalize"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 8,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -25
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 14.25
+      },
+      "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    return list(data)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 3,
+          "inputs": {
+            "data": ""
+          },
+          "expected": [],
+          "got": [
+            ""
+          ]
+        },
+        {
+          "case_idx": 5,
+          "inputs": {
+            "data": 3
+          },
+          "expected": [
+            3
+          ],
+          "error": "TypeError: 'int' object is not iterable"
+        },
+        {
+          "case_idx": 6,
+          "inputs": {
+            "data": 0
+          },
+          "expected": [],
+          "error": "TypeError: 'int' object is not iterable"
         }
       ],
       "final_pool_error": null

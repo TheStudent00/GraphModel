@@ -1,0 +1,108 @@
+{
+  "fn_id": "SS_185_bottle_makelist",
+  "package": "bottle",
+  "domain": "collection_data_transform",
+  "signature": "def makelist(data):  # This is just too handy",
+  "complexity": {
+    "ast_op_count_k": 2,
+    "frame_var_count_V": 1,
+    "logical_depth_D": 2,
+    "line_count": 6,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "collection_data_transform"
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "v1_4": {
+    "winning_stage": "round0_verified_cegis_pass",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "FunctionType",
+      "datedate",
+      "datetime",
+      "timedelta",
+      "NamedTemporaryFile",
+      "format_exc",
+      "print_exc",
+      "normalize"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 8,
+      "solver_rescue_runs": 0,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -25
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 14.25
+  },
+  "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    return list(data)",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 3,
+      "inputs": {
+        "data": ""
+      },
+      "expected": [],
+      "got": [
+        ""
+      ]
+    },
+    {
+      "case_idx": 5,
+      "inputs": {
+        "data": 3
+      },
+      "expected": [
+        3
+      ],
+      "error": "TypeError: 'int' object is not iterable"
+    },
+    {
+      "case_idx": 6,
+      "inputs": {
+        "data": 0
+      },
+      "expected": [],
+      "error": "TypeError: 'int' object is not iterable"
+    }
+  ],
+  "final_pool_error": null
+}
