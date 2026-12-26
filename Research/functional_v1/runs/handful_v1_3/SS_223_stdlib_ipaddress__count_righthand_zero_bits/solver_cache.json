@@ -1,0 +1,119 @@
+{
+  "split::e5c8728a47114087cb3d27f7630c8614b6695ed68bf8530b78417903c0730eff": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return min(bits, number.bit_length())\n    return min(bits, number.bit_length() - (number & number - 1).bit_length())"
+  },
+  "rung0_tmpl::af603f208c94835574e114671dd1b37584d4e85d9739244273db85285c7dab4c": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "number",
+        "int"
+      ],
+      [
+        "bits",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "DISAMBIGUATED",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "((1 - (number & (-number))).bit_length())",
+            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
+            "wiring_desc": "lsb -> sub -> bit_length",
+            "ops_used": [
+              "lsb",
+              "sub",
+              "bit_length"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "number": 3,
+          "bits": -2
+        },
+        "distinguishing_outputs": [
+          -3,
+          0
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 14.454,
+        "stratum": "1c",
+        "selected_expr": "((1 - (number & (-number))).bit_length())"
+      }
+    ]
+  },
+  "rung0_tmpl::ecada8a61652fdb9e17b8196bfbe3afdc6f4ac6a2ce9a2dfb55c283b5fd90d0c": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "number",
+        "int"
+      ],
+      [
+        "bits",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "AMBIGUOUS",
+        "engine_used": "STRATUM_2B",
+        "survivors": [
+          {
+            "ast_expr": "((0 + 0) if (number == bits) else (bits & (min(number, bits) - 1)))",
+            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (bits & (min(number, bits) - 1)))",
+            "wiring_desc": "stratum_2b_partition",
+            "ops_used": [
+              "if_else_int"
+            ]
+          },
+          {
+            "ast_expr": "((0 + 0) if (number == bits) else (bits & (bits + min(number, bits))))",
+            "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return ((0 + 0) if (number == bits) else (bits & (bits + min(number, bits))))",
+            "wiring_desc": "stratum_2b_partition",
+            "ops_used": [
+              "if_else_int"
+            ]
+          }
+        ],
+        "survivor_count": 2,
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "number": -1,
+          "bits": 2
+        },
+        "distinguishing_outputs": [
+          2,
+          0
+        ],
+        "stratum": "2b"
+      }
+    ]
+  }
+}
