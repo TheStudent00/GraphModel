@@ -270,6 +270,12 @@ class SootUtil:
         extra_methods: Sequence[CustomMethod] = (),
         sample_values_by_type: Optional[Dict[str, List[Any]]] = None,
         include_builtins: bool = False,
+        builtin_active_types: Optional[Set[str]] = None,
+        include_operators: bool = True,
+        context_source: str = "",
+        exclude_fn_name: str = "",
+        module_obj: Optional[types.ModuleType] = None,
+        extra_polymorphism_edges: Sequence[Tuple[str, str]] = (),
         harvester: Optional[PythonReflectionHarvester] = None,
     ) -> PythonReflectionHarvester:
         """Python counterpart to `SootUtil.processJar`: builds PetriNet places, transitions,
@@ -299,8 +305,20 @@ class SootUtil:
             for meth in ct.getMethods():
                 cls.add_method_to_petrinet(meth, p)
 
+        if context_source or module_obj is not None:
+            for meth in hv.harvest_context_source(
+                context_source,
+                exclude_fn_name=exclude_fn_name,
+                sample_values_by_type=sample_values_by_type,
+                module_obj=module_obj,
+            ):
+                cls.add_method_to_petrinet(meth, p)
+
         if include_builtins:
-            for meth in hv.register_python_builtin_specs():
+            for meth in hv.register_python_builtin_specs(
+                active_types=builtin_active_types,
+                include_operators=include_operators,
+            ):
                 cls.add_method_to_petrinet(meth, p)
 
         for meth in extra_methods:
@@ -310,9 +328,10 @@ class SootUtil:
         cls.createLinkedlistTransition(p, linkedlists)
         cls.createBinTransition(p, bintrees)
 
-        # Register MRO polymorphism transitions just like `handlePolymorphism`
-        if hv.polymorphism_edges:
-            cls.handlePolymorphism(p, extra_poly=[f"{sub},{sup}" for sub, sup in sorted(hv.polymorphism_edges)])
+        # Register MRO & dynamic polymorphism transitions just like `handlePolymorphism`
+        poly_edges = set(hv.polymorphism_edges) | set(extra_polymorphism_edges)
+        if poly_edges:
+            cls.handlePolymorphism(p, extra_poly=[f"{sub},{sup}" for sub, sup in sorted(poly_edges)])
 
         return hv
 

@@ -53,6 +53,10 @@ class SynthesisReport:
     time_total_ms: float
     timed_out: bool = False
     coverage_summary: Dict[str, Any] = dataclasses.field(default_factory=dict)
+    dedup_skipped: int = 0
+    petri_places: int = 0
+    petri_transitions: int = 0
+    distinct_obs_sigs: int = 0
 
 
 class Experiment:
@@ -73,6 +77,7 @@ class Experiment:
         p_net_list: List[PetriNet],
         pn: int,
         local: int,
+        allow_unused_inputs: bool = False,
     ) -> PathFinder:
         if len(p_net_list) == 1:
             pn = 0
@@ -112,6 +117,7 @@ class Experiment:
             clones=cls.clones,
             obj_option=cls.objectiveOption,
             solver_limit=cls.maxIterations,
+            allow_unused_inputs=allow_unused_inputs,
         )
         pf.setVars(vars_list)
         pf.setTgt(tgt)
@@ -139,6 +145,15 @@ class Experiment:
         extra_methods: Sequence[CustomMethod] = (),
         sample_values_by_type: Optional[Dict[str, List[Any]]] = None,
         include_builtins: bool = False,
+        builtin_active_types: Optional[set] = None,
+        include_operators: bool = True,
+        context_source: str = "",
+        exclude_fn_name: str = "",
+        module_obj: Optional[types.ModuleType] = None,
+        extra_polymorphism_edges: Sequence[tuple] = (),
+        allow_unused_inputs: bool = False,
+        deduplicate_observational: bool = True,
+        max_completions_per_sketch: Optional[int] = None,
         low: int = 2,
         max_timeline: int = 8,
         round_robin: bool = False,
@@ -172,6 +187,12 @@ class Experiment:
             extra_methods=extra_methods,
             sample_values_by_type=sample_values_by_type,
             include_builtins=include_builtins,
+            builtin_active_types=builtin_active_types,
+            include_operators=include_operators,
+            context_source=context_source,
+            exclude_fn_name=exclude_fn_name,
+            module_obj=module_obj,
+            extra_polymorphism_edges=extra_polymorphism_edges,
             harvester=PythonReflectionHarvester(PseudoCoupCoverageRecorder()),
         )
         # Merge harvested exec namespace into benchmark execution environment
@@ -189,6 +210,11 @@ class Experiment:
         time_run_test = 0.0
         cnt_fill_holes = 0
         cnt_sketches = 0
+        dedup_skipped = 0
+        seen_snippets: set = set()
+        seen_obs_sigs: set = set()
+        n_places = len(p_net.getPlaces())
+        n_trans = len(p_net.getTransitions())
 
         petri_iter = 0
         local_max = max(2, int(low))
@@ -202,7 +228,9 @@ class Experiment:
             for _ in range(round_robin_range):
                 if local_max > max_timeline:
                     break
-                round_robin_list.append(cls.initPetriNet(qb, p_net_list, petri_iter, local_max))
+                round_robin_list.append(
+                    cls.initPetriNet(qb, p_net_list, petri_iter, local_max, allow_unused_inputs=allow_unused_inputs)
+                )
                 petri_iter += 1
                 local_max += 1
 
@@ -214,10 +242,34 @@ class Experiment:
             else:
                 if local_max > max_timeline:
                     break
-                pf = cls.initPetriNet(qb, p_net_list, petri_iter, local_max)
+                pf = cls.initPetriNet(qb, p_net_list, petri_iter, local_max, allow_unused_inputs=allow_unused_inputs)
                 petri_iter += 1
 
             while (not round_robin) or (rr_iters < round_robin_iterations_limit):
+                if TimeUtil.computeTime(start0, time.perf_counter_ns()) > cls.TIMEOUT:
+                    return SynthesisReport(
+                        solved=False,
+                        benchmark_id=qb.getId(),
+                        method_name=qb.getMethodName(),
+                        solution_body="",
+                        full_python_source="",
+                        num_components=0,
+                        num_holes=0,
+                        num_completed_programs=cnt_fill_holes,
+                        num_sketches=cnt_sketches,
+                        time_get_path_ms=time_get_path,
+                        time_init_sketch_ms=time_init_sketch,
+                        time_fill_holes_ms=time_fill_holes,
+                        time_compile_ms=time_compile,
+                        time_run_test_ms=time_run_test,
+                        time_total_ms=TimeUtil.computeTime(start0, time.perf_counter_ns()),
+                        timed_out=True,
+                        coverage_summary=harvester.coverage.summary(),
+                        dedup_skipped=dedup_skipped,
+                        petri_places=n_places,
+                        petri_transitions=n_trans,
+                        distinct_obs_sigs=len(seen_obs_sigs),
+                    )
                 t1 = time.perf_counter_ns()
                 res = pf.get()
                 t2 = time.perf_counter_ns()
@@ -230,14 +282,24 @@ class Experiment:
                 solution = [m for m in res if not m.startswith("sypet_clone_")]
 
                 t3 = time.perf_counter_ns()
-                sk = Sketcher(solution, pf.getVars(), pf.getTgt(), target_lang=target_lang)
+                sk = Sketcher(
+                    solution,
+                    pf.getVars(),
+                    pf.getTgt(),
+                    target_lang=target_lang,
+                    allow_unused_params=allow_unused_inputs,
+                )
                 has_sketch = sk.initSketch()
                 t4 = time.perf_counter_ns()
                 time_init_sketch += TimeUtil.computeTime(t3, t4)
 
                 if has_sketch:
+                    sketch_completions = 0
                     while True:
+                        if max_completions_per_sketch is not None and sketch_completions >= max_completions_per_sketch:
+                            break
                         cnt_fill_holes += 1
+                        sketch_completions += 1
                         t5 = time.perf_counter_ns()
                         snippet = sk.fillHoles()
                         t6 = time.perf_counter_ns()
@@ -246,8 +308,19 @@ class Experiment:
                         if snippet == "UNSAT":
                             break
 
+                        norm_snip = snippet.strip()
+                        if deduplicate_observational and norm_snip in seen_snippets:
+                            dedup_skipped += 1
+                            continue
+                        seen_snippets.add(norm_snip)
+
                         qb.setBody(snippet)
-                        passed = SypetTestUtil.runTest(qb)
+                        passed, obs_sig = SypetTestUtil.run_test_with_obs(qb)
+                        if obs_sig is not None:
+                            if deduplicate_observational and obs_sig in seen_obs_sigs:
+                                dedup_skipped += 1
+                            else:
+                                seen_obs_sigs.add(obs_sig)
                         time_compile += SypetTestUtil.getCompilationTime()
                         time_run_test += SypetTestUtil.getRunningTime()
                         time_total = TimeUtil.computeTime(start0, time.perf_counter_ns())
@@ -271,6 +344,10 @@ class Experiment:
                                 time_total_ms=time_total,
                                 timed_out=False,
                                 coverage_summary=harvester.coverage.summary(),
+                                dedup_skipped=dedup_skipped,
+                                petri_places=n_places,
+                                petri_transitions=n_trans,
+                                distinct_obs_sigs=len(seen_obs_sigs),
                             )
 
                         if time_total > cls.TIMEOUT:
@@ -292,6 +369,10 @@ class Experiment:
                                 time_total_ms=time_total,
                                 timed_out=True,
                                 coverage_summary=harvester.coverage.summary(),
+                                dedup_skipped=dedup_skipped,
+                                petri_places=n_places,
+                                petri_transitions=n_trans,
+                                distinct_obs_sigs=len(seen_obs_sigs),
                             )
                 rr_iters += 1
 
@@ -315,12 +396,18 @@ class Experiment:
                     time_total_ms=time_total,
                     timed_out=True,
                     coverage_summary=harvester.coverage.summary(),
+                    dedup_skipped=dedup_skipped,
+                    petri_places=n_places,
+                    petri_transitions=n_trans,
+                    distinct_obs_sigs=len(seen_obs_sigs),
                 )
 
             if round_robin:
                 if rr_iters != round_robin_iterations_limit:
                     if local_max <= max_timeline:
-                        round_robin_list[rr_pos] = cls.initPetriNet(qb, p_net_list, petri_iter, local_max)
+                        round_robin_list[rr_pos] = cls.initPetriNet(
+                            qb, p_net_list, petri_iter, local_max, allow_unused_inputs=allow_unused_inputs
+                        )
                         petri_iter += 1
                         local_max += 1
                     else:
@@ -353,6 +440,10 @@ class Experiment:
             time_total_ms=TimeUtil.computeTime(start0, time.perf_counter_ns()),
             timed_out=False,
             coverage_summary=harvester.coverage.summary(),
+            dedup_skipped=dedup_skipped,
+            petri_places=n_places,
+            petri_transitions=n_trans,
+            distinct_obs_sigs=len(seen_obs_sigs),
         )
 
     @classmethod

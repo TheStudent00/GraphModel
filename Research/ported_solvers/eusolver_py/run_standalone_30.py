@@ -219,17 +219,20 @@ def main() -> int:
             "max_pred_size": args.max_pred_size,
         })
 
+    print("[TOWER_STEP 1/2] Running standalone literal EUSolver across 30 open-source tasks", flush=True)
     results: List[Dict[str, Any]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(args.workers))) as ex:
         for res in ex.map(run_one_task, bundles):
             results.append(res)
             es = res["eusolver_standalone"]
             print(
-                f"[{len(results):2d}/{len(bundles)}] {res['fn_id']:44s} "
-                f"status={es['status']:8s} train={es['train_passed']}/{es['train_total']} "
+                f"[TOWER_PROGRESS {len(results)}/{len(bundles)} tasks] {res['fn_id']} "
+                f"status={es['status']} train={es['train_passed']}/{es['train_total']} "
                 f"heldout={es['heldout_passed']}/{es['heldout_total']} ({es['elapsed_s']:.2f}s)",
                 flush=True,
             )
+
+    print("[TOWER_STEP 2/2] Aggregating locked 6-column table and writing summary JSON", flush=True)
 
     row_vanilla = row_from_task_results("Vanilla 14B (v1.4 set)", results, result_key="vanilla_14b", target_total=len(bundles))
     row_eus = row_from_task_results("EUSolver (literal port, standalone)", results, result_key="eusolver_standalone", target_total=len(bundles))

@@ -10,6 +10,7 @@ from .cli import Cli
 from .experiment import Experiment, SynthesisReport
 from .hunter_model import CustomField, CustomMethod, CustomType, DbItem
 from .python_reflection import PseudoCoupCoverageRecorder, PythonReflectionHarvester
+from .python_solver_api import decode_task_value, solve_python_task
 from .sypet_env import SypetEnv
 from .synthesis import PathFinder, Sketcher, SketchSolver, SyPetService, SypetTestUtil, SynthesisService
 from .synthesis.sat4j import (
@@ -65,4 +66,6 @@ __all__ = [
     "TransitionSystem",
     "Variable",
     "Z3PBSolver",
+    "decode_task_value",
+    "solve_python_task",
 ]

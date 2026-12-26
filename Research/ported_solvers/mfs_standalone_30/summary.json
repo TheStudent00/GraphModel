@@ -1,0 +1,2884 @@
+{
+  "benchmark": "mfs_standalone_30",
+  "solver": "mechanical_frame_solver.py + solver_bridge.py (pure zero-LLM)",
+  "target_tasks": 30,
+  "completed_tasks": 30,
+  "workers": 4,
+  "timeout_s": 20,
+  "total_elapsed_s": 20.975,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (v1.4 set)",
+      "n": "30",
+      "pass_pct": "15.6%",
+      "full": 0,
+      "part": 8,
+      "zero": 22,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 51,
+        "heldout_total": 327
+      }
+    },
+    {
+      "run": "Functional v1.4",
+      "n": "30",
+      "pass_pct": "52.0%",
+      "full": 9,
+      "part": 14,
+      "zero": 7,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 170,
+        "heldout_total": 327
+      }
+    },
+    {
+      "run": "Mechanical Frame Solver (Z3/MITM/Linear, standalone)",
+      "n": "30",
+      "pass_pct": "15.9%",
+      "full": 3,
+      "part": 3,
+      "zero": 24,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 52,
+        "heldout_total": 327
+      }
+    }
+  ],
+  "table_md": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (v1.4 set) | 30 | 15.6% | 0 | 8 | 22 |\n| Functional v1.4 | 30 | 52.0% | 9 | 14 | 7 |\n| Mechanical Frame Solver (Z3/MITM/Linear, standalone) | 30 | 15.9% | 3 | 3 | 24 |",
+  "tasks": [
+    {
+      "fn_id": "SS_075_bottle_parse_date",
+      "package": "bottle",
+      "signature": "def parse_date(ims):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_1_llm",
+        "rounds_count": 2,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 82,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "FunctionType",
+          "datedate",
+          "datetime",
+          "timedelta",
+          "NamedTemporaryFile",
+          "format_exc",
+          "print_exc",
+          "normalize"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 8,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -46
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 108.28
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.221,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 9,
+          "priority_expansions": 1342,
+          "pruned_wrong_ret_at_final": 0,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "package": "click",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 5,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 282,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 328,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "contextmanager",
+          "_",
+          "term_len",
+          "_split_opt"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 4,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.47,
+              1.0,
+              1,
+              -80
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 282,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 201.24
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.234,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp_contextmanager",
+          "imp_contextmanager_a1_tuple",
+          "imp__",
+          "imp___a1_tuple"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 20,
+          "dead_ends_pruned": 681,
+          "priority_expansions": 953,
+          "pruned_wrong_ret_at_final": 17,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 5,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -129
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 130.42
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "solved_train": true,
+        "mode": "universal_tuple_components",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "elapsed_s": 0.23,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def args_to_key(base, args, kwargs, typed, ignore):\n    return ('fib', (args[0]), None)",
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 29,
+          "dead_ends_pruned": 883,
+          "priority_expansions": 1777,
+          "pruned_wrong_ret_at_final": 28,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_251_distro__parse_distro_release_content",
+      "package": "distro",
+      "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 5,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -61
+            ],
+            "round": 4,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 80.83
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.056,
+        "timed_out": false,
+        "error": "TypeError: unhashable type: 'list'",
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {}
+      }
+    },
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "package": "filelock",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_4_llm",
+        "rounds_count": 5,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 3,
+        "heldout_total": 11,
+        "verifier_pool_passed": 425,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 567,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Callable",
+          "dataclass",
+          "Decimal",
+          "Real",
+          "TIMEOUT_MAX",
+          "RLock",
+          "TYPE_CHECKING",
+          "Final",
+          "Literal",
+          "TypedDict",
+          "TypeVar",
+          "cast",
+          "WeakKeyDictionary"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 10,
+          "counterexamples_added": 6,
+          "contrasting_cx_batches": 2,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 13,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.708333,
+              1.0,
+              1,
+              -34
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 425,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 162.26
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": true,
+        "mode": "linear_real_solver",
+        "engine_used": "LINEAR_REAL_SOLVER",
+        "elapsed_s": 0.014,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def timeout_behavior(timeout, any_negative):\n    return 1 * timeout",
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "timeout": -0.5,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-0.5"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "timeout": -0.8,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-0.8"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "timeout": -1.5,
+              "any_negative": true
+            },
+            "expected": -1.0,
+            "got": "-1.5"
+          }
+        ],
+        "stats": {
+          "linear_real_solved": true,
+          "rank": 1,
+          "is_affine": false,
+          "coefficients": [
+            [
+              [
+                1.0
+              ],
+              0.0
+            ]
+          ],
+          "z3_real_verified": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "package": "humanize",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "solver_rescue::rung0_template_solver",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Enum",
+          "total_ordering",
+          "_",
+          "_ngettext",
+          "intcomma"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 5,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -10
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_template_solver",
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 34.01
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": true,
+        "mode": "primitive",
+        "engine_used": "Z3_AND_MITM_TEMPLATES",
+        "elapsed_s": 0.019,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def _abs_timedelta(delta):\n    return (delta + 0)",
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [
+          {
+            "case_idx": 8,
+            "inputs": {
+              "delta": -2
+            },
+            "expected": 2,
+            "got": "-2"
+          },
+          {
+            "case_idx": 10,
+            "inputs": {
+              "delta": -1
+            },
+            "expected": 1,
+            "got": "-1"
+          }
+        ],
+        "stats": {}
+      }
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "package": "mistune",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_5_llm",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 548,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 274,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "dataclass",
+          "Any",
+          "Dict",
+          "List",
+          "Optional",
+          "Tuple",
+          "cast",
+          "token_depth",
+          "_Delimiter",
+          "_coalesce_emphasis_text",
+          "_contains_emphasis_marker",
+          "_clean_emphasis_token",
+          "_emphasis_source_text",
+          "_emphasis_source_length",
+          "_merge_text_tokens"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 15,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.913333,
+              0.857143,
+              1,
+              -120
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 6,
+            "work_total": 7,
+            "pool_passed": 548,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 230.44
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "solved_train": true,
+        "mode": "structured_mitm",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "elapsed_s": 0.032,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return cast(tokens, tokens)",
+        "extracted_helpers": [
+          "helper__coalesce_emphasis_text",
+          "helper__contains_emphasis_marker",
+          "helper__clean_emphasis_token",
+          "helper__emphasis_source_text",
+          "helper__emphasis_source_length",
+          "helper__merge_text_tokens",
+          "imp_cast",
+          "imp_cast_a2_list_dict",
+          "imp_cast_a2_list_bool"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 1,
+          "callables_probed": 37,
+          "dead_ends_pruned": 1,
+          "priority_expansions": 1,
+          "pruned_wrong_ret_at_final": 35,
+          "pruning_enabled": true,
+          "eq_classes_pruned": 0,
+          "solve_time_ms": 5.475
+        }
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "signature": "def nth_combination(iterable, r, index):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 17,
+        "verifier_pool_size": 281,
+        "verifier_pool_distinct_outputs": 191,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "bisect_left",
+          "insort",
+          "deque",
+          "suppress",
+          "dataclass",
+          "lru_cache",
+          "reduce",
+          "heappush",
+          "heappushpop",
+          "accumulate",
+          "chain",
+          "combinations",
+          "compress",
+          "count",
+          "cycle",
+          "filterfalse",
+          "groupby",
+          "islice",
+          "itertools_pairwise",
+          "product",
+          "repeat",
+          "starmap",
+          "takewhile",
+          "tee",
+          "zip_longest",
+          "prod",
+          "comb",
+          "isqrt",
+          "gcd",
+          "mul",
+          "getitem",
+          "_index",
+          "is_",
+          "itemgetter",
+          "truediv",
+          "randrange",
+          "sample",
+          "choice",
+          "shuffle",
+          "hexversion"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 40,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.060498,
+              0.0,
+              1,
+              -128
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 17,
+            "pool_total": 281
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 117.79
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "timeout",
+        "engine_used": "NONE",
+        "elapsed_s": 20.561,
+        "timed_out": true,
+        "error": "hard_timeout_after_20s",
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {}
+      }
+    },
+    {
+      "fn_id": "SS_070_packaging__normalize_extras",
+      "package": "packaging",
+      "signature": "def _normalize_extras(\n    result: MarkerAtom | MarkerLogical,\n) -> MarkerAtom | MarkerLogical:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 9,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::solver_rescue::rung0_structured_solver",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 9,
+        "verifier_pool_passed": 580,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Callable",
+          "AbstractSet",
+          "TYPE_CHECKING",
+          "Final",
+          "Literal",
+          "TypedDict",
+          "cast",
+          "MarkerAtom",
+          "MarkerList",
+          "MarkerLogical",
+          "Op",
+          "Value",
+          "Variable",
+          "_parse_marker",
+          "ParserSyntaxError",
+          "InvalidSpecifier",
+          "Specifier",
+          "canonicalize_name"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 18,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.966667,
+              1.0,
+              1,
+              -10
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_structured_solver",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 580,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 121.53
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 9,
+        "full_pass": true,
+        "solved_train": true,
+        "mode": "structured_mitm",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "elapsed_s": 0.038,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def _normalize_extras(result):\n    return (result.strip())",
+        "extracted_helpers": [
+          "imp_TypedDict",
+          "imp_TypedDict_a2_str_str",
+          "imp_cast"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 1,
+          "callables_probed": 25,
+          "dead_ends_pruned": 7,
+          "priority_expansions": 15,
+          "pruned_wrong_ret_at_final": 18,
+          "pruning_enabled": true,
+          "eq_classes_pruned": 4,
+          "solve_time_ms": 2.537
+        }
+      }
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "package": "sqlparse",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "verifier_pool_passed": 468,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 584,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Generator",
+          "IO",
+          "Any"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 3,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.78,
+              0.75,
+              1,
+              -94
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 468,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 137.46
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.244,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 25,
+          "dead_ends_pruned": 987,
+          "priority_expansions": 1852,
+          "pruned_wrong_ret_at_final": 24,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "package": "stdlib_base64",
+      "signature": "def standard_b64decode(s):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_1_llm",
+        "rounds_count": 2,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 4,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -45
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 4,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 78.42
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.089,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 14,
+          "dead_ends_pruned": 665,
+          "priority_expansions": 916,
+          "pruned_wrong_ret_at_final": 13,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -32
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 109.89
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.572,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 27,
+          "dead_ends_pruned": 5924,
+          "priority_expansions": 8872,
+          "pruned_wrong_ret_at_final": 19,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 1,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.25,
+              0.25,
+              1,
+              -83
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 1,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 176.66
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "linear_real_underdetermined",
+        "engine_used": "LINEAR_REAL_SOLVER",
+        "elapsed_s": 0.657,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": {
+          "distinguishing_witness": {
+            "r": 1.0,
+            "g": 0.0,
+            "b": 0.0
+          },
+          "orthogonal_witnesses": [
+            {
+              "r": 1.0,
+              "g": 0.0,
+              "b": 0.0
+            },
+            {
+              "r": 0.0,
+              "g": 1.0,
+              "b": 0.0
+            }
+          ],
+          "rank": 1,
+          "required_rank": 3,
+          "missing_basis_params": [
+            "r",
+            "g"
+          ]
+        },
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 25,
+          "dead_ends_pruned": 1652,
+          "priority_expansions": 3982,
+          "pruned_wrong_ret_at_final": 24,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_217_stdlib_difflib__format_range_context",
+      "package": "stdlib_difflib",
+      "signature": "def _format_range_context(start, stop):",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "solver_rescue::rung0_template_solver",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 4,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 3,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 2,
+          "on_demand_catches": 1,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -53
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_template_solver",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 4,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 45.22
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.395,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 3947,
+          "priority_expansions": 5228,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -56
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 200.66
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.299,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp_quote",
+          "imp_parsedate",
+          "imp_parsedate_tz",
+          "imp__parsedate_tz"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 26,
+          "dead_ends_pruned": 1927,
+          "priority_expansions": 4841,
+          "pruned_wrong_ret_at_final": 19,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "package": "stdlib_fnmatch",
+      "signature": "def translate(pat):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 597,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.995,
+              1.0,
+              1,
+              -33
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 597,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 233.27
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.149,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 822,
+          "priority_expansions": 1351,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+      "package": "stdlib_fractions",
+      "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_5_llm",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 101,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 565,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Decimal",
+          "_PyHASH_MODULUS",
+          "_PyHASH_INF"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 3,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.168333,
+              0.857143,
+              1,
+              -118
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 6,
+            "work_total": 7,
+            "pool_passed": 101,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 186.36
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.573,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 11,
+          "dead_ends_pruned": 0,
+          "priority_expansions": 5217,
+          "pruned_wrong_ret_at_final": 0,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "package": "stdlib_mimetypes",
+      "signature": "def guess_type(url, strict=True):",
+      "vanilla_14b": {
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 323,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 5,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "init"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.538333,
+              0.5,
+              1,
+              -114
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 2,
+            "work_total": 4,
+            "pool_passed": 323,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 171.53
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.314,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 24,
+          "dead_ends_pruned": 822,
+          "priority_expansions": 1198,
+          "pruned_wrong_ret_at_final": 23,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_177_stdlib_netrc__getpwuid",
+      "package": "stdlib_netrc",
+      "signature": "def _getpwuid(uid):",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "verifier_pool_passed": 150,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.25,
+              0.285714,
+              1,
+              -34
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 2,
+            "work_total": 7,
+            "pool_passed": 150,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 126.84
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.221,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 2136,
+          "priority_expansions": 2847,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "package": "stdlib_optparse",
+      "signature": "def _repr(self):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -20
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 87.32
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.147,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 822,
+          "priority_expansions": 1351,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "package": "stdlib_pprint",
+      "signature": "def saferepr(object):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -271
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 31.84
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.117,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 822,
+          "priority_expansions": 1351,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "package": "stdlib_statistics",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 16,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 258,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Fraction",
+          "Decimal",
+          "count",
+          "groupby",
+          "repeat",
+          "bisect_left",
+          "bisect_right",
+          "hypot",
+          "sqrt",
+          "fabs",
+          "exp",
+          "erf",
+          "tau",
+          "log",
+          "fsum",
+          "sumprod",
+          "isfinite",
+          "isinf",
+          "pi",
+          "cos",
+          "sin",
+          "tan",
+          "cosh",
+          "asin",
+          "atan",
+          "acos",
+          "reduce",
+          "itemgetter",
+          "Counter",
+          "namedtuple",
+          "defaultdict",
+          "StatisticsError"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 32,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.026667,
+              0.0,
+              1,
+              -115
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 16,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 197.87
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 1.609,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp_bisect_left",
+          "imp_bisect_right",
+          "imp_hypot",
+          "imp_hypot_a2_float_float",
+          "imp_sqrt",
+          "imp_fabs",
+          "imp_exp",
+          "imp_erf",
+          "imp_log",
+          "imp_isfinite",
+          "imp_isinf",
+          "imp_cos",
+          "imp_sin",
+          "imp_tan",
+          "imp_cosh",
+          "imp_asin",
+          "imp_atan",
+          "imp_acos"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 52,
+          "dead_ends_pruned": 93946,
+          "priority_expansions": 11799,
+          "pruned_wrong_ret_at_final": 29,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "package": "stdlib_urllib_parse",
+      "signature": "def _splitparams(url):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "verifier_pool_passed": 175,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "namedtuple"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.291667,
+              0.25,
+              1,
+              -49
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 175,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 149.78
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.268,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 24,
+          "dead_ends_pruned": 822,
+          "priority_expansions": 1198,
+          "pruned_wrong_ret_at_final": 23,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "package": "tabulate",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 453,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 313,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "_version",
+          "_PackageNotFoundError",
+          "namedtuple",
+          "Iterable",
+          "Sized",
+          "htmlescape",
+          "chain",
+          "izip_longest",
+          "reduce",
+          "partial",
+          "_pipe_segment_with_colons"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 11,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.755,
+              0.75,
+              1,
+              -47
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 453,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 133.33
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.296,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "helper__pipe_segment_with_colons",
+          "helper__pipe_segment_with_colons_a2_int_int",
+          "helper__pipe_segment_with_colons_a2_str_int",
+          "imp_namedtuple",
+          "imp_htmlescape",
+          "imp_htmlescape_a2_str_list",
+          "imp_htmlescape_a2_str_int"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 36,
+          "dead_ends_pruned": 2889,
+          "priority_expansions": 2747,
+          "pruned_wrong_ret_at_final": 22,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "package": "tomlkit",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 10,
+        "verifier_pool_passed": 539,
+        "verifier_pool_size": 539,
+        "verifier_pool_distinct_outputs": 539,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Collection",
+          "Mapping",
+          "date",
+          "datetime",
+          "time",
+          "timedelta",
+          "timezone",
+          "Any",
+          "decode"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 9,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -31
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 539,
+            "pool_total": 539
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 15.3
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.098,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 22,
+          "dead_ends_pruned": 755,
+          "priority_expansions": 1070,
+          "pruned_wrong_ret_at_final": 16,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "package": "watchdog",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 5,
+        "heldout_total": 11,
+        "verifier_pool_passed": 475,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "PurePath",
+          "PurePosixPath",
+          "PureWindowsPath",
+          "TYPE_CHECKING",
+          "translate"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 5,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.791667,
+              0.75,
+              1,
+              -161
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 475,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 217.02
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.23,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 30,
+          "dead_ends_pruned": 2029,
+          "priority_expansions": 1643,
+          "pruned_wrong_ret_at_final": 15,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_123_click_edit",
+      "package": "click",
+      "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "syntax_or_compile_error"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "verifier_pool_passed": 55,
+        "verifier_pool_size": 431,
+        "verifier_pool_distinct_outputs": 196,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "AbstractContextManager",
+          "redirect_stdout",
+          "_",
+          "isatty"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 4,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.12761,
+              0.25,
+              1,
+              -215
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 55,
+            "pool_total": 431
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 194.29
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 1.034,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp__",
+          "imp___a1_none",
+          "imp___a1_bool"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 25,
+          "dead_ends_pruned": 10874,
+          "priority_expansions": 17524,
+          "pruned_wrong_ret_at_final": 18,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_237_bottle_path_shift",
+      "package": "bottle",
+      "signature": "def path_shift(script_name, path_info, shift=1):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "syntax_or_compile_error"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 416,
+        "verifier_pool_size": 516,
+        "verifier_pool_distinct_outputs": 511,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "FunctionType",
+          "datedate",
+          "datetime",
+          "timedelta",
+          "NamedTemporaryFile",
+          "format_exc",
+          "print_exc",
+          "normalize"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 8,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.806202,
+              1.0,
+              1,
+              -154
+            ],
+            "round": 3,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 416,
+            "pool_total": 516
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 271.73
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.91,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp_format_exc",
+          "imp_format_exc_a2_int_str",
+          "imp_format_exc_a2_int_int",
+          "imp_print_exc"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 28,
+          "dead_ends_pruned": 2466,
+          "priority_expansions": 4692,
+          "pruned_wrong_ret_at_final": 27,
+          "pruning_enabled": true
+        }
+      }
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "signature": "def makelist(data):  # This is just too handy",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "FunctionType",
+          "datedate",
+          "datetime",
+          "timedelta",
+          "NamedTemporaryFile",
+          "format_exc",
+          "print_exc",
+          "normalize"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 8,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -25
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 14.25
+      },
+      "mfs_standalone": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": true,
+        "mode": "structured_mitm",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "elapsed_s": 0.063,
+        "timed_out": false,
+        "error": null,
+        "composed_code": "def makelist(data):\n    return (data.split((data + data)))",
+        "extracted_helpers": [],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [
+          {
+            "case_idx": 3,
+            "inputs": {
+              "data": ""
+            },
+            "error": "ValueError: empty separator"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "data": 3
+            },
+            "error": "AttributeError: 'int' object has no attribute 'split'"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "data": 0
+            },
+            "error": "AttributeError: 'int' object has no attribute 'split'"
+          },
+          {
+            "case_idx": 7,
+            "inputs": {
+              "data": 1
+            },
+            "error": "AttributeError: 'int' object has no attribute 'split'"
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "data": 10
+            },
+            "error": "AttributeError: 'int' object has no attribute 'split'"
+          }
+        ],
+        "stats": {
+          "max_ops": 2,
+          "callables_probed": 25,
+          "dead_ends_pruned": 66,
+          "priority_expansions": 119,
+          "pruned_wrong_ret_at_final": 24,
+          "pruning_enabled": true,
+          "eq_classes_pruned": 31,
+          "solve_time_ms": 5.166
+        }
+      }
+    },
+    {
+      "fn_id": "SS_192_watchdog_build_event_mask",
+      "package": "watchdog",
+      "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -28
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 90.42
+      },
+      "mfs_standalone": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "solved_train": false,
+        "mode": "unsat",
+        "engine_used": "NONE",
+        "elapsed_s": 0.3,
+        "timed_out": false,
+        "error": null,
+        "composed_code": null,
+        "extracted_helpers": [
+          "imp_cast",
+          "imp_cast_a2_int_bool",
+          "imp_cast_a2_bool_int"
+        ],
+        "linear_underdetermined": null,
+        "heldout_failures_sample": [],
+        "stats": {
+          "max_ops": 4,
+          "callables_probed": 14,
+          "dead_ends_pruned": 0,
+          "priority_expansions": 3580,
+          "pruned_wrong_ret_at_final": 0,
+          "pruning_enabled": true
+        }
+      }
+    }
+  ]
+}
