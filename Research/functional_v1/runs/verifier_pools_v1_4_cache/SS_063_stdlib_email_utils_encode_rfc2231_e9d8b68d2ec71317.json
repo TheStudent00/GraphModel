@@ -1,0 +1,5055 @@
+{
+  "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+  "verifier_pool": [
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txt",
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r",
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''",
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "  ",
+        "language": ""
+      },
+      "output": "  ''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": " utf-8 ",
+        "language": ""
+      },
+      "output": " utf-8 ''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": " utf-8 ",
+        "language": ""
+      },
+      "output": " utf-8 ''.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": " utf-8 ",
+        "language": ""
+      },
+      "output": " utf-8 ''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1\u00ee",
+        "charset": " utf-8 ",
+        "language": "utf"
+      },
+      "output": " utf-8 'utf'b%C3%A1%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": " utf-8",
+        "language": ""
+      },
+      "output": " utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": " utf-8",
+        "language": ""
+      },
+      "output": " utf-8''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "${USER}:${PASS}@host.test",
+        "language": ""
+      },
+      "output": "${USER}:${PASS}@host.test''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "xxx",
+        "charset": "",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "'\u00e1b\u00e1r\u00ee.txt'xxx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "'b\u00e1r.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "**",
+        "language": ""
+      },
+      "output": "**''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "*utf-8*",
+        "language": ""
+      },
+      "output": "*utf-8*''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "hello\nworld",
+        "charset": "*utf-8*",
+        "language": ""
+      },
+      "output": "*utf-8*''hello%0Aworld",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "*utf-8*",
+        "language": "utf"
+      },
+      "output": "*utf-8*'utf'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "- - utf-8",
+        "language": "8"
+      },
+      "output": "- - utf-8'8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "-",
+        "language": ""
+      },
+      "output": "-''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r\u00e1b",
+        "charset": "-utf-8",
+        "language": ""
+      },
+      "output": "-utf-8''r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": ".",
+        "language": "txt_utf-8"
+      },
+      "output": ".'txt_utf-8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": ".utf-8.",
+        "language": "-"
+      },
+      "output": ".utf-8.'-'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "/utf-8/",
+        "language": ""
+      },
+      "output": "/utf-8/''.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "/utf-8/",
+        "language": ""
+      },
+      "output": "/utf-8/''txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8",
+        "language": ""
+      },
+      "output": "8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": ""
+      },
+      "output": "8-ftu''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "."
+      },
+      "output": "8-ftu'.'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "8-ftu'\u00e1b\u00e1r\u00ee'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "\u00e1b\u00e1r\u00ee.txt:utf:\u00e1b\u00e1r\u00ee"
+      },
+      "output": "8-ftu'\u00e1b\u00e1r\u00ee.txt:utf:\u00e1b\u00e1r\u00ee'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8.utf",
+        "language": ""
+      },
+      "output": "8.utf''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8tf-8",
+        "language": ""
+      },
+      "output": "8tf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "UTF-8",
+        "language": "  "
+      },
+      "output": "UTF-8'  'txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.\u00e1b\u00e1r\u00ee.txttxt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%C3%A1b%C3%A1r%C3%AE.%C3%A1b%C3%A1r%C3%AE.txttxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.t.xt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%C3%A1b%C3%A1r%C3%AE.t.xt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''.%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r-8-b\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''b%C3%A1r-8-b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r\u00e1b",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf@utf-8",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''utf%40utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": "**"
+      },
+      "output": "UTF-8'**'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "..",
+        "charset": "UTF-8",
+        "language": "**"
+      },
+      "output": "UTF-8'**'..",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "-"
+      },
+      "output": "UTF-8'-'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "UTF-8",
+        "language": "."
+      },
+      "output": "UTF-8'.'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": ".."
+      },
+      "output": "UTF-8'..'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": "0"
+      },
+      "output": "UTF-8'0'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "UTF-8",
+        "language": "8"
+      },
+      "output": "UTF-8'8'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b",
+        "charset": "UTF-8",
+        "language": "KEY=VAL"
+      },
+      "output": "UTF-8'KEY=VAL'b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "UTF-8",
+        "language": "\u001b[31mred\u001b[0m"
+      },
+      "output": "UTF-8'\u001b[31mred\u001b[0m'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf.b\u00e1r.txt.\u00e1b\u00e1r\u00ee.\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "UTF-8'\u00e1b\u00e1r\u00ee'utf.b%C3%A1r.txt.%C3%A1b%C3%A1r%C3%AE.%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.\u00eer\u00e1b\u00e1",
+        "charset": "UTF-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "UTF-8'\u00e1b\u00e1r\u00ee.txt'txt.%C3%AEr%C3%A1b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": "b\u00e1r"
+      },
+      "output": "UTF-8'b\u00e1r'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1\u00e1b\u00e1r\u00eer",
+        "charset": "UTF-8",
+        "language": "git@host.test"
+      },
+      "output": "UTF-8'git@host.test'b%C3%A1%C3%A1b%C3%A1r%C3%AEr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "txt"
+      },
+      "output": "UTF-8'txt'b%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": "utf"
+      },
+      "output": "UTF-8'utf'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": "utf-8 8"
+      },
+      "output": "UTF-8'utf-8 8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "UTF-8",
+        "language": "utf-8.b\u00e1r.txt"
+      },
+      "output": "UTF-8'utf-8.b\u00e1r.txt'B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "x"
+      },
+      "output": "UTF-8'x'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "UTF-8",
+        "language": "xx"
+      },
+      "output": "UTF-8'xx'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "UTF-8",
+        "language": "xxx"
+      },
+      "output": "UTF-8'xxx'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\n",
+        "language": ""
+      },
+      "output": "\n''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-",
+        "charset": "\nutf-8\n",
+        "language": ""
+      },
+      "output": "\nutf-8\n''-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "\nutf-8\n",
+        "language": ""
+      },
+      "output": "\nutf-8\n''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "  ",
+        "charset": "\nutf-8\n",
+        "language": "-"
+      },
+      "output": "\nutf-8\n'-'%20%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\tutf-8\t",
+        "language": ""
+      },
+      "output": "\tutf-8\t''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "\tutf-8\t",
+        "language": ""
+      },
+      "output": "\tutf-8\t''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "\tutf-8\t",
+        "language": "x"
+      },
+      "output": "\tutf-8\t'x'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\u00e1b\u00e1r\u00ee",
+        "language": ""
+      },
+      "output": "\u00e1b\u00e1r\u00ee''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\u00e1b\u00e1r\u00ee",
+        "language": "xxx"
+      },
+      "output": "\u00e1b\u00e1r\u00ee'xxx'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "_",
+        "language": ""
+      },
+      "output": "_''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf_8_b\u00e1r",
+        "charset": "_utf-8_",
+        "language": " "
+      },
+      "output": "_utf-8_' 'utf_8_b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "_utf-8_",
+        "language": ""
+      },
+      "output": "_utf-8_''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "_utf-8_",
+        "language": "b\u00e1r"
+      },
+      "output": "_utf-8_'b\u00e1r'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "a",
+        "language": ""
+      },
+      "output": "a''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "ab\u001b[1;32mcd\u001b[0mef",
+        "language": ""
+      },
+      "output": "ab\u001b[1;32mcd\u001b[0mef''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "b\u00e1r",
+        "language": ""
+      },
+      "output": "b\u00e1r''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "f",
+        "language": ""
+      },
+      "output": "f''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "git@host.test",
+        "language": ""
+      },
+      "output": "git@host.test''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "hello\nworld",
+        "language": ""
+      },
+      "output": "hello\nworld''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "txt:utf-8:8:\u00e1b\u00e1r\u00ee.txt",
+        "language": ""
+      },
+      "output": "txt:utf-8:8:\u00e1b\u00e1r\u00ee.txt''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "u:p@ss@host.test",
+        "language": ""
+      },
+      "output": "u:p@ss@host.test''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "ut--8",
+        "language": "b\u00e1r"
+      },
+      "output": "ut--8'b\u00e1r'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf",
+        "language": ""
+      },
+      "output": "utf''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf",
+        "language": ""
+      },
+      "output": "utf''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "x",
+        "charset": "utf",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf'\u00e1b\u00e1r\u00ee'x",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf'b\u00e1r.txt'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-",
+        "language": ""
+      },
+      "output": "utf-''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8 ",
+        "language": ""
+      },
+      "output": "utf-8 ''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8 ",
+        "language": ""
+      },
+      "output": "utf-8 ''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "  "
+      },
+      "output": "utf-8'  '",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "  "
+      },
+      "output": "utf-8'  'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": " "
+      },
+      "output": "utf-8' '%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": " "
+      },
+      "output": "utf-8' 'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "${API_TOKEN}@host.test"
+      },
+      "output": "utf-8'${API_TOKEN}@host.test'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "${API_TOKEN}@host.test"
+      },
+      "output": "utf-8'${API_TOKEN}@host.test'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "${USER}:${PASS}@host.test"
+      },
+      "output": "utf-8'${USER}:${PASS}@host.test'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%09",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\n\n",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%0A%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\nb\u00e1r\n",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%0Ab%C3%A1r%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u001b[31m",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%1B%5B31m",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " \u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " b\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "***",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2A%2A%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*b\u00e1r.txt*",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2Ab%C3%A1r.txt%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "/b\u00e1r/",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2Fb%C3%A1r%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1\u00e1b\u00e1r\u00eer\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1%C3%A1b%C3%A1r%C3%AEr%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00e1b\u00e1r\u00ee\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%A1b%C3%A1r%C3%AE%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee-b\u00e1r-utf-8",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE-b%C3%A1r-utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.\u00eext",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.%C3%AExt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.t-t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.t-t",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.tutf-8xt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.tutf-8xt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt 8 b\u00e1r.txt \u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt%208%20b%C3%A1r.txt%20%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00eebtxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AEbtxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r.\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r.%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "..",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''..",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "0",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''0",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''8%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8_b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''8_b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "KEY=VAL",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''KEY%3DVAL",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "_\u00e1b\u00e1r\u00ee.txt_",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''_%C3%A1b%C3%A1r%C3%AE.txt_",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "___",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''___",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "_b\u00e1r_",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''_b%C3%A1r_",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "a=1&b=2",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''a%3D1%26b%3D2",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "ab\u001b[1;32mcd\u001b[0mef",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''ab%1B%5B1%3B32mcd%1B%5B0mef",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e18r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A18r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1b\u00e1r\u00ee\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1b%C3%A1r%C3%AE%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1b\u00e1rr",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1b%C3%A1rr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r\u00eetxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r%C3%AEtxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.\u00eext",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.%C3%AExt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.t-xt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.t-xt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.tutfxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.tutfxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txt%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txtb\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.xxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.xxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1rb\u00e1rb\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1rb%C3%A1rb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1utf-8r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1utf-8r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "bb\u00e1r.txt\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''bb%C3%A1r.txt%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "bfr",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''bfr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "foo/bar/baz",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''foo%2Fbar%2Fbaz",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "hello\nworld",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''hello%0Aworld",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r\u00e1b",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r.tx",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''r.tx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt-\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''txt-%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.\u00eer\u00e1b\u00e1",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''txt.%C3%AEr%C3%A1b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "u\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''u%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''utf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-.--",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''utf-.--",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8\n\u00e1b\u00e1r\u00ee\nb\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''utf-8%0A%C3%A1b%C3%A1r%C3%AE%0Ab%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "xt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''xt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "*"
+      },
+      "output": "utf-8'*'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "*"
+      },
+      "output": "utf-8'*'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "**"
+      },
+      "output": "utf-8'**'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "**"
+      },
+      "output": "utf-8'**'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "***"
+      },
+      "output": "utf-8'***'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r\u00e1b",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "-1"
+      },
+      "output": "utf-8'-1'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": ".."
+      },
+      "output": "utf-8'..'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1txtr\u00ee.txt",
+        "charset": "utf-8",
+        "language": ".."
+      },
+      "output": "utf-8'..'%C3%A1b%C3%A1txtr%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": ".."
+      },
+      "output": "utf-8'..'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": ".8"
+      },
+      "output": "utf-8'.8'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "/"
+      },
+      "output": "utf-8'/'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "//"
+      },
+      "output": "utf-8'//'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "utf-8",
+        "language": "//"
+      },
+      "output": "utf-8'//'B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "//"
+      },
+      "output": "utf-8'//'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.tb\u00e1rxt",
+        "charset": "utf-8",
+        "language": "8 - 8 \u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'8 - 8 \u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE.tb%C3%A1rxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "..",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'..",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r\u00eetxt",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'b%C3%A1r%C3%AEtxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "brr.txt",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'brr.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.\u00eer\u00e1b\u00e1",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'txt.%C3%AEr%C3%A1b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "8_8_utf_\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'8_8_utf_\u00e1b\u00e1r\u00ee.txt'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": ":"
+      },
+      "output": "utf-8':'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "KEY=VAL"
+      },
+      "output": "utf-8'KEY=VAL'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "\n\n"
+      },
+      "output": "utf-8'\n\n'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-1",
+        "charset": "utf-8",
+        "language": "\n\n"
+      },
+      "output": "utf-8'\n\n'-1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\n\n"
+      },
+      "output": "utf-8'\n\n'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\t"
+      },
+      "output": "utf-8'\t'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "utf-8",
+        "language": "\t\t"
+      },
+      "output": "utf-8'\t\t'B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "\u001b[31mred\u001b[0m"
+      },
+      "output": "utf-8'\u001b[31mred\u001b[0m'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\u001b[31mred\u001b[0m"
+      },
+      "output": "utf-8'\u001b[31mred\u001b[0m'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.tut",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE.tut",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1u\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1u%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.\u00eer\u00e1b\u00e1",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'txt.%C3%AEr%C3%A1b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt txt utf b\u00e1r"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt txt utf b\u00e1r'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1.r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'b%C3%A1.r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt.8.-.utf-8"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt.8.-.utf-8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt@."
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt@.'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee@utf-8@.@txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee@utf-8@.@txt'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "_"
+      },
+      "output": "utf-8'_'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "_"
+      },
+      "output": "utf-8'_'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "__"
+      },
+      "output": "utf-8'__'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "__"
+      },
+      "output": "utf-8'__'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "__"
+      },
+      "output": "utf-8'__'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "a"
+      },
+      "output": "utf-8'a'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "a"
+      },
+      "output": "utf-8'a'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "a=1&b=2"
+      },
+      "output": "utf-8'a=1&b=2'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "ab"
+      },
+      "output": "utf-8'ab'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "ab"
+      },
+      "output": "utf-8'ab'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "ab\u001b[1;32mcd\u001b[0mef"
+      },
+      "output": "utf-8'ab\u001b[1;32mcd\u001b[0mef'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "abc"
+      },
+      "output": "utf-8'abc'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "abc"
+      },
+      "output": "utf-8'abc'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u001b[31m",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'%1B%5B31m",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.8txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'%C3%A1b%C3%A1r%C3%AE.8txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt.",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'b%C3%A1r.txt.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r.b\u00e1r.txt.b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r.b\u00e1r.txt.b\u00e1r'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\n\n",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'%0A%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".tx",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'.tx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8@-@utf-8@-",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'8%40-%40utf-8%40-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt_utf_utf"
+      },
+      "output": "utf-8'b\u00e1r.txt_utf_utf'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R.TXT",
+        "charset": "utf-8",
+        "language": "b\u00e1r/utf"
+      },
+      "output": "utf-8'b\u00e1r/utf'B%C3%81R.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "b\u00e1r_._."
+      },
+      "output": "utf-8'b\u00e1r_._.'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".\u00e1b\u00e1r\u00ee.txt.",
+        "charset": "utf-8",
+        "language": "foo/bar/baz"
+      },
+      "output": "utf-8'foo/bar/baz'.%C3%A1b%C3%A1r%C3%AE.txt.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "git@host.test"
+      },
+      "output": "utf-8'git@host.test'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "git@host.test"
+      },
+      "output": "utf-8'git@host.test'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "git@host.test"
+      },
+      "output": "utf-8'git@host.test'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee:utf-8",
+        "charset": "utf-8",
+        "language": "txt utf 8"
+      },
+      "output": "utf-8'txt utf 8'%C3%A1b%C3%A1r%C3%AE%3Autf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r\ntxt",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'b%C3%A1r%0Atxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1txtr",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'b%C3%A1txtr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "utf-8",
+        "language": "u:p@ss@host.test"
+      },
+      "output": "utf-8'u:p@ss@host.test'utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "user:pass@host.test"
+      },
+      "output": "utf-8'user:pass@host.test'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "user:pass@host.test"
+      },
+      "output": "utf-8'user:pass@host.test'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*b\u00e1r.txt*",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'%2Ab%C3%A1r.txt%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".tx",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'.tx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt\n\u00e1b\u00e1r\u00ee\n\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'txt%0A%C3%A1b%C3%A1r%C3%AE%0A%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "**",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'%2A%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee:b\u00e1r.txt:.",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'%C3%A1b%C3%A1r%C3%AE%3Ab%C3%A1r.txt%3A.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R.TXT",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'B%C3%81R.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "utf.txt"
+      },
+      "output": "utf-8'utf.txt'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "x"
+      },
+      "output": "utf-8'x'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "x"
+      },
+      "output": "utf-8'x'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "xx"
+      },
+      "output": "utf-8'xx'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "xx"
+      },
+      "output": "utf-8'xx'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "xxxx"
+      },
+      "output": "utf-8'xxxx'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "xxxx"
+      },
+      "output": "utf-8'xxxx'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "xxxx"
+      },
+      "output": "utf-8'xxxx'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r",
+        "charset": "utf-8-",
+        "language": "txt"
+      },
+      "output": "utf-8-'txt'r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8utf-8",
+        "language": ""
+      },
+      "output": "utf-8utf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8utf-8utf-8utf-8",
+        "language": ""
+      },
+      "output": "utf-8utf-8utf-8utf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf\u00e1b\u00e1r\u00ee-8",
+        "language": ""
+      },
+      "output": "utf\u00e1b\u00e1r\u00ee-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utff8",
+        "language": ""
+      },
+      "output": "utff8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utfutf-8",
+        "language": "utf-8"
+      },
+      "output": "utfutf-8'utf-8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "xtf-8",
+        "language": "xx"
+      },
+      "output": "xtf-8'xx'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": " utf-8 ",
+        "language": ""
+      },
+      "output": " utf-8 ''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": " utf-8",
+        "language": ""
+      },
+      "output": " utf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "",
+        "language": ""
+      },
+      "output": "''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "*utf-8*",
+        "language": "  "
+      },
+      "output": "*utf-8*'  'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\nb\u00e1r.txt\n",
+        "charset": "*utf-8*",
+        "language": "utfb\u00e1r.txtb\u00e1r"
+      },
+      "output": "*utf-8*'utfb\u00e1r.txtb\u00e1r'%0Ab%C3%A1r.txt%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": ".",
+        "language": ""
+      },
+      "output": ".''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1",
+        "charset": "/utf-8/",
+        "language": ""
+      },
+      "output": "/utf-8/''b%C3%A1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "-"
+      },
+      "output": "8-ftu'-'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "b\u00e1r.txt\nutf-8\n.\n8"
+      },
+      "output": "8-ftu'b\u00e1r.txt\nutf-8\n.\n8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1rb\u00e1rb\u00e1r",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''b%C3%A1rb%C3%A1rb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": "**"
+      },
+      "output": "UTF-8'**'%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "UTF-8",
+        "language": "."
+      },
+      "output": "UTF-8'.'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txtb\u00e1r.txtb\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "8"
+      },
+      "output": "UTF-8'8'b%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "UTF-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "UTF-8'\u00e1b\u00e1r\u00ee.txt'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "UTF-8",
+        "language": "txt"
+      },
+      "output": "UTF-8'txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "UTF-8",
+        "language": "utf-8"
+      },
+      "output": "UTF-8'utf-8'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "UTF-8",
+        "language": "xx"
+      },
+      "output": "UTF-8'xx'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "\nutf-8\n",
+        "language": ""
+      },
+      "output": "\nutf-8\n''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "\tutf-8\t",
+        "language": ""
+      },
+      "output": "\tutf-8\t''%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\u00e1b\u00e1r\u00ee",
+        "language": "."
+      },
+      "output": "\u00e1b\u00e1r\u00ee'.'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "_utf-8_",
+        "language": ""
+      },
+      "output": "_utf-8_''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "ab",
+        "language": ""
+      },
+      "output": "ab''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "foo/bar/baz",
+        "language": ""
+      },
+      "output": "foo/bar/baz''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "u-f-8",
+        "language": "."
+      },
+      "output": "u-f-8'.'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-_utf_b\u00e1r.txt_\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf",
+        "language": ""
+      },
+      "output": "utf''-_utf_b%C3%A1r.txt_%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "ab",
+        "charset": "utf",
+        "language": "txt"
+      },
+      "output": "utf'txt'ab",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8 ",
+        "language": ""
+      },
+      "output": "utf-8 ''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": " "
+      },
+      "output": "utf-8' 'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1txtr",
+        "charset": "utf-8",
+        "language": "${API_TOKEN}@host.test"
+      },
+      "output": "utf-8'${API_TOKEN}@host.test'b%C3%A1txtr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\n\u00e1b\u00e1r\u00ee.txt\n",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%0A%C3%A1b%C3%A1r%C3%AE.txt%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "  ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "${API_TOKEN}@host.test",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%24%7BAPI_TOKEN%7D%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "/",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.b\u00e1r.\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.b%C3%A1r.%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r-.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r-.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "-1",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''-1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "1",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''1",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "_b\u00e1r.txt_",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''_b%C3%A1r.txt_",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "abc",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''abc",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1b\u00e1r\u00ee.txt\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1b%C3%A1r%C3%AE.txt%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r-.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r-.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtutf-8",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txtutf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b-r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b-r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "git@host.test",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''git%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''t",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "u:p@ss@host.test",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''u%3Ap%40ss%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "*"
+      },
+      "output": "utf-8'*'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "**"
+      },
+      "output": "utf-8'**'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ".."
+      },
+      "output": "utf-8'..'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": ".b\u00e1r"
+      },
+      "output": "utf-8'.b\u00e1r'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "//"
+      },
+      "output": "utf-8'//'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\nb\u00e1r.txt\n",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'%0Ab%C3%A1r.txt%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txtb\u00e1r",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'txtb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": "KEY=VAL"
+      },
+      "output": "utf-8'KEY=VAL'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\t"
+      },
+      "output": "utf-8'\t'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u001b[31mred\u001b[0m"
+      },
+      "output": "utf-8'\u001b[31mred\u001b[0m'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee:b\u00e1r:b\u00e1r.txt:\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE%3Ab%C3%A1r%3Ab%C3%A1r.txt%3A%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "t\u00e1r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee't%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "_"
+      },
+      "output": "utf-8'_'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "__"
+      },
+      "output": "utf-8'__'%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "a"
+      },
+      "output": "utf-8'a'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "ab"
+      },
+      "output": "utf-8'ab'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "abc"
+      },
+      "output": "utf-8'abc'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "utf-8",
+        "language": "b\u00e1r.\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'b\u00e1r.\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee.txt'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "b\u00e1r.utf.utf-8.b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r.utf.utf-8.b\u00e1r'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "a",
+        "charset": "utf-8",
+        "language": "foo/bar/baz"
+      },
+      "output": "utf-8'foo/bar/baz'a",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "hello\nworld"
+      },
+      "output": "utf-8'hello\nworld'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "user:pass@host.test"
+      },
+      "output": "utf-8'user:pass@host.test'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "${USER}:${PASS}@host.test",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'%24%7BUSER%7D%3A%24%7BPASS%7D%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "x"
+      },
+      "output": "utf-8'x'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "xx"
+      },
+      "output": "utf-8'xx'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8-",
+        "language": ""
+      },
+      "output": "utf-8-''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-txt8",
+        "language": "8"
+      },
+      "output": "utf-txt8'8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "uutf-8tf-8",
+        "language": ""
+      },
+      "output": "uutf-8tf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": " utf-8 ",
+        "language": "b\u00e1r.txt"
+      },
+      "output": " utf-8 'b\u00e1r.txt'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "*",
+        "language": ""
+      },
+      "output": "*''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "-8'\u00e1b\u00e1r\u00ee.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8",
+        "language": "//"
+      },
+      "output": "8'//'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": ":",
+        "language": ""
+      },
+      "output": ":''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "UTF-8",
+        "language": "-"
+      },
+      "output": "UTF-8'-'utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf",
+        "charset": "UTF-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "UTF-8'\u00e1b\u00e1r\u00ee'utf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r\u00e1b",
+        "charset": "UTF-8",
+        "language": "utf"
+      },
+      "output": "UTF-8'utf'r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\nutf-8\n",
+        "language": ""
+      },
+      "output": "\nutf-8\n''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\u001b[31mred\u001b[0m",
+        "language": ""
+      },
+      "output": "\u001b[31mred\u001b[0m''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf.utf.-",
+        "charset": "_utf-8_",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "_utf-8_'b\u00e1r.txt'utf.utf.-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "t",
+        "language": ""
+      },
+      "output": "t''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8",
+        "charset": "utf",
+        "language": "___"
+      },
+      "output": "utf'___'8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": " "
+      },
+      "output": "utf-8' '",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\t\t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%09%09",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " b\u00e1r ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20b%C3%A1r%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.tx.t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.tx.t",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1utfb\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1utfb%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8-utf-8",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''8-utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "ab",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''ab",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt.b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txt.b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "btxt\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''btxt%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt-b\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''txt-b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "xx",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''xx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "//"
+      },
+      "output": "utf-8'//'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1r",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ":"
+      },
+      "output": "utf-8':'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\t\t"
+      },
+      "output": "utf-8'\t\t'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8/\u00e1b\u00e1r\u00ee.txt/b\u00e1r",
+        "charset": "utf-8",
+        "language": "_"
+      },
+      "output": "utf-8'_'utf-8%2F%C3%A1b%C3%A1r%C3%AE.txt%2Fb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "a=1&b=2"
+      },
+      "output": "utf-8'a=1&b=2'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "/b\u00e1r.txt/",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'%2Fb%C3%A1r.txt%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1rutf-8"
+      },
+      "output": "utf-8'b\u00e1rutf-8'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\t\u00e1b\u00e1r\u00ee.txt\t",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'%09%C3%A1b%C3%A1r%C3%AE.txt%09",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt",
+        "charset": "utf-8",
+        "language": "user:pass@host.test"
+      },
+      "output": "utf-8'user:pass@host.test'txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1rb\u00e1r",
+        "charset": "utf-8",
+        "language": "utf:.:\u00e1b\u00e1r\u00ee.txt:txt"
+      },
+      "output": "utf-8'utf:.:\u00e1b\u00e1r\u00ee.txt:txt'b%C3%A1rb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00eeb\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'%C3%AEb%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8utf-8utf-8",
+        "language": ""
+      },
+      "output": "utf-8utf-8utf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": " utf-8 ",
+        "language": ""
+      },
+      "output": " utf-8 ''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "btr",
+        "charset": "*utf-8*",
+        "language": "//"
+      },
+      "output": "*utf-8*'//'btr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "\n\n"
+      },
+      "output": "8-ftu'\n\n'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".txt",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf-8",
+        "charset": "UTF-8",
+        "language": "1"
+      },
+      "output": "UTF-8'1'utf-8",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "//",
+        "charset": "UTF-8",
+        "language": "x"
+      },
+      "output": "UTF-8'x'%2F%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "\tutf-8\t",
+        "language": "txt"
+      },
+      "output": "\tutf-8\t'txt'txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "b\u00e1r_\u00e1b\u00e1r\u00ee_b\u00e1r.txt_.",
+        "language": ""
+      },
+      "output": "b\u00e1r_\u00e1b\u00e1r\u00ee_b\u00e1r.txt_.''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf--8",
+        "language": ""
+      },
+      "output": "utf--8''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*\u00e1b\u00e1r\u00ee.txt*",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2A%C3%A1b%C3%A1r%C3%AE.txt%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "8/b\u00e1r/utf",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''8%2Fb%C3%A1r%2Futf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1b\u00e1r\u00ee\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1b%C3%A1r%C3%AE%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1rb\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1rb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt/\u00e1b\u00e1r\u00ee.txt/utf",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''txt%2F%C3%A1b%C3%A1r%C3%AE.txt%2Futf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "**"
+      },
+      "output": "utf-8'**'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R",
+        "charset": "utf-8",
+        "language": ".."
+      },
+      "output": "utf-8'..'B%C3%81R",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "\n\n"
+      },
+      "output": "utf-8'\n\n'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt txt b\u00e1r ."
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt txt b\u00e1r .'txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "_"
+      },
+      "output": "utf-8'_'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "abc"
+      },
+      "output": "utf-8'abc'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "B\u00c1R.TXT",
+        "charset": "utf-8",
+        "language": "txt utf b\u00e1r"
+      },
+      "output": "utf-8'txt utf b\u00e1r'B%C3%81R.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf",
+        "charset": "utf-8",
+        "language": "x"
+      },
+      "output": "utf-8'x'utf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8b\u00e1r",
+        "language": "//"
+      },
+      "output": "utf-8b\u00e1r'//'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "${API_TOKEN}@host.test",
+        "language": ""
+      },
+      "output": "${API_TOKEN}@host.test''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "/utf-8/",
+        "language": "utf-8"
+      },
+      "output": "/utf-8/'utf-8'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": "*"
+      },
+      "output": "UTF-8'*'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txtb\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "txt"
+      },
+      "output": "UTF-8'txt'b%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "__",
+        "language": ""
+      },
+      "output": "__''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "utf",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf'\u00e1b\u00e1r\u00ee'txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u001b[31mred\u001b[0m",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%1B%5B31mred%1B%5B0m",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.ttxtxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.ttxtxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "__",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''__",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt:-:-",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.txt%3A-%3A-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf/-/-/-",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''utf%2F-%2F-%2F-",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "git@host.test",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'git%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt",
+        "charset": "utf-8",
+        "language": "___"
+      },
+      "output": "utf-8'___'txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "utf-8'b\u00e1r.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt..",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'txt..",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "utf-8@\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'utf-8@\u00e1b\u00e1r\u00ee'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utfutf-8",
+        "language": ""
+      },
+      "output": "utfutf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "..",
+        "language": ""
+      },
+      "output": "..''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "UTF-8",
+        "language": "-"
+      },
+      "output": "UTF-8'-'%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "\nutf-8\n",
+        "language": ""
+      },
+      "output": "\nutf-8\n''txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utb\u00e1rf-8",
+        "language": ""
+      },
+      "output": "utb\u00e1rf-8''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "**",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2A%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".b\u00e1r.",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''.b%C3%A1r.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1rb\u00e1rb\u00e1rb\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1rb%C3%A1rb%C3%A1rb%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "***"
+      },
+      "output": "utf-8'***'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "8"
+      },
+      "output": "utf-8'8'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "ab",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'ab",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "user:pass@host.test"
+      },
+      "output": "utf-8'user:pass@host.test'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "//",
+        "charset": "utf-8",
+        "language": "xxxx"
+      },
+      "output": "utf-8'xxxx'%2F%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "- utf-8",
+        "language": "\t\t"
+      },
+      "output": "- utf-8'\t\t'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txtb\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "\n\n"
+      },
+      "output": "UTF-8'\n\n'b%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "abc",
+        "language": ""
+      },
+      "output": "abc''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": " \u00e1b\u00e1r\u00ee.txt ",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%20%C3%A1b%C3%A1r%C3%AE.txt%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "a",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''a",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "user:pass@host.test",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''user%3Apass%40host.test",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "8 -"
+      },
+      "output": "utf-8'8 -'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt\nb\u00e1r.txt\n\u00e1b\u00e1r\u00ee.txt\n\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt\nb\u00e1r.txt\n\u00e1b\u00e1r\u00ee.txt\n\u00e1b\u00e1r\u00ee.txt'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "git@host.test"
+      },
+      "output": "utf-8'git@host.test'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "*b\u00e1r*",
+        "charset": "utf-8",
+        "language": "xxx"
+      },
+      "output": "utf-8'xxx'%2Ab%C3%A1r%2A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8-ftu",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "8-ftu'\u00e1b\u00e1r\u00ee.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "UTF-8",
+        "language": "xxxx"
+      },
+      "output": "UTF-8'xxxx'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "${API_TOKEN}@host.test"
+      },
+      "output": "utf-8'${API_TOKEN}@host.test'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e18",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A18",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "xxxx",
+        "charset": "utf-8",
+        "language": "-"
+      },
+      "output": "utf-8'-'xxxx",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "  ",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee'%20%20",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "b\u00e1r@utf-8"
+      },
+      "output": "utf-8'b\u00e1r@utf-8'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf\u00ee8",
+        "language": ""
+      },
+      "output": "utf\u00ee8''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "utf",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''utf",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8 ",
+        "language": ""
+      },
+      "output": "utf-8 ''%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "_",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''_",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "./utf-8/utf/\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'./utf-8/utf/\u00e1b\u00e1r\u00ee.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "a"
+      },
+      "output": "utf-8'a'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.t",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%C3%A1b%C3%A1r%C3%AE.t",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "${API_TOKEN}@host.test"
+      },
+      "output": "utf-8'${API_TOKEN}@host.test'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "bbr",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''bbr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "\u001b[31mred\u001b[0m"
+      },
+      "output": "utf-8'\u001b[31mred\u001b[0m'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt.\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'b%C3%A1r.txt.%C3%A1b%C3%A1r%C3%AE.txt.%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt.r\u00e1b",
+        "charset": "UTF-8",
+        "language": ".txtutfb\u00e1r.txt"
+      },
+      "output": "UTF-8'.txtutfb\u00e1r.txt'txt.r%C3%A1b",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "."
+      },
+      "output": "utf-8'.'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt/utf/txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r.txt\n\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'b\u00e1r.txt\n\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE.txt%2Futf%2Ftxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "8@\u00e1b\u00e1r\u00ee@utf@b\u00e1r.txt",
+        "language": "//"
+      },
+      "output": "8@\u00e1b\u00e1r\u00ee@utf@b\u00e1r.txt'//'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.\u00e1b\u00e1r\u00eetxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.%C3%A1b%C3%A1r%C3%AEtxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\t\t",
+        "charset": "utf-8",
+        "language": "8b\u00e1r"
+      },
+      "output": "utf-8'8b\u00e1r'%09%09",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".",
+        "charset": "utf-8",
+        "language": "xx"
+      },
+      "output": "utf-8'xx'.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "_utf-8_",
+        "language": "\u00e1b\u00e1r\u00ee"
+      },
+      "output": "_utf-8_'\u00e1b\u00e1r\u00ee'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "x",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''x",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "utf"
+      },
+      "output": "utf-8'utf'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "git@host.test",
+        "language": "foo/bar/baz"
+      },
+      "output": "git@host.test'foo/bar/baz'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "abc",
+        "charset": "utf-8",
+        "language": "1"
+      },
+      "output": "utf-8'1'abc",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "txt",
+        "charset": "",
+        "language": "b\u00e1r"
+      },
+      "output": "'b\u00e1r'txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "txt"
+      },
+      "output": "utf-8'txt'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "/b\u00e1r.txt/",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%2Fb%C3%A1r.txt%2F",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.uxt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1r%C3%AE.uxt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "xxxx"
+      },
+      "output": "utf-8'xxxx'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt\u00e1b\u00e1r\u00ee.txt",
+        "charset": "UTF-8",
+        "language": "b\u00e1r.txt"
+      },
+      "output": "UTF-8'b\u00e1r.txt'%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "b\u00e1r"
+      },
+      "output": "utf-8'b\u00e1r'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "*"
+      },
+      "output": "utf-8'*'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\nb\u00e1r.txt\n",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%0Ab%C3%A1r.txt%0A",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00eer",
+        "charset": "\nutf-8\n",
+        "language": "."
+      },
+      "output": "\nutf-8\n'.'b%C3%AEr",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txtb\u00e1r.txtb\u00e1r.txtb\u00e1r.txt",
+        "charset": "UTF-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt:8"
+      },
+      "output": "UTF-8'\u00e1b\u00e1r\u00ee.txt:8'b%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txtb%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r.txt",
+        "charset": "UTF-8",
+        "language": "x"
+      },
+      "output": "UTF-8'x'r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "  "
+      },
+      "output": "utf-8'  '%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "r.t",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''r.t",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "ab"
+      },
+      "output": "utf-8'ab'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "user:pass@host.test",
+        "language": ""
+      },
+      "output": "user:pass@host.test''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "utf-8",
+        "language": "utf-8"
+      },
+      "output": "utf-8'utf-8'%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt'",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee"
+      },
+      "output": "utf-8'\u00e1b\u00e1r\u00ee.txt.\u00e1b\u00e1r\u00ee'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "*utf-8*",
+        "language": ""
+      },
+      "output": "*utf-8*''b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\t\t"
+      },
+      "output": "utf-8'\t\t'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": "utf-8",
+        "language": "__"
+      },
+      "output": "utf-8'__'b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1utfr\u00ee.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''%C3%A1b%C3%A1utfr%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.ttt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.ttt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.txt",
+        "charset": "utf-8",
+        "language": "/"
+      },
+      "output": "utf-8'/'b%C3%A1r.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.",
+        "charset": "utf-8",
+        "language": "git@host.test"
+      },
+      "output": "utf-8'git@host.test'b%C3%A1r.",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": ".\u00e1r",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''.%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "\u00e1b\u00e1r\u00ee.txt",
+        "language": ""
+      },
+      "output": "\u00e1b\u00e1r\u00ee.txt''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00e1b\u00e1r\u00ee.txt",
+        "charset": "utf-8",
+        "language": "\n\n"
+      },
+      "output": "utf-8'\n\n'%C3%A1b%C3%A1r%C3%AE.txt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": "//",
+        "language": ""
+      },
+      "output": "//''",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r",
+        "charset": " utf-8",
+        "language": ""
+      },
+      "output": " utf-8''b%C3%A1r",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "b\u00e1r.-xt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "output": "utf-8''b%C3%A1r.-xt",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "\u00c1B\u00c1R\u00ce.TXT",
+        "charset": "UTF-8",
+        "language": ""
+      },
+      "output": "UTF-8''%C3%81B%C3%81R%C3%8E.TXT",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "s": "",
+        "charset": " ",
+        "language": ""
+      },
+      "output": " ''",
+      "origin": "abundant_verifier_gold"
+    }
+  ],
+  "pool_size": 557,
+  "raw_gold_valid_count": 557,
+  "distinct_outputs_covered": 557,
+  "disjoint_from_heldout": true,
+  "tight_one_hop_symbols": {
+    "quote": {
+      "kind": "callable",
+      "signature": "quote(str)",
+      "doc": "Prepare string to be used in a quoted string.\n\nTurns backslash and double quote characters into quoted pairs.  These\nare the only characters that need to be quoted inside a quoted string.\nDoes not add"
+    },
+    "_AddressList": {
+      "kind": "callable",
+      "signature": "_AddressList(field)",
+      "doc": "An AddressList encapsulates a list of parsed RFC 2822 addresses."
+    },
+    "mktime_tz": {
+      "kind": "callable",
+      "signature": "mktime_tz(data)",
+      "doc": "Turn a 10-tuple as returned by parsedate_tz() into a POSIX timestamp."
+    },
+    "parsedate": {
+      "kind": "callable",
+      "signature": "parsedate(data)",
+      "doc": "Convert a time string to a time tuple."
+    },
+    "parsedate_tz": {
+      "kind": "callable",
+      "signature": "parsedate_tz(data)",
+      "doc": "Convert a date string to a time tuple.\n\nAccounts for military timezones."
+    },
+    "_parsedate_tz": {
+      "kind": "callable",
+      "signature": "_parsedate_tz(data)",
+      "doc": "Convert date to extended time tuple.\n\nThe last (additional) element is the time zone offset in seconds, except if\nthe timezone was specified as -0000.  In that case the last element is\nNone.  This ind"
+    }
+  },
+  "oracle_error": null
+}
