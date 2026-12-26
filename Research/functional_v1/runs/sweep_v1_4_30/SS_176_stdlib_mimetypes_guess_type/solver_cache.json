@@ -169,5 +169,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef guess_type_branch_0(strict: object, suffix: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement guess_type branch `0` for condition (suffix in suffix_map).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef guess_type_branch_else() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement guess_type branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        return guess_type_branch_0(strict, suffix)\n    else:\n        return guess_type_branch_else()\n"
+  },
+  "split::062a2c16430ecb312893546ec8ab6f103b9b1bfd1b33e71f9bbcfcbc759778a0": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)"
   }
 }
