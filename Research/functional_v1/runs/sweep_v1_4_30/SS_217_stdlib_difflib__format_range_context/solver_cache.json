@@ -1,0 +1,172 @@
+{
+  "split::d639965a4993b9aa6acf5dce2250130968319e5331c9211848c0e31e0e1325b2": {
+    "reports": [
+      {
+        "qualname": "_format_range_context",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 7,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 9
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _format_range_context_branch_0(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `0` for condition (start > stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context_branch_1(start: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `1` for condition (start == stop).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context_branch_else(stop: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _format_range_context branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _format_range_context(start, stop):\n    if start > stop:\n        return _format_range_context_branch_0(start)\n    elif start == stop:\n        return _format_range_context_branch_1(start)\n    else:\n        return _format_range_context_branch_else(stop)\n"
+  },
+  "rung0_tmpl::0844facf93480f9d8efad7a9a748dd18f8912cf1a71a1bebd0c6f40eb8fef1bd": {
+    "ok": true,
+    "fn_name": "_format_range_context",
+    "mode": "template",
+    "output_type": "str",
+    "templates": [
+      "{0}",
+      "{0},{1}"
+    ],
+    "template_order": [
+      "{0},{1}",
+      "{0}"
+    ],
+    "param_types": [
+      [
+        "start",
+        "int"
+      ],
+      [
+        "stop",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "guard_0",
+        "kind": "guard",
+        "template": "{0},{1}",
+        "col_idx": null,
+        "status": "AMBIGUOUS",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 2,
+        "survivors": [
+          {
+            "ast_expr": "(start <= 1)",
+            "python_code": "def _format_range_context__guard_0(start, stop):\n    return start <= 1",
+            "wiring_desc": "le",
+            "ops_used": [
+              "le"
+            ]
+          },
+          {
+            "ast_expr": "(start == 1)",
+            "python_code": "def _format_range_context__guard_0(start, stop):\n    return start == 1",
+            "wiring_desc": "eq",
+            "ops_used": [
+              "eq"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "start": -2,
+          "stop": 3
+        },
+        "distinguishing_outputs": [
+          true,
+          false
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.748,
+        "stratum": "1a"
+      },
+      {
+        "seam_name": "col_0",
+        "kind": "column",
+        "template": null,
+        "col_idx": 0,
+        "status": "UNIQUE",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 1,
+        "survivors": [
+          {
+            "ast_expr": "(start if (start == stop) else (start + 1))",
+            "python_code": "def _format_range_context__col_0(start, stop):\n    return start if start == stop else start + 1",
+            "wiring_desc": "eq -> add -> if_else_int",
+            "ops_used": [
+              "eq",
+              "add",
+              "if_else_int"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 21.523,
+        "stratum": "2a"
+      },
+      {
+        "seam_name": "col_1",
+        "kind": "column",
+        "template": null,
+        "col_idx": 1,
+        "status": "AMBIGUOUS",
+        "engine_used": "OBSERVATIONAL_MITM",
+        "survivor_count": 4,
+        "survivors": [
+          {
+            "ast_expr": "(stop + 0)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return stop + 0",
+            "wiring_desc": "add",
+            "ops_used": [
+              "add"
+            ]
+          },
+          {
+            "ast_expr": "max(stop, 0)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return max(stop, 0)",
+            "wiring_desc": "max2",
+            "ops_used": [
+              "max2"
+            ]
+          },
+          {
+            "ast_expr": "(start * stop)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return start * stop",
+            "wiring_desc": "mul",
+            "ops_used": [
+              "mul"
+            ]
+          },
+          {
+            "ast_expr": "max(start, stop)",
+            "python_code": "def _format_range_context__col_1(start, stop):\n    return max(start, stop)",
+            "wiring_desc": "max2",
+            "ops_used": [
+              "max2"
+            ]
+          }
+        ],
+        "unsat_core": [],
+        "distinguishing_witness": {
+          "start": -1,
+          "stop": -1
+        },
+        "distinguishing_outputs": [
+          -1,
+          0
+        ],
+        "cegis_forall_verified": false,
+        "elapsed_ms": 0.417,
+        "stratum": "1a"
+      }
+    ]
+  }
+}

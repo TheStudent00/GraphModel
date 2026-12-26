@@ -1,0 +1,143 @@
+{
+  "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+  "package": "stdlib_colorsys",
+  "domain": "geometry_color_network",
+  "signature": "def rgb_to_yiq(r, g, b):",
+  "complexity": {
+    "ast_op_count_k": 15,
+    "frame_var_count_V": 6,
+    "logical_depth_D": 0,
+    "line_count": 4,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "geometry_color_network"
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 1,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.25,
+          0.25,
+          1,
+          -83
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 1,
+        "work_total": 4,
+        "pool_passed": 1,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 176.66
+  },
+  "final_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 0.8
+      },
+      "expected": {
+        "__type__": "tuple",
+        "items": [
+          0.08800000000000001,
+          -0.25736000000000003,
+          0.24968
+        ]
+      },
+      "got": {
+        "__type__": "tuple",
+        "items": [
+          0.0912,
+          -0.25680000000000003,
+          0.24880000000000002
+        ]
+      }
+    },
+    {
+      "case_idx": 1,
+      "inputs": {
+        "r": 0.0,
+        "g": 0.0,
+        "b": 1.0
+      },
+      "expected": {
+        "__type__": "tuple",
+        "items": [
+          0.11,
+          -0.3217,
+          0.3121
+        ]
+      },
+      "got": {
+        "__type__": "tuple",
+        "items": [
+          0.114,
+          -0.321,
+          0.311
+        ]
+      }
+    },
+    {
+      "case_idx": 2,
+      "inputs": {
+        "r": 0.0,
+        "g": 0.2,
+        "b": 0.0
+      },
+      "expected": {
+        "__type__": "tuple",
+        "items": [
+          0.118,
+          -0.055459999999999995,
+          -0.10501999999999999
+        ]
+      },
+      "got": {
+        "__type__": "tuple",
+        "items": [
+          0.1174,
+          -0.05500000000000001,
+          -0.10460000000000001
+        ]
+      }
+    }
+  ],
+  "final_pool_error": null
+}

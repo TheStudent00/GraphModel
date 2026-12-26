@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 12,
+  "completed_tasks": 13,
   "target_tasks": 30,
-  "distinct_packages": 12,
+  "distinct_packages": 13,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 6,
-  "v1_4_full_pass_pct": 50.0,
-  "vanilla_heldout_pct": 13.8,
-  "v1_4_heldout_pct": 55.4,
-  "v1_4_train_pct": 64.6,
+  "v1_4_full_pass_pct": 46.2,
+  "vanilla_heldout_pct": 12.8,
+  "v1_4_heldout_pct": 51.1,
+  "v1_4_train_pct": 61.5,
   "vanilla_total_heldout_passed": 18,
-  "vanilla_total_heldout": 130,
+  "vanilla_total_heldout": 141,
   "v1_4_total_heldout_passed": 72,
-  "v1_4_total_heldout": 130,
+  "v1_4_total_heldout": 141,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 3,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 424.4,
+  "avg_verifier_pool_size": 392.1,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 6,
@@ -49,6 +49,13 @@
       "van_ho_p": 0,
       "ho_p": 22,
       "ho_t": 22
+    },
+    "geometry_color_network": {
+      "tasks": 1,
+      "full_pass": 0,
+      "van_ho_p": 0,
+      "ho_p": 0,
+      "ho_t": 11
     }
   },
   "by_vanilla_bucket": {
@@ -67,11 +74,11 @@
       "ho_t": 31
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 4,
+      "tasks": 5,
       "full_pass": 0,
       "van_ho_p": 11,
       "ho_p": 5,
-      "ho_t": 44
+      "ho_t": 55
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 1,
@@ -81,7 +88,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 795.55,
+  "total_elapsed_s": 972.22,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1406,6 +1413,149 @@
           },
           "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
           "error": "AttributeError: 'int' object has no attribute 'join'"
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "domain": "geometry_color_network",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "complexity": {
+        "ast_op_count_k": 15,
+        "frame_var_count_V": 6,
+        "logical_depth_D": 0,
+        "line_count": 4,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "geometry_color_network"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 1,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.25,
+              0.25,
+              1,
+              -83
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 1,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 176.66
+      },
+      "final_code": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.8
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              0.08800000000000001,
+              -0.25736000000000003,
+              0.24968
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              0.0912,
+              -0.25680000000000003,
+              0.24880000000000002
+            ]
+          }
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "r": 0.0,
+            "g": 0.0,
+            "b": 1.0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              0.11,
+              -0.3217,
+              0.3121
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              0.114,
+              -0.321,
+              0.311
+            ]
+          }
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "r": 0.0,
+            "g": 0.2,
+            "b": 0.0
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              0.118,
+              -0.055459999999999995,
+              -0.10501999999999999
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              0.1174,
+              -0.05500000000000001,
+              -0.10460000000000001
+            ]
+          }
         }
       ],
       "final_pool_error": null
