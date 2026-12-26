@@ -186,5 +186,37 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    if opener_token != '**' or closer_token != '**':\n        return False\n    return True"
+  },
+  "split::5d457b65fa43ce8bed54ab6e350e4172350f9a9a0c2e7e8125748ad1c902651c": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index >= len(parts):\n        return False\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == '**' and closer_token == '**'"
+  },
+  "rung0_struct_v14::387aaae06a4d07208784121157317a9d901471d2c983ee3280e3ebd61122de7c": {
+    "ok": true,
+    "fn_name": "_has_strong_enabled",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return (1 < len(_text_raw((parts[opener_index]))))",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(1 < len(_text_raw((parts[opener_index]))))",
+        "survivors": [
+          {
+            "ast_expr": "(1 < len(_text_raw((parts[opener_index]))))",
+            "python_code": "def _has_strong_enabled__struct_k4(parts, opener_index, closer_index):\n    return 1 < len(_text_raw(parts[opener_index]))"
+          }
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null
+      }
+    ],
+    "extracted_helpers": [
+      "helper__text_raw"
+    ]
   }
 }
