@@ -168,5 +168,62 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::68fa0a4b2710c99f008338f13dcab5b46675b5d9892c72cea78fe3edf5fea997": {
+    "ok": false,
+    "fn_name": "path_shift",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "shifted_script_name",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "shifted_path_info",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::8126908eb0d200c6e97eb61fb3432341a456d1b2f37d704c68773560a32bd522": {
+    "reports": [
+      {
+        "qualname": "path_shift",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 16,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 18
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef path_shift_branch_0(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `0` for condition (shift > 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift_branch_else(shift: object, script_parts: object, path_parts: object) -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement path_shift branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef path_shift(script_name, path_info, shift=1):\n    script_name = script_name.strip()\n    path_info = path_info.strip()\n    if shift == 0:\n        return (script_name, path_info)\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    if shift > 0:\n        return path_shift_branch_0(shift, script_parts, path_parts)\n    else:\n        return path_shift_branch_else(shift, script_parts, path_parts)\n    return ('/'.join(script_parts), '/'.join(path_parts))\n"
   }
 }
