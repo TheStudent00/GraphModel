@@ -77,7 +77,12 @@ def _build_one_pool_in_container(
     cpath = cdir / f"{fid}_{h16}.json"
 
     mut = RecursiveValueMutator(seed=seed_base + idx)
-    cand_inputs = mut.generate_inputs(train_io, heldout_inputs, target_count=candidate_budget)
+    cand_inputs = mut.generate_inputs(
+        train_io,
+        heldout_inputs,
+        target_count=candidate_budget,
+        signature=str(task.get("signature", "")),
+    )
 
     mod_name = _mod_name_from_rel_file(str(task.get("rel_file", "")))
     mod, pkg_root, imp_err = _load_oss_module(str(task.get("package", "")), str(task.get("rel_file", "")), mod_name)
@@ -105,7 +110,7 @@ def _build_one_pool_in_container(
             break
         try:
             kwargs = {k: decode_value(v) for k, v in dict(raw_inp).items()}
-            res = _call_fn_with_timeout(fn, kwargs, timeout_s=0.35)
+            res = _call_fn_with_timeout(fn, kwargs, timeout_s=0.15)
             # Reject pathological multi-MB allocations (e.g. ' ' * (1 << 25) in calendar.formatstring)
             if isinstance(res, (str, bytes, bytearray)) and len(res) > 8192:
                 continue
@@ -121,13 +126,18 @@ def _build_one_pool_in_container(
             f"Zero valid gold cases generated for {fid} out of {len(cand_inputs)} candidates (imp_err={imp_err!r})"
         )
 
-    # Interleave across (distinct output, input type signature) buckets for balanced coverage
-    by_bucket: Dict[Tuple[str, Tuple[Tuple[str, str], ...]], List[Dict[str, Any]]] = {}
+    # Interleave across input type signatures FIRST, then rarest distinct outputs within each type signature
+    by_tsig: Dict[Tuple[Tuple[str, str], ...], Dict[str, List[Dict[str, Any]]]] = {}
     for c in gold_cases:
         ok = json.dumps(c["output"], sort_keys=True, default=str)
         tsig = _input_type_signature(c["inputs"])
-        by_bucket.setdefault((ok, tsig), []).append(c)
-    buckets = [v for _, v in sorted(by_bucket.items(), key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1]))]
+        by_tsig.setdefault(tsig, {}).setdefault(ok, []).append(c)
+
+    tsig_queues: List[List[List[Dict[str, Any]]]] = []
+    for tsig in sorted(by_tsig.keys()):
+        out_map = by_tsig[tsig]
+        out_buckets = [v for _, v in sorted(out_map.items(), key=lambda kv: (len(kv[1]), kv[0]))]
+        tsig_queues.append(out_buckets)
 
     balanced: List[Dict[str, Any]] = []
     seen_k: set[str] = set()
@@ -136,17 +146,21 @@ def _build_one_pool_in_container(
         if k not in seen_k:
             seen_k.add(k)
             balanced.append({"inputs": r["inputs"], "output": r["output"], "origin": "train_seed"})
-    idx_b = 0
-    while len(balanced) < target_pool_size and any(buckets):
-        b = buckets[idx_b % len(buckets)]
-        if b:
-            c = b.pop(0)
+    tsig_ptrs = [0] * len(tsig_queues)
+    round_t = 0
+    while len(balanced) < target_pool_size and any(any(ob for ob in q) for q in tsig_queues):
+        ti = round_t % len(tsig_queues)
+        q = [ob for ob in tsig_queues[ti] if ob]
+        tsig_queues[ti] = q
+        if q:
+            ob = q[tsig_ptrs[ti] % len(q)]
+            tsig_ptrs[ti] += 1
+            c = ob.pop(0)
             k = canon_input_key(c["inputs"])
             if k not in seen_k:
                 seen_k.add(k)
                 balanced.append(c)
-        buckets = [x for x in buckets if x]
-        idx_b += 1
+        round_t += 1
 
     pool_keys = {canon_input_key(r["inputs"]) for r in balanced}
     if not pool_keys.isdisjoint(ho_keys):
