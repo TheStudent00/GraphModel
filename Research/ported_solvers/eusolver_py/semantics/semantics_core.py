@@ -119,7 +119,7 @@ class AndFunction(InterpretedFunctionBase):
     """A function object for conjunctions. Allows arbitrary number of arguments."""
     def __init__(self):
         super().__init__('and', -1, (exprtypes.BoolType(), ), exprtypes.BoolType())
-        self.smt_function = lambda *children: z3.And(children, children[0].ctx)
+        self.smt_function = lambda *children: z3.And(*children)
         self.eval_children = lambda *children: all(children)
         self.commutative = True
         self.associative = True
@@ -128,7 +128,7 @@ class OrFunction(InterpretedFunctionBase):
     """A function object for disjunctions. Allows arbitrary number of arguments."""
     def __init__(self):
         super().__init__('or', -1, (exprtypes.BoolType(), ), exprtypes.BoolType())
-        self.smt_function = lambda *children: z3.Or(children, children[0].ctx)
+        self.smt_function = lambda *children: z3.Or(*children)
         self.eval_children = lambda *children: any(children)
         self.commutative = True
         self.associative = True
