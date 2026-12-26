@@ -1,20 +1,20 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 1,
+  "completed_tasks": 2,
   "target_tasks": 3,
-  "distinct_packages": 1,
+  "distinct_packages": 2,
   "pool_build_elapsed_s": 1.98,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 1,
+  "v1_4_full_pass_count": 2,
   "v1_4_full_pass_pct": 100.0,
-  "vanilla_heldout_pct": 0.0,
+  "vanilla_heldout_pct": 9.1,
   "v1_4_heldout_pct": 100.0,
   "v1_4_train_pct": 100.0,
-  "vanilla_total_heldout_passed": 0,
-  "vanilla_total_heldout": 11,
-  "v1_4_total_heldout_passed": 11,
-  "v1_4_total_heldout": 11,
+  "vanilla_total_heldout_passed": 2,
+  "vanilla_total_heldout": 22,
+  "v1_4_total_heldout_passed": 22,
+  "v1_4_total_heldout": 22,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
@@ -23,23 +23,23 @@
   "avg_verifier_pool_size": 600.0,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 1,
-      "full_pass": 1,
-      "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
+      "tasks": 2,
+      "full_pass": 2,
+      "van_ho_p": 2,
+      "ho_p": 22,
+      "ho_t": 22
     }
   },
   "by_vanilla_bucket": {
     "failed_even_given_verified_train_io": {
-      "tasks": 1,
-      "full_pass": 1,
-      "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
+      "tasks": 2,
+      "full_pass": 2,
+      "van_ho_p": 2,
+      "ho_p": 22,
+      "ho_t": 22
     }
   },
-  "total_elapsed_s": 45.28,
+  "total_elapsed_s": 238.8,
   "tasks": [
     {
       "fn_id": "SS_208_stdlib_difflib__format_range_unified",
@@ -112,6 +112,80 @@
         "elapsed_s": 45.28
       },
       "final_code": "def _format_range_unified(start, stop):\n    if (stop == (start + 1)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{(stop - start)}\"",
+      "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_054_click__truncate_visible",
+      "package": "click",
+      "domain": "string_parsing_path",
+      "signature": "def _truncate_visible(text: str, n: int) -> str:",
+      "complexity": {
+        "ast_op_count_k": 8,
+        "frame_var_count_V": 7,
+        "logical_depth_D": 2,
+        "line_count": 18,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 508,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 280,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "contextmanager",
+          "_ansi_re",
+          "term_len"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 3,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.846667,
+              1.0,
+              1,
+              -155
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 508,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 193.52
+      },
+      "final_code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    truncated_text = []\n    ansi_match = None\n    for i, char in enumerate(text):\n        if ansi_match is None:\n            ansi_match = _ansi_re.match(text, i)\n        if ansi_match and i == ansi_match.start():\n            truncated_text.append(char)\n            continue\n        if ansi_match and i < ansi_match.end():\n            truncated_text.append(char)\n            if i == ansi_match.end() - 1:\n                ansi_match = None\n            continue\n        truncated_text.append(char)\n        visible_chars += 1\n        if visible_chars >= n:\n            break\n    return ''.join(truncated_text)",
       "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
