@@ -117,25 +117,28 @@ class CallableCoverageGate:
         self.dropped: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
         self.unvisited: Dict[str, List[str]] = defaultdict(list)
         self._seen_keys: Set[str] = set()
+        self._seen_symbols: Set[str] = set()
         self._handled_keys: Set[str] = set()
         self._dropped_keys: Set[str] = set()
 
     def record_handled(self, category: str, symbol: str) -> None:
         key = f"{category}:{symbol}"
         self._seen_keys.add(key)
+        self._seen_symbols.add(symbol)
         self._handled_keys.add(key)
         self.handled[category] += 1
 
     def record_dropped(self, category: str, symbol: str, reason: str) -> None:
         key = f"{category}:{symbol}"
         self._seen_keys.add(key)
+        self._seen_symbols.add(symbol)
         self._dropped_keys.add(key)
         self.dropped[category].append((symbol, reason))
 
     def finish_scope_audit(self, expected_symbols: Iterable[Tuple[str, str]]) -> None:
         for category, symbol in expected_symbols:
             key = f"{category}:{symbol}"
-            if key not in self._seen_keys:
+            if key not in self._seen_keys and symbol not in self._seen_symbols:
                 self.unvisited[category].append(symbol)
 
     def summary(self) -> Dict[str, Any]:
@@ -605,7 +608,7 @@ class CallableUniverse:
         try:
             hints = get_type_hints(fn)
         except Exception:
-            hints = {}
+            hints = dict(getattr(fn, "__annotations__", {}) or {})
 
         pos_params: List[inspect.Parameter] = []
         kwonly_names: List[str] = []
@@ -734,23 +737,36 @@ class CallableUniverse:
             if isinstance(obj, types.ModuleType):
                 self.coverage.record_handled("module", sym_name)
                 mod_name = getattr(obj, "__name__", sym_name)
-                if reflect_imported_modules and (mod_name in _SAFE_STDLIB_MODULES_FOR_REFLECTION or any(mod_name.startswith(m + ".") for m in _SAFE_STDLIB_MODULES_FOR_REFLECTION)):
-                    for attr_name, attr_obj in inspect.getmembers(obj):
-                        if attr_name.startswith("_") or not callable(attr_obj):
+                if reflect_imported_modules:
+                    mods_to_reflect: List[Tuple[str, types.ModuleType]] = []
+                    if mod_name in _SAFE_STDLIB_MODULES_FOR_REFLECTION or any(mod_name.startswith(m + ".") for m in _SAFE_STDLIB_MODULES_FOR_REFLECTION):
+                        mods_to_reflect.append((sym_name, obj))
+                    # Also reflect 1-level imported submodules (e.g. `import urllib.parse` binds `urllib` with submodule `urllib.parse`!)
+                    for sub_attr_name, sub_obj in inspect.getmembers(obj):
+                        if sub_attr_name.startswith("_") or not isinstance(sub_obj, types.ModuleType):
                             continue
-                        if isinstance(attr_obj, type) and issubclass(attr_obj, BaseException):
-                            self.coverage.record_dropped("exception_class", f"{sym_name}.{attr_name}", "exception_type")
-                            continue
-                        self._wrap_python_callable(
-                            name=f"mod_{sym_name}_{attr_name}",
-                            fn=attr_obj,
-                            expr_head=f"{sym_name}.{attr_name}",
-                            category="stdlib",
-                            sample_values=sample_values,
-                            cost=1,
-                        )
+                        sub_mod_name = getattr(sub_obj, "__name__", "")
+                        if sub_mod_name in _SAFE_STDLIB_MODULES_FOR_REFLECTION or any(sub_mod_name.startswith(m + ".") for m in _SAFE_STDLIB_MODULES_FOR_REFLECTION):
+                            mods_to_reflect.append((f"{sym_name}.{sub_attr_name}", sub_obj))
+                    for expr_mod_prefix, mod_obj in mods_to_reflect:
+                        for attr_name, attr_obj in inspect.getmembers(mod_obj):
+                            if attr_name.startswith("_") or not callable(attr_obj):
+                                continue
+                            if isinstance(attr_obj, type) and issubclass(attr_obj, BaseException):
+                                self.coverage.record_dropped("exception_class", f"{expr_mod_prefix}.{attr_name}", "exception_type")
+                                continue
+                            safe_id = expr_mod_prefix.replace(".", "_")
+                            self._wrap_python_callable(
+                                name=f"mod_{safe_id}_{attr_name}",
+                                fn=attr_obj,
+                                expr_head=f"{expr_mod_prefix}.{attr_name}",
+                                category="stdlib",
+                                sample_values=sample_values,
+                                cost=1,
+                            )
             elif isinstance(obj, re.Pattern):
                 self.constants[sym_name] = obj
+                self.coverage.record_handled("regex", sym_name)
                 self.register(CallableSpec(f"regex_{sym_name}_match", lambda s, _p=obj: bool(_p.match(s)) if isinstance(s, str) else False, ("str",), "bool", f"bool({sym_name}.match({{0}}))", "regex", 1, 1, is_predicate=True))
                 self.register(CallableSpec(f"regex_{sym_name}_search", lambda s, _p=obj: bool(_p.search(s)) if isinstance(s, str) else False, ("str",), "bool", f"bool({sym_name}.search({{0}}))", "regex", 1, 1, is_predicate=True))
                 self.register(CallableSpec(f"regex_{sym_name}_sub_empty", lambda s, _p=obj: _p.sub("", s) if isinstance(s, str) else "", ("str",), "str", f"{sym_name}.sub('', {{0}})", "regex", 1, 1))
@@ -761,6 +777,8 @@ class CallableUniverse:
                 if isinstance(obj, type) and issubclass(obj, BaseException):
                     self.coverage.record_dropped("exception_class", sym_name, "exception_type")
                     continue
+                # Still record symbol for scope audit under its actual name
+                self.coverage.record_handled("helper", sym_name)
                 self._wrap_python_callable(
                     name=f"fn_{sym_name}",
                     fn=obj,

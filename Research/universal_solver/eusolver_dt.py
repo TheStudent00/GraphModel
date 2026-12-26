@@ -130,10 +130,13 @@ def _extract_observed_literals(worked_traces: Sequence[Dict[str, Any]], extra_co
         if isinstance(cval, (int, float, bool, str, bytes, tuple, list, dict, set, frozenset)) or cval is None:
             _add(cname, cval)
 
-    # Concrete output literals (useful for sentinel/base-case branches like `return -1.0` or `return []`)
+    # Concrete sentinel output literals ONLY (never dump arbitrary non-trivial expected strings -> prevents lookup-table overfits!)
     for tr in worked_traces:
         out = tr["expected"]
-        if isinstance(out, (int, float, bool, str, bytes)) or out is None:
+        if isinstance(out, (bool, int, float)) or out is None:
+            if not isinstance(out, float) or abs(out) <= 1000.0:
+                _add(repr(out), out)
+        elif isinstance(out, (str, bytes)) and len(out) <= 2:
             _add(repr(out), out)
         elif isinstance(out, (list, tuple)) and len(out) == 0:
             _add(repr(out), out)
@@ -432,15 +435,21 @@ class EUSolverDT:
                     _add_pred(f"{pname}.endswith({sep!r})", [v.endswith(sep) for v in vals], complexity=3)
 
         # 2. Pairwise parameter comparisons (p_i < p_j, p_i == p_j, p_i in p_j)
+        # NEVER compare bool against int/float (Python True == 1.0 causes spurious predicates!)
         for p1, p2 in itertools.combinations(param_names, 2):
             v1s = [tr["inputs"][p1] for tr in worked_traces]
             v2s = [tr["inputs"][p2] for tr in worked_traces]
-            try:
-                _add_pred(f"{p1} == {p2}", [a == b for a, b in zip(v1s, v2s)], complexity=2)
-                _add_pred(f"{p1} < {p2}", [a < b for a, b in zip(v1s, v2s)], complexity=2)
-                _add_pred(f"{p1} <= {p2}", [a <= b for a, b in zip(v1s, v2s)], complexity=2)
-            except Exception:
-                pass
+            has_bool1 = any(type(v) is bool for v in v1s)
+            has_bool2 = any(type(v) is bool for v in v2s)
+            has_num1 = any(isinstance(v, (int, float)) and type(v) is not bool for v in v1s)
+            has_num2 = any(isinstance(v, (int, float)) and type(v) is not bool for v in v2s)
+            if not ((has_bool1 and has_num2) or (has_bool2 and has_num1)):
+                try:
+                    _add_pred(f"{p1} == {p2}", [a == b for a, b in zip(v1s, v2s)], complexity=2)
+                    _add_pred(f"{p1} < {p2}", [a < b for a, b in zip(v1s, v2s)], complexity=2)
+                    _add_pred(f"{p1} <= {p2}", [a <= b for a, b in zip(v1s, v2s)], complexity=2)
+                except Exception:
+                    pass
             try:
                 _add_pred(f"{p1} in {p2}", [a in b for a, b in zip(v1s, v2s)], complexity=3)
                 _add_pred(f"{p2} in {p1}", [b in a for a, b in zip(v1s, v2s)], complexity=3)
@@ -510,9 +519,10 @@ class EUSolverDT:
     ) -> Optional[DTNode]:
         """ID3 multi-label information-gain decision tree unification with backtracking."""
         # Base case: a single term covers all points in active_mask
+        # Prefer parameter-dependent terms over bare literals when both cover active_mask!
         covering_all = [t for t in terms if (t.coverage_mask & active_mask) == active_mask]
         if covering_all:
-            covering_all.sort(key=lambda t: (t.depth, len(t.expr), t.expr))
+            covering_all.sort(key=lambda t: (1 if t.source == "literal" else 0, t.depth, len(t.expr), t.expr))
             return DTNode(leaf_expr=covering_all[0].expr)
 
         if depth_left <= 0 or _popcount(active_mask) <= 1:

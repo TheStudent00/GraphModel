@@ -513,16 +513,27 @@ class SyPetTyGarNet:
         else:
             active_specs = all_specs
 
-        # TyGar refinement state: start coarse, split places on TypeError conflicts!
+        # TyGar refinement state: start coarse for unannotated/polymorphic types,
+        # while honoring explicit concrete custom-class (`obj:*`) annotations from round 0 (literal SyPet!).
         refined_coarse: Set[str] = set()
+        for sp in active_specs:
+            for pt in list(sp.param_types) + [sp.ret_type]:
+                if pt.startswith("obj:"):
+                    self.lattice.register_concrete(pt)
+                    refined_coarse.add("Object")
         places_split: List[str] = []
         empirical_signatures: Dict[str, Set[Tuple[Tuple[str, ...], str]]] = {}
         blocked_concrete_edges: Set[Tuple[str, Tuple[str, ...]]] = set()
 
+        # Prioritize nominated / helper / stdlib / regex / method callables ahead of generic operators in Z3!
+        cat_rank = {"nominated": 0, "helper": 1, "stdlib": 2, "regex": 3, "method": 4, "constructor": 5, "builtin": 6, "operator": 7}
+        active_specs = sorted(active_specs, key=lambda s: (cat_rank.get(s.category, 9), s.arity, s.name))
+
         # Quick live 1-pass empirical signature profiling on worked inputs for unknown-return callables
+        # (only when not starting unannotated polymorphic Any -> Any that TyGar should refine via TypeError)
         sample_by_pos: List[Any] = [worked_traces[0]["inputs"][p] for p in param_names]
         for sp in active_specs:
-            if sp.ret_type == "Any" and sp.arity == 1:
+            if sp.ret_type == "Any" and sp.arity == 1 and sp.param_types[0] != "Any":
                 for sv in sample_by_pos:
                     ok, val, _ = sp.safe_call([sv])
                     if ok:
@@ -646,7 +657,20 @@ class SyPetTyGarNet:
                 if (sp_name, bad_concrete_types) not in blocked_concrete_edges:
                     blocked_concrete_edges.add((sp_name, bad_concrete_types))
                     refined_any = True
+                # Also block coarse edge if transition fired at coarse place!
+                bad_coarse = tuple(self._active_place_for(ct, refined_coarse) for ct in bad_concrete_types)
+                if (sp_name, bad_coarse) not in blocked_concrete_edges:
+                    blocked_concrete_edges.add((sp_name, bad_coarse))
+                    refined_any = True
                 for ct in bad_concrete_types:
+                    coarse = self.lattice.coarse_of(ct)
+                    if coarse not in refined_coarse and coarse != ct:
+                        refined_coarse.add(coarse)
+                        places_split.append(f"{coarse}->{','.join(self.lattice.direct_refinements(coarse))}")
+                        refined_any = True
+            if not refined_any:
+                # If no TypeError fired yet, still refine any remaining coarse input/output place on round 0
+                for ct in set().union(*input_concrete_types, output_concrete_types):
                     coarse = self.lattice.coarse_of(ct)
                     if coarse not in refined_coarse and coarse != ct:
                         refined_coarse.add(coarse)
