@@ -102,5 +102,63 @@
     "any_unsat": true,
     "any_ambiguous": true,
     "cache_hit": false
+  },
+  "llm_seam_v13::7197acfcde5e0fd2124e17f67cd654943511d997d7107223e709ea67dd712701": {
+    "ok": true,
+    "fn_name": "median_grouped",
+    "composed_code": "def median_grouped(data, interval):\n    n = len(data)\n    half_n = (n // 2)\n    median_index = (half_n % half_n)\n    return median_value",
+    "seam_reports": [
+      {
+        "var": "n",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "len(data)",
+        "python_code": "def median_grouped__n(data):\n    return len(data)",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "half_n",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(n // 2)",
+        "python_code": "def median_grouped__half_n(n):\n    return n // 2",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "median_index",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(half_n % half_n)",
+        "python_code": "def median_grouped__median_index(half_n):\n    return half_n % half_n",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::2568b31f578f9457083a0887191bc4b96ae613adc193e5f434dbec10bf714e7d": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if not data:\n        raise StatisticsError('At least one value must be present')\n    data_floats = [float(x) for x in data.split('.')]\n    n = len(data_floats)\n    if n == 0:\n        raise StatisticsError('No valid numeric data found')\n    sorted_data = sorted(data_floats)\n    half_n = n // 2\n    if n % 2 == 1:\n        median_value = sorted_data[half_n]\n    else:\n        median_value = (sorted_data[half_n - 1] + sorted_data[half_n]) / 2\n    return median_value"
+  },
+  "split::fec6b11ad8c546c78506b27b26091c5feada9441a62fee3101171b9a2950ab06": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if not data:\n        raise StatisticsError('No data provided')\n    data_floats = [float(x) for x in data.split('.')]\n    n = len(data_floats)\n    if n == 0:\n        raise StatisticsError('No valid data points found')\n    sorted_data = sorted(data_floats)\n    half_n = n // 2\n    if n % 2 == 1:\n        median_value = sorted_data[half_n]\n    else:\n        median_value = (sorted_data[half_n - 1] + sorted_data[half_n]) / 2\n    return median_value"
+  },
+  "split::fd77e17535849a21273eed0b3e80f0840d566d6e23518e1abb61c3c2c279b7a5": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    if not data:\n        raise StatisticsError('At least one value must be present')\n    data_floats = [float(x) for x in data.split('.')]\n    n = len(data_floats)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    sorted_data = sorted(data_floats)\n    half_n = n // 2\n    if n % 2 == 1:\n        median_value = sorted_data[half_n]\n    else:\n        median_value = (sorted_data[half_n - 1] + sorted_data[half_n]) / 2\n    return median_value"
   }
 }
