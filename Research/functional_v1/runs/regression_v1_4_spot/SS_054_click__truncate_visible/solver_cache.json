@@ -1,0 +1,45 @@
+{
+  "split::53c1630d9b335a414769135c1c77d5d023c8e3f11d9286a77065e22aea41e313": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 22,
+        "branch_count": 5,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 24
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, text: str, n: int) -> tuple:\n    visible_chars, truncated_text, ansi_match = acc_state\n    i, char = _item\n    if ansi_match is None:\n        ansi_match = _ansi_re.match(text, i)\n    if ansi_match and i == ansi_match.start():\n        truncated_text.append(char)\n        return (visible_chars, truncated_text, ansi_match)\n    if ansi_match and i < ansi_match.end():\n        truncated_text.append(char)\n        if i == ansi_match.end() - 1:\n            ansi_match = None\n        return (visible_chars, truncated_text, ansi_match)\n    truncated_text.append(char)\n    visible_chars += 1\n    if visible_chars >= n:\n        break\n    return (visible_chars, truncated_text, ansi_match)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    truncated_text = []\n    ansi_match = None\n    acc_state = (visible_chars, truncated_text, ansi_match)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, text, n)\n    visible_chars, truncated_text, ansi_match = acc_state\n    return ''.join(truncated_text)\n"
+  },
+  "rung0_struct_v14::fe6dd29139d34945e402f50343ea62196d08269365bfe5394859637af1e2bca2": {
+    "ok": false,
+    "fn_name": "_truncate_visible",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": [
+      "regex__ansi_re_match",
+      "regex__ansi_re_sub_empty"
+    ]
+  }
+}

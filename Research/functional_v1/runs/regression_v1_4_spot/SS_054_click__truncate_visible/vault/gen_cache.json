@@ -1,0 +1,62 @@
+{
+  "92f612391e46b1d4feb531965041fd924e687f0739b0feba5cddbf14f5517cee": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    truncated_text = []\n    ansi_match = None\n    for i, char in enumerate(text):\n        if ansi_match is None:\n            ansi_match = _ansi_re.match(text, i)\n        if ansi_match and i == ansi_match.start():\n            truncated_text.append(char)\n            continue\n        if ansi_match and i < ansi_match.end():\n            truncated_text.append(char)\n            if i == ansi_match.end() - 1:\n                ansi_match = None\n            continue\n        truncated_text.append(char)\n        visible_chars += 1\n        if visible_chars >= n:\n            break\n    return ''.join(truncated_text)\n```",
+    "latent_ids_used": [
+      "latent://L_00586",
+      "latent://L_00585",
+      "latent://L_00584"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00586": 1.986804,
+      "latent://L_00585": 1.5625,
+      "latent://L_00584": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        213,
+        0.686527
+      ],
+      [
+        213,
+        383,
+        0.446287
+      ],
+      [
+        383,
+        486,
+        0.417423
+      ],
+      [
+        567,
+        575,
+        0.686527
+      ],
+      [
+        575,
+        583,
+        0.446287
+      ],
+      [
+        583,
+        591,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 17364.62,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    truncated_text = []\n    ansi_match = None\n    for i, char in enumerate(text):\n        if ansi_match is None:\n            ansi_match = _ansi_re.match(text, i)\n        if ansi_match and i == ansi_match.start():\n            truncated_text.append(char)\n            continue\n        if ansi_match and i < ansi_match.end():\n            truncated_text.append(char)\n            if i == ansi_match.end() - 1:\n                ansi_match = None\n            continue\n        truncated_text.append(char)\n        visible_chars += 1\n        if visible_chars >= n:\n            break\n    return ''.join(truncated_text)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
