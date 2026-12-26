@@ -141,5 +141,62 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::626684f3978d96a63de12a2a8f3aa59d0bb63b7237fc08cff123fefb4bdaee9d": {
+    "ok": false,
+    "fn_name": "measure_table",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "max_name_len",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "max_opt_len",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::914b2b180b5f4c67c32de114b0833a6e2d141f0a7ca3ed2544caf4c1bee113f5": {
+    "reports": [
+      {
+        "qualname": "measure_table",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 7,
+        "branch_count": 0,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 9
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef measure_table_step(acc_state: tuple, _item) -> tuple:\n    max_name_len, max_opt_len = acc_state\n    name, opt = _item\n    max_name_len = max(max_name_len, term_len(name))\n    max_opt_len = max(max_opt_len, term_len(opt))\n    return (max_name_len, max_opt_len)\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    max_name_len = 0\n    max_opt_len = 0\n    acc_state = (max_name_len, max_opt_len)\n    for _item in rows:\n        acc_state = measure_table_step(acc_state, _item)\n    max_name_len, max_opt_len = acc_state\n    return (max_name_len, max_opt_len)\n"
   }
 }
