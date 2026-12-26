@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "8cf8f70a9e290d291c749e276444c5a93680fddea5f5948c22ec216fa32e9718": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"parsed_date\",\n      \"inputs\": {\n        \"ims\": \"str\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"str_strip\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"ims\": \"Fri Dec 25 15:58:59 2026\"\n          },\n          \"expected\": [2026, 12, 25, 15, 58, 59]\n        },\n        {\n          \"inputs\": {\n            \"ims\": \"Fri, 25 Dec 2026 15:58:59 GMT\"\n          },\n          \"expected\": [2026, 12, 25, 15, 58, 59]\n        },\n        {\n          \"inputs\": {\n            \"ims\": \"Friday, 25-Dec-26 15:58:59 GMT\"\n          },\n          \"expected\": [2026, 12, 25, 15, 58, 59]\n        },\n        {\n          \"inputs\": {\n            \"ims\": \"Thu, 01 Jan 1970 00:01:40 GMT\"\n          },\n          \"expected\": [1970, 1, 1, 0, 1, 40]\n        }\n      ]\n    },\n    {\n      \"var\": \"epoch\",\n      \"inputs\": {\n        \"parsed_date\": \"list\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"mul\",\n        \"add\",\n        \"mul\",\n        \"add\",\n        \"mul\",\n        \"add\",\n        \"mul\",\n        \"add\",\n        \"mul\",\n        \"add\"\n      ],\n      \"literals\": [31536000, 2592000, 86400, 3600, 60, 1],\n      \"max_ops\": 10,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"parsed_date\": [2026, 12, 25, 15, 58, 59]\n          },\n          \"expected\": 1798214339\n        },\n        {\n          \"inputs\": {\n            \"parsed_date\": [1970, 1, 1, 0, 1, 40]\n          },\n          \"expected\": 100\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"epoch\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00658",
+      "latent://L_00656",
+      "latent://L_00659",
+      "latent://L_00655",
+      "latent://L_00654"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00658": 1.986804,
+      "latent://L_00656": 1.986804,
+      "latent://L_00659": 1.795673,
+      "latent://L_00655": 1.5625,
+      "latent://L_00654": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        144,
+        0.686527
+      ],
+      [
+        144,
+        368,
+        0.686527
+      ],
+      [
+        368,
+        475,
+        0.58538
+      ],
+      [
+        475,
+        1002,
+        0.446287
+      ],
+      [
+        1002,
+        1070,
+        0.417423
+      ],
+      [
+        1309,
+        1317,
+        0.686527
+      ],
+      [
+        1317,
+        1325,
+        0.686527
+      ],
+      [
+        1325,
+        1333,
+        0.58538
+      ],
+      [
+        1333,
+        1341,
+        0.446287
+      ],
+      [
+        1341,
+        1349,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 45355.44
   }
 }

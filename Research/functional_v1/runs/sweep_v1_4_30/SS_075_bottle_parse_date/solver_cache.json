@@ -4,5 +4,39 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n        raise ValueError('Invalid date format')\n    return email.utils.mktime_tz(parsed_date)"
+  },
+  "llm_seam_v13::59e2492783b3b0c195d722755e9609a68422ecbfb3e447c71487f43504220500": {
+    "ok": false,
+    "fn_name": "parse_date",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "parsed_date",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "epoch",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
   }
 }
