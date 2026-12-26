@@ -3,18 +3,18 @@
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
   "total_tasks": 5,
   "vanilla_full_pass_count": 0,
-  "v1_3_full_pass_count": 1,
+  "v1_3_full_pass_count": 4,
   "vanilla_total_train_passed": 15,
   "vanilla_total_train": 20,
   "v1_3_total_train_passed": 20,
   "v1_3_total_train": 20,
   "vanilla_total_heldout_passed": 14,
   "vanilla_total_heldout": 55,
-  "v1_3_total_heldout_passed": 41,
+  "v1_3_total_heldout_passed": 54,
   "v1_3_total_heldout": 55,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
-  "total_elapsed_s": 558.1,
+  "total_elapsed_s": 897.31,
   "tasks": [
     {
       "fn_id": "SS_183_stdlib_uuid__is_universal",
@@ -41,15 +41,15 @@
       },
       "v1_3": {
         "native_server_gain_supported": true,
-        "winning_stage": "round0_llm_early_exit",
-        "rounds_count": 7,
+        "winning_stage": "solver_rescue::rung0_template_solver",
+        "rounds_count": 1,
         "train_passed": 4,
         "train_total": 4,
-        "heldout_passed": 9,
+        "heldout_passed": 11,
         "heldout_total": 11,
-        "full_pass": false,
+        "full_pass": true,
         "extra_unseen_adv_eval": {
-          "passed": 6,
+          "passed": 10,
           "total": 10
         },
         "verifier_pool_size": 27,
@@ -57,44 +57,44 @@
         "verifier_disjoint_from_heldout": true,
         "cegis_summary": {
           "enabled": true,
-          "verified_full": false,
+          "verified_full": true,
           "initial_working_size": 4,
-          "final_working_size": 6,
-          "counterexamples_added": 2,
-          "solver_rescue_runs": 1,
-          "best_candidate_retained": true,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "solver_rescue_runs": 3,
+          "best_candidate_retained": false,
           "best_candidate": {
             "rank": [
-              0.888889,
+              1.0,
               1.0,
               1,
-              -10
+              -16
             ],
             "round": 0,
             "source": "solver_rescue::rung0_template_solver",
-            "work_passed": 5,
-            "work_total": 5,
-            "pool_passed": 24,
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 27,
             "pool_total": 27
           }
         },
         "z3_solve_ms": 0.0,
         "witness_queries_fired": 0,
         "disambiguation_events": [],
-        "negative_constraints_minted": 7,
-        "cow_differentiated": true,
+        "negative_constraints_minted": 1,
+        "cow_differentiated": false,
         "reload_spec_cache_hit": true,
         "reload_encode_calls": 0,
-        "elapsed_s": 61.25
+        "elapsed_s": 41.49
       },
       "rounds_summary": [
         {
           "round": 0,
           "working_io_size": 4,
           "ordered_latent_ids": [
-            "latent://L_00287",
-            "latent://L_00286",
-            "latent://L_00285"
+            "latent://L_00422",
+            "latent://L_00421",
+            "latent://L_00420"
           ],
           "ordered_gains": [
             1.986804,
@@ -121,317 +121,18 @@
           "gen_cache_hit": false,
           "differentiated": false,
           "translator_archetype": "shared_code_archetype"
-        },
-        {
-          "round": 1,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 1,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": true,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
-        },
-        {
-          "round": 2,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00294",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00295",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 2,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
-        },
-        {
-          "round": 3,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00294",
-            "latent://L_00297",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00295",
-            "latent://L_00298",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 3,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
-        },
-        {
-          "round": 4,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00294",
-            "latent://L_00297",
-            "latent://L_00300",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00295",
-            "latent://L_00298",
-            "latent://L_00301",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 4,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
-        },
-        {
-          "round": 5,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00294",
-            "latent://L_00297",
-            "latent://L_00300",
-            "latent://L_00303",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00295",
-            "latent://L_00298",
-            "latent://L_00301",
-            "latent://L_00304",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 5,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
-        },
-        {
-          "round": 6,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00289",
-            "latent://L_00292",
-            "latent://L_00294",
-            "latent://L_00297",
-            "latent://L_00300",
-            "latent://L_00303",
-            "latent://L_00306",
-            "latent://L_00287",
-            "latent://L_00291",
-            "latent://L_00290",
-            "latent://L_00295",
-            "latent://L_00298",
-            "latent://L_00301",
-            "latent://L_00304",
-            "latent://L_00307",
-            "latent://L_00286",
-            "latent://L_00285"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 6,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": {
-            "passed": 24,
-            "total": 27,
-            "counterexample": {
-              "case_idx": 24,
-              "inputs": {
-                "mac": 4398046511104
-              },
-              "expected": true,
-              "got": false
-            }
-          },
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
         }
       ],
       "solver_rescue": {
         "ok": true,
         "stage": "rung0_template_solver",
-        "composed_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+        "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
         "verification": {
           "compile_ok": true,
-          "train_passed": 5,
-          "train_total": 5,
-          "passed": 5,
-          "total": 5,
+          "train_passed": 7,
+          "train_total": 7,
+          "passed": 7,
+          "total": 7,
           "failures": [],
           "error": null,
           "import_error": null,
@@ -454,11 +155,13 @@
               "survivor_count": 1,
               "survivors": [
                 {
-                  "ast_expr": "(mac < 2199023255551)",
-                  "python_code": "def _is_universal__result(mac):\n    return mac < 2199023255551",
-                  "wiring_desc": "lt",
+                  "ast_expr": "(0 == (1 & (mac >> 41)))",
+                  "python_code": "def _is_universal__result(mac):\n    return 0 == 1 & mac >> 41",
+                  "wiring_desc": "rshift -> bit_and -> eq",
                   "ops_used": [
-                    "lt"
+                    "rshift",
+                    "bit_and",
+                    "eq"
                   ]
                 }
               ],
@@ -466,32 +169,25 @@
               "distinguishing_witness": null,
               "distinguishing_outputs": null,
               "cegis_forall_verified": false,
-              "elapsed_ms": 0.624,
-              "stratum": "1a",
-              "selected_expr": "(mac < 2199023255551)"
+              "elapsed_ms": 36.593,
+              "stratum": "1c",
+              "selected_expr": "(0 == (1 & (mac >> 41)))"
             }
           ],
           "disambiguation_events": [],
-          "composed_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+          "composed_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
           "any_unsat": false,
           "any_ambiguous": false,
           "cache_hit": false
         },
         "disambiguation_events": [],
         "abundant_verifier": {
-          "passed": 24,
+          "passed": 27,
           "total": 27,
-          "counterexample": {
-            "case_idx": 24,
-            "inputs": {
-              "mac": 4398046511104
-            },
-            "expected": true,
-            "got": false
-          }
+          "counterexample": null
         }
       },
-      "final_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+      "final_code": "def _is_universal(mac):\n    return (0 == (1 & (mac >> 41)))",
       "final_train_eval": {
         "compile_ok": true,
         "train_passed": 4,
@@ -506,91 +202,27 @@
       },
       "final_heldout_eval": {
         "compile_ok": true,
-        "train_passed": 9,
+        "train_passed": 11,
         "train_total": 11,
-        "passed": 9,
+        "passed": 11,
         "total": 11,
-        "failures": [
-          {
-            "case_idx": 7,
-            "inputs": {
-              "mac": -2
-            },
-            "expected": false,
-            "got": true
-          },
-          {
-            "case_idx": 9,
-            "inputs": {
-              "mac": -1
-            },
-            "expected": false,
-            "got": true
-          }
-        ],
+        "failures": [],
         "error": null,
         "import_error": null,
         "pkg_root": null,
-        "counterexample": {
-          "case_idx": 7,
-          "inputs": {
-            "mac": -2
-          },
-          "expected": false,
-          "got": true
-        }
+        "counterexample": null
       },
       "final_extra_adv_eval": {
         "compile_ok": true,
-        "train_passed": 6,
+        "train_passed": 10,
         "train_total": 10,
-        "passed": 6,
+        "passed": 10,
         "total": 10,
-        "failures": [
-          {
-            "case_idx": 2,
-            "inputs": {
-              "mac": 4398046511159
-            },
-            "expected": true,
-            "got": false
-          },
-          {
-            "case_idx": 4,
-            "inputs": {
-              "mac": 70368744177741
-            },
-            "expected": true,
-            "got": false
-          },
-          {
-            "case_idx": 6,
-            "inputs": {
-              "mac": 140737488355331
-            },
-            "expected": true,
-            "got": false
-          },
-          {
-            "case_idx": 9,
-            "inputs": {
-              "mac": 279275953455103
-            },
-            "expected": true,
-            "got": false
-          }
-        ],
+        "failures": [],
         "error": null,
         "import_error": null,
         "pkg_root": null,
-        "counterexample": {
-          "case_idx": 2,
-          "inputs": {
-            "mac": 4398046511159
-          },
-          "expected": true,
-          "got": false
-        }
+        "counterexample": null
       }
     },
     {
@@ -619,56 +251,56 @@
       "v1_3": {
         "native_server_gain_supported": true,
         "winning_stage": "round0_llm_early_exit",
-        "rounds_count": 7,
+        "rounds_count": 2,
         "train_passed": 4,
         "train_total": 4,
-        "heldout_passed": 2,
+        "heldout_passed": 11,
         "heldout_total": 11,
-        "full_pass": false,
+        "full_pass": true,
         "extra_unseen_adv_eval": null,
         "verifier_pool_size": 32,
         "verifier_pool_distinct_outputs": 16,
         "verifier_disjoint_from_heldout": true,
         "cegis_summary": {
           "enabled": true,
-          "verified_full": false,
+          "verified_full": true,
           "initial_working_size": 4,
-          "final_working_size": 6,
-          "counterexamples_added": 2,
-          "solver_rescue_runs": 1,
-          "best_candidate_retained": true,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "solver_rescue_runs": 3,
+          "best_candidate_retained": false,
           "best_candidate": {
             "rank": [
-              0.5625,
+              1.0,
               1.0,
               1,
-              -57
+              -71
             ],
-            "round": 0,
+            "round": 1,
             "source": "llm_round",
-            "work_passed": 4,
-            "work_total": 4,
-            "pool_passed": 18,
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 32,
             "pool_total": 32
           }
         },
         "z3_solve_ms": 0.0,
         "witness_queries_fired": 0,
         "disambiguation_events": [],
-        "negative_constraints_minted": 7,
-        "cow_differentiated": true,
+        "negative_constraints_minted": 2,
+        "cow_differentiated": false,
         "reload_spec_cache_hit": true,
         "reload_encode_calls": 0,
-        "elapsed_s": 109.65
+        "elapsed_s": 126.65
       },
       "rounds_summary": [
         {
           "round": 0,
           "working_io_size": 4,
           "ordered_latent_ids": [
-            "latent://L_00313",
-            "latent://L_00312",
-            "latent://L_00311"
+            "latent://L_00434",
+            "latent://L_00433",
+            "latent://L_00432"
           ],
           "ordered_gains": [
             1.986804,
@@ -702,394 +334,97 @@
         },
         {
           "round": 1,
-          "working_io_size": 6,
+          "working_io_size": 7,
           "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00312",
-            "latent://L_00311"
+            "latent://L_00436",
+            "latent://L_00439",
+            "latent://L_00441",
+            "latent://L_00434",
+            "latent://L_00438",
+            "latent://L_00440",
+            "latent://L_00437",
+            "latent://L_00444",
+            "latent://L_00433",
+            "latent://L_00432",
+            "latent://L_00443",
+            "latent://L_00445",
+            "latent://L_00446",
+            "latent://L_00442"
           ],
           "ordered_gains": [
             1.986804,
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
             1.795673,
             1.5625,
-            1.518045
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
           ],
           "excluded_falsified_count": 1,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "netloc": "${API_TOKEN}@host.test",
-              "safe_user_passwords": {
-                "__type__": "tuple",
-                "items": []
-              }
-            },
-            "expected": "${API_TOKEN}@host.test",
-            "got": "host.test"
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": true,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
-        },
-        {
-          "round": 2,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00320",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00321",
-            "latent://L_00312",
-            "latent://L_00311"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 2,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "admin@host.test",
-              "safe_user_passwords": [
-                "git",
-                "admin"
-              ]
-            },
-            "expected": "admin@host.test",
-            "got": "host.test"
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
-        },
-        {
-          "round": 3,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00320",
-            "latent://L_00323",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00321",
-            "latent://L_00324",
-            "latent://L_00312",
-            "latent://L_00311"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 3,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "admin@host.test",
-              "safe_user_passwords": [
-                "git",
-                "admin"
-              ]
-            },
-            "expected": "admin@host.test",
-            "got": "host.test"
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
-        },
-        {
-          "round": 4,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00320",
-            "latent://L_00323",
-            "latent://L_00326",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00321",
-            "latent://L_00324",
-            "latent://L_00327",
-            "latent://L_00312",
-            "latent://L_00311"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 4,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "admin@host.test",
-              "safe_user_passwords": [
-                "git",
-                "admin"
-              ]
-            },
-            "expected": "admin@host.test",
-            "got": "host.test"
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
-        },
-        {
-          "round": 5,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00320",
-            "latent://L_00323",
-            "latent://L_00326",
-            "latent://L_00329",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00321",
-            "latent://L_00324",
-            "latent://L_00327",
-            "latent://L_00330",
-            "latent://L_00312",
-            "latent://L_00311"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 5,
-          "train_passed": 5,
-          "train_total": 6,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "admin@host.test",
-              "safe_user_passwords": [
-                "git",
-                "admin"
-              ]
-            },
-            "expected": "admin@host.test",
-            "got": "host.test"
-          },
-          "spec_gate": null,
-          "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
-        },
-        {
-          "round": 6,
-          "working_io_size": 6,
-          "ordered_latent_ids": [
-            "latent://L_00315",
-            "latent://L_00318",
-            "latent://L_00320",
-            "latent://L_00323",
-            "latent://L_00326",
-            "latent://L_00329",
-            "latent://L_00332",
-            "latent://L_00313",
-            "latent://L_00317",
-            "latent://L_00316",
-            "latent://L_00321",
-            "latent://L_00324",
-            "latent://L_00327",
-            "latent://L_00330",
-            "latent://L_00333",
-            "latent://L_00312",
-            "latent://L_00311"
-          ],
-          "ordered_gains": [
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.986804,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.795673,
-            1.5625,
-            1.518045
-          ],
-          "excluded_falsified_count": 6,
-          "train_passed": 4,
-          "train_total": 6,
+          "train_passed": 7,
+          "train_total": 7,
           "abundant_verifier": {
-            "passed": 9,
+            "passed": 32,
             "total": 32,
-            "counterexample": {
-              "case_idx": 4,
-              "inputs": {
-                "netloc": "admin@host.test",
-                "safe_user_passwords": [
-                  "git",
-                  "admin"
-                ]
-              },
-              "expected": "admin@host.test",
-              "got": "host.test"
-            }
+            "counterexample": null
           },
-          "counterexample": {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "admin@host.test",
-              "safe_user_passwords": [
-                "git",
-                "admin"
-              ]
-            },
-            "expected": "admin@host.test",
-            "got": "host.test"
-          },
+          "counterexample": null,
           "spec_gate": null,
           "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+          "differentiated": null,
+          "translator_archetype": null
         }
       ],
       "solver_rescue": {
-        "ok": true,
-        "stage": "rung0_structured_solver",
-        "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
-        "verification": {
-          "compile_ok": true,
-          "train_passed": 5,
-          "train_total": 5,
-          "passed": 5,
-          "total": 5,
-          "failures": [],
-          "error": null,
-          "import_error": null,
-          "pkg_root": "/oss/packaging/packaging-26.4/src",
-          "counterexample": null
-        },
+        "ok": false,
+        "stage": "llm_seam_blueprint",
         "solver_result": {
-          "ok": true,
+          "ok": false,
           "fn_name": "_strip_auth_from_netloc",
-          "mode": "structured_mitm",
-          "engine_used": "OBSERVATIONAL_MITM",
-          "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+          "composed_code": null,
           "seam_reports": [
             {
-              "seam_name": "structured_result",
-              "status": "UNIQUE",
-              "survivor_count": 1,
-              "selected_expr": "(netloc.lower())",
-              "survivors": [
-                {
-                  "ast_expr": "(netloc.lower())",
-                  "python_code": "def _strip_auth_from_netloc__struct_k1(netloc, safe_user_passwords):\n    return netloc.lower()"
-                }
-              ],
+              "var": "has_auth",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
               "distinguishing_witness": null,
-              "distinguishing_outputs": null
+              "unsat_core": [
+                "trace:2:t2",
+                "trace:5:t5"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "netloc_no_auth",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:2:t2"
+              ],
+              "relaxed_retry": true
             }
           ],
-          "extracted_helpers": [
-            "regex__PEP610_USER_PASS_ENV_VARS_REGEX_match"
-          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
           "cache_hit": false
         },
+        "belief_revision_retried": true,
         "disambiguation_events": [],
-        "abundant_verifier": {
-          "passed": 14,
-          "total": 32,
-          "counterexample": {
-            "case_idx": 7,
-            "inputs": {
-              "netloc": "${API_TOKEN}@host.test",
-              "safe_user_passwords": {
-                "__type__": "tuple",
-                "items": []
-              }
-            },
-            "expected": "${API_TOKEN}@host.test",
-            "got": "${api_token}@host.test"
-          }
-        }
+        "witness_sanity_rejected": false
       },
-      "final_code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+      "final_code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, host = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return netloc\n        if _PEP610_USER_PASS_ENV_VARS_REGEX.match(user_info):\n            return netloc\n    return netloc.rsplit('@', 1)[-1]",
       "final_train_eval": {
         "compile_ok": true,
         "train_passed": 4,
@@ -1104,127 +439,15 @@
       },
       "final_heldout_eval": {
         "compile_ok": true,
-        "train_passed": 2,
+        "train_passed": 11,
         "train_total": 11,
-        "passed": 2,
+        "passed": 11,
         "total": 11,
-        "failures": [
-          {
-            "case_idx": 0,
-            "inputs": {
-              "netloc": "user:pass@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "g.c",
-            "got": "user:pass@g.c"
-          },
-          {
-            "case_idx": 1,
-            "inputs": {
-              "netloc": "user:pa@ss@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "g.c",
-            "got": "user:pa@ss@g.c"
-          },
-          {
-            "case_idx": 2,
-            "inputs": {
-              "netloc": "git@g.c",
-              "safe_user_passwords": []
-            },
-            "expected": "g.c",
-            "got": "git@g.c"
-          },
-          {
-            "case_idx": 3,
-            "inputs": {
-              "netloc": "git@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "git@g.c",
-            "got": "g.c"
-          },
-          {
-            "case_idx": 4,
-            "inputs": {
-              "netloc": "cvs@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "g.c",
-            "got": "cvs@g.c"
-          },
-          {
-            "case_idx": 5,
-            "inputs": {
-              "netloc": "cvs@g.c",
-              "safe_user_passwords": [
-                "git",
-                "cvs"
-              ]
-            },
-            "expected": "cvs@g.c",
-            "got": "g.c"
-          },
-          {
-            "case_idx": 7,
-            "inputs": {
-              "netloc": "user:${PASSWORD}@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "g.c",
-            "got": "user:${PASSWORD}@g.c"
-          },
-          {
-            "case_idx": 8,
-            "inputs": {
-              "netloc": "git:${PASSWORD}@g.c",
-              "safe_user_passwords": [
-                "git"
-              ]
-            },
-            "expected": "g.c",
-            "got": "git:${PASSWORD}@g.c"
-          },
-          {
-            "case_idx": 10,
-            "inputs": {
-              "netloc": "user:pass@g.c",
-              "safe_user_passwords": {
-                "__type__": "tuple",
-                "items": [
-                  "git"
-                ]
-              }
-            },
-            "expected": "g.c",
-            "got": "user:pass@g.c"
-          }
-        ],
+        "failures": [],
         "error": null,
         "import_error": null,
         "pkg_root": "/oss/packaging/packaging-26.4/src",
-        "counterexample": {
-          "case_idx": 0,
-          "inputs": {
-            "netloc": "user:pass@g.c",
-            "safe_user_passwords": [
-              "git"
-            ]
-          },
-          "expected": "g.c",
-          "got": "user:pass@g.c"
-        }
+        "counterexample": null
       },
       "final_extra_adv_eval": null
     },
@@ -1257,69 +480,53 @@
         "rounds_count": 7,
         "train_passed": 4,
         "train_total": 4,
-        "heldout_passed": 9,
+        "heldout_passed": 11,
         "heldout_total": 11,
-        "full_pass": false,
+        "full_pass": true,
         "extra_unseen_adv_eval": null,
         "verifier_pool_size": 32,
         "verifier_pool_distinct_outputs": 14,
         "verifier_disjoint_from_heldout": true,
         "cegis_summary": {
           "enabled": true,
-          "verified_full": false,
+          "verified_full": true,
           "initial_working_size": 4,
-          "final_working_size": 5,
-          "counterexamples_added": 1,
-          "solver_rescue_runs": 1,
-          "best_candidate_retained": true,
+          "final_working_size": 8,
+          "counterexamples_added": 4,
+          "solver_rescue_runs": 5,
+          "best_candidate_retained": false,
           "best_candidate": {
             "rank": [
-              0.78125,
+              1.0,
               1.0,
               1,
-              -20
+              -36
             ],
-            "round": 0,
-            "source": "solver_rescue::rung0_template_solver",
-            "work_passed": 4,
-            "work_total": 4,
-            "pool_passed": 25,
+            "round": 6,
+            "source": "llm_round",
+            "work_passed": 8,
+            "work_total": 8,
+            "pool_passed": 32,
             "pool_total": 32
           }
         },
         "z3_solve_ms": 0.0,
-        "witness_queries_fired": 1,
-        "disambiguation_events": [
-          {
-            "seam_name": "result",
-            "round": 0,
-            "distinguishing_witness": {
-              "number": 3,
-              "bits": -2
-            },
-            "distinguishing_outputs": [
-              -3,
-              0
-            ],
-            "before_count": 2,
-            "after_count": 1,
-            "selected_expr": "((1 - (number & (-number))).bit_length())"
-          }
-        ],
-        "negative_constraints_minted": 7,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 8,
         "cow_differentiated": true,
         "reload_spec_cache_hit": true,
         "reload_encode_calls": 0,
-        "elapsed_s": 69.86
+        "elapsed_s": 265.78
       },
       "rounds_summary": [
         {
           "round": 0,
           "working_io_size": 4,
           "ordered_latent_ids": [
-            "latent://L_00339",
-            "latent://L_00338",
-            "latent://L_00337"
+            "latent://L_00450",
+            "latent://L_00449",
+            "latent://L_00448"
           ],
           "ordered_gains": [
             1.986804,
@@ -1358,39 +565,61 @@
         },
         {
           "round": 1,
-          "working_io_size": 5,
+          "working_io_size": 6,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00452",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00453",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467"
           ],
           "ordered_gains": [
             1.986804,
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 1,
-          "train_passed": 4,
-          "train_total": 5,
+          "train_passed": 1,
+          "train_total": 6,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 4,
+            "case_idx": 0,
             "inputs": {
-              "number": 0,
-              "bits": 128
+              "number": 3,
+              "bits": 3
             },
-            "expected": 128,
-            "got": 0
+            "expected": 0,
+            "got": 1
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -1399,18 +628,29 @@
         },
         {
           "round": 2,
-          "working_io_size": 5,
+          "working_io_size": 6,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00347",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00348",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00452",
+            "latent://L_00469",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00453",
+            "latent://L_00470",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467"
           ],
           "ordered_gains": [
             1.986804,
@@ -1418,15 +658,26 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 2,
-          "train_passed": 0,
-          "train_total": 5,
+          "train_passed": 1,
+          "train_total": 6,
           "abundant_verifier": null,
           "counterexample": {
             "case_idx": 0,
@@ -1435,7 +686,7 @@
               "bits": 3
             },
             "expected": 0,
-            "got": -1
+            "got": 1
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -1444,20 +695,31 @@
         },
         {
           "round": 3,
-          "working_io_size": 5,
+          "working_io_size": 6,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00347",
-            "latent://L_00350",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00348",
-            "latent://L_00351",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00452",
+            "latent://L_00469",
+            "latent://L_00472",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00453",
+            "latent://L_00470",
+            "latent://L_00473",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467"
           ],
           "ordered_gains": [
             1.986804,
@@ -1466,16 +728,27 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 3,
-          "train_passed": 0,
-          "train_total": 5,
+          "train_passed": 1,
+          "train_total": 6,
           "abundant_verifier": null,
           "counterexample": {
             "case_idx": 0,
@@ -1484,7 +757,7 @@
               "bits": 3
             },
             "expected": 0,
-            "got": -1
+            "got": 1
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -1493,22 +766,33 @@
         },
         {
           "round": 4,
-          "working_io_size": 5,
+          "working_io_size": 6,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00347",
-            "latent://L_00350",
-            "latent://L_00353",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00348",
-            "latent://L_00351",
-            "latent://L_00354",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00452",
+            "latent://L_00469",
+            "latent://L_00472",
+            "latent://L_00475",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00453",
+            "latent://L_00470",
+            "latent://L_00473",
+            "latent://L_00476",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467"
           ],
           "ordered_gains": [
             1.986804,
@@ -1518,17 +802,28 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 4,
-          "train_passed": 0,
-          "train_total": 5,
+          "train_passed": 1,
+          "train_total": 6,
           "abundant_verifier": null,
           "counterexample": {
             "case_idx": 0,
@@ -1537,7 +832,7 @@
               "bits": 3
             },
             "expected": 0,
-            "got": -1
+            "got": 1
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -1546,24 +841,35 @@
         },
         {
           "round": 5,
-          "working_io_size": 5,
+          "working_io_size": 6,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00347",
-            "latent://L_00350",
-            "latent://L_00353",
-            "latent://L_00356",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00348",
-            "latent://L_00351",
-            "latent://L_00354",
-            "latent://L_00357",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00452",
+            "latent://L_00469",
+            "latent://L_00472",
+            "latent://L_00475",
+            "latent://L_00478",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00453",
+            "latent://L_00470",
+            "latent://L_00473",
+            "latent://L_00476",
+            "latent://L_00479",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467"
           ],
           "ordered_gains": [
             1.986804,
@@ -1574,28 +880,43 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 5,
-          "train_passed": 0,
-          "train_total": 5,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 0,
-            "inputs": {
-              "number": 3,
-              "bits": 3
-            },
-            "expected": 0,
-            "got": -1
+          "train_passed": 6,
+          "train_total": 6,
+          "abundant_verifier": {
+            "passed": 29,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 16,
+              "inputs": {
+                "number": 4096,
+                "bits": 8
+              },
+              "expected": 8,
+              "got": 12
+            }
           },
+          "counterexample": null,
           "spec_gate": null,
           "gen_cache_hit": false,
           "differentiated": false,
@@ -1603,26 +924,41 @@
         },
         {
           "round": 6,
-          "working_io_size": 5,
+          "working_io_size": 8,
           "ordered_latent_ids": [
-            "latent://L_00345",
-            "latent://L_00341",
-            "latent://L_00347",
-            "latent://L_00350",
-            "latent://L_00353",
-            "latent://L_00356",
-            "latent://L_00359",
-            "latent://L_00339",
-            "latent://L_00343",
-            "latent://L_00342",
-            "latent://L_00348",
-            "latent://L_00351",
-            "latent://L_00354",
-            "latent://L_00357",
-            "latent://L_00360",
-            "latent://L_00338",
-            "latent://L_00337",
-            "latent://L_00344"
+            "latent://L_00456",
+            "latent://L_00462",
+            "latent://L_00481",
+            "latent://L_00484",
+            "latent://L_00452",
+            "latent://L_00469",
+            "latent://L_00472",
+            "latent://L_00475",
+            "latent://L_00478",
+            "latent://L_00450",
+            "latent://L_00454",
+            "latent://L_00457",
+            "latent://L_00463",
+            "latent://L_00483",
+            "latent://L_00482",
+            "latent://L_00453",
+            "latent://L_00470",
+            "latent://L_00473",
+            "latent://L_00476",
+            "latent://L_00479",
+            "latent://L_00459",
+            "latent://L_00465",
+            "latent://L_00449",
+            "latent://L_00460",
+            "latent://L_00466",
+            "latent://L_00485",
+            "latent://L_00448",
+            "latent://L_00455",
+            "latent://L_00458",
+            "latent://L_00461",
+            "latent://L_00464",
+            "latent://L_00467",
+            "latent://L_00486"
           ],
           "ordered_gains": [
             1.986804,
@@ -1634,6 +970,13 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
             1.795673,
             1.795673,
             1.795673,
@@ -1641,141 +984,67 @@
             1.795673,
             1.795673,
             1.5625,
+            1.5625,
+            1.5625,
+            1.5625,
             1.518045,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
+            1.273397,
             1.273397
           ],
           "excluded_falsified_count": 6,
-          "train_passed": 0,
-          "train_total": 5,
+          "train_passed": 8,
+          "train_total": 8,
           "abundant_verifier": {
-            "passed": 5,
+            "passed": 32,
             "total": 32,
-            "counterexample": {
-              "case_idx": 0,
-              "inputs": {
-                "number": 3,
-                "bits": 3
-              },
-              "expected": 0,
-              "got": -1
-            }
+            "counterexample": null
           },
-          "counterexample": {
-            "case_idx": 0,
-            "inputs": {
-              "number": 3,
-              "bits": 3
-            },
-            "expected": 0,
-            "got": -1
-          },
+          "counterexample": null,
           "spec_gate": null,
           "gen_cache_hit": false,
-          "differentiated": false,
-          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+          "differentiated": null,
+          "translator_archetype": null
         }
       ],
       "solver_rescue": {
-        "ok": true,
-        "stage": "rung0_template_solver",
-        "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "composed_code": "def _count_righthand_zero_bits(number, bits):\n    temp1 = ((~number) & ((number - 1).bit_length()))\n    return temp1",
         "verification": {
           "compile_ok": true,
-          "train_passed": 4,
-          "train_total": 4,
-          "passed": 4,
-          "total": 4,
-          "failures": [],
+          "train_passed": 6,
+          "train_total": 8,
+          "passed": 6,
+          "total": 8,
+          "failures": [
+            {
+              "case_idx": 4,
+              "inputs": {
+                "number": 0,
+                "bits": 128
+              },
+              "expected": 128,
+              "got": 1
+            },
+            {
+              "case_idx": 6,
+              "inputs": {
+                "number": 4096,
+                "bits": 8
+              },
+              "expected": 8,
+              "got": 12
+            }
+          ],
           "error": null,
           "import_error": null,
           "pkg_root": null,
-          "counterexample": null
-        },
-        "solver_result": {
-          "ok": true,
-          "fn_name": "_count_righthand_zero_bits",
-          "mode": "primitive",
-          "templates": [],
-          "seam_reports": [
-            {
-              "seam_name": "result",
-              "kind": "return",
-              "template": null,
-              "col_idx": null,
-              "status": "DISAMBIGUATED",
-              "engine_used": "OBSERVATIONAL_MITM",
-              "survivor_count": 1,
-              "survivors": [
-                {
-                  "ast_expr": "((1 - (number & (-number))).bit_length())",
-                  "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
-                  "wiring_desc": "lsb -> sub -> bit_length",
-                  "ops_used": [
-                    "lsb",
-                    "sub",
-                    "bit_length"
-                  ]
-                }
-              ],
-              "unsat_core": [],
-              "distinguishing_witness": {
-                "number": 3,
-                "bits": -2
-              },
-              "distinguishing_outputs": [
-                -3,
-                0
-              ],
-              "cegis_forall_verified": false,
-              "elapsed_ms": 14.393,
-              "stratum": "1c",
-              "selected_expr": "((1 - (number & (-number))).bit_length())"
-            }
-          ],
-          "disambiguation_events": [
-            {
-              "seam_name": "result",
-              "round": 0,
-              "distinguishing_witness": {
-                "number": 3,
-                "bits": -2
-              },
-              "distinguishing_outputs": [
-                -3,
-                0
-              ],
-              "before_count": 2,
-              "after_count": 1,
-              "selected_expr": "((1 - (number & (-number))).bit_length())"
-            }
-          ],
-          "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
-          "any_unsat": false,
-          "any_ambiguous": false,
-          "cache_hit": false
-        },
-        "disambiguation_events": [
-          {
-            "seam_name": "result",
-            "round": 0,
-            "distinguishing_witness": {
-              "number": 3,
-              "bits": -2
-            },
-            "distinguishing_outputs": [
-              -3,
-              0
-            ],
-            "before_count": 2,
-            "after_count": 1,
-            "selected_expr": "((1 - (number & (-number))).bit_length())"
-          }
-        ],
-        "abundant_verifier": {
-          "passed": 25,
-          "total": 32,
           "counterexample": {
-            "case_idx": 5,
+            "case_idx": 4,
             "inputs": {
               "number": 0,
               "bits": 128
@@ -1783,9 +1052,35 @@
             "expected": 128,
             "got": 1
           }
-        }
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_count_righthand_zero_bits",
+          "composed_code": "def _count_righthand_zero_bits(number, bits):\n    temp1 = ((~number) & ((number - 1).bit_length()))\n    return temp1",
+          "seam_reports": [
+            {
+              "var": "temp1",
+              "status": "AMBIGUOUS",
+              "survivor_count": 8,
+              "selected_expr": "((~number) & ((number - 1).bit_length()))",
+              "python_code": "def _count_righthand_zero_bits__temp1(number, bits):\n    return ~number & (number - 1).bit_length()",
+              "distinguishing_witness": {
+                "number": 6,
+                "bits": 3
+              },
+              "unsat_core": [],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": false,
+          "any_ambiguous": true,
+          "cache_hit": false
+        },
+        "belief_revision_retried": false,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
       },
-      "final_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+      "final_code": "from __future__ import annotations\n\ndef _count_righthand_zero_bits(number, bits):\n    if number == 0:\n        return bits\n    return min(bits, (number & -number).bit_length() - 1)",
       "final_train_eval": {
         "compile_ok": true,
         "train_passed": 4,
@@ -1800,42 +1095,15 @@
       },
       "final_heldout_eval": {
         "compile_ok": true,
-        "train_passed": 9,
+        "train_passed": 11,
         "train_total": 11,
-        "passed": 9,
+        "passed": 11,
         "total": 11,
-        "failures": [
-          {
-            "case_idx": 5,
-            "inputs": {
-              "number": 0,
-              "bits": 3
-            },
-            "expected": 3,
-            "got": 1
-          },
-          {
-            "case_idx": 9,
-            "inputs": {
-              "number": 16,
-              "bits": 3
-            },
-            "expected": 3,
-            "got": 4
-          }
-        ],
+        "failures": [],
         "error": null,
         "import_error": null,
         "pkg_root": null,
-        "counterexample": {
-          "case_idx": 5,
-          "inputs": {
-            "number": 0,
-            "bits": 3
-          },
-          "expected": 3,
-          "got": 1
-        }
+        "counterexample": null
       },
       "final_extra_adv_eval": null
     },
@@ -1879,42 +1147,42 @@
           "enabled": true,
           "verified_full": false,
           "initial_working_size": 4,
-          "final_working_size": 5,
-          "counterexamples_added": 1,
-          "solver_rescue_runs": 1,
-          "best_candidate_retained": false,
+          "final_working_size": 9,
+          "counterexamples_added": 5,
+          "solver_rescue_runs": 5,
+          "best_candidate_retained": true,
           "best_candidate": {
             "rank": [
-              0.59375,
-              0.8,
+              0.96875,
+              1.0,
               1,
-              -121
+              -98
             ],
-            "round": 6,
+            "round": 3,
             "source": "llm_round",
-            "work_passed": 4,
-            "work_total": 5,
-            "pool_passed": 19,
+            "work_passed": 8,
+            "work_total": 8,
+            "pool_passed": 31,
             "pool_total": 32
           }
         },
         "z3_solve_ms": 0.0,
         "witness_queries_fired": 0,
         "disambiguation_events": [],
-        "negative_constraints_minted": 7,
+        "negative_constraints_minted": 8,
         "cow_differentiated": true,
         "reload_spec_cache_hit": true,
         "reload_encode_calls": 0,
-        "elapsed_s": 120.36
+        "elapsed_s": 269.73
       },
       "rounds_summary": [
         {
           "round": 0,
           "working_io_size": 4,
           "ordered_latent_ids": [
-            "latent://L_00366",
-            "latent://L_00365",
-            "latent://L_00364"
+            "latent://L_00490",
+            "latent://L_00489",
+            "latent://L_00488"
           ],
           "ordered_gains": [
             1.986804,
@@ -1989,30 +1257,42 @@
         },
         {
           "round": 1,
-          "working_io_size": 5,
+          "working_io_size": 8,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00492",
+            "latent://L_00490",
+            "latent://L_00501",
+            "latent://L_00493",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00488",
+            "latent://L_00495"
           ],
           "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.986804,
             1.986804,
             1.986804,
             1.795673,
             1.5625,
             1.5625,
+            1.5625,
+            1.5625,
             1.518045,
             1.273397
           ],
           "excluded_falsified_count": 1,
-          "train_passed": 1,
-          "train_total": 5,
+          "train_passed": 2,
+          "train_total": 8,
           "abundant_verifier": null,
           "counterexample": {
             "case_idx": 0,
@@ -2048,39 +1328,55 @@
         },
         {
           "round": 2,
-          "working_io_size": 5,
+          "working_io_size": 8,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00374",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00375",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00492",
+            "latent://L_00504",
+            "latent://L_00490",
+            "latent://L_00501",
+            "latent://L_00493",
+            "latent://L_00505",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00488",
+            "latent://L_00495"
           ],
           "ordered_gains": [
             1.986804,
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.795673,
             1.795673,
+            1.5625,
+            1.5625,
             1.5625,
             1.5625,
             1.518045,
             1.273397
           ],
           "excluded_falsified_count": 2,
-          "train_passed": 3,
-          "train_total": 5,
+          "train_passed": 2,
+          "train_total": 8,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 2,
+            "case_idx": 0,
             "inputs": {
               "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
                 {
                   "type": "text",
                   "raw": "**"
@@ -2092,10 +1388,6 @@
                 {
                   "type": "text",
                   "raw": "**"
-                },
-                {
-                  "type": "text",
-                  "raw": "foo "
                 }
               ],
               "opener_index": 1,
@@ -2111,20 +1403,26 @@
         },
         {
           "round": 3,
-          "working_io_size": 5,
+          "working_io_size": 8,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00374",
-            "latent://L_00377",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00375",
-            "latent://L_00378",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00492",
+            "latent://L_00504",
+            "latent://L_00507",
+            "latent://L_00490",
+            "latent://L_00501",
+            "latent://L_00493",
+            "latent://L_00505",
+            "latent://L_00508",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00488",
+            "latent://L_00495"
           ],
           "ordered_gains": [
             1.986804,
@@ -2132,45 +1430,51 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.795673,
             1.795673,
             1.795673,
+            1.5625,
+            1.5625,
             1.5625,
             1.5625,
             1.518045,
             1.273397
           ],
           "excluded_falsified_count": 3,
-          "train_passed": 1,
-          "train_total": 5,
-          "abundant_verifier": null,
-          "counterexample": {
-            "case_idx": 0,
-            "inputs": {
-              "parts": [
-                {
-                  "type": "text",
-                  "raw": "foo "
-                },
-                {
-                  "type": "text",
-                  "raw": "**"
-                },
-                {
-                  "type": "text",
-                  "raw": "bar"
-                },
-                {
-                  "type": "text",
-                  "raw": "**"
-                }
-              ],
-              "opener_index": 1,
-              "closer_index": 3
-            },
-            "expected": true,
-            "got": false
+          "train_passed": 8,
+          "train_total": 8,
+          "abundant_verifier": {
+            "passed": 31,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 31,
+              "inputs": {
+                "parts": [
+                  {
+                    "type": "softbreak",
+                    "raw": "**"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "mid"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "**"
+                  }
+                ],
+                "opener_index": 0,
+                "closer_index": 2
+              },
+              "expected": false,
+              "got": true
+            }
           },
+          "counterexample": null,
           "spec_gate": null,
           "gen_cache_hit": false,
           "differentiated": false,
@@ -2178,22 +1482,45 @@
         },
         {
           "round": 4,
-          "working_io_size": 5,
+          "working_io_size": 9,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00374",
-            "latent://L_00377",
-            "latent://L_00380",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00375",
-            "latent://L_00378",
-            "latent://L_00381",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00510",
+            "latent://L_00492",
+            "latent://L_00504",
+            "latent://L_00507",
+            "latent://L_00490",
+            "latent://L_00515",
+            "latent://L_00516",
+            "latent://L_00501",
+            "latent://L_00511",
+            "latent://L_00493",
+            "latent://L_00505",
+            "latent://L_00508",
+            "latent://L_00522",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00517",
+            "latent://L_00519",
+            "latent://L_00488",
+            "latent://L_00495",
+            "latent://L_00518",
+            "latent://L_00520",
+            "latent://L_00513",
+            "latent://L_00514",
+            "latent://L_00521",
+            "latent://L_00523",
+            "latent://L_00524",
+            "latent://L_00525",
+            "latent://L_00526",
+            "latent://L_00527",
+            "latent://L_00528",
+            "latent://L_00512"
           ],
           "ordered_gains": [
             1.986804,
@@ -2202,45 +1529,64 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.5625,
+            1.5625,
             1.5625,
             1.5625,
             1.518045,
-            1.273397
+            1.273397,
+            1.273397,
+            1.273397,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
           ],
           "excluded_falsified_count": 4,
-          "train_passed": 1,
-          "train_total": 5,
+          "train_passed": 8,
+          "train_total": 9,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 0,
+            "case_idx": 8,
             "inputs": {
               "parts": [
                 {
-                  "type": "text",
-                  "raw": "foo "
-                },
-                {
-                  "type": "text",
+                  "type": "softbreak",
                   "raw": "**"
                 },
                 {
                   "type": "text",
-                  "raw": "bar"
+                  "raw": "mid"
                 },
                 {
                   "type": "text",
                   "raw": "**"
                 }
               ],
-              "opener_index": 1,
-              "closer_index": 3
+              "opener_index": 0,
+              "closer_index": 2
             },
-            "expected": true,
-            "got": false
+            "expected": false,
+            "got": true
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2249,24 +1595,47 @@
         },
         {
           "round": 5,
-          "working_io_size": 5,
+          "working_io_size": 9,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00374",
-            "latent://L_00377",
-            "latent://L_00380",
-            "latent://L_00383",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00375",
-            "latent://L_00378",
-            "latent://L_00381",
-            "latent://L_00384",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00510",
+            "latent://L_00492",
+            "latent://L_00504",
+            "latent://L_00507",
+            "latent://L_00530",
+            "latent://L_00490",
+            "latent://L_00515",
+            "latent://L_00516",
+            "latent://L_00501",
+            "latent://L_00511",
+            "latent://L_00493",
+            "latent://L_00505",
+            "latent://L_00508",
+            "latent://L_00531",
+            "latent://L_00522",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00517",
+            "latent://L_00519",
+            "latent://L_00488",
+            "latent://L_00495",
+            "latent://L_00518",
+            "latent://L_00520",
+            "latent://L_00513",
+            "latent://L_00514",
+            "latent://L_00521",
+            "latent://L_00523",
+            "latent://L_00524",
+            "latent://L_00525",
+            "latent://L_00526",
+            "latent://L_00527",
+            "latent://L_00528",
+            "latent://L_00512"
           ],
           "ordered_gains": [
             1.986804,
@@ -2276,46 +1645,65 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.5625,
+            1.5625,
             1.5625,
             1.5625,
             1.518045,
-            1.273397
+            1.273397,
+            1.273397,
+            1.273397,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
           ],
           "excluded_falsified_count": 5,
-          "train_passed": 1,
-          "train_total": 5,
+          "train_passed": 8,
+          "train_total": 9,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 0,
+            "case_idx": 8,
             "inputs": {
               "parts": [
                 {
-                  "type": "text",
-                  "raw": "foo "
-                },
-                {
-                  "type": "text",
+                  "type": "softbreak",
                   "raw": "**"
                 },
                 {
                   "type": "text",
-                  "raw": "bar"
+                  "raw": "mid"
                 },
                 {
                   "type": "text",
                   "raw": "**"
                 }
               ],
-              "opener_index": 1,
-              "closer_index": 3
+              "opener_index": 0,
+              "closer_index": 2
             },
-            "expected": true,
-            "got": false
+            "expected": false,
+            "got": true
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2324,26 +1712,49 @@
         },
         {
           "round": 6,
-          "working_io_size": 5,
+          "working_io_size": 9,
           "ordered_latent_ids": [
-            "latent://L_00372",
-            "latent://L_00368",
-            "latent://L_00374",
-            "latent://L_00377",
-            "latent://L_00380",
-            "latent://L_00383",
-            "latent://L_00386",
-            "latent://L_00366",
-            "latent://L_00369",
-            "latent://L_00375",
-            "latent://L_00378",
-            "latent://L_00381",
-            "latent://L_00384",
-            "latent://L_00387",
-            "latent://L_00365",
-            "latent://L_00370",
-            "latent://L_00364",
-            "latent://L_00371"
+            "latent://L_00496",
+            "latent://L_00498",
+            "latent://L_00500",
+            "latent://L_00502",
+            "latent://L_00510",
+            "latent://L_00492",
+            "latent://L_00504",
+            "latent://L_00507",
+            "latent://L_00530",
+            "latent://L_00533",
+            "latent://L_00490",
+            "latent://L_00515",
+            "latent://L_00516",
+            "latent://L_00501",
+            "latent://L_00511",
+            "latent://L_00493",
+            "latent://L_00505",
+            "latent://L_00508",
+            "latent://L_00531",
+            "latent://L_00534",
+            "latent://L_00522",
+            "latent://L_00489",
+            "latent://L_00494",
+            "latent://L_00497",
+            "latent://L_00499",
+            "latent://L_00517",
+            "latent://L_00519",
+            "latent://L_00488",
+            "latent://L_00495",
+            "latent://L_00518",
+            "latent://L_00520",
+            "latent://L_00513",
+            "latent://L_00514",
+            "latent://L_00521",
+            "latent://L_00523",
+            "latent://L_00524",
+            "latent://L_00525",
+            "latent://L_00526",
+            "latent://L_00527",
+            "latent://L_00528",
+            "latent://L_00512"
           ],
           "ordered_gains": [
             1.986804,
@@ -2354,38 +1765,61 @@
             1.986804,
             1.986804,
             1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
             1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.5625,
+            1.5625,
             1.5625,
             1.5625,
             1.518045,
-            1.273397
+            1.273397,
+            1.273397,
+            1.273397,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875,
+            0.6875
           ],
           "excluded_falsified_count": 6,
-          "train_passed": 4,
-          "train_total": 5,
+          "train_passed": 8,
+          "train_total": 9,
           "abundant_verifier": {
-            "passed": 19,
+            "passed": 31,
             "total": 32,
             "counterexample": {
-              "case_idx": 5,
+              "case_idx": 31,
               "inputs": {
                 "parts": [
                   {
-                    "type": "text",
-                    "raw": "*"
+                    "type": "softbreak",
+                    "raw": "**"
                   },
                   {
                     "type": "text",
-                    "raw": "a"
+                    "raw": "mid"
                   },
                   {
                     "type": "text",
-                    "raw": "*"
+                    "raw": "**"
                   }
                 ],
                 "opener_index": 0,
@@ -2396,20 +1830,20 @@
             }
           },
           "counterexample": {
-            "case_idx": 4,
+            "case_idx": 8,
             "inputs": {
               "parts": [
                 {
-                  "type": "text",
-                  "raw": "*"
+                  "type": "softbreak",
+                  "raw": "**"
                 },
                 {
                   "type": "text",
-                  "raw": "a"
+                  "raw": "mid"
                 },
                 {
                   "type": "text",
-                  "raw": "*"
+                  "raw": "**"
                 }
               ],
               "opener_index": 0,
@@ -2425,106 +1859,95 @@
         }
       ],
       "solver_rescue": {
-        "ok": true,
-        "stage": "rung0_structured_solver",
-        "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
-        "verification": {
-          "compile_ok": true,
-          "train_passed": 4,
-          "train_total": 4,
-          "passed": 4,
-          "total": 4,
-          "failures": [],
-          "error": null,
-          "import_error": null,
-          "pkg_root": "/oss/mistune/mistune-3.4.0/src",
-          "counterexample": null
-        },
+        "ok": false,
+        "stage": "llm_seam_blueprint",
         "solver_result": {
-          "ok": true,
+          "ok": false,
           "fn_name": "_has_strong_enabled",
-          "mode": "structured_mitm",
-          "engine_used": "OBSERVATIONAL_MITM",
-          "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+          "composed_code": null,
           "seam_reports": [
             {
-              "seam_name": "structured_result",
-              "status": "AMBIGUOUS",
-              "survivor_count": 2,
-              "selected_expr": "('' in '')",
-              "survivors": [
-                {
-                  "ast_expr": "('' in '')",
-                  "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return '' in ''"
-                },
-                {
-                  "ast_expr": "(opener_index != closer_index)",
-                  "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return opener_index != closer_index"
-                }
+              "var": "opener_len",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
               ],
-              "distinguishing_witness": {
-                "parts": [
-                  {
-                    "type": "text",
-                    "raw": "foo "
-                  },
-                  {
-                    "type": "text",
-                    "raw": "**"
-                  },
-                  {
-                    "type": "text",
-                    "raw": "bar"
-                  },
-                  {
-                    "type": "text",
-                    "raw": "**"
-                  }
-                ],
-                "opener_index": 3,
-                "closer_index": 3
-              },
-              "distinguishing_outputs": [
-                true,
-                false
-              ]
+              "relaxed_retry": true
+            },
+            {
+              "var": "closer_len",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "opener_not_one",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "closer_not_one",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "opener_not_one_text",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "closer_not_one_text",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
             }
           ],
-          "extracted_helpers": [
-            "helper__text_raw"
-          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
           "cache_hit": false
         },
+        "belief_revision_retried": true,
         "disambiguation_events": [],
-        "abundant_verifier": {
-          "passed": 18,
-          "total": 32,
-          "counterexample": {
-            "case_idx": 5,
-            "inputs": {
-              "parts": [
-                {
-                  "type": "text",
-                  "raw": "*"
-                },
-                {
-                  "type": "text",
-                  "raw": "a"
-                },
-                {
-                  "type": "text",
-                  "raw": "*"
-                }
-              ],
-              "opener_index": 0,
-              "closer_index": 2
-            },
-            "expected": false,
-            "got": true
-          }
-        }
+        "witness_sanity_rejected": false
       },
-      "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if opener_text == '' or closer_text == '':\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    return True",
+      "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_raw = _text_raw(parts[opener_index])\n    closer_raw = _text_raw(parts[closer_index])\n    return 1 != len(opener_raw) and 1 != len(closer_raw)",
       "final_train_eval": {
         "compile_ok": true,
         "train_passed": 4,
@@ -2617,16 +2040,16 @@
         "cow_differentiated": true,
         "reload_spec_cache_hit": true,
         "reload_encode_calls": 0,
-        "elapsed_s": 196.98
+        "elapsed_s": 193.65
       },
       "rounds_summary": [
         {
           "round": 0,
           "working_io_size": 4,
           "ordered_latent_ids": [
-            "latent://L_00393",
-            "latent://L_00392",
-            "latent://L_00391"
+            "latent://L_00540",
+            "latent://L_00539",
+            "latent://L_00538"
           ],
           "ordered_gains": [
             1.986804,
@@ -2659,16 +2082,16 @@
           "round": 1,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2683,17 +2106,17 @@
             0.6875
           ],
           "excluded_falsified_count": 1,
-          "train_passed": 2,
+          "train_passed": 4,
           "train_total": 5,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 0,
+            "case_idx": 4,
             "inputs": {
-              "text": "\u001b[31mabcdefghij\u001b[0m",
-              "n": 5
+              "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+              "n": 2
             },
-            "expected": "\u001b[31mabcde",
-            "got": ""
+            "expected": "a\u001b[31mb",
+            "got": "a\u001b[31mb\u001b[0m"
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2704,18 +2127,18 @@
           "round": 2,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00403",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00404",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00550",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00551",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2742,7 +2165,7 @@
               "n": 5
             },
             "expected": "\u001b[31mabcde",
-            "got": ""
+            "got": "abcde"
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2753,20 +2176,20 @@
           "round": 3,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00403",
-            "latent://L_00406",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00404",
-            "latent://L_00407",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00550",
+            "latent://L_00553",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00551",
+            "latent://L_00554",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2785,17 +2208,17 @@
             0.6875
           ],
           "excluded_falsified_count": 3,
-          "train_passed": 2,
+          "train_passed": 4,
           "train_total": 5,
           "abundant_verifier": null,
           "counterexample": {
-            "case_idx": 0,
+            "case_idx": 4,
             "inputs": {
-              "text": "\u001b[31mabcdefghij\u001b[0m",
-              "n": 5
+              "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+              "n": 2
             },
-            "expected": "\u001b[31mabcde",
-            "got": "\u001b[31mmabcd"
+            "expected": "a\u001b[31mb",
+            "got": "a\u001b[31mb\u001b[0m"
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2806,22 +2229,22 @@
           "round": 4,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00403",
-            "latent://L_00406",
-            "latent://L_00409",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00404",
-            "latent://L_00407",
-            "latent://L_00410",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00550",
+            "latent://L_00553",
+            "latent://L_00556",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00551",
+            "latent://L_00554",
+            "latent://L_00557",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2863,24 +2286,24 @@
           "round": 5,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00403",
-            "latent://L_00406",
-            "latent://L_00409",
-            "latent://L_00412",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00404",
-            "latent://L_00407",
-            "latent://L_00410",
-            "latent://L_00413",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00550",
+            "latent://L_00553",
+            "latent://L_00556",
+            "latent://L_00559",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00551",
+            "latent://L_00554",
+            "latent://L_00557",
+            "latent://L_00560",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2903,7 +2326,7 @@
             0.6875
           ],
           "excluded_falsified_count": 5,
-          "train_passed": 2,
+          "train_passed": 1,
           "train_total": 5,
           "abundant_verifier": null,
           "counterexample": {
@@ -2913,7 +2336,7 @@
               "n": 5
             },
             "expected": "\u001b[31mabcde",
-            "got": "[\u001b[31mabcd"
+            "got": "\u001b[31mabcdef"
           },
           "spec_gate": null,
           "gen_cache_hit": false,
@@ -2924,26 +2347,26 @@
           "round": 6,
           "working_io_size": 5,
           "ordered_latent_ids": [
-            "latent://L_00395",
-            "latent://L_00403",
-            "latent://L_00406",
-            "latent://L_00409",
-            "latent://L_00412",
-            "latent://L_00415",
-            "latent://L_00393",
-            "latent://L_00401",
-            "latent://L_00396",
-            "latent://L_00404",
-            "latent://L_00407",
-            "latent://L_00410",
-            "latent://L_00413",
-            "latent://L_00416",
-            "latent://L_00400",
-            "latent://L_00392",
-            "latent://L_00391",
-            "latent://L_00398",
-            "latent://L_00399",
-            "latent://L_00397"
+            "latent://L_00542",
+            "latent://L_00550",
+            "latent://L_00553",
+            "latent://L_00556",
+            "latent://L_00559",
+            "latent://L_00562",
+            "latent://L_00540",
+            "latent://L_00548",
+            "latent://L_00543",
+            "latent://L_00551",
+            "latent://L_00554",
+            "latent://L_00557",
+            "latent://L_00560",
+            "latent://L_00563",
+            "latent://L_00547",
+            "latent://L_00539",
+            "latent://L_00538",
+            "latent://L_00545",
+            "latent://L_00546",
+            "latent://L_00544"
           ],
           "ordered_gains": [
             1.986804,
@@ -2968,29 +2391,29 @@
             0.6875
           ],
           "excluded_falsified_count": 6,
-          "train_passed": 2,
+          "train_passed": 4,
           "train_total": 5,
           "abundant_verifier": {
-            "passed": 12,
+            "passed": 25,
             "total": 32,
             "counterexample": {
-              "case_idx": 0,
+              "case_idx": 11,
               "inputs": {
-                "text": "\u001b[31mabcdefghij\u001b[0m",
-                "n": 5
+                "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+                "n": 2
               },
-              "expected": "\u001b[31mabcde",
-              "got": "[\u001b[31mabcd"
+              "expected": "a\u001b[31mb",
+              "got": "a\u001b[31mb\u001b[0m"
             }
           },
           "counterexample": {
-            "case_idx": 0,
+            "case_idx": 4,
             "inputs": {
-              "text": "\u001b[31mabcdefghij\u001b[0m",
-              "n": 5
+              "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+              "n": 2
             },
-            "expected": "\u001b[31mabcde",
-            "got": "[\u001b[31mabcd"
+            "expected": "a\u001b[31mb",
+            "got": "a\u001b[31mb\u001b[0m"
           },
           "spec_gate": null,
           "gen_cache_hit": false,

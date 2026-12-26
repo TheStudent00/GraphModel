@@ -1212,5 +1212,269 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "75181985123b4f8087b6584c7ee2f37bdbb955e89705a3a11995765e0a1c4720": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n        elif escape_sequence:\n            if char in 'mM':\n                escape_sequence = False\n                result.append(text[escape_sequence_start:i + 1])\n        elif visible_count < n:\n            result.append(char)\n            visible_count += 1\n        else:\n            break\n    return ''.join(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00542",
+      "latent://L_00550",
+      "latent://L_00553",
+      "latent://L_00556",
+      "latent://L_00559",
+      "latent://L_00562",
+      "latent://L_00540",
+      "latent://L_00548",
+      "latent://L_00543",
+      "latent://L_00551",
+      "latent://L_00554",
+      "latent://L_00557",
+      "latent://L_00560",
+      "latent://L_00563",
+      "latent://L_00547",
+      "latent://L_00539",
+      "latent://L_00538",
+      "latent://L_00545",
+      "latent://L_00546",
+      "latent://L_00544"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00542": 1.986804,
+      "latent://L_00550": 1.986804,
+      "latent://L_00553": 1.986804,
+      "latent://L_00556": 1.986804,
+      "latent://L_00559": 1.986804,
+      "latent://L_00562": 1.986804,
+      "latent://L_00540": 1.986804,
+      "latent://L_00548": 1.986804,
+      "latent://L_00543": 1.795673,
+      "latent://L_00551": 1.795673,
+      "latent://L_00554": 1.795673,
+      "latent://L_00557": 1.795673,
+      "latent://L_00560": 1.795673,
+      "latent://L_00563": 1.795673,
+      "latent://L_00547": 1.795673,
+      "latent://L_00539": 1.5625,
+      "latent://L_00538": 1.518045,
+      "latent://L_00545": 0.6875,
+      "latent://L_00546": 0.6875,
+      "latent://L_00544": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        120,
+        0.686527
+      ],
+      [
+        120,
+        241,
+        0.686527
+      ],
+      [
+        241,
+        331,
+        0.686527
+      ],
+      [
+        331,
+        452,
+        0.686527
+      ],
+      [
+        452,
+        573,
+        0.686527
+      ],
+      [
+        573,
+        671,
+        0.686527
+      ],
+      [
+        671,
+        866,
+        0.686527
+      ],
+      [
+        866,
+        886,
+        0.686527
+      ],
+      [
+        886,
+        969,
+        0.58538
+      ],
+      [
+        969,
+        1039,
+        0.58538
+      ],
+      [
+        1039,
+        1093,
+        0.58538
+      ],
+      [
+        1093,
+        1163,
+        0.58538
+      ],
+      [
+        1163,
+        1233,
+        0.58538
+      ],
+      [
+        1233,
+        1291,
+        0.58538
+      ],
+      [
+        1291,
+        1335,
+        0.58538
+      ],
+      [
+        1335,
+        1377,
+        0.446287
+      ],
+      [
+        1377,
+        1480,
+        0.417423
+      ],
+      [
+        1480,
+        1496,
+        -0.374693
+      ],
+      [
+        1496,
+        1505,
+        -0.374693
+      ],
+      [
+        1505,
+        1508,
+        -0.374693
+      ],
+      [
+        1704,
+        1712,
+        0.686527
+      ],
+      [
+        1712,
+        1720,
+        0.686527
+      ],
+      [
+        1720,
+        1728,
+        0.686527
+      ],
+      [
+        1728,
+        1736,
+        0.686527
+      ],
+      [
+        1736,
+        1744,
+        0.686527
+      ],
+      [
+        1744,
+        1752,
+        0.686527
+      ],
+      [
+        1752,
+        1760,
+        0.686527
+      ],
+      [
+        1760,
+        1768,
+        0.686527
+      ],
+      [
+        1768,
+        1776,
+        0.58538
+      ],
+      [
+        1776,
+        1784,
+        0.58538
+      ],
+      [
+        1784,
+        1792,
+        0.58538
+      ],
+      [
+        1792,
+        1800,
+        0.58538
+      ],
+      [
+        1800,
+        1808,
+        0.58538
+      ],
+      [
+        1808,
+        1816,
+        0.58538
+      ],
+      [
+        1816,
+        1824,
+        0.58538
+      ],
+      [
+        1824,
+        1832,
+        0.446287
+      ],
+      [
+        1832,
+        1840,
+        0.417423
+      ],
+      [
+        1840,
+        1848,
+        -0.374693
+      ],
+      [
+        1848,
+        1855,
+        -0.374693
+      ],
+      [
+        1855,
+        1856,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11103.19,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n        elif escape_sequence:\n            if char in 'mM':\n                escape_sequence = False\n                result.append(text[escape_sequence_start:i + 1])\n        elif visible_count < n:\n            result.append(char)\n            visible_count += 1\n        else:\n            break\n    return ''.join(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
