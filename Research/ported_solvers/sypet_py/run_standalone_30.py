@@ -13,6 +13,7 @@ import ast
 import concurrent.futures
 import datetime
 import json
+import multiprocessing
 import signal
 import sys
 import time
@@ -205,8 +206,35 @@ def main() -> int:
     print("[TOWER_STEP 1/2] Running standalone zero-LLM SyPet across 30 open-source tasks", flush=True)
     work = [(i + 1, t, args.timeout_s) for i, t in enumerate(selected)]
     results_by_id: Dict[str, Dict[str, Any]] = {}
-    with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, int(args.workers))) as ex:
-        for r in ex.map(run_one_task, work):
+    mp_ctx = multiprocessing.get_context("spawn")
+    with concurrent.futures.ProcessPoolExecutor(
+        max_workers=max(1, int(args.workers)),
+        mp_context=mp_ctx,
+    ) as ex:
+        fut_to_fid = {ex.submit(run_one_task, item): item[1]["fn_id"] for item in work}
+        for fut in concurrent.futures.as_completed(fut_to_fid):
+            fid = fut_to_fid[fut]
+            try:
+                r = fut.result()
+            except Exception as exc:
+                t_raw = by_id[fid]
+                r = {
+                    "fn_id": fid,
+                    "package": str(t_raw.get("package", "")),
+                    "fn_name": str(t_raw.get("fn_name", "")),
+                    "signature": str(t_raw.get("signature", "")),
+                    "status": "ERROR",
+                    "elapsed_s": 0.0,
+                    "code": "",
+                    "train_passed": 0,
+                    "train_total": len(t_raw.get("verified_train_io") or []),
+                    "heldout_passed": 0,
+                    "heldout_total": len(t_raw.get("verified_heldout_io") or []),
+                    "full_pass": False,
+                    "heldout_failures_sample": [{"error": f"worker_crash: {type(exc).__name__}: {exc}"}],
+                    "diagnostics": {"error": f"worker_crash: {type(exc).__name__}: {exc}"},
+                    "coverage_summary": {},
+                }
             results_by_id[r["fn_id"]] = r
             done = len(results_by_id)
             print(

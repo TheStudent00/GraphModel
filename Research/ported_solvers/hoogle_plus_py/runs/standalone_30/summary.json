@@ -1,0 +1,1798 @@
+{
+  "benchmark": "hoogle_plus_standalone_30",
+  "solver": "Research.ported_solvers.hoogle_plus_py (TyGuS/hoogle_plus commit 225a1d0)",
+  "llm_calls": 0,
+  "timeout_s": 20.0,
+  "workers": 4,
+  "completed_tasks": 30,
+  "target_tasks": 30,
+  "total_elapsed_s": 22.54,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "coverage_total_dropped": 0,
+  "coverage_total_unvisited": 0,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (v1.4 set)",
+      "n": "30",
+      "pass_pct": "15.6%",
+      "full": 0,
+      "part": 8,
+      "zero": 22,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 51,
+        "heldout_total": 327
+      }
+    },
+    {
+      "run": "Hoogle+/TyGar (literal port, standalone)",
+      "n": "30",
+      "pass_pct": "11.0%",
+      "full": 2,
+      "part": 2,
+      "zero": 26,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 36,
+        "heldout_total": 327
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "fn_id": "SS_075_bottle_parse_date",
+      "fn_name": "parse_date",
+      "package": "bottle",
+      "signature": "def parse_date(ims):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "timeout",
+        "elapsed_s": 20.5003,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "parse_date",
+          "raw_candidates_checked": 8,
+          "env_symbols_count": 46,
+          "reflected_callables_count": 8,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSTimeout",
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:type": 5,
+            "callable:function": 17,
+            "callable:builtin_function_or_method": 10
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 32,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "fn_name": "measure_table",
+      "package": "click",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.242,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "measure_table",
+          "raw_candidates_checked": 0,
+          "env_symbols_count": 17,
+          "reflected_callables_count": 2,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Pair', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Pair', type_args=(ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNoSolution",
+          "error": null,
+          "iterations": 4,
+          "path_length": 0,
+          "solver_time_s": 0.0506,
+          "refine_time_s": 0.0155
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 7,
+            "callable:builtin_function_or_method": 9,
+            "callable:type": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 17,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "fn_name": "args_to_key",
+      "package": "diskcache",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.3031,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "args_to_key",
+          "raw_candidates_checked": 0,
+          "env_symbols_count": 30,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Tuple1', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Tuple1', type_args=(ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Dict', type_args=(ScalarT(base_type=TypeVarT(var_subst=(), name='k'), refinement=BoolLit(value=True)), ScalarT(base_type=TypeVarT(var_subst=(), name='v'), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Tuple0', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Tuple3', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNoSolution",
+          "error": null,
+          "iterations": 4,
+          "path_length": 0,
+          "solver_time_s": 0.0583,
+          "refine_time_s": 0.0299
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:builtin_function_or_method": 8,
+            "callable:function": 14,
+            "callable:type": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 23,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_251_distro__parse_distro_release_content",
+      "fn_name": "_parse_distro_release_content",
+      "package": "distro",
+      "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.3096,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_parse_distro_release_content",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 41,
+          "reflected_callables_count": 10,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Dict', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 2,
+          "solver_time_s": 0.0305,
+          "refine_time_s": 0.1128
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:_AnyMeta": 1,
+            "callable:_CallableType": 1,
+            "callable:_SpecialGenericAlias": 4,
+            "callable:_SpecialForm": 1,
+            "callable:type": 1,
+            "callable:_TupleType": 1,
+            "callable:function": 7,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 17,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "fn_name": "timeout_behavior",
+      "package": "filelock",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.1853,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "timeout_behavior",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 43,
+          "reflected_callables_count": 11,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 1,
+          "solver_time_s": 0.0451,
+          "refine_time_s": 0.0459
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 3,
+            "callable:function": 4,
+            "callable:type": 2,
+            "callable:_SpecialForm": 1,
+            "callable:_TypedCacheSpecialForm": 1,
+            "callable:builtin_function_or_method": 9,
+            "const:float": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 21,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "fn_name": "_abs_timedelta",
+      "package": "humanize",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "solved",
+        "elapsed_s": 0.0359,
+        "code": "def _abs_timedelta(delta):\n    return total_ordering(delta)",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "delta": true
+            },
+            "expected": "1",
+            "got": "True"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "delta": false
+            },
+            "expected": "0",
+            "got": "False"
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "delta": -2
+            },
+            "expected": "2",
+            "got": "-2"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_abs_timedelta",
+          "raw_candidates_checked": 1,
+          "env_symbols_count": 13,
+          "reflected_callables_count": 2,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": null,
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.0072,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:EnumType": 1,
+            "callable:function": 1,
+            "callable:builtin_function_or_method": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 8,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "fn_name": "finalize_emphasis_tokens",
+      "package": "mistune",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "solved",
+        "elapsed_s": 0.113,
+        "code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return cast(tokens, tokens)",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "heldout_failures_sample": [],
+        "diagnostics": {
+          "fn_name": "finalize_emphasis_tokens",
+          "raw_candidates_checked": 1,
+          "env_symbols_count": 50,
+          "reflected_callables_count": 13,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Dict', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Dict', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": null,
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.0103,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 13,
+            "callable:_AnyMeta": 1,
+            "callable:_SpecialGenericAlias": 2,
+            "callable:_SpecialForm": 1,
+            "callable:_TupleType": 1,
+            "callable:builtin_function_or_method": 9,
+            "callable:type": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 28,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "fn_name": "nth_combination",
+      "package": "more-itertools",
+      "signature": "def nth_combination(iterable, r, index):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "timeout",
+        "elapsed_s": 20.5002,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "nth_combination",
+          "raw_candidates_checked": 9,
+          "env_symbols_count": 95,
+          "reflected_callables_count": 39,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Tuple4', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSTimeout",
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:builtin_function_or_method": 22,
+            "callable:type": 18,
+            "callable:ABCMeta": 1,
+            "callable:function": 5,
+            "callable:method": 4,
+            "const:int": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 51,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_070_packaging__normalize_extras",
+      "fn_name": "_normalize_extras",
+      "package": "packaging",
+      "signature": "def _normalize_extras(\n    result: MarkerAtom | MarkerLogical,\n) -> MarkerAtom | MarkerLogical:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 9,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "solved",
+        "elapsed_s": 0.0331,
+        "code": "def _normalize_extras(result):\n    return functools.total_ordering(result)",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 9,
+        "full_pass": true,
+        "heldout_failures_sample": [],
+        "diagnostics": {
+          "fn_name": "_normalize_extras",
+          "raw_candidates_checked": 1,
+          "env_symbols_count": 26,
+          "reflected_callables_count": 6,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": null,
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.0075,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 2,
+            "callable:_SpecialForm": 1,
+            "callable:_TypedCacheSpecialForm": 1,
+            "callable:function": 9,
+            "callable:builtin_function_or_method": 5
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 18,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "fn_name": "split",
+      "package": "sqlparse",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.2802,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "split",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 14,
+          "reflected_callables_count": 3,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 2,
+          "solver_time_s": 0.1212,
+          "refine_time_s": 0.0294
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 1,
+            "callable:type": 1,
+            "callable:_AnyMeta": 1,
+            "callable:function": 5,
+            "callable:builtin_function_or_method": 3
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "fn_name": "standard_b64decode",
+      "package": "stdlib_base64",
+      "signature": "def standard_b64decode(s):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0461,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "standard_b64decode",
+          "raw_candidates_checked": 0,
+          "env_symbols_count": 18,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=TypeVarT(var_subst=(), name='arg0_poly'), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Bytes', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNoSolution",
+          "error": null,
+          "iterations": 0,
+          "path_length": 0,
+          "solver_time_s": 0.0135,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:builtin_function_or_method": 7,
+            "callable:function": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "fn_name": "formatstring",
+      "package": "stdlib_calendar",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.6163,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "formatstring",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 27,
+          "reflected_callables_count": 3,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 1,
+          "solver_time_s": 0.1076,
+          "refine_time_s": 0.2249
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:EnumType": 1,
+            "callable:function": 6,
+            "callable:type": 2,
+            "callable:builtin_function_or_method": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 18,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "fn_name": "rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0278,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "rgb_to_yiq",
+          "raw_candidates_checked": 0,
+          "env_symbols_count": 3,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Tuple3', type_args=(ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNoSolution",
+          "error": null,
+          "iterations": 0,
+          "path_length": 0,
+          "solver_time_s": 0.0109,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:builtin_function_or_method": 3
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 3,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_217_stdlib_difflib__format_range_context",
+      "fn_name": "_format_range_context",
+      "package": "stdlib_difflib",
+      "signature": "def _format_range_context(start, stop):",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.2475,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_format_range_context",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 18,
+          "reflected_callables_count": 3,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 1,
+          "path_length": 2,
+          "solver_time_s": 0.0585,
+          "refine_time_s": 0.0321
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 5,
+            "callable:type": 2,
+            "callable:builtin_function_or_method": 7
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 14,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "fn_name": "encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0672,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "encode_rfc2231",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 11,
+          "reflected_callables_count": 6,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 2,
+          "solver_time_s": 0.0267,
+          "refine_time_s": 0.003
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 9,
+            "callable:type": 1,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "fn_name": "translate",
+      "package": "stdlib_fnmatch",
+      "signature": "def translate(pat):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0655,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "translate",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 17,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 2,
+          "solver_time_s": 0.0186,
+          "refine_time_s": 0.0055
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:builtin_function_or_method": 2,
+            "callable:function": 14
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 16,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+      "fn_name": "_hash_algorithm",
+      "package": "stdlib_fractions",
+      "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.1122,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_hash_algorithm",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 30,
+          "reflected_callables_count": 1,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 3,
+          "path_length": 2,
+          "solver_time_s": 0.0361,
+          "refine_time_s": 0.0168
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:type": 1,
+            "callable:builtin_function_or_method": 19,
+            "callable:function": 5,
+            "const:int": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 27,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "fn_name": "guess_type",
+      "package": "stdlib_mimetypes",
+      "signature": "def guess_type(url, strict=True):",
+      "vanilla_14b": {
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0949,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "guess_type",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 13,
+          "reflected_callables_count": 1,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=TypeVarT(var_subst=(), name='ret_poly'), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 3,
+          "solver_time_s": 0.0501,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 10,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_177_stdlib_netrc__getpwuid",
+      "fn_name": "_getpwuid",
+      "package": "stdlib_netrc",
+      "signature": "def _getpwuid(uid):",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.1008,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_getpwuid",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 11,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 4,
+          "solver_time_s": 0.0559,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 3,
+            "callable:builtin_function_or_method": 7,
+            "callable:type": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "fn_name": "_repr",
+      "package": "stdlib_optparse",
+      "signature": "def _repr(self):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0381,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_repr",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 7,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 1,
+          "path_length": 2,
+          "solver_time_s": 0.0125,
+          "refine_time_s": 0.0015
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 6,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 7,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "fn_name": "saferepr",
+      "package": "stdlib_pprint",
+      "signature": "def saferepr(object):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.036,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "saferepr",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 4,
+          "reflected_callables_count": 0,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 3,
+          "solver_time_s": 0.0153,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 3,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 4,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "fn_name": "median_grouped",
+      "package": "stdlib_statistics",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0803,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "median_grouped",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 53,
+          "reflected_callables_count": 29,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Float', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.0202,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 1,
+            "callable:type": 7,
+            "callable:builtin_function_or_method": 29,
+            "callable:function": 4,
+            "const:float": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 43,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "fn_name": "_splitparams",
+      "package": "stdlib_urllib_parse",
+      "signature": "def _splitparams(url):",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.819,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_splitparams",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 15,
+          "reflected_callables_count": 1,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Pair', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 4,
+          "solver_time_s": 0.1738,
+          "refine_time_s": 0.0832
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 9,
+            "callable:builtin_function_or_method": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "fn_name": "_pipe_line_with_colons",
+      "package": "tabulate",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.4818,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_pipe_line_with_colons",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 45,
+          "reflected_callables_count": 11,
+          "param_types": [
+            "ScalarT(base_type=TypeVarT(var_subst=(), name='arg0_poly'), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=TypeVarT(var_subst=(), name='arg1_poly'), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 1,
+          "path_length": 1,
+          "solver_time_s": 0.1014,
+          "refine_time_s": 0.0941
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 9,
+            "callable:type": 5,
+            "callable:ABCMeta": 2,
+            "callable:builtin_function_or_method": 11
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 27,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "fn_name": "_unicode_escape",
+      "package": "tomlkit",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0489,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "_unicode_escape",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 16,
+          "reflected_callables_count": 8,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 2,
+          "solver_time_s": 0.0128,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 2,
+            "callable:type": 5,
+            "callable:_AnyMeta": 1,
+            "callable:function": 4,
+            "callable:builtin_function_or_method": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "fn_name": "match_any_paths",
+      "package": "watchdog",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.2386,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "match_any_paths",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 20,
+          "reflected_callables_count": 3,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 2,
+          "path_length": 1,
+          "solver_time_s": 0.062,
+          "refine_time_s": 0.0665
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:type": 3,
+            "callable:function": 5,
+            "callable:builtin_function_or_method": 3
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_123_click_edit",
+      "fn_name": "edit",
+      "package": "click",
+      "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "syntax_or_compile_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.113,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "edit",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 14,
+          "reflected_callables_count": 3,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='NoneType', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 3,
+          "path_length": 2,
+          "solver_time_s": 0.0426,
+          "refine_time_s": 0.0071
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:ABCMeta": 2,
+            "callable:function": 5,
+            "callable:builtin_function_or_method": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 9,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_237_bottle_path_shift",
+      "fn_name": "path_shift",
+      "package": "bottle",
+      "signature": "def path_shift(script_name, path_info, shift=1):",
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "syntax_or_compile_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "timeout",
+        "elapsed_s": 20.2847,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "path_shift",
+          "raw_candidates_checked": 6,
+          "env_symbols_count": 56,
+          "reflected_callables_count": 8,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Pair', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)), ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSTimeout",
+          "error": null,
+          "iterations": 1,
+          "path_length": 1,
+          "solver_time_s": 2.4498,
+          "refine_time_s": 4.9179
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:type": 5,
+            "callable:function": 17,
+            "callable:builtin_function_or_method": 10,
+            "callable:method": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 34,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "fn_name": "makelist",
+      "package": "bottle",
+      "signature": "def makelist(data):  # This is just too handy",
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "hoogle_plus_standalone": {
+        "status": "solved",
+        "elapsed_s": 1.1639,
+        "code": "def makelist(data):\n    return [data]",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "case_idx": 3,
+            "inputs": {
+              "data": ""
+            },
+            "expected": "[]",
+            "got": "['']"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "data": 0
+            },
+            "expected": "[]",
+            "got": "[0]"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "makelist",
+          "raw_candidates_checked": 2,
+          "env_symbols_count": 47,
+          "reflected_callables_count": 8,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='List', type_args=(ScalarT(base_type=DatatypeT(name='Str', type_args=(), pred_args=()), refinement=BoolLit(value=True)),), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": null,
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.1245,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:type": 4,
+            "callable:function": 20,
+            "callable:builtin_function_or_method": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 30,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    },
+    {
+      "fn_id": "SS_192_watchdog_build_event_mask",
+      "fn_name": "build_event_mask",
+      "package": "watchdog",
+      "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "hoogle_plus_standalone": {
+        "status": "unsolved",
+        "elapsed_s": 0.0465,
+        "code": "",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "heldout_failures_sample": [
+          {
+            "error": "no_code_synthesized"
+          }
+        ],
+        "diagnostics": {
+          "fn_name": "build_event_mask",
+          "raw_candidates_checked": 24,
+          "env_symbols_count": 22,
+          "reflected_callables_count": 4,
+          "param_types": [
+            "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+            "ScalarT(base_type=DatatypeT(name='Bool', type_args=(), pred_args=()), refinement=BoolLit(value=True))"
+          ],
+          "return_type": "ScalarT(base_type=DatatypeT(name='Int', type_args=(), pred_args=()), refinement=BoolLit(value=True))",
+          "close_status": "CSNormal",
+          "error": null,
+          "iterations": 0,
+          "path_length": 1,
+          "solver_time_s": 0.0212,
+          "refine_time_s": 0.0
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable:function": 3,
+            "callable:_ProtocolMeta": 1,
+            "callable:builtin_function_or_method": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 10,
+          "total_dropped": 0,
+          "total_unvisited": 0
+        }
+      }
+    }
+  ]
+}

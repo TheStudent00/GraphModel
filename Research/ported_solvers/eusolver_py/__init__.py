@@ -17,12 +17,17 @@ from .python_target_adapter import (  # noqa: E402
     PythonPBESpec,
     PythonPBEVerifier,
     PythonSynthesisResult,
+    PythonZ3SymbolicSpec,
+    PythonZ3SymbolicVerifier,
+    build_automatic_python_grammar,
     build_python_callable_spec,
     eus_expr_to_python_expr,
     eus_expr_to_python_function,
     harvest_callables_from_namespace,
     infer_eus_type,
+    solve_python_task,
     synthesize_python_pbe,
+    synthesize_python_z3_cegis,
 )
 
 __all__ = [
@@ -33,10 +38,15 @@ __all__ = [
     "PythonPBESpec",
     "PythonPBEVerifier",
     "PythonSynthesisResult",
+    "PythonZ3SymbolicSpec",
+    "PythonZ3SymbolicVerifier",
+    "build_automatic_python_grammar",
     "build_python_callable_spec",
     "eus_expr_to_python_expr",
     "eus_expr_to_python_function",
     "harvest_callables_from_namespace",
     "infer_eus_type",
+    "solve_python_task",
     "synthesize_python_pbe",
+    "synthesize_python_z3_cegis",
 ]
