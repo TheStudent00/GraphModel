@@ -252,5 +252,509 @@
       ]
     ],
     "elapsed_ms": 22259.26
+  },
+  "0cc1a5bf4b935c8794a35b3094156d6f9c53467802a5d647a8408bd4a84d5943": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        start, end = ansi_match.span()\n        result.append(text[visible_chars:start])\n        visible_chars += start - visible_chars\n        result.append(text[start:end])\n        if visible_chars >= n:\n            return ''.join(result)\n        text = text[end:]\n        ansi_match = _ansi_re.search(text)\n    result.append(text[:n - visible_chars])\n    return ''.join(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00588",
+      "latent://L_00586",
+      "latent://L_00594",
+      "latent://L_00589",
+      "latent://L_00593",
+      "latent://L_00585",
+      "latent://L_00584",
+      "latent://L_00591",
+      "latent://L_00592",
+      "latent://L_00590"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00588": 1.986804,
+      "latent://L_00586": 1.986804,
+      "latent://L_00594": 1.986804,
+      "latent://L_00589": 1.795673,
+      "latent://L_00593": 1.795673,
+      "latent://L_00585": 1.5625,
+      "latent://L_00584": 1.518045,
+      "latent://L_00591": 0.6875,
+      "latent://L_00592": 0.6875,
+      "latent://L_00590": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        270,
+        0.686527
+      ],
+      [
+        270,
+        465,
+        0.686527
+      ],
+      [
+        465,
+        485,
+        0.686527
+      ],
+      [
+        485,
+        689,
+        0.58538
+      ],
+      [
+        689,
+        733,
+        0.58538
+      ],
+      [
+        733,
+        903,
+        0.446287
+      ],
+      [
+        903,
+        1006,
+        0.417423
+      ],
+      [
+        1006,
+        1022,
+        -0.374693
+      ],
+      [
+        1022,
+        1031,
+        -0.374693
+      ],
+      [
+        1031,
+        1034,
+        -0.374693
+      ],
+      [
+        1349,
+        1357,
+        0.686527
+      ],
+      [
+        1357,
+        1365,
+        0.686527
+      ],
+      [
+        1365,
+        1373,
+        0.686527
+      ],
+      [
+        1373,
+        1381,
+        0.58538
+      ],
+      [
+        1381,
+        1389,
+        0.58538
+      ],
+      [
+        1389,
+        1397,
+        0.446287
+      ],
+      [
+        1397,
+        1405,
+        0.417423
+      ],
+      [
+        1405,
+        1413,
+        -0.374693
+      ],
+      [
+        1413,
+        1420,
+        -0.374693
+      ],
+      [
+        1420,
+        1421,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 14721.57,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        start, end = ansi_match.span()\n        result.append(text[visible_chars:start])\n        visible_chars += start - visible_chars\n        result.append(text[start:end])\n        if visible_chars >= n:\n            return ''.join(result)\n        text = text[end:]\n        ansi_match = _ansi_re.search(text)\n    result.append(text[:n - visible_chars])\n    return ''.join(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "1983dff9995ed64c426bbdb4f653dbf770d69f8f26acf4995c78676ef3a1b5c5": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_escape = _ansi_re.match(text)\n    while visible_chars < n and text:\n        if ansi_escape:\n            result.append(ansi_escape.group(0))\n            text = text[ansi_escape.end():]\n            ansi_escape = _ansi_re.match(text)\n        else:\n            result.append(text[0])\n            text = text[1:]\n            visible_chars += 1\n    return ''.join(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00588",
+      "latent://L_00596",
+      "latent://L_00586",
+      "latent://L_00594",
+      "latent://L_00589",
+      "latent://L_00597",
+      "latent://L_00593",
+      "latent://L_00585",
+      "latent://L_00584",
+      "latent://L_00591",
+      "latent://L_00592",
+      "latent://L_00590"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00588": 1.986804,
+      "latent://L_00596": 1.986804,
+      "latent://L_00586": 1.986804,
+      "latent://L_00594": 1.986804,
+      "latent://L_00589": 1.795673,
+      "latent://L_00597": 1.795673,
+      "latent://L_00593": 1.795673,
+      "latent://L_00585": 1.5625,
+      "latent://L_00584": 1.518045,
+      "latent://L_00591": 0.6875,
+      "latent://L_00592": 0.6875,
+      "latent://L_00590": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        270,
+        0.686527
+      ],
+      [
+        270,
+        377,
+        0.686527
+      ],
+      [
+        377,
+        572,
+        0.686527
+      ],
+      [
+        572,
+        592,
+        0.686527
+      ],
+      [
+        592,
+        796,
+        0.58538
+      ],
+      [
+        796,
+        858,
+        0.58538
+      ],
+      [
+        858,
+        902,
+        0.58538
+      ],
+      [
+        902,
+        1072,
+        0.446287
+      ],
+      [
+        1072,
+        1175,
+        0.417423
+      ],
+      [
+        1175,
+        1191,
+        -0.374693
+      ],
+      [
+        1191,
+        1200,
+        -0.374693
+      ],
+      [
+        1200,
+        1203,
+        -0.374693
+      ],
+      [
+        1510,
+        1518,
+        0.686527
+      ],
+      [
+        1518,
+        1526,
+        0.686527
+      ],
+      [
+        1526,
+        1534,
+        0.686527
+      ],
+      [
+        1534,
+        1542,
+        0.686527
+      ],
+      [
+        1542,
+        1550,
+        0.58538
+      ],
+      [
+        1550,
+        1558,
+        0.58538
+      ],
+      [
+        1558,
+        1566,
+        0.58538
+      ],
+      [
+        1566,
+        1574,
+        0.446287
+      ],
+      [
+        1574,
+        1582,
+        0.417423
+      ],
+      [
+        1582,
+        1590,
+        -0.374693
+      ],
+      [
+        1590,
+        1597,
+        -0.374693
+      ],
+      [
+        1597,
+        1598,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 11876.22,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_escape = _ansi_re.match(text)\n    while visible_chars < n and text:\n        if ansi_escape:\n            result.append(ansi_escape.group(0))\n            text = text[ansi_escape.end():]\n            ansi_escape = _ansi_re.match(text)\n        else:\n            result.append(text[0])\n            text = text[1:]\n            visible_chars += 1\n    return ''.join(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "75577ebe469f613f7ba345339bb3979534c1719741332e2b99f14bf67c7c9a4e": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        start, end = ansi_match.span()\n        result.append(text[visible_chars:start])\n        visible_chars += start - visible_chars\n        result.append(text[start:end])\n        if visible_chars >= n:\n            return ''.join(result)\n        text = text[end:]\n        ansi_match = _ansi_re.search(text)\n    result.append(text[:n - visible_chars])\n    return ''.join(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00588",
+      "latent://L_00596",
+      "latent://L_00599",
+      "latent://L_00586",
+      "latent://L_00594",
+      "latent://L_00589",
+      "latent://L_00597",
+      "latent://L_00600",
+      "latent://L_00593",
+      "latent://L_00585",
+      "latent://L_00584",
+      "latent://L_00591",
+      "latent://L_00592",
+      "latent://L_00590"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00588": 1.986804,
+      "latent://L_00596": 1.986804,
+      "latent://L_00599": 1.986804,
+      "latent://L_00586": 1.986804,
+      "latent://L_00594": 1.986804,
+      "latent://L_00589": 1.795673,
+      "latent://L_00597": 1.795673,
+      "latent://L_00600": 1.795673,
+      "latent://L_00593": 1.795673,
+      "latent://L_00585": 1.5625,
+      "latent://L_00584": 1.518045,
+      "latent://L_00591": 0.6875,
+      "latent://L_00592": 0.6875,
+      "latent://L_00590": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        270,
+        0.686527
+      ],
+      [
+        270,
+        377,
+        0.686527
+      ],
+      [
+        377,
+        491,
+        0.686527
+      ],
+      [
+        491,
+        686,
+        0.686527
+      ],
+      [
+        686,
+        706,
+        0.686527
+      ],
+      [
+        706,
+        910,
+        0.58538
+      ],
+      [
+        910,
+        972,
+        0.58538
+      ],
+      [
+        972,
+        1041,
+        0.58538
+      ],
+      [
+        1041,
+        1085,
+        0.58538
+      ],
+      [
+        1085,
+        1255,
+        0.446287
+      ],
+      [
+        1255,
+        1358,
+        0.417423
+      ],
+      [
+        1358,
+        1374,
+        -0.374693
+      ],
+      [
+        1374,
+        1383,
+        -0.374693
+      ],
+      [
+        1383,
+        1386,
+        -0.374693
+      ],
+      [
+        1693,
+        1701,
+        0.686527
+      ],
+      [
+        1701,
+        1709,
+        0.686527
+      ],
+      [
+        1709,
+        1717,
+        0.686527
+      ],
+      [
+        1717,
+        1725,
+        0.686527
+      ],
+      [
+        1725,
+        1733,
+        0.686527
+      ],
+      [
+        1733,
+        1741,
+        0.58538
+      ],
+      [
+        1741,
+        1749,
+        0.58538
+      ],
+      [
+        1749,
+        1757,
+        0.58538
+      ],
+      [
+        1757,
+        1765,
+        0.58538
+      ],
+      [
+        1765,
+        1773,
+        0.446287
+      ],
+      [
+        1773,
+        1781,
+        0.417423
+      ],
+      [
+        1781,
+        1789,
+        -0.374693
+      ],
+      [
+        1789,
+        1796,
+        -0.374693
+      ],
+      [
+        1796,
+        1797,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 14943.14,
+    "code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    if n <= 0:\n        return ''\n    visible_chars = 0\n    result = []\n    ansi_match = _ansi_re.search(text)\n    while ansi_match:\n        start, end = ansi_match.span()\n        result.append(text[visible_chars:start])\n        visible_chars += start - visible_chars\n        result.append(text[start:end])\n        if visible_chars >= n:\n            return ''.join(result)\n        text = text[end:]\n        ansi_match = _ansi_re.search(text)\n    result.append(text[:n - visible_chars])\n    return ''.join(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
