@@ -1,0 +1,23 @@
+{
+  "a096a4c0959ea8c2cfe7b5e6f2354060c47585bdd31e9fa4c302a1139ecbcedb": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining_elements = n - i - 1\n        while comb(remaining_elements, r - i - 1) <= index:\n            index -= comb(remaining_elements, r - i - 1)\n            remaining_elements -= 1\n        result.append(iterable[n - remaining_elements - 1])\n    return tuple(result)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        remaining_elements = n - i - 1\n        while comb(remaining_elements, r - i - 1) <= index:\n            index -= comb(remaining_elements, r - i - 1)\n            remaining_elements -= 1\n        result.append(iterable[n - remaining_elements - 1])\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 9802.64,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
+  }
+}
