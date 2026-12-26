@@ -256,8 +256,32 @@
         "unsat_core": [],
         "distinguishing_witness": null,
         "distinguishing_outputs": null,
-        "stratum": "2b"
+        "stratum": "2b",
+        "selected_expr": "(max(10, (bits - number)) if (10 < bits) else min(bits, ((number & (-number)) >> 1)))"
       }
     ]
+  },
+  "llm_seam_v13::50c7533133299597401ea45839551c66b7949da195a55a4f1e8116e7b3f1d309": {
+    "ok": true,
+    "fn_name": "_count_righthand_zero_bits",
+    "composed_code": "def _count_righthand_zero_bits(number, bits):\n    temp1 = ((~number) & ((number - 1).bit_length()))\n    return temp1",
+    "seam_reports": [
+      {
+        "var": "temp1",
+        "status": "AMBIGUOUS",
+        "survivor_count": 8,
+        "selected_expr": "((~number) & ((number - 1).bit_length()))",
+        "python_code": "def _count_righthand_zero_bits__temp1(number, bits):\n    return ~number & (number - 1).bit_length()",
+        "distinguishing_witness": {
+          "number": 6,
+          "bits": 3
+        },
+        "unsat_core": [],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": true,
+    "cache_hit": false
   }
 }
