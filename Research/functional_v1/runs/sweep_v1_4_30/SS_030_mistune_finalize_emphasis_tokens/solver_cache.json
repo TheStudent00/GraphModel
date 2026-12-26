@@ -133,5 +133,57 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::aefc55a62feca1d1d88296e83068127605a9cb04f09ea38830e2a7cd7c401445": {
+    "ok": false,
+    "fn_name": "finalize_emphasis_tokens",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "has_emphasis",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "merged_tokens",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "coalesced_tokens",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::ae195ab9bb4ea7f7b5e1a712d35ef44910307de9740753328d4fcd50465bfd33": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens"
   }
 }
