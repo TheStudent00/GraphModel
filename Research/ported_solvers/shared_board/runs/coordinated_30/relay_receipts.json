@@ -1,0 +1,94 @@
+{
+  "relay_1_sypet_to_eusolver": {
+    "winner": "eusolver",
+    "cycle": 1,
+    "used_board_term_ids": [
+      "term_1_sypet",
+      "term_2_sypet"
+    ],
+    "exported_terms": [
+      {
+        "id": "term_1_sypet",
+        "solver": "sypet",
+        "expr": "_EncodedPacket(s).pack_tag()",
+        "solved": 3
+      },
+      {
+        "id": "term_2_sypet",
+        "solver": "sypet",
+        "expr": "_SlugToken(s).finalize_slug()",
+        "solved": 3
+      }
+    ],
+    "final_code": "def route_format(s):\n    if (s.startswith('enc:')):\n        return (_EncodedPacket(s).pack_tag())\n    else:\n        return (_SlugToken(s).finalize_slug())\n"
+  },
+  "relay_2_mfs_to_eusolver": {
+    "winner": "eusolver",
+    "cycle": 1,
+    "used_board_term_ids": [
+      "term_1_mfs",
+      "term_2_mfs"
+    ],
+    "exported_terms": [
+      {
+        "id": "term_1_mfs",
+        "solver": "mfs",
+        "expr": "(0.3 * r) + (0.59 * g) + (0.11 * b)",
+        "solved": 4
+      },
+      {
+        "id": "term_2_mfs",
+        "solver": "mfs",
+        "expr": "(0.5 * r) - (0.25 * g) + (0.75 * b)",
+        "solved": 4
+      }
+    ],
+    "final_code": "def piecewise_blend(flag, r, g, b):\n    if flag:\n        return ((0.3 * r) + (0.59 * g) + (0.11 * b))\n    else:\n        return ((0.5 * r) - (0.25 * g) + (0.75 * b))\n"
+  },
+  "relay_4_reverse_order_cycle2": {
+    "winner": "eusolver",
+    "cycle": 2,
+    "used_board_term_ids": [
+      "term_1_mfs",
+      "term_2_mfs"
+    ],
+    "cycle_summary": [
+      {
+        "cycle": 1,
+        "steps": [
+          {
+            "solver": "eusolver",
+            "pool_passed": 6,
+            "exported_terms": 0
+          },
+          {
+            "solver": "sypet",
+            "pool_passed": null,
+            "exported_terms": 0
+          },
+          {
+            "solver": "hoogle_plus",
+            "pool_passed": null,
+            "exported_terms": 0
+          },
+          {
+            "solver": "mfs",
+            "pool_passed": null,
+            "exported_terms": 2
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "steps": [
+          {
+            "solver": "eusolver",
+            "pool_passed": 12,
+            "exported_terms": 0
+          }
+        ]
+      }
+    ],
+    "final_code": "def piecewise_sign(x, a, b):\n    if (x < 0):\n        return ((2.5 * a) - (1.25 * b))\n    else:\n        return ((-0.75 * a) + (3.25 * b))\n"
+  }
+}
