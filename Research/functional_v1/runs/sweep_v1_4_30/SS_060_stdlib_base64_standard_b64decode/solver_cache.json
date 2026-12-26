@@ -1,0 +1,14 @@
+{
+  "split::1fa259220ae668f42f80cde166504341bbb47d0d2651293113221daa45e61406": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nimport re\nimport binascii\n\ndef standard_b64decode(s):\n    if isinstance(s, str):\n        s = s.encode('ascii')\n    s = re.sub(b'[^A-Za-z0-9+/=]', b'', s)\n    try:\n        return binascii.b64decode(s)\n    except binascii.Error:\n        raise binascii.Error('Incorrect padding')"
+  },
+  "rung0_struct_v14::c5095107dfb6a07958651eb516f5521a40da0be614773fa26e2aa5defc4956bc": {
+    "ok": false,
+    "fn_name": "standard_b64decode",
+    "error": "unsupported_param_type:s",
+    "seam_reports": []
+  }
+}

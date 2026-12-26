@@ -1,33 +1,33 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 9,
+  "completed_tasks": 10,
   "target_tasks": 30,
-  "distinct_packages": 9,
+  "distinct_packages": 10,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 5,
-  "v1_4_full_pass_pct": 55.6,
-  "vanilla_heldout_pct": 14.4,
-  "v1_4_heldout_pct": 58.8,
-  "v1_4_train_pct": 66.7,
-  "vanilla_total_heldout_passed": 14,
-  "vanilla_total_heldout": 97,
-  "v1_4_total_heldout_passed": 57,
-  "v1_4_total_heldout": 97,
+  "v1_4_full_pass_pct": 50.0,
+  "vanilla_heldout_pct": 16.7,
+  "v1_4_heldout_pct": 56.5,
+  "v1_4_train_pct": 67.5,
+  "vanilla_total_heldout_passed": 18,
+  "vanilla_total_heldout": 108,
+  "v1_4_total_heldout_passed": 61,
+  "v1_4_total_heldout": 108,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 2,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 498.3,
+  "avg_verifier_pool_size": 508.5,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 4,
+      "tasks": 5,
       "full_pass": 3,
-      "van_ho_p": 7,
-      "ho_p": 32,
-      "ho_t": 42
+      "van_ho_p": 11,
+      "ho_p": 36,
+      "ho_t": 53
     },
     "collection_data_transform": {
       "tasks": 3,
@@ -67,11 +67,11 @@
       "ho_t": 31
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 3,
+      "tasks": 4,
       "full_pass": 0,
-      "van_ho_p": 7,
-      "ho_p": 1,
-      "ho_t": 33
+      "van_ho_p": 11,
+      "ho_p": 5,
+      "ho_t": 44
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 1,
@@ -81,7 +81,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 469.77,
+  "total_elapsed_s": 607.23,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1102,6 +1102,129 @@
       },
       "final_code": "def _normalize_extras(result):\n    return (result.strip())",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "package": "sqlparse",
+      "domain": "string_parsing_path",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "complexity": {
+        "ast_op_count_k": 5,
+        "frame_var_count_V": 5,
+        "logical_depth_D": 0,
+        "line_count": 2,
+        "has_branch": false,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "verifier_pool_passed": 468,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 584,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Generator",
+          "IO",
+          "Any"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 3,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.78,
+              0.75,
+              1,
+              -94
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 468,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 137.46
+      },
+      "final_code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "SELECT case when val = 1 then 2 else null end as foo;\ncomment on table actor is 'The actor table.';",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "SELECT case when val = 1 then 2 else null end as foo;",
+            "comment on table actor is 'The actor table.';"
+          ],
+          "got": [
+            "SELECT case when val = 1 then 2 else null end as foo;",
+            "\ncomment on table actor is 'The actor table.';"
+          ]
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "sql": "DECLARE CURSOR \"foo\" AS SELECT 1;\nSELECT 2;",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "DECLARE CURSOR \"foo\" AS SELECT 1;",
+            "SELECT 2;"
+          ],
+          "got": [
+            "DECLARE CURSOR \"foo\" AS SELECT 1;",
+            "\nSELECT 2;"
+          ]
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "sql": "CREATE TEMPORARY TABLE tmp SELECT IF(a=1, a, b) AS o FROM one; SELECT t FROM two",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "CREATE TEMPORARY TABLE tmp SELECT IF(a=1, a, b) AS o FROM one;",
+            "SELECT t FROM two"
+          ],
+          "got": [
+            "CREATE TEMPORARY TABLE tmp SELECT IF(a=1, a, b) AS o FROM one; ",
+            "SELECT t FROM two"
+          ]
+        }
+      ],
       "final_pool_error": null
     }
   ]

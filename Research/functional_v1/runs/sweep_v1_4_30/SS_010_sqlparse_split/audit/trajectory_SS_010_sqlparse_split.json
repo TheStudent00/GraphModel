@@ -1,0 +1,2464 @@
+{
+  "fn_id": "SS_010_sqlparse_split",
+  "package": "sqlparse",
+  "task_node_id": "task::SS_010_sqlparse_split",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 26
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::sqlparse",
+            "score": 0.983348
+          }
+        ],
+        "selected": [
+          "pkg::sqlparse"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_010_sqlparse_split",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_010_sqlparse_split",
+            "score": 0.940261
+          },
+          {
+            "node_id": "obs::SS_010_sqlparse_split::train_io",
+            "score": 0.60975
+          }
+        ],
+        "selected": [
+          "task::SS_010_sqlparse_split",
+          "ctx::SS_010_sqlparse_split",
+          "obs::SS_010_sqlparse_split::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::sqlparse",
+      "task::SS_010_sqlparse_split",
+      "ctx::SS_010_sqlparse_split",
+      "obs::SS_010_sqlparse_split::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00852",
+      "latent://L_00860",
+      "latent://L_00863",
+      "latent://L_00866",
+      "latent://L_00869",
+      "latent://L_00872",
+      "latent://L_00850",
+      "latent://L_00853",
+      "latent://L_00861",
+      "latent://L_00864",
+      "latent://L_00867",
+      "latent://L_00870",
+      "latent://L_00873",
+      "latent://L_00856",
+      "latent://L_00849",
+      "latent://L_00848",
+      "latent://L_00854",
+      "latent://L_00855",
+      "latent://L_00857",
+      "latent://L_00858"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00852": 1.986804,
+      "latent://L_00860": 1.986804,
+      "latent://L_00863": 1.986804,
+      "latent://L_00866": 1.986804,
+      "latent://L_00869": 1.986804,
+      "latent://L_00872": 1.986804,
+      "latent://L_00850": 1.986804,
+      "latent://L_00853": 1.795673,
+      "latent://L_00861": 1.795673,
+      "latent://L_00864": 1.795673,
+      "latent://L_00867": 1.795673,
+      "latent://L_00870": 1.795673,
+      "latent://L_00873": 1.795673,
+      "latent://L_00856": 1.795673,
+      "latent://L_00849": 1.5625,
+      "latent://L_00848": 1.518045,
+      "latent://L_00854": 0.6875,
+      "latent://L_00855": 0.6875,
+      "latent://L_00857": 0.6875,
+      "latent://L_00858": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r0",
+        "latent_id": "latent://L_00851",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r1",
+        "latent_id": "latent://L_00859",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r2",
+        "latent_id": "latent://L_00862",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r3",
+        "latent_id": "latent://L_00865",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r4",
+        "latent_id": "latent://L_00868",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_010_sqlparse_split::r5",
+        "latent_id": "latent://L_00871",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result",
+    "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 0
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00850",
+          "latent://L_00849",
+          "latent://L_00848"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00850": 1.986804,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result\n```",
+        "latent_ids_used": [
+          "latent://L_00850",
+          "latent://L_00849",
+          "latent://L_00848"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00850": 1.986804,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            336,
+            0.686527
+          ],
+          [
+            336,
+            503,
+            0.446287
+          ],
+          [
+            503,
+            652,
+            0.417423
+          ],
+          [
+            749,
+            757,
+            0.686527
+          ],
+          [
+            757,
+            765,
+            0.446287
+          ],
+          [
+            765,
+            773,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 8551.66,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`; ",
+              "grant bar to user1@`myhost`;"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 3,
+          "inputs": {
+            "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "grant foo to user1@`myhost`;",
+            "grant bar to user1@`myhost`;"
+          ],
+          "got": [
+            "grant foo to user1@`myhost`; ",
+            "grant bar to user1@`myhost`;"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 468,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 3,
+          "inputs": {
+            "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "grant foo to user1@`myhost`;",
+            "grant bar to user1@`myhost`;"
+          ],
+          "got": [
+            "grant foo to user1@`myhost`; ",
+            "grant bar to user1@`myhost`;"
+          ]
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r0",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r0",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "split",
+              "node_kind": "function",
+              "reason": "loop_step_candidate",
+              "reasons": [
+                "loop_step_candidate"
+              ],
+              "line_count": 12,
+              "branch_count": 2,
+              "nested_closures": [],
+              "captured_vars": {},
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 14
+            }
+          ],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef split_step(acc_state: list, statement, strip_semicolon: bool) -> list:\n    if isinstance(statement, Statement):\n        sql_str = str(statement)\n        if strip_semicolon and sql_str.endswith(';'):\n            sql_str = sql_str.rstrip(';')\n        acc_state.append(sql_str)\n    return acc_state\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        result = split_step(result, statement, strip_semicolon)\n    return result\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "split",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "statements",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "stripped_statements",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00852",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r0",
+            "latent_id": "latent://L_00851",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements\n```",
+        "latent_ids_used": [
+          "latent://L_00852",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            146,
+            0.686527
+          ],
+          [
+            146,
+            464,
+            0.686527
+          ],
+          [
+            464,
+            567,
+            0.58538
+          ],
+          [
+            567,
+            605,
+            0.58538
+          ],
+          [
+            605,
+            772,
+            0.446287
+          ],
+          [
+            772,
+            921,
+            0.417423
+          ],
+          [
+            921,
+            930,
+            -0.374693
+          ],
+          [
+            930,
+            939,
+            -0.374693
+          ],
+          [
+            1094,
+            1102,
+            0.686527
+          ],
+          [
+            1102,
+            1110,
+            0.686527
+          ],
+          [
+            1110,
+            1118,
+            0.58538
+          ],
+          [
+            1118,
+            1126,
+            0.58538
+          ],
+          [
+            1126,
+            1134,
+            0.446287
+          ],
+          [
+            1134,
+            1142,
+            0.417423
+          ],
+          [
+            1142,
+            1149,
+            -0.374693
+          ],
+          [
+            1149,
+            1156,
+            -0.374693
+          ],
+          [
+            1156,
+            1163,
+            -0.374693
+          ],
+          [
+            1163,
+            1170,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 6513.16,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo =$$bar;SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo =$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo TO$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+            ],
+            "got": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1",
+              "\nselect 2",
+              "\n)"
+            ]
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`",
+              " grant bar to user1@`myhost`"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar",
+            "SELECT bar$$"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r1",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r1",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r0",
+            "latent_id": "latent://L_00851",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r1",
+            "latent_id": "latent://L_00859",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements\n```",
+        "latent_ids_used": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            146,
+            0.686527
+          ],
+          [
+            146,
+            241,
+            0.686527
+          ],
+          [
+            241,
+            559,
+            0.686527
+          ],
+          [
+            559,
+            662,
+            0.58538
+          ],
+          [
+            662,
+            732,
+            0.58538
+          ],
+          [
+            732,
+            770,
+            0.58538
+          ],
+          [
+            770,
+            937,
+            0.446287
+          ],
+          [
+            937,
+            1086,
+            0.417423
+          ],
+          [
+            1086,
+            1095,
+            -0.374693
+          ],
+          [
+            1095,
+            1104,
+            -0.374693
+          ],
+          [
+            1259,
+            1267,
+            0.686527
+          ],
+          [
+            1267,
+            1275,
+            0.686527
+          ],
+          [
+            1275,
+            1283,
+            0.686527
+          ],
+          [
+            1283,
+            1291,
+            0.58538
+          ],
+          [
+            1291,
+            1299,
+            0.58538
+          ],
+          [
+            1299,
+            1307,
+            0.58538
+          ],
+          [
+            1307,
+            1315,
+            0.446287
+          ],
+          [
+            1315,
+            1323,
+            0.417423
+          ],
+          [
+            1323,
+            1330,
+            -0.374693
+          ],
+          [
+            1330,
+            1337,
+            -0.374693
+          ],
+          [
+            1337,
+            1344,
+            -0.374693
+          ],
+          [
+            1344,
+            1351,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 6544.09,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo =$$bar;SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo =$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo TO$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+            ],
+            "got": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1",
+              "\nselect 2",
+              "\n)"
+            ]
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`",
+              " grant bar to user1@`myhost`"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar",
+            "SELECT bar$$"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r2",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r2",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r0",
+            "latent_id": "latent://L_00851",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r1",
+            "latent_id": "latent://L_00859",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r2",
+            "latent_id": "latent://L_00862",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt + ';' for stmt in statements if stmt.strip()]\n    return statements\n```",
+        "latent_ids_used": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            146,
+            0.686527
+          ],
+          [
+            146,
+            241,
+            0.686527
+          ],
+          [
+            241,
+            336,
+            0.686527
+          ],
+          [
+            336,
+            654,
+            0.686527
+          ],
+          [
+            654,
+            757,
+            0.58538
+          ],
+          [
+            757,
+            827,
+            0.58538
+          ],
+          [
+            827,
+            897,
+            0.58538
+          ],
+          [
+            897,
+            935,
+            0.58538
+          ],
+          [
+            935,
+            1102,
+            0.446287
+          ],
+          [
+            1102,
+            1251,
+            0.417423
+          ],
+          [
+            1251,
+            1260,
+            -0.374693
+          ],
+          [
+            1260,
+            1269,
+            -0.374693
+          ],
+          [
+            1424,
+            1432,
+            0.686527
+          ],
+          [
+            1432,
+            1440,
+            0.686527
+          ],
+          [
+            1440,
+            1448,
+            0.686527
+          ],
+          [
+            1448,
+            1456,
+            0.686527
+          ],
+          [
+            1456,
+            1464,
+            0.58538
+          ],
+          [
+            1464,
+            1472,
+            0.58538
+          ],
+          [
+            1472,
+            1480,
+            0.58538
+          ],
+          [
+            1480,
+            1488,
+            0.58538
+          ],
+          [
+            1488,
+            1496,
+            0.446287
+          ],
+          [
+            1496,
+            1504,
+            0.417423
+          ],
+          [
+            1504,
+            1511,
+            -0.374693
+          ],
+          [
+            1511,
+            1518,
+            -0.374693
+          ],
+          [
+            1518,
+            1525,
+            -0.374693
+          ],
+          [
+            1525,
+            1532,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 6725.89,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt + ';' for stmt in statements if stmt.strip()]\n    return statements",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo =$$bar;SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo =$$bar;",
+              "SELECT bar$$;"
+            ]
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$;"
+            ]
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+            ],
+            "got": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;",
+              "\nselect 2;",
+              "\n);"
+            ]
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`;",
+              " grant bar to user1@`myhost`;"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar;",
+            "SELECT bar$$;"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r3",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r3",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt + ';' for stmt in statements if stmt.strip()]\n    return statements"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00866",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00867",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00866": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00867": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r0",
+            "latent_id": "latent://L_00851",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r1",
+            "latent_id": "latent://L_00859",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r2",
+            "latent_id": "latent://L_00862",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r3",
+            "latent_id": "latent://L_00865",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]\n```",
+        "latent_ids_used": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00866",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00867",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00866": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00867": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            146,
+            0.686527
+          ],
+          [
+            146,
+            241,
+            0.686527
+          ],
+          [
+            241,
+            336,
+            0.686527
+          ],
+          [
+            336,
+            432,
+            0.686527
+          ],
+          [
+            432,
+            750,
+            0.686527
+          ],
+          [
+            750,
+            853,
+            0.58538
+          ],
+          [
+            853,
+            923,
+            0.58538
+          ],
+          [
+            923,
+            993,
+            0.58538
+          ],
+          [
+            993,
+            1064,
+            0.58538
+          ],
+          [
+            1064,
+            1102,
+            0.58538
+          ],
+          [
+            1102,
+            1269,
+            0.446287
+          ],
+          [
+            1269,
+            1418,
+            0.417423
+          ],
+          [
+            1418,
+            1427,
+            -0.374693
+          ],
+          [
+            1427,
+            1436,
+            -0.374693
+          ],
+          [
+            1591,
+            1599,
+            0.686527
+          ],
+          [
+            1599,
+            1607,
+            0.686527
+          ],
+          [
+            1607,
+            1615,
+            0.686527
+          ],
+          [
+            1615,
+            1623,
+            0.686527
+          ],
+          [
+            1623,
+            1631,
+            0.686527
+          ],
+          [
+            1631,
+            1639,
+            0.58538
+          ],
+          [
+            1639,
+            1647,
+            0.58538
+          ],
+          [
+            1647,
+            1655,
+            0.58538
+          ],
+          [
+            1655,
+            1663,
+            0.58538
+          ],
+          [
+            1663,
+            1671,
+            0.58538
+          ],
+          [
+            1671,
+            1679,
+            0.446287
+          ],
+          [
+            1679,
+            1687,
+            0.417423
+          ],
+          [
+            1687,
+            1694,
+            -0.374693
+          ],
+          [
+            1694,
+            1701,
+            -0.374693
+          ],
+          [
+            1701,
+            1708,
+            -0.374693
+          ],
+          [
+            1708,
+            1715,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5850.65,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo =$$bar;SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo =$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo TO$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+            ],
+            "got": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1",
+              "\nselect 2",
+              "\n)"
+            ]
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`",
+              " grant bar to user1@`myhost`"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar",
+            "SELECT bar$$"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r4",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r4",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00866",
+          "latent://L_00869",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00867",
+          "latent://L_00870",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00866": 1.986804,
+          "latent://L_00869": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00867": 1.795673,
+          "latent://L_00870": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r0",
+            "latent_id": "latent://L_00851",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r1",
+            "latent_id": "latent://L_00859",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r2",
+            "latent_id": "latent://L_00862",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r3",
+            "latent_id": "latent://L_00865",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_010_sqlparse_split::r4",
+            "latent_id": "latent://L_00868",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]\n```",
+        "latent_ids_used": [
+          "latent://L_00852",
+          "latent://L_00860",
+          "latent://L_00863",
+          "latent://L_00866",
+          "latent://L_00869",
+          "latent://L_00850",
+          "latent://L_00853",
+          "latent://L_00861",
+          "latent://L_00864",
+          "latent://L_00867",
+          "latent://L_00870",
+          "latent://L_00856",
+          "latent://L_00849",
+          "latent://L_00848",
+          "latent://L_00854",
+          "latent://L_00855",
+          "latent://L_00857",
+          "latent://L_00858"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00852": 1.986804,
+          "latent://L_00860": 1.986804,
+          "latent://L_00863": 1.986804,
+          "latent://L_00866": 1.986804,
+          "latent://L_00869": 1.986804,
+          "latent://L_00850": 1.986804,
+          "latent://L_00853": 1.795673,
+          "latent://L_00861": 1.795673,
+          "latent://L_00864": 1.795673,
+          "latent://L_00867": 1.795673,
+          "latent://L_00870": 1.795673,
+          "latent://L_00856": 1.795673,
+          "latent://L_00849": 1.5625,
+          "latent://L_00848": 1.518045,
+          "latent://L_00854": 0.6875,
+          "latent://L_00855": 0.6875,
+          "latent://L_00857": 0.6875,
+          "latent://L_00858": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            146,
+            0.686527
+          ],
+          [
+            146,
+            241,
+            0.686527
+          ],
+          [
+            241,
+            336,
+            0.686527
+          ],
+          [
+            336,
+            432,
+            0.686527
+          ],
+          [
+            432,
+            527,
+            0.686527
+          ],
+          [
+            527,
+            845,
+            0.686527
+          ],
+          [
+            845,
+            948,
+            0.58538
+          ],
+          [
+            948,
+            1018,
+            0.58538
+          ],
+          [
+            1018,
+            1088,
+            0.58538
+          ],
+          [
+            1088,
+            1159,
+            0.58538
+          ],
+          [
+            1159,
+            1229,
+            0.58538
+          ],
+          [
+            1229,
+            1267,
+            0.58538
+          ],
+          [
+            1267,
+            1434,
+            0.446287
+          ],
+          [
+            1434,
+            1583,
+            0.417423
+          ],
+          [
+            1583,
+            1592,
+            -0.374693
+          ],
+          [
+            1592,
+            1601,
+            -0.374693
+          ],
+          [
+            1756,
+            1764,
+            0.686527
+          ],
+          [
+            1764,
+            1772,
+            0.686527
+          ],
+          [
+            1772,
+            1780,
+            0.686527
+          ],
+          [
+            1780,
+            1788,
+            0.686527
+          ],
+          [
+            1788,
+            1796,
+            0.686527
+          ],
+          [
+            1796,
+            1804,
+            0.686527
+          ],
+          [
+            1804,
+            1812,
+            0.58538
+          ],
+          [
+            1812,
+            1820,
+            0.58538
+          ],
+          [
+            1820,
+            1828,
+            0.58538
+          ],
+          [
+            1828,
+            1836,
+            0.58538
+          ],
+          [
+            1836,
+            1844,
+            0.58538
+          ],
+          [
+            1844,
+            1852,
+            0.58538
+          ],
+          [
+            1852,
+            1860,
+            0.446287
+          ],
+          [
+            1860,
+            1868,
+            0.417423
+          ],
+          [
+            1868,
+            1875,
+            -0.374693
+          ],
+          [
+            1875,
+            1882,
+            -0.374693
+          ],
+          [
+            1882,
+            1889,
+            -0.374693
+          ],
+          [
+            1889,
+            1896,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5938.62,
+        "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo =$$bar;SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo =$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "UPDATE SET foo TO$$bar;",
+              "SELECT bar$$"
+            ],
+            "got": [
+              "UPDATE SET foo TO$$bar",
+              "SELECT bar$$"
+            ]
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+            ],
+            "got": [
+              "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1",
+              "\nselect 2",
+              "\n)"
+            ]
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+              "encoding": null,
+              "strip_semicolon": false
+            },
+            "expected": [
+              "grant foo to user1@`myhost`;",
+              "grant bar to user1@`myhost`;"
+            ],
+            "got": [
+              "grant foo to user1@`myhost`",
+              " grant bar to user1@`myhost`"
+            ]
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/sqlparse/sqlparse-0.6.1",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar",
+            "SELECT bar$$"
+          ]
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 206,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+            "encoding": null,
+            "strip_semicolon": false
+          },
+          "expected": [
+            "UPDATE SET foo =$$bar;SELECT bar$$"
+          ],
+          "got": [
+            "UPDATE SET foo =$$bar",
+            "SELECT bar$$"
+          ]
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_010_sqlparse_split::r5",
+        "negative_constraint_node": "neg::SS_010_sqlparse_split::r5",
+        "counterexample_node": "obs::SS_010_sqlparse_split::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt.strip()]"
+        },
+        "node_update": {
+          "node_id": "task::SS_010_sqlparse_split",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "split",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "statements",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "stripped_statements",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:1:t1"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 4,
+    "counterexamples_added": 0,
+    "contrasting_cx_batches": 0,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 3,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.78,
+        0.75,
+        1,
+        -94
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 3,
+      "work_total": 4,
+      "pool_passed": 468,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_010_sqlparse_split",
+    "designation": "node",
+    "super_node_id": "pkg::sqlparse",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_010_sqlparse_split",
+      "obs::SS_010_sqlparse_split::train_io",
+      "hyp::SS_010_sqlparse_split::r0",
+      "obs::SS_010_sqlparse_split::cx_r0",
+      "neg::SS_010_sqlparse_split::r0",
+      "solver::SS_010_sqlparse_split::r0",
+      "neg::SS_010_sqlparse_split::unsat_r0",
+      "solver::SS_010_sqlparse_split::r0_rev1",
+      "hyp::SS_010_sqlparse_split::r1",
+      "obs::SS_010_sqlparse_split::cx_r1",
+      "neg::SS_010_sqlparse_split::r1",
+      "hyp::SS_010_sqlparse_split::r2",
+      "obs::SS_010_sqlparse_split::cx_r2",
+      "neg::SS_010_sqlparse_split::r2",
+      "hyp::SS_010_sqlparse_split::r3",
+      "obs::SS_010_sqlparse_split::cx_r3",
+      "neg::SS_010_sqlparse_split::r3",
+      "hyp::SS_010_sqlparse_split::r4",
+      "obs::SS_010_sqlparse_split::cx_r4",
+      "neg::SS_010_sqlparse_split::r4",
+      "hyp::SS_010_sqlparse_split::r5",
+      "obs::SS_010_sqlparse_split::cx_r5",
+      "neg::SS_010_sqlparse_split::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.020012,
+      -0.097304,
+      -0.056949,
+      -0.088422,
+      0.079809,
+      -0.1378,
+      0.054739,
+      -0.070959,
+      0.018849,
+      0.100332,
+      -0.008277,
+      0.074788,
+      -0.051146,
+      0.04843,
+      -0.091579,
+      0.115449,
+      -0.025116,
+      -0.037641,
+      -0.002034,
+      -0.004529,
+      0.129989,
+      0.084661,
+      -0.161366,
+      0.070979,
+      0.04216,
+      0.08057,
+      -0.023629,
+      0.037678,
+      0.049227,
+      0.053968,
+      -0.141816,
+      0.239899,
+      -0.023239,
+      -0.068114,
+      0.037301,
+      0.022342,
+      -0.005535,
+      0.098551,
+      0.401419,
+      -0.095306,
+      0.058954,
+      -0.092247,
+      -0.032043,
+      0.153654,
+      -0.027171,
+      -0.165255,
+      0.108154,
+      -0.027976,
+      -0.417037,
+      -0.092759,
+      0.19327,
+      0.02318,
+      0.016624,
+      -0.007886,
+      -0.052119,
+      0.215329,
+      0.166689,
+      -0.267489,
+      -0.262852,
+      -0.049403,
+      -0.196276,
+      0.036469,
+      -0.080387,
+      -0.035454
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_010_sqlparse_split",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "561ffca846f46a8e9f3a0fbde3e03042f7bd8351fdbe3383f2b0027713237d46"
+    ],
+    "anchor_summary": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
