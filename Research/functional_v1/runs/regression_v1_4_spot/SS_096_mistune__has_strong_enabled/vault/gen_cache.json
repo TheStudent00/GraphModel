@@ -169,5 +169,815 @@
       ]
     ],
     "elapsed_ms": 49139.47
+  },
+  "95a728b56b07a99aaa510ef0b4442f69436d0f786cf68f3b2398cff91c6a65f7": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"opener_token\",\n      \"inputs\": {\n        \"opener_index\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_val\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"opener_index\": 1\n          },\n          \"expected\": \"**\"\n        }\n      ]\n    },\n    {\n      \"var\": \"closer_token\",\n      \"inputs\": {\n        \"closer_index\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_val\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"closer_index\": 3\n          },\n          \"expected\": \"**\"\n        }\n      ]\n    },\n    {\n      \"var\": \"opener_closer_match\",\n      \"inputs\": {\n        \"opener_token\": \"str\",\n        \"closer_token\": \"str\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"eq\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"opener_token\": \"**\",\n            \"closer_token\": \"**\"\n          },\n          \"expected\": true\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"opener_closer_match\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00618",
+      "latent://L_00614",
+      "latent://L_00612",
+      "latent://L_00615",
+      "latent://L_00623",
+      "latent://L_00611",
+      "latent://L_00616",
+      "latent://L_00610",
+      "latent://L_00617",
+      "latent://L_00620",
+      "latent://L_00621",
+      "latent://L_00622",
+      "latent://L_00619"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00618": 1.986804,
+      "latent://L_00614": 1.986804,
+      "latent://L_00612": 1.986804,
+      "latent://L_00615": 1.795673,
+      "latent://L_00623": 1.795673,
+      "latent://L_00611": 1.5625,
+      "latent://L_00616": 1.5625,
+      "latent://L_00610": 1.518045,
+      "latent://L_00617": 1.273397,
+      "latent://L_00620": 0.6875,
+      "latent://L_00621": 0.6875,
+      "latent://L_00622": 0.6875,
+      "latent://L_00619": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        258,
+        0.686527
+      ],
+      [
+        258,
+        371,
+        0.686527
+      ],
+      [
+        371,
+        722,
+        0.686527
+      ],
+      [
+        722,
+        809,
+        0.58538
+      ],
+      [
+        809,
+        862,
+        0.58538
+      ],
+      [
+        862,
+        1342,
+        0.446287
+      ],
+      [
+        1342,
+        1351,
+        0.446287
+      ],
+      [
+        1351,
+        1465,
+        0.417423
+      ],
+      [
+        1465,
+        1546,
+        0.241688
+      ],
+      [
+        1546,
+        1555,
+        -0.374693
+      ],
+      [
+        1555,
+        1558,
+        -0.374693
+      ],
+      [
+        1878,
+        1886,
+        0.686527
+      ],
+      [
+        1886,
+        1894,
+        0.686527
+      ],
+      [
+        1894,
+        1902,
+        0.686527
+      ],
+      [
+        1902,
+        1910,
+        0.58538
+      ],
+      [
+        1910,
+        1918,
+        0.58538
+      ],
+      [
+        1918,
+        1926,
+        0.446287
+      ],
+      [
+        1926,
+        1933,
+        0.446287
+      ],
+      [
+        1933,
+        1941,
+        0.417423
+      ],
+      [
+        1941,
+        1949,
+        0.241688
+      ],
+      [
+        1949,
+        1956,
+        -0.374693
+      ],
+      [
+        1956,
+        1963,
+        -0.374693
+      ],
+      [
+        1963,
+        1970,
+        -0.374693
+      ],
+      [
+        1970,
+        1971,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 25602.35
+  },
+  "67626915451b61e357c00c81decd754567ed7b3ea457f44e07fe75787d17b246": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''\n```",
+    "latent_ids_used": [
+      "latent://L_00618",
+      "latent://L_00614",
+      "latent://L_00612",
+      "latent://L_00615",
+      "latent://L_00623",
+      "latent://L_00611",
+      "latent://L_00616",
+      "latent://L_00610",
+      "latent://L_00617",
+      "latent://L_00620",
+      "latent://L_00621",
+      "latent://L_00622",
+      "latent://L_00624",
+      "latent://L_00625",
+      "latent://L_00626",
+      "latent://L_00619"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00618": 1.986804,
+      "latent://L_00614": 1.986804,
+      "latent://L_00612": 1.986804,
+      "latent://L_00615": 1.795673,
+      "latent://L_00623": 1.795673,
+      "latent://L_00611": 1.5625,
+      "latent://L_00616": 1.5625,
+      "latent://L_00610": 1.518045,
+      "latent://L_00617": 1.273397,
+      "latent://L_00620": 0.6875,
+      "latent://L_00621": 0.6875,
+      "latent://L_00622": 0.6875,
+      "latent://L_00624": 0.6875,
+      "latent://L_00625": 0.6875,
+      "latent://L_00626": 0.6875,
+      "latent://L_00619": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        259,
+        0.686527
+      ],
+      [
+        259,
+        372,
+        0.686527
+      ],
+      [
+        372,
+        723,
+        0.686527
+      ],
+      [
+        723,
+        810,
+        0.58538
+      ],
+      [
+        810,
+        863,
+        0.58538
+      ],
+      [
+        863,
+        1343,
+        0.446287
+      ],
+      [
+        1343,
+        1352,
+        0.446287
+      ],
+      [
+        1352,
+        1466,
+        0.417423
+      ],
+      [
+        1466,
+        1547,
+        0.241688
+      ],
+      [
+        1547,
+        1556,
+        -0.374693
+      ],
+      [
+        1556,
+        1565,
+        -0.374693
+      ],
+      [
+        1934,
+        1942,
+        0.686527
+      ],
+      [
+        1942,
+        1950,
+        0.686527
+      ],
+      [
+        1950,
+        1958,
+        0.686527
+      ],
+      [
+        1958,
+        1966,
+        0.58538
+      ],
+      [
+        1966,
+        1974,
+        0.58538
+      ],
+      [
+        1974,
+        1982,
+        0.446287
+      ],
+      [
+        1982,
+        1989,
+        0.446287
+      ],
+      [
+        1989,
+        1997,
+        0.417423
+      ],
+      [
+        1997,
+        2005,
+        0.241688
+      ],
+      [
+        2005,
+        2012,
+        -0.374693
+      ],
+      [
+        2012,
+        2019,
+        -0.374693
+      ],
+      [
+        2019,
+        2026,
+        -0.374693
+      ],
+      [
+        2026,
+        2033,
+        -0.374693
+      ],
+      [
+        2033,
+        2040,
+        -0.374693
+      ],
+      [
+        2040,
+        2047,
+        -0.374693
+      ],
+      [
+        2047,
+        2048,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 8379.29,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "d4304c5ed9e145e99ceb40748a33d2c4a52ebc53b286f8dd46f92ede66d5dd8d": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''\n```",
+    "latent_ids_used": [
+      "latent://L_00618",
+      "latent://L_00614",
+      "latent://L_00628",
+      "latent://L_00612",
+      "latent://L_00615",
+      "latent://L_00629",
+      "latent://L_00623",
+      "latent://L_00611",
+      "latent://L_00616",
+      "latent://L_00610",
+      "latent://L_00617",
+      "latent://L_00620",
+      "latent://L_00621",
+      "latent://L_00622",
+      "latent://L_00624",
+      "latent://L_00625",
+      "latent://L_00626",
+      "latent://L_00619"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00618": 1.986804,
+      "latent://L_00614": 1.986804,
+      "latent://L_00628": 1.986804,
+      "latent://L_00612": 1.986804,
+      "latent://L_00615": 1.795673,
+      "latent://L_00629": 1.795673,
+      "latent://L_00623": 1.795673,
+      "latent://L_00611": 1.5625,
+      "latent://L_00616": 1.5625,
+      "latent://L_00610": 1.518045,
+      "latent://L_00617": 1.273397,
+      "latent://L_00620": 0.6875,
+      "latent://L_00621": 0.6875,
+      "latent://L_00622": 0.6875,
+      "latent://L_00624": 0.6875,
+      "latent://L_00625": 0.6875,
+      "latent://L_00626": 0.6875,
+      "latent://L_00619": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        259,
+        0.686527
+      ],
+      [
+        259,
+        372,
+        0.686527
+      ],
+      [
+        372,
+        485,
+        0.686527
+      ],
+      [
+        485,
+        836,
+        0.686527
+      ],
+      [
+        836,
+        923,
+        0.58538
+      ],
+      [
+        923,
+        1010,
+        0.58538
+      ],
+      [
+        1010,
+        1063,
+        0.58538
+      ],
+      [
+        1063,
+        1543,
+        0.446287
+      ],
+      [
+        1543,
+        1552,
+        0.446287
+      ],
+      [
+        1552,
+        1666,
+        0.417423
+      ],
+      [
+        1666,
+        1747,
+        0.241688
+      ],
+      [
+        1747,
+        1756,
+        -0.374693
+      ],
+      [
+        1756,
+        1765,
+        -0.374693
+      ],
+      [
+        2134,
+        2142,
+        0.686527
+      ],
+      [
+        2142,
+        2150,
+        0.686527
+      ],
+      [
+        2150,
+        2158,
+        0.686527
+      ],
+      [
+        2158,
+        2166,
+        0.686527
+      ],
+      [
+        2166,
+        2174,
+        0.58538
+      ],
+      [
+        2174,
+        2182,
+        0.58538
+      ],
+      [
+        2182,
+        2190,
+        0.58538
+      ],
+      [
+        2190,
+        2198,
+        0.446287
+      ],
+      [
+        2198,
+        2205,
+        0.446287
+      ],
+      [
+        2205,
+        2213,
+        0.417423
+      ],
+      [
+        2213,
+        2221,
+        0.241688
+      ],
+      [
+        2221,
+        2228,
+        -0.374693
+      ],
+      [
+        2228,
+        2235,
+        -0.374693
+      ],
+      [
+        2235,
+        2242,
+        -0.374693
+      ],
+      [
+        2242,
+        2249,
+        -0.374693
+      ],
+      [
+        2249,
+        2256,
+        -0.374693
+      ],
+      [
+        2256,
+        2263,
+        -0.374693
+      ],
+      [
+        2263,
+        2264,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 8431.65,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "eaf33f7d74285c6528800dc16b2a7173070e1632045eaebad5b31d7a5bdcbda5": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''\n```",
+    "latent_ids_used": [
+      "latent://L_00618",
+      "latent://L_00614",
+      "latent://L_00628",
+      "latent://L_00631",
+      "latent://L_00612",
+      "latent://L_00615",
+      "latent://L_00629",
+      "latent://L_00632",
+      "latent://L_00623",
+      "latent://L_00611",
+      "latent://L_00616",
+      "latent://L_00610",
+      "latent://L_00617",
+      "latent://L_00620",
+      "latent://L_00621",
+      "latent://L_00622",
+      "latent://L_00624",
+      "latent://L_00625",
+      "latent://L_00626",
+      "latent://L_00619"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00618": 1.986804,
+      "latent://L_00614": 1.986804,
+      "latent://L_00628": 1.986804,
+      "latent://L_00631": 1.986804,
+      "latent://L_00612": 1.986804,
+      "latent://L_00615": 1.795673,
+      "latent://L_00629": 1.795673,
+      "latent://L_00632": 1.795673,
+      "latent://L_00623": 1.795673,
+      "latent://L_00611": 1.5625,
+      "latent://L_00616": 1.5625,
+      "latent://L_00610": 1.518045,
+      "latent://L_00617": 1.273397,
+      "latent://L_00620": 0.6875,
+      "latent://L_00621": 0.6875,
+      "latent://L_00622": 0.6875,
+      "latent://L_00624": 0.6875,
+      "latent://L_00625": 0.6875,
+      "latent://L_00626": 0.6875,
+      "latent://L_00619": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        259,
+        0.686527
+      ],
+      [
+        259,
+        372,
+        0.686527
+      ],
+      [
+        372,
+        485,
+        0.686527
+      ],
+      [
+        485,
+        598,
+        0.686527
+      ],
+      [
+        598,
+        949,
+        0.686527
+      ],
+      [
+        949,
+        1036,
+        0.58538
+      ],
+      [
+        1036,
+        1123,
+        0.58538
+      ],
+      [
+        1123,
+        1210,
+        0.58538
+      ],
+      [
+        1210,
+        1263,
+        0.58538
+      ],
+      [
+        1263,
+        1743,
+        0.446287
+      ],
+      [
+        1743,
+        1752,
+        0.446287
+      ],
+      [
+        1752,
+        1866,
+        0.417423
+      ],
+      [
+        1866,
+        1947,
+        0.241688
+      ],
+      [
+        1947,
+        1956,
+        -0.374693
+      ],
+      [
+        1956,
+        1965,
+        -0.374693
+      ],
+      [
+        2334,
+        2342,
+        0.686527
+      ],
+      [
+        2342,
+        2350,
+        0.686527
+      ],
+      [
+        2350,
+        2358,
+        0.686527
+      ],
+      [
+        2358,
+        2366,
+        0.686527
+      ],
+      [
+        2366,
+        2374,
+        0.686527
+      ],
+      [
+        2374,
+        2382,
+        0.58538
+      ],
+      [
+        2382,
+        2390,
+        0.58538
+      ],
+      [
+        2390,
+        2398,
+        0.58538
+      ],
+      [
+        2398,
+        2406,
+        0.58538
+      ],
+      [
+        2406,
+        2414,
+        0.446287
+      ],
+      [
+        2414,
+        2421,
+        0.446287
+      ],
+      [
+        2421,
+        2429,
+        0.417423
+      ],
+      [
+        2429,
+        2437,
+        0.241688
+      ],
+      [
+        2437,
+        2444,
+        -0.374693
+      ],
+      [
+        2444,
+        2451,
+        -0.374693
+      ],
+      [
+        2451,
+        2458,
+        -0.374693
+      ],
+      [
+        2458,
+        2465,
+        -0.374693
+      ],
+      [
+        2465,
+        2472,
+        -0.374693
+      ],
+      [
+        2472,
+        2479,
+        -0.374693
+      ],
+      [
+        2479,
+        2480,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 8586.06,
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index < 0 or closer_index < 0 or opener_index >= len(parts) or (closer_index >= len(parts)):\n        raise IndexError('Index out of range')\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    return opener_token == closer_token and opener_token != ''",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, Dict, List"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
