@@ -75,30 +75,38 @@ class TestUniversalSolver(unittest.TestCase):
         self.assertIn("step4(", res.best_expr or "")
 
     def test_3_tygar_refines_coarse_place_on_typeerror(self) -> None:
+        # Depth-1 coarse transition raises TypeError on str; TyGar must split Text -> str, bytes, bytearray
+        # and block the invalid edge so Round 1 solves via the 2-step concrete str->list->int chain!
         def bad_on_str(x):
-            if not isinstance(x, list):
-                raise TypeError("list required")
+            if not isinstance(x, bytes):
+                raise TypeError("bytes required")
             return len(x) + 100
 
-        def good_on_str(x):
+        def str_to_chars(x: str) -> list:
             if not isinstance(x, str):
                 raise TypeError("str required")
-            return len(x) + 5
+            return list(x)
+
+        def chars_score(xs: list) -> int:
+            if not isinstance(xs, list):
+                raise TypeError("list required")
+            return len(xs) + 5
 
         traces = [
             {"inputs": {"x": "abc"}, "expected": 8},
             {"inputs": {"x": "hello"}, "expected": 10},
         ]
         u = CallableUniverse()
-        u._wrap_python_callable("nom_a_bad", bad_on_str, "bad_on_str", "nominated")
-        u._wrap_python_callable("nom_b_good", good_on_str, "good_on_str", "nominated")
-        u.namespace.update({"bad_on_str": bad_on_str, "good_on_str": good_on_str})
-        net = SyPetTyGarNet(u, config=SyPetConfig(max_depth=2, max_sketches_per_depth=1, max_tygar_refinements=4, allow_clone_transitions=False))
+        u._wrap_python_callable("nom_bad_on_str", bad_on_str, "bad_on_str", "nominated")
+        u._wrap_python_callable("nom_str_to_chars", str_to_chars, "str_to_chars", "nominated")
+        u._wrap_python_callable("nom_chars_score", chars_score, "chars_score", "nominated")
+        u.namespace.update({"bad_on_str": bad_on_str, "str_to_chars": str_to_chars, "chars_score": chars_score})
+        net = SyPetTyGarNet(u, config=SyPetConfig(max_depth=3, max_sketches_per_depth=8, max_tygar_refinements=4, allow_clone_transitions=False))
         res = net.synthesize(["x"], traces)
-        self.assertTrue(res.solved)
-        self.assertEqual(res.best_expr, "good_on_str(x)")
+        self.assertTrue(res.solved, f"Expected TyGar refined solve, got {res}")
+        self.assertEqual(res.best_expr, "chars_score(str_to_chars(x))")
         self.assertGreaterEqual(res.tygar_refinements, 1)
-        self.assertTrue(any("Text" in s or "Any" in s for s in res.places_split))
+        self.assertTrue(any("Text" in s for s in res.places_split), f"Expected Text split, got {res.places_split}")
 
     def test_4_eusolver_nested_three_way_decision_tree(self) -> None:
         # Three distinct branches requiring nested if / elif / else mechanically via ID3!

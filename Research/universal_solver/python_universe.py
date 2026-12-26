@@ -457,7 +457,7 @@ class CallableUniverse:
             CallableSpec("op_bit_and", operator.and_, ("int", "int"), "int", "({0} & {1})", "operator", 2, 2, commutative=True),
             CallableSpec("op_bit_or", operator.or_, ("int", "int"), "int", "({0} | {1})", "operator", 2, 2, commutative=True),
             CallableSpec("op_bit_xor", operator.xor, ("int", "int"), "int", "({0} ^ {1})", "operator", 2, 2, commutative=True),
-            CallableSpec("op_bit_not", operator.invert, ("int",), "int", "(~{0})", "operator", 1, 1),
+            CallableSpec("op_bit_not", lambda a: (~a) if type(a) is int else (_ for _ in ()).throw(TypeError("int")), ("int",), "int", "(~{0})", "operator", 1, 1),
             CallableSpec("op_lshift", _safe_lshift, ("int", "int"), "int", "({0} << {1})", "operator", 2, 2),
             CallableSpec("op_rshift", _safe_rshift, ("int", "int"), "int", "({0} >> {1})", "operator", 2, 2),
             CallableSpec("op_min2", min, ("Number", "Number"), "Number", "min({0}, {1})", "builtin", 2, 2, commutative=True),
