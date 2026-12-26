@@ -383,6 +383,8 @@ class CallableSpec:
         try:
             res = self.callable_obj(*args, **(kwargs or {}))
             return True, res, None
+        except SystemExit as exc:
+            return False, None, f"SystemExit: {exc}"
         except Exception as exc:
             return False, None, f"{type(exc).__name__}: {exc}"
 
@@ -393,6 +395,9 @@ _UNSAFE_CALLABLE_NAMES: Set[str] = {
     "help", "print", "__import__", "globals", "locals", "vars", "delattr", "setattr",
     "system", "popen", "remove", "unlink", "rmdir", "rmtree", "kill", "fork", "spawn",
     "run", "Popen", "call", "check_call", "check_output", "sleep",
+    "main", "prcal", "prmonth", "prweek", "pprint", "pp", "interact", "test", "edit",
+    "setlocale", "setfirstweekday", "resetwarnings", "simplefilter", "filterwarnings",
+    "urlopen", "urlretrieve", "urlcleanup", "build_opener", "install_opener",
 }
 
 _SAFE_STDLIB_MODULES_FOR_REFLECTION: Set[str] = {
