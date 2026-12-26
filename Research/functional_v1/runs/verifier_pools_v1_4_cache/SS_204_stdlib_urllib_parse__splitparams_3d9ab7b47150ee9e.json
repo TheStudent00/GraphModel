@@ -1,0 +1,7817 @@
+{
+  "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+  "verifier_pool": [
+    {
+      "inputs": {
+        "url": "hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worl",
+          "hello world"
+        ]
+      },
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "url": "a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_c"
+        ]
+      },
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "url": "  "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " ",
+          "  "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " -b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " -b_",
+          " -b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " .b?x=1./"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " .b?x=1./",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " .hello world._.c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " .hello world._.",
+          " .hello world._.c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " :x=1:foo://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " :x=1:foo://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " @foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " @foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " a-b_",
+          " a-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " foo/bar/baz.py "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " foo/bar/baz.py ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " hello worl",
+          " hello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " https://example.com/a/b?x=1 "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " https://example.com/a/b?x=1 ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " wo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " w",
+          " wo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " worl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " wor",
+          " worl"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          " "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "-"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "0"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "0"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          ":"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "?"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\n"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "\n"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "b"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "d"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "d"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "f"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "f"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "l"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "l"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "o"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "o"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "s"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "s"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "x"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "x"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "${API_TOKEN}@host.test"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "${API_TOKEN}@host.tes",
+          "${API_TOKEN}@host.test"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "**"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "*",
+          "**"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "*a-b_c*"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "*a-b_c",
+          "*a-b_c*"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "*hello world*"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "*hello world",
+          "*hello world*"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-",
+          "-1"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-- "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "--",
+          "-- "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-@https@//example.com/a/b?x=1@a-b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-@https@//example.com/a/b?x=1@a-b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-\nx=1\nhttps://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-\nx=1\nhttps://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-b_",
+          "-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ". ="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ". ",
+          ". ="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".",
+          ".."
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".-b_",
+          ".-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".\n \nhttps://example\nfoo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".\n \nhttps://example\nfoo",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".a-b_c."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".a-b_c",
+          ".a-b_c."
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".com/a/b?x="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".com/a/b?x=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".foo/bar/baz.py."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".foo/bar/baz.py.",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".hello world."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".hello world",
+          ".hello world."
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".oo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".oo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//examp"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//examp",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//example.com/a/b?x=1:https://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//example.com/a/b?x=1:https://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//example.com/a/b?x=1_ _x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//example.com/a/b?x=1_ _x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/\n//example.com/a/b?x=1\nhttps://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/\n//example.com/a/b?x=1\nhttps://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/\nhello world\ncom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/\nhello world\ncom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/a-b_c/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/a-b_c/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/bar/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/bar/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/exa"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/exa",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/exampl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/exampl",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/foo/bar/baz.py/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/foo/bar/baz.py/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/hello world/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/hello world/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "1-hello world-com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "1-hello world-com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "1:b?x=1:::c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "1:b?x=1:::",
+          "1:b?x=1:::c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "1@https://example.com/a/b@foo/bar/baz@="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "1@https://example.com/a/b@foo/bar/baz@=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":-b_",
+          ":-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "://exa"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "://exa",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "://example.com/a/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "://example.com/a/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":\u001b[31m1\u001b[31mhttps://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":\u001b[31m1\u001b[31mhttps://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":a-b_",
+          ":a-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":hello worl",
+          ":hello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":pypy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":pyp",
+          ":pypy"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "=-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "=-b_",
+          "=-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "=.x=1.:.world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "=.x=1.:.worl",
+          "=.x=1.:.world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "=oo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "=oo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "?x"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "?",
+          "?x"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "?\u001b[31ma\u001b[31mfoo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "?\u001b[31ma\u001b[31mfo",
+          "?\u001b[31ma\u001b[31mfoo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "A-B_C"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "A-B_",
+          "A-B_C"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "HTTPS://EXAMPLE.COM/A/B?X=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "HTTPS://EXAMPLE.COM/A/B?X=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\na-b_c\n"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\na-b_c",
+          "\na-b_c\n"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\nhello world\n"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\nhello world",
+          "\nhello world\n"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\ta-b_c\t"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\ta-b_c",
+          "\ta-b_c\t"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\thello world\t"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\thello world",
+          "\thello world\t"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\u001b[31m"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\u001b[31",
+          "\u001b[31m"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "__"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "_",
+          "__"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "___"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "__",
+          "___"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "_ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "_ello worl",
+          "_ello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "_hello world_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "_hello world",
+          "_hello world_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a -b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a -b_",
+          "a -b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ab"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a",
+          "ab"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a- _c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a- _",
+          "a- _c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-",
+          "a-b"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-/b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-/b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-=b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-=b_",
+          "a-=b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-?b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-?b_",
+          "a-?b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-a_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-a_",
+          "a-a_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b",
+          "a-b_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b:/:_::"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b:/:_::",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b@-@b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b@-@b?x=",
+          "a-b@-@b?x=1"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b__"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b__"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_f"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_f"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_p"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_p"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_w"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_w"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_y"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_y"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_:c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_:",
+          "a-b_:c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_b?x=1c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_b?x=1",
+          "a-b_b?x=1c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_baz.pyc"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_baz.py",
+          "a-b_baz.pyc"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_c1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_c",
+          "a-b_c1"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_c?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_c",
+          "a-b_c?"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_c_/_https://example"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_c_/_https://example",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_ca-b_ca-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_ca-b_ca-b_",
+          "a-b_ca-b_ca-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_cb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_cb_",
+          "a-b_cb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_chello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_chello worl",
+          "a-b_chello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_fooc"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_foo",
+          "a-b_fooc"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_https:c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_https:",
+          "a-b_https:c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bb?x=1_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bb?x=1_",
+          "a-bb?x=1_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bc_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bc_",
+          "a-bc_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bpy_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bpy_",
+          "a-bpy_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-btc"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bt",
+          "a-btc"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bx=1_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bx=1_",
+          "a-bx=1_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-c_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-c_",
+          "a-c_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-foo/bar/baz.pyb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-foo/bar/baz.pyb_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-h_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-h_",
+          "a-h_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-o_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-o_",
+          "a-o_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-t_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-t_",
+          "a-t_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-worldb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-worldb_",
+          "a-worldb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a.-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a.-b_",
+          "a.-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a1b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a1b_",
+          "a1b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a:b?x=1:/:a-b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a:b?x=1:/:a-b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a=1&b=2"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a=1&b=",
+          "a=1&b=2"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a?-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a?-b_",
+          "a?-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "aa-b-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "aa-b-b_",
+          "aa-b-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "aab_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "aab_",
+          "aab_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ab\u001b[1;32mcd\u001b[0mef"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ab\u001b[1",
+          "32mcd\u001b[0mef"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "abb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "abb_",
+          "abb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "acom/a/b?x=1-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "acom/a/b?x=1-b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "aexample.com-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "aexample.com-b_",
+          "aexample.com-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ahttps://example.com/a/b?-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ahttps://example.com/a/b?-b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "amb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "amb_",
+          "amb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ample.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ample.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ar/ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ar/ba",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "atb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "atb_",
+          "atb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "az.p"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "az.",
+          "az.p"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b",
+          "ba"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=",
+          "b?x=1"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1.com/a/b?x=1.b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1.com/a/b?x=1.b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1/ /com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1/ /com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1@b?x=1@foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1@b?x=1@foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1_a_:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1_a_",
+          "b?x=1_a_:"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1https://example.com/a/b?a-b_chttps"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1https://example.com/a/b?a-b_chttps",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b_c\nx=1\n="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b_c\nx=1\n",
+          "b_c\nx=1\n="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b_chttps:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b_chttps",
+          "b_chttps:"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar ."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar ",
+          "bar ."
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar/ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar/ba",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar\nx=1\nfoo/bar/baz"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar\nx=1\nfoo/bar/baz",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "barexample.comhttps://example:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "barexample.comhttps://example:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "barhttps:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "barhttps",
+          "barhttps:"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "baz.py foo/bar/baz.py //example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "baz.py foo/bar/baz.py //example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "baz.py.hello world.bar"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "baz.py.hello world.ba",
+          "baz.py.hello world.bar"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "baz.py.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "baz.py.p",
+          "baz.py.py"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c-:-1-a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c-:-1-a-b_",
+          "c-:-1-a-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c/-"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c/-",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c:httpsbar"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c:httpsba",
+          "c:httpsbar"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c\u001b[31mhello world\u001b[31mhello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c\u001b[31mhello world\u001b[31mhell",
+          "c\u001b[31mhello world\u001b[31mhello"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c_c_-_bar"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c_c_-_ba",
+          "c_c_-_bar"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b?x=1.1.https://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b?x=1.1.https://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b?x=1\u001b[31mbar\u001b[31mc\u001b[31mfoo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b?x=1\u001b[31mbar\u001b[31mc\u001b[31mfoo",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b?x=1foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b?x=1foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "d-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "d-b_",
+          "d-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "e.com"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "e.co",
+          "e.com"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ell"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "el",
+          "ell"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ello wo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ello w",
+          "ello wo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ello worl",
+          "ello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "eoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "eoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.com"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.co",
+          "example.com"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.com-c-=-baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.com-c-=-baz.p",
+          "example.com-c-=-baz.py"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.com@https://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.com@https://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.com\u001b[31mfoo/bar/baz.py\u001b[31m "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.com\u001b[31mfoo/bar/baz.py\u001b[31m ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.comexample.compy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.comexample.comp",
+          "example.comexample.compy"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "f-o/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "f-o/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "f1o/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "f1o/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fa-b_coo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fa-b_coo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fcom/a/b?x=1oo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fcom/a/b?x=1oo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fhttpsoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fhttpsoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fmo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fmo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fo//bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fo//bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fob?x=1o/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fob?x=1o/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fol/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fol/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/.ar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/.ar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/a-b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/aar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/aar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/b?ar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/b?ar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/ba-bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/ba-bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/baa-b_cr/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/baa-b_cr/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bapyr/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bapyr/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar-baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar-baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/.az.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/.az.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/:az.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/:az.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/abaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/abaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/b_z.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/b_z.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/ba",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baa.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baa.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bac.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bac.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bahttps:z.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bahttps:z.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bapyz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bapyz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz..py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz..py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.:y"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.:y",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.b?x=1py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.b?x=1py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.p "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.p ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.p_y"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.p_y",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.pcy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.pcy",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.pm"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.pm",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.py com/a/b?x=1 1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.py com/a/b?x=1 1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.py=?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.py=?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.py\nhttps\n?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.py\nhttps\n?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.pyfoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.pyfoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.pyfoo/bar/baz.pyfoo/bar/baz.pyfoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.pyfoo/bar/baz.pyfoo/bar/baz.pyfoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.ry"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.ry",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz\n//example.com/a/b?x=1\n.\nhttps:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz\n//example.com/a/b?x=1\n.\nhttps:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz_https://example.com/a/b?_baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz_https://example.com/a/b?_baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bazdpy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bazdpy",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bazlpy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bazlpy",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bhelloaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bhelloaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bhttps:az.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bhttps:az.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/com/a/b?x=1baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/com/a/b?x=1baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/haz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/haz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar1/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar1/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar_baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar_baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/barabaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/barabaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/barbbaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/barbbaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/barhttps/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/barhttps/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bartbaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bartbaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bas/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bas/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bfr/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bfr/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bworldar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bworldar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bxr/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bxr/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/example.combar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/example.combar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/har/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/har/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/x=1bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/x=1bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo@?@a@//example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo@?@a@//example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo@https://example@:@:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo@https://example@:@:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo_/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo_/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fooa-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fooa-b_",
+          "fooa-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fooc/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fooc/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foofoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foofoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foohello/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foohello/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fro/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fro/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fyo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fyo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "git@host.test"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "git@host.tes",
+          "git@host.test"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h llo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h llo worl",
+          "h llo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h-b_",
+          "h-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h-ttps://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h-ttps://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h:llo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h:llo worl",
+          "h:llo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h_ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h_ello worl",
+          "h_ello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hcom/a/b?x=1ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hcom/a/b?x=1ello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "he//example.com/a/b?x=1llo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "he//example.com/a/b?x=1llo world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "heclo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "heclo worl",
+          "heclo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hehello worldllo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hehello worldllo worl",
+          "hehello worldllo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hel//example.com/a/b?x=1lo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hel//example.com/a/b?x=1lo world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hel:o world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hel:o worl",
+          "hel:o world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helalo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helalo worl",
+          "helalo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helbo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helbo worl",
+          "helbo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helhello worldlo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helhello worldlo worl",
+          "helhello worldlo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helhttps:lo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helhttps:lo worl",
+          "helhttps:lo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hell/ world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hell/ world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hell1 world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hell1 worl",
+          "hell1 world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hellbaro world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hellbaro worl",
+          "hellbaro world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hellhttps://example.com/a/b?o world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hellhttps://example.com/a/b?o world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helll world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helll worl",
+          "helll world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello /orld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello /orld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello ?world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello ?worl",
+          "hello ?world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello eorld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello eorl",
+          "hello eorld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello porld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello porl",
+          "hello porld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello w_rld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello w_rl",
+          "hello w_rld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello whttps:orld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello whttps:orl",
+          "hello whttps:orld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wo ld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wo l",
+          "hello wo ld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wo1rld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wo1rl",
+          "hello wo1rld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wo_ld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wo_l",
+          "hello wo_ld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello woarld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello woarl",
+          "hello woarld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wocld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wocl",
+          "hello wocld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wofoo/bar/bazrld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wofoo/bar/bazrld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello woold"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wool",
+          "hello woold"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wor//example.com/a/b?x=1ld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wor//example.com/a/b?x=1ld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wor:d"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wor:",
+          "hello wor:d"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worb?x=1ld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worb?x=1l",
+          "hello worb?x=1ld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worbarld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worbarl",
+          "hello worbarld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worfoold"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worfool",
+          "hello worfoold"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worl "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worl",
+          "hello worl "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worlx"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worl",
+          "hello worlx"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worl.d"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worl.",
+          "hello worl.d"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worlb?x=1d"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worlb?x=1",
+          "hello worlb?x=1d"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world hello worl",
+          "hello world hello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world",
+          "hello world="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world-https://example-a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world-https://example-a",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world/foo/bar/baz"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world/foo/bar/baz",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world@/@a@x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world@/@a@x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world\u001b[31mhttps://example\u001b[31mhttps://example.com/a/b\u001b[31m "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world\u001b[31mhttps://example\u001b[31mhttps://example.com/a/b\u001b[31m ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worlda-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worlda-b_",
+          "hello worlda-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldhello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldhell",
+          "hello worldhello"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldhello worldhello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldhello worldhello worl",
+          "hello worldhello worldhello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldhttps"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldhttp",
+          "hello worldhttps"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldworl",
+          "hello worldworld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worlhttps://exampled"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worlhttps://exampled",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worrd"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worr",
+          "hello worrd"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello woworldrld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello woworldrl",
+          "hello woworldrld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello woxld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello woxl",
+          "hello woxld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wx=1orld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wx=1orl",
+          "hello wx=1orld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello/foo/bar/baz.py/1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello/foo/bar/baz.py/1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello/world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello/world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello@a@foo@foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello@a@foo@foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello_foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello_foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hellorworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hellorworl",
+          "hellorworld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hellox=1 world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hellox=1 worl",
+          "hellox=1 world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hellt world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hellt worl",
+          "hellt world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helro world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helro worl",
+          "helro world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helxo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helxo worl",
+          "helxo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "heplo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "heplo worl",
+          "heplo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hexample.comello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hexample.comello worl",
+          "hexample.comello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hfoottps://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hfoottps://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hhttps://example.com/a/bello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hhttps://example.com/a/bello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hollo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hollo worl",
+          "hollo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hpyttps://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hpyttps://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "htt"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ht",
+          "htt"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hteps://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hteps://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hthello worldtps://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hthello worldtps://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "htt.s://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "htt.s://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httes://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httes://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "http",
+          "https"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpa-b_cs://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpa-b_cs://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpbaz.pys://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpbaz.pys://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https",
+          "https:"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https1//example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https1//example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:-hello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:-hell",
+          "https:-hello"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://e1xample.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://e1xample.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://efoo/bar/bazxample.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://efoo/bar/bazxample.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exa-b_cample.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exa-b_cample.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exa=ple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exa=ple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exaexample.commple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exaexample.commple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exam"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exam",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exam:le.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exam:le.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examb?x=1ple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examb?x=1ple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examele.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examele.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examlle.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examlle.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exampb_cle.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exampb_cle.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examphttps://example.com/a/b?le.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examphttps://example.com/a/b?le.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exampla-b_ce.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exampla-b_ce.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.barcom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.barcom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.c/m/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.c/m/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.cfoo/bar/bazom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.cfoo/bar/bazom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.co-m/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.co-m/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.co?/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.co?/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.coc/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.coc/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.cof/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.cof/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/1/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/1/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b:a-b:_:hello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b:a-b:_:hello",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?./.b?x=1.https://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?./.b?x=1.https://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?.https://example.com/a/b?.https://example.com/a/b.foo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?.https://example.com/a/b?.https://example.com/a/b.foo",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?:foo:hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?:foo:hello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?\na-b\n//example.com/a/b?x=1\n="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?\na-b\n//example.com/a/b?x=1\n=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?b_cx=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?b_cx=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?hellox=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?hellox=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x:=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x:=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=//example.com/a/b?x=11"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=//example.com/a/b?x=11",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=1https://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=1https://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=1https://example.com/a/b?x=1https://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=1https://example.com/a/b?x=1https://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=1world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=1world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=b?x=11"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=b?x=11",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?x=p"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?x=p",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?xa-b_c=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?xa-b_c=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?xhttps://example.com/a/b?=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?xhttps://example.com/a/b?=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?xp1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?xp1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b\n/\nworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b\n/\nworld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b\nx=1\n1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b\nx=1\n1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b_ _hello world_b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b_ _hello world_b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b_foo/bar/baz___https:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b_foo/bar/baz___https:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/bb_c?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/bb_c?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/bfx=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/bfx=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/e?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/e?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/hellob?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/hellob?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/httpsb?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/httpsb?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a=/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a=/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/afb?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/afb?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/ahttps:/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/ahttps:/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/apy/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/apy/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/aworld/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/aworld/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/m/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/m/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com:a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com:a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.comma/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.comma/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.cor/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.cor/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.coworldm/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.coworldm/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.cym/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.cym/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.https://example.com/a/bcom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.https://example.com/a/bcom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example@.@?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example@.@?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example\npy\n:\nx=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example\npy\n:\nx=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example\u001b[31mhello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example\u001b[31mhello",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example_com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example_com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exampleecom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exampleecom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examplehcom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examplehcom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examplemcom/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examplemcom/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examplh.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examplh.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examplr.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examplr.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exampxe.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exampxe.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examworldple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examworldple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exaople.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exaople.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exdmple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exdmple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:/:example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:/:example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:/hello world/example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:/hello world/example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:@ @/@="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:@ @/@=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:\nhttps"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:\nhttp",
+          "https:\nhttps"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:a-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:a-b_",
+          "https:a-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https:https://example//example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https:https://example//example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https\nbaz.py\na-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https\nbaz.py\na-b_",
+          "https\nbaz.py\na-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https\u001b[31m?\u001b[31mb_c\u001b[31mhello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https\u001b[31m?\u001b[31mb_c\u001b[31mhell",
+          "https\u001b[31m?\u001b[31mb_c\u001b[31mhello"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https_x=1_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https_x=1_",
+          "https_x=1_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpsa-b_c://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpsa-b_c://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpsfooexample.com"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpsfooexample.co",
+          "httpsfooexample.com"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpshttps://example://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpshttps://example://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpsworld://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpsworld://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "httpw://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "httpw://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hworldello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hworldello worl",
+          "hworldello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "lo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "l",
+          "lo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "llo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ll",
+          "llo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "llo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "llo worl",
+          "llo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "lo w"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "lo ",
+          "lo w"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "lo worl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "lo wor",
+          "lo worl"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "lo "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "lo",
+          "lo "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "mple.com/a/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "mple.com/a/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "o wo"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "o w",
+          "o wo"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "o worl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "o wor",
+          "o worl"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "or"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "o",
+          "or"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "o/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "o/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "o/bar/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "o/bar/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "oo/bar/ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "oo/bar/ba",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "orl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "or",
+          "orl"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "p",
+          "py"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ps:/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ps:/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ps://example.com/a/b?x="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ps://example.com/a/b?x=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "py\n?\nhttps://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "py\n?\nhttps://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "py_a-b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "py_a-",
+          "py_a-b"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "rl"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "r",
+          "rl"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "r/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "r/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "r/baz."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "r/baz.",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "rld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "rl",
+          "rld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "s://example.com/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "s://example.com/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "tello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "tello worl",
+          "tello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "tps://example"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "tps://example",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ttps"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ttp",
+          "ttps"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ttps://example.com/a/b?x"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ttps://example.com/a/b?x",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "user:pass@host.test"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "user:pass@host.tes",
+          "user:pass@host.test"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "w-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "w-b_",
+          "w-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "worl",
+          "world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "world_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "world",
+          "world_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "world///example.com/a/b?x=1/https://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "world///example.com/a/b?x=1/https://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "world@https://example@x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "world@https://example@x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "x=",
+          "x=1"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "x=1:bar:https://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "x=1:bar:https://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "x=1\u001b[31mworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "x=1\u001b[31mworl",
+          "x=1\u001b[31mworld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "xample.com/a/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "xample.com/a/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "yp.zab/rab/oof"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "yp.zab/rab/oof",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " w"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " ",
+          " w"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " .https.world.//example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " .https.world.//example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " a-b_c "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " a-b_c",
+          " a-b_c "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": " https://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          " https://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "*"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "*"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "a"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "h"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "w"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "",
+          "w"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "***"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "**",
+          "***"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-",
+          "-b"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "-b_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "-b",
+          "-b_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".p"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".",
+          ".p"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".com/a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".com/a",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ".https://example.com/a/b?x=1."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ".https://example.com/a/b?x=1.",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//ex"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//ex",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "//example.com/a/b?x=1@a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "//example.com/a/b?x=1@a",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/a",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/baz."
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/baz.",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "/foo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "/foo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "1/:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "1/:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":.https:.hello.b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":.https:.hello.b_",
+          ":.https:.hello.b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":_https_:_py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":_https_:_p",
+          ":_https_:_py"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": ":oo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          ":oo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "=/https://example/https/world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "=/https://example/https/world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "?\u001b[31mfoo/bar/baz.py\u001b[31ma-b\u001b[31mhello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "?\u001b[31mfoo/bar/baz.py\u001b[31ma-b\u001b[31mhello",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\nfoo/bar/baz.py\n"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\nfoo/bar/baz.py\n",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "\thttps://example.com/a/b?x=1\t"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "\thttps://example.com/a/b?x=1\t",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "_a-b_c_"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "_a-b_c",
+          "_a-b_c_"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a",
+          "a-"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a--b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a--b_",
+          "a--b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-__c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-__",
+          "a-__c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b?c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b?",
+          "a-b?c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_a"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_s"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_",
+          "a-b_s"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_//example.com/a/b?x=1c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_//example.com/a/b?x=1c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_c "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_c",
+          "a-b_c "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_ca-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_ca-b_",
+          "a-b_ca-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-b_cpy"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-b_cp",
+          "a-b_cpy"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bbar_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bbar_",
+          "a-bbar_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-bxc"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-bx",
+          "a-bxc"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-foob_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-foob_",
+          "a-foob_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a-w_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a-w_",
+          "a-w_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a/https:/a-b/com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a/https:/a-b/com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "a=b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "a=b_",
+          "a=b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "abc"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ab",
+          "abc"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "aello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "aello worl",
+          "aello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ample.com/a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ample.com/a",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "asb_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "asb_",
+          "asb_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x",
+          "b?x="
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b?x=1/-/bar/-"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b?x=1/-/bar/-",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "b_",
+          "b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar https://example foo/bar/baz hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar https://example foo/bar/baz hello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "bar\u001b[31mfoo/bar/baz"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "bar\u001b[31mfoo/bar/baz",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "baz.py-example.com-https://example-="
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "baz.py-example.com-https://example-=",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c-b_",
+          "c-b_c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "c_b-a"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "c_b-",
+          "c_b-a"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "com/a/b?x=1hello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "com/a/b?x=1hello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "ello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "ell",
+          "ello"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.",
+          "example.c"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "example.com\n1\nhttps:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "example.com\n1\nhttps",
+          "example.com\n1\nhttps:"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "f/o/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "f/o/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fhttps://exampleoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fhttps://exampleoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fo?/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fo?/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/=ar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/=ar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/ba"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/ba",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/=baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/=baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/ba:.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/ba:.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bap.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bap.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.//example.com/a/b?x=1py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.//example.com/a/b?x=1py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.p/"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.p/",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.py "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.py ",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz.pya-b_c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz.pya-b_c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/baz:foo/bar/baz.py:a-b_c:c"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/baz:foo/bar/baz.py:a-b_c:c",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bazfoo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bazfoo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar/bx=1az.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar/bx=1az.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bar:baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bar:baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bardbaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bardbaz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/bat/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/bat/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/cbar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/cbar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo/zar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo/zar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foo_https://example.com/a/b_hello"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foo_https://example.com/a/b_hello",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "foofoo/bar/baz/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "foofoo/bar/baz/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "fzo/bar/baz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "fzo/bar/baz.py",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "h-ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "h-ello worl",
+          "h-ello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hb_cello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hb_cello worl",
+          "hb_cello world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hedlo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hedlo worl",
+          "hedlo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hel_o world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hel_o worl",
+          "hel_o world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helhttps://example.com/a/b?lo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helhttps://example.com/a/b?lo world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hell: world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hell: worl",
+          "hell: world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello :"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello ",
+          "hello :"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello https://example.com/a/bworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello https://example.com/a/bworld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello whttpsorld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello whttpsorl",
+          "hello whttpsorld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wo_rld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wo_rl",
+          "hello wo_rld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wohello worldrld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wohello worldrl",
+          "hello wohello worldrld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wor:ld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wor:l",
+          "hello wor:ld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worhttps://exampleld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worhttps://exampleld",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worl-d"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worl-",
+          "hello worl-d"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world",
+          "hello world "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello world/world/:"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello world/world/:",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldbaz.py"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldbaz.p",
+          "hello worldbaz.py"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello worldhttps://example.com/a/b"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello worldhttps://example.com/a/b",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello wotld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello wotl",
+          "hello wotld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello "
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello",
+          "hello "
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hello\nworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hello\nworl",
+          "hello\nworld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "helloyworld"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "helloyworl",
+          "helloyworld"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "heolo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "heolo worl",
+          "heolo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hhttps://example.com/a/b?ello world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hhttps://example.com/a/b?ello world",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "hrllo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "hrllo worl",
+          "hrllo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "htllo world"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "htllo worl",
+          "htllo world"
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "http:s://example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "http:s://example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https///example.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https///example.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://eeample.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://eeample.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exacom/a/b?x=1mple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exacom/a/b?x=1mple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://exam=ple.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://exam=ple.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://examole.com/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://examole.com/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example //example.com/a/b?x=1 -"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example //example.com/a/b?x=1 -",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.ccom/a/b?x=1om/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.ccom/a/b?x=1om/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.cobarm/a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.cobarm/a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/_a/b?x=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/_a/b?x=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b?"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b?",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "url": "https://example.com/a/b??=1"
+      },
+      "output": {
+        "__type__": "tuple",
+        "items": [
+          "https://example.com/a/b??=1",
+          ""
+        ]
+      },
+      "origin": "abundant_verifier_gold"
+    }
+  ],
+  "pool_size": 600,
+  "raw_gold_valid_count": 950,
+  "distinct_outputs_covered": 600,
+  "disjoint_from_heldout": true,
+  "tight_one_hop_symbols": {
+    "namedtuple": {
+      "kind": "callable",
+      "signature": "namedtuple(typename, field_names, *, rename=False, defaults=None, module=None)",
+      "doc": "Returns a new subclass of tuple with named fields.\n\n>>> Point = namedtuple('Point', ['x', 'y'])\n>>> Point.__doc__                   # docstring for the new class\n'Point(x, y)'\n>>> p = Point(11, y=22) "
+    }
+  },
+  "oracle_error": null
+}
