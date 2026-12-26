@@ -58,5 +58,162 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "7c3b9c8af88bc3617237d9742ab4ae738891cb1400a05ab8be27ecbd49e81267": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"cleaned_input\",\n      \"inputs\": {\n        \"s\": \"s\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        [\"str_val\", \"s\"],\n        [\"str_strip\", \"s\"]\n      ],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\"s\": {\"__type__\": \"bytes\", \"latin1\": \"d3d3LnB5dGhvbi5vcmc=\"}},\n          \"expected\": \"d3d3LnB5dGhvbi5vcmc=\"\n        },\n        {\n          \"inputs\": {\"s\": \"d3d3LnB5dGhvbi5vcmc=\"},\n          \"expected\": \"d3d3LnB5dGhvbi5vcmc=\"\n        },\n        {\n          \"inputs\": {\"s\": {\"__type__\": \"bytes\", \"latin1\": \"AA==\"}},\n          \"expected\": \"AA==\"\n        },\n        {\n          \"inputs\": {\"s\": \"AA==\"},\n          \"expected\": \"AA==\"\n        }\n      ]\n    },\n    {\n      \"var\": \"decoded_bytes\",\n      \"inputs\": {\n        \"cleaned_input\": \"cleaned_input\"\n      },\n      \"output_type\": \"bytes\",\n      \"ops\": [\n        [\"str_val\", \"cleaned_input\"],\n        [\"b64decode\", \"cleaned_input\"]\n      ],\n      \"literals\": [],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\"cleaned_input\": \"d3d3LnB5dGhvbi5vcmc=\"},\n          \"expected\": {\"__type__\": \"bytes\", \"latin1\": \"www.python.org\"}\n        },\n        {\n          \"inputs\": {\"cleaned_input\": \"d3d3LnB5dGhvbi5vcmc=\"},\n          \"expected\": {\"__type__\": \"bytes\", \"latin1\": \"www.python.org\"}\n        },\n        {\n          \"inputs\": {\"cleaned_input\": \"AA==\"},\n          \"expected\": {\"__type__\": \"bytes\", \"latin1\": \"\\u0000\"}\n        },\n        {\n          \"inputs\": {\"cleaned_input\": \"AA==\"},\n          \"expected\": {\"__type__\": \"bytes\", \"latin1\": \"\\u0000\"}\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"decoded_bytes\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00878",
+      "latent://L_00876",
+      "latent://L_00879",
+      "latent://L_00875",
+      "latent://L_00874"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00878": 1.986804,
+      "latent://L_00876": 1.986804,
+      "latent://L_00879": 1.795673,
+      "latent://L_00875": 1.5625,
+      "latent://L_00874": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        127,
+        0.686527
+      ],
+      [
+        127,
+        365,
+        0.686527
+      ],
+      [
+        365,
+        447,
+        0.58538
+      ],
+      [
+        447,
+        458,
+        0.446287
+      ],
+      [
+        458,
+        570,
+        0.417423
+      ],
+      [
+        811,
+        819,
+        0.686527
+      ],
+      [
+        819,
+        827,
+        0.686527
+      ],
+      [
+        827,
+        835,
+        0.58538
+      ],
+      [
+        835,
+        843,
+        0.446287
+      ],
+      [
+        843,
+        851,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 41036.4
+  },
+  "af4d185935c36e1de2befe63cb52dd847c9451b1b1efc8ce42af87b3c8e62352": {
+    "text": "```python\nfrom __future__ import annotations\nimport base64\n\ndef standard_b64decode(s):\n    if isinstance(s, str):\n        s = s.encode('ascii')\n    s = re.sub(b'[^A-Za-z0-9+/=]', b'', s)\n    return base64.b64decode(s)\n```",
+    "latent_ids_used": [
+      "latent://L_00878",
+      "latent://L_00876",
+      "latent://L_00879",
+      "latent://L_00875",
+      "latent://L_00874"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00878": 1.986804,
+      "latent://L_00876": 1.986804,
+      "latent://L_00879": 1.795673,
+      "latent://L_00875": 1.5625,
+      "latent://L_00874": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        128,
+        0.686527
+      ],
+      [
+        128,
+        366,
+        0.686527
+      ],
+      [
+        366,
+        448,
+        0.58538
+      ],
+      [
+        448,
+        459,
+        0.446287
+      ],
+      [
+        459,
+        571,
+        0.417423
+      ],
+      [
+        704,
+        712,
+        0.686527
+      ],
+      [
+        712,
+        720,
+        0.686527
+      ],
+      [
+        720,
+        728,
+        0.58538
+      ],
+      [
+        728,
+        736,
+        0.446287
+      ],
+      [
+        736,
+        744,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 7132.55,
+    "code": "from __future__ import annotations\nimport base64\n\ndef standard_b64decode(s):\n    if isinstance(s, str):\n        s = s.encode('ascii')\n    s = re.sub(b'[^A-Za-z0-9+/=]', b'', s)\n    return base64.b64decode(s)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }

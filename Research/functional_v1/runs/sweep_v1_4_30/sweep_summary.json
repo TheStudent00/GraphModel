@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 10,
+  "completed_tasks": 11,
   "target_tasks": 30,
-  "distinct_packages": 10,
+  "distinct_packages": 11,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 5,
-  "v1_4_full_pass_pct": 50.0,
-  "vanilla_heldout_pct": 16.7,
-  "v1_4_heldout_pct": 56.5,
-  "v1_4_train_pct": 67.5,
+  "v1_4_full_pass_count": 6,
+  "v1_4_full_pass_pct": 54.5,
+  "vanilla_heldout_pct": 15.1,
+  "v1_4_heldout_pct": 60.5,
+  "v1_4_train_pct": 70.5,
   "vanilla_total_heldout_passed": 18,
-  "vanilla_total_heldout": 108,
-  "v1_4_total_heldout_passed": 61,
-  "v1_4_total_heldout": 108,
+  "vanilla_total_heldout": 119,
+  "v1_4_total_heldout_passed": 72,
+  "v1_4_total_heldout": 119,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
-  "total_on_demand_probes_run": 2,
+  "total_on_demand_probes_run": 3,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 508.5,
+  "avg_verifier_pool_size": 462.6,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 5,
@@ -44,20 +44,20 @@
       "ho_t": 11
     },
     "protocol_encoding": {
-      "tasks": 1,
-      "full_pass": 1,
-      "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
-    }
-  },
-  "by_vanilla_bucket": {
-    "missing_helper_or_attr_error": {
       "tasks": 2,
       "full_pass": 2,
       "van_ho_p": 0,
       "ho_p": 22,
       "ho_t": 22
+    }
+  },
+  "by_vanilla_bucket": {
+    "missing_helper_or_attr_error": {
+      "tasks": 3,
+      "full_pass": 3,
+      "van_ho_p": 0,
+      "ho_p": 33,
+      "ho_t": 33
     },
     "runtime_exception_other": {
       "tasks": 3,
@@ -81,7 +81,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 607.23,
+  "total_elapsed_s": 685.66,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1225,6 +1225,76 @@
           ]
         }
       ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "package": "stdlib_base64",
+      "domain": "protocol_encoding",
+      "signature": "def standard_b64decode(s):",
+      "complexity": {
+        "ast_op_count_k": 1,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "missing_helper_or_attr_error"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_1_llm",
+        "rounds_count": 2,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 4,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -45
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 4,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 78.42
+      },
+      "final_code": "from __future__ import annotations\nimport base64\n\ndef standard_b64decode(s):\n    if isinstance(s, str):\n        s = s.encode('ascii')\n    s = re.sub(b'[^A-Za-z0-9+/=]', b'', s)\n    return base64.b64decode(s)",
+      "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
   ]
