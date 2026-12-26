@@ -15,6 +15,7 @@ import importlib
 import re
 import sys
 import time
+import traceback
 import types
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
@@ -459,6 +460,9 @@ def solve_python_task(
             "status": "ERROR",
             "code": "",
             "elapsed_s": round(time.perf_counter() - t0, 4),
-            "diagnostics": {"error": f"{type(exc).__name__}: {exc}"},
+            "diagnostics": {
+                "error": f"{type(exc).__name__}: {exc}",
+                "traceback": traceback.format_exc(),
+            },
             "coverage_summary": {},
         }
