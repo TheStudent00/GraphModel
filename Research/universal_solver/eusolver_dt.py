@@ -130,13 +130,14 @@ def _extract_observed_literals(worked_traces: Sequence[Dict[str, Any]], extra_co
         if isinstance(cval, (int, float, bool, str, bytes, tuple, list, dict, set, frozenset)) or cval is None:
             _add(cname, cval)
 
-    # Concrete sentinel output literals ONLY (never dump arbitrary non-trivial expected strings -> prevents lookup-table overfits!)
+    # Concrete sentinel output literals ONLY (never dump arbitrary numbers or long strings -> prevents lookup-table overfits!)
     for tr in worked_traces:
         out = tr["expected"]
-        if isinstance(out, (bool, int, float)) or out is None:
-            if not isinstance(out, float) or abs(out) <= 1000.0:
-                _add(repr(out), out)
-        elif isinstance(out, (str, bytes)) and len(out) <= 2:
+        if isinstance(out, bool) or out is None:
+            _add(repr(out), out)
+        elif isinstance(out, (int, float)) and abs(float(out)) <= 2.0:
+            _add(repr(out), out)
+        elif isinstance(out, (str, bytes)) and len(out) <= 1:
             _add(repr(out), out)
         elif isinstance(out, (list, tuple)) and len(out) == 0:
             _add(repr(out), out)
@@ -162,14 +163,18 @@ def _reachability_score(out_vals: Tuple[Any, ...], expected_outs: Tuple[Any, ...
     for got, exp in zip(out_vals, expected_outs):
         if values_equal(got, exp):
             score += 3.0
+        elif isinstance(got, (list, tuple)) and isinstance(exp, (list, tuple)):
+            # Cross-sequence similarity (e.g. list ['a','b'] is 1 step away from tuple ('a','b')!)
+            if len(got) == len(exp):
+                elem_hits = sum(1 for a, b in zip(got, exp) if values_equal(a, b))
+                score += 0.6 + 1.8 * (elem_hits / max(1, len(exp)))
+            else:
+                score += 0.3
         elif type(got) is type(exp):
             score += 0.6
             if isinstance(got, str) and isinstance(exp, str):
                 if got and (got in exp or exp in got):
                     score += 0.8
-            elif isinstance(got, (list, tuple)) and isinstance(exp, (list, tuple)):
-                if len(got) == len(exp):
-                    score += 0.5
             elif isinstance(got, (int, float)) and isinstance(exp, (int, float)) and not isinstance(got, bool):
                 diff = abs(float(got) - float(exp))
                 score += 0.5 / (1.0 + diff)
@@ -257,7 +262,7 @@ class EUSolverDT:
             if time.perf_counter() > deadline or len(expr_bank) >= self.config.max_terms_pool:
                 break
             # Priority-ranked pool of sub-expressions for this depth (reachability-guided!)
-            ranked_pool = sorted(expr_bank, key=lambda item: (-item[3], item[2], len(item[0])))[:36]
+            ranked_pool = sorted(expr_bank, key=lambda item: (-item[3], item[2], len(item[0])))[:64]
             new_this_depth: List[Tuple[str, Tuple[Any, ...], int]] = []
 
             for sp in active_specs:
@@ -412,12 +417,12 @@ class EUSolverDT:
             if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in vals):
                 for cmp_sym, fn_c in [("< 0", lambda x: x < 0), ("<= 0", lambda x: x <= 0), ("== 0", lambda x: x == 0), ("> 0", lambda x: x > 0), (">= 0", lambda x: x >= 0)]:
                     _add_pred(f"{pname} {cmp_sym}", [fn_c(v) for v in vals], complexity=2)
-                # Threshold splits against observed distinct values
+                # Threshold splits against observed distinct values (high complexity so general predicates & conjunctions win!)
                 uniq_nums = sorted({v for v in vals})
                 for u in uniq_nums[:6]:
-                    _add_pred(f"{pname} == {u!r}", [v == u for v in vals], complexity=3)
-                    _add_pred(f"{pname} < {u!r}", [v < u for v in vals], complexity=3)
-                    _add_pred(f"{pname} <= {u!r}", [v <= u for v in vals], complexity=3)
+                    _add_pred(f"{pname} == {u!r}", [v == u for v in vals], complexity=7)
+                    _add_pred(f"{pname} < {u!r}", [v < u for v in vals], complexity=6)
+                    _add_pred(f"{pname} <= {u!r}", [v <= u for v in vals], complexity=6)
             # Timedelta comparison with zero (e.g., humanize._abs_timedelta)
             if all(isinstance(v, datetime.timedelta) for v in vals):
                 z_td = datetime.timedelta(0)
@@ -471,17 +476,23 @@ class EUSolverDT:
                     bools.append(bool(res))
                 _add_pred(sp.render_expr([pname]), bools, complexity=3)
 
-        # 4. Pairwise conjunctions / disjunctions of top simple predicates if pool small
-        base_preds = sorted(by_mask.values(), key=lambda p: (p.complexity, len(p.expr)))[:24]
+        # 4. Pairwise conjunctions / disjunctions of top simple predicates (replaces higher-complexity memorized thresholds!)
+        base_preds = sorted([p for p in by_mask.values() if p.complexity <= 3], key=lambda p: (p.complexity, len(p.expr)))[:24]
         for a, b in itertools.combinations(base_preds, 2):
             if len(by_mask) >= self.config.max_predicates_pool:
                 break
             and_mask = a.truth_mask & b.truth_mask
-            if and_mask not in (0, full_mask) and and_mask not in by_mask:
-                by_mask[and_mask] = PredicateEntry(f"({a.expr} and {b.expr})", and_mask, a.complexity + b.complexity + 1)
+            and_c = a.complexity + b.complexity + 1
+            if and_mask not in (0, full_mask):
+                prev = by_mask.get(and_mask)
+                if prev is None or and_c < prev.complexity:
+                    by_mask[and_mask] = PredicateEntry(f"({a.expr} and {b.expr})", and_mask, and_c)
             or_mask = a.truth_mask | b.truth_mask
-            if or_mask not in (0, full_mask) and or_mask not in by_mask:
-                by_mask[or_mask] = PredicateEntry(f"({a.expr} or {b.expr})", or_mask, a.complexity + b.complexity + 1)
+            or_c = a.complexity + b.complexity + 1
+            if or_mask not in (0, full_mask):
+                prev = by_mask.get(or_mask)
+                if prev is None or or_c < prev.complexity:
+                    by_mask[or_mask] = PredicateEntry(f"({a.expr} or {b.expr})", or_mask, or_c)
 
         return sorted(by_mask.values(), key=lambda p: (p.complexity, len(p.expr)))
 

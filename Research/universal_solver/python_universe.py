@@ -574,6 +574,17 @@ class CallableUniverse:
             self.coverage.record_dropped(category, name, "unsafe_side_effect_callable")
             return None
 
+        def _resolve_ann(ann: Any) -> str:
+            tag = annotation_to_type_tag(ann)
+            if tag == "Any" and isinstance(ann, str):
+                short = ann.strip().split(".")[-1]
+                for ct in sorted(self.lattice.concrete_types):
+                    if ct.startswith("obj:") and (ct.endswith(f".{short}") or ct.endswith(f".{ann.strip()}")):
+                        return ct
+                if short and short[0].isupper() and short not in ("Any", "Optional", "Union", "Callable", "Iterable", "Sequence", "Mapping", "List", "Dict", "Tuple", "Set"):
+                    return f"obj:local.{short}"
+            return tag
+
         try:
             sig = inspect.signature(fn)
         except (ValueError, TypeError):
@@ -634,10 +645,10 @@ class CallableUniverse:
                 param_types.append(receiver_type)
             else:
                 ann = hints.get(p.name, p.annotation)
-                param_types.append(annotation_to_type_tag(ann))
+                param_types.append(_resolve_ann(ann))
 
         ret_ann = hints.get("return", sig.return_annotation)
-        ret_type = annotation_to_type_tag(ret_ann)
+        ret_type = _resolve_ann(ret_ann)
 
         # Register the full-arity callable (0..N args — ZERO 2-arg or 6-arg cap!)
         if has_varargs and not pos_params:

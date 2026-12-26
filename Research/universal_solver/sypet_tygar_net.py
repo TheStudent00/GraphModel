@@ -125,6 +125,7 @@ class SyPetTyGarNet:
         self,
         active_specs: Sequence[CallableSpec],
         active_places: Set[str],
+        goal_places: Set[str],
         refined_coarse: Set[str],
         empirical_signatures: Dict[str, Set[Tuple[Tuple[str, ...], str]]],
         blocked_concrete_edges: Set[Tuple[str, Tuple[str, ...]]],
@@ -132,6 +133,21 @@ class SyPetTyGarNet:
         """Build Petri-net transitions: callable transitions + upcast/clone transitions."""
         transitions: List[Dict[str, Any]] = []
         seen_tr: Set[Tuple[str, Tuple[str, ...], str]] = set()
+
+        def _match_place(p: str) -> List[str]:
+            if p == "Any":
+                return sorted(active_places)
+            if p in active_places:
+                return [p]
+            if p.startswith("obj:local."):
+                short = p.split(".")[-1]
+                m = [ap for ap in sorted(active_places) if ap.startswith("obj:") and ap.endswith(f".{short}")]
+                if m:
+                    return m
+            if p in refined_coarse:
+                subs = [c for c in self.lattice.direct_refinements(p) if c in active_places]
+                return subs if subs else sorted(active_places)
+            return [ap for ap in sorted(active_places) if self.lattice.is_subtype(ap, p)]
 
         for spec in active_specs:
             if spec.arity == 0:
@@ -149,21 +165,7 @@ class SyPetTyGarNet:
 
             sig_pairs = self._spec_place_signature(spec, refined_coarse, empirical_signatures)
             for in_ps, out_p in sig_pairs:
-                # Expand any coarse/Any input place that was split in TyGar
-                choices_per_pos: List[List[str]] = []
-                for p in in_ps:
-                    if p == "Any":
-                        choices_per_pos.append(sorted(active_places))
-                    elif p in refined_coarse:
-                        subs = [c for c in self.lattice.direct_refinements(p) if c in active_places]
-                        choices_per_pos.append(subs if subs else ([p] if p in active_places else sorted(active_places)))
-                    elif p in active_places:
-                        choices_per_pos.append([p])
-                    else:
-                        # Subtype match against active places
-                        matched = [ap for ap in sorted(active_places) if self.lattice.is_subtype(ap, p)]
-                        choices_per_pos.append(matched)
-
+                choices_per_pos: List[List[str]] = [_match_place(p) for p in in_ps]
                 if any(not ch for ch in choices_per_pos):
                     continue
 
@@ -172,15 +174,16 @@ class SyPetTyGarNet:
                 for ch in choices_per_pos:
                     total_combos *= len(ch)
                 if total_combos > 32:
-                    # Keep the abstract 'Any' place transition directly when unrefined
-                    if "Any" in active_places:
-                        choices_per_pos = [["Any"] if len(ch) > 2 else ch for ch in choices_per_pos]
-                    else:
-                        choices_per_pos = [ch[:2] for ch in choices_per_pos]
+                    # Prefer concrete non-Any places present in active_places (keeping input places first!)
+                    non_any = [ap for ap in sorted(active_places) if ap != "Any"]
+                    choices_per_pos = [([c for c in ch if c != "Any"][:2] or ch[:1]) if len(ch) > 2 else ch for ch in choices_per_pos]
 
-                out_choices = [out_p] if out_p in active_places else (
-                    sorted(active_places) if out_p == "Any" else [self._active_place_for(out_p, refined_coarse)]
-                )
+                if out_p == "Any":
+                    # NEVER truncate away goal_places! Always put goal_places first!
+                    ordered_out = sorted(goal_places & active_places) + [ap for ap in sorted(active_places) if ap not in goal_places and ap != "Any"]
+                    out_choices = ordered_out[:6]
+                else:
+                    out_choices = _match_place(out_p)
                 out_choices = [o for o in out_choices if o in active_places]
                 if not out_choices:
                     continue
@@ -188,7 +191,7 @@ class SyPetTyGarNet:
                 for concrete_in in itertools.product(*choices_per_pos):
                     if (spec.name, concrete_in) in blocked_concrete_edges:
                         continue
-                    for o_pl in out_choices[:4]:
+                    for o_pl in out_choices:
                         key = (spec.name, concrete_in, o_pl)
                         if key in seen_tr:
                             continue
@@ -379,21 +382,41 @@ class SyPetTyGarNet:
 
             for var_pool in states:
                 if ar == 0:
-                    combos: Iterable[Tuple[int, ...]] = [()]
+                    combos: List[Tuple[int, ...]] = [()]
                 else:
-                    # Prefer using newly created intermediate variable from previous step on later steps
+                    # Always try identity parameter order (0, 1, ..., ar-1) FIRST (crucial for arbitrary-arity 7+ arg callables!)
                     indices = list(range(len(var_pool)))
+                    prioritized: List[Tuple[int, ...]] = []
+                    if step_idx == 0 and len(param_names) >= ar:
+                        prioritized.append(tuple(range(ar)))
                     if step_idx > 0:
                         newest = len(var_pool) - 1
-                        raw_combos = [
-                            c for c in itertools.product(indices, repeat=ar)
-                            if newest in c
-                        ]
-                    else:
-                        raw_combos = list(itertools.product(indices, repeat=ar))
-                    if spec.commutative and ar == 2:
-                        raw_combos = [c for c in raw_combos if c[0] <= c[1]]
-                    combos = raw_combos[: self.config.max_wiring_combos_per_step]
+                        if ar == 1:
+                            prioritized.append((newest,))
+                        elif ar <= len(var_pool):
+                            # Put newest in slot 0 or last slot with distinct earlier vars
+                            for pos in range(ar):
+                                others = [idx for idx in indices if idx != newest]
+                                if len(others) >= ar - 1:
+                                    cand = list(others[:ar - 1])
+                                    cand.insert(pos, newest)
+                                    t_c = tuple(cand)
+                                    if t_c not in prioritized:
+                                        prioritized.append(t_c)
+                    if ar <= 4:
+                        if step_idx > 0:
+                            newest = len(var_pool) - 1
+                            raw_combos = [c for c in itertools.product(indices, repeat=ar) if newest in c]
+                        else:
+                            raw_combos = list(itertools.product(indices, repeat=ar))
+                        if spec.commutative and ar == 2:
+                            raw_combos = [c for c in raw_combos if c[0] <= c[1]]
+                        for rc in raw_combos:
+                            if rc not in prioritized:
+                                prioritized.append(rc)
+                            if len(prioritized) >= self.config.max_wiring_combos_per_step:
+                                break
+                    combos = prioritized[: self.config.max_wiring_combos_per_step]
 
                 for combo in combos:
                     arg_exprs = [var_pool[idx][0] for idx in combo]
@@ -580,15 +603,22 @@ class SyPetTyGarNet:
             for sp in active_specs:
                 for pt in list(sp.param_types) + [sp.ret_type]:
                     if pt != "Any":
-                        pl = self._active_place_for(pt, refined_coarse) if pt in self.lattice.concrete_types else pt
-                        if pl not in refined_coarse:
-                            active_places.add(pl)
+                        if pt.startswith("obj:local."):
+                            # Map obj:local.S1 -> matching concrete obj:...S1 if registered, else keep obj:local.S1
+                            short = pt.split(".")[-1]
+                            matched_obj = [ct for ct in sorted(self.lattice.concrete_types) if ct.startswith("obj:") and ct.endswith(f".{short}")]
+                            active_places.add(matched_obj[0] if matched_obj else pt)
+                        else:
+                            pl = self._active_place_for(pt, refined_coarse) if pt in self.lattice.concrete_types else pt
+                            if pl not in refined_coarse:
+                                active_places.add(pl)
             active_places.add("Any")
             places_list = sorted(active_places)
 
             transitions = self._build_petri_transitions(
                 active_specs=active_specs,
                 active_places=active_places,
+                goal_places=goal_places,
                 refined_coarse=refined_coarse,
                 empirical_signatures=empirical_signatures,
                 blocked_concrete_edges=blocked_concrete_edges,
