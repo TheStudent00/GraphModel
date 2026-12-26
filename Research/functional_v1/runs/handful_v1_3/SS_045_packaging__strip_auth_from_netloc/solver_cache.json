@@ -53,5 +53,17 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return netloc\n        else:\n            return host\n    return netloc\n"
+  },
+  "split::31c76d5773aa300369045c801dd56e7ee6659223a09a7d2c1e66e35024b00b69": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return host\n    return netloc"
+  },
+  "split::b319fe5978263ec6610fdc77750df9c77eda5f82566b6f6fc0c3212ed4ed43d8": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    match = _PEP610_USER_PASS_ENV_VARS_REGEX.match(netloc)\n    if match:\n        return netloc.lower()\n    return netloc"
   }
 }
