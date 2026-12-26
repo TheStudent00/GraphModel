@@ -677,6 +677,16 @@ class SyPetTyGarNet:
                         break
                 if full_candidates:
                     break
+                # TyGar early refinement: as soon as TypeError conflicts implicate an unrefined coarse place,
+                # split that place immediately instead of burning deeper depths on an already-refuted coarse net!
+                if round_conflicts and refine_round < self.config.max_tygar_refinements:
+                    has_unrefined = any(
+                        self.lattice.coarse_of(ct) not in refined_coarse and self.lattice.coarse_of(ct) != ct
+                        for _, bad_ts, _ in round_conflicts
+                        for ct in bad_ts
+                    )
+                    if has_unrefined:
+                        break
 
             if full_candidates:
                 break
