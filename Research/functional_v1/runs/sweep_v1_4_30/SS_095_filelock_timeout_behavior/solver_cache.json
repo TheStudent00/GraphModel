@@ -1,0 +1,53 @@
+{
+  "split::02da76753d0f8689843b3dc579df155e1c6c0b36bf09c4c6fa11e3e80d509a9c": {
+    "reports": [
+      {
+        "qualname": "timeout_behavior",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 11,
+        "branch_count": 5,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 13
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        if timeout < 0.0:\n            return -1.0\n        elif timeout == 0.0:\n            return 0.0\n        elif timeout == 0.25:\n            return 0.25\n        elif timeout == 0.5:\n            return 0.5\n    return 'Unexpected input'\n"
+  },
+  "rung0_struct_v14::300174461dbbfb7e7c9c2d96d4a793f6c0252d34f82db3b5ad901466433ed974": {
+    "ok": false,
+    "fn_name": "timeout_behavior",
+    "error": "unsupported_param_type:timeout",
+    "seam_reports": []
+  },
+  "llm_seam_v13::5c1cbae59425e8f888c82362378104a41c1b0ab8be74f898acf96a508be0e7d7": {
+    "ok": false,
+    "fn_name": "timeout_behavior",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "timeout_behavior",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  }
+}
