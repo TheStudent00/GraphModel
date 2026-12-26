@@ -1,0 +1,57 @@
+{
+  "split::dda893d937e5d3dd10d524735cdc80f7ba82ad09a20dbd3af23e1931be8e551a": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc"
+  },
+  "rung0_struct_v13::a69b43fa2cc6364d637dc2ac3b11cef7acbf4bc4b57c4aac44fcfa638144a1d6": {
+    "ok": true,
+    "fn_name": "_strip_auth_from_netloc",
+    "mode": "structured_mitm",
+    "engine_used": "OBSERVATIONAL_MITM",
+    "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(netloc.lower())",
+        "survivors": [
+          {
+            "ast_expr": "(netloc.lower())",
+            "python_code": "def _strip_auth_from_netloc__struct_k1(netloc, safe_user_passwords):\n    return netloc.lower()"
+          }
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null
+      }
+    ],
+    "extracted_helpers": [
+      "regex__PEP610_USER_PASS_ENV_VARS_REGEX_match"
+    ]
+  },
+  "split::06e23a5548a7280b92705b03de899dd8ea96a2d0579eb459c017d8d4018de75d": {
+    "reports": [
+      {
+        "qualname": "_strip_auth_from_netloc",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 8,
+        "branch_count": 3,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 10
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if '@' in netloc:\n        user, host = netloc.rsplit('@', 1)\n        if user in safe_user_passwords:\n            return netloc\n        else:\n            return host\n    return netloc\n"
+  }
+}
