@@ -329,7 +329,7 @@ class TestHooglePlusPy(unittest.TestCase):
             prob,
             params=SearchParams(
                 max_application_depth=5,
-                solution_cnt=6,
+                solution_cnt=16,
                 refine_strategy=RefineStrategy.TYGARQ,
                 disable_black=True,
                 disable_copy=True,
