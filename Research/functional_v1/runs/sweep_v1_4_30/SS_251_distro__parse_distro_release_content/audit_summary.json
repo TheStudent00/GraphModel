@@ -1,0 +1,111 @@
+{
+  "fn_id": "SS_251_distro__parse_distro_release_content",
+  "package": "distro",
+  "domain": "string_parsing_path",
+  "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+  "complexity": {
+    "ast_op_count_k": 20,
+    "frame_var_count_V": 3,
+    "logical_depth_D": 2,
+    "line_count": 12,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 5,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 1,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -61
+        ],
+        "round": 4,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 80.83
+  },
+  "final_code": "from __future__ import annotations\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    match = _DISTRO_RELEASE_CONTENT_REVERSED_PATTERN.match(line.strip())\n    if match:\n        return {'name': match.group(3), 'version_id': match.group(2), 'description': match.group(1)}\n    return {}",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "line": "1.2.3"
+      },
+      "expected": {
+        "name": "1.",
+        "version_id": "2.3"
+      },
+      "got": {
+        "name": ".3",
+        "version_id": "1.2",
+        "description": null
+      }
+    },
+    {
+      "case_idx": 1,
+      "inputs": {
+        "line": "192.168.1.1"
+      },
+      "expected": {
+        "name": "1",
+        "version_id": "92.168.1.1"
+      },
+      "got": {
+        "name": ".1",
+        "version_id": "192.168.1",
+        "description": null
+      }
+    },
+    {
+      "case_idx": 2,
+      "inputs": {
+        "line": "test@example.com"
+      },
+      "expected": {
+        "name": "test@example.com"
+      },
+      "got": {}
+    }
+  ],
+  "final_pool_error": null
+}
