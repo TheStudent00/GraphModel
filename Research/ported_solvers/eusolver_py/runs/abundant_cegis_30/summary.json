@@ -1,0 +1,2192 @@
+{
+  "benchmark": "eusolver_literal_port_abundant_cegis_30",
+  "solver": "Research/ported_solvers/eusolver_py (commit 30b43db) + abundant_pools_v1_5 CEGIS",
+  "llm_calls": 0,
+  "target_tasks": 30,
+  "completed_tasks": 30,
+  "total_timeout_s": 30.0,
+  "max_rounds": 6,
+  "starter_k": 8,
+  "max_counterexamples": 3,
+  "total_elapsed_s": 39.36,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "pool_verified_full_tasks": 4,
+  "partial_pool_retained_tasks": 1,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (v1.4 set)",
+      "n": "30",
+      "pass_pct": "15.6%",
+      "full": 0,
+      "part": 8,
+      "zero": 22,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 51,
+        "heldout_total": 327
+      }
+    },
+    {
+      "run": "EUSolver (literal port + abundant CEGIS)",
+      "n": "30",
+      "pass_pct": "15.9%",
+      "full": 4,
+      "part": 1,
+      "zero": 25,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 52,
+        "heldout_total": 327
+      }
+    }
+  ],
+  "strict_100pct_pool_row": {
+    "run": "EUSolver (literal port + abundant CEGIS) [100%-pool only]",
+    "n": "30",
+    "pass_pct": "12.5%",
+    "full": 3,
+    "part": 1,
+    "zero": 26,
+    "_meta": {
+      "completed": 30,
+      "target_total": 30,
+      "heldout_passed": 41,
+      "heldout_total": 327
+    }
+  },
+  "tasks": [
+    {
+      "fn_id": "SS_075_bottle_parse_date",
+      "package": "bottle",
+      "fn_name": "parse_date",
+      "signature": "def parse_date(ims):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 8.448,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 47,
+            "module": 9,
+            "builtin_op": 33
+          },
+          "filtered": {
+            "class": 4,
+            "callable": 3,
+            "module_callable": 32,
+            "module": 8,
+            "builtin": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 89,
+          "total_filtered": 48,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "FunctionType (no_matching_probe_inputs)",
+            "filtered:callable": "NamedTemporaryFile (no_matching_probe_inputs)",
+            "handled:module_callable": "base64.a85decode",
+            "filtered:module_callable": "base64.b16decode (type_mismatch_on_sample_inputs)",
+            "handled:module": "base64",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:builtin": "normalize (no_matching_probe_inputs)",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 8.4153,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "package": "click",
+      "fn_name": "measure_table",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.041,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "callable": 2,
+            "builtin_op": 3
+          },
+          "filtered": {
+            "module": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 5,
+          "total_filtered": 1,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:callable": "_",
+            "filtered:module": "cabc (unsafe_or_meta_module:collections.abc)",
+            "handled:builtin_op": "list_len:1"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0063,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "fn_name": "args_to_key",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.075,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 14,
+            "module": 4,
+            "builtin_op": 22
+          },
+          "filtered": {
+            "module": 10,
+            "module_callable": 48
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 40,
+          "total_filtered": 58,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "cl (unsafe_or_meta_module:contextlib)",
+            "filtered:module_callable": "codecs.EncodedFile (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "codecs.ascii_decode",
+            "handled:module": "codecs",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0196,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_251_distro__parse_distro_release_content",
+      "package": "distro",
+      "fn_name": "_parse_distro_release_content",
+      "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+      "vanilla_14b": {
+        "heldout_passed": 7,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.027,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 12,
+            "module": 3,
+            "regex_op": 2,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 1,
+            "callable": 7,
+            "module_callable": 5,
+            "module": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 25,
+          "total_filtered": 19,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "filtered:callable": "Callable (no_matching_probe_inputs)",
+            "handled:class": "TextIO",
+            "filtered:module_callable": "argparse.ngettext (type_mismatch_on_sample_inputs)",
+            "filtered:module": "argparse (no_matching_callables)",
+            "handled:module_callable": "json.dumps",
+            "handled:module": "json",
+            "handled:regex_op": "re__DISTRO_RELEASE_CONTENT_REVERSED_PATTERN_match:1",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0104,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "package": "filelock",
+      "fn_name": "timeout_behavior",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "vanilla_14b": {
+        "heldout_passed": 7,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 2.115,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 2,
+            "module_callable": 8,
+            "module": 1,
+            "one_hop_constant": 1,
+            "builtin_op": 22
+          },
+          "filtered": {
+            "class": 4,
+            "callable": 4,
+            "module": 5
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 35,
+          "total_filtered": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Callable (no_matching_probe_inputs)",
+            "handled:class": "Decimal",
+            "filtered:callable": "Final (no_matching_probe_inputs)",
+            "handled:callable": "RLock",
+            "filtered:module": "inspect (unsafe_or_meta_module:inspect)",
+            "handled:module_callable": "math.acos",
+            "handled:module": "math",
+            "handled:one_hop_constant": "TIMEOUT_MAX",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 2.0989,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "package": "humanize",
+      "fn_name": "_abs_timedelta",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "POOL_VERIFIED_FULL",
+        "pool_verified_full": true,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 600,
+        "pool_total": 600,
+        "pool_pass_pct": 100.0,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.047,
+        "final_code": "def _abs_timedelta(delta):\n    if (0 < delta):\n        return delta\n    else:\n        return (-delta)\n",
+        "eus_expr": "(ite (int_lt 0 _arg_0) _arg_0 (int_neg _arg_0))",
+        "coverage_summary": {
+          "handled": {
+            "callable": 1,
+            "builtin_op": 13
+          },
+          "filtered": {
+            "class": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 14,
+          "total_filtered": 1,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Enum (no_matching_probe_inputs)",
+            "handled:callable": "total_ordering",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.0113,
+            "code": "def _abs_timedelta(delta):\n    if (0 < delta):\n        return delta\n    else:\n        return (-delta)\n",
+            "eus_expr": "(ite (int_lt 0 _arg_0) _arg_0 (int_neg _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 600,
+            "pool_total": 600,
+            "pool_pass_pct": 100.0,
+            "balanced_pool_score": 1.0,
+            "all_passed": true,
+            "verify_error": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [
+          {
+            "idx": 1,
+            "inputs": {
+              "delta": true
+            },
+            "expected": "1",
+            "got": "True"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "package": "mistune",
+      "fn_name": "finalize_emphasis_tokens",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "BEST_RETAINED_PARTIAL",
+        "pool_verified_full": false,
+        "cegis_rounds": 2,
+        "final_active_examples": 11,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 509,
+        "pool_total": 600,
+        "pool_pass_pct": 84.83,
+        "balanced_pool_score": 0.857934,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "elapsed_s": 0.109,
+        "final_code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return tokens\n",
+        "eus_expr": "_arg_0",
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 6,
+            "module_callable": 1,
+            "module": 1,
+            "builtin_op": 15
+          },
+          "filtered": {
+            "class": 1,
+            "callable": 6,
+            "module_callable": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 24,
+          "total_filtered": 16,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "filtered:callable": "Dict (no_matching_probe_inputs)",
+            "handled:class": "_Delimiter",
+            "handled:callable": "_clean_emphasis_token",
+            "filtered:module_callable": "re.escape (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "re.purge",
+            "handled:module": "re",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.0132,
+            "code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return tokens\n",
+            "eus_expr": "_arg_0",
+            "compile_ok": true,
+            "pool_passed": 509,
+            "pool_total": 600,
+            "pool_pass_pct": 84.83,
+            "balanced_pool_score": 0.857934,
+            "all_passed": false,
+            "verify_error": null,
+            "cexs_added": 3
+          },
+          {
+            "round": 2,
+            "active_examples_count": 11,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0153,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "fn_name": "nth_combination",
+      "signature": "def nth_combination(iterable, r, index):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "TIMEOUT",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 319,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 319,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 20.932,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "builtin": 11,
+            "class": 18,
+            "callable": 5,
+            "module_callable": 8,
+            "module": 1,
+            "one_hop_constant": 1,
+            "builtin_op": 41
+          },
+          "filtered": {
+            "callable": 1,
+            "builtin": 4
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 85,
+          "total_filtered": 5,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:builtin": "_index",
+            "handled:class": "accumulate",
+            "handled:callable": "choice",
+            "filtered:callable": "dataclass (no_matching_probe_inputs)",
+            "filtered:builtin": "heappush (no_matching_probe_inputs)",
+            "handled:module_callable": "random.betavariate",
+            "handled:module": "random",
+            "handled:one_hop_constant": "hexversion",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "TIMEOUT",
+            "solver_elapsed_s": 20.9205,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "timeout"
+      }
+    },
+    {
+      "fn_id": "SS_070_packaging__normalize_extras",
+      "package": "packaging",
+      "fn_name": "_normalize_extras",
+      "signature": "def _normalize_extras(\n    result: MarkerAtom | MarkerLogical,\n) -> MarkerAtom | MarkerLogical:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 9
+      },
+      "eusolver_cegis": {
+        "status": "POOL_VERIFIED_FULL",
+        "pool_verified_full": true,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 600,
+        "pool_total": 600,
+        "pool_pass_pct": 100.0,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 9,
+        "heldout_total": 9,
+        "full_pass": true,
+        "elapsed_s": 0.108,
+        "final_code": "def _normalize_extras(result):\n    return result\n",
+        "eus_expr": "_arg_0",
+        "coverage_summary": {
+          "handled": {
+            "callable": 2,
+            "module_callable": 16,
+            "module": 2,
+            "builtin_op": 23
+          },
+          "filtered": {
+            "class": 2,
+            "callable": 2,
+            "module": 3,
+            "module_callable": 5
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 43,
+          "total_filtered": 12,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "AbstractSet (no_matching_probe_inputs)",
+            "filtered:callable": "Final (no_matching_probe_inputs)",
+            "handled:callable": "TypedDict",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "handled:module_callable": "operator.abs",
+            "filtered:module_callable": "operator.and_ (type_mismatch_on_sample_inputs)",
+            "handled:module": "operator",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.0375,
+            "code": "def _normalize_extras(result):\n    return result\n",
+            "eus_expr": "_arg_0",
+            "compile_ok": true,
+            "pool_passed": 600,
+            "pool_total": 600,
+            "pool_pass_pct": 100.0,
+            "balanced_pool_score": 1.0,
+            "all_passed": true,
+            "verify_error": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": null
+      }
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "package": "sqlparse",
+      "fn_name": "split",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "vanilla_14b": {
+        "heldout_passed": 4,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.04,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 3,
+            "module": 2,
+            "builtin_op": 20
+          },
+          "filtered": {
+            "class": 2,
+            "module": 4,
+            "module_callable": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 26,
+          "total_filtered": 8,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "handled:class": "IO",
+            "handled:module_callable": "cli.create_parser",
+            "handled:module": "cli",
+            "filtered:module": "engine (no_matching_callables)",
+            "filtered:module_callable": "formatter.build_filter_stack (type_mismatch_on_sample_inputs)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0114,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "package": "stdlib_base64",
+      "fn_name": "standard_b64decode",
+      "signature": "def standard_b64decode(s):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "POOL_VERIFIED_FULL",
+        "pool_verified_full": true,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 600,
+        "pool_total": 600,
+        "pool_pass_pct": 100.0,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "elapsed_s": 0.056,
+        "final_code": "def standard_b64decode(s):\n    return binascii.a2b_base64((s.encode('ascii') if isinstance(s, str) else bytes(s)))\n",
+        "eus_expr": "(mod_binascii_a2b_base64 (any_to_bytes _arg_0))",
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 16,
+            "module": 2,
+            "builtin_op": 18
+          },
+          "filtered": {
+            "module_callable": 7,
+            "module": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 36,
+          "total_filtered": 8,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:module_callable": "binascii.a2b_base64",
+            "filtered:module_callable": "binascii.a2b_hex (type_mismatch_on_sample_inputs)",
+            "handled:module": "binascii",
+            "filtered:module": "struct (no_matching_callables)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.013,
+            "code": "def standard_b64decode(s):\n    return binascii.a2b_base64((s.encode('ascii') if isinstance(s, str) else bytes(s)))\n",
+            "eus_expr": "(mod_binascii_a2b_base64 (any_to_bytes _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 600,
+            "pool_total": 600,
+            "pool_pass_pct": 100.0,
+            "balanced_pool_score": 1.0,
+            "all_passed": true,
+            "verify_error": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": null
+      }
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "fn_name": "formatstring",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 68,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 68,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.098,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 8,
+            "module": 1,
+            "class": 1,
+            "builtin_op": 25
+          },
+          "filtered": {
+            "class": 1,
+            "module_callable": 12,
+            "module": 2,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 35,
+          "total_filtered": 16,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "IntEnum (no_matching_probe_inputs)",
+            "filtered:module_callable": "_locale.atof (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "_locale.getdefaultlocale",
+            "handled:module": "_locale",
+            "filtered:module": "datetime (no_matching_callables)",
+            "filtered:callable": "global_enum (no_matching_probe_inputs)",
+            "handled:class": "repeat",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.094,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "fn_name": "rgb_to_yiq",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.055,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 29
+          },
+          "filtered": {},
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 29,
+          "total_filtered": 0,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0122,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_217_stdlib_difflib__format_range_context",
+      "package": "stdlib_difflib",
+      "fn_name": "_format_range_context",
+      "signature": "def _format_range_context(start, stop):",
+      "vanilla_14b": {
+        "heldout_passed": 8,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.106,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 1,
+            "module": 1,
+            "builtin_op": 39
+          },
+          "filtered": {
+            "callable": 2,
+            "module_callable": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 42,
+          "total_filtered": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "GenericAlias",
+            "filtered:callable": "_namedtuple (no_matching_probe_inputs)",
+            "filtered:module_callable": "re.escape (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "re.purge",
+            "handled:module": "re",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0878,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "fn_name": "encode_rfc2231",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.085,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 4,
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 21
+          },
+          "filtered": {
+            "module": 4,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 35,
+          "total_filtered": 5,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "_AddressList",
+            "handled:callable": "_parsedate_tz",
+            "filtered:module": "datetime (no_matching_callables)",
+            "filtered:callable": "mktime_tz (no_matching_probe_inputs)",
+            "handled:module_callable": "re.escape",
+            "handled:module": "re",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0346,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "package": "stdlib_fnmatch",
+      "fn_name": "translate",
+      "signature": "def translate(pat):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.023,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 21
+          },
+          "filtered": {
+            "module": 3
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 30,
+          "total_filtered": 3,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "handled:module_callable": "re.escape",
+            "handled:module": "re",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0098,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+      "package": "stdlib_fractions",
+      "fn_name": "_hash_algorithm",
+      "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 1.137,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 17,
+            "module": 3,
+            "one_hop_constant": 2,
+            "builtin_op": 28
+          },
+          "filtered": {
+            "module": 3,
+            "module_callable": 16
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 51,
+          "total_filtered": 19,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "Decimal",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "handled:module_callable": "math.acos",
+            "handled:module": "math",
+            "filtered:module_callable": "numbers.abstractmethod (type_mismatch_on_sample_inputs)",
+            "handled:one_hop_constant": "_PyHASH_INF",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 1.1213,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "package": "stdlib_mimetypes",
+      "fn_name": "guess_type",
+      "signature": "def guess_type(url, strict=True):",
+      "vanilla_14b": {
+        "heldout_passed": 10,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.031,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 26
+          },
+          "filtered": {
+            "callable": 1,
+            "module": 4
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 26,
+          "total_filtered": 5,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:callable": "init (no_matching_probe_inputs)",
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0072,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_177_stdlib_netrc__getpwuid",
+      "package": "stdlib_netrc",
+      "fn_name": "_getpwuid",
+      "signature": "def _getpwuid(uid):",
+      "vanilla_14b": {
+        "heldout_passed": 9,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.052,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 23
+          },
+          "filtered": {
+            "module": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 23,
+          "total_filtered": 2,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0413,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "package": "stdlib_optparse",
+      "fn_name": "_repr",
+      "signature": "def _repr(self):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.024,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 4,
+            "module": 1,
+            "builtin_op": 23
+          },
+          "filtered": {
+            "module": 2,
+            "module_callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 28,
+          "total_filtered": 3,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:module_callable": "textwrap.dedent",
+            "filtered:module_callable": "textwrap.shorten (type_mismatch_on_sample_inputs)",
+            "handled:module": "textwrap",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.01,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "package": "stdlib_pprint",
+      "fn_name": "saferepr",
+      "signature": "def saferepr(object):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.022,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 23
+          },
+          "filtered": {},
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 23,
+          "total_filtered": 0,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0084,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "package": "stdlib_statistics",
+      "fn_name": "median_grouped",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "TIMEOUT",
+        "pool_verified_full": false,
+        "cegis_rounds": 0,
+        "final_active_examples": 0,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 34.4,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {},
+        "rounds_log": [],
+        "heldout_failures_sample": [],
+        "error": "hard_process_timeout"
+      }
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "package": "stdlib_urllib_parse",
+      "fn_name": "_splitparams",
+      "signature": "def _splitparams(url):",
+      "vanilla_14b": {
+        "heldout_passed": 2,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.037,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 11,
+            "module": 3,
+            "builtin_op": 8
+          },
+          "filtered": {
+            "module": 3,
+            "module_callable": 62,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 22,
+          "total_filtered": 66,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:module_callable": "ipaddress.collapse_addresses (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "ipaddress.get_mixed_type_key",
+            "handled:module": "ipaddress",
+            "filtered:callable": "namedtuple (no_matching_probe_inputs)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.019,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "package": "tabulate",
+      "fn_name": "_pipe_line_with_colons",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 395,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 395,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.058,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 3,
+            "callable": 1,
+            "module_callable": 9,
+            "module": 3,
+            "builtin": 1,
+            "builtin_op": 24
+          },
+          "filtered": {
+            "class": 3,
+            "callable": 3,
+            "module": 4,
+            "module_callable": 63
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 41,
+          "total_filtered": 73,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Iterable (no_matching_probe_inputs)",
+            "handled:class": "_PackageNotFoundError",
+            "filtered:callable": "_pipe_segment_with_colons (no_matching_probe_inputs)",
+            "filtered:module": "dataclasses (unsafe_or_meta_module:dataclasses)",
+            "handled:callable": "htmlescape",
+            "filtered:module_callable": "math.acos (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "math.dist",
+            "handled:module": "math",
+            "handled:builtin": "reduce",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.036,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "package": "tomlkit",
+      "fn_name": "_unicode_escape",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 10
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "full_pass": false,
+        "elapsed_s": 0.035,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 8,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 16,
+          "total_filtered": 9,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "filtered:callable": "decode (unsafe_side_effect_callable)",
+            "handled:module_callable": "re.escape",
+            "handled:module": "re",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0096,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "package": "watchdog",
+      "fn_name": "match_any_paths",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.08,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "class": 3,
+            "module_callable": 2,
+            "module": 1,
+            "callable": 1,
+            "builtin_op": 20
+          },
+          "filtered": {
+            "module": 1,
+            "module_callable": 8
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 27,
+          "total_filtered": 9,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "PurePath",
+            "filtered:module": "contextlib (unsafe_or_meta_module:contextlib)",
+            "handled:module_callable": "re.escape",
+            "filtered:module_callable": "re.findall (type_mismatch_on_sample_inputs)",
+            "handled:module": "re",
+            "handled:callable": "translate",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0188,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "RuntimeError: generator raised StopIteration"
+      }
+    },
+    {
+      "fn_id": "SS_123_click_edit",
+      "package": "click",
+      "fn_name": "edit",
+      "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 572,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 572,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 7.044,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "callable": 1,
+            "module_callable": 9,
+            "module": 2,
+            "class": 1,
+            "builtin_op": 18
+          },
+          "filtered": {
+            "class": 1,
+            "module": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 31,
+          "total_filtered": 7,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "AbstractContextManager (no_matching_probe_inputs)",
+            "handled:callable": "_",
+            "filtered:module": "cabc (unsafe_or_meta_module:collections.abc)",
+            "handled:module_callable": "itertools.tee",
+            "handled:module": "itertools",
+            "handled:class": "redirect_stdout",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 7.0006,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_237_bottle_path_shift",
+      "package": "bottle",
+      "fn_name": "path_shift",
+      "signature": "def path_shift(script_name, path_info, shift=1):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 563,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 563,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.276,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 49,
+            "module": 9,
+            "callable": 2,
+            "class": 1,
+            "builtin_op": 46
+          },
+          "filtered": {
+            "class": 3,
+            "callable": 1,
+            "module_callable": 29,
+            "module": 8,
+            "builtin": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 107,
+          "total_filtered": 42,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "FunctionType (no_matching_probe_inputs)",
+            "filtered:callable": "NamedTemporaryFile (no_matching_probe_inputs)",
+            "handled:module_callable": "base64.a85decode",
+            "filtered:module_callable": "base64.b16decode (type_mismatch_on_sample_inputs)",
+            "handled:module": "base64",
+            "handled:callable": "format_exc",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:builtin": "normalize (no_matching_probe_inputs)",
+            "handled:class": "timedelta",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.246,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "fn_name": "makelist",
+      "signature": "def makelist(data):  # This is just too handy",
+      "vanilla_14b": {
+        "heldout_passed": 4,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "UNSOLVED",
+        "pool_verified_full": false,
+        "cegis_rounds": 1,
+        "final_active_examples": 8,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "pool_pass_pct": 0.0,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.075,
+        "final_code": null,
+        "eus_expr": null,
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 33,
+            "module": 8,
+            "builtin_op": 28
+          },
+          "filtered": {
+            "class": 4,
+            "callable": 3,
+            "module_callable": 65,
+            "module": 9,
+            "builtin": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 69,
+          "total_filtered": 82,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "FunctionType (no_matching_probe_inputs)",
+            "filtered:callable": "NamedTemporaryFile (no_matching_probe_inputs)",
+            "handled:module_callable": "base64.a85decode",
+            "filtered:module_callable": "base64.a85encode (type_mismatch_on_sample_inputs)",
+            "handled:module": "base64",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:builtin": "normalize (no_matching_probe_inputs)",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "UNSOLVED",
+            "solver_elapsed_s": 0.0495,
+            "code": null,
+            "eus_expr": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": "no_solution_found"
+      }
+    },
+    {
+      "fn_id": "SS_192_watchdog_build_event_mask",
+      "package": "watchdog",
+      "fn_name": "build_event_mask",
+      "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_cegis": {
+        "status": "POOL_VERIFIED_FULL",
+        "pool_verified_full": true,
+        "cegis_rounds": 5,
+        "final_active_examples": 20,
+        "verifier_pool_size": 600,
+        "verifier_disjoint_from_heldout": true,
+        "reload_encode_calls": 0,
+        "pool_passed": 600,
+        "pool_total": 600,
+        "pool_pass_pct": 100.0,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "elapsed_s": 1.157,
+        "final_code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return ((33554432 | event_mask) - 33554432)\n    else:\n        return (33554432 | event_mask)\n",
+        "eus_expr": "(ite _arg_1 (int_sub (int_bitor 33554432 _arg_0) 33554432) (int_bitor 33554432 _arg_0))",
+        "coverage_summary": {
+          "handled": {
+            "class": 23,
+            "callable": 7,
+            "one_hop_constant": 1,
+            "builtin_op": 13
+          },
+          "filtered": {
+            "class": 2,
+            "callable": 1,
+            "module": 4
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 44,
+          "total_filtered": 7,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "BaseObserver",
+            "handled:callable": "CallbackId",
+            "filtered:class": "InotifyEvent (no_matching_probe_inputs)",
+            "filtered:callable": "dataclass (no_matching_probe_inputs)",
+            "filtered:module": "errno (unsafe_or_meta_module:errno)",
+            "handled:one_hop_constant": "WATCHDOG_ALL_EVENTS",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "rounds_log": [
+          {
+            "round": 1,
+            "active_examples_count": 8,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.0205,
+            "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return event_mask\n    else:\n        if (0 < event_mask):\n            return (33554432 + event_mask)\n        else:\n            return event_mask\n",
+            "eus_expr": "(ite _arg_1 _arg_0 (ite (int_lt 0 _arg_0) (int_add 33554432 _arg_0) _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 416,
+            "pool_total": 600,
+            "pool_pass_pct": 69.33,
+            "balanced_pool_score": 0.693333,
+            "all_passed": false,
+            "verify_error": null,
+            "cexs_added": 3
+          },
+          {
+            "round": 2,
+            "active_examples_count": 11,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.0424,
+            "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if ((-33556478) < event_mask):\n        if follow_symlink:\n            return event_mask\n        else:\n            if (0 < event_mask):\n                if (33556478 < event_mask):\n                    return event_mask\n                else:\n                    return (33554432 + event_mask)\n            else:\n                return event_mask\n    else:\n        return (33554432 + event_mask)\n",
+            "eus_expr": "(ite (int_lt (int_neg 33556478) _arg_0) (ite _arg_1 _arg_0 (ite (int_lt 0 _arg_0) (ite (int_lt 33556478 _arg_0) _arg_0 (int_add 33554432 _arg_0)) _arg_0)) (int_add 33554432 _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 375,
+            "pool_total": 600,
+            "pool_pass_pct": 62.5,
+            "balanced_pool_score": 0.625,
+            "all_passed": false,
+            "verify_error": null,
+            "cexs_added": 3
+          },
+          {
+            "round": 3,
+            "active_examples_count": 14,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.1615,
+            "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        if (33556478 < event_mask):\n            return (event_mask - 33554432)\n        else:\n            return event_mask\n    else:\n        return (33554432 | event_mask)\n",
+            "eus_expr": "(ite _arg_1 (ite (int_lt 33556478 _arg_0) (int_sub _arg_0 33554432) _arg_0) (int_bitor 33554432 _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 475,
+            "pool_total": 600,
+            "pool_pass_pct": 79.17,
+            "balanced_pool_score": 0.791667,
+            "all_passed": false,
+            "verify_error": null,
+            "cexs_added": 3
+          },
+          {
+            "round": 4,
+            "active_examples_count": 17,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.1982,
+            "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        if ((-33556478) < event_mask):\n            if (33556478 < event_mask):\n                return (event_mask - 33554432)\n            else:\n                if (0 < event_mask):\n                    return event_mask\n                else:\n                    return (event_mask - 33554432)\n        else:\n            return event_mask\n    else:\n        return (33554432 | event_mask)\n",
+            "eus_expr": "(ite _arg_1 (ite (int_lt (int_neg 33556478) _arg_0) (ite (int_lt 33556478 _arg_0) (int_sub _arg_0 33554432) (ite (int_lt 0 _arg_0) _arg_0 (int_sub _arg_0 33554432))) _arg_0) (int_bitor 33554432 _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 543,
+            "pool_total": 600,
+            "pool_pass_pct": 90.5,
+            "balanced_pool_score": 0.905,
+            "all_passed": false,
+            "verify_error": null,
+            "cexs_added": 3
+          },
+          {
+            "round": 5,
+            "active_examples_count": 20,
+            "solver_status": "SOLVED",
+            "solver_elapsed_s": 0.5052,
+            "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return ((33554432 | event_mask) - 33554432)\n    else:\n        return (33554432 | event_mask)\n",
+            "eus_expr": "(ite _arg_1 (int_sub (int_bitor 33554432 _arg_0) 33554432) (int_bitor 33554432 _arg_0))",
+            "compile_ok": true,
+            "pool_passed": 600,
+            "pool_total": 600,
+            "pool_pass_pct": 100.0,
+            "balanced_pool_score": 1.0,
+            "all_passed": true,
+            "verify_error": null,
+            "cexs_added": 0
+          }
+        ],
+        "heldout_failures_sample": [],
+        "error": null
+      }
+    }
+  ],
+  "integrity_alerts": [],
+  "table_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (v1.4 set) | 30 | 15.6% | 0 | 8 | 22 |\n| EUSolver (literal port + abundant CEGIS) | 30 | 15.9% | 4 | 1 | 25 |"
+}
