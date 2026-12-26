@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 6,
+  "completed_tasks": 7,
   "target_tasks": 30,
-  "distinct_packages": 6,
-  "pool_build_elapsed_s": 91.91,
+  "distinct_packages": 7,
+  "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
-  "v1_4_full_pass_count": 3,
-  "v1_4_full_pass_pct": 50.0,
-  "vanilla_heldout_pct": 21.2,
-  "v1_4_heldout_pct": 56.1,
-  "v1_4_train_pct": 66.7,
+  "v1_4_full_pass_count": 4,
+  "v1_4_full_pass_pct": 57.1,
+  "vanilla_heldout_pct": 18.2,
+  "v1_4_heldout_pct": 62.3,
+  "v1_4_train_pct": 71.4,
   "vanilla_total_heldout_passed": 14,
-  "vanilla_total_heldout": 66,
-  "v1_4_total_heldout_passed": 37,
-  "v1_4_total_heldout": 66,
+  "vanilla_total_heldout": 77,
+  "v1_4_total_heldout_passed": 48,
+  "v1_4_total_heldout": 77,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 2,
   "total_on_demand_catches": 0,
-  "avg_verifier_pool_size": 500.7,
+  "avg_verifier_pool_size": 514.9,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 3,
@@ -42,6 +42,13 @@
       "van_ho_p": 7,
       "ho_p": 3,
       "ho_t": 11
+    },
+    "protocol_encoding": {
+      "tasks": 1,
+      "full_pass": 1,
+      "van_ho_p": 0,
+      "ho_p": 11,
+      "ho_t": 11
     }
   },
   "by_vanilla_bucket": {
@@ -53,11 +60,11 @@
       "ho_t": 22
     },
     "runtime_exception_other": {
-      "tasks": 1,
-      "full_pass": 1,
+      "tasks": 2,
+      "full_pass": 2,
       "van_ho_p": 0,
-      "ho_p": 11,
-      "ho_t": 11
+      "ho_p": 22,
+      "ho_t": 22
     },
     "failed_even_given_verified_train_io": {
       "tasks": 2,
@@ -74,7 +81,7 @@
       "ho_t": 11
     }
   },
-  "total_elapsed_s": 717.04,
+  "total_elapsed_s": 230.44,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -729,6 +736,92 @@
         "elapsed_s": 34.01
       },
       "final_code": "def _abs_timedelta(delta):\n    return abs(delta)",
+      "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "package": "mistune",
+      "domain": "protocol_encoding",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "complexity": {
+        "ast_op_count_k": 25,
+        "frame_var_count_V": 8,
+        "logical_depth_D": 2,
+        "line_count": 21,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_5_llm",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "verifier_pool_passed": 548,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 274,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "dataclass",
+          "Any",
+          "Dict",
+          "List",
+          "Optional",
+          "Tuple",
+          "cast",
+          "token_depth",
+          "_Delimiter",
+          "_coalesce_emphasis_text",
+          "_contains_emphasis_marker",
+          "_clean_emphasis_token",
+          "_emphasis_source_text",
+          "_emphasis_source_length",
+          "_merge_text_tokens"
+        ],
+        "full_pass": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 15,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.913333,
+              0.857143,
+              1,
+              -120
+            ],
+            "round": 5,
+            "source": "llm_round",
+            "work_passed": 6,
+            "work_total": 7,
+            "pool_passed": 548,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 230.44
+      },
+      "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return tokens\n    if not _contains_emphasis_marker(tokens):\n        return tokens\n    source_text = _emphasis_source_text(tokens)\n    delimiters = _process_emphasis_delimiters(source_text, '*', max_depth)\n    processed_tokens = _process_dense_emphasis(tokens, delimiters, max_depth)\n    merged_tokens = _merge_text_tokens(processed_tokens)\n    coalesced_tokens = _coalesce_emphasis_text(merged_tokens)\n    return coalesced_tokens",
       "final_heldout_failures_sample": [],
       "final_pool_error": null
     }
