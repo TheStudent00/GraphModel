@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import time
 from collections import Counter
-from typing import Any, Dict, List, Sequence, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from ..types.abstract import AbstractSkeleton, SplitInfo
 from ..types.common import Id
 from ..types.encoder import EncodeState, FunctionCode, empty_encode_state, initial_z3_env
+
+
+class SearchTimeoutError(TimeoutError):
+    """Raised when SearchParams.timeout_s deadline expires during Z3 / Petri-net search."""
 
 
 def _z3():
@@ -296,14 +301,21 @@ def incremental_solve(st: EncodeState) -> Any:
     return solver.check(exclude_e, final_e, *st.block_constraints)
 
 
-def solve_and_get_model(st: EncodeState) -> List[Id]:
+def solve_and_get_model(st: EncodeState, deadline: Optional[float] = None) -> List[Id]:
     """1-to-1 port of PetriNet.PNEncoder.solveAndGetModel."""
     z3 = _z3()
     assert st.z3env is not None
+    if deadline is not None:
+        rem_ms = int((deadline - time.monotonic()) * 1000.0)
+        if rem_ms <= 0:
+            raise SearchTimeoutError("Hoogle+ Z3 search deadline exceeded")
+        st.z3env.solver.set("timeout", max(1, rem_ms))
     ctx = st.z3env.context
     loc = st.loc
     incremental = st.incremental_solving
     res = incremental_solve(st) if incremental else nonincremental_solve(st)
+    if res == z3.unknown and deadline is not None and time.monotonic() >= deadline:
+        raise SearchTimeoutError("Hoogle+ Z3 check timed out")
 
     if res == z3.sat:
         model = st.z3env.solver.model()
@@ -346,7 +358,7 @@ def solve_and_get_model(st: EncodeState) -> List[Id]:
         st.return_typs = list(rets[1:])
         st.prev_checked = False
         set_final_state(st, st.return_typs[0], list(st.ty2tr.keys()))
-        return solve_and_get_model(st)
+        return solve_and_get_model(st, deadline=deadline)
 
     return []
 
@@ -377,9 +389,9 @@ def encoder_init(
     return st
 
 
-def encoder_solve(st: EncodeState) -> Tuple[List[Id], EncodeState]:
+def encoder_solve(st: EncodeState, deadline: Optional[float] = None) -> Tuple[List[Id], EncodeState]:
     """1-to-1 port of PetriNet.PNEncoder.encoderSolve."""
-    return solve_and_get_model(st), st
+    return solve_and_get_model(st, deadline=deadline), st
 
 
 def encoder_inc(

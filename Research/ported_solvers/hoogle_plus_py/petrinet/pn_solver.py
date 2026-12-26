@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import itertools
+import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from ..database.util import HO_POSTFIX
@@ -48,12 +49,19 @@ from .abstract_type import (
     super_type_of,
     to_abstract_type,
 )
-from .pn_encoder import encoder_inc, encoder_init, encoder_refine, encoder_solve
+from .pn_encoder import SearchTimeoutError, encoder_inc, encoder_init, encoder_refine, encoder_solve
 from .util import fresh_id, fresh_type, group_signatures, multi_permutation, nub_ord, replace_id, write_log
 
 
 class NoSolutionError(RuntimeError):
     """Raised when maxApplicationDepth is exhausted without finding a path."""
+
+
+def _check_deadline(st: SolverState) -> Optional[float]:
+    deadline = getattr(st, "_deadline", None)
+    if deadline is not None and time.monotonic() >= deadline:
+        raise SearchTimeoutError("Hoogle+ search deadline exceeded")
+    return deadline
 
 
 def encode_function(fid: Id, t: AbstractSkeleton) -> FunctionCode:
@@ -393,9 +401,11 @@ def inc_encoder(st: SolverState, env: Environment, enc_st: EncodeState) -> Encod
 def find_path(st: SolverState, env: Environment, dst: RType, enc_st: EncodeState) -> Tuple[List[Id], EncodeState]:
     """1-to-1 port of PetriNet.PNSolver.findPath (iterative deepening loop)."""
     while True:
-        res, enc_st = with_time(st, TimeStatUpdate.SOLVER_TIME, lambda: encoder_solve(enc_st))
+        deadline = _check_deadline(st)
+        res, enc_st = with_time(st, TimeStatUpdate.SOLVER_TIME, lambda: encoder_solve(enc_st, deadline=deadline))
         if res:
             return res, enc_st
+        _check_deadline(st)
         if st.current_loc >= st.search_params.max_application_depth:
             if st.message_chan is not None:
                 st.message_chan.put(MesgClose(CloseStatus(CloseStatusKind.CS_NO_SOLUTION)))
@@ -566,7 +576,9 @@ def find_program(
             )
             all_choices.append(sorted_funcs)
         out: List[List[Id]] = []
+        cap = max(1, int(getattr(st.search_params, "max_pending_paths", 256) or 256))
         for comb in itertools.product(*all_choices):
+            _check_deadline(st)
             comb_list = list(comb)
             if disrel:
                 out.append(comb_list)
@@ -574,6 +586,8 @@ def find_program(
                 real_names = {replace_id(HO_POSTFIX, "", st.name_mapping.get(x, x)) for x in comb_list}
                 if all(h in real_names for h in ho_args):
                     out.append(comb_list)
+            if len(out) >= cap:
+                break
         return out
 
     def _subst_pair(fcs: Sequence[FunctionCode]) -> List[FunctionCode]:
@@ -636,6 +650,7 @@ def find_program(
 
     pending = list(ps)
     while True:
+        _check_deadline(st)
         if not pending:
             st.split_types = set()
             st.type_assignment = {}
@@ -653,6 +668,7 @@ def find_program(
         def _check_batch() -> Optional[Tuple[bool, RProgram, Optional[AbstractSkeleton]]]:
             last_err: Optional[Tuple[bool, RProgram, Optional[AbstractSkeleton]]] = None
             for c in sorted_codes:
+                _check_deadline(st)
                 ok, prog_res, abs_err = _parse_and_check(c)
                 if ok:
                     return True, prog_res, None
@@ -722,7 +738,12 @@ def find_first_n(
 
 def run_pn_solver(st: SolverState, env: Environment, dst: RType) -> None:
     """1-to-1 port of PetriNet.PNSolver.runPNSolver."""
+    if st.search_params.timeout_s is not None and st.search_params.timeout_s > 0:
+        setattr(st, "_deadline", time.monotonic() + float(st.search_params.timeout_s))
+    else:
+        setattr(st, "_deadline", None)
     with_time(st, TimeStatUpdate.TOTAL_SEARCH, lambda: init_net(st, env))
+    _check_deadline(st)
     enc_st = with_time(
         st,
         TimeStatUpdate.TOTAL_SEARCH,
