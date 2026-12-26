@@ -131,5 +131,248 @@
       ]
     ],
     "elapsed_ms": 30648.91
+  },
+  "2a0ddbcfef2883f8ce434074893c28a263fbbfc49c4cfb875c1077a925308eca": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"statements\",\n      \"inputs\": {\n        \"sql\": \"str\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"str_rsplit_right\"\n      ],\n      \"literals\": [\";\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"sql\": \"grant foo to user1@`myhost`; grant bar to user1@`myhost`;\"\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \"grant bar to user1@`myhost`\"]\n        }\n      ]\n    },\n    {\n      \"var\": \"stripped_statements\",\n      \"inputs\": {\n        \"statements\": \"list\",\n        \"strip_semicolon\": \"bool\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"if_else_str\"\n      ],\n      \"literals\": [true, false],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"statements\": [\"grant foo to user1@`myhost`\", \"grant bar to user1@`myhost`\"],\n            \"strip_semicolon\": false\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \"grant bar to user1@`myhost`\"]\n        },\n        {\n          \"inputs\": {\n            \"statements\": [\"grant foo to user1@`myhost`; \", \"grant bar to user1@`myhost`;\"],\n            \"strip_semicolon\": true\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \"grant bar to user1@`myhost`\"]\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"stripped_statements\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00852",
+      "latent://L_00850",
+      "latent://L_00853",
+      "latent://L_00856",
+      "latent://L_00849",
+      "latent://L_00848",
+      "latent://L_00854",
+      "latent://L_00855"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00852": 1.986804,
+      "latent://L_00850": 1.986804,
+      "latent://L_00853": 1.795673,
+      "latent://L_00856": 1.795673,
+      "latent://L_00849": 1.5625,
+      "latent://L_00848": 1.518045,
+      "latent://L_00854": 0.6875,
+      "latent://L_00855": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        145,
+        0.686527
+      ],
+      [
+        145,
+        463,
+        0.686527
+      ],
+      [
+        463,
+        566,
+        0.58538
+      ],
+      [
+        566,
+        604,
+        0.58538
+      ],
+      [
+        604,
+        771,
+        0.446287
+      ],
+      [
+        771,
+        920,
+        0.417423
+      ],
+      [
+        920,
+        929,
+        -0.374693
+      ],
+      [
+        929,
+        938,
+        -0.374693
+      ],
+      [
+        1246,
+        1254,
+        0.686527
+      ],
+      [
+        1254,
+        1262,
+        0.686527
+      ],
+      [
+        1262,
+        1270,
+        0.58538
+      ],
+      [
+        1270,
+        1278,
+        0.58538
+      ],
+      [
+        1278,
+        1286,
+        0.446287
+      ],
+      [
+        1286,
+        1294,
+        0.417423
+      ],
+      [
+        1294,
+        1301,
+        -0.374693
+      ],
+      [
+        1301,
+        1308,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 30362.06
+  },
+  "fafb2dee4dd2ce08bc428cbdda44d7789190d7a04631a06ec03ce8b6bbff613d": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements\n```",
+    "latent_ids_used": [
+      "latent://L_00852",
+      "latent://L_00850",
+      "latent://L_00853",
+      "latent://L_00856",
+      "latent://L_00849",
+      "latent://L_00848",
+      "latent://L_00854",
+      "latent://L_00855",
+      "latent://L_00857",
+      "latent://L_00858"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00852": 1.986804,
+      "latent://L_00850": 1.986804,
+      "latent://L_00853": 1.795673,
+      "latent://L_00856": 1.795673,
+      "latent://L_00849": 1.5625,
+      "latent://L_00848": 1.518045,
+      "latent://L_00854": 0.6875,
+      "latent://L_00855": 0.6875,
+      "latent://L_00857": 0.6875,
+      "latent://L_00858": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        146,
+        0.686527
+      ],
+      [
+        146,
+        464,
+        0.686527
+      ],
+      [
+        464,
+        567,
+        0.58538
+      ],
+      [
+        567,
+        605,
+        0.58538
+      ],
+      [
+        605,
+        772,
+        0.446287
+      ],
+      [
+        772,
+        921,
+        0.417423
+      ],
+      [
+        921,
+        930,
+        -0.374693
+      ],
+      [
+        930,
+        939,
+        -0.374693
+      ],
+      [
+        1094,
+        1102,
+        0.686527
+      ],
+      [
+        1102,
+        1110,
+        0.686527
+      ],
+      [
+        1110,
+        1118,
+        0.58538
+      ],
+      [
+        1118,
+        1126,
+        0.58538
+      ],
+      [
+        1126,
+        1134,
+        0.446287
+      ],
+      [
+        1134,
+        1142,
+        0.417423
+      ],
+      [
+        1142,
+        1149,
+        -0.374693
+      ],
+      [
+        1149,
+        1156,
+        -0.374693
+      ],
+      [
+        1156,
+        1163,
+        -0.374693
+      ],
+      [
+        1163,
+        1170,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 6513.16,
+    "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }

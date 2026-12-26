@@ -61,5 +61,45 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "llm_seam_v13::a5865ec703e87054dc8ecd8172451193666485045ef05eaa6d00633133f969f8": {
+    "ok": false,
+    "fn_name": "split",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "statements",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:0:t0"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "stripped_statements",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:1:t1"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::113f41b277f02faa6f6bab96ab6c1746cf7422d42fdc718730dd325f88734172": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip() for stmt in statements if stmt.strip()]\n    else:\n        statements = [stmt for stmt in statements if stmt.strip()]\n    return statements"
   }
 }
