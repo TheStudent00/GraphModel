@@ -257,5 +257,140 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "379edb7569e451bf3437124694d3eda2c3349c04758832b155f6108572b1e041": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_emphasis\",\n      \"inputs\": {\n        \"tokens\": \"list\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"_contains_emphasis_marker(tokens)\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]},\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]},\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"merged_tokens\",\n      \"inputs\": {\n        \"tokens\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"_merge_text_tokens(tokens)\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]\n        }\n      ]\n    },\n    {\n      \"var\": \"coalesced_tokens\",\n      \"inputs\": {\n        \"tokens\": \"list\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"_coalesce_emphasis_text(tokens)\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"*second*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"*second*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"*first*\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"first*first*\"}]\n        },\n        {\n          \"inputs\": {\"tokens\": [{\"type\": \"text\", \"raw\": \"first\"}, {\"type\": \"text\", \"raw\": \"firstypet\"}]},\n          \"expected\": [{\"type\": \"text\", \"raw\": \"firstfirstypet\"}]\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"if_else_list(has_emphasis, coalesced_tokens, merged_tokens)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00773",
+      "latent://L_00780",
+      "latent://L_00771",
+      "latent://L_00774",
+      "latent://L_00781",
+      "latent://L_00778",
+      "latent://L_00770",
+      "latent://L_00769",
+      "latent://L_00775",
+      "latent://L_00776",
+      "latent://L_00777"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00773": 1.986804,
+      "latent://L_00780": 1.986804,
+      "latent://L_00771": 1.986804,
+      "latent://L_00774": 1.795673,
+      "latent://L_00781": 1.795673,
+      "latent://L_00778": 1.795673,
+      "latent://L_00770": 1.5625,
+      "latent://L_00769": 1.518045,
+      "latent://L_00775": 0.6875,
+      "latent://L_00776": 0.6875,
+      "latent://L_00777": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        308,
+        0.686527
+      ],
+      [
+        308,
+        514,
+        0.686527
+      ],
+      [
+        514,
+        766,
+        0.686527
+      ],
+      [
+        766,
+        1039,
+        0.58538
+      ],
+      [
+        1039,
+        1228,
+        0.58538
+      ],
+      [
+        1228,
+        1282,
+        0.58538
+      ],
+      [
+        1282,
+        2643,
+        0.446287
+      ],
+      [
+        2643,
+        2827,
+        0.417423
+      ],
+      [
+        2827,
+        2836,
+        -0.374693
+      ],
+      [
+        3105,
+        3113,
+        0.686527
+      ],
+      [
+        3113,
+        3121,
+        0.686527
+      ],
+      [
+        3121,
+        3129,
+        0.686527
+      ],
+      [
+        3129,
+        3137,
+        0.58538
+      ],
+      [
+        3137,
+        3145,
+        0.58538
+      ],
+      [
+        3145,
+        3153,
+        0.58538
+      ],
+      [
+        3153,
+        3161,
+        0.446287
+      ],
+      [
+        3161,
+        3169,
+        0.417423
+      ],
+      [
+        3169,
+        3176,
+        -0.374693
+      ],
+      [
+        3176,
+        3183,
+        -0.374693
+      ],
+      [
+        3183,
+        3190,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 52308.91
   }
 }
