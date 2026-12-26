@@ -58,5 +58,199 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "f83532f562d7010300adac88aa60d8b1b1bf57cc6ef83879cceefc74d0011b74": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"visible_count\",\n      \"inputs\": {\n        \"text\": \"str\",\n        \"n\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"str_len\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31mabcdefghij\\u001b[0m\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        },\n        {\n          \"inputs\": {\n            \"text\": \"abcdefghij\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\",\n            \"n\": 5\n          },\n          \"expected\": 0\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\",\n            \"n\": 5\n          },\n          \"expected\": 10\n        }\n      ]\n    },\n    {\n      \"var\": \"prefix\",\n      \"inputs\": {\n        \"text\": \"str\",\n        \"n\": \"int\",\n        \"visible_count\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_val\",\n        \"str_len\",\n        \"str_rsplit_right\",\n        \"str_in\",\n        \"if_else_str\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31mabcdefghij\\u001b[0m\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"\\u001b[31mabcde\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"abcdefghij\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"abcde\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\",\n            \"n\": 5,\n            \"visible_count\": 0\n          },\n          \"expected\": \"\"\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\",\n            \"n\": 5,\n            \"visible_count\": 10\n          },\n          \"expected\": \"\\u001b[31MABCDE\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"prefix\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00395",
+      "latent://L_00393",
+      "latent://L_00396",
+      "latent://L_00392",
+      "latent://L_00391"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00395": 1.986804,
+      "latent://L_00393": 1.986804,
+      "latent://L_00396": 1.795673,
+      "latent://L_00392": 1.5625,
+      "latent://L_00391": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        119,
+        0.686527
+      ],
+      [
+        119,
+        314,
+        0.686527
+      ],
+      [
+        314,
+        397,
+        0.58538
+      ],
+      [
+        397,
+        439,
+        0.446287
+      ],
+      [
+        439,
+        542,
+        0.417423
+      ],
+      [
+        789,
+        797,
+        0.686527
+      ],
+      [
+        797,
+        805,
+        0.686527
+      ],
+      [
+        805,
+        813,
+        0.58538
+      ],
+      [
+        813,
+        821,
+        0.446287
+      ],
+      [
+        821,
+        829,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 45077.88
+  },
+  "981d5045ffee6d59447a32a5788152af8d73b07414657c75c1fcd036a0fc47f8": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"visible_count\",\n      \"inputs\": {\n        \"text\": \"str\",\n        \"n\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"str_len\",\n        \"str_in\",\n        \"str_rsplit_right\",\n        \"str_rsplit_left\",\n        \"str_strip\",\n        \"list_len\",\n        \"fmt_pair\",\n        \"if_else_int\",\n        \"if_else_str\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31mabcdefghij\\u001b[0m\",\n            \"n\": 5\n          },\n          \"expected\": 5\n        },\n        {\n          \"inputs\": {\n            \"text\": \"abcdefghij\",\n            \"n\": 5\n          },\n          \"expected\": 5\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\",\n            \"n\": 5\n          },\n          \"expected\": 0\n        },\n        {\n          \"inputs\": {\n            \"text\": \"\\u001b[31MABCDEFGHIJ\\u001b[0M\",\n            \"n\": 5\n          },\n          \"expected\": 5\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"text[:visible_count]\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00395",
+      "latent://L_00393",
+      "latent://L_00396",
+      "latent://L_00400",
+      "latent://L_00392",
+      "latent://L_00391",
+      "latent://L_00398",
+      "latent://L_00399",
+      "latent://L_00397"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00395": 1.986804,
+      "latent://L_00393": 1.986804,
+      "latent://L_00396": 1.795673,
+      "latent://L_00400": 1.795673,
+      "latent://L_00392": 1.5625,
+      "latent://L_00391": 1.518045,
+      "latent://L_00398": 0.6875,
+      "latent://L_00399": 0.6875,
+      "latent://L_00397": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        119,
+        0.686527
+      ],
+      [
+        119,
+        314,
+        0.686527
+      ],
+      [
+        314,
+        397,
+        0.58538
+      ],
+      [
+        397,
+        441,
+        0.58538
+      ],
+      [
+        441,
+        483,
+        0.446287
+      ],
+      [
+        483,
+        586,
+        0.417423
+      ],
+      [
+        586,
+        602,
+        -0.374693
+      ],
+      [
+        602,
+        611,
+        -0.374693
+      ],
+      [
+        611,
+        614,
+        -0.374693
+      ],
+      [
+        912,
+        920,
+        0.686527
+      ],
+      [
+        920,
+        928,
+        0.686527
+      ],
+      [
+        928,
+        936,
+        0.58538
+      ],
+      [
+        936,
+        944,
+        0.58538
+      ],
+      [
+        944,
+        952,
+        0.446287
+      ],
+      [
+        952,
+        960,
+        0.417423
+      ],
+      [
+        960,
+        968,
+        -0.374693
+      ],
+      [
+        968,
+        975,
+        -0.374693
+      ],
+      [
+        975,
+        976,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 23901.83
   }
 }
