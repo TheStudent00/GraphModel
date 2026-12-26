@@ -1,0 +1,126 @@
+{
+  "fn_id": "SS_052_watchdog_match_any_paths",
+  "package": "watchdog",
+  "domain": "string_parsing_path",
+  "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+  "complexity": {
+    "ast_op_count_k": 2,
+    "frame_var_count_V": 5,
+    "logical_depth_D": 0,
+    "line_count": 9,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 5,
+    "heldout_total": 11,
+    "verifier_pool_passed": 475,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 2,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "PurePath",
+      "PurePosixPath",
+      "PureWindowsPath",
+      "TYPE_CHECKING",
+      "translate"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 5,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.791667,
+          0.75,
+          1,
+          -161
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 3,
+        "work_total": 4,
+        "pool_passed": 475,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 217.02
+  },
+  "final_code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "paths": [
+          "/path/blah.pyc"
+        ],
+        "included_patterns": [
+          "**/*.pyc"
+        ],
+        "excluded_patterns": null,
+        "case_sensitive": false,
+        "base_path": null
+      },
+      "expected": true,
+      "got": false
+    },
+    {
+      "case_idx": 4,
+      "inputs": {
+        "paths": [
+          "/path/blah.py"
+        ],
+        "included_patterns": [
+          "**/*.py",
+          "**/*.txt"
+        ],
+        "excluded_patterns": null,
+        "case_sensitive": false,
+        "base_path": null
+      },
+      "expected": true,
+      "got": false
+    },
+    {
+      "case_idx": 5,
+      "inputs": {
+        "paths": [
+          "/path/foobar.pyc"
+        ],
+        "included_patterns": [
+          "**/*.pyc"
+        ],
+        "excluded_patterns": null,
+        "case_sensitive": false,
+        "base_path": null
+      },
+      "expected": true,
+      "got": false
+    }
+  ],
+  "final_pool_error": null
+}

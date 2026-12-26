@@ -1,0 +1,2671 @@
+{
+  "fn_id": "SS_052_watchdog_match_any_paths",
+  "package": "watchdog",
+  "task_node_id": "task::SS_052_watchdog_match_any_paths",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 29
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::watchdog",
+            "score": 0.995972
+          }
+        ],
+        "selected": [
+          "pkg::watchdog"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_052_watchdog_match_any_paths",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_052_watchdog_match_any_paths",
+            "score": 0.937951
+          },
+          {
+            "node_id": "obs::SS_052_watchdog_match_any_paths::train_io",
+            "score": 0.649745
+          }
+        ],
+        "selected": [
+          "task::SS_052_watchdog_match_any_paths",
+          "ctx::SS_052_watchdog_match_any_paths",
+          "obs::SS_052_watchdog_match_any_paths::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::watchdog",
+      "task::SS_052_watchdog_match_any_paths",
+      "ctx::SS_052_watchdog_match_any_paths",
+      "obs::SS_052_watchdog_match_any_paths::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_01202",
+      "latent://L_01213",
+      "latent://L_01216",
+      "latent://L_01219",
+      "latent://L_01222",
+      "latent://L_01225",
+      "latent://L_01200",
+      "latent://L_01203",
+      "latent://L_01214",
+      "latent://L_01217",
+      "latent://L_01220",
+      "latent://L_01223",
+      "latent://L_01226",
+      "latent://L_01208",
+      "latent://L_01199",
+      "latent://L_01198",
+      "latent://L_01205",
+      "latent://L_01206",
+      "latent://L_01207",
+      "latent://L_01209",
+      "latent://L_01210",
+      "latent://L_01211",
+      "latent://L_01204"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_01202": 1.986804,
+      "latent://L_01213": 1.986804,
+      "latent://L_01216": 1.986804,
+      "latent://L_01219": 1.986804,
+      "latent://L_01222": 1.986804,
+      "latent://L_01225": 1.986804,
+      "latent://L_01200": 1.986804,
+      "latent://L_01203": 1.795673,
+      "latent://L_01214": 1.795673,
+      "latent://L_01217": 1.795673,
+      "latent://L_01220": 1.795673,
+      "latent://L_01223": 1.795673,
+      "latent://L_01226": 1.795673,
+      "latent://L_01208": 1.795673,
+      "latent://L_01199": 1.5625,
+      "latent://L_01198": 1.518045,
+      "latent://L_01205": 0.6875,
+      "latent://L_01206": 0.6875,
+      "latent://L_01207": 0.6875,
+      "latent://L_01209": 0.6875,
+      "latent://L_01210": 0.6875,
+      "latent://L_01211": 0.6875,
+      "latent://L_01204": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+        "latent_id": "latent://L_01201",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r1",
+        "latent_id": "latent://L_01212",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r2",
+        "latent_id": "latent://L_01215",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r3",
+        "latent_id": "latent://L_01218",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r4",
+        "latent_id": "latent://L_01221",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_052_watchdog_match_any_paths::r5",
+        "latent_id": "latent://L_01224",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)",
+    "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 0
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01200",
+          "latent://L_01199",
+          "latent://L_01198"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_01200": 1.986804,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)\n```",
+        "latent_ids_used": [
+          "latent://L_01200",
+          "latent://L_01199",
+          "latent://L_01198"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01200": 1.986804,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            273,
+            0.686527
+          ],
+          [
+            273,
+            577,
+            0.446287
+          ],
+          [
+            577,
+            732,
+            0.417423
+          ],
+          [
+            857,
+            865,
+            0.686527
+          ],
+          [
+            865,
+            873,
+            0.446287
+          ],
+          [
+            873,
+            881,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 14713.76,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 475,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r0",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r0",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures"
+              ],
+              "line_count": 16,
+              "branch_count": 2,
+              "nested_closures": [
+                "filter_paths"
+              ],
+              "captured_vars": {
+                "filter_paths": []
+              },
+              "free_vars": [],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 18
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_filter_paths"
+          ],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_filter_paths(paths, patterns, case_sensitive):\n    regex_flags = 0 if case_sensitive else re.IGNORECASE\n    for pattern in patterns:\n        regex = translate(pattern, recursive=True)\n        for path in paths:\n            if re.match(regex, path, regex_flags):\n                yield path\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    included_paths = set(match_any_paths_filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(match_any_paths_filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "match_any_paths",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "included_match",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "excluded_match",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "path_match",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01202",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+            "latent_id": "latent://L_01201",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def path_matches(pattern: str, path: str) -> bool:\n        regex = translate(pattern, recursive=True)\n        if not case_sensitive:\n            regex = re.compile(regex, re.IGNORECASE)\n        else:\n            regex = re.compile(regex)\n        return bool(regex.match(path))\n    for path in paths:\n        if any((path_matches(pattern, path) for pattern in included_patterns)):\n            if not any((path_matches(pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False\n```",
+        "latent_ids_used": [
+          "latent://L_01202",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            107,
+            0.686527
+          ],
+          [
+            107,
+            362,
+            0.686527
+          ],
+          [
+            362,
+            424,
+            0.58538
+          ],
+          [
+            424,
+            475,
+            0.58538
+          ],
+          [
+            475,
+            779,
+            0.446287
+          ],
+          [
+            779,
+            934,
+            0.417423
+          ],
+          [
+            934,
+            943,
+            -0.374693
+          ],
+          [
+            943,
+            952,
+            -0.374693
+          ],
+          [
+            952,
+            955,
+            -0.374693
+          ],
+          [
+            1138,
+            1146,
+            0.686527
+          ],
+          [
+            1146,
+            1154,
+            0.686527
+          ],
+          [
+            1154,
+            1162,
+            0.58538
+          ],
+          [
+            1162,
+            1170,
+            0.58538
+          ],
+          [
+            1170,
+            1178,
+            0.446287
+          ],
+          [
+            1178,
+            1186,
+            0.417423
+          ],
+          [
+            1186,
+            1193,
+            -0.374693
+          ],
+          [
+            1193,
+            1200,
+            -0.374693
+          ],
+          [
+            1200,
+            1207,
+            -0.374693
+          ],
+          [
+            1207,
+            1214,
+            -0.374693
+          ],
+          [
+            1214,
+            1221,
+            -0.374693
+          ],
+          [
+            1221,
+            1228,
+            -0.374693
+          ],
+          [
+            1228,
+            1229,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 14994.91,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def path_matches(pattern: str, path: str) -> bool:\n        regex = translate(pattern, recursive=True)\n        if not case_sensitive:\n            regex = re.compile(regex, re.IGNORECASE)\n        else:\n            regex = re.compile(regex)\n        return bool(regex.match(path))\n    for path in paths:\n        if any((path_matches(pattern, path) for pattern in included_patterns)):\n            if not any((path_matches(pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r1",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r1",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures",
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 18,
+              "branch_count": 3,
+              "nested_closures": [
+                "path_matches"
+              ],
+              "captured_vars": {
+                "path_matches": [
+                  "case_sensitive"
+                ]
+              },
+              "free_vars": [
+                "case_sensitive"
+              ],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 20
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_path_matches"
+          ],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef placeholder_bool() -> bool:\n    return False\n\ndef match_any_paths_path_matches_branch_0(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `0` for condition (not case_sensitive).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches_branch_else(regex: object) -> bool:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement match_any_paths_path_matches branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_bool()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef match_any_paths_path_matches(case_sensitive: bool, pattern: str, path: str) -> bool:\n    regex = translate(pattern, recursive=True)\n    if not case_sensitive:\n        return match_any_paths_path_matches_branch_0(regex)\n    else:\n        return match_any_paths_path_matches_branch_else(regex)\n    return bool(regex.match(path))\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in included_patterns)):\n            if not any((match_any_paths_path_matches(case_sensitive, pattern, path) for pattern in excluded_patterns)):\n                return True\n    return False\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+            "latent_id": "latent://L_01201",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r1",
+            "latent_id": "latent://L_01212",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, pattern: str) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            pattern = pattern.lower()\n        regex = translate(pattern, recursive=True)\n        return bool(re.match(regex, path))\n\n    def path_matches(path: str) -> bool:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        return any((match_pattern(path, pattern) for pattern in included_patterns))\n\n    def path_excluded(path: str) -> bool:\n        return any((match_pattern(path, pattern) for pattern in excluded_patterns))\n    for path in paths:\n        if path_matches(path) and (not path_excluded(path)):\n            return True\n    return False\n```",
+        "latent_ids_used": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            107,
+            0.686527
+          ],
+          [
+            107,
+            196,
+            0.686527
+          ],
+          [
+            196,
+            451,
+            0.686527
+          ],
+          [
+            451,
+            513,
+            0.58538
+          ],
+          [
+            513,
+            575,
+            0.58538
+          ],
+          [
+            575,
+            626,
+            0.58538
+          ],
+          [
+            626,
+            930,
+            0.446287
+          ],
+          [
+            930,
+            1085,
+            0.417423
+          ],
+          [
+            1085,
+            1094,
+            -0.374693
+          ],
+          [
+            1094,
+            1103,
+            -0.374693
+          ],
+          [
+            1103,
+            1106,
+            -0.374693
+          ],
+          [
+            1289,
+            1297,
+            0.686527
+          ],
+          [
+            1297,
+            1305,
+            0.686527
+          ],
+          [
+            1305,
+            1313,
+            0.686527
+          ],
+          [
+            1313,
+            1321,
+            0.58538
+          ],
+          [
+            1321,
+            1329,
+            0.58538
+          ],
+          [
+            1329,
+            1337,
+            0.58538
+          ],
+          [
+            1337,
+            1345,
+            0.446287
+          ],
+          [
+            1345,
+            1353,
+            0.417423
+          ],
+          [
+            1353,
+            1360,
+            -0.374693
+          ],
+          [
+            1360,
+            1367,
+            -0.374693
+          ],
+          [
+            1367,
+            1374,
+            -0.374693
+          ],
+          [
+            1374,
+            1381,
+            -0.374693
+          ],
+          [
+            1381,
+            1388,
+            -0.374693
+          ],
+          [
+            1388,
+            1395,
+            -0.374693
+          ],
+          [
+            1395,
+            1396,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 18379.96,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, pattern: str) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            pattern = pattern.lower()\n        regex = translate(pattern, recursive=True)\n        return bool(re.match(regex, path))\n\n    def path_matches(path: str) -> bool:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        return any((match_pattern(path, pattern) for pattern in included_patterns))\n\n    def path_excluded(path: str) -> bool:\n        return any((match_pattern(path, pattern) for pattern in excluded_patterns))\n    for path in paths:\n        if path_matches(path) and (not path_excluded(path)):\n            return True\n    return False",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r2",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r2",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures",
+                "loop_step_candidate"
+              ],
+              "line_count": 24,
+              "branch_count": 2,
+              "nested_closures": [
+                "match_pattern",
+                "path_matches",
+                "path_excluded"
+              ],
+              "captured_vars": {
+                "match_pattern": [
+                  "case_sensitive"
+                ],
+                "path_matches": [
+                  "included_patterns",
+                  "case_sensitive",
+                  "base_path"
+                ],
+                "path_excluded": [
+                  "excluded_patterns",
+                  "case_sensitive"
+                ]
+              },
+              "free_vars": [
+                "base_path",
+                "case_sensitive",
+                "excluded_patterns",
+                "included_patterns"
+              ],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 26
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_match_pattern",
+            "match_any_paths_path_matches",
+            "match_any_paths_path_excluded"
+          ],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_pattern(case_sensitive: bool, path: str, pattern: str) -> bool:\n    if not case_sensitive:\n        path = path.lower()\n        pattern = pattern.lower()\n    regex = translate(pattern, recursive=True)\n    return bool(re.match(regex, path))\n\ndef match_any_paths_path_matches(included_patterns: list[str] | None, case_sensitive: bool, base_path: str | None, path: str) -> bool:\n    if base_path:\n        path = str(PurePath(base_path) / path)\n    return any((match_any_paths_match_pattern(case_sensitive, path, pattern) for pattern in included_patterns))\n\ndef match_any_paths_path_excluded(excluded_patterns: list[str] | None, case_sensitive: bool, path: str) -> bool:\n    return any((match_any_paths_match_pattern(case_sensitive, path, pattern) for pattern in excluded_patterns))\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if match_any_paths_path_matches(included_patterns, case_sensitive, base_path, path) and (not match_any_paths_path_excluded(excluded_patterns, case_sensitive, path)):\n            return True\n    return False\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+            "latent_id": "latent://L_01201",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r1",
+            "latent_id": "latent://L_01212",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r2",
+            "latent_id": "latent://L_01215",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_path(path: str, patterns: list[str]) -> bool:\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if case_sensitive:\n                if re.match(regex, path):\n                    return True\n            elif re.match(regex, path, re.IGNORECASE):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_path(path, included_patterns) and (not match_path(path, excluded_patterns)):\n            return True\n    return False\n```",
+        "latent_ids_used": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            107,
+            0.686527
+          ],
+          [
+            107,
+            196,
+            0.686527
+          ],
+          [
+            196,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            540,
+            0.686527
+          ],
+          [
+            540,
+            602,
+            0.58538
+          ],
+          [
+            602,
+            664,
+            0.58538
+          ],
+          [
+            664,
+            726,
+            0.58538
+          ],
+          [
+            726,
+            777,
+            0.58538
+          ],
+          [
+            777,
+            1081,
+            0.446287
+          ],
+          [
+            1081,
+            1236,
+            0.417423
+          ],
+          [
+            1236,
+            1245,
+            -0.374693
+          ],
+          [
+            1245,
+            1254,
+            -0.374693
+          ],
+          [
+            1254,
+            1257,
+            -0.374693
+          ],
+          [
+            1440,
+            1448,
+            0.686527
+          ],
+          [
+            1448,
+            1456,
+            0.686527
+          ],
+          [
+            1456,
+            1464,
+            0.686527
+          ],
+          [
+            1464,
+            1472,
+            0.686527
+          ],
+          [
+            1472,
+            1480,
+            0.58538
+          ],
+          [
+            1480,
+            1488,
+            0.58538
+          ],
+          [
+            1488,
+            1496,
+            0.58538
+          ],
+          [
+            1496,
+            1504,
+            0.58538
+          ],
+          [
+            1504,
+            1512,
+            0.446287
+          ],
+          [
+            1512,
+            1520,
+            0.417423
+          ],
+          [
+            1520,
+            1527,
+            -0.374693
+          ],
+          [
+            1527,
+            1534,
+            -0.374693
+          ],
+          [
+            1534,
+            1541,
+            -0.374693
+          ],
+          [
+            1541,
+            1548,
+            -0.374693
+          ],
+          [
+            1548,
+            1555,
+            -0.374693
+          ],
+          [
+            1555,
+            1562,
+            -0.374693
+          ],
+          [
+            1562,
+            1563,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 16396.09,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_path(path: str, patterns: list[str]) -> bool:\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if case_sensitive:\n                if re.match(regex, path):\n                    return True\n            elif re.match(regex, path, re.IGNORECASE):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_path(path, included_patterns) and (not match_path(path, excluded_patterns)):\n            return True\n    return False",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r3",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r3",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures",
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 21,
+              "branch_count": 3,
+              "nested_closures": [
+                "match_path"
+              ],
+              "captured_vars": {
+                "match_path": [
+                  "case_sensitive"
+                ]
+              },
+              "free_vars": [
+                "case_sensitive"
+              ],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 23
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_match_path"
+          ],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_path_step(acc_state: object, pattern, case_sensitive: bool, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if case_sensitive:\n        if re.match(acc_state, path):\n            return True\n    elif re.match(acc_state, path, re.IGNORECASE):\n        return True\n    return acc_state\n\ndef match_any_paths_match_path(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    for pattern in patterns:\n        regex = match_any_paths_match_path_step(regex, pattern, case_sensitive, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_any_paths_match_path(case_sensitive, path, included_patterns) and (not match_any_paths_match_path(case_sensitive, path, excluded_patterns)):\n            return True\n    return False\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01219",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01220",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01219": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01220": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+            "latent_id": "latent://L_01201",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r1",
+            "latent_id": "latent://L_01212",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r2",
+            "latent_id": "latent://L_01215",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r3",
+            "latent_id": "latent://L_01218",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, patterns: list[str]) -> bool:\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if case_sensitive:\n                if re.match(regex, path):\n                    return True\n            elif re.match(regex, path, re.IGNORECASE):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_pattern(path, included_patterns):\n            if not match_pattern(path, excluded_patterns):\n                return True\n    return False\n```",
+        "latent_ids_used": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01219",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01220",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01219": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01220": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            107,
+            0.686527
+          ],
+          [
+            107,
+            196,
+            0.686527
+          ],
+          [
+            196,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            374,
+            0.686527
+          ],
+          [
+            374,
+            629,
+            0.686527
+          ],
+          [
+            629,
+            691,
+            0.58538
+          ],
+          [
+            691,
+            753,
+            0.58538
+          ],
+          [
+            753,
+            815,
+            0.58538
+          ],
+          [
+            815,
+            877,
+            0.58538
+          ],
+          [
+            877,
+            928,
+            0.58538
+          ],
+          [
+            928,
+            1232,
+            0.446287
+          ],
+          [
+            1232,
+            1387,
+            0.417423
+          ],
+          [
+            1387,
+            1396,
+            -0.374693
+          ],
+          [
+            1396,
+            1405,
+            -0.374693
+          ],
+          [
+            1405,
+            1408,
+            -0.374693
+          ],
+          [
+            1591,
+            1599,
+            0.686527
+          ],
+          [
+            1599,
+            1607,
+            0.686527
+          ],
+          [
+            1607,
+            1615,
+            0.686527
+          ],
+          [
+            1615,
+            1623,
+            0.686527
+          ],
+          [
+            1623,
+            1631,
+            0.686527
+          ],
+          [
+            1631,
+            1639,
+            0.58538
+          ],
+          [
+            1639,
+            1647,
+            0.58538
+          ],
+          [
+            1647,
+            1655,
+            0.58538
+          ],
+          [
+            1655,
+            1663,
+            0.58538
+          ],
+          [
+            1663,
+            1671,
+            0.58538
+          ],
+          [
+            1671,
+            1679,
+            0.446287
+          ],
+          [
+            1679,
+            1687,
+            0.417423
+          ],
+          [
+            1687,
+            1694,
+            -0.374693
+          ],
+          [
+            1694,
+            1701,
+            -0.374693
+          ],
+          [
+            1701,
+            1708,
+            -0.374693
+          ],
+          [
+            1708,
+            1715,
+            -0.374693
+          ],
+          [
+            1715,
+            1722,
+            -0.374693
+          ],
+          [
+            1722,
+            1729,
+            -0.374693
+          ],
+          [
+            1729,
+            1730,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 16736.7,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_pattern(path: str, patterns: list[str]) -> bool:\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if case_sensitive:\n                if re.match(regex, path):\n                    return True\n            elif re.match(regex, path, re.IGNORECASE):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_pattern(path, included_patterns):\n            if not match_pattern(path, excluded_patterns):\n                return True\n    return False",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 1,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r4",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r4",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures",
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 22,
+              "branch_count": 4,
+              "nested_closures": [
+                "match_pattern"
+              ],
+              "captured_vars": {
+                "match_pattern": [
+                  "case_sensitive"
+                ]
+              },
+              "free_vars": [
+                "case_sensitive"
+              ],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 24
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_match_pattern"
+          ],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_pattern_step(acc_state: object, pattern, case_sensitive: bool, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if case_sensitive:\n        if re.match(acc_state, path):\n            return True\n    elif re.match(acc_state, path, re.IGNORECASE):\n        return True\n    return acc_state\n\ndef match_any_paths_match_pattern(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    for pattern in patterns:\n        regex = match_any_paths_match_pattern_step(regex, pattern, case_sensitive, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_any_paths_match_pattern(case_sensitive, path, included_patterns):\n            if not match_any_paths_match_pattern(case_sensitive, path, excluded_patterns):\n                return True\n    return False\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01219",
+          "latent://L_01222",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01220",
+          "latent://L_01223",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01219": 1.986804,
+          "latent://L_01222": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01220": 1.795673,
+          "latent://L_01223": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r0",
+            "latent_id": "latent://L_01201",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r1",
+            "latent_id": "latent://L_01212",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r2",
+            "latent_id": "latent://L_01215",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r3",
+            "latent_id": "latent://L_01218",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_052_watchdog_match_any_paths::r4",
+            "latent_id": "latent://L_01221",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_path(path: str, patterns: list[str]) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            patterns = [pattern.lower() for pattern in patterns]\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if re.match(regex, path):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if any(match_path(path, excluded_patterns)):\n            continue\n        if any(match_path(path, included_patterns)):\n            return True\n    return False\n```",
+        "latent_ids_used": [
+          "latent://L_01202",
+          "latent://L_01213",
+          "latent://L_01216",
+          "latent://L_01219",
+          "latent://L_01222",
+          "latent://L_01200",
+          "latent://L_01203",
+          "latent://L_01214",
+          "latent://L_01217",
+          "latent://L_01220",
+          "latent://L_01223",
+          "latent://L_01208",
+          "latent://L_01199",
+          "latent://L_01198",
+          "latent://L_01205",
+          "latent://L_01206",
+          "latent://L_01207",
+          "latent://L_01209",
+          "latent://L_01210",
+          "latent://L_01211",
+          "latent://L_01204"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_01202": 1.986804,
+          "latent://L_01213": 1.986804,
+          "latent://L_01216": 1.986804,
+          "latent://L_01219": 1.986804,
+          "latent://L_01222": 1.986804,
+          "latent://L_01200": 1.986804,
+          "latent://L_01203": 1.795673,
+          "latent://L_01214": 1.795673,
+          "latent://L_01217": 1.795673,
+          "latent://L_01220": 1.795673,
+          "latent://L_01223": 1.795673,
+          "latent://L_01208": 1.795673,
+          "latent://L_01199": 1.5625,
+          "latent://L_01198": 1.518045,
+          "latent://L_01205": 0.6875,
+          "latent://L_01206": 0.6875,
+          "latent://L_01207": 0.6875,
+          "latent://L_01209": 0.6875,
+          "latent://L_01210": 0.6875,
+          "latent://L_01211": 0.6875,
+          "latent://L_01204": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            107,
+            0.686527
+          ],
+          [
+            107,
+            196,
+            0.686527
+          ],
+          [
+            196,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            374,
+            0.686527
+          ],
+          [
+            374,
+            463,
+            0.686527
+          ],
+          [
+            463,
+            718,
+            0.686527
+          ],
+          [
+            718,
+            780,
+            0.58538
+          ],
+          [
+            780,
+            842,
+            0.58538
+          ],
+          [
+            842,
+            904,
+            0.58538
+          ],
+          [
+            904,
+            966,
+            0.58538
+          ],
+          [
+            966,
+            1028,
+            0.58538
+          ],
+          [
+            1028,
+            1079,
+            0.58538
+          ],
+          [
+            1079,
+            1383,
+            0.446287
+          ],
+          [
+            1383,
+            1538,
+            0.417423
+          ],
+          [
+            1538,
+            1547,
+            -0.374693
+          ],
+          [
+            1547,
+            1556,
+            -0.374693
+          ],
+          [
+            1556,
+            1559,
+            -0.374693
+          ],
+          [
+            1742,
+            1750,
+            0.686527
+          ],
+          [
+            1750,
+            1758,
+            0.686527
+          ],
+          [
+            1758,
+            1766,
+            0.686527
+          ],
+          [
+            1766,
+            1774,
+            0.686527
+          ],
+          [
+            1774,
+            1782,
+            0.686527
+          ],
+          [
+            1782,
+            1790,
+            0.686527
+          ],
+          [
+            1790,
+            1798,
+            0.58538
+          ],
+          [
+            1798,
+            1806,
+            0.58538
+          ],
+          [
+            1806,
+            1814,
+            0.58538
+          ],
+          [
+            1814,
+            1822,
+            0.58538
+          ],
+          [
+            1822,
+            1830,
+            0.58538
+          ],
+          [
+            1830,
+            1838,
+            0.58538
+          ],
+          [
+            1838,
+            1846,
+            0.446287
+          ],
+          [
+            1846,
+            1854,
+            0.417423
+          ],
+          [
+            1854,
+            1861,
+            -0.374693
+          ],
+          [
+            1861,
+            1868,
+            -0.374693
+          ],
+          [
+            1868,
+            1875,
+            -0.374693
+          ],
+          [
+            1875,
+            1882,
+            -0.374693
+          ],
+          [
+            1882,
+            1889,
+            -0.374693
+          ],
+          [
+            1889,
+            1896,
+            -0.374693
+          ],
+          [
+            1896,
+            1897,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 16723.68,
+        "code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def match_path(path: str, patterns: list[str]) -> bool:\n        if not case_sensitive:\n            path = path.lower()\n            patterns = [pattern.lower() for pattern in patterns]\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if re.match(regex, path):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if any(match_path(path, excluded_patterns)):\n            continue\n        if any(match_path(path, included_patterns)):\n            return True\n    return False",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.pyc"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": false,
+            "error": "TypeError: 'bool' object is not iterable"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "paths": [
+                "/path/blah.txt"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": true,
+            "error": "TypeError: 'bool' object is not iterable"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "paths": [
+                "/path/foobar"
+              ],
+              "included_patterns": [
+                "**/*.pyc"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": false,
+            "error": "TypeError: 'bool' object is not iterable"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "paths": [
+                "/path/foobar"
+              ],
+              "included_patterns": [
+                "**/*.py",
+                "**/*.txt"
+              ],
+              "excluded_patterns": null,
+              "case_sensitive": false,
+              "base_path": null
+            },
+            "expected": false,
+            "error": "TypeError: 'bool' object is not iterable"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/watchdog/watchdog-7.1.1/src",
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.pyc"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": false,
+          "error": "TypeError: 'bool' object is not iterable"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 30,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "paths": [
+              "/path/blah.txt"
+            ],
+            "included_patterns": [
+              "**/*.pyc"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": false,
+          "error": "TypeError: 'bool' object is not iterable"
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_052_watchdog_match_any_paths::r5",
+        "negative_constraint_node": "neg::SS_052_watchdog_match_any_paths::r5",
+        "counterexample_node": "obs::SS_052_watchdog_match_any_paths::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [
+            {
+              "qualname": "match_any_paths",
+              "node_kind": "function",
+              "reason": "nested_closures",
+              "reasons": [
+                "nested_closures",
+                "multi_branch_dispatch",
+                "loop_step_candidate"
+              ],
+              "line_count": 23,
+              "branch_count": 4,
+              "nested_closures": [
+                "match_path"
+              ],
+              "captured_vars": {
+                "match_path": [
+                  "case_sensitive"
+                ]
+              },
+              "free_vars": [
+                "case_sensitive"
+              ],
+              "class_name": null,
+              "lineno": 3,
+              "end_lineno": 25
+            }
+          ],
+          "hoisted_sub_nodes": [
+            "match_any_paths_match_path"
+          ],
+          "control_flow_factored": true,
+          "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_path_step(acc_state: object, pattern, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if re.match(acc_state, path):\n        return True\n    return acc_state\n\ndef match_any_paths_match_path(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    if not case_sensitive:\n        path = path.lower()\n        patterns = [pattern.lower() for pattern in patterns]\n    for pattern in patterns:\n        regex = match_any_paths_match_path_step(regex, pattern, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if any(match_any_paths_match_path(case_sensitive, path, excluded_patterns)):\n            continue\n        if any(match_any_paths_match_path(case_sensitive, path, included_patterns)):\n            return True\n    return False\n"
+        },
+        "node_update": {
+          "node_id": "task::SS_052_watchdog_match_any_paths",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "match_any_paths",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "included_match",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "excluded_match",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "path_match",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 4,
+    "counterexamples_added": 0,
+    "contrasting_cx_batches": 0,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 5,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.791667,
+        0.75,
+        1,
+        -161
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 3,
+      "work_total": 4,
+      "pool_passed": 475,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_052_watchdog_match_any_paths",
+    "designation": "node",
+    "super_node_id": "pkg::watchdog",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_052_watchdog_match_any_paths",
+      "obs::SS_052_watchdog_match_any_paths::train_io",
+      "hyp::SS_052_watchdog_match_any_paths::r0",
+      "obs::SS_052_watchdog_match_any_paths::cx_r0",
+      "neg::SS_052_watchdog_match_any_paths::r0",
+      "solver::SS_052_watchdog_match_any_paths::r0_struct",
+      "solver::SS_052_watchdog_match_any_paths::r0",
+      "neg::SS_052_watchdog_match_any_paths::unsat_r0",
+      "solver::SS_052_watchdog_match_any_paths::r0_rev1",
+      "hyp::SS_052_watchdog_match_any_paths::r1",
+      "obs::SS_052_watchdog_match_any_paths::cx_r1",
+      "neg::SS_052_watchdog_match_any_paths::r1",
+      "hyp::SS_052_watchdog_match_any_paths::r2",
+      "obs::SS_052_watchdog_match_any_paths::cx_r2",
+      "neg::SS_052_watchdog_match_any_paths::r2",
+      "hyp::SS_052_watchdog_match_any_paths::r3",
+      "obs::SS_052_watchdog_match_any_paths::cx_r3",
+      "neg::SS_052_watchdog_match_any_paths::r3",
+      "hyp::SS_052_watchdog_match_any_paths::r4",
+      "obs::SS_052_watchdog_match_any_paths::cx_r4",
+      "neg::SS_052_watchdog_match_any_paths::r4",
+      "hyp::SS_052_watchdog_match_any_paths::r5",
+      "obs::SS_052_watchdog_match_any_paths::cx_r5",
+      "neg::SS_052_watchdog_match_any_paths::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      0.033388,
+      -0.048729,
+      -0.080232,
+      -0.126365,
+      0.098416,
+      -0.051559,
+      0.047933,
+      0.0197,
+      0.01091,
+      0.237589,
+      -0.068471,
+      0.019993,
+      0.064466,
+      0.027466,
+      -0.100856,
+      0.031682,
+      -0.027818,
+      0.053164,
+      0.063168,
+      -0.033813,
+      0.202343,
+      0.125522,
+      -0.116966,
+      -0.016073,
+      0.068776,
+      0.018393,
+      -0.080767,
+      0.012449,
+      0.008469,
+      0.024185,
+      -0.187608,
+      0.137484,
+      -0.010121,
+      -0.016212,
+      -0.012647,
+      0.078599,
+      0.05085,
+      0.168517,
+      0.46006,
+      -0.121875,
+      -0.064307,
+      -0.090273,
+      -0.073078,
+      0.159784,
+      -0.098734,
+      -0.07786,
+      0.057289,
+      -0.036659,
+      -0.440359,
+      -0.052665,
+      0.165043,
+      -0.025241,
+      -0.037861,
+      0.029021,
+      -0.14875,
+      0.106129,
+      0.127638,
+      -0.216783,
+      -0.185296,
+      -0.122923,
+      -0.164447,
+      0.045642,
+      0.068504,
+      0.029857
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_052_watchdog_match_any_paths",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "ce9c6e7d53b2f762e673bf91e1a447d18d45cf62243996f5ffd7c7fe7c1f7bd2"
+    ],
+    "anchor_summary": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

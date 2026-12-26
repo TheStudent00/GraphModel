@@ -1,33 +1,33 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 25,
+  "completed_tasks": 26,
   "target_tasks": 30,
-  "distinct_packages": 25,
+  "distinct_packages": 26,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 9,
-  "v1_4_full_pass_pct": 36.0,
-  "vanilla_heldout_pct": 17.3,
-  "v1_4_heldout_pct": 54.4,
-  "v1_4_train_pct": 58.0,
+  "v1_4_full_pass_pct": 34.6,
+  "vanilla_heldout_pct": 16.6,
+  "v1_4_heldout_pct": 54.1,
+  "v1_4_train_pct": 58.7,
   "vanilla_total_heldout_passed": 47,
-  "vanilla_total_heldout": 272,
-  "v1_4_total_heldout_passed": 148,
-  "v1_4_total_heldout": 272,
+  "vanilla_total_heldout": 283,
+  "v1_4_total_heldout_passed": 153,
+  "v1_4_total_heldout": 283,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 7,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 441.8,
+  "avg_verifier_pool_size": 447.8,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 10,
+      "tasks": 11,
       "full_pass": 4,
       "van_ho_p": 19,
-      "ho_p": 67,
-      "ho_t": 108
+      "ho_p": 72,
+      "ho_t": 119
     },
     "collection_data_transform": {
       "tasks": 5,
@@ -74,11 +74,11 @@
       "ho_t": 55
     },
     "runtime_exception_other": {
-      "tasks": 5,
+      "tasks": 6,
       "full_pass": 4,
       "van_ho_p": 0,
-      "ho_p": 42,
-      "ho_t": 53
+      "ho_p": 47,
+      "ho_t": 64
     },
     "failed_even_given_verified_train_io": {
       "tasks": 11,
@@ -95,7 +95,7 @@
       "ho_t": 43
     }
   },
-  "total_elapsed_s": 2551.56,
+  "total_elapsed_s": 2768.57,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -2696,6 +2696,132 @@
       },
       "final_code": "from __future__ import annotations\n\ndef _unicode_escape(seq: str) -> str:\n    return ''.join((f'\\\\u{ord(char):04x}' for char in seq))",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "package": "watchdog",
+      "domain": "string_parsing_path",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "complexity": {
+        "ast_op_count_k": 2,
+        "frame_var_count_V": 5,
+        "logical_depth_D": 0,
+        "line_count": 9,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 5,
+        "heldout_total": 11,
+        "verifier_pool_passed": 475,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "PurePath",
+          "PurePosixPath",
+          "PureWindowsPath",
+          "TYPE_CHECKING",
+          "translate"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 5,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.791667,
+              0.75,
+              1,
+              -161
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 3,
+            "work_total": 4,
+            "pool_passed": 475,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 217.02
+      },
+      "final_code": "from __future__ import annotations\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def filter_paths(paths, patterns, case_sensitive):\n        regex_flags = 0 if case_sensitive else re.IGNORECASE\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            for path in paths:\n                if re.match(regex, path, regex_flags):\n                    yield path\n    included_paths = set(filter_paths(paths, included_patterns, case_sensitive))\n    excluded_paths = set(filter_paths(paths, excluded_patterns, case_sensitive))\n    return bool(included_paths - excluded_paths)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "paths": [
+              "/path/blah.pyc"
+            ],
+            "included_patterns": [
+              "**/*.pyc"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        {
+          "case_idx": 4,
+          "inputs": {
+            "paths": [
+              "/path/blah.py"
+            ],
+            "included_patterns": [
+              "**/*.py",
+              "**/*.txt"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        },
+        {
+          "case_idx": 5,
+          "inputs": {
+            "paths": [
+              "/path/foobar.pyc"
+            ],
+            "included_patterns": [
+              "**/*.pyc"
+            ],
+            "excluded_patterns": null,
+            "case_sensitive": false,
+            "base_path": null
+          },
+          "expected": true,
+          "got": false
+        }
+      ],
       "final_pool_error": null
     }
   ]

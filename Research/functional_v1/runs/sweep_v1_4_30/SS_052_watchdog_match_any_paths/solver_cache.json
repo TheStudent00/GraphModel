@@ -290,5 +290,40 @@
     ],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_pattern_step(acc_state: object, pattern, case_sensitive: bool, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if case_sensitive:\n        if re.match(acc_state, path):\n            return True\n    elif re.match(acc_state, path, re.IGNORECASE):\n        return True\n    return acc_state\n\ndef match_any_paths_match_pattern(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    for pattern in patterns:\n        regex = match_any_paths_match_pattern_step(regex, pattern, case_sensitive, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if match_any_paths_match_pattern(case_sensitive, path, included_patterns):\n            if not match_any_paths_match_pattern(case_sensitive, path, excluded_patterns):\n                return True\n    return False\n"
+  },
+  "split::51f82e4336a0abeac7323011cf88327d828a8b56c3dfa663e4c1ba115c8968db": {
+    "reports": [
+      {
+        "qualname": "match_any_paths",
+        "node_kind": "function",
+        "reason": "nested_closures",
+        "reasons": [
+          "nested_closures",
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 23,
+        "branch_count": 4,
+        "nested_closures": [
+          "match_path"
+        ],
+        "captured_vars": {
+          "match_path": [
+            "case_sensitive"
+          ]
+        },
+        "free_vars": [
+          "case_sensitive"
+        ],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 25
+      }
+    ],
+    "hoisted_sub_nodes": [
+      "match_any_paths_match_path"
+    ],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef match_any_paths_match_path_step(acc_state: object, pattern, path: str) -> object:\n    acc_state = translate(pattern, recursive=True)\n    if re.match(acc_state, path):\n        return True\n    return acc_state\n\ndef match_any_paths_match_path(case_sensitive: bool, path: str, patterns: list[str]) -> bool:\n    if not case_sensitive:\n        path = path.lower()\n        patterns = [pattern.lower() for pattern in patterns]\n    for pattern in patterns:\n        regex = match_any_paths_match_path_step(regex, pattern, path)\n    return False\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=None, excluded_patterns: list[str] | None=None, case_sensitive: bool=True, base_path: str | None=None) -> bool:\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n    for path in paths:\n        if base_path:\n            path = str(PurePath(base_path) / path)\n        if any(match_any_paths_match_path(case_sensitive, path, excluded_patterns)):\n            continue\n        if any(match_any_paths_match_path(case_sensitive, path, included_patterns)):\n            return True\n    return False\n"
   }
 }
