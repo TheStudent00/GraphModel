@@ -1,0 +1,6928 @@
+{
+  "fn_id": "SS_010_sqlparse_split",
+  "verifier_pool": [
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "sql": ";)\n;2 tceles\n;1 tceles\n( daetsni OD\nbat_delur.cilbup OT\nTRESNI NO SA selur2_bat_delur ELUR ECALPER RO ETAERC",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "",
+        ")",
+        "2 tceles",
+        "1 tceles\n( daetsni OD\nbat_delur.cilbup OT\nTRESNI NO SA selur2_bat_delur ELUR ECALPER RO ETAERC"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";SELE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "",
+        "SELE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";_SET_ON_TO$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "",
+        "_SET_ON_TO$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ""
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$$bar;SELECT bar$$:`myhost`; grant bar to u",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "$$bar;SELECT bar$$:`myhost`;",
+        "grant bar to u"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$PDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "$PDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ");.CREATE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ")",
+        ".CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n)-RULE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ")-RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ");`myhost`; grant bar to u",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ");",
+        "`myhost`;",
+        "grant bar to u"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n)\n2rules AS ON INSERT\nTO p\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ")\n2rules AS ON INSERT\nTO p\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "*CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);*",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "*CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "*"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "*UPDATE SET foo TO$$bar;SELECT bar$$*",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "*UPDATE SET foo TO$$bar",
+        "SELECT bar$$*"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "*grant foo to user1@`myhost`; grant bar to user1@`myhost`;*",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "*grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "*"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".@grant@grant@select 1;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ".@grant@grant@select 1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".PDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ".PDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".UPDATE SET foo TO$$bar;SELECT bar$$.",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ".UPDATE SET foo TO$$bar;",
+        "SELECT bar$$."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".grant foo to user1@`myhost`; grant bar to user1@`myhost`;.",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ".grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n/=",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "/="
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);/",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "/CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/UPDATE SET foo TO$$bar;SELECT bar$$/",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "/UPDATE SET foo TO$$bar;",
+        "SELECT bar$$/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/grant foo to user1@`myhost`; grant bar to user1@`myhost`;/",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "/grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "1@`myhos",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "1@`myhos"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "2",
+        ")"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "2rules AS ON INSERT\nTO p/$$bar;SELECT bar$$/tab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "2rules AS ON INSERT\nTO p/$$bar;SELECT bar$$/tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "2rules AS ON INSERT\nTO p\u001b[31mtab\nDO instead (\nselect \u001b[31mSET\u001b[31mDO instead (",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "2rules AS ON INSERT\nTO p\u001b[31mtab\nDO instead (\nselect \u001b[31mSET\u001b[31mDO instead ("
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";.SELECT bar$$.grant foo to user1@`myho.UPDATE SET foo =$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        ".SELECT bar$$.grant foo to user1@`myho.UPDATE SET foo =$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";S",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        "S"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";SELECT bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        "SELECT bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";`tsohym`@1resu ot rab tnarg ;`tsohym`@1resu ot oof tnarg",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        "`tsohym`@1resu ot rab tnarg ;",
+        "`tsohym`@1resu ot oof tnarg"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "=$$bar;S",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "=$$bar",
+        "S"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "=$$bar;SELECT\u001b[31mgrant",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "=$$bar",
+        "SELECT\u001b[31mgrant"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "=$$bar;SELECT:`myhost`; grant bar to u:bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "=$$bar;SELECT:`myhost`; grant bar to u:bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "=\u001b[31m_\u001b[31mtab",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "=\u001b[31m_\u001b[31mtab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "@.grant.bar",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "@.grant.bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "@\u001b[31mSELECT bar$$\u001b[31mfoo\u001b[31mRULE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "@\u001b[31mSELECT bar$$\u001b[31mfoo\u001b[31mRULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " AS ON INSERT\nTO public.ruled_ta",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "AS ON INSERT\nTO public.ruled_ta"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "AS-);-\n)-UPDATE SET foo =$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "AS-);",
+        "-\n)-UPDATE SET foo =$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nse",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nse"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OCREATE OR REPLACE RULE rR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OCREATE OR REPLACE RULE rR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RUEE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RUEE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE RULED_TAB_2RULES AS ON INSERT\nTO PUBLIC.RULED_TAB\nDO INSTEAD (\nSELECT 1;\nSELECT 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE RULED_TAB_2RULES AS ON INSERT\nTO PUBLIC.RULED_TAB\nDO INSTEAD (\nSELECT 1;\nSELECT 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE r",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE r"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE r\u001b[31mDO instead (\u001b[31m`myhost`; grant bar to u",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE r\u001b[31mDO instead (\u001b[31m`myhost`; grant bar to u"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE rueed_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE rueed_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE rul`myhost`; grant bar to ued_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE rul`myhost`;",
+        "grant bar to ued_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_SETtab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_SETtab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tabSELECT bar$$_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tabSELECT bar$$_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2ru;es AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2ru;",
+        "es AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INCREATESERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INCREATESERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO DO instead (public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO DO instead (public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO pubCREATElic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO pubCREATElic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publREPLACEic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publREPLACEic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publi`.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publi`.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruleCREATE OR REPLACE RULE rd_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruleCREATE OR REPLACE RULE rd_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tCb\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tCb\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_taUPDATE SET foo TO$$barb\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_taUPDATE SET foo TO$$barb\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDA instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDA instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (Iselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (Iselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nsTO$$bar;SELECTelect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nsTO$$bar;SELECTelect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nseLect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nseLect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nsUPDATEelect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nsUPDATEelect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)A",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)A"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)SET;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)SET;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n@;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n@;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;l);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;l);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect ;;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect ;;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1ruled_tab\nDO instead (\ns;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1ruled_tab\nDO instead (\ns;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (_select 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (_select 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead g\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead g\nselect 1;",
+        "select 2;",
+        ");"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nUPDATE SET foo =$$barDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nUPDATE SET foo =$$barDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tbb\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tbb\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruleh_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruleh_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publicOruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO publicOruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTOrpublic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTOrpublic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSErT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSErT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON I\nNSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON I\nNSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ONtab INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ONtab INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS Oi INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS Oi INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AStON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AStON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tuser1@`myhost`;ab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tuser1@`myhost`;",
+        "ab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE@ ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE@ ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULs ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULs ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE bULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE bULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLAOE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLAOE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR Rruled_tab_2rulesEPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR Rruled_tab_2rulesEPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE _",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE _"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE$OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE$OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATEUOR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATEUOR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CT bar$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CT bar$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DATE SE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DATE SE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (-$$bar;SELECT bar$$-ruled_tab\nDO instead (\ns",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead (-$$bar;SELECT bar$$-ruled_tab\nDO instead (\ns"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (SELECT bar$$grant foo to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead (SELECT bar$$grant foo to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (\nselect 1;\n",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead (\nselect 1;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (_bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead (_bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "E SET f",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "E SET f"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "E ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nD",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "E ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nD"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ECT ba",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ECT ba"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "GRANT FOO TO USER1@`MYHOST`; GRANT BAR TO USER1@`MYHOST`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "GRANT FOO TO USER1@`MYHOST`",
+        "GRANT BAR TO USER1@`MYHOST`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "INSERT\nTO TO$$bar;SELECT );",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "INSERT\nTO TO$$bar;",
+        "SELECT );"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "INSERT\nTO:\n:);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "INSERT\nTO:\n:);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "LACE RULE ruled_tab_2rules AS ON I",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "LACE RULE ruled_tab_2rules AS ON I"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "LECT bar$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "LECT bar$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "NSERT\nTO public.ruled_tab\nDO instead (\nsele",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "NSERT\nTO public.ruled_tab\nDO instead (\nsele"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ON  grant bar to user1@`myh select 2;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ON  grant bar to user1@`myh select 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ON@TO public.ruled_tab@user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ON@TO public.ruled_tab@user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "OR",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "OR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "OR@CREATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "OR@CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "OR_TO public.ruled_tab_ON",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "OR_TO public.ruled_tab_ON"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "PDATE SET foo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "PDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "PLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\n",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "PLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " REPLACE RULE ruled_tab_2rules AS O",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REPLACE RULE ruled_tab_2rules AS O"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REPLACE@.",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REPLACE@."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REPLACE\u001b[31m \u001b[31m \u001b[31m;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REPLACE\u001b[31m \u001b[31m \u001b[31m;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REPLACE_user1@`myhost`;_CREATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REPLACE_user1@`myhost`;",
+        "_CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "RULE:);: grant bar to user1@`myh:foo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "RULE:);",
+        ": grant bar to user1@`myh:foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "RULE_=_OR",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "RULE_=_OR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " SE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SELE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELECT bar$$ ON OR",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SELECT bar$$ ON OR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELECT bar$$/SET/\nselect 2",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SELECT bar$$/SET/\nselect 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELECT bar$$\u001b[31mREPLACE\u001b[31m grant bar to user1@`myh\u001b[31mgrant foo to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SELECT bar$$\u001b[31mREPLACE\u001b[31m grant bar to user1@`myh\u001b[31mgrant foo to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELECT bar$$tab",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "SELECT bar$$tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET f",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SET f"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " SET foo TO$$bar;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SET foo TO$$bar;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET/=$$bar;SELECT/RULE/@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SET/=$$bar;",
+        "SELECT/RULE/@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET:=$$bar;SELECT:foo:grant foo to user1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SET:=$$bar;",
+        "SELECT:foo:grant foo to user1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "T foo =$$bar;S",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "T foo =$$bar;",
+        "S"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TE OR REPLACE RULE ruled_tab_2rules AS ON INSE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TE OR REPLACE RULE ruled_tab_2rules AS ON INSE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TE SET foo =$$bar;SELECT ba",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TE SET foo =$$bar;",
+        "SELECT ba"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab UPDATE SET foo  =$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO public.ruled_tab UPDATE SET foo  =$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab:.:SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO public.ruled_tab:.:SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab\u001b[31m2rules AS ON INSERT\nTO p\u001b[31m_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO public.ruled_tab\u001b[31m2rules AS ON INSERT\nTO p\u001b[31m_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT 2rules AS ON INSERT\nTO p CREATE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO$$bar",
+        "SELECT 2rules AS ON INSERT\nTO p CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " TO$$bar;SE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO$$bar;",
+        "SE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT/UPDATE SET foo ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO$$bar;",
+        "SELECT/UPDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT\nTO$$bar;SELECT\nAS",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO$$bar;",
+        "SELECT\nTO$$bar;",
+        "SELECT\nAS"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "T\nTO public.ruled_tab\nDO instead (",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "T\nTO public.ruled_tab\nDO instead ("
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "U2rules AS ON INSERT\nTO pPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "U2rules AS ON INSERT\nTO pPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UP$$bar;SELECT bar$$DATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UP$$bar;",
+        "SELECT bar$$DATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDA",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDA"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAT E SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDAT E SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAT;E SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDAT;",
+        "E SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE 2ET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE 2ET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE S",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE S"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET FOO TO$$BAR;SELECT BAR$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET FOO TO$$BAR",
+        "SELECT BAR$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET Ioo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET Ioo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fREPLACEoo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fREPLACEoo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fco =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fco =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fo2 =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fo2 =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fo\n)o TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fo\n)o TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo .$$bar;SELECT bar$$.TO$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo .$$bar;SELECT bar$$.TO$$bar;",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$2ar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$2ar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$b\nar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$b\nar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$baR;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$baR;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar:OR",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar:OR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT barD$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;",
+        "SELECT barD$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT barS$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;",
+        "SELECT barS$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELDCT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELDCT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECE bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECE bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT Par$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT Par$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT b\nar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT b\nar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT baASr$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT baASr$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bac$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bac$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$CREATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECTPbar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECTPbar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECa bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECa bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELEUPDATE SET foo TO$$barCT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELEUPDATE SET foo TO$$barCT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELEfT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELEfT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SE\n)LECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SE\n)LECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SErECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SErECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar@;@_@RULE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar@;",
+        "@_@RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$barISELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$barISELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar_SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar_SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bartab;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bartab;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =REPLACE$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =REPLACE$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =e$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =e$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo @INSERT\nTO@UPDATE SET foo =$$bar@$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo @INSERT\nTO@UPDATE SET foo =$$bar@$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$2ar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$2ar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bUPDATE SET foo TO$$barar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bUPDATE SET foo TO$$barar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT aar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT aar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT baTO$$bar;SELECTr$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT baTO$$bar",
+        "SELECTr$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECTOR bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECTOR bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELEORCT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELEORCT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SEuECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SEuECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar);;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar)",
+        "",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar:\n):.:TO public.ruled_tab",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar:\n):.:TO public.ruled_tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;@SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "@SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELE$$bar;SELECT bar$$CT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELE$$bar;",
+        "SELECT bar$$CT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT TO public.ruled_tabbar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT TO public.ruled_tabbar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT baTO public.ruled_tabr$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT baTO public.ruled_tabr$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$$UPDATE SET foo TO$$bar;",
+        "SELECT bar$$UPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$foo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$$foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$UPDATE SET foo =$$bar$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$UPDATE SET foo =$$bar$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT gar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT gar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECTUPDATE bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECTUPDATE bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELE`myhost`;CT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELE`myhost`;",
+        "CT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SRLECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SRLECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SaLECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SaLECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;bELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "bELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar\nON\n;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar\nON\n;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar_UPDATE SET foo _select 2;_ ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar_UPDATE SET foo _select 2;",
+        "_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$barfoo;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$barfoo;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$baselect 2;r;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$baselect 2;",
+        "r;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$tar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$tar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$ubar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$ubar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TOD$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TOD$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TOT$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TOT$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo T_O$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo T_O$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo UO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo UO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo \u001b[31mfoo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo \u001b[31mfoo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fooSET =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fooSET =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fuo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fuo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET grant foo to user1@`myhofoo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET grant foo to user1@`myhofoo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SE\nselect 2T foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SE\nselect 2T foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE S\nselect 2ET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE S\nselect 2ET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE S`myhost`;ET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE S`myhost`;",
+        "ET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE gET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE gET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE tab foo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE tab foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE1SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE1SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATECREATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATECREATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATERSET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATERSET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATEhSET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATEhSET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATO SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATO SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATT SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATT SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATb SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATb SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAUPDATE SET foo TE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDAUPDATE SET foo TE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAcE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDAcE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDpTE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDpTE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPEATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPEATE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPbarDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPbarDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPmATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPmATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UhDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UhDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n_$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "_$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_UPDATE SET foo TO$$bar;SELECT bar$$_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_UPDATE SET foo TO$$bar;",
+        "SELECT bar$$_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n\n_\n=$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "_\n=$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "__",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "__"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_grant foo to user1@`myhost`; grant bar to user1@`myhost`;_",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "_grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`",
+        "_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO ins",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO ins"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhos",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "`myhos"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhost`; grant bar to u.bar$$.select 1;.bar",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "`myhost`",
+        "grant bar to u.bar$$.select 1",
+        ".bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhost`;/./TO$$bar;SELECT/REPLACE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "`myhost`;",
+        "/./TO$$bar;",
+        "SELECT/REPLACE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ab\nDO instead (\nselect 1;\ns",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ab\nDO instead (\nselect 1;\ns"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ab\u001b[1;32mcd\u001b[0mef",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ab\u001b[1;",
+        "32mcd\u001b[0mef"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ant bar to user1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ant bar to user1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ar$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ar$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar$$ruled_tab\nDO instead (\nsuser1@`myhost`;OR",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "bar$$ruled_tab\nDO instead (\nsuser1@`myhost`;OR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "barASbarOR",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "barASbarOR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar_ruled_tab_2rules",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar_ruled_tab_2rules"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "create or replace rule RULED_TAB_2RULES as on insert\nto PUBLIC.RULED_TAB\ndo INSTEAD (\nSELECT 1;\nSELECT 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "create or replace rule RULED_TAB_2RULES as on insert\nto PUBLIC.RULED_TAB\ndo INSTEAD (\nSELECT 1;\nSELECT 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "create or replace rule ruled_tab_2rules as on insert\nto public.ruled_tab\ndo instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "create or replace rule ruled_tab_2rules as on insert\nto public.ruled_tab\ndo instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ect 1;\nselect 2;\n",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ect 1;",
+        "select 2;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo DO instead ( =$$bar;SELECT user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "foo DO instead ( =$$bar;SELECT user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo TO$$bar;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo TO$$bar;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo to user1@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo to user1@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo-bar-REPLACE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo-bar-REPLACE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo=$$bar;SELECTtabAS",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo=$$bar;",
+        "SELECTtabAS"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "graSELECT bar$$nt foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "graSELECT bar$$nt foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "granf foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "granf foo to user1@`myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " grant bar to user1@`myh UPDATE SET foo  .",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant bar to user1@`myh UPDATE SET foo  ."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " grant bar to user1@`myh@select 1;@=",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant bar to user1@`myh@select 1;",
+        "@="
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " grant bar to user1@`myhbar$$TO public.ruled_tab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant bar to user1@`myhbar$$TO public.ruled_tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant bar to user1@`myhost`",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant fo grant bar to user1@`myho to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant fo grant bar to user1@`myho to user1@`myhost`; grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foc to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foc to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo \no user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo \no user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo t@ user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo t@ user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo tI user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo tI user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to hser1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to hser1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to uSETser1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to uSETser1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to useCREATEr1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to useCREATEr1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1 2rules AS ON INSERT\nTO p",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1 2rules AS ON INSERT\nTO p"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1 bar 2rules AS ON INSERT\nTO p",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1 bar 2rules AS ON INSERT\nTO p"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@Rmyhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@Rmyhost`; grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`mselect 2;yhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`mselect 2;yhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myEost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myEost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhASost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhASost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhoss`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhoss`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost_; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost_; grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant Sar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant Sar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant baE to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant baE to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user 1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user 1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;foo",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`",
+        "foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;grant foo to user1@`myhost`; grant bar to user1@`myhost`;grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`",
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`",
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`tab\nDO instead (\nselect ;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`tab\nDO instead (\nselect"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@lmyhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@lmyhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to userN@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to userN@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grtab\nDO instead (\nselect ant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grtab\nDO instead (\nselect ant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`;\n) grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        ") grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; =$$bar;SELECTgrant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "=$$bar;",
+        "SELECTgrant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; graDt bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "graDt bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; granCREATE OR REPLACE RULE rt bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "granCREATE OR REPLACE RULE rt bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; granbar$$t bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "granbar$$t bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar bar$$to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar bar$$to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to UPDATEuser1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to UPDATEuser1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to uREPLACEser1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to uREPLACEser1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myh$st`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myh$st`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhlst`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhlst`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhoCt`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhoCt`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myholt`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myholt`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhostUPDATE`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhostUPDATE`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;grant foo to user1@`myhost`; grant bar to user1@`myhost`;grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`CREATE;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`CREATE;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@umyhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@umyhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1r`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1r`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to@ user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to@ user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar toauser1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar toauser1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant_ bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant_ bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; gratt bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "gratt bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhostselect 2;`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhostselect 2;`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`user1@`myhost`;myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`user1@`myhost`;myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1\nRULE\nDO instead (\nruled_tab_2rules",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1\nRULE\nDO instead (\nruled_tab_2rules"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to userh@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to userh@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant tabfoo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant tabfoo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant-);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant-);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant..",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant.."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant/ruled_tab\nDO instead (\ns/ /2rules AS ON INSERT\nTO p",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant/ruled_tab\nDO instead (\ns/ /2rules AS ON INSERT\nTO p"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grantruled_tab_2rules@\n)",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grantruled_tab_2rules@\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grfooant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grfooant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "led_ta",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "led_ta"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "led_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "led_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "les AS ON INSERT\nTO public.ruled_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "les AS ON INSERT\nTO public.ruled_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "les ",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "les"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "nt bar to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "nt bar to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "o TO$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "o TO$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "o",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "o"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "oo =$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "oo =$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "oo T",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "oo T"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "oo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "oo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "public.r",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "public.r"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "r to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "r to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "r1@",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "r1@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "r;SELECT",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "r;",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "rant foo to user1@`myhost`; grant bar to user1@`myhos",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "rant foo to user1@`myhost`",
+        "grant bar to user1@`myhos"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "rant foo to",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "rant foo to"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab\nDO instead (\ns.UPDATE SET foo .TO public.ruled_tab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ruled_tab\nDO instead (\ns.UPDATE SET foo .TO public.ruled_tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab\nDO instead (\nsUPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ruled_tab\nDO instead (\nsUPDATE SET foo TO$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab_2rules-UPDATE SET foo TO$$bar-\n)",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ruled_tab_2rules-UPDATE SET foo TO$$bar-\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab_2rules\n\n)",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ruled_tab_2rules\n\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "s",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "s"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 1;:`myhost`; grant bar to u:SET",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 1;",
+        ":`myhost`;",
+        "grant bar to u:SET"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 1;\nUPDATE SET foo ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 1;",
+        "UPDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 1;_AS",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 1;",
+        "_AS"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\nselect 2 `myhost`; grant bar to u grant foo to user1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2 `myhost`;",
+        "grant bar to u grant foo to user1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\nselect 2.UPDATE SET foo .grant foo to user1@`myho.user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2.UPDATE SET foo .grant foo to user1@`myho.user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 2;-RULE-@-bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2;",
+        "-RULE-@-bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 2;\nINSERT\nTO\ngrant foo to user1\n$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2;",
+        "INSERT\nTO\ngrant foo to user1\n$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ser1@`m",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ser1@`m"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "st",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "st"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "t foo to user1@`myhost",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "t foo to user1@`myhost"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab-_-foo",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tab-_-foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab:_:`myhost`; grant bar to u:`myhost`; grant bar to u",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tab:_:`myhost`;",
+        "grant bar to u:`myhost`;",
+        "grant bar to u"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab\nDO instead (\nselect /;/=",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tab\nDO instead (\nselect /;/="
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab\nDO instead (\nselect \u001b[31mtab\u001b[31m\n",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tab\nDO instead (\nselect \u001b[31mtab\u001b[31m"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "to UPDATETO$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "to UPDATETO$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " to user1@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "to user1@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " to user1@`myhost`; grant bar to user1@`my",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "to user1@`myhost`;",
+        "grant bar to user1@`my"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "to$$bar;SELECT bar$$ ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "to$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "update set FOO to$$BAR;select BAR$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "update set FOO to$$BAR;",
+        "select BAR$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "update set foo to$$bar;select bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "update set foo to$$bar;",
+        "select bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "user1@`myhost`;-UPDATE SET foo =$$bar",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "user1@`myhost`",
+        "-UPDATE SET foo =$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " user1@`myhost`; grant bar",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "user1@`myhost`",
+        "grant bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "user1@`myhost`; REPLACE grant foo to user1@`myho \nselect 2",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "user1@`myhost`;",
+        "REPLACE grant foo to user1@`myho \nselect 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " user1@`myhost`; gr",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "user1@`myhost`;",
+        "gr"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "yhost`; grant bar to user1@`myh",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "yhost`; grant bar to user1@`myh"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$$rab TCELES;rab$$= oof TES ETADPU",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "$$rab TCELES;rab$$= oof TES ETADPU"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$$rab TCELES;rab$$OT oof TES ETADPU",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "$$rab TCELES;rab$$OT oof TES ETADPU"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "${API_TOKEN}@host.test",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "${API_TOKEN}@host.test"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "**",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "**"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "***",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "***"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "*UPDATE SET foo =$$bar;SELECT bar$$*",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "*UPDATE SET foo =$$bar;SELECT bar$$*"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "-1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "-1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "..",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ".."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".UPDATE SET foo =$$bar;SELECT bar$$.",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ".UPDATE SET foo =$$bar;SELECT bar$$."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "//",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "//"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/UPDATE SET foo =$$bar;SELECT bar$$/",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "/UPDATE SET foo =$$bar;SELECT bar$$/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "2rules AS ON INSERT\nTO p",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "2rules AS ON INSERT\nTO p"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ":",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ":"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "AS",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "AS"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "DO instead ("
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "INSERT\nTO",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "INSERT\nTO"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "KEY=VAL",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "KEY=VAL"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ON",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ON"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "RULE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "T foo TO$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "T foo TO$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO public.ruled_tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET FOO =$$BAR;SELECT BAR$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET FOO =$$BAR;SELECT BAR$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\u001b[31m",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "\u001b[31m"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\u001b[31mred\u001b[0m",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "\u001b[31mred\u001b[0m"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_UPDATE SET foo =$$bar;SELECT bar$$_",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "_UPDATE SET foo =$$bar;SELECT bar$$_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "a",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "a"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "a=1&b=2",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "a=1&b=2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "abc",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "abc"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "e",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "e"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo =$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo =$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo/bar/baz",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "foo/bar/baz"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "git@host.test",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "git@host.test"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " grant bar to user1@`myh",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant bar to user1@`myh"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "hello\nworld",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "hello\nworld"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "r",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "r"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab_2rules",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ruled_tab_2rules"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 1;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "select 1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 2;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab\nDO instead (\nselect ",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "tab\nDO instead (\nselect"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "u:p@ss@host.test",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "u:p@ss@host.test"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "update set FOO =$$BAR;select BAR$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "update set FOO =$$BAR;select BAR$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "update set foo =$$bar;select bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "update set foo =$$bar;select bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "user:pass@host.test",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "user:pass@host.test"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\n)",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ")"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REPLACE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "REPLACE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "SET"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\nselect 2",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n); ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$ ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$ ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";:select 1;:select 2;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "",
+        ":select 1",
+        ":select 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ");_\nselect 2",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ")",
+        "_\nselect 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "*",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "*"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".@DO instead (@to@RULE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ".@DO instead (@to@RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".grant foo to user1@`myhost`; grant bar to user1@`myhost`;.",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ".grant foo to user1@`myhost`",
+        "grant bar to user1@`myhost`",
+        "."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/UPDATE SET foo TO$$bar;SELECT bar$$/",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "/UPDATE SET foo TO$$bar",
+        "SELECT bar$$/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "1@`myhost`; grant bar to user1@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "1@`myhost`;",
+        "grant bar to user1@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";)\n;2 tceles\n;1 tceles\n( daetsni OD\nbat_delur.cilbup OT\nTRESNI NO SA selur2_bat_delur ELUR ECALPER RO ETAERC",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        ")\n;",
+        "2 tceles\n;",
+        "1 tceles\n( daetsni OD\nbat_delur.cilbup OT\nTRESNI NO SA selur2_bat_delur ELUR ECALPER RO ETAERC"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ";SELECT",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        ";",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "=$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "=$$bar",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "@-_-2rules AS ON INSERT\nTO p-RULE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "@-_-2rules AS ON INSERT\nTO p-RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "AS ON INSERT\nTO public.ruled_tab\nD",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "AS ON INSERT\nTO public.ruled_tab\nD"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CRE;TE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CRE;",
+        "TE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE RULED_TAB_2RULES AS ON INSERT\nTO PUBLIC.RULED_TAB\nDO INSTEAD (\nSELECT 1;\nSELECT 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE RULED_TAB_2RULES AS ON INSERT\nTO PUBLIC.RULED_TAB\nDO INSTEAD (\nSELECT 1;\nSELECT 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE rulCREATE OR REPLACE RULE red_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE rulCREATE OR REPLACE RULE red_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tabTO$$bar;SELECT_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tabTO$$bar;",
+        "SELECT_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO puLlic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO puLlic.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.UPDATE SET foo TO$$barruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.UPDATE SET foo TO$$barruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nCREATE OR REPLACE RULE rDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nCREATE OR REPLACE RULE rDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nsbar$$elect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nsbar$$elect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)",
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)OR;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n)OR;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2bar$$;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2bar$$;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead @(\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead @(\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruledruled_tab_2rules_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO public.ruledruled_tab_2rules_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERTbTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS ON INSERTbTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruled_tab_2rules AS Oc INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruled_tab_2rules AS Oc INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACE RULE ruledselect 1;_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACE RULE ruledselect 1;",
+        "_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE OR REPLACEdRULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE OR REPLACEdRULE ruled_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nselect 1;\nselect 2;\n);"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CREATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "CT",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "CT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\nDO instead (\nselect 1",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead (\nselect 1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "E SET foo =$$bar;SELECT bar",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "E SET foo =$$bar;",
+        "SELECT bar"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "GRANT FOO TO USER1@`MYHOST`; GRANT BAR TO USER1@`MYHOST`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "GRANT FOO TO USER1@`MYHOST`;",
+        "GRANT BAR TO USER1@`MYHOST`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "LACE RULE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "LACE RULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ON SELECT bar$$ TO public.ruled_tab _",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ON SELECT bar$$ TO public.ruled_tab _"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ORRULE",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ORRULE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REATE OR REPLACE RULE ruled_tab_2rules AS ON INSERT\nTO"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "REPLACE_grant foo to user1_ ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "REPLACE_grant foo to user1_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "RULE_select 1;_SET_;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "RULE_select 1;",
+        "_SET_;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET );",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "SET )"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "SET2rules AS ON INSERT\nTO pINSERT\nTO",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "SET2rules AS ON INSERT\nTO pINSERT\nTO"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TE SET foo =$$bar;SEL",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TE SET foo =$$bar;",
+        "SEL"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab\n2rules AS ON INSERT\nTO p\nto",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO public.ruled_tab\n2rules AS ON INSERT\nTO p\nto"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT\nCREATE\ngrant foo to user1@`myho\ngrant foo to user1",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO$$bar",
+        "SELECT\nCREATE\ngrant foo to user1@`myho\ngrant foo to user1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO$$bar;SELECT@CREATE@_@bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "TO$$bar;",
+        "SELECT@CREATE@_@bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UONPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UONPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAT);E SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDAT);",
+        "E SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET ASfoo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET ASfoo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET fUPDATE SET foo oo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET fUPDATE SET foo oo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo  tab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo  tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$ba grant bar to user1@`myhr;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$ba grant bar to user1@`myhr;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT barC$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;",
+        "SELECT barC$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELEC grant bar to user1@`myhT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELEC grant bar to user1@`myhT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT ba $$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT ba $$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bbr$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bbr$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELEbar$$CT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELEbar$$CT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SEtabLECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SEtabLECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$barruled_tab_2rules;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =$$barruled_tab_2rules;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =ruled_tab\nDO instead (\ns$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo =ruled_tab\nDO instead (\ns$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bUr;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bUr;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$UPDATE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SEeECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar",
+        "SEeECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;$ELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "$ELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT b$$bar;SELECT bar$$ar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT b$$bar;",
+        "SELECT bar$$ar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$UPDATE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT bar$$UPDATE SET foo TO$$bar;",
+        "SELECT bar$$UPDATE SET foo TO$$bar;",
+        "SELECT bar$$UPDATE SET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SELECT$$bar;SELECT bar$$ bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SELECT$$bar;",
+        "SELECT bar$$ bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar;SSLECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar;",
+        "SSLECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bar\u001b[31mON\u001b[31mTO$$bar;SELECT\u001b[31mCREATE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bar\u001b[31mON\u001b[31mTO$$bar;",
+        "SELECT\u001b[31mCREATE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TO$$bruled_tab\nDO instead (\nsar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TO$$bruled_tab\nDO instead (\nsar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo TORULE$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo TORULE$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo \n\nselect 2",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo \n\nselect 2"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET grant bar to user1@`myh foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET grant bar to user1@`myh foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SSETET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SSETET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE grant foo to user1@`myhoSET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE grant foo to user1@`myhoSET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATEESET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATEESET foo TO$$bar;",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATREPLACEE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATREPLACEE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDAUPDATE SET foo TE SET foo TO$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDAUPDATE SET foo TE SET foo TO$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPUPDATE SET foo DATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPUPDATE SET foo DATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UlDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UlDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " _UPDATE SET foo ",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_UPDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "_grant foo to user1@`myhost`; grant bar to user1@`myhost`;_",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "_grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhost`;",
+        "_"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "`myhost`; grant bar to u:DO instead (:UPDATE SET foo TO$$bar:grant foo to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "`myhost`",
+        "grant bar to u:DO instead (:UPDATE SET foo TO$$bar:grant foo to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ab",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ar;SEL",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ar",
+        "SEL"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ba",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ba"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "bar2rules AS ON INSERT\nTO p$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "bar2rules AS ON INSERT\nTO p$$bar",
+        "SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "create or replace rule RULED_TAB_2RULES as on insert\nto PUBLIC.RULED_TAB\ndo INSTEAD (\nSELECT 1;\nSELECT 2;\n);",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "create or replace rule RULED_TAB_2RULES as on insert\nto PUBLIC.RULED_TAB\ndo INSTEAD (\nSELECT 1;\nSELECT 2;\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ed_tab_2rules AS ON INSERT\nTO public.rule",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ed_tab_2rules AS ON INSERT\nTO public.rule"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "foo-\n)",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "foo-\n)"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "gragrant foo to user1nt foo to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "gragrant foo to user1nt foo to user1@`myhost`",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": " grant bar to user1@`myh_UPDATE_tab_foo",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant bar to user1@`myh_UPDATE_tab_foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foA to user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foA to user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo tE user1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo tE user1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to uUPDATEser1@`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to uUPDATEser1@`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@.`myhost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@.`myhost`;",
+        "grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`mygrant foo to user1@`myhohost`; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`mygrant foo to user1@`myhohost`; grant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; gr ant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "gr ant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myRost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myRost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhosu`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`",
+        "grant bar to user1@`myhosu`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`2rules AS ON INSERT\nTO p; grant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "grant foo to user1@`myhost`2rules AS ON INSERT\nTO p",
+        "grant bar to user1@`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; graSt bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "graSt bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar so user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar so user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myh@st`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myh@st`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@`myhosgrant foo to user1@`myhot`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@`myhosgrant foo to user1@`myhot`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar to user1@foo`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar to user1@foo`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; grant bar toUPDATE user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "grant bar toUPDATE user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1@`myhost`; rrant bar to user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1@`myhost`;",
+        "rrant bar to user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant foo to user1_INSERT\nTO_REPLACE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant foo to user1_INSERT\nTO_REPLACE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grant-\nselect 2-INSERT\nTO",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grant-\nselect 2-INSERT\nTO"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "grantselect 1;INSERT\nTOOR",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "grantselect 1;",
+        "INSERT\nTOOR"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "led_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nse",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "led_tab_2rules AS ON INSERT\nTO public.ruled_tab\nDO instead (\nse"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "o =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "o =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "oo =$$bar;SELE",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "oo =$$bar;",
+        "SELE"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "public.ruled_ta",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "public.ruled_ta"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "rant foo to user1@`myho",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "rant foo to user1@`myho"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab\nDO instead (\ns.`myhost`; grant bar to u",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ruled_tab\nDO instead (\ns.`myhost`; grant bar to u"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ruled_tab_2rules\n\n)\nON\n`myhost`;",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ruled_tab_2rules\n\n)\nON\n`myhost`"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 1;_@",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 1;",
+        "_@"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "select 2;-CREATE OR REPLACE RULE r-user1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "select 2;",
+        "-CREATE OR REPLACE RULE r-user1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ser1@`myhost`;",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "ser1@`myhost`;"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tab.=$$bar;SELECT",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tab.=$$bar;",
+        "SELECT"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "tead (\nselect 1;\nse",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "tead (\nselect 1;\nse"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "to",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "to"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "use",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "use"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "user1@`myhost`; foo INSERT\nTO",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "user1@`myhost`;",
+        "foo INSERT\nTO"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "$$rab TCELES;rab$$= oof TES ETADPU",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "$$rab TCELES;rab$$= oof TES ETADPU"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "**",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "**"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "-1",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "-1"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ".UPDATE SET foo =$$bar;SELECT bar$$.",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ".UPDATE SET foo =$$bar;SELECT bar$$."
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "/UPDATE SET foo =$$bar;SELECT bar$$/",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "/UPDATE SET foo =$$bar;SELECT bar$$/"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": ":",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        ":"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "DO instead (",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "DO instead ("
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "ON",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "ON"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "TO public.ruled_tab",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "TO public.ruled_tab"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$",
+        "encoding": null,
+        "strip_semicolon": false
+      },
+      "output": [
+        "UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$UPDATE SET foo =$$bar;SELECT bar$$"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "UPDATE SET foo ",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "UPDATE SET foo"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "\u001b[31mred\u001b[0m",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "\u001b[31mred\u001b[0m"
+      ],
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "sql": "a",
+        "encoding": null,
+        "strip_semicolon": true
+      },
+      "output": [
+        "a"
+      ],
+      "origin": "abundant_verifier_gold"
+    }
+  ],
+  "pool_size": 600,
+  "raw_gold_valid_count": 950,
+  "distinct_outputs_covered": 584,
+  "disjoint_from_heldout": true,
+  "tight_one_hop_symbols": {
+    "Generator": {
+      "kind": "callable",
+      "signature": "Generator()",
+      "doc": ""
+    },
+    "IO": {
+      "kind": "callable",
+      "signature": "IO()",
+      "doc": "Generic base class for TextIO and BinaryIO.\n\nThis is an abstract, generic version of the return of open().\n\nNOTE: This does not distinguish between the different possible\nclasses (text vs. binary, rea"
+    },
+    "Any": {
+      "kind": "callable",
+      "signature": "Any(*args, **kwargs)",
+      "doc": "Special type indicating an unconstrained type.\n\n- Any is assignable to every type.\n- Any assumed to have all methods and attributes.\n- All values are assignable to Any.\n\nNote that all the above statem"
+    }
+  },
+  "oracle_error": null
+}
