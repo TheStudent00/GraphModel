@@ -1,0 +1,101 @@
+{
+  "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+  "package": "stdlib_email_utils",
+  "domain": "protocol_encoding",
+  "signature": "def encode_rfc2231(s, charset=None, language=None):",
+  "complexity": {
+    "ast_op_count_k": 7,
+    "frame_var_count_V": 3,
+    "logical_depth_D": 1,
+    "line_count": 6,
+    "has_branch": true,
+    "has_loop": false,
+    "domain_category": "protocol_encoding"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -56
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 200.66
+  },
+  "final_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 0,
+      "inputs": {
+        "s": "B\u00c1R.TXT",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "expected": "utf-8''B%C3%81R.TXT",
+      "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+    },
+    {
+      "case_idx": 1,
+      "inputs": {
+        "s": "b\u00e1r.txtx",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "expected": "utf-8''b%C3%A1r.txtx",
+      "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+    },
+    {
+      "case_idx": 2,
+      "inputs": {
+        "s": "ab\u00e1r.txt",
+        "charset": "utf-8",
+        "language": ""
+      },
+      "expected": "utf-8''ab%C3%A1r.txt",
+      "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+    }
+  ],
+  "final_pool_error": null
+}

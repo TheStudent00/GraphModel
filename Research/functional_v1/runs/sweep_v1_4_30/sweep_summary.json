@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 14,
+  "completed_tasks": 15,
   "target_tasks": 30,
-  "distinct_packages": 14,
+  "distinct_packages": 15,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 7,
-  "v1_4_full_pass_pct": 50.0,
-  "vanilla_heldout_pct": 17.1,
-  "v1_4_heldout_pct": 54.6,
-  "v1_4_train_pct": 64.3,
+  "v1_4_full_pass_pct": 46.7,
+  "vanilla_heldout_pct": 16.0,
+  "v1_4_heldout_pct": 50.9,
+  "v1_4_train_pct": 60.0,
   "vanilla_total_heldout_passed": 26,
-  "vanilla_total_heldout": 152,
+  "vanilla_total_heldout": 163,
   "v1_4_total_heldout_passed": 83,
-  "v1_4_total_heldout": 152,
+  "v1_4_total_heldout": 163,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 5,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 364.4,
+  "avg_verifier_pool_size": 340.3,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 7,
@@ -44,11 +44,11 @@
       "ho_t": 11
     },
     "protocol_encoding": {
-      "tasks": 2,
+      "tasks": 3,
       "full_pass": 2,
       "van_ho_p": 0,
       "ho_p": 22,
-      "ho_t": 22
+      "ho_t": 33
     },
     "geometry_color_network": {
       "tasks": 1,
@@ -67,11 +67,11 @@
       "ho_t": 44
     },
     "runtime_exception_other": {
-      "tasks": 3,
+      "tasks": 4,
       "full_pass": 3,
       "van_ho_p": 0,
       "ho_p": 31,
-      "ho_t": 31
+      "ho_t": 42
     },
     "failed_even_given_verified_train_io": {
       "tasks": 5,
@@ -88,7 +88,7 @@
       "ho_t": 22
     }
   },
-  "total_elapsed_s": 1017.44,
+  "total_elapsed_s": 1218.1,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1628,6 +1628,107 @@
       },
       "final_code": "def _format_range_context(start, stop):\n    if (stop < (start + 2)):\n        return f\"{(start if (start == stop) else (start + 1))}\"\n    else:\n        return f\"{(start if (start == stop) else (start + 1))},{max(stop, 0)}\"",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "domain": "protocol_encoding",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "complexity": {
+        "ast_op_count_k": 7,
+        "frame_var_count_V": 3,
+        "logical_depth_D": 1,
+        "line_count": 6,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "runtime_exception_other"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 6,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 4,
+        "verifier_pool_distinct_outputs": 4,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -56
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 4
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 200.66
+      },
+      "final_code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "s": "B\u00c1R.TXT",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''B%C3%81R.TXT",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "s": "b\u00e1r.txtx",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txtx",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "s": "ab\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''ab%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        }
+      ],
       "final_pool_error": null
     }
   ]

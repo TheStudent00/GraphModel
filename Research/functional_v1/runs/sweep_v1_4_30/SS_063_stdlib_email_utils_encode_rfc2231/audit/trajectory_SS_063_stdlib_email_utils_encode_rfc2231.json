@@ -1,0 +1,2596 @@
+{
+  "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+  "package": "stdlib_email_utils",
+  "task_node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 26
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_email_utils",
+            "score": 0.898307
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_email_utils"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_063_stdlib_email_utils_encode_rfc2231",
+            "score": 0.637327
+          },
+          {
+            "node_id": "obs::SS_063_stdlib_email_utils_encode_rfc2231::train_io",
+            "score": 0.550816
+          }
+        ],
+        "selected": [
+          "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "ctx::SS_063_stdlib_email_utils_encode_rfc2231",
+          "obs::SS_063_stdlib_email_utils_encode_rfc2231::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_email_utils",
+      "task::SS_063_stdlib_email_utils_encode_rfc2231",
+      "ctx::SS_063_stdlib_email_utils_encode_rfc2231",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00948",
+      "latent://L_00956",
+      "latent://L_00959",
+      "latent://L_00962",
+      "latent://L_00965",
+      "latent://L_00968",
+      "latent://L_00946",
+      "latent://L_00949",
+      "latent://L_00957",
+      "latent://L_00960",
+      "latent://L_00963",
+      "latent://L_00966",
+      "latent://L_00969",
+      "latent://L_00954",
+      "latent://L_00945",
+      "latent://L_00944",
+      "latent://L_00951",
+      "latent://L_00952",
+      "latent://L_00953",
+      "latent://L_00950"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00948": 1.986804,
+      "latent://L_00956": 1.986804,
+      "latent://L_00959": 1.986804,
+      "latent://L_00962": 1.986804,
+      "latent://L_00965": 1.986804,
+      "latent://L_00968": 1.986804,
+      "latent://L_00946": 1.986804,
+      "latent://L_00949": 1.795673,
+      "latent://L_00957": 1.795673,
+      "latent://L_00960": 1.795673,
+      "latent://L_00963": 1.795673,
+      "latent://L_00966": 1.795673,
+      "latent://L_00969": 1.795673,
+      "latent://L_00954": 1.795673,
+      "latent://L_00945": 1.5625,
+      "latent://L_00944": 1.518045,
+      "latent://L_00951": 0.6875,
+      "latent://L_00952": 0.6875,
+      "latent://L_00953": 0.6875,
+      "latent://L_00950": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+        "latent_id": "latent://L_00947",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+        "latent_id": "latent://L_00955",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+        "latent_id": "latent://L_00958",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+        "latent_id": "latent://L_00961",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+        "latent_id": "latent://L_00964",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r5",
+        "latent_id": "latent://L_00967",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+    "latent_ids_used": [
+      "latent://L_00948",
+      "latent://L_00956",
+      "latent://L_00959",
+      "latent://L_00962",
+      "latent://L_00965",
+      "latent://L_00946",
+      "latent://L_00949",
+      "latent://L_00957",
+      "latent://L_00960",
+      "latent://L_00963",
+      "latent://L_00966",
+      "latent://L_00954",
+      "latent://L_00945",
+      "latent://L_00944",
+      "latent://L_00951",
+      "latent://L_00952",
+      "latent://L_00953",
+      "latent://L_00950"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00948": 1.986804,
+      "latent://L_00956": 1.986804,
+      "latent://L_00959": 1.986804,
+      "latent://L_00962": 1.986804,
+      "latent://L_00965": 1.986804,
+      "latent://L_00946": 1.986804,
+      "latent://L_00949": 1.795673,
+      "latent://L_00957": 1.795673,
+      "latent://L_00960": 1.795673,
+      "latent://L_00963": 1.795673,
+      "latent://L_00966": 1.795673,
+      "latent://L_00954": 1.795673,
+      "latent://L_00945": 1.5625,
+      "latent://L_00944": 1.518045,
+      "latent://L_00951": 0.6875,
+      "latent://L_00952": 0.6875,
+      "latent://L_00953": 0.6875,
+      "latent://L_00950": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        112,
+        0.686527
+      ],
+      [
+        112,
+        206,
+        0.686527
+      ],
+      [
+        206,
+        300,
+        0.686527
+      ],
+      [
+        300,
+        394,
+        0.686527
+      ],
+      [
+        394,
+        488,
+        0.686527
+      ],
+      [
+        488,
+        723,
+        0.686527
+      ],
+      [
+        723,
+        785,
+        0.58538
+      ],
+      [
+        785,
+        847,
+        0.58538
+      ],
+      [
+        847,
+        909,
+        0.58538
+      ],
+      [
+        909,
+        971,
+        0.58538
+      ],
+      [
+        971,
+        1033,
+        0.58538
+      ],
+      [
+        1033,
+        1098,
+        0.58538
+      ],
+      [
+        1098,
+        1166,
+        0.446287
+      ],
+      [
+        1166,
+        1278,
+        0.417423
+      ],
+      [
+        1278,
+        1294,
+        -0.374693
+      ],
+      [
+        1294,
+        1303,
+        -0.374693
+      ],
+      [
+        1303,
+        1306,
+        -0.374693
+      ],
+      [
+        1447,
+        1455,
+        0.686527
+      ],
+      [
+        1455,
+        1463,
+        0.686527
+      ],
+      [
+        1463,
+        1471,
+        0.686527
+      ],
+      [
+        1471,
+        1479,
+        0.686527
+      ],
+      [
+        1479,
+        1487,
+        0.686527
+      ],
+      [
+        1487,
+        1495,
+        0.686527
+      ],
+      [
+        1495,
+        1503,
+        0.58538
+      ],
+      [
+        1503,
+        1511,
+        0.58538
+      ],
+      [
+        1511,
+        1519,
+        0.58538
+      ],
+      [
+        1519,
+        1527,
+        0.58538
+      ],
+      [
+        1527,
+        1535,
+        0.58538
+      ],
+      [
+        1535,
+        1543,
+        0.58538
+      ],
+      [
+        1543,
+        1551,
+        0.446287
+      ],
+      [
+        1551,
+        1559,
+        0.417423
+      ],
+      [
+        1559,
+        1567,
+        -0.374693
+      ],
+      [
+        1567,
+        1575,
+        -0.374693
+      ],
+      [
+        1575,
+        1582,
+        -0.374693
+      ],
+      [
+        1582,
+        1583,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 5072.6,
+    "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00946",
+          "latent://L_00945",
+          "latent://L_00944"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00946": 1.986804,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00946",
+          "latent://L_00945",
+          "latent://L_00944"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00946": 1.986804,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            253,
+            0.686527
+          ],
+          [
+            253,
+            321,
+            0.446287
+          ],
+          [
+            321,
+            433,
+            0.417423
+          ],
+          [
+            516,
+            524,
+            0.686527
+          ],
+          [
+            524,
+            532,
+            0.446287
+          ],
+          [
+            532,
+            540,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 4836.89,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 0,
+        "total": 4,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "failures_count": 4
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "encode_rfc2231",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "has_charset",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0",
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "has_language",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:0:t0",
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            },
+            {
+              "var": "encoded_s",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:1:t1"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": false,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00948",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+            "latent_id": "latent://L_00947",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00948",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            112,
+            0.686527
+          ],
+          [
+            112,
+            347,
+            0.686527
+          ],
+          [
+            347,
+            409,
+            0.58538
+          ],
+          [
+            409,
+            474,
+            0.58538
+          ],
+          [
+            474,
+            542,
+            0.446287
+          ],
+          [
+            542,
+            654,
+            0.417423
+          ],
+          [
+            654,
+            670,
+            -0.374693
+          ],
+          [
+            670,
+            679,
+            -0.374693
+          ],
+          [
+            679,
+            682,
+            -0.374693
+          ],
+          [
+            823,
+            831,
+            0.686527
+          ],
+          [
+            831,
+            839,
+            0.686527
+          ],
+          [
+            839,
+            847,
+            0.58538
+          ],
+          [
+            847,
+            855,
+            0.58538
+          ],
+          [
+            855,
+            863,
+            0.446287
+          ],
+          [
+            863,
+            871,
+            0.417423
+          ],
+          [
+            871,
+            879,
+            -0.374693
+          ],
+          [
+            879,
+            887,
+            -0.374693
+          ],
+          [
+            887,
+            894,
+            -0.374693
+          ],
+          [
+            894,
+            895,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 4962.71,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r1",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+            "latent_id": "latent://L_00947",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+            "latent_id": "latent://L_00955",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            112,
+            0.686527
+          ],
+          [
+            112,
+            206,
+            0.686527
+          ],
+          [
+            206,
+            441,
+            0.686527
+          ],
+          [
+            441,
+            503,
+            0.58538
+          ],
+          [
+            503,
+            565,
+            0.58538
+          ],
+          [
+            565,
+            630,
+            0.58538
+          ],
+          [
+            630,
+            698,
+            0.446287
+          ],
+          [
+            698,
+            810,
+            0.417423
+          ],
+          [
+            810,
+            826,
+            -0.374693
+          ],
+          [
+            826,
+            835,
+            -0.374693
+          ],
+          [
+            835,
+            838,
+            -0.374693
+          ],
+          [
+            979,
+            987,
+            0.686527
+          ],
+          [
+            987,
+            995,
+            0.686527
+          ],
+          [
+            995,
+            1003,
+            0.686527
+          ],
+          [
+            1003,
+            1011,
+            0.58538
+          ],
+          [
+            1011,
+            1019,
+            0.58538
+          ],
+          [
+            1019,
+            1027,
+            0.58538
+          ],
+          [
+            1027,
+            1035,
+            0.446287
+          ],
+          [
+            1035,
+            1043,
+            0.417423
+          ],
+          [
+            1043,
+            1051,
+            -0.374693
+          ],
+          [
+            1051,
+            1059,
+            -0.374693
+          ],
+          [
+            1059,
+            1066,
+            -0.374693
+          ],
+          [
+            1066,
+            1067,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5177.55,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+            "latent_id": "latent://L_00947",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+            "latent_id": "latent://L_00955",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+            "latent_id": "latent://L_00958",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            112,
+            0.686527
+          ],
+          [
+            112,
+            206,
+            0.686527
+          ],
+          [
+            206,
+            300,
+            0.686527
+          ],
+          [
+            300,
+            535,
+            0.686527
+          ],
+          [
+            535,
+            597,
+            0.58538
+          ],
+          [
+            597,
+            659,
+            0.58538
+          ],
+          [
+            659,
+            721,
+            0.58538
+          ],
+          [
+            721,
+            786,
+            0.58538
+          ],
+          [
+            786,
+            854,
+            0.446287
+          ],
+          [
+            854,
+            966,
+            0.417423
+          ],
+          [
+            966,
+            982,
+            -0.374693
+          ],
+          [
+            982,
+            991,
+            -0.374693
+          ],
+          [
+            991,
+            994,
+            -0.374693
+          ],
+          [
+            1135,
+            1143,
+            0.686527
+          ],
+          [
+            1143,
+            1151,
+            0.686527
+          ],
+          [
+            1151,
+            1159,
+            0.686527
+          ],
+          [
+            1159,
+            1167,
+            0.686527
+          ],
+          [
+            1167,
+            1175,
+            0.58538
+          ],
+          [
+            1175,
+            1183,
+            0.58538
+          ],
+          [
+            1183,
+            1191,
+            0.58538
+          ],
+          [
+            1191,
+            1199,
+            0.58538
+          ],
+          [
+            1199,
+            1207,
+            0.446287
+          ],
+          [
+            1207,
+            1215,
+            0.417423
+          ],
+          [
+            1215,
+            1223,
+            -0.374693
+          ],
+          [
+            1223,
+            1231,
+            -0.374693
+          ],
+          [
+            1231,
+            1238,
+            -0.374693
+          ],
+          [
+            1238,
+            1239,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5119.17,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00962",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00963",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00962": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00963": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+            "latent_id": "latent://L_00947",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+            "latent_id": "latent://L_00955",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+            "latent_id": "latent://L_00958",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+            "latent_id": "latent://L_00961",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00962",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00963",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00962": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00963": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            112,
+            0.686527
+          ],
+          [
+            112,
+            206,
+            0.686527
+          ],
+          [
+            206,
+            300,
+            0.686527
+          ],
+          [
+            300,
+            394,
+            0.686527
+          ],
+          [
+            394,
+            629,
+            0.686527
+          ],
+          [
+            629,
+            691,
+            0.58538
+          ],
+          [
+            691,
+            753,
+            0.58538
+          ],
+          [
+            753,
+            815,
+            0.58538
+          ],
+          [
+            815,
+            877,
+            0.58538
+          ],
+          [
+            877,
+            942,
+            0.58538
+          ],
+          [
+            942,
+            1010,
+            0.446287
+          ],
+          [
+            1010,
+            1122,
+            0.417423
+          ],
+          [
+            1122,
+            1138,
+            -0.374693
+          ],
+          [
+            1138,
+            1147,
+            -0.374693
+          ],
+          [
+            1147,
+            1150,
+            -0.374693
+          ],
+          [
+            1291,
+            1299,
+            0.686527
+          ],
+          [
+            1299,
+            1307,
+            0.686527
+          ],
+          [
+            1307,
+            1315,
+            0.686527
+          ],
+          [
+            1315,
+            1323,
+            0.686527
+          ],
+          [
+            1323,
+            1331,
+            0.686527
+          ],
+          [
+            1331,
+            1339,
+            0.58538
+          ],
+          [
+            1339,
+            1347,
+            0.58538
+          ],
+          [
+            1347,
+            1355,
+            0.58538
+          ],
+          [
+            1355,
+            1363,
+            0.58538
+          ],
+          [
+            1363,
+            1371,
+            0.58538
+          ],
+          [
+            1371,
+            1379,
+            0.446287
+          ],
+          [
+            1379,
+            1387,
+            0.417423
+          ],
+          [
+            1387,
+            1395,
+            -0.374693
+          ],
+          [
+            1395,
+            1403,
+            -0.374693
+          ],
+          [
+            1403,
+            1410,
+            -0.374693
+          ],
+          [
+            1410,
+            1411,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5141.75,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00962",
+          "latent://L_00965",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00963",
+          "latent://L_00966",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00962": 1.986804,
+          "latent://L_00965": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00963": 1.795673,
+          "latent://L_00966": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+            "latent_id": "latent://L_00947",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+            "latent_id": "latent://L_00955",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+            "latent_id": "latent://L_00958",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+            "latent_id": "latent://L_00961",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+            "latent_id": "latent://L_00964",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"\n```",
+        "latent_ids_used": [
+          "latent://L_00948",
+          "latent://L_00956",
+          "latent://L_00959",
+          "latent://L_00962",
+          "latent://L_00965",
+          "latent://L_00946",
+          "latent://L_00949",
+          "latent://L_00957",
+          "latent://L_00960",
+          "latent://L_00963",
+          "latent://L_00966",
+          "latent://L_00954",
+          "latent://L_00945",
+          "latent://L_00944",
+          "latent://L_00951",
+          "latent://L_00952",
+          "latent://L_00953",
+          "latent://L_00950"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00948": 1.986804,
+          "latent://L_00956": 1.986804,
+          "latent://L_00959": 1.986804,
+          "latent://L_00962": 1.986804,
+          "latent://L_00965": 1.986804,
+          "latent://L_00946": 1.986804,
+          "latent://L_00949": 1.795673,
+          "latent://L_00957": 1.795673,
+          "latent://L_00960": 1.795673,
+          "latent://L_00963": 1.795673,
+          "latent://L_00966": 1.795673,
+          "latent://L_00954": 1.795673,
+          "latent://L_00945": 1.5625,
+          "latent://L_00944": 1.518045,
+          "latent://L_00951": 0.6875,
+          "latent://L_00952": 0.6875,
+          "latent://L_00953": 0.6875,
+          "latent://L_00950": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            112,
+            0.686527
+          ],
+          [
+            112,
+            206,
+            0.686527
+          ],
+          [
+            206,
+            300,
+            0.686527
+          ],
+          [
+            300,
+            394,
+            0.686527
+          ],
+          [
+            394,
+            488,
+            0.686527
+          ],
+          [
+            488,
+            723,
+            0.686527
+          ],
+          [
+            723,
+            785,
+            0.58538
+          ],
+          [
+            785,
+            847,
+            0.58538
+          ],
+          [
+            847,
+            909,
+            0.58538
+          ],
+          [
+            909,
+            971,
+            0.58538
+          ],
+          [
+            971,
+            1033,
+            0.58538
+          ],
+          [
+            1033,
+            1098,
+            0.58538
+          ],
+          [
+            1098,
+            1166,
+            0.446287
+          ],
+          [
+            1166,
+            1278,
+            0.417423
+          ],
+          [
+            1278,
+            1294,
+            -0.374693
+          ],
+          [
+            1294,
+            1303,
+            -0.374693
+          ],
+          [
+            1303,
+            1306,
+            -0.374693
+          ],
+          [
+            1447,
+            1455,
+            0.686527
+          ],
+          [
+            1455,
+            1463,
+            0.686527
+          ],
+          [
+            1463,
+            1471,
+            0.686527
+          ],
+          [
+            1471,
+            1479,
+            0.686527
+          ],
+          [
+            1479,
+            1487,
+            0.686527
+          ],
+          [
+            1487,
+            1495,
+            0.686527
+          ],
+          [
+            1495,
+            1503,
+            0.58538
+          ],
+          [
+            1503,
+            1511,
+            0.58538
+          ],
+          [
+            1511,
+            1519,
+            0.58538
+          ],
+          [
+            1519,
+            1527,
+            0.58538
+          ],
+          [
+            1527,
+            1535,
+            0.58538
+          ],
+          [
+            1535,
+            1543,
+            0.58538
+          ],
+          [
+            1543,
+            1551,
+            0.446287
+          ],
+          [
+            1551,
+            1559,
+            0.417423
+          ],
+          [
+            1559,
+            1567,
+            -0.374693
+          ],
+          [
+            1567,
+            1575,
+            -0.374693
+          ],
+          [
+            1575,
+            1582,
+            -0.374693
+          ],
+          [
+            1582,
+            1583,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5072.6,
+        "code": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 0,
+        "train_total": 4,
+        "passed": 0,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "s": "b\u00e1r.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "s": "b\u00e1r",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''b%C3%A1r",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "s": "\u00e1b\u00e1r\u00ee.txt",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''%C3%A1b%C3%A1r%C3%AE.txt",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "s": "",
+              "charset": "utf-8",
+              "language": ""
+            },
+            "expected": "utf-8''",
+            "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 0,
+        "total": 4,
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "s": "b\u00e1r.txt",
+            "charset": "utf-8",
+            "language": ""
+          },
+          "expected": "utf-8''b%C3%A1r.txt",
+          "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        },
+        "failures_count": 4
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r5",
+        "negative_constraint_node": "neg::SS_063_stdlib_email_utils_encode_rfc2231::r5",
+        "counterexample_node": "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if not language:\n        language = ''\n    encoded_s = quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\""
+        },
+        "node_update": {
+          "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "encode_rfc2231",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "has_charset",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0",
+            "trace:1:t1"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "has_language",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:0:t0",
+            "trace:1:t1"
+          ],
+          "relaxed_retry": true
+        },
+        {
+          "var": "encoded_s",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:1:t1"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": false,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 4,
+    "counterexamples_added": 0,
+    "contrasting_cx_batches": 0,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 0,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        0.0,
+        0.0,
+        1,
+        -56
+      ],
+      "round": 0,
+      "source": "llm_round",
+      "work_passed": 0,
+      "work_total": 4,
+      "pool_passed": 0,
+      "pool_total": 4
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_063_stdlib_email_utils_encode_rfc2231",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_email_utils",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_063_stdlib_email_utils_encode_rfc2231",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::train_io",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r0",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+      "solver::SS_063_stdlib_email_utils_encode_rfc2231::r0_struct",
+      "solver::SS_063_stdlib_email_utils_encode_rfc2231::r0",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::unsat_r0",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r1",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r1",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r2",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r2",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r3",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r3",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r4",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r4",
+      "hyp::SS_063_stdlib_email_utils_encode_rfc2231::r5",
+      "obs::SS_063_stdlib_email_utils_encode_rfc2231::cx_r5",
+      "neg::SS_063_stdlib_email_utils_encode_rfc2231::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.080063,
+      -0.015564,
+      0.073938,
+      -0.012776,
+      -0.004224,
+      -0.053224,
+      0.044998,
+      -0.00951,
+      0.17916,
+      0.088895,
+      -0.061383,
+      0.042055,
+      0.014075,
+      0.069192,
+      -0.134427,
+      0.011808,
+      -0.050591,
+      0.042777,
+      -0.067296,
+      -0.022635,
+      0.18388,
+      0.147322,
+      -0.108624,
+      0.042404,
+      0.076363,
+      0.189445,
+      -0.034374,
+      -0.060391,
+      -0.022621,
+      0.017532,
+      -0.025626,
+      0.077043,
+      -0.077724,
+      -0.024015,
+      0.018677,
+      0.009559,
+      0.09721,
+      0.162967,
+      0.496201,
+      -0.252308,
+      0.051373,
+      -0.068377,
+      -0.145454,
+      0.284587,
+      0.117932,
+      0.043362,
+      0.145392,
+      -0.04286,
+      -0.304572,
+      -0.043571,
+      0.124317,
+      0.031005,
+      -0.015579,
+      0.003086,
+      -0.042447,
+      -0.004387,
+      0.083738,
+      -0.206793,
+      -0.285365,
+      0.033596,
+      -0.133157,
+      0.110575,
+      0.062758,
+      0.03103
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_063_stdlib_email_utils_encode_rfc2231",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "1baa1d2b97908076c5e1d952175f2053b6da2d96ac9d22220b4ae140214e6fc9"
+    ],
+    "anchor_summary": "def encode_rfc2231(s, charset=None, language=None):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
