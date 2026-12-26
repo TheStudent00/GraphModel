@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "2c2b3c36a4299bf4f3c0cff3e4743f7e65bb05c9b26beefa1fddf39c6990915e": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_charset\",\n      \"inputs\": {\n        \"charset\": \"str\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"ne\",\n        \"str_val\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"charset\": \"utf-8\",\n            \"language\": \"\",\n            \"s\": \"b\u00e1r.txt\"\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"charset\": \"\",\n            \"language\": \"\",\n            \"s\": \"b\u00e1r\"\n          },\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"has_language\",\n      \"inputs\": {\n        \"language\": \"str\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"ne\",\n        \"str_val\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"charset\": \"utf-8\",\n            \"language\": \"\",\n            \"s\": \"b\u00e1r.txt\"\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"charset\": \"utf-8\",\n            \"language\": \"en\",\n            \"s\": \"b\u00e1r\"\n          },\n          \"expected\": true\n        }\n      ]\n    },\n    {\n      \"var\": \"encoded_s\",\n      \"inputs\": {\n        \"s\": \"str\",\n        \"charset\": \"str\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"quote\",\n        \"str_val\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"charset\": \"utf-8\",\n            \"language\": \"\",\n            \"s\": \"b\u00e1r.txt\"\n          },\n          \"expected\": \"b%C3%A1r.txt\"\n        },\n        {\n          \"inputs\": {\n            \"charset\": \"utf-8\",\n            \"language\": \"\",\n            \"s\": \"b\u00e1r\"\n          },\n          \"expected\": \"b%C3%A1r\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"if_else_str(has_charset, if_else_str(has_language, f'{charset}''{language}''{encoded_s}', f'{charset}''{encoded_s}'), s)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00948",
+      "latent://L_00946",
+      "latent://L_00949",
+      "latent://L_00945",
+      "latent://L_00944"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00948": 1.986804,
+      "latent://L_00946": 1.986804,
+      "latent://L_00949": 1.795673,
+      "latent://L_00945": 1.5625,
+      "latent://L_00944": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        111,
+        0.686527
+      ],
+      [
+        111,
+        346,
+        0.686527
+      ],
+      [
+        346,
+        408,
+        0.58538
+      ],
+      [
+        408,
+        476,
+        0.446287
+      ],
+      [
+        476,
+        588,
+        0.417423
+      ],
+      [
+        837,
+        845,
+        0.686527
+      ],
+      [
+        845,
+        853,
+        0.686527
+      ],
+      [
+        853,
+        861,
+        0.58538
+      ],
+      [
+        861,
+        869,
+        0.446287
+      ],
+      [
+        869,
+        877,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 41857.37
   }
 }
