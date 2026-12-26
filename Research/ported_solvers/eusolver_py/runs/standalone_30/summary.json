@@ -1,0 +1,1764 @@
+{
+  "benchmark": "eusolver_literal_port_standalone_30",
+  "solver": "Research/ported_solvers/eusolver_py (commit 30b43db)",
+  "llm_calls": 0,
+  "target_tasks": 30,
+  "completed_tasks": 30,
+  "per_task_timeout_s": 15.0,
+  "total_elapsed_s": 18.09,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (v1.4 set)",
+      "n": "30",
+      "pass_pct": "15.6%",
+      "full": 0,
+      "part": 8,
+      "zero": 22,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 51,
+        "heldout_total": 327
+      }
+    },
+    {
+      "run": "EUSolver (literal port, standalone)",
+      "n": "30",
+      "pass_pct": "21.1%",
+      "full": 3,
+      "part": 5,
+      "zero": 22,
+      "_meta": {
+        "completed": 30,
+        "target_total": 30,
+        "heldout_passed": 69,
+        "heldout_total": 327
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "fn_id": "SS_075_bottle_parse_date",
+      "package": "bottle",
+      "fn_name": "parse_date",
+      "signature": "def parse_date(ims):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "ERROR",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.191,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "error": "empty_worker_queue"
+        },
+        "coverage_summary": {},
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_094_click_measure_table",
+      "package": "click",
+      "fn_name": "measure_table",
+      "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.006,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 5,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable": 2,
+            "builtin_op": 3
+          },
+          "filtered": {
+            "module": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 5,
+          "total_filtered": 1,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:callable": "_",
+            "filtered:module": "cabc (unsafe_or_meta_module:collections.abc)",
+            "handled:builtin_op": "list_len:1"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "fn_name": "args_to_key",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0286,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 35,
+          "constant_count": 0,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 16,
+            "module": 4,
+            "builtin_op": 1
+          },
+          "filtered": {
+            "module": 10,
+            "module_callable": 94
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 21,
+          "total_filtered": 104,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "cl (unsafe_or_meta_module:contextlib)",
+            "filtered:module_callable": "codecs.EncodedFile (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "codecs.iterdecode",
+            "handled:module": "codecs",
+            "handled:builtin_op": "tuple_len:1"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_251_distro__parse_distro_release_content",
+      "package": "distro",
+      "fn_name": "_parse_distro_release_content",
+      "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+      "vanilla_14b": {
+        "heldout_passed": 7,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0079,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 22,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 12,
+            "module": 3,
+            "regex_op": 2,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 1,
+            "callable": 7,
+            "module_callable": 5,
+            "module": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 25,
+          "total_filtered": 19,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "filtered:callable": "Callable (no_matching_probe_inputs)",
+            "handled:class": "TextIO",
+            "filtered:module_callable": "argparse.ngettext (type_mismatch_on_sample_inputs)",
+            "filtered:module": "argparse (no_matching_callables)",
+            "handled:module_callable": "json.dumps",
+            "handled:module": "json",
+            "handled:regex_op": "re__DISTRO_RELEASE_CONTENT_REVERSED_PATTERN_match:1",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "package": "filelock",
+      "fn_name": "timeout_behavior",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "vanilla_14b": {
+        "heldout_passed": 7,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0077,
+        "code": "def timeout_behavior(timeout, *, any_negative):\n    return timeout\n",
+        "eus_expr": "_arg_0",
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 1,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 26,
+          "constant_count": 8,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 2,
+            "module_callable": 8,
+            "module": 1,
+            "one_hop_constant": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 4,
+            "callable": 4,
+            "module": 5
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 20,
+          "total_filtered": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Callable (no_matching_probe_inputs)",
+            "handled:class": "Decimal",
+            "filtered:callable": "Final (no_matching_probe_inputs)",
+            "handled:callable": "RLock",
+            "filtered:module": "inspect (unsafe_or_meta_module:inspect)",
+            "handled:module_callable": "math.acos",
+            "handled:module": "math",
+            "handled:one_hop_constant": "TIMEOUT_MAX",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "heldout_failures_sample": [
+          {
+            "idx": 2,
+            "inputs": {
+              "timeout": -0.5,
+              "any_negative": true
+            },
+            "expected": "-1.0",
+            "got": "-0.5"
+          },
+          {
+            "idx": 3,
+            "inputs": {
+              "timeout": -0.8,
+              "any_negative": true
+            },
+            "expected": "-1.0",
+            "got": "-0.8"
+          },
+          {
+            "idx": 4,
+            "inputs": {
+              "timeout": -1.5,
+              "any_negative": true
+            },
+            "expected": "-1.0",
+            "got": "-1.5"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_206_humanize__abs_timedelta",
+      "package": "humanize",
+      "fn_name": "_abs_timedelta",
+      "signature": "def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0063,
+        "code": "def _abs_timedelta(delta):\n    return delta\n",
+        "eus_expr": "_arg_0",
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 1,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 14,
+          "constant_count": 3,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable": 1,
+            "builtin_op": 13
+          },
+          "filtered": {
+            "class": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 14,
+          "total_filtered": 1,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Enum (no_matching_probe_inputs)",
+            "handled:callable": "total_ordering",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": [
+          {
+            "idx": 1,
+            "inputs": {
+              "delta": true
+            },
+            "expected": "1",
+            "got": "True"
+          },
+          {
+            "idx": 2,
+            "inputs": {
+              "delta": false
+            },
+            "expected": "0",
+            "got": "False"
+          },
+          {
+            "idx": 8,
+            "inputs": {
+              "delta": -2
+            },
+            "expected": "2",
+            "got": "-2"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+      "package": "mistune",
+      "fn_name": "finalize_emphasis_tokens",
+      "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "elapsed_s": 0.0091,
+        "code": "def finalize_emphasis_tokens(tokens, enabled, max_depth):\n    return tokens\n",
+        "eus_expr": "_arg_0",
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 1,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 26,
+          "constant_count": 4,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 6,
+            "module_callable": 1,
+            "module": 1,
+            "builtin_op": 15
+          },
+          "filtered": {
+            "class": 1,
+            "callable": 6,
+            "module_callable": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 24,
+          "total_filtered": 16,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "filtered:callable": "Dict (no_matching_probe_inputs)",
+            "handled:class": "_Delimiter",
+            "handled:callable": "_clean_emphasis_token",
+            "filtered:module_callable": "re.escape (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "re.purge",
+            "handled:module": "re",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_077_more-itertools_nth_combination",
+      "package": "more-itertools",
+      "fn_name": "nth_combination",
+      "signature": "def nth_combination(iterable, r, index):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "TIMEOUT",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 17.855,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "error": "hard_process_timeout"
+        },
+        "coverage_summary": {},
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_070_packaging__normalize_extras",
+      "package": "packaging",
+      "fn_name": "_normalize_extras",
+      "signature": "def _normalize_extras(\n    result: MarkerAtom | MarkerLogical,\n) -> MarkerAtom | MarkerLogical:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 9
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 9,
+        "full_pass": true,
+        "elapsed_s": 0.0163,
+        "code": "def _normalize_extras(result):\n    return result\n",
+        "eus_expr": "_arg_0",
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 1,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 26,
+          "constant_count": 1,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable": 2,
+            "module_callable": 16,
+            "module": 2,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 2,
+            "callable": 2,
+            "module": 3,
+            "module_callable": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 27,
+          "total_filtered": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "AbstractSet (no_matching_probe_inputs)",
+            "filtered:callable": "Final (no_matching_probe_inputs)",
+            "handled:callable": "TypedDict",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:module_callable": "operator.abs (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "operator.add",
+            "handled:module": "operator",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_010_sqlparse_split",
+      "package": "sqlparse",
+      "fn_name": "split",
+      "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+      "vanilla_14b": {
+        "heldout_passed": 4,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0076,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 2,
+          "callable_count": 11,
+          "constant_count": 2,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "builtin_op": 10
+          },
+          "filtered": {
+            "class": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 11,
+          "total_filtered": 2,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "handled:class": "IO",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_060_stdlib_base64_standard_b64decode",
+      "package": "stdlib_base64",
+      "fn_name": "standard_b64decode",
+      "signature": "def standard_b64decode(s):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "elapsed_s": 0.0093,
+        "code": "def standard_b64decode(s):\n    return binascii.a2b_base64((s.encode('ascii') if isinstance(s, str) else bytes(s)))\n",
+        "eus_expr": "(mod_binascii_a2b_base64 (any_to_bytes _arg_0))",
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 1,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 48,
+          "constant_count": 1,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 16,
+            "module": 2,
+            "builtin_op": 18
+          },
+          "filtered": {
+            "module_callable": 7,
+            "module": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 36,
+          "total_filtered": 8,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:module_callable": "binascii.a2b_base64",
+            "filtered:module_callable": "binascii.a2b_hex (type_mismatch_on_sample_inputs)",
+            "handled:module": "binascii",
+            "filtered:module": "struct (no_matching_callables)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_087_stdlib_calendar_formatstring",
+      "package": "stdlib_calendar",
+      "fn_name": "formatstring",
+      "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.062,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 37,
+          "constant_count": 6,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 7,
+            "module": 1,
+            "class": 1,
+            "builtin_op": 25
+          },
+          "filtered": {
+            "class": 1,
+            "module_callable": 16,
+            "module": 2,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 34,
+          "total_filtered": 20,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "IntEnum (no_matching_probe_inputs)",
+            "filtered:module_callable": "_locale.atof (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "_locale.getdefaultlocale",
+            "handled:module": "_locale",
+            "filtered:module": "datetime (no_matching_callables)",
+            "filtered:callable": "global_enum (no_matching_probe_inputs)",
+            "handled:class": "repeat",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+      "package": "stdlib_colorsys",
+      "fn_name": "rgb_to_yiq",
+      "signature": "def rgb_to_yiq(r, g, b):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0059,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 8,
+          "constant_count": 3,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 8
+          },
+          "filtered": {},
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 8,
+          "total_filtered": 0,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_217_stdlib_difflib__format_range_context",
+      "package": "stdlib_difflib",
+      "fn_name": "_format_range_context",
+      "signature": "def _format_range_context(start, stop):",
+      "vanilla_14b": {
+        "heldout_passed": 8,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0482,
+        "code": "def _format_range_context(start, stop):\n    if (stop == start):\n        return str(start)\n    else:\n        if (1 == start):\n            return f\"{(start + start)},{stop}\"\n        else:\n            return str((1 + start))\n",
+        "eus_expr": "(ite (int_eq _arg_1 _arg_0) (int_to_str _arg_0) (ite (int_eq 1 _arg_0) (fmt_pair_44 (int_add _arg_0 _arg_0) _arg_1) (int_to_str (int_add 1 _arg_0))))",
+        "diagnostics": {
+          "dt_size": 5,
+          "num_distinct_terms": 4,
+          "num_distinct_preds": 3,
+          "points_used": 4,
+          "callable_count": 24,
+          "constant_count": 5,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 1,
+            "module": 1,
+            "builtin_op": 22
+          },
+          "filtered": {
+            "callable": 2,
+            "module_callable": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 25,
+          "total_filtered": 11,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "GenericAlias",
+            "filtered:callable": "_namedtuple (no_matching_probe_inputs)",
+            "filtered:module_callable": "re.escape (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "re.purge",
+            "handled:module": "re",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": [
+          {
+            "idx": 3,
+            "inputs": {
+              "start": -2,
+              "stop": 3
+            },
+            "expected": "'-1,3'",
+            "got": "'-1'"
+          },
+          {
+            "idx": 5,
+            "inputs": {
+              "start": 0,
+              "stop": 3
+            },
+            "expected": "'1,3'",
+            "got": "'1'"
+          },
+          {
+            "idx": 6,
+            "inputs": {
+              "start": -1,
+              "stop": 3
+            },
+            "expected": "'0,3'",
+            "got": "'0'"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+      "package": "stdlib_email_utils",
+      "fn_name": "encode_rfc2231",
+      "signature": "def encode_rfc2231(s, charset=None, language=None):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0281,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 20,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 4,
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "module": 4,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 21,
+          "total_filtered": 5,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "_AddressList",
+            "handled:callable": "_parsedate_tz",
+            "filtered:module": "datetime (no_matching_callables)",
+            "filtered:callable": "mktime_tz (no_matching_probe_inputs)",
+            "handled:module_callable": "re.escape",
+            "handled:module": "re",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "package": "stdlib_fnmatch",
+      "fn_name": "translate",
+      "signature": "def translate(pat):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0178,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 23,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 16,
+            "module": 2,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "module": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 25,
+          "total_filtered": 2,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "handled:module_callable": "posixpath.abspath",
+            "handled:module": "posixpath",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_175_stdlib_fractions__hash_algorithm",
+      "package": "stdlib_fractions",
+      "fn_name": "_hash_algorithm",
+      "signature": "def _hash_algorithm(numerator, denominator):\n\n    # To make sure that the hash of a Fraction agrees with the hash\n    # of a numerically equal integer, float or Decimal instance, we\n    # follow the rules for numeric hashes outlined in the\n    # documentation.  (See library docs, 'Built-in Types').",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 6,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0145,
+        "code": "def _hash_algorithm(numerator, denominator):\n    if operator.ge(denominator, numerator):\n        if operator.eq(denominator, numerator):\n            return 1\n        else:\n            return numerator\n    else:\n        if operator.ge(8, numerator):\n            return 2\n        else:\n            return 4\n",
+        "eus_expr": "(ite (mod_operator_ge _arg_1 _arg_0) (ite (mod_operator_eq _arg_1 _arg_0) 1 _arg_0) (ite (mod_operator_ge 8 _arg_0) 2 4))",
+        "diagnostics": {
+          "dt_size": 7,
+          "num_distinct_terms": 4,
+          "num_distinct_preds": 5,
+          "points_used": 4,
+          "callable_count": 31,
+          "constant_count": 10,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "module_callable": 17,
+            "module": 3,
+            "one_hop_constant": 2,
+            "builtin_op": 13
+          },
+          "filtered": {
+            "module": 3,
+            "module_callable": 16
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 36,
+          "total_filtered": 19,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "Decimal",
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "handled:module_callable": "math.acos",
+            "handled:module": "math",
+            "filtered:module_callable": "numbers.abstractmethod (type_mismatch_on_sample_inputs)",
+            "handled:one_hop_constant": "_PyHASH_INF",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": [
+          {
+            "idx": 0,
+            "inputs": {
+              "numerator": 3,
+              "denominator": 1
+            },
+            "expected": "3",
+            "got": "2"
+          },
+          {
+            "idx": 1,
+            "inputs": {
+              "numerator": 3,
+              "denominator": 0
+            },
+            "expected": "314159",
+            "got": "2"
+          },
+          {
+            "idx": 5,
+            "inputs": {
+              "numerator": 4,
+              "denominator": 1
+            },
+            "expected": "4",
+            "got": "2"
+          }
+        ]
+      }
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "package": "stdlib_mimetypes",
+      "fn_name": "guess_type",
+      "signature": "def guess_type(url, strict=True):",
+      "vanilla_14b": {
+        "heldout_passed": 10,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0083,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 18,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 8
+          },
+          "filtered": {
+            "callable": 1,
+            "module": 3
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 17,
+          "total_filtered": 4,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:callable": "init (no_matching_probe_inputs)",
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:module_callable": "posixpath.abspath",
+            "handled:module": "posixpath",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_177_stdlib_netrc__getpwuid",
+      "package": "stdlib_netrc",
+      "fn_name": "_getpwuid",
+      "signature": "def _getpwuid(uid):",
+      "vanilla_14b": {
+        "heldout_passed": 9,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0086,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 21,
+          "constant_count": 4,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 21
+          },
+          "filtered": {
+            "module": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 21,
+          "total_filtered": 2,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_178_stdlib_optparse__repr",
+      "package": "stdlib_optparse",
+      "fn_name": "_repr",
+      "signature": "def _repr(self):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.008,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 11,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 4,
+            "module": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "module": 2,
+            "module_callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 12,
+          "total_filtered": 3,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "os (unsafe_or_meta_module:os)",
+            "handled:module_callable": "textwrap.dedent",
+            "filtered:module_callable": "textwrap.shorten (type_mismatch_on_sample_inputs)",
+            "handled:module": "textwrap",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_179_stdlib_pprint_saferepr",
+      "package": "stdlib_pprint",
+      "fn_name": "saferepr",
+      "signature": "def saferepr(object):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0079,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 7,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "builtin_op": 7
+          },
+          "filtered": {},
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 7,
+          "total_filtered": 0,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_243_stdlib_statistics_median_grouped",
+      "package": "stdlib_statistics",
+      "fn_name": "median_grouped",
+      "signature": "def median_grouped(data, interval=1.0):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.1433,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 3,
+          "callable_count": 58,
+          "constant_count": 10,
+          "train_verified": false,
+          "error": "DuplicatePointException: Duplicate Point ['1.2.3', 1.0]"
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 8,
+            "builtin": 15,
+            "module_callable": 16,
+            "module": 2,
+            "one_hop_constant": 2,
+            "builtin_op": 14
+          },
+          "filtered": {
+            "builtin": 5,
+            "class": 1,
+            "module_callable": 9,
+            "callable": 1,
+            "module": 2
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 57,
+          "total_filtered": 18,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "Counter",
+            "handled:builtin": "acos",
+            "filtered:builtin": "bisect_left (no_matching_probe_inputs)",
+            "filtered:class": "defaultdict (no_matching_probe_inputs)",
+            "handled:module_callable": "math.acos",
+            "filtered:module_callable": "math.atan2 (type_mismatch_on_sample_inputs)",
+            "handled:module": "math",
+            "filtered:callable": "namedtuple (no_matching_probe_inputs)",
+            "filtered:module": "numbers (no_matching_callables)",
+            "handled:one_hop_constant": "pi",
+            "handled:builtin_op": "fl_add:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "package": "stdlib_urllib_parse",
+      "fn_name": "_splitparams",
+      "signature": "def _splitparams(url):",
+      "vanilla_14b": {
+        "heldout_passed": 2,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0133,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 0,
+          "callable_count": 18,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 10,
+            "module": 2,
+            "builtin_op": 8
+          },
+          "filtered": {
+            "module": 4,
+            "module_callable": 63,
+            "callable": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 20,
+          "total_filtered": 68,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:module": "functools (unsafe_or_meta_module:functools)",
+            "filtered:module_callable": "ipaddress.collapse_addresses (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "ipaddress.get_mixed_type_key",
+            "handled:module": "ipaddress",
+            "filtered:callable": "namedtuple (no_matching_probe_inputs)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+      "package": "tabulate",
+      "fn_name": "_pipe_line_with_colons",
+      "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0194,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 19,
+          "constant_count": 2,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 3,
+            "module_callable": 3,
+            "module": 2,
+            "builtin_op": 10
+          },
+          "filtered": {
+            "class": 3,
+            "callable": 4,
+            "module": 5,
+            "module_callable": 69,
+            "builtin": 1
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 18,
+          "total_filtered": 82,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Iterable (no_matching_probe_inputs)",
+            "handled:class": "_PackageNotFoundError",
+            "filtered:callable": "_pipe_segment_with_colons (no_matching_probe_inputs)",
+            "filtered:module": "dataclasses (unsafe_or_meta_module:dataclasses)",
+            "filtered:module_callable": "math.acos (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "math.fsum",
+            "handled:module": "math",
+            "filtered:builtin": "reduce (no_matching_probe_inputs)",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_025_tomlkit__unicode_escape",
+      "package": "tomlkit",
+      "fn_name": "_unicode_escape",
+      "signature": "def _unicode_escape(seq: str) -> str:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 10
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 10,
+        "full_pass": false,
+        "elapsed_s": 0.0072,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 15,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 8,
+            "module": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 8
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 16,
+          "total_filtered": 8,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "Any (no_matching_probe_inputs)",
+            "handled:module_callable": "re.escape",
+            "handled:module": "re",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_052_watchdog_match_any_paths",
+      "package": "watchdog",
+      "fn_name": "match_any_paths",
+      "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0077,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 2,
+          "callable_count": 3,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "RuntimeError: generator raised StopIteration"
+        },
+        "coverage_summary": {
+          "handled": {
+            "module_callable": 1,
+            "module": 1,
+            "builtin_op": 2
+          },
+          "filtered": {
+            "class": 3,
+            "module": 1,
+            "module_callable": 9
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 4,
+          "total_filtered": 13,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "PurePath (no_matching_probe_inputs)",
+            "filtered:module": "contextlib (unsafe_or_meta_module:contextlib)",
+            "filtered:module_callable": "re.escape (type_mismatch_on_sample_inputs)",
+            "handled:module_callable": "re.purge",
+            "handled:module": "re",
+            "handled:builtin_op": "list_len:1"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_123_click_edit",
+      "package": "click",
+      "fn_name": "edit",
+      "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "UNSOLVED",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0346,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "dt_size": 0,
+          "num_distinct_terms": 0,
+          "num_distinct_preds": 0,
+          "points_used": 1,
+          "callable_count": 23,
+          "constant_count": 1,
+          "train_verified": false,
+          "error": "no_solution_found"
+        },
+        "coverage_summary": {
+          "handled": {
+            "callable": 1,
+            "module_callable": 9,
+            "module": 2,
+            "class": 1,
+            "builtin_op": 7
+          },
+          "filtered": {
+            "class": 1,
+            "module": 6
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 20,
+          "total_filtered": 7,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "filtered:class": "AbstractContextManager (no_matching_probe_inputs)",
+            "handled:callable": "_",
+            "filtered:module": "cabc (unsafe_or_meta_module:collections.abc)",
+            "handled:module_callable": "itertools.tee",
+            "handled:module": "itertools",
+            "handled:class": "redirect_stdout",
+            "handled:builtin_op": "str_concat:2"
+          }
+        },
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_237_bottle_path_shift",
+      "package": "bottle",
+      "fn_name": "path_shift",
+      "signature": "def path_shift(script_name, path_info, shift=1):",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "ERROR",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.165,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "error": "empty_worker_queue"
+        },
+        "coverage_summary": {},
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "fn_name": "makelist",
+      "signature": "def makelist(data):  # This is just too handy",
+      "vanilla_14b": {
+        "heldout_passed": 4,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "ERROR",
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.152,
+        "code": null,
+        "eus_expr": null,
+        "diagnostics": {
+          "error": "empty_worker_queue"
+        },
+        "coverage_summary": {},
+        "heldout_failures_sample": []
+      }
+    },
+    {
+      "fn_id": "SS_192_watchdog_build_event_mask",
+      "package": "watchdog",
+      "fn_name": "build_event_mask",
+      "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+      "vanilla_14b": {
+        "heldout_passed": 0,
+        "heldout_total": 11
+      },
+      "eusolver_standalone": {
+        "status": "SOLVED",
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "elapsed_s": 0.0057,
+        "code": "def build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return event_mask\n    else:\n        return (33554432 + event_mask)\n",
+        "eus_expr": "(ite _arg_1 _arg_0 (int_add 33554432 _arg_0))",
+        "diagnostics": {
+          "dt_size": 3,
+          "num_distinct_terms": 2,
+          "num_distinct_preds": 1,
+          "points_used": 2,
+          "callable_count": 16,
+          "constant_count": 6,
+          "train_verified": true,
+          "error": null
+        },
+        "coverage_summary": {
+          "handled": {
+            "class": 1,
+            "callable": 2,
+            "builtin_op": 13
+          },
+          "filtered": {
+            "callable": 1,
+            "module": 4
+          },
+          "dropped": {},
+          "unvisited": {},
+          "total_handled": 16,
+          "total_filtered": 5,
+          "total_dropped": 0,
+          "total_unvisited": 0,
+          "examples": {
+            "handled:class": "Protocol",
+            "handled:callable": "cast",
+            "filtered:callable": "dataclass (no_matching_probe_inputs)",
+            "filtered:module": "errno (unsafe_or_meta_module:errno)",
+            "handled:builtin_op": "int_add:2"
+          }
+        },
+        "heldout_failures_sample": [
+          {
+            "idx": 4,
+            "inputs": {
+              "event_mask": -2,
+              "follow_symlink": false
+            },
+            "expected": "-2",
+            "got": "33554430"
+          },
+          {
+            "idx": 7,
+            "inputs": {
+              "event_mask": -1,
+              "follow_symlink": false
+            },
+            "expected": "-1",
+            "got": "33554431"
+          }
+        ]
+      }
+    }
+  ],
+  "table_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (v1.4 set) | 30 | 15.6% | 0 | 8 | 22 |\n| EUSolver (literal port, standalone) | 30 | 21.1% | 3 | 5 | 22 |"
+}

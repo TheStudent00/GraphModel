@@ -933,7 +933,8 @@ _UNSAFE_CALLABLE_NAMES = frozenset({
     "eval", "exec", "compile", "open", "input", "print", "exit", "quit",
     "breakpoint", "help", "__import__", "system", "popen", "remove", "unlink",
     "rmdir", "mkdir", "makedirs", "rename", "replace", "chmod", "chown", "kill",
-    "fork", "sleep", "warn", "edit",
+    "fork", "sleep", "warn", "edit", "main", "test", "cli", "interact", "serve",
+    "run", "encode", "decode", "encodefile", "decodefile", "b64encode_file",
 })
 
 
@@ -1032,9 +1033,8 @@ def _probe_callable_live(
         if arity == 0:
             try:
                 out_v = obj()
-                if out_v is not None or True:
-                    specs.append(build_python_callable_spec(sym_name, obj, (), infer_eus_type(out_v), py_render=render_fn))
-            except Exception:
+                specs.append(build_python_callable_spec(sym_name, obj, (), infer_eus_type(out_v), py_render=render_fn))
+            except (Exception, SystemExit):
                 pass
             continue
 
@@ -1058,7 +1058,7 @@ def _probe_callable_live(
         for cand in candidate_tuples[:16]:
             try:
                 out_v = obj(*cand)
-            except Exception:
+            except (Exception, SystemExit):
                 continue
             arg_ts = tuple(infer_eus_type(x) for x in cand)
             if arg_ts in seen_sigs:
