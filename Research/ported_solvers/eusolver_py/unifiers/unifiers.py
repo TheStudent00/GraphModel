@@ -140,8 +140,17 @@ class EnumerativeDTUnifierBase(UnifierInterface):
                 return
 
             old_pred_num = len(pred_solver.signature_to_term)
-            self.pred_solver.generate_more_terms()
+            has_more_preds = self.pred_solver.generate_more_terms()
             new_pred_num = len(pred_solver.signature_to_term)
+            if not has_more_preds:
+                if new_pred_num > 0:
+                    dt_tuple = self._try_decision_tree_learning()
+                    if dt_tuple is not None:
+                        self.last_dt_size = get_decision_tree_size(dt_tuple[-1])
+                        yield ("DT_TUPLE", dt_tuple)
+                if not term_solver.generate_more_terms():
+                    return
+                continue
             if old_pred_num == new_pred_num:
                 continue
 
