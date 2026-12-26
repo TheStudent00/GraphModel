@@ -131,5 +131,229 @@
       ]
     ],
     "elapsed_ms": 18955.63
+  },
+  "558039689a8845b48b558eee09af9734457d3998b17c81c57ed17ea0d1287a7a": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"url\",\n      \"inputs\": {\n        \"url\": \"str\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_rsplit_right\"\n      ],\n      \"literals\": [\n        \"?\"\n      ],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"url\": \"hello world\"\n          },\n          \"expected\": \"hello worl\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"foo/bar/baz.py\"\n          },\n          \"expected\": \"foo/bar/baz.py\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"https://example.com/a/b?x=1\"\n          },\n          \"expected\": \"https://example.com/a/b\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"a-b_c\"\n          },\n          \"expected\": \"a-b_\"\n        }\n      ]\n    },\n    {\n      \"var\": \"url\",\n      \"inputs\": {\n        \"url\": \"str\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_rsplit_right\"\n      ],\n      \"literals\": [\n        \"?\"\n      ],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"url\": \"hello world\"\n          },\n          \"expected\": \"hello world\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"foo/bar/baz.py\"\n          },\n          \"expected\": \"\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"https://example.com/a/b?x=1\"\n          },\n          \"expected\": \"x=1\"\n        },\n        {\n          \"inputs\": {\n            \"url\": \"a-b_c\"\n          },\n          \"expected\": \"a-b_c\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"(_splitparams(url)[0], _splitparams(url)[1])\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01147",
+      "latent://L_01145",
+      "latent://L_01148",
+      "latent://L_01150",
+      "latent://L_01144",
+      "latent://L_01143",
+      "latent://L_01149"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01147": 1.986804,
+      "latent://L_01145": 1.986804,
+      "latent://L_01148": 1.795673,
+      "latent://L_01150": 1.795673,
+      "latent://L_01144": 1.5625,
+      "latent://L_01143": 1.518045,
+      "latent://L_01149": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        106,
+        0.686527
+      ],
+      [
+        106,
+        311,
+        0.686527
+      ],
+      [
+        311,
+        374,
+        0.58538
+      ],
+      [
+        374,
+        397,
+        0.58538
+      ],
+      [
+        397,
+        528,
+        0.446287
+      ],
+      [
+        528,
+        601,
+        0.417423
+      ],
+      [
+        601,
+        610,
+        -0.374693
+      ],
+      [
+        879,
+        887,
+        0.686527
+      ],
+      [
+        887,
+        895,
+        0.686527
+      ],
+      [
+        895,
+        903,
+        0.58538
+      ],
+      [
+        903,
+        911,
+        0.58538
+      ],
+      [
+        911,
+        919,
+        0.446287
+      ],
+      [
+        919,
+        927,
+        0.417423
+      ],
+      [
+        927,
+        934,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 33089.62
+  },
+  "ff002b0d9d4f95aeec25d341a7b9681f48fe68f4ebcd1ae1c0e275e84e639e7b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _splitparams(url):\n    query_index = url.rfind('?')\n    if query_index != -1:\n        base_url = url[:query_index]\n        params = url[query_index + 1:]\n    else:\n        base_url = url\n        params = ''\n    slash_index = base_url.rfind('/')\n    if slash_index != -1:\n        base_url = base_url[:slash_index]\n    return (base_url, params)\n```",
+    "latent_ids_used": [
+      "latent://L_01147",
+      "latent://L_01145",
+      "latent://L_01148",
+      "latent://L_01150",
+      "latent://L_01144",
+      "latent://L_01143",
+      "latent://L_01149",
+      "latent://L_01151",
+      "latent://L_01152"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01147": 1.986804,
+      "latent://L_01145": 1.986804,
+      "latent://L_01148": 1.795673,
+      "latent://L_01150": 1.795673,
+      "latent://L_01144": 1.5625,
+      "latent://L_01143": 1.518045,
+      "latent://L_01149": 0.6875,
+      "latent://L_01151": 0.6875,
+      "latent://L_01152": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        107,
+        0.686527
+      ],
+      [
+        107,
+        312,
+        0.686527
+      ],
+      [
+        312,
+        375,
+        0.58538
+      ],
+      [
+        375,
+        398,
+        0.58538
+      ],
+      [
+        398,
+        529,
+        0.446287
+      ],
+      [
+        529,
+        602,
+        0.417423
+      ],
+      [
+        602,
+        611,
+        -0.374693
+      ],
+      [
+        611,
+        627,
+        -0.374693
+      ],
+      [
+        758,
+        766,
+        0.686527
+      ],
+      [
+        766,
+        774,
+        0.686527
+      ],
+      [
+        774,
+        782,
+        0.58538
+      ],
+      [
+        782,
+        790,
+        0.58538
+      ],
+      [
+        790,
+        798,
+        0.446287
+      ],
+      [
+        798,
+        806,
+        0.417423
+      ],
+      [
+        806,
+        813,
+        -0.374693
+      ],
+      [
+        813,
+        820,
+        -0.374693
+      ],
+      [
+        820,
+        828,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 12066.33,
+    "code": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_index = url.rfind('?')\n    if query_index != -1:\n        base_url = url[:query_index]\n        params = url[query_index + 1:]\n    else:\n        base_url = url\n        params = ''\n    slash_index = base_url.rfind('/')\n    if slash_index != -1:\n        base_url = base_url[:slash_index]\n    return (base_url, params)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
