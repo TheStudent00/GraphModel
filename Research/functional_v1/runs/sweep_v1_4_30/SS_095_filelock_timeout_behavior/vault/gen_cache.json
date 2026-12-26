@@ -471,5 +471,768 @@
       ]
     ],
     "elapsed_ms": 26546.35
+  },
+  "1d621833e7b0953b21741634fa1324cd3c162c56979cf41787be0d44f1496d8c": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"timeout_abs\",\n      \"inputs\": {\n        \"timeout\": \"float\"\n      },\n      \"output_type\": \"float\",\n      \"ops\": [\n        \"abs_val\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\"timeout\": -1.0},\n          \"expected\": 1.0\n        },\n        {\n          \"inputs\": {\"timeout\": 0.0},\n          \"expected\": 0.0\n        },\n        {\n          \"inputs\": {\"timeout\": 0.25},\n          \"expected\": 0.25\n        },\n        {\n          \"inputs\": {\"timeout\": 0.5},\n          \"expected\": 0.5\n        }\n      ]\n    },\n    {\n      \"var\": \"result\",\n      \"inputs\": {\n        \"timeout_abs\": \"float\",\n        \"any_negative\": \"bool\"\n      },\n      \"output_type\": \"float\",\n      \"ops\": [\n        \"if_else_int\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\"timeout_abs\": 1.0, \"any_negative\": true},\n          \"expected\": 1.0\n        },\n        {\n          \"inputs\": {\"timeout_abs\": 0.0, \"any_negative\": true},\n          \"expected\": 0.0\n        },\n        {\n          \"inputs\": {\"timeout_abs\": 0.25, \"any_negative\": true},\n          \"expected\": 0.25\n        },\n        {\n          \"inputs\": {\"timeout_abs\": 0.5, \"any_negative\": true},\n          \"expected\": 0.5\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"result\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00736",
+      "latent://L_00742",
+      "latent://L_00734",
+      "latent://L_00737",
+      "latent://L_00743",
+      "latent://L_00739",
+      "latent://L_00746",
+      "latent://L_00733",
+      "latent://L_00732",
+      "latent://L_00738",
+      "latent://L_00740",
+      "latent://L_00744",
+      "latent://L_00745"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00736": 1.986804,
+      "latent://L_00742": 1.986804,
+      "latent://L_00734": 1.986804,
+      "latent://L_00737": 1.795673,
+      "latent://L_00743": 1.795673,
+      "latent://L_00739": 1.795673,
+      "latent://L_00746": 1.795673,
+      "latent://L_00733": 1.5625,
+      "latent://L_00732": 1.518045,
+      "latent://L_00738": 0.6875,
+      "latent://L_00740": 0.6875,
+      "latent://L_00744": 0.6875,
+      "latent://L_00745": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        142,
+        0.686527
+      ],
+      [
+        142,
+        277,
+        0.686527
+      ],
+      [
+        277,
+        432,
+        0.686527
+      ],
+      [
+        432,
+        537,
+        0.58538
+      ],
+      [
+        537,
+        652,
+        0.58538
+      ],
+      [
+        652,
+        677,
+        0.58538
+      ],
+      [
+        677,
+        715,
+        0.58538
+      ],
+      [
+        715,
+        1470,
+        0.446287
+      ],
+      [
+        1470,
+        1562,
+        0.417423
+      ],
+      [
+        1562,
+        1571,
+        -0.374693
+      ],
+      [
+        1865,
+        1873,
+        0.686527
+      ],
+      [
+        1873,
+        1881,
+        0.686527
+      ],
+      [
+        1881,
+        1889,
+        0.686527
+      ],
+      [
+        1889,
+        1897,
+        0.58538
+      ],
+      [
+        1897,
+        1905,
+        0.58538
+      ],
+      [
+        1905,
+        1913,
+        0.58538
+      ],
+      [
+        1913,
+        1921,
+        0.58538
+      ],
+      [
+        1921,
+        1929,
+        0.446287
+      ],
+      [
+        1929,
+        1937,
+        0.417423
+      ],
+      [
+        1937,
+        1944,
+        -0.374693
+      ],
+      [
+        1944,
+        1951,
+        -0.374693
+      ],
+      [
+        1951,
+        1958,
+        -0.374693
+      ],
+      [
+        1958,
+        1965,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 31110.94
+  },
+  "17d92028b737f3572c645101f1c92fba2673281bd9b24d2dd1e38bad84dd4c6e": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'\n```",
+    "latent_ids_used": [
+      "latent://L_00736",
+      "latent://L_00742",
+      "latent://L_00734",
+      "latent://L_00737",
+      "latent://L_00743",
+      "latent://L_00739",
+      "latent://L_00746",
+      "latent://L_00733",
+      "latent://L_00732",
+      "latent://L_00738",
+      "latent://L_00740",
+      "latent://L_00744",
+      "latent://L_00745",
+      "latent://L_00747",
+      "latent://L_00748"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00736": 1.986804,
+      "latent://L_00742": 1.986804,
+      "latent://L_00734": 1.986804,
+      "latent://L_00737": 1.795673,
+      "latent://L_00743": 1.795673,
+      "latent://L_00739": 1.795673,
+      "latent://L_00746": 1.795673,
+      "latent://L_00733": 1.5625,
+      "latent://L_00732": 1.518045,
+      "latent://L_00738": 0.6875,
+      "latent://L_00740": 0.6875,
+      "latent://L_00744": 0.6875,
+      "latent://L_00745": 0.6875,
+      "latent://L_00747": 0.6875,
+      "latent://L_00748": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        143,
+        0.686527
+      ],
+      [
+        143,
+        278,
+        0.686527
+      ],
+      [
+        278,
+        433,
+        0.686527
+      ],
+      [
+        433,
+        538,
+        0.58538
+      ],
+      [
+        538,
+        653,
+        0.58538
+      ],
+      [
+        653,
+        678,
+        0.58538
+      ],
+      [
+        678,
+        716,
+        0.58538
+      ],
+      [
+        716,
+        1471,
+        0.446287
+      ],
+      [
+        1471,
+        1563,
+        0.417423
+      ],
+      [
+        1563,
+        1572,
+        -0.374693
+      ],
+      [
+        1912,
+        1920,
+        0.686527
+      ],
+      [
+        1920,
+        1928,
+        0.686527
+      ],
+      [
+        1928,
+        1936,
+        0.686527
+      ],
+      [
+        1936,
+        1944,
+        0.58538
+      ],
+      [
+        1944,
+        1952,
+        0.58538
+      ],
+      [
+        1952,
+        1960,
+        0.58538
+      ],
+      [
+        1960,
+        1968,
+        0.58538
+      ],
+      [
+        1968,
+        1976,
+        0.446287
+      ],
+      [
+        1976,
+        1984,
+        0.417423
+      ],
+      [
+        1984,
+        1991,
+        -0.374693
+      ],
+      [
+        1991,
+        1998,
+        -0.374693
+      ],
+      [
+        1998,
+        2005,
+        -0.374693
+      ],
+      [
+        2005,
+        2012,
+        -0.374693
+      ],
+      [
+        2012,
+        2019,
+        -0.374693
+      ],
+      [
+        2019,
+        2026,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 4224.94,
+    "code": "from __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "634d442d83d2c68b9385afd099b81cd7d1fc73d0435f3e4a5380a27b9c17870b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'\n```",
+    "latent_ids_used": [
+      "latent://L_00736",
+      "latent://L_00742",
+      "latent://L_00750",
+      "latent://L_00734",
+      "latent://L_00737",
+      "latent://L_00743",
+      "latent://L_00751",
+      "latent://L_00739",
+      "latent://L_00746",
+      "latent://L_00733",
+      "latent://L_00732",
+      "latent://L_00738",
+      "latent://L_00740",
+      "latent://L_00744",
+      "latent://L_00745",
+      "latent://L_00747",
+      "latent://L_00748"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00736": 1.986804,
+      "latent://L_00742": 1.986804,
+      "latent://L_00750": 1.986804,
+      "latent://L_00734": 1.986804,
+      "latent://L_00737": 1.795673,
+      "latent://L_00743": 1.795673,
+      "latent://L_00751": 1.795673,
+      "latent://L_00739": 1.795673,
+      "latent://L_00746": 1.795673,
+      "latent://L_00733": 1.5625,
+      "latent://L_00732": 1.518045,
+      "latent://L_00738": 0.6875,
+      "latent://L_00740": 0.6875,
+      "latent://L_00744": 0.6875,
+      "latent://L_00745": 0.6875,
+      "latent://L_00747": 0.6875,
+      "latent://L_00748": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        143,
+        0.686527
+      ],
+      [
+        143,
+        278,
+        0.686527
+      ],
+      [
+        278,
+        354,
+        0.686527
+      ],
+      [
+        354,
+        509,
+        0.686527
+      ],
+      [
+        509,
+        614,
+        0.58538
+      ],
+      [
+        614,
+        729,
+        0.58538
+      ],
+      [
+        729,
+        778,
+        0.58538
+      ],
+      [
+        778,
+        803,
+        0.58538
+      ],
+      [
+        803,
+        841,
+        0.58538
+      ],
+      [
+        841,
+        1596,
+        0.446287
+      ],
+      [
+        1596,
+        1688,
+        0.417423
+      ],
+      [
+        1688,
+        1697,
+        -0.374693
+      ],
+      [
+        2030,
+        2038,
+        0.686527
+      ],
+      [
+        2038,
+        2046,
+        0.686527
+      ],
+      [
+        2046,
+        2054,
+        0.686527
+      ],
+      [
+        2054,
+        2062,
+        0.686527
+      ],
+      [
+        2062,
+        2070,
+        0.58538
+      ],
+      [
+        2070,
+        2078,
+        0.58538
+      ],
+      [
+        2078,
+        2086,
+        0.58538
+      ],
+      [
+        2086,
+        2094,
+        0.58538
+      ],
+      [
+        2094,
+        2102,
+        0.58538
+      ],
+      [
+        2102,
+        2110,
+        0.446287
+      ],
+      [
+        2110,
+        2118,
+        0.417423
+      ],
+      [
+        2118,
+        2125,
+        -0.374693
+      ],
+      [
+        2125,
+        2132,
+        -0.374693
+      ],
+      [
+        2132,
+        2139,
+        -0.374693
+      ],
+      [
+        2139,
+        2146,
+        -0.374693
+      ],
+      [
+        2146,
+        2153,
+        -0.374693
+      ],
+      [
+        2153,
+        2160,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 4208.21,
+    "code": "from __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "9658771185e825c6f73694072e42e2ceb26a68856105ea2f52c9042c0c5d0727": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'\n```",
+    "latent_ids_used": [
+      "latent://L_00736",
+      "latent://L_00742",
+      "latent://L_00750",
+      "latent://L_00753",
+      "latent://L_00734",
+      "latent://L_00737",
+      "latent://L_00743",
+      "latent://L_00751",
+      "latent://L_00754",
+      "latent://L_00739",
+      "latent://L_00746",
+      "latent://L_00733",
+      "latent://L_00732",
+      "latent://L_00738",
+      "latent://L_00740",
+      "latent://L_00744",
+      "latent://L_00745",
+      "latent://L_00747",
+      "latent://L_00748"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00736": 1.986804,
+      "latent://L_00742": 1.986804,
+      "latent://L_00750": 1.986804,
+      "latent://L_00753": 1.986804,
+      "latent://L_00734": 1.986804,
+      "latent://L_00737": 1.795673,
+      "latent://L_00743": 1.795673,
+      "latent://L_00751": 1.795673,
+      "latent://L_00754": 1.795673,
+      "latent://L_00739": 1.795673,
+      "latent://L_00746": 1.795673,
+      "latent://L_00733": 1.5625,
+      "latent://L_00732": 1.518045,
+      "latent://L_00738": 0.6875,
+      "latent://L_00740": 0.6875,
+      "latent://L_00744": 0.6875,
+      "latent://L_00745": 0.6875,
+      "latent://L_00747": 0.6875,
+      "latent://L_00748": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        143,
+        0.686527
+      ],
+      [
+        143,
+        278,
+        0.686527
+      ],
+      [
+        278,
+        354,
+        0.686527
+      ],
+      [
+        354,
+        430,
+        0.686527
+      ],
+      [
+        430,
+        585,
+        0.686527
+      ],
+      [
+        585,
+        690,
+        0.58538
+      ],
+      [
+        690,
+        805,
+        0.58538
+      ],
+      [
+        805,
+        854,
+        0.58538
+      ],
+      [
+        854,
+        903,
+        0.58538
+      ],
+      [
+        903,
+        928,
+        0.58538
+      ],
+      [
+        928,
+        966,
+        0.58538
+      ],
+      [
+        966,
+        1721,
+        0.446287
+      ],
+      [
+        1721,
+        1813,
+        0.417423
+      ],
+      [
+        1813,
+        1822,
+        -0.374693
+      ],
+      [
+        2155,
+        2163,
+        0.686527
+      ],
+      [
+        2163,
+        2171,
+        0.686527
+      ],
+      [
+        2171,
+        2179,
+        0.686527
+      ],
+      [
+        2179,
+        2187,
+        0.686527
+      ],
+      [
+        2187,
+        2195,
+        0.686527
+      ],
+      [
+        2195,
+        2203,
+        0.58538
+      ],
+      [
+        2203,
+        2211,
+        0.58538
+      ],
+      [
+        2211,
+        2219,
+        0.58538
+      ],
+      [
+        2219,
+        2227,
+        0.58538
+      ],
+      [
+        2227,
+        2235,
+        0.58538
+      ],
+      [
+        2235,
+        2243,
+        0.58538
+      ],
+      [
+        2243,
+        2251,
+        0.446287
+      ],
+      [
+        2251,
+        2259,
+        0.417423
+      ],
+      [
+        2259,
+        2266,
+        -0.374693
+      ],
+      [
+        2266,
+        2273,
+        -0.374693
+      ],
+      [
+        2273,
+        2280,
+        -0.374693
+      ],
+      [
+        2280,
+        2287,
+        -0.374693
+      ],
+      [
+        2287,
+        2294,
+        -0.374693
+      ],
+      [
+        2294,
+        2301,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 4406.62,
+    "code": "from __future__ import annotations\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if any_negative:\n        return timeout\n    elif timeout < 0:\n        return timeout\n    else:\n        return 'Unexpected input'",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
