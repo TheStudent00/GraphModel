@@ -1,0 +1,248 @@
+{
+  "fn_id": "SS_087_stdlib_calendar_formatstring",
+  "package": "stdlib_calendar",
+  "domain": "string_parsing_path",
+  "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+  "verifier_pool_size": 600,
+  "verifier_disjoint_from_heldout": true,
+  "reload_encode_calls": 0,
+  "elapsed_s": 308.01,
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -32
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 109.89
+  },
+  "v1_4_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+  "evidence_sensitivity": {
+    "original": {
+      "ast_sim_true_vs_perturbed": 0.752,
+      "pass_b_perturbed_passed": 0,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 0,
+      "attractor_locked": false,
+      "pass_a_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+      "pass_b_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' ' * spacing + ' '.join(formatted_cols)"
+    },
+    "neutralized": {
+      "ast_sim_true_vs_perturbed": 0.417,
+      "pass_b_perturbed_passed": 0,
+      "pass_b_perturbed_total": 4,
+      "pass_b_true_passed": 0,
+      "attractor_locked": false,
+      "pass_a_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+      "pass_a_restored_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return '       '.join(cols)",
+      "pass_b_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    result = 'ALT::'\n    for line in p0:\n        numbers = [int(num) for num in line.split()]\n        transformed_numbers = [str(num - p1).rjust(2, '0') for num in numbers]\n        result += ' '.join(transformed_numbers) + '      '\n    return result.strip()",
+      "pass_b_restored_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    result = 'ALT::'\n    for line in cols:\n        numbers = [int(num) for num in line.split()]\n        transformed_numbers = [str(num - colwidth).rjust(2, '0') for num in numbers]\n        result += ' '.join(transformed_numbers) + '      '\n    return result.strip()"
+    },
+    "similarity_drop": 0.335,
+    "unlocked_by_neutral_renaming": false
+  },
+  "fixed_point_basin": {
+    "original": {
+      "steps": 3,
+      "basin_collapse_sim": 1.0,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": true,
+      "traj1_final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))",
+      "traj2_final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return ' ' * spacing.join((col.center(colwidth) for col in cols))"
+    },
+    "neutralized": {
+      "steps": 3,
+      "basin_collapse_sim": 1.0,
+      "traj1_converged_sim": 1.0,
+      "traj2_converged_sim": 1.0,
+      "collapsed_to_same_basin": true,
+      "traj1_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+      "traj2_final_code": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)"
+    },
+    "collapse_sim_drop": 0.0
+  },
+  "neutralized_1shot": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "abundant_pool_passed": 16,
+    "abundant_pool_total": 600,
+    "full_pass": false,
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    return '       '.join(p0)",
+    "code_restored": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    return '       '.join(cols)",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "cols": [
+            "26 27 28 29 30 31   ",
+            "23 24 25 26 27 28 29",
+            "29 30 31            "
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+        "got": "26 27 28 29 30 31          23 24 25 26 27 28 29       29 30 31            "
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "cols": [
+            "          1  2  3  4",
+            "                1  2",
+            "    1  2  3  4  5  6"
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+        "got": "          1  2  3  4                       1  2           1  2  3  4  5  6"
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "cols": [
+            " 5  6  7  8  9 10 11",
+            " 3  4  5  6  7  8  9",
+            " 7  8  9 10 11 12 13"
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+        "got": " 5  6  7  8  9 10 11        3  4  5  6  7  8  9        7  8  9 10 11 12 13"
+      }
+    ]
+  },
+  "neutralized_v1_4": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "abundant_pool_passed": 11,
+    "abundant_pool_total": 600,
+    "full_pass": false,
+    "verifier_pool_size": 600,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.018333,
+          0.0,
+          1,
+          -88
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 11,
+        "pool_total": 600
+      }
+    },
+    "gen_source": "best_retained::llm_round",
+    "code_neutral": "from __future__ import annotations\n\ndef fn_target(p0, p1=20, p2=6):\n    result = []\n    for line in p0:\n        if len(line) > p2:\n            parts = [line[i:i + p2] for i in range(0, len(line), p2)]\n            result.append('       '.join(parts))\n        else:\n            result.append(line)\n    return ' '.join(result)",
+    "code_restored": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    result = []\n    for line in cols:\n        if len(line) > spacing:\n            parts = [line[i:i + spacing] for i in range(0, len(line), spacing)]\n            result.append('       '.join(parts))\n        else:\n            result.append(line)\n    return ' '.join(result)",
+    "heldout_failures_sample": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "cols": [
+            "26 27 28 29 30 31   ",
+            "23 24 25 26 27 28 29",
+            "29 30 31            "
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+        "got": "26 27        28 29        30 31           23 24        25 26        27 28        29 29 30        31                          "
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "cols": [
+            "          1  2  3  4",
+            "                1  2",
+            "    1  2  3  4  5  6"
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+        "got": "                 1         2  3         4                               1         2     1         2  3         4  5         6"
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "cols": [
+            " 5  6  7  8  9 10 11",
+            " 3  4  5  6  7  8  9",
+            " 7  8  9 10 11 12 13"
+          ],
+          "colwidth": 20,
+          "spacing": 6
+        },
+        "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+        "got": " 5  6         7  8         9 10        11  3  4         5  6         7  8         9  7  8         9 10        11 12        13"
+      }
+    ]
+  }
+}
