@@ -133,5 +133,11 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= closer_index or opener_index < 0 or closer_index >= len(parts):\n        return False\n    opener_token = _text_raw(parts[opener_index])\n    closer_token = _text_raw(parts[closer_index])\n    if not opener_token or not closer_token:\n        return False\n    if opener_token != closer_token:\n        return False\n    for i in range(opener_index + 1, closer_index):\n        if _text_raw(parts[i]) != '':\n            return False\n    return True\n"
+  },
+  "split::ce0ffe5b903a4bf8b8eb7dd1735c840afe648e19a926077a65100897e8d2341d": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if opener_text == '' or closer_text == '':\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    return True"
   }
 }

@@ -1,0 +1,712 @@
+{
+  "fn_id": "SS_096_mistune__has_strong_enabled",
+  "package": "mistune",
+  "category": "sequence_dict_indexing_predicate",
+  "rationale": "Distinct package (mistune): list-of-dicts token slice predicate (vanilla 3/4 train, 1/11 heldout).",
+  "signature": "def _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:",
+  "complexity": {
+    "ast_op_count_k": 9,
+    "frame_var_count_V": 3,
+    "logical_depth_D": 0,
+    "line_count": 1,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "state_guard_predicate"
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 1,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io",
+    "first_error": "train_2:wrong_value:got=False!=exp=True"
+  },
+  "v1_3": {
+    "native_server_gain_supported": true,
+    "winning_stage": "repair_round_6_llm",
+    "rounds_count": 7,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "extra_unseen_adv_eval": null,
+    "verifier_pool_size": 32,
+    "verifier_pool_distinct_outputs": 2,
+    "verifier_disjoint_from_heldout": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 5,
+      "counterexamples_added": 1,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.59375,
+          0.8,
+          1,
+          -121
+        ],
+        "round": 6,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 5,
+        "pool_passed": 19,
+        "pool_total": 32
+      }
+    },
+    "z3_solve_ms": 0.0,
+    "witness_queries_fired": 0,
+    "disambiguation_events": [],
+    "negative_constraints_minted": 7,
+    "cow_differentiated": true,
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 120.36
+  },
+  "rounds_summary": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "ordered_latent_ids": [
+        "latent://L_00366",
+        "latent://L_00365",
+        "latent://L_00364"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.5625,
+        1.518045
+      ],
+      "excluded_falsified_count": 0,
+      "train_passed": 3,
+      "train_total": 4,
+      "abundant_verifier": {
+        "passed": 17,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "parts": [
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "bar"
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "foo "
+              }
+            ],
+            "opener_index": 1,
+            "closer_index": 3
+          },
+          "expected": true,
+          "got": false
+        }
+      },
+      "counterexample": {
+        "case_idx": 2,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "foo "
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "shared_code_archetype"
+    },
+    {
+      "round": 1,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 1,
+      "train_passed": 1,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": true,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    },
+    {
+      "round": 2,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00374",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00375",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 2,
+      "train_passed": 3,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 2,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "foo "
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    },
+    {
+      "round": 3,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00374",
+        "latent://L_00377",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00375",
+        "latent://L_00378",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 3,
+      "train_passed": 1,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    },
+    {
+      "round": 4,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00374",
+        "latent://L_00377",
+        "latent://L_00380",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00375",
+        "latent://L_00378",
+        "latent://L_00381",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 4,
+      "train_passed": 1,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    },
+    {
+      "round": 5,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00374",
+        "latent://L_00377",
+        "latent://L_00380",
+        "latent://L_00383",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00375",
+        "latent://L_00378",
+        "latent://L_00381",
+        "latent://L_00384",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 5,
+      "train_passed": 1,
+      "train_total": 5,
+      "abundant_verifier": null,
+      "counterexample": {
+        "case_idx": 0,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "foo "
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            },
+            {
+              "type": "text",
+              "raw": "bar"
+            },
+            {
+              "type": "text",
+              "raw": "**"
+            }
+          ],
+          "opener_index": 1,
+          "closer_index": 3
+        },
+        "expected": true,
+        "got": false
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    },
+    {
+      "round": 6,
+      "working_io_size": 5,
+      "ordered_latent_ids": [
+        "latent://L_00372",
+        "latent://L_00368",
+        "latent://L_00374",
+        "latent://L_00377",
+        "latent://L_00380",
+        "latent://L_00383",
+        "latent://L_00386",
+        "latent://L_00366",
+        "latent://L_00369",
+        "latent://L_00375",
+        "latent://L_00378",
+        "latent://L_00381",
+        "latent://L_00384",
+        "latent://L_00387",
+        "latent://L_00365",
+        "latent://L_00370",
+        "latent://L_00364",
+        "latent://L_00371"
+      ],
+      "ordered_gains": [
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.986804,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.795673,
+        1.5625,
+        1.5625,
+        1.518045,
+        1.273397
+      ],
+      "excluded_falsified_count": 6,
+      "train_passed": 4,
+      "train_total": 5,
+      "abundant_verifier": {
+        "passed": 19,
+        "total": 32,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "parts": [
+              {
+                "type": "text",
+                "raw": "*"
+              },
+              {
+                "type": "text",
+                "raw": "a"
+              },
+              {
+                "type": "text",
+                "raw": "*"
+              }
+            ],
+            "opener_index": 0,
+            "closer_index": 2
+          },
+          "expected": false,
+          "got": true
+        }
+      },
+      "counterexample": {
+        "case_idx": 4,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "*"
+            },
+            {
+              "type": "text",
+              "raw": "a"
+            },
+            {
+              "type": "text",
+              "raw": "*"
+            }
+          ],
+          "opener_index": 0,
+          "closer_index": 2
+        },
+        "expected": false,
+        "got": true
+      },
+      "spec_gate": null,
+      "gen_cache_hit": false,
+      "differentiated": false,
+      "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+    }
+  ],
+  "solver_rescue": {
+    "ok": true,
+    "stage": "rung0_structured_solver",
+    "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+    "verification": {
+      "compile_ok": true,
+      "train_passed": 4,
+      "train_total": 4,
+      "passed": 4,
+      "total": 4,
+      "failures": [],
+      "error": null,
+      "import_error": null,
+      "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+      "counterexample": null
+    },
+    "solver_result": {
+      "ok": true,
+      "fn_name": "_has_strong_enabled",
+      "mode": "structured_mitm",
+      "engine_used": "OBSERVATIONAL_MITM",
+      "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+      "seam_reports": [
+        {
+          "seam_name": "structured_result",
+          "status": "AMBIGUOUS",
+          "survivor_count": 2,
+          "selected_expr": "('' in '')",
+          "survivors": [
+            {
+              "ast_expr": "('' in '')",
+              "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return '' in ''"
+            },
+            {
+              "ast_expr": "(opener_index != closer_index)",
+              "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return opener_index != closer_index"
+            }
+          ],
+          "distinguishing_witness": {
+            "parts": [
+              {
+                "type": "text",
+                "raw": "foo "
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              },
+              {
+                "type": "text",
+                "raw": "bar"
+              },
+              {
+                "type": "text",
+                "raw": "**"
+              }
+            ],
+            "opener_index": 3,
+            "closer_index": 3
+          },
+          "distinguishing_outputs": [
+            true,
+            false
+          ]
+        }
+      ],
+      "extracted_helpers": [
+        "helper__text_raw"
+      ],
+      "cache_hit": false
+    },
+    "disambiguation_events": [],
+    "abundant_verifier": {
+      "passed": 18,
+      "total": 32,
+      "counterexample": {
+        "case_idx": 5,
+        "inputs": {
+          "parts": [
+            {
+              "type": "text",
+              "raw": "*"
+            },
+            {
+              "type": "text",
+              "raw": "a"
+            },
+            {
+              "type": "text",
+              "raw": "*"
+            }
+          ],
+          "opener_index": 0,
+          "closer_index": 2
+        },
+        "expected": false,
+        "got": true
+      }
+    }
+  },
+  "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if opener_text == '' or closer_text == '':\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    return True",
+  "final_train_eval": {
+    "compile_ok": true,
+    "train_passed": 4,
+    "train_total": 4,
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "error": null,
+    "import_error": null,
+    "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+    "counterexample": null
+  },
+  "final_heldout_eval": {
+    "compile_ok": true,
+    "train_passed": 11,
+    "train_total": 11,
+    "passed": 11,
+    "total": 11,
+    "failures": [],
+    "error": null,
+    "import_error": null,
+    "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+    "counterexample": null
+  },
+  "final_extra_adv_eval": null
+}
