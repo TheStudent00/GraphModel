@@ -1,0 +1,982 @@
+{
+  "benchmark": "functional_v1_5_audit_3_stubborn",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "target_tasks": 3,
+  "completed_tasks": 3,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "reloaded_vault_headers": 48,
+  "elapsed_s": 688.08,
+  "table_rows": [
+    {
+      "run": "Vanilla 14B (3 stubborn set)",
+      "n": "3",
+      "pass_pct": "33.3%",
+      "full": 0,
+      "part": 2,
+      "zero": 1,
+      "_meta": {
+        "completed": 3,
+        "target_total": 3,
+        "heldout_passed": 11,
+        "heldout_total": 33
+      }
+    },
+    {
+      "run": "Functional v1.4 (3 stubborn set)",
+      "n": "3",
+      "pass_pct": "21.2%",
+      "full": 0,
+      "part": 2,
+      "zero": 1,
+      "_meta": {
+        "completed": 3,
+        "target_total": 3,
+        "heldout_passed": 7,
+        "heldout_total": 33
+      }
+    },
+    {
+      "run": "Functional v1.5 (3 stubborn set)",
+      "n": "3",
+      "pass_pct": "51.5%",
+      "full": 0,
+      "part": 2,
+      "zero": 1,
+      "_meta": {
+        "completed": 3,
+        "target_total": 3,
+        "heldout_passed": 17,
+        "heldout_total": 33
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "fn_id": "SS_095_filelock_timeout_behavior",
+      "package": "filelock",
+      "signature": "def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+      "v1_5": {
+        "solved_full_pool": true,
+        "winning_source": "llm_step_a_c2",
+        "winning_cycle": 2,
+        "cycles_run": 2,
+        "verifier_pool_size": 600,
+        "pool_passed": 600,
+        "pool_total": 600,
+        "balanced_pool_score": 1.0,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "full_pass": false,
+        "verifier_disjoint_from_heldout": true,
+        "attractor_probe": null,
+        "reframe_triggered": false,
+        "one_hop_imports_count": 14,
+        "vault_cache_hits": 0,
+        "vault_cache_misses": 4,
+        "elapsed_s": 74.17
+      },
+      "final_code": "from __future__ import annotations\nimport math\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if math.isnan(timeout):\n        return 'nan'\n    if timeout == float('inf'):\n        return -1.0\n    if timeout == float('-inf'):\n        return -1.0 if any_negative else float('-inf')\n    return timeout",
+      "heldout_failures_sample": [
+        {
+          "inputs": {
+            "timeout": -0.5,
+            "any_negative": true
+          },
+          "expected": -1.0,
+          "got": -0.5,
+          "error": null
+        },
+        {
+          "inputs": {
+            "timeout": -0.8,
+            "any_negative": true
+          },
+          "expected": -1.0,
+          "got": -0.8,
+          "error": null
+        },
+        {
+          "inputs": {
+            "timeout": -1.5,
+            "any_negative": true
+          },
+          "expected": -1.0,
+          "got": -1.5,
+          "error": null
+        }
+      ],
+      "cycle_traces": [
+        {
+          "cycle": 1,
+          "step_a_llm": {
+            "pool_passed": 599,
+            "pool_total": 600,
+            "balanced_pool_score": 0.999581,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\nfrom math import isnan, inf, nan\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if isnan(timeout):\n        return 'nan'\n    if timeout == inf:\n        return -1.0\n    if t",
+            "pool_cex_added": 1
+          },
+          "step_b_hypotheses": {
+            "cycle": 1,
+            "added_predicates": [
+              "math.isnan(timeout)",
+              "any_negative"
+            ],
+            "rejected_predicates": [
+              {
+                "predicate": "timeout == inf",
+                "reason": "non_separating_or_eval_error"
+              },
+              {
+                "predicate": "timeout == -inf",
+                "reason": "non_separating_or_eval_error"
+              }
+            ],
+            "added_callables": [
+              "math.isnan"
+            ],
+            "seam_splits": [
+              {
+                "description": "Check if timeout is NaN"
+              },
+              {
+                "description": "Check if timeout is infinity"
+              },
+              {
+                "description": "Check if timeout is negative infinity"
+              },
+              {
+                "description": "Return timeout if none of the above conditions are met"
+              }
+            ],
+            "hypothesis_note": "The function needs to handle the case where timeout is -inf and any_negative is True, returning -1.0 instead of -inf."
+          },
+          "step_c_mechanical": {
+            "status": "best_retained_partial",
+            "winning_solver": "mfs",
+            "pool_passed": 595,
+            "pool_total": 600,
+            "balanced_pool_score": 0.997064,
+            "elapsed_s": 20.3925,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 1,
+              "neg_co_nodes": 26,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 1,
+            "board_negative_constraints": 26
+          }
+        },
+        {
+          "cycle": 2,
+          "step_a_llm": {
+            "pool_passed": 600,
+            "pool_total": 600,
+            "balanced_pool_score": 1.0,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\nimport math\n\ndef timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:\n    if math.isnan(timeout):\n        return 'nan'\n    if timeout == float('inf'):\n        return -1.0\n    if timeout "
+          }
+        }
+      ],
+      "board_summary": {
+        "num_verified_examples": 9,
+        "num_partial_terms": 1,
+        "num_negative_constraints": 26,
+        "num_predicates": 2,
+        "num_callable_profiles": 0
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "cegis_round_4_llm",
+        "rounds_count": 5,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 3,
+        "heldout_total": 11,
+        "verifier_pool_passed": 425,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 567,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "Callable",
+          "dataclass",
+          "Decimal",
+          "Real",
+          "TIMEOUT_MAX",
+          "RLock",
+          "TYPE_CHECKING",
+          "Final",
+          "Literal",
+          "TypedDict",
+          "TypeVar",
+          "cast",
+          "WeakKeyDictionary"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 10,
+          "counterexamples_added": 6,
+          "contrasting_cx_batches": 2,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 13,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.708333,
+              1.0,
+              1,
+              -34
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 7,
+            "work_total": 7,
+            "pool_passed": 425,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 162.26
+      }
+    },
+    {
+      "fn_id": "SS_185_bottle_makelist",
+      "package": "bottle",
+      "signature": "def makelist(data):  # This is just too handy",
+      "v1_5": {
+        "solved_full_pool": false,
+        "winning_source": "llm_step_a_c3",
+        "winning_cycle": 3,
+        "cycles_run": 3,
+        "verifier_pool_size": 600,
+        "pool_passed": 595,
+        "pool_total": 600,
+        "balanced_pool_score": 0.997484,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "verifier_disjoint_from_heldout": true,
+        "attractor_probe": null,
+        "reframe_triggered": false,
+        "one_hop_imports_count": 8,
+        "vault_cache_hits": 0,
+        "vault_cache_misses": 5,
+        "elapsed_s": 213.491
+      },
+      "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (int, float, complex)):\n        return [data]\n    elif isinstance(data, bool):\n        return []\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif data is None:\n        return []\n    else:\n        return [data]",
+      "heldout_failures_sample": [
+        {
+          "inputs": {
+            "data": ""
+          },
+          "expected": [],
+          "got": [
+            ""
+          ],
+          "error": null
+        },
+        {
+          "inputs": {
+            "data": 0
+          },
+          "expected": [],
+          "got": [
+            0
+          ],
+          "error": null
+        }
+      ],
+      "cycle_traces": [
+        {
+          "cycle": 1,
+          "step_a_llm": {
+            "pool_passed": 589,
+            "pool_total": 600,
+            "balanced_pool_score": 0.99729,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, (int, float)):\n        return [da",
+            "pool_cex_added": 3
+          },
+          "step_b_hypotheses": {
+            "cycle": 1,
+            "added_predicates": [
+              "isinstance(data, str)",
+              "isinstance(data, (list, tuple, set))",
+              "isinstance(data, (int, float))",
+              "isinstance(data, dict)",
+              "isinstance(data, bool)"
+            ],
+            "rejected_predicates": [
+              {
+                "predicate": "data is None",
+                "reason": "non_separating_or_eval_error"
+              },
+              {
+                "predicate": "isinstance(data, bytes)",
+                "reason": "non_separating_or_eval_error"
+              }
+            ],
+            "added_callables": [
+              "isinstance",
+              "list",
+              "tuple",
+              "set",
+              "dict",
+              "bool",
+              "bytes",
+              "math.isnan",
+              "math.isinf"
+            ],
+            "seam_splits": [
+              {
+                "description": "Check if data is a string and return it in a list"
+              },
+              {
+                "description": "Check if data is a list, tuple, or set and convert it to a list"
+              },
+              {
+                "description": "Check if data is an integer or float and return it in a list"
+              },
+              {
+                "description": "Check if data is None and return an empty list"
+              }
+            ],
+            "hypothesis_note": "The function needs to handle boolean False and empty bytes as special cases to match the expected output."
+          },
+          "step_c_mechanical": {
+            "status": "unsolved",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 28.2792,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 9,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 9
+          }
+        },
+        {
+          "cycle": 2,
+          "step_a_llm": {
+            "pool_passed": 412,
+            "pool_total": 600,
+            "balanced_pool_score": 0.674022,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (int, float, bool)):\n        return []\n    elif isinstance(data, (list, tuple, set)):\n        return list(",
+            "pool_cex_added": 3
+          },
+          "step_b_hypotheses": {
+            "cycle": 2,
+            "added_predicates": [
+              "isinstance(data, str)",
+              "isinstance(data, (int, float, bool))",
+              "isinstance(data, (list, tuple, set))",
+              "isinstance(data, dict)",
+              "isinstance(data, (complex, type(None)))",
+              "isinstance(data, bytes)"
+            ],
+            "rejected_predicates": [],
+            "added_callables": [
+              "isinstance",
+              "list",
+              "tuple",
+              "set",
+              "dict",
+              "str",
+              "bytes",
+              "complex",
+              "type",
+              "math.isnan",
+              "math.isinf"
+            ],
+            "seam_splits": [
+              {
+                "description": "Check if data is a string and return it in a list"
+              },
+              {
+                "description": "Check if data is a number, boolean, or None and return an empty list"
+              },
+              {
+                "description": "Convert lists, tuples, or sets to a list"
+              },
+              {
+                "description": "Extract keys from a dictionary and return them in a list"
+              }
+            ],
+            "hypothesis_note": "The current implementation needs to handle bytes and complex numbers correctly, and ensure that None and inf/nan values are returned as expected."
+          },
+          "step_c_mechanical": {
+            "status": "unsolved",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 29.1247,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 2,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 11
+          }
+        },
+        {
+          "cycle": 3,
+          "step_a_llm": {
+            "pool_passed": 595,
+            "pool_total": 600,
+            "balanced_pool_score": 0.997484,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (int, float, complex)):\n        return [data]\n    elif isinstance(data, bool):\n        return []\n    elif ",
+            "pool_cex_added": 1
+          },
+          "step_b_hypotheses": {
+            "cycle": 3,
+            "added_predicates": [
+              "isinstance(data, str)",
+              "isinstance(data, (int, float, complex))",
+              "isinstance(data, bool)",
+              "isinstance(data, (list, tuple, set))",
+              "isinstance(data, dict)",
+              "data is None",
+              "isinstance(data, bytes)"
+            ],
+            "rejected_predicates": [],
+            "added_callables": [
+              "isinstance",
+              "list",
+              "tuple",
+              "set",
+              "dict",
+              "str",
+              "bytes",
+              "bool",
+              "int",
+              "float",
+              "complex"
+            ],
+            "seam_splits": [
+              {
+                "description": "Check if data is a string and return it in a list."
+              },
+              {
+                "description": "Check if data is a number (int, float, complex) and return it in a list."
+              },
+              {
+                "description": "Check if data is a boolean and return an empty list."
+              },
+              {
+                "description": "Check if data is a collection (list, tuple, set) and convert it to a list."
+              }
+            ],
+            "hypothesis_note": "The current implementation needs to handle the case where data is a set and return a sorted list to match the expected output."
+          },
+          "step_c_mechanical": {
+            "status": "unsolved",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 29.5958,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 1,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 12
+          }
+        }
+      ],
+      "board_summary": {
+        "num_verified_examples": 15,
+        "num_partial_terms": 0,
+        "num_negative_constraints": 12,
+        "num_predicates": 10,
+        "num_callable_profiles": 0
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+      },
+      "v1_4": {
+        "winning_stage": "round0_verified_cegis_pass",
+        "rounds_count": 1,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "verifier_pool_passed": 600,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "FunctionType",
+          "datedate",
+          "datetime",
+          "timedelta",
+          "NamedTemporaryFile",
+          "format_exc",
+          "print_exc",
+          "normalize"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": true,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 1,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 8,
+          "solver_rescue_runs": 0,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              1.0,
+              1.0,
+              1,
+              -25
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 600,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 14.25
+      }
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "v1_5": {
+        "solved_full_pool": false,
+        "winning_source": "llm_step_a_c1",
+        "winning_cycle": 1,
+        "cycles_run": 3,
+        "verifier_pool_size": 600,
+        "pool_passed": 0,
+        "pool_total": 600,
+        "balanced_pool_score": 0.0,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "full_pass": false,
+        "verifier_disjoint_from_heldout": true,
+        "attractor_probe": {
+          "attractor_locked": true,
+          "ast_similarity": 1.0,
+          "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+          "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+        },
+        "reframe_triggered": true,
+        "one_hop_imports_count": 14,
+        "vault_cache_hits": 0,
+        "vault_cache_misses": 3,
+        "elapsed_s": 400.354
+      },
+      "final_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v)))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+      "heldout_failures_sample": [
+        {
+          "inputs": {
+            "base": [
+              "fib"
+            ],
+            "args": [
+              4
+            ],
+            "kwargs": {},
+            "typed": false,
+            "ignore": []
+          },
+          "expected": [
+            "fib",
+            4,
+            null
+          ],
+          "got": [
+            "fib",
+            4
+          ],
+          "error": null
+        },
+        {
+          "inputs": {
+            "base": [
+              "fib"
+            ],
+            "args": [
+              5
+            ],
+            "kwargs": {},
+            "typed": false,
+            "ignore": []
+          },
+          "expected": [
+            "fib",
+            5,
+            null
+          ],
+          "got": [
+            "fib",
+            5
+          ],
+          "error": null
+        },
+        {
+          "inputs": {
+            "base": [
+              "fib"
+            ],
+            "args": [
+              6
+            ],
+            "kwargs": {},
+            "typed": false,
+            "ignore": []
+          },
+          "expected": [
+            "fib",
+            6,
+            null
+          ],
+          "got": [
+            "fib",
+            6
+          ],
+          "error": null
+        },
+        {
+          "inputs": {
+            "base": [
+              "fib"
+            ],
+            "args": [
+              7
+            ],
+            "kwargs": {},
+            "typed": false,
+            "ignore": []
+          },
+          "expected": [
+            "fib",
+            7,
+            null
+          ],
+          "got": [
+            "fib",
+            7
+          ],
+          "error": null
+        }
+      ],
+      "cycle_traces": [
+        {
+          "cycle": 1,
+          "step_a_llm": {
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n ",
+            "pool_cex_added": 2
+          },
+          "attractor_probe": {
+            "attractor_locked": true,
+            "ast_similarity": 1.0,
+            "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+            "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+          },
+          "semantic_reframe": {
+            "reframed_fn": "transform_record",
+            "reframed_sig": "def transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "restored_code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    for i, value in enumerate(args):\n        if isinstance(ignore, tuple) and i < len(ignore):\n            output.append(ignore["
+          },
+          "step_b_hypotheses": {
+            "cycle": 1,
+            "added_predicates": [
+              "isinstance(ignore, tuple)",
+              "typed",
+              "len(args) > 0"
+            ],
+            "rejected_predicates": [
+              {
+                "predicate": "len(kwargs) > 0",
+                "reason": "non_separating_or_eval_error"
+              }
+            ],
+            "added_callables": [
+              "isinstance",
+              "tuple",
+              "sorted",
+              "items",
+              "enumerate",
+              "type",
+              "list",
+              "dict",
+              "set"
+            ],
+            "seam_splits": [
+              {
+                "description": "Initialize the output list with the base tuple."
+              },
+              {
+                "description": "Iterate over positional arguments and append to output, ignoring specified indices."
+              },
+              {
+                "description": "If typed is True, append type information for each positional argument."
+              },
+              {
+                "description": "Iterate over keyword arguments and append to output, ignoring specified keys."
+              }
+            ],
+            "hypothesis_note": "The current implementation does not handle keyword arguments and does not correctly append type information for all cases."
+          },
+          "step_c_mechanical": {
+            "status": "tower_error",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 0.0,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 0,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 0
+          }
+        },
+        {
+          "cycle": 2,
+          "step_a_llm": {
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n ",
+            "pool_cex_added": 0
+          },
+          "step_b_hypotheses": {
+            "cycle": 2,
+            "added_predicates": [
+              "len(args) > 0",
+              "typed is True"
+            ],
+            "rejected_predicates": [
+              {
+                "predicate": "len(kwargs) > 0",
+                "reason": "non_separating_or_eval_error"
+              },
+              {
+                "predicate": "len(ignore) > 0",
+                "reason": "non_separating_or_eval_error"
+              }
+            ],
+            "added_callables": [
+              "len",
+              "sorted",
+              "items",
+              "enumerate",
+              "type",
+              "isinstance"
+            ],
+            "seam_splits": [
+              {
+                "description": "Initialize the key with the base tuple"
+              },
+              {
+                "description": "Process positional arguments and append to key"
+              },
+              {
+                "description": "Process keyword arguments and append to key"
+              }
+            ],
+            "hypothesis_note": "The current implementation does not handle the case where the ignore parameter is a tuple of indices or keys, which can lead to incorrect key generation."
+          },
+          "step_c_mechanical": {
+            "status": "tower_error",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 0.0,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 0,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 0
+          }
+        },
+        {
+          "cycle": 3,
+          "step_a_llm": {
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "safety_blocked": false,
+            "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg)))\n ",
+            "pool_cex_added": 0
+          },
+          "step_b_hypotheses": {
+            "cycle": 3,
+            "added_predicates": [
+              "len(args) > 0",
+              "typed"
+            ],
+            "rejected_predicates": [
+              {
+                "predicate": "len(kwargs) > 0",
+                "reason": "non_separating_or_eval_error"
+              },
+              {
+                "predicate": "len(ignore) > 0",
+                "reason": "non_separating_or_eval_error"
+              }
+            ],
+            "added_callables": [
+              "isinstance",
+              "len",
+              "sorted",
+              "tuple",
+              "list",
+              "enumerate",
+              "type"
+            ],
+            "seam_splits": [
+              {
+                "description": "Initialize the key with the base"
+              },
+              {
+                "description": "Process positional arguments"
+              },
+              {
+                "description": "Process keyword arguments"
+              }
+            ],
+            "hypothesis_note": "The current implementation does not handle the case where 'ignore' is a tuple of indices or keys correctly, leading to incorrect cache keys."
+          },
+          "step_c_mechanical": {
+            "status": "tower_error",
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 600,
+            "balanced_pool_score": 0.0,
+            "elapsed_s": 0.0,
+            "rcg_updates": {
+              "rung0_examples": 0,
+              "partial_sub_nodes": 0,
+              "neg_co_nodes": 0,
+              "callable_profiles": 0
+            },
+            "board_partial_terms": 0,
+            "board_negative_constraints": 0
+          }
+        }
+      ],
+      "board_summary": {
+        "num_verified_examples": 12,
+        "num_partial_terms": 0,
+        "num_negative_constraints": 0,
+        "num_predicates": 4,
+        "num_callable_profiles": 0
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 5,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -129
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 130.42
+      }
+    }
+  ],
+  "integrity_alerts": [],
+  "table_md": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Vanilla 14B (3 stubborn set) | 3 | 33.3% | 0 | 2 | 1 |\n| Functional v1.4 (3 stubborn set) | 3 | 21.2% | 0 | 2 | 1 |\n| Functional v1.5 (3 stubborn set) | 3 | 51.5% | 0 | 2 | 1 |"
+}
