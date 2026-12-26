@@ -56,6 +56,7 @@ class TypeCodes(IntEnum):
     integer_type = 2
     bit_vector_type = 3
     string_type = 4
+    python_object_type = 5
 
 _type_id_counter = 0
 
@@ -198,6 +199,47 @@ def BitVectorType(size):
     if size not in _bitvector_type_intern_dict:
         _bitvector_type_intern_dict[size] = _BitVectorType(size)
     return _bitvector_type_intern_dict[size]
+
+
+class _PythonObjectType(TypeBase):
+    """Extensible Python runtime type tag for PBE synthesis over arbitrary Python objects."""
+
+    def __init__(self, tag='object'):
+        super().__init__(TypeCodes.python_object_type)
+        self.tag = str(tag)
+
+    def __str__(self):
+        return 'PythonObjectType(%s)' % self.tag
+
+    def __repr__(self):
+        return self.__str__()
+
+    def __hash__(self):
+        return hash((TypeCodes.python_object_type, self.tag))
+
+    def __eq__(self, other):
+        return isinstance(other, _PythonObjectType) and self.tag == other.tag
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def get_smt_type(self, smt_context_object):
+        if self.tag == 'float':
+            return smt_context_object.make_real_sort() if hasattr(smt_context_object, 'make_real_sort') else smt_context_object.make_int_sort()
+        return smt_context_object.make_int_sort()
+
+    def print_string(self):
+        return 'PyObj[%s]' % self.tag
+
+
+_python_object_type_intern_dict = {}
+
+
+def PythonObjectType(tag='object'):
+    key = str(tag)
+    if key not in _python_object_type_intern_dict:
+        _python_object_type_intern_dict[key] = _PythonObjectType(key)
+    return _python_object_type_intern_dict[key]
 
 #
 # exprtypes.py ends here

@@ -437,7 +437,7 @@ class PointDistinctGeneratorFactory(GeneratorFactoryBase):
 
         # In the middle of generation
         while True:
-            next_expr = next(self.base_generators[(placeholder, size)])
+            next_expr = next(self.base_generators[(placeholder, size)], None)
             if next_expr is None:
                 self.finished_generators[(placeholder, size)] = True
                 return None

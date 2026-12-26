@@ -1,0 +1,33 @@
+{
+  "directed": true,
+  "type": "graph type",
+  "label": "Python built-in type graph (adapted from upstream JDK.json)",
+  "nodes": [
+    {"id": "1", "type": "primitive", "name": "bool"},
+    {"id": "2", "type": "primitive", "name": "int"},
+    {"id": "3", "type": "primitive", "name": "float"},
+    {"id": "4", "type": "string", "name": "str"},
+    {"id": "5", "type": "bytes", "name": "bytes"},
+    {"id": "6", "type": "container", "name": "list"},
+    {"id": "7", "type": "container", "name": "tuple"},
+    {"id": "8", "type": "container", "name": "set"},
+    {"id": "9", "type": "container", "name": "dict"}
+  ],
+  "edges": [
+    {"id": "1", "source": "1", "target": "2", "label": "?"},
+    {"id": "2", "source": "2", "target": "3", "label": "?"},
+    {"id": "3", "source": "4", "target": "2", "label": "int(?)"},
+    {"id": "4", "source": "4", "target": "3", "label": "float(?)"},
+    {"id": "5", "source": "2", "target": "4", "label": "str(?)"},
+    {"id": "6", "source": "3", "target": "4", "label": "str(?)"},
+    {"id": "7", "source": "3", "target": "2", "label": "int(?)"},
+    {"id": "8", "source": "4", "target": "5", "label": "?.encode('utf-8')"},
+    {"id": "9", "source": "5", "target": "4", "label": "?.decode('utf-8')"},
+    {"id": "10", "source": "6", "target": "7", "label": "tuple(?)"},
+    {"id": "11", "source": "7", "target": "6", "label": "list(?)"},
+    {"id": "12", "source": "6", "target": "8", "label": "set(?)"},
+    {"id": "13", "source": "8", "target": "6", "label": "list(?)"},
+    {"id": "14", "source": "9", "target": "6", "label": "list(?.keys())"},
+    {"id": "15", "source": "4", "target": "6", "label": "list(?)"}
+  ]
+}

@@ -133,6 +133,10 @@ def value_to_string(the_value):
         return str(the_value.value_object)
     elif (the_value.value_type.type_code == exprtypes.TypeCodes.bit_vector_type):
         return utils.bitvector_to_string(the_value.value_object, the_value.value_type.size)
+    elif (the_value.value_type.type_code == exprtypes.TypeCodes.string_type):
+        return repr(the_value.value_object)
+    elif (the_value.value_type.type_code == exprtypes.TypeCodes.python_object_type):
+        return repr(the_value.value_object)
 
 
 class VariableInfo(object):
@@ -161,6 +165,8 @@ def _constant_to_string(constant_type, constant_value):
         return str(constant_value)
     elif constant_type == exprtypes.StringType():
         return '"%s"' % constant_value
+    elif constant_type.type_code == exprtypes.TypeCodes.python_object_type:
+        return repr(constant_value)
     else:
         return utils.bitvector_to_string(constant_value, constant_type.size)
 

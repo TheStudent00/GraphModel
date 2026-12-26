@@ -289,7 +289,7 @@ class StdVerifier(VerifierBase):
 
         if (at_least_one_branch_failed):
             retval = list(set(cex_points))
-            retval.sort()
+            retval.sort(key=lambda pt: tuple(repr(v.value_object) for v in pt))
             return retval
         else:
             (term_list, term_sig_list, pred_list, pred_sig_list, dt) = dt_tuple
@@ -388,7 +388,7 @@ class PBEVerifier(VerifierBase):
 
         if at_least_one_branch_failed:
             retval = list(set(cex_points))
-            retval.sort()
+            retval.sort(key=lambda pt: tuple(repr(v.value_object) for v in pt))
             return retval
         else:
             (term_list, term_sig_list, pred_list, pred_sig_list, dt) = dt_tuple
