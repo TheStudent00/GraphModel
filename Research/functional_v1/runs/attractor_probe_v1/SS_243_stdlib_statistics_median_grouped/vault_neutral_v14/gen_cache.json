@@ -131,5 +131,116 @@
       ]
     ],
     "elapsed_ms": 38233.87
+  },
+  "6c64ac4fe4e8fe83faf8072fb28ee0ec3f18f42820eaab5d2e93a583494a135b": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"p0_is_valid_ip\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"1.2.3\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"1.2.3x\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"a1.2.3\"}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"p0_is_valid_ip_or_prefix\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\", \"1.2.3\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"1.2.3\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"1.2.3x\"}, \"expected\": false},\n        {\"inputs\": {\"p0\": \"a1.2.3\"}, \"expected\": false}\n      ]\n    },\n    {\n      \"var\": \"p0_is_valid_ip_or_prefix_or_edge\",\n      \"inputs\": {\"p0\": \"str\"},\n      \"output_type\": \"bool\",\n      \"ops\": [\"str_in\"],\n      \"literals\": [\"192.168.1.1\", \"1.2.3\", \"1.2.3x\", \"a1.2.3\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"p0\": \"192.168.1.1\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"1.2.3\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"1.2.3x\"}, \"expected\": true},\n        {\"inputs\": {\"p0\": \"a1.2.3\"}, \"expected\": true}\n      ]\n    }\n  ],\n  \"final_return\": \"if_else_int(p0_is_valid_ip, 1.125, if_else_int(p0_is_valid_ip_or_prefix, 1.0, 1.5))\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00178",
+      "latent://L_00176",
+      "latent://L_00179",
+      "latent://L_00183",
+      "latent://L_00175",
+      "latent://L_00174",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00178": 1.986804,
+      "latent://L_00176": 1.986804,
+      "latent://L_00179": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00175": 1.5625,
+      "latent://L_00174": 1.518045,
+      "latent://L_00180": 0.6875,
+      "latent://L_00181": 0.6875,
+      "latent://L_00182": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        97,
+        0.686527
+      ],
+      [
+        97,
+        282,
+        0.686527
+      ],
+      [
+        282,
+        337,
+        0.58538
+      ],
+      [
+        337,
+        423,
+        0.58538
+      ],
+      [
+        423,
+        539,
+        0.446287
+      ],
+      [
+        539,
+        622,
+        0.417423
+      ],
+      [
+        622,
+        638,
+        -0.374693
+      ],
+      [
+        977,
+        985,
+        0.686527
+      ],
+      [
+        985,
+        993,
+        0.686527
+      ],
+      [
+        993,
+        1001,
+        0.58538
+      ],
+      [
+        1001,
+        1009,
+        0.58538
+      ],
+      [
+        1009,
+        1017,
+        0.446287
+      ],
+      [
+        1017,
+        1025,
+        0.417423
+      ],
+      [
+        1025,
+        1033,
+        -0.374693
+      ],
+      [
+        1033,
+        1041,
+        -0.374693
+      ],
+      [
+        1041,
+        1049,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 44111.38
   }
 }
