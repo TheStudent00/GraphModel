@@ -165,5 +165,29 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": true,
     "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, text: str, n: int) -> tuple:\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    i, char = _item\n    if char == '\\x1b':\n        escape_sequence = True\n        escape_sequence_start = i\n    elif escape_sequence and char in 'mM':\n        escape_sequence = False\n        result.append(text[escape_sequence_start:i + 1])\n    elif not escape_sequence:\n        visible_count += 1\n        if visible_count > n:\n            break\n        result.append(char)\n    return (visible_count, result, escape_sequence, escape_sequence_start)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    acc_state = (visible_count, result, escape_sequence, escape_sequence_start)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, text, n)\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    if escape_sequence:\n        result.append(text[escape_sequence_start:])\n    return ''.join(result)\n"
+  },
+  "split::4a392965051af6c22e4694e13666a144b07c6da6338c93225f48910c645e5d51": {
+    "reports": [
+      {
+        "qualname": "_truncate_visible",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch",
+          "loop_step_candidate"
+        ],
+        "line_count": 22,
+        "branch_count": 6,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 24
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef _truncate_visible_step(acc_state: tuple, _item, text: str, n: int) -> tuple:\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    i, char = _item\n    if char == '\\x1b':\n        escape_sequence = True\n        escape_sequence_start = i\n    elif escape_sequence and char in '0123456789;':\n        return (visible_count, result, escape_sequence, escape_sequence_start)\n    elif escape_sequence and char in 'm':\n        escape_sequence = False\n        result.append(text[escape_sequence_start:i + 1])\n    elif visible_count < n:\n        result.append(char)\n        visible_count += 1\n    else:\n        break\n    return (visible_count, result, escape_sequence, escape_sequence_start)\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_count = 0\n    result = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    acc_state = (visible_count, result, escape_sequence, escape_sequence_start)\n    for _item in enumerate(text):\n        acc_state = _truncate_visible_step(acc_state, _item, text, n)\n    visible_count, result, escape_sequence, escape_sequence_start = acc_state\n    if escape_sequence:\n        result.append(text[escape_sequence_start:])\n    return ''.join(result)\n"
   }
 }
