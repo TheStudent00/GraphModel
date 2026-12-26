@@ -1,20 +1,20 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 2,
+  "completed_tasks": 3,
   "target_tasks": 30,
-  "distinct_packages": 2,
+  "distinct_packages": 3,
   "pool_build_elapsed_s": 91.91,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 2,
-  "v1_4_full_pass_pct": 100.0,
+  "v1_4_full_pass_pct": 66.7,
   "vanilla_heldout_pct": 0.0,
-  "v1_4_heldout_pct": 100.0,
-  "v1_4_train_pct": 100.0,
+  "v1_4_heldout_pct": 66.7,
+  "v1_4_train_pct": 66.7,
   "vanilla_total_heldout_passed": 0,
-  "vanilla_total_heldout": 22,
+  "vanilla_total_heldout": 33,
   "v1_4_total_heldout_passed": 22,
-  "v1_4_total_heldout": 22,
+  "v1_4_total_heldout": 33,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
@@ -28,6 +28,13 @@
       "van_ho_p": 0,
       "ho_p": 22,
       "ho_t": 22
+    },
+    "collection_data_transform": {
+      "tasks": 1,
+      "full_pass": 0,
+      "van_ho_p": 0,
+      "ho_p": 0,
+      "ho_t": 11
     }
   },
   "by_vanilla_bucket": {
@@ -44,9 +51,16 @@
       "van_ho_p": 0,
       "ho_p": 11,
       "ho_t": 11
+    },
+    "failed_even_given_verified_train_io": {
+      "tasks": 1,
+      "full_pass": 0,
+      "van_ho_p": 0,
+      "ho_p": 0,
+      "ho_t": 11
     }
   },
-  "total_elapsed_s": 309.52,
+  "total_elapsed_s": 439.94,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -200,6 +214,209 @@
       },
       "final_code": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    max_name_len = max((term_len(name) for name, _ in rows))\n    max_opt_len = max((term_len(opt) for _, opt in rows))\n    return (max_name_len, max_opt_len)",
       "final_heldout_failures_sample": [],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_004_diskcache_args_to_key",
+      "package": "diskcache",
+      "domain": "collection_data_transform",
+      "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+      "complexity": {
+        "ast_op_count_k": 17,
+        "frame_var_count_V": 13,
+        "logical_depth_D": 2,
+        "line_count": 17,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "collection_data_transform"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "fallback_unsolved_train",
+        "rounds_count": 5,
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "verifier_pool_passed": 0,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.0,
+              0.0,
+              1,
+              -129
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 0,
+            "work_total": 4,
+            "pool_passed": 0,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 130.42
+      },
+      "final_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((i, type(arg), arg))\n            else:\n                key.append((i, arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, type(v), v))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "base": {
+              "__type__": "tuple",
+              "items": [
+                "fib"
+              ]
+            },
+            "args": {
+              "__type__": "tuple",
+              "items": [
+                4
+              ]
+            },
+            "kwargs": {},
+            "typed": false,
+            "ignore": {
+              "__type__": "tuple",
+              "items": []
+            }
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              4,
+              null
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              {
+                "__type__": "tuple",
+                "items": [
+                  0,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "base": {
+              "__type__": "tuple",
+              "items": [
+                "fib"
+              ]
+            },
+            "args": {
+              "__type__": "tuple",
+              "items": [
+                5
+              ]
+            },
+            "kwargs": {},
+            "typed": false,
+            "ignore": {
+              "__type__": "tuple",
+              "items": []
+            }
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              5,
+              null
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              {
+                "__type__": "tuple",
+                "items": [
+                  0,
+                  5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "base": {
+              "__type__": "tuple",
+              "items": [
+                "fib"
+              ]
+            },
+            "args": {
+              "__type__": "tuple",
+              "items": [
+                6
+              ]
+            },
+            "kwargs": {},
+            "typed": false,
+            "ignore": {
+              "__type__": "tuple",
+              "items": []
+            }
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              6,
+              null
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "fib",
+              {
+                "__type__": "tuple",
+                "items": [
+                  0,
+                  6
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "final_pool_error": null
     }
   ]
