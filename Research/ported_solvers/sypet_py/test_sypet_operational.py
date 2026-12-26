@@ -190,6 +190,16 @@ WS_RE = re.compile(r"\\s+")
         self.assertEqual(res["coverage_summary"].get("unvisited_total"), 0)
         self.assertGreater(res["coverage_summary"].get("dropped_total", 0), 0)
 
+    def test_7_typing_literal_annotated_no_recursion(self) -> None:
+        from typing import Annotated, ClassVar, Final, Literal, Union
+        from Research.ported_solvers.sypet_py.python_reflection import py_type_name
+
+        self.assertEqual(py_type_name(Literal["a", "b"]), "str")
+        self.assertEqual(py_type_name(Annotated[int, "meta"]), "int")
+        self.assertEqual(py_type_name(Union[int, str]), "Any")
+        self.assertEqual(py_type_name(Final[int]), "Any")
+        self.assertEqual(py_type_name(ClassVar[str]), "Any")
+
 
 if __name__ == "__main__":
     unittest.main()
