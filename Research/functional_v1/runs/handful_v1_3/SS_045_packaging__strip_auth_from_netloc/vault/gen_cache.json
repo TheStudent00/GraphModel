@@ -179,5 +179,162 @@
       ]
     ],
     "elapsed_ms": 20837.36
+  },
+  "891779ada3b002486218fab0e4adcd16128fe4326302c887c85537c42b4c0029": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"has_auth\",\n      \"inputs\": {\n        \"netloc\": \"str\",\n        \"safe_user_passwords\": \"list\"\n      },\n      \"output_type\": \"bool\",\n      \"ops\": [\n        \"str_in\",\n        \"eq\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"netloc\": \"admin@host.test\",\n            \"safe_user_passwords\": [\"git\", \"admin\"]\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"${API_TOKEN}@host.test\",\n            \"safe_user_passwords\": []\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"a@b@c.test\",\n            \"safe_user_passwords\": []\n          },\n          \"expected\": true\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"example.com\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"safe_user_passwords\": [\"git\"]\n          },\n          \"expected\": false\n        }\n      ]\n    },\n    {\n      \"var\": \"netloc_no_auth\",\n      \"inputs\": {\n        \"netloc\": \"str\",\n        \"has_auth\": \"bool\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_rsplit_right\",\n        \"str_strip\"\n      ],\n      \"literals\": [0, 1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"netloc\": \"admin@host.test\",\n            \"has_auth\": true\n          },\n          \"expected\": \"host.test\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"${API_TOKEN}@host.test\",\n            \"has_auth\": true\n          },\n          \"expected\": \"host.test\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"a@b@c.test\",\n            \"has_auth\": true\n          },\n          \"expected\": \"c.test\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"\",\n            \"has_auth\": false\n          },\n          \"expected\": \"\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"example.com\",\n            \"has_auth\": false\n          },\n          \"expected\": \"example.com\"\n        },\n        {\n          \"inputs\": {\n            \"netloc\": \"g.c\",\n            \"has_auth\": false\n          },\n          \"expected\": \"g.c\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"netloc_no_auth\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00436",
+      "latent://L_00439",
+      "latent://L_00441",
+      "latent://L_00434",
+      "latent://L_00438",
+      "latent://L_00440",
+      "latent://L_00437",
+      "latent://L_00444",
+      "latent://L_00433",
+      "latent://L_00432",
+      "latent://L_00443",
+      "latent://L_00442"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00436": 1.986804,
+      "latent://L_00439": 1.986804,
+      "latent://L_00441": 1.986804,
+      "latent://L_00434": 1.986804,
+      "latent://L_00438": 1.986804,
+      "latent://L_00440": 1.986804,
+      "latent://L_00437": 1.795673,
+      "latent://L_00444": 1.795673,
+      "latent://L_00433": 1.5625,
+      "latent://L_00432": 1.518045,
+      "latent://L_00443": 0.6875,
+      "latent://L_00442": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        73,
+        0.686527
+      ],
+      [
+        73,
+        141,
+        0.686527
+      ],
+      [
+        141,
+        206,
+        0.686527
+      ],
+      [
+        206,
+        406,
+        0.686527
+      ],
+      [
+        406,
+        416,
+        0.686527
+      ],
+      [
+        416,
+        426,
+        0.686527
+      ],
+      [
+        426,
+        478,
+        0.58538
+      ],
+      [
+        478,
+        503,
+        0.58538
+      ],
+      [
+        503,
+        600,
+        0.446287
+      ],
+      [
+        600,
+        713,
+        0.417423
+      ],
+      [
+        713,
+        722,
+        -0.374693
+      ],
+      [
+        722,
+        725,
+        -0.374693
+      ],
+      [
+        1012,
+        1020,
+        0.686527
+      ],
+      [
+        1020,
+        1028,
+        0.686527
+      ],
+      [
+        1028,
+        1036,
+        0.686527
+      ],
+      [
+        1036,
+        1044,
+        0.686527
+      ],
+      [
+        1044,
+        1052,
+        0.686527
+      ],
+      [
+        1052,
+        1060,
+        0.686527
+      ],
+      [
+        1060,
+        1068,
+        0.58538
+      ],
+      [
+        1068,
+        1076,
+        0.58538
+      ],
+      [
+        1076,
+        1084,
+        0.446287
+      ],
+      [
+        1084,
+        1092,
+        0.417423
+      ],
+      [
+        1092,
+        1099,
+        -0.374693
+      ],
+      [
+        1099,
+        1100,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 48345.49
   }
 }
