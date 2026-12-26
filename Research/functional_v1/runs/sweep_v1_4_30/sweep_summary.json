@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 22,
+  "completed_tasks": 23,
   "target_tasks": 30,
-  "distinct_packages": 22,
+  "distinct_packages": 23,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 8,
-  "v1_4_full_pass_pct": 36.4,
-  "vanilla_heldout_pct": 18.8,
-  "v1_4_heldout_pct": 52.5,
-  "v1_4_train_pct": 56.8,
-  "vanilla_total_heldout_passed": 45,
-  "vanilla_total_heldout": 240,
-  "v1_4_total_heldout_passed": 126,
-  "v1_4_total_heldout": 240,
+  "v1_4_full_pass_pct": 34.8,
+  "vanilla_heldout_pct": 18.7,
+  "v1_4_heldout_pct": 51.0,
+  "v1_4_train_pct": 55.4,
+  "vanilla_total_heldout_passed": 47,
+  "vanilla_total_heldout": 251,
+  "v1_4_total_heldout_passed": 128,
+  "v1_4_total_heldout": 251,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 6,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 423.0,
+  "avg_verifier_pool_size": 430.7,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 9,
@@ -44,11 +44,11 @@
       "ho_t": 11
     },
     "protocol_encoding": {
-      "tasks": 5,
+      "tasks": 6,
       "full_pass": 2,
-      "van_ho_p": 10,
-      "ho_p": 32,
-      "ho_t": 55
+      "van_ho_p": 12,
+      "ho_p": 34,
+      "ho_t": 66
     },
     "geometry_color_network": {
       "tasks": 1,
@@ -81,11 +81,11 @@
       "ho_t": 53
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 10,
+      "tasks": 11,
       "full_pass": 0,
-      "van_ho_p": 21,
-      "ho_p": 35,
-      "ho_t": 110
+      "van_ho_p": 23,
+      "ho_p": 37,
+      "ho_t": 121
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 3,
@@ -95,7 +95,7 @@
       "ho_t": 33
     }
   },
-  "total_elapsed_s": 2253.15,
+  "total_elapsed_s": 2402.93,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -2385,6 +2385,139 @@
           },
           "expected": 1.5,
           "error": "ValueError: could not convert string to float: ''"
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+      "package": "stdlib_urllib_parse",
+      "domain": "protocol_encoding",
+      "signature": "def _splitparams(url):",
+      "complexity": {
+        "ast_op_count_k": 8,
+        "frame_var_count_V": 2,
+        "logical_depth_D": 2,
+        "line_count": 7,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "verifier_pool_passed": 175,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "namedtuple"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.291667,
+              0.25,
+              1,
+              -49
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 1,
+            "work_total": 4,
+            "pool_passed": 175,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 149.78
+      },
+      "final_code": "from __future__ import annotations\n\ndef _splitparams(url):\n    question_mark_index = url.rfind('?')\n    if question_mark_index == -1:\n        return (url, '')\n    else:\n        return (url[:question_mark_index], url[question_mark_index + 1:])",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 0,
+          "inputs": {
+            "url": "1.2.3"
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "1.2.",
+              "1.2.3"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "1.2.3",
+              ""
+            ]
+          }
+        },
+        {
+          "case_idx": 1,
+          "inputs": {
+            "url": "192.168.1.1"
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "192.168.1.",
+              "192.168.1.1"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "192.168.1.1",
+              ""
+            ]
+          }
+        },
+        {
+          "case_idx": 2,
+          "inputs": {
+            "url": "test@example.com"
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "test@example.co",
+              "test@example.com"
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              "test@example.com",
+              ""
+            ]
+          }
         }
       ],
       "final_pool_error": null
