@@ -131,5 +131,1335 @@
       ]
     ],
     "elapsed_ms": 45471.59
+  },
+  "9cfbec110b5ea623e91c374505cc71be2d4e1f3e98f070a1979f9aedf6d962e8": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"parsed_url\",\n      \"inputs\": {\"url\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_rsplit_right\", \"list_index\"],\n      \"literals\": [\"/\", -1],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"url\": \"foo/bar/baz.py\"}, \"expected\": \"baz.py\"},\n        {\"inputs\": {\"url\": \"hello world\"}, \"expected\": \"hello world\"}\n      ]\n    },\n    {\n      \"var\": \"suffix\",\n      \"inputs\": {\"parsed_url\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"str_rsplit_right\", \"list_index\"],\n      \"literals\": [\".\", -1],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\"inputs\": {\"parsed_url\": \"baz.py\"}, \"expected\": \"py\"},\n        {\"inputs\": {\"parsed_url\": \"hello world\"}, \"expected\": \"world\"}\n      ]\n    },\n    {\n      \"var\": \"file_type\",\n      \"inputs\": {\"suffix\": \"str\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"dict_get\"],\n      \"literals\": [\"types_map\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"suffix\": \"py\"}, \"expected\": \"text/x-python\"},\n        {\"inputs\": {\"suffix\": \"world\"}, \"expected\": null}\n      ]\n    },\n    {\n      \"var\": \"encoding\",\n      \"inputs\": {\"is_strict\": \"bool\"},\n      \"output_type\": \"str\",\n      \"ops\": [\"if_else_str\"],\n      \"literals\": [null, null],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\"inputs\": {\"is_strict\": true}, \"expected\": null},\n        {\"inputs\": {\"is_strict\": false}, \"expected\": null}\n      ]\n    }\n  ],\n  \"final_return\": \"fmt_pair(file_type, encoding)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01025",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        109,
+        0.686527
+      ],
+      [
+        109,
+        311,
+        0.686527
+      ],
+      [
+        311,
+        326,
+        0.686527
+      ],
+      [
+        326,
+        341,
+        0.686527
+      ],
+      [
+        341,
+        354,
+        0.686527
+      ],
+      [
+        354,
+        421,
+        0.58538
+      ],
+      [
+        421,
+        504,
+        0.58538
+      ],
+      [
+        504,
+        748,
+        0.446287
+      ],
+      [
+        748,
+        883,
+        0.417423
+      ],
+      [
+        883,
+        892,
+        -0.374693
+      ],
+      [
+        892,
+        908,
+        -0.374693
+      ],
+      [
+        1239,
+        1247,
+        0.686527
+      ],
+      [
+        1247,
+        1255,
+        0.686527
+      ],
+      [
+        1255,
+        1263,
+        0.686527
+      ],
+      [
+        1263,
+        1271,
+        0.686527
+      ],
+      [
+        1271,
+        1279,
+        0.686527
+      ],
+      [
+        1279,
+        1287,
+        0.58538
+      ],
+      [
+        1287,
+        1295,
+        0.58538
+      ],
+      [
+        1295,
+        1303,
+        0.446287
+      ],
+      [
+        1303,
+        1311,
+        0.417423
+      ],
+      [
+        1311,
+        1318,
+        -0.374693
+      ],
+      [
+        1318,
+        1326,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 33590.82
+  },
+  "84acbcfaeca3cec89506fd268377a59cf031a8e1ca553cf412be5788fb9bf626": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        mime_type = types_map.get(suffix, None)\n        encoding = encodings_map.get(suffix, None)\n        if strict and mime_type is None:\n            return (None, None)\n        return (mime_type, encoding)\n    else:\n        return (None, None)\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01032",
+      "latent://L_01035",
+      "latent://L_01025",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01033",
+      "latent://L_01034"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01032": 1.986804,
+      "latent://L_01035": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875,
+      "latent://L_01033": 0.6875,
+      "latent://L_01034": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        110,
+        0.686527
+      ],
+      [
+        110,
+        312,
+        0.686527
+      ],
+      [
+        312,
+        327,
+        0.686527
+      ],
+      [
+        327,
+        342,
+        0.686527
+      ],
+      [
+        342,
+        355,
+        0.686527
+      ],
+      [
+        355,
+        422,
+        0.58538
+      ],
+      [
+        422,
+        505,
+        0.58538
+      ],
+      [
+        505,
+        749,
+        0.446287
+      ],
+      [
+        749,
+        884,
+        0.417423
+      ],
+      [
+        884,
+        893,
+        -0.374693
+      ],
+      [
+        893,
+        909,
+        -0.374693
+      ],
+      [
+        909,
+        918,
+        -0.374693
+      ],
+      [
+        1051,
+        1059,
+        0.686527
+      ],
+      [
+        1059,
+        1067,
+        0.686527
+      ],
+      [
+        1067,
+        1075,
+        0.686527
+      ],
+      [
+        1075,
+        1083,
+        0.686527
+      ],
+      [
+        1083,
+        1091,
+        0.686527
+      ],
+      [
+        1091,
+        1099,
+        0.686527
+      ],
+      [
+        1099,
+        1107,
+        0.686527
+      ],
+      [
+        1107,
+        1115,
+        0.58538
+      ],
+      [
+        1115,
+        1123,
+        0.58538
+      ],
+      [
+        1123,
+        1131,
+        0.446287
+      ],
+      [
+        1131,
+        1139,
+        0.417423
+      ],
+      [
+        1139,
+        1146,
+        -0.374693
+      ],
+      [
+        1146,
+        1154,
+        -0.374693
+      ],
+      [
+        1154,
+        1161,
+        -0.374693
+      ],
+      [
+        1161,
+        1168,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 10437.51,
+    "code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        mime_type = types_map.get(suffix, None)\n        encoding = encodings_map.get(suffix, None)\n        if strict and mime_type is None:\n            return (None, None)\n        return (mime_type, encoding)\n    else:\n        return (None, None)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "ca1247234d3412a2dff9f076e106ec5515870d7d45d0661cdaf80f68d728798b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        mime_type = types_map.get(suffix, None)\n        encoding = encodings_map.get(suffix, None)\n        if strict and mime_type is None:\n            return (None, None)\n        return (mime_type, encoding)\n    else:\n        return (None, None)\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01037",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01032",
+      "latent://L_01035",
+      "latent://L_01025",
+      "latent://L_01038",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01033",
+      "latent://L_01034"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01037": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01032": 1.986804,
+      "latent://L_01035": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01038": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875,
+      "latent://L_01033": 0.6875,
+      "latent://L_01034": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        110,
+        0.686527
+      ],
+      [
+        110,
+        202,
+        0.686527
+      ],
+      [
+        202,
+        404,
+        0.686527
+      ],
+      [
+        404,
+        419,
+        0.686527
+      ],
+      [
+        419,
+        434,
+        0.686527
+      ],
+      [
+        434,
+        447,
+        0.686527
+      ],
+      [
+        447,
+        514,
+        0.58538
+      ],
+      [
+        514,
+        581,
+        0.58538
+      ],
+      [
+        581,
+        664,
+        0.58538
+      ],
+      [
+        664,
+        908,
+        0.446287
+      ],
+      [
+        908,
+        1043,
+        0.417423
+      ],
+      [
+        1043,
+        1052,
+        -0.374693
+      ],
+      [
+        1052,
+        1068,
+        -0.374693
+      ],
+      [
+        1068,
+        1077,
+        -0.374693
+      ],
+      [
+        1210,
+        1218,
+        0.686527
+      ],
+      [
+        1218,
+        1226,
+        0.686527
+      ],
+      [
+        1226,
+        1234,
+        0.686527
+      ],
+      [
+        1234,
+        1242,
+        0.686527
+      ],
+      [
+        1242,
+        1250,
+        0.686527
+      ],
+      [
+        1250,
+        1258,
+        0.686527
+      ],
+      [
+        1258,
+        1266,
+        0.686527
+      ],
+      [
+        1266,
+        1274,
+        0.686527
+      ],
+      [
+        1274,
+        1282,
+        0.58538
+      ],
+      [
+        1282,
+        1290,
+        0.58538
+      ],
+      [
+        1290,
+        1298,
+        0.58538
+      ],
+      [
+        1298,
+        1306,
+        0.446287
+      ],
+      [
+        1306,
+        1314,
+        0.417423
+      ],
+      [
+        1314,
+        1321,
+        -0.374693
+      ],
+      [
+        1321,
+        1329,
+        -0.374693
+      ],
+      [
+        1329,
+        1336,
+        -0.374693
+      ],
+      [
+        1336,
+        1343,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 10399.9,
+    "code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    global suffix_map, types_map, encodings_map, common_types, inited, _db\n    if not inited:\n        init()\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix in suffix_map:\n        mime_type = types_map.get(suffix, None)\n        encoding = encodings_map.get(suffix, None)\n        if strict and mime_type is None:\n            return (None, None)\n        return (mime_type, encoding)\n    else:\n        return (None, None)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "fcc5ebfa9ca0f1616b1a55bc80fb13f429961ce4ecd626d1c6ea07f4d9e08bf8": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01037",
+      "latent://L_01040",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01032",
+      "latent://L_01035",
+      "latent://L_01025",
+      "latent://L_01038",
+      "latent://L_01041",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01033",
+      "latent://L_01034"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01037": 1.986804,
+      "latent://L_01040": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01032": 1.986804,
+      "latent://L_01035": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01038": 1.795673,
+      "latent://L_01041": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875,
+      "latent://L_01033": 0.6875,
+      "latent://L_01034": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        110,
+        0.686527
+      ],
+      [
+        110,
+        202,
+        0.686527
+      ],
+      [
+        202,
+        294,
+        0.686527
+      ],
+      [
+        294,
+        496,
+        0.686527
+      ],
+      [
+        496,
+        511,
+        0.686527
+      ],
+      [
+        511,
+        526,
+        0.686527
+      ],
+      [
+        526,
+        539,
+        0.686527
+      ],
+      [
+        539,
+        606,
+        0.58538
+      ],
+      [
+        606,
+        673,
+        0.58538
+      ],
+      [
+        673,
+        740,
+        0.58538
+      ],
+      [
+        740,
+        823,
+        0.58538
+      ],
+      [
+        823,
+        1067,
+        0.446287
+      ],
+      [
+        1067,
+        1202,
+        0.417423
+      ],
+      [
+        1202,
+        1211,
+        -0.374693
+      ],
+      [
+        1211,
+        1227,
+        -0.374693
+      ],
+      [
+        1227,
+        1236,
+        -0.374693
+      ],
+      [
+        1369,
+        1377,
+        0.686527
+      ],
+      [
+        1377,
+        1385,
+        0.686527
+      ],
+      [
+        1385,
+        1393,
+        0.686527
+      ],
+      [
+        1393,
+        1401,
+        0.686527
+      ],
+      [
+        1401,
+        1409,
+        0.686527
+      ],
+      [
+        1409,
+        1417,
+        0.686527
+      ],
+      [
+        1417,
+        1425,
+        0.686527
+      ],
+      [
+        1425,
+        1433,
+        0.686527
+      ],
+      [
+        1433,
+        1441,
+        0.686527
+      ],
+      [
+        1441,
+        1449,
+        0.58538
+      ],
+      [
+        1449,
+        1457,
+        0.58538
+      ],
+      [
+        1457,
+        1465,
+        0.58538
+      ],
+      [
+        1465,
+        1473,
+        0.58538
+      ],
+      [
+        1473,
+        1481,
+        0.446287
+      ],
+      [
+        1481,
+        1489,
+        0.417423
+      ],
+      [
+        1489,
+        1496,
+        -0.374693
+      ],
+      [
+        1496,
+        1504,
+        -0.374693
+      ],
+      [
+        1504,
+        1511,
+        -0.374693
+      ],
+      [
+        1511,
+        1518,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 6911.48,
+    "code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "f330f15b03476839de105fad1e32f50b4659fb331676f60af37ec052dc39b907": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01037",
+      "latent://L_01040",
+      "latent://L_01043",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01032",
+      "latent://L_01035",
+      "latent://L_01025",
+      "latent://L_01038",
+      "latent://L_01041",
+      "latent://L_01044",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01033",
+      "latent://L_01034"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01037": 1.986804,
+      "latent://L_01040": 1.986804,
+      "latent://L_01043": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01032": 1.986804,
+      "latent://L_01035": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01038": 1.795673,
+      "latent://L_01041": 1.795673,
+      "latent://L_01044": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875,
+      "latent://L_01033": 0.6875,
+      "latent://L_01034": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        110,
+        0.686527
+      ],
+      [
+        110,
+        202,
+        0.686527
+      ],
+      [
+        202,
+        294,
+        0.686527
+      ],
+      [
+        294,
+        379,
+        0.686527
+      ],
+      [
+        379,
+        581,
+        0.686527
+      ],
+      [
+        581,
+        596,
+        0.686527
+      ],
+      [
+        596,
+        611,
+        0.686527
+      ],
+      [
+        611,
+        624,
+        0.686527
+      ],
+      [
+        624,
+        691,
+        0.58538
+      ],
+      [
+        691,
+        758,
+        0.58538
+      ],
+      [
+        758,
+        825,
+        0.58538
+      ],
+      [
+        825,
+        883,
+        0.58538
+      ],
+      [
+        883,
+        966,
+        0.58538
+      ],
+      [
+        966,
+        1210,
+        0.446287
+      ],
+      [
+        1210,
+        1345,
+        0.417423
+      ],
+      [
+        1345,
+        1354,
+        -0.374693
+      ],
+      [
+        1354,
+        1370,
+        -0.374693
+      ],
+      [
+        1370,
+        1379,
+        -0.374693
+      ],
+      [
+        1512,
+        1520,
+        0.686527
+      ],
+      [
+        1520,
+        1528,
+        0.686527
+      ],
+      [
+        1528,
+        1536,
+        0.686527
+      ],
+      [
+        1536,
+        1544,
+        0.686527
+      ],
+      [
+        1544,
+        1552,
+        0.686527
+      ],
+      [
+        1552,
+        1560,
+        0.686527
+      ],
+      [
+        1560,
+        1568,
+        0.686527
+      ],
+      [
+        1568,
+        1576,
+        0.686527
+      ],
+      [
+        1576,
+        1584,
+        0.686527
+      ],
+      [
+        1584,
+        1592,
+        0.686527
+      ],
+      [
+        1592,
+        1600,
+        0.58538
+      ],
+      [
+        1600,
+        1608,
+        0.58538
+      ],
+      [
+        1608,
+        1616,
+        0.58538
+      ],
+      [
+        1616,
+        1624,
+        0.58538
+      ],
+      [
+        1624,
+        1632,
+        0.58538
+      ],
+      [
+        1632,
+        1640,
+        0.446287
+      ],
+      [
+        1640,
+        1648,
+        0.417423
+      ],
+      [
+        1648,
+        1655,
+        -0.374693
+      ],
+      [
+        1655,
+        1663,
+        -0.374693
+      ],
+      [
+        1663,
+        1670,
+        -0.374693
+      ],
+      [
+        1670,
+        1677,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 7065.41,
+    "code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "105911dadd12f6d4455bf8793ab03f602dd0b83e3c7a1663577da08a7087f0bb": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)\n```",
+    "latent_ids_used": [
+      "latent://L_01024",
+      "latent://L_01037",
+      "latent://L_01040",
+      "latent://L_01043",
+      "latent://L_01046",
+      "latent://L_01022",
+      "latent://L_01026",
+      "latent://L_01027",
+      "latent://L_01030",
+      "latent://L_01032",
+      "latent://L_01035",
+      "latent://L_01025",
+      "latent://L_01038",
+      "latent://L_01041",
+      "latent://L_01044",
+      "latent://L_01047",
+      "latent://L_01031",
+      "latent://L_01021",
+      "latent://L_01020",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01033",
+      "latent://L_01034"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01024": 1.986804,
+      "latent://L_01037": 1.986804,
+      "latent://L_01040": 1.986804,
+      "latent://L_01043": 1.986804,
+      "latent://L_01046": 1.986804,
+      "latent://L_01022": 1.986804,
+      "latent://L_01026": 1.986804,
+      "latent://L_01027": 1.986804,
+      "latent://L_01030": 1.986804,
+      "latent://L_01032": 1.986804,
+      "latent://L_01035": 1.986804,
+      "latent://L_01025": 1.795673,
+      "latent://L_01038": 1.795673,
+      "latent://L_01041": 1.795673,
+      "latent://L_01044": 1.795673,
+      "latent://L_01047": 1.795673,
+      "latent://L_01031": 1.795673,
+      "latent://L_01021": 1.5625,
+      "latent://L_01020": 1.518045,
+      "latent://L_01028": 0.6875,
+      "latent://L_01029": 0.6875,
+      "latent://L_01033": 0.6875,
+      "latent://L_01034": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        110,
+        0.686527
+      ],
+      [
+        110,
+        202,
+        0.686527
+      ],
+      [
+        202,
+        294,
+        0.686527
+      ],
+      [
+        294,
+        379,
+        0.686527
+      ],
+      [
+        379,
+        464,
+        0.686527
+      ],
+      [
+        464,
+        666,
+        0.686527
+      ],
+      [
+        666,
+        681,
+        0.686527
+      ],
+      [
+        681,
+        696,
+        0.686527
+      ],
+      [
+        696,
+        709,
+        0.686527
+      ],
+      [
+        709,
+        776,
+        0.58538
+      ],
+      [
+        776,
+        843,
+        0.58538
+      ],
+      [
+        843,
+        910,
+        0.58538
+      ],
+      [
+        910,
+        968,
+        0.58538
+      ],
+      [
+        968,
+        1026,
+        0.58538
+      ],
+      [
+        1026,
+        1109,
+        0.58538
+      ],
+      [
+        1109,
+        1353,
+        0.446287
+      ],
+      [
+        1353,
+        1488,
+        0.417423
+      ],
+      [
+        1488,
+        1497,
+        -0.374693
+      ],
+      [
+        1497,
+        1513,
+        -0.374693
+      ],
+      [
+        1513,
+        1522,
+        -0.374693
+      ],
+      [
+        1655,
+        1663,
+        0.686527
+      ],
+      [
+        1663,
+        1671,
+        0.686527
+      ],
+      [
+        1671,
+        1679,
+        0.686527
+      ],
+      [
+        1679,
+        1687,
+        0.686527
+      ],
+      [
+        1687,
+        1695,
+        0.686527
+      ],
+      [
+        1695,
+        1703,
+        0.686527
+      ],
+      [
+        1703,
+        1711,
+        0.686527
+      ],
+      [
+        1711,
+        1719,
+        0.686527
+      ],
+      [
+        1719,
+        1727,
+        0.686527
+      ],
+      [
+        1727,
+        1735,
+        0.686527
+      ],
+      [
+        1735,
+        1743,
+        0.686527
+      ],
+      [
+        1743,
+        1751,
+        0.58538
+      ],
+      [
+        1751,
+        1759,
+        0.58538
+      ],
+      [
+        1759,
+        1767,
+        0.58538
+      ],
+      [
+        1767,
+        1775,
+        0.58538
+      ],
+      [
+        1775,
+        1783,
+        0.58538
+      ],
+      [
+        1783,
+        1791,
+        0.58538
+      ],
+      [
+        1791,
+        1799,
+        0.446287
+      ],
+      [
+        1799,
+        1807,
+        0.417423
+      ],
+      [
+        1807,
+        1814,
+        -0.374693
+      ],
+      [
+        1814,
+        1822,
+        -0.374693
+      ],
+      [
+        1822,
+        1829,
+        -0.374693
+      ],
+      [
+        1829,
+        1836,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 7041.73,
+    "code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    parsed_url = url.rsplit('/', 1)[-1]\n    suffix = parsed_url.rsplit('.', 1)[-1]\n    if suffix_map and suffix in suffix_map:\n        file_type = suffix_map[suffix]\n    else:\n        file_type = None\n    encoding = None if is_strict else None\n    return (file_type, encoding)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }

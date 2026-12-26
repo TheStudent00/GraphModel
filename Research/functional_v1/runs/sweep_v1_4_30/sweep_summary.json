@@ -1,26 +1,26 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 17,
+  "completed_tasks": 18,
   "target_tasks": 30,
-  "distinct_packages": 17,
+  "distinct_packages": 18,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 7,
-  "v1_4_full_pass_pct": 41.2,
-  "vanilla_heldout_pct": 14.1,
-  "v1_4_heldout_pct": 55.7,
-  "v1_4_train_pct": 64.7,
-  "vanilla_total_heldout_passed": 26,
-  "vanilla_total_heldout": 185,
-  "v1_4_total_heldout_passed": 103,
-  "v1_4_total_heldout": 185,
+  "v1_4_full_pass_pct": 38.9,
+  "vanilla_heldout_pct": 18.4,
+  "v1_4_heldout_pct": 57.7,
+  "v1_4_train_pct": 63.9,
+  "vanilla_total_heldout_passed": 36,
+  "vanilla_total_heldout": 196,
+  "v1_4_total_heldout_passed": 113,
+  "v1_4_total_heldout": 196,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 5,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 370.9,
+  "avg_verifier_pool_size": 383.6,
   "by_domain": {
     "string_parsing_path": {
       "tasks": 8,
@@ -44,11 +44,11 @@
       "ho_t": 11
     },
     "protocol_encoding": {
-      "tasks": 3,
+      "tasks": 4,
       "full_pass": 2,
-      "van_ho_p": 0,
-      "ho_p": 22,
-      "ho_t": 33
+      "van_ho_p": 10,
+      "ho_p": 32,
+      "ho_t": 44
     },
     "geometry_color_network": {
       "tasks": 1,
@@ -81,11 +81,11 @@
       "ho_t": 42
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 7,
+      "tasks": 8,
       "full_pass": 0,
-      "van_ho_p": 11,
-      "ho_p": 25,
-      "ho_t": 77
+      "van_ho_p": 21,
+      "ho_p": 35,
+      "ho_t": 88
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 2,
@@ -95,7 +95,7 @@
       "ho_t": 22
     }
   },
-  "total_elapsed_s": 1637.73,
+  "total_elapsed_s": 1809.26,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1900,6 +1900,100 @@
           },
           "expected": 314159,
           "error": "ValueError: Denominator cannot be zero"
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+      "package": "stdlib_mimetypes",
+      "domain": "protocol_encoding",
+      "signature": "def guess_type(url, strict=True):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 2,
+        "logical_depth_D": 1,
+        "line_count": 3,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 2,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 323,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 5,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [
+          "init"
+        ],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 4,
+          "counterexamples_added": 0,
+          "contrasting_cx_batches": 0,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.538333,
+              0.5,
+              1,
+              -114
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 2,
+            "work_total": 4,
+            "pool_passed": 323,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 171.53
+      },
+      "final_code": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    if not inited:\n        init()\n    parsed_url = urllib.parse.urlparse(url)\n    path = parsed_url.path\n    base, ext = posixpath.splitext(path)\n    if ext:\n        ext = ext[1:]\n    if ext in suffix_map:\n        mime_type = types_map.get(ext, None)\n        if mime_type is None and (not strict):\n            mime_type = common_types.get(ext, None)\n        return (mime_type, None)\n    return (None, None)",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 7,
+          "inputs": {
+            "url": "foo/bar/baz.txt",
+            "strict": true
+          },
+          "expected": {
+            "__type__": "tuple",
+            "items": [
+              "text/plain",
+              null
+            ]
+          },
+          "got": {
+            "__type__": "tuple",
+            "items": [
+              null,
+              null
+            ]
+          }
         }
       ],
       "final_pool_error": null
