@@ -1,0 +1,79 @@
+{
+  "fn_id": "SS_075_bottle_parse_date",
+  "package": "bottle",
+  "domain": "string_parsing_path",
+  "signature": "def parse_date(ims):",
+  "complexity": {
+    "ast_op_count_k": 7,
+    "frame_var_count_V": 2,
+    "logical_depth_D": 1,
+    "line_count": 5,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "cegis_round_1_llm",
+    "rounds_count": 2,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 82,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "FunctionType",
+      "datedate",
+      "datetime",
+      "timedelta",
+      "NamedTemporaryFile",
+      "format_exc",
+      "print_exc",
+      "normalize"
+    ],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 8,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -46
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 7,
+        "work_total": 7,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 108.28
+  },
+  "final_code": "from __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None",
+  "final_heldout_failures_sample": [],
+  "final_pool_error": null
+}

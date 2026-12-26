@@ -1,0 +1,753 @@
+{
+  "fn_id": "SS_075_bottle_parse_date",
+  "package": "bottle",
+  "task_node_id": "task::SS_075_bottle_parse_date",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 11
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::bottle",
+            "score": 0.987117
+          }
+        ],
+        "selected": [
+          "pkg::bottle"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_075_bottle_parse_date",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_075_bottle_parse_date",
+            "score": 0.827603
+          },
+          {
+            "node_id": "obs::SS_075_bottle_parse_date::train_io",
+            "score": 0.697594
+          }
+        ],
+        "selected": [
+          "task::SS_075_bottle_parse_date",
+          "ctx::SS_075_bottle_parse_date",
+          "obs::SS_075_bottle_parse_date::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::bottle",
+      "task::SS_075_bottle_parse_date",
+      "ctx::SS_075_bottle_parse_date",
+      "obs::SS_075_bottle_parse_date::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00658",
+      "latent://L_00656",
+      "latent://L_00659",
+      "latent://L_00662",
+      "latent://L_00655",
+      "latent://L_00654",
+      "latent://L_00660",
+      "latent://L_00661",
+      "latent://L_00663"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00658": 1.986804,
+      "latent://L_00656": 1.986804,
+      "latent://L_00659": 1.795673,
+      "latent://L_00662": 1.795673,
+      "latent://L_00655": 1.5625,
+      "latent://L_00654": 1.518045,
+      "latent://L_00660": 0.6875,
+      "latent://L_00661": 0.6875,
+      "latent://L_00663": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_075_bottle_parse_date::r0",
+        "latent_id": "latent://L_00657",
+        "entry_kind": "failed_draft_r0"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None\n```",
+    "latent_ids_used": [
+      "latent://L_00658",
+      "latent://L_00656",
+      "latent://L_00659",
+      "latent://L_00662",
+      "latent://L_00655",
+      "latent://L_00654",
+      "latent://L_00660",
+      "latent://L_00661",
+      "latent://L_00663"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00658": 1.986804,
+      "latent://L_00656": 1.986804,
+      "latent://L_00659": 1.795673,
+      "latent://L_00662": 1.795673,
+      "latent://L_00655": 1.5625,
+      "latent://L_00654": 1.518045,
+      "latent://L_00660": 0.6875,
+      "latent://L_00661": 0.6875,
+      "latent://L_00663": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        145,
+        0.686527
+      ],
+      [
+        145,
+        369,
+        0.686527
+      ],
+      [
+        369,
+        476,
+        0.58538
+      ],
+      [
+        476,
+        513,
+        0.58538
+      ],
+      [
+        513,
+        1040,
+        0.446287
+      ],
+      [
+        1040,
+        1108,
+        0.417423
+      ],
+      [
+        1108,
+        1117,
+        -0.374693
+      ],
+      [
+        1117,
+        1126,
+        -0.374693
+      ],
+      [
+        1352,
+        1360,
+        0.686527
+      ],
+      [
+        1360,
+        1368,
+        0.686527
+      ],
+      [
+        1368,
+        1376,
+        0.58538
+      ],
+      [
+        1376,
+        1384,
+        0.58538
+      ],
+      [
+        1384,
+        1392,
+        0.446287
+      ],
+      [
+        1392,
+        1400,
+        0.417423
+      ],
+      [
+        1400,
+        1407,
+        -0.374693
+      ],
+      [
+        1407,
+        1414,
+        -0.374693
+      ],
+      [
+        1414,
+        1421,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 4663.81,
+    "code": "from __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00656",
+          "latent://L_00655",
+          "latent://L_00654"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00656": 1.986804,
+          "latent://L_00655": 1.5625,
+          "latent://L_00654": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n        raise ValueError('Invalid date format')\n    return email.utils.mktime_tz(parsed_date)\n```",
+        "latent_ids_used": [
+          "latent://L_00656",
+          "latent://L_00655",
+          "latent://L_00654"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00656": 1.986804,
+          "latent://L_00655": 1.5625,
+          "latent://L_00654": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            242,
+            0.686527
+          ],
+          [
+            242,
+            769,
+            0.446287
+          ],
+          [
+            769,
+            837,
+            0.417423
+          ],
+          [
+            910,
+            918,
+            0.686527
+          ],
+          [
+            918,
+            926,
+            0.446287
+          ],
+          [
+            926,
+            934,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 4446.45,
+        "code": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n        raise ValueError('Invalid date format')\n    return email.utils.mktime_tz(parsed_date)",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 224,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 48,
+          "inputs": {
+            "ims": ""
+          },
+          "expected": null,
+          "error": "ValueError: Invalid date format"
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_075_bottle_parse_date::r0",
+        "negative_constraint_node": "neg::SS_075_bottle_parse_date::cegis_r0",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "cegis_cx_added_count": 3,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n        raise ValueError('Invalid date format')\n    return email.utils.mktime_tz(parsed_date)"
+        },
+        "node_update": {
+          "node_id": "task::SS_075_bottle_parse_date",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "parse_date",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "parsed_date",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00658",
+          "latent://L_00656",
+          "latent://L_00659",
+          "latent://L_00662",
+          "latent://L_00655",
+          "latent://L_00654",
+          "latent://L_00660",
+          "latent://L_00661",
+          "latent://L_00663"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00658": 1.986804,
+          "latent://L_00656": 1.986804,
+          "latent://L_00659": 1.795673,
+          "latent://L_00662": 1.795673,
+          "latent://L_00655": 1.5625,
+          "latent://L_00654": 1.518045,
+          "latent://L_00660": 0.6875,
+          "latent://L_00661": 0.6875,
+          "latent://L_00663": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_075_bottle_parse_date::r0",
+            "latent_id": "latent://L_00657",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None\n```",
+        "latent_ids_used": [
+          "latent://L_00658",
+          "latent://L_00656",
+          "latent://L_00659",
+          "latent://L_00662",
+          "latent://L_00655",
+          "latent://L_00654",
+          "latent://L_00660",
+          "latent://L_00661",
+          "latent://L_00663"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00658": 1.986804,
+          "latent://L_00656": 1.986804,
+          "latent://L_00659": 1.795673,
+          "latent://L_00662": 1.795673,
+          "latent://L_00655": 1.5625,
+          "latent://L_00654": 1.518045,
+          "latent://L_00660": 0.6875,
+          "latent://L_00661": 0.6875,
+          "latent://L_00663": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            145,
+            0.686527
+          ],
+          [
+            145,
+            369,
+            0.686527
+          ],
+          [
+            369,
+            476,
+            0.58538
+          ],
+          [
+            476,
+            513,
+            0.58538
+          ],
+          [
+            513,
+            1040,
+            0.446287
+          ],
+          [
+            1040,
+            1108,
+            0.417423
+          ],
+          [
+            1108,
+            1117,
+            -0.374693
+          ],
+          [
+            1117,
+            1126,
+            -0.374693
+          ],
+          [
+            1352,
+            1360,
+            0.686527
+          ],
+          [
+            1360,
+            1368,
+            0.686527
+          ],
+          [
+            1368,
+            1376,
+            0.58538
+          ],
+          [
+            1376,
+            1384,
+            0.58538
+          ],
+          [
+            1384,
+            1392,
+            0.446287
+          ],
+          [
+            1392,
+            1400,
+            0.417423
+          ],
+          [
+            1400,
+            1407,
+            -0.374693
+          ],
+          [
+            1407,
+            1414,
+            -0.374693
+          ],
+          [
+            1414,
+            1421,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 4663.81,
+        "code": "from __future__ import annotations\n\ndef parse_date(ims):\n    try:\n        parsed = email.utils.parsedate_tz(ims)\n        if parsed is None:\n            return None\n        return email.utils.mktime_tz(parsed)\n    except (ValueError, TypeError):\n        return None",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 7,
+        "train_total": 7,
+        "passed": 7,
+        "total": 7,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/bottle/bottle-0.13.5",
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 600,
+        "total": 600,
+        "counterexample": null,
+        "failures_count": 0
+      },
+      "on_demand_probe": {
+        "probed": 60,
+        "passed": 60,
+        "caught_loophole": false
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "parse_date",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "parsed_date",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:3:t3"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": true,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": true,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 1,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 8,
+    "solver_rescue_runs": 1,
+    "best_candidate_retained": false,
+    "best_candidate": {
+      "rank": [
+        1.0,
+        1.0,
+        1,
+        -46
+      ],
+      "round": 1,
+      "source": "llm_round",
+      "work_passed": 7,
+      "work_total": 7,
+      "pool_passed": 600,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_075_bottle_parse_date",
+    "designation": "node",
+    "super_node_id": "pkg::bottle",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_075_bottle_parse_date",
+      "obs::SS_075_bottle_parse_date::train_io",
+      "hyp::SS_075_bottle_parse_date::r0",
+      "obs::SS_075_bottle_parse_date::cegis_batch_1_r0",
+      "neg::SS_075_bottle_parse_date::cegis_r0",
+      "solver::SS_075_bottle_parse_date::r0",
+      "neg::SS_075_bottle_parse_date::unsat_r0",
+      "solver::SS_075_bottle_parse_date::r0_rev1"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      -0.14211,
+      0.073329,
+      -0.014463,
+      -0.097626,
+      0.075798,
+      -0.059447,
+      0.010147,
+      0.143125,
+      0.164328,
+      0.028384,
+      -0.102686,
+      -0.083405,
+      0.052447,
+      0.012472,
+      -0.082853,
+      0.054894,
+      -0.068826,
+      -0.029851,
+      -0.110258,
+      -0.178609,
+      0.088009,
+      -0.039748,
+      -0.265382,
+      -0.108949,
+      -0.060524,
+      0.01514,
+      0.064654,
+      -0.109415,
+      -0.145724,
+      0.028985,
+      -0.024718,
+      0.119812,
+      -0.014581,
+      0.029919,
+      -0.045327,
+      -0.089284,
+      0.094287,
+      0.116964,
+      0.490667,
+      -0.101653,
+      -0.004648,
+      -0.014098,
+      -0.087456,
+      0.191038,
+      -0.011554,
+      -0.053599,
+      0.088845,
+      -0.048497,
+      -0.33107,
+      -0.024069,
+      0.030803,
+      -0.008689,
+      -0.105301,
+      -0.081909,
+      0.025803,
+      0.184969,
+      0.017091,
+      -0.13379,
+      -0.172025,
+      -0.096566,
+      -0.241781,
+      0.02546,
+      -0.186337,
+      0.145256
+    ],
+    "certainty_u": 0.98,
+    "certainty_f": 0.9924594402702202,
+    "rung_band": 0,
+    "blast_radius": 0.0,
+    "mismatch_tension": 0.35,
+    "mismatch_count": 1,
+    "translator_archetype": "shared_code_archetype",
+    "differentiated": false,
+    "stack_entry_hashes": [
+      "843032793bd28b42d849dc487595f8521f46aec5b80e6be96cd458fa2621551b",
+      "bb57d005343cee15170ee4d5f6e1b49289cdc33ee02e26e66ca5e03681b3336f"
+    ],
+    "anchor_summary": "def parse_date(ims):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}
