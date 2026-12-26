@@ -54,5 +54,40 @@
     "any_unsat": true,
     "any_ambiguous": false,
     "cache_hit": false
+  },
+  "split::e4e3d257137a40ae1069d6e7c5d50f873ee3eb4392023e4ea744a894be35d132": {
+    "reports": [
+      {
+        "qualname": "edit",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 18,
+        "branch_count": 4,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 20
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        else:\n            return edited_text\n"
+  },
+  "split::4319ecf17f0dae93f707b27c3aa81d7bf262b29a8f023ad1e9747b9adb020b29": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_file.seek(0)\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text"
+  },
+  "split::21af1932e0c04bb9a0123f8b12635c46befebc123950d63e7e40378d1e7d7509": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text"
   }
 }

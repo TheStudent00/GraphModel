@@ -482,5 +482,168 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "82b96118a9cefb089fbb1f1cdbfbb370486d15ae0f0622052b88635859d7f76e": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text\n```",
+    "latent_ids_used": [
+      "latent://L_01231",
+      "latent://L_01237",
+      "latent://L_01240",
+      "latent://L_01229",
+      "latent://L_01232",
+      "latent://L_01238",
+      "latent://L_01241",
+      "latent://L_01234",
+      "latent://L_01228",
+      "latent://L_01227",
+      "latent://L_01233",
+      "latent://L_01235"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01231": 1.986804,
+      "latent://L_01237": 1.986804,
+      "latent://L_01240": 1.986804,
+      "latent://L_01229": 1.986804,
+      "latent://L_01232": 1.795673,
+      "latent://L_01238": 1.795673,
+      "latent://L_01241": 1.795673,
+      "latent://L_01234": 1.795673,
+      "latent://L_01228": 1.5625,
+      "latent://L_01227": 1.518045,
+      "latent://L_01233": 0.6875,
+      "latent://L_01235": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        121,
+        0.686527
+      ],
+      [
+        121,
+        224,
+        0.686527
+      ],
+      [
+        224,
+        327,
+        0.686527
+      ],
+      [
+        327,
+        608,
+        0.686527
+      ],
+      [
+        608,
+        683,
+        0.58538
+      ],
+      [
+        683,
+        758,
+        0.58538
+      ],
+      [
+        758,
+        833,
+        0.58538
+      ],
+      [
+        833,
+        859,
+        0.58538
+      ],
+      [
+        859,
+        1053,
+        0.446287
+      ],
+      [
+        1053,
+        1299,
+        0.417423
+      ],
+      [
+        1299,
+        1308,
+        -0.374693
+      ],
+      [
+        1529,
+        1537,
+        0.686527
+      ],
+      [
+        1537,
+        1545,
+        0.686527
+      ],
+      [
+        1545,
+        1553,
+        0.686527
+      ],
+      [
+        1553,
+        1561,
+        0.686527
+      ],
+      [
+        1561,
+        1569,
+        0.58538
+      ],
+      [
+        1569,
+        1577,
+        0.58538
+      ],
+      [
+        1577,
+        1585,
+        0.58538
+      ],
+      [
+        1585,
+        1593,
+        0.58538
+      ],
+      [
+        1593,
+        1601,
+        0.446287
+      ],
+      [
+        1601,
+        1609,
+        0.417423
+      ],
+      [
+        1609,
+        1616,
+        -0.374693
+      ],
+      [
+        1616,
+        1623,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 21608.51,
+    "code": "from __future__ import annotations\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    with io.StringIO(text) as temp_file:\n        temp_filename = f'temp{extension}'\n        with open(temp_filename, 'w') as f:\n            f.write(temp_file.read())\n        if editor:\n            os.system(f'{editor} {temp_filename}')\n        else:\n            os.system(f'nano {temp_filename}')\n        with open(temp_filename, 'r') as f:\n            edited_text = f.read()\n        os.remove(temp_filename)\n        if edited_text == text:\n            return None\n        return edited_text",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
