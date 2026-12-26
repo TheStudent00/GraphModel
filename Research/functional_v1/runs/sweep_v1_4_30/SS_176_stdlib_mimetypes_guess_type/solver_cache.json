@@ -1,0 +1,31 @@
+{
+  "split::8c5e9f8c1b9f88e828e399203e910808e3d12ba5781ce616e576de6a05b75f3b": {
+    "reports": [
+      {
+        "qualname": "guess_type",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 14,
+        "branch_count": 4,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 16
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef guess_type(url, strict=True):\n    if not inited:\n        init()\n    parsed_url = urllib.parse.urlparse(url)\n    path = parsed_url.path\n    base, ext = posixpath.splitext(path)\n    if ext:\n        ext = ext[1:]\n    if ext in suffix_map:\n        mime_type = types_map.get(ext, None)\n        if mime_type is None and (not strict):\n            mime_type = common_types.get(ext, None)\n        return (mime_type, None)\n    return (None, None)\n"
+  },
+  "rung0_struct_v14::91ba19aa17bee9a42d7d7389338c03e265e95db9e4be899420678b0bd2939697": {
+    "ok": false,
+    "fn_name": "guess_type",
+    "error": "unsupported_output_type:list",
+    "seam_reports": []
+  }
+}
