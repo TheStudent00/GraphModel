@@ -41,5 +41,60 @@
       "regex__ansi_re_match",
       "regex__ansi_re_sub_empty"
     ]
+  },
+  "llm_seam_v13::cf5330ea0de4f453963b0dad18a0fdb46aba3adc2fb7e833325387f1449119ee": {
+    "ok": false,
+    "fn_name": "_truncate_visible",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "visible_len",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:2:t2",
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      },
+      {
+        "var": "prefix",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "llm_seam_v13::e570d3105949f63c51c20d22a46a299bc4afbad470b28a5610b7f11a3fd68523": {
+    "ok": true,
+    "fn_name": "_truncate_visible",
+    "composed_code": "def _truncate_visible(text, n):\n    visible_len = (0 if (text in f\"{n},{n}\") else n)\n    return visible_len",
+    "seam_reports": [
+      {
+        "var": "visible_len",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(0 if (text in f\"{n},{n}\") else n)",
+        "python_code": "def _truncate_visible__visible_len(text, n):\n    return 0 if text in f'{n},{n}' else n",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": false,
+    "cache_hit": false
   }
 }
