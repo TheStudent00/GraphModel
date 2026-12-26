@@ -4,5 +4,43 @@
     "hoisted_sub_nodes": [],
     "control_flow_factored": false,
     "transformed_src": "from __future__ import annotations\n\ndef _hash_algorithm(numerator, denominator):\n    if denominator == 0:\n        return 0\n    result = abs(numerator) // abs(denominator)\n    if result > _PyHASH_INF:\n        result = _PyHASH_INF\n    return hash(result) % _PyHASH_MODULUS"
+  },
+  "rung0_tmpl::d79d66319c4a314eb6619835edb211654d562bf5d87407fa3ca1001764650371": {
+    "ok": true,
+    "fn_name": "_hash_algorithm",
+    "mode": "primitive",
+    "output_type": "int",
+    "templates": [],
+    "template_order": [],
+    "param_types": [
+      [
+        "numerator",
+        "int"
+      ],
+      [
+        "denominator",
+        "int"
+      ]
+    ],
+    "seam_reports": [
+      {
+        "seam_name": "result",
+        "kind": "return",
+        "template": null,
+        "col_idx": null,
+        "status": "UNSAT",
+        "engine_used": "Z3_BRAHMA_CEGIS",
+        "survivor_count": 0,
+        "survivors": [],
+        "unsat_core": [
+          "trace:6:t6"
+        ],
+        "distinguishing_witness": null,
+        "distinguishing_outputs": null,
+        "cegis_forall_verified": false,
+        "elapsed_ms": 188.791,
+        "stratum": "2b_unsat"
+      }
+    ]
   }
 }
