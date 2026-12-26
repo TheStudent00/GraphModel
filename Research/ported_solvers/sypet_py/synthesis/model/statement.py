@@ -85,6 +85,7 @@ class Statement:
         self.is_operator: bool = False
         self.operator_template: str = ""
         self.is_constructor: bool = False
+        self.py_call_target: str = ""
 
     def getId(self) -> int:
         return self._id
@@ -297,7 +298,9 @@ class Statement:
             return f"{lhs_prefix}{arg_names[0]}.{self._name}\n"
 
         if self.is_constructor or self._name.startswith("new "):
-            cls_name = self._name[4:] if self._name.startswith("new ") else self._clazz
+            cls_name = self.py_call_target or (
+                self._name[4:] if self._name.startswith("new ") else self._clazz
+            )
             args_str = ", ".join(arg_names)
             return f"{lhs_prefix}{cls_name}({args_str})\n"
 
@@ -307,8 +310,9 @@ class Statement:
 
         if self.is_module_fn or self._is_static:
             args_str = ", ".join(arg_names)
-            if self._clazz:
-                return f"{lhs_prefix}{self._clazz}.{self._name}({args_str})\n"
+            target = self.py_call_target or self._clazz
+            if target:
+                return f"{lhs_prefix}{target}.{self._name}({args_str})\n"
             return f"{lhs_prefix}{self._name}({args_str})\n"
 
         if len(arg_names) == 0:

@@ -274,7 +274,7 @@ class LIAInequality(object):
             op = '>='
         elif op == '<':
             normalized = normalized + LIAExpression({1:-1})
-            op = '>='
+            op = '<='
 
         if op in [ '=', 'eq' ]:
             return (c, (None, normalized, None))
@@ -357,7 +357,7 @@ def solve_inequalities_one_outvar(model, outvar, inequalities, syn_ctx):
     if len(ubs) > 0:
         tightest_ub = min(ubs, key=lambda a: a[1].eval(model) / a[0])
         if tightest_ub is not None:
-            coeff = tighest_ub[0]
+            coeff = tightest_ub[0]
             rhs = tightest_ub[1].to_expr(syn_ctx)
             if coeff == 1:
                 return [ rhs ]

@@ -20,6 +20,18 @@ from ..petrinet.util import fresh_abstract, fresh_id, fresh_type, replace_id, va
 from ..synquid.program import add_variable, is_bound, lookup_symbol
 from ..synquid.type import add_true, all_arg_types, last_type, shape, stype_substitute, type_vars_of
 from ..synquid.util import remove_last
+import re
+
+_INST_SUFFIX_RE = re.compile(r"_\d+$")
+
+
+def _strip_inst_suffix(env: Environment, name_mapping: Dict[Id, Id], sym: Id) -> Id:
+    """Strip numeric instance suffixes like `fst_0` without corrupting snake_case Python names like `str_len`."""
+    if sym in name_mapping or sym in env.symbols:
+        return sym
+    if _INST_SUFFIX_RE.search(sym):
+        return _INST_SUFFIX_RE.sub("", sym)
+    return sym
 from ..types.abstract import ABottom, ADatatypeT, AFunctionT, AScalar, ATypeVarT, AbstractSkeleton
 from ..types.common import Id
 from ..types.environment import Environment
@@ -163,7 +175,7 @@ def propagate(st: SolverState, env: Environment, prog: RProgram, upstream: Abstr
         if not is_bot(upstream):
             propagate(st, env, Program(PSymbol("x"), ANY_T), upstream)
         write_log(st, 3, "propagate", f"propagate {upstream} into PApp {c.fun}")
-        t = find_symbol(st, env, remove_last("_", c.fun))
+        t = find_symbol(st, env, _strip_inst_suffix(env, st.name_mapping, c.fun))
         closed_args = [shape(a.type_of) for a in c.args]
         arg_concs = [to_abstract_type(ca) for ca in closed_args]
         abs_fun = to_abstract_type(shape(t))
@@ -200,7 +212,7 @@ def bottom_up_check(st: SolverState, env: Environment, prog: RProgram) -> RProgr
     """1-to-1 port of HooglePlus.Refinement.bottomUpCheck."""
     c = prog.content
     if isinstance(c, PSymbol):
-        sym_p = remove_last("_", c.name)
+        sym_p = _strip_inst_suffix(env, st.name_mapping, c.name)
         name = replace_id(HO_POSTFIX, "", st.name_mapping.get(sym_p, sym_p))
         t = find_symbol(st, env, name)
         return Program(PSymbol(c.name), t)
@@ -213,7 +225,7 @@ def bottom_up_check(st: SolverState, env: Environment, prog: RProgram) -> RProgr
                 return checked_arg
             checked_args.append(checked_arg)
 
-        t = find_symbol(st, env, remove_last("_", c.fun))
+        t = find_symbol(st, env, _strip_inst_suffix(env, st.name_mapping, c.fun))
         arg_vars = [shape(at) for at in all_arg_types(t)]
         checked_arg_tys = [shape(ca.type_of) for ca in checked_args]
         for actual_ty, expected_ty in zip(checked_arg_tys, arg_vars):

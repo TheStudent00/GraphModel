@@ -40,6 +40,7 @@ class CustomMethod:
     py_callable: Optional[Callable[..., Any]] = None
     py_module: str = ""
     py_qualname: str = ""
+    py_call_target: str = ""
     is_builtin_fn: bool = False
     is_module_fn: bool = False
     is_property: bool = False

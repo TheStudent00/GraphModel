@@ -323,6 +323,7 @@ class TestHooglePlusPy(unittest.TestCase):
             exec_namespace=ns,
             symbol_templates=tmpls,
             worked_io=worked,
+            coverage=cov,
         )
         res = synthesize_python_api(
             prob,
@@ -362,6 +363,7 @@ class TestHooglePlusPy(unittest.TestCase):
             exec_namespace=ns7,
             symbol_templates=tmpls7,
             worked_io=[((1, 2, 3, 4, 5, 6, 7), 28), ((10, 0, 1, 2, 3, 4, 5), 25)],
+            coverage=cov7,
         )
         res7 = synthesize_python_api(
             prob7,

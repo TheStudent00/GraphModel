@@ -375,6 +375,60 @@ class TestSyPetPythonPort(unittest.TestCase):
         exec(code_pair.val0, ns)
         self.assertEqual(ns[code_pair.val1], [10, 20, 30])
 
+    def test_8_unannotated_dynamic_probe_and_urllib_stdlib_chain(self) -> None:
+        # Unannotated Python helper probed dynamically via sample_values_by_type + stdlib urllib.parse.quote
+        def strip_slashes(s):
+            return s.strip("/")
+
+        hv = PythonReflectionHarvester(PseudoCoupCoverageRecorder())
+        extra = hv.harvest_callable(
+            strip_slashes,
+            name="strip_slashes",
+            declared_class="",
+            module_name="",
+            is_static=True,
+            is_module_fn=True,
+            py_call_target="",
+            sample_values_by_type={"str": ["/hello world/"]},
+            kind="unannotated_fn",
+        )
+        extra.extend(
+            hv.harvest_callable(
+                urllib.parse.quote,
+                name="quote",
+                declared_class="urllib_parse",
+                module_name="urllib_parse",
+                is_static=True,
+                is_module_fn=True,
+                py_call_target="urllib_parse",
+                explicit_params=["str"],
+                explicit_ret="str",
+                kind="stdlib_function",
+            )
+        )
+        qb = Benchmark(
+            id=105,
+            methodName="clean_and_quote_path",
+            srcTypes=["str"],
+            paramNames=["raw"],
+            tgtType="str",
+            test_cases=[
+                {"inputs": {"raw": "/hello world/"}, "expected": "hello%20world"},
+                {"inputs": {"raw": "///a b///"}, "expected": "a%20b"},
+            ],
+            exec_namespace={"strip_slashes": strip_slashes, "urllib_parse": urllib.parse},
+        )
+        rep = Experiment.synthesize_benchmark(
+            qb,
+            extra_methods=extra,
+            low=3,
+            max_timeline=4,
+            timeout_ms=20000.0,
+        )
+        self.assertTrue(rep.solved, f"Failed unannotated + urllib.parse.quote synthesis: {rep}")
+        self.assertIn("strip_slashes", rep.solution_body)
+        self.assertIn("urllib_parse.quote", rep.solution_body)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

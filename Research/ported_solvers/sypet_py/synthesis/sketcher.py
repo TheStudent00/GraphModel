@@ -199,5 +199,6 @@ class Sketcher:
         s2.is_operator = meth.is_operator
         s2.operator_template = meth.operator_template
         s2.is_constructor = meth.isConstructor()
+        s2.py_call_target = meth.py_call_target
         s2.setLhs(vf.getDefVar(s2.getRetType()))
         self.stmts.append(s2)

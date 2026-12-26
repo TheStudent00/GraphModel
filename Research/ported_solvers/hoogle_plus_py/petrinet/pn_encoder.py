@@ -196,10 +196,15 @@ def set_initial_state(st: EncodeState, inputs: Sequence[AbstractSkeleton], place
 
 def set_final_state(st: EncodeState, ret: AbstractSkeleton, places: Sequence[AbstractSkeleton]) -> None:
     """1-to-1 port of PetriNet.PNEncoder.setFinalState."""
+    z3 = _z3()
+    assert st.z3env is not None
     loc = st.loc
     if (ret, loc) in st.place2variable:
         ret_var = find_variable("place2variable", (ret, loc), st.place2variable)
         st.final_constraints.append(ret_var == 1)
+    else:
+        # Target place has zero connected transitions -> unreachable, force UNSAT so solver generalizes to next return_typ
+        st.final_constraints.append(z3.BoolVal(False, ctx=st.z3env.context))
     for p in places:
         if p != ret:
             t_var = find_variable("place2variable", (p, loc), st.place2variable)

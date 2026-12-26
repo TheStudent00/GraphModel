@@ -519,15 +519,21 @@ def do_refine(rs: RefineStrategy) -> bool:
 
 
 def recover_names(mapping: Dict[Id, Id], prog: Program) -> Program:
-    """1-to-1 port of PetriNet.PNSolver.recoverNames."""
+    """1-to-1 port of PetriNet.PNSolver.recoverNames (preserving Python snake_case identifiers)."""
+    import re
+
+    def _clean(sym: Id) -> Id:
+        if sym in mapping:
+            raw = mapping[sym]
+        else:
+            raw = re.sub(r"_\d+$", "", sym)
+        return replace_id(HO_POSTFIX, "", raw)
+
     c = prog.content
     if isinstance(c, PSymbol):
-        raw = mapping.get(c.name, c.name)
-        return Program(PSymbol(replace_id(HO_POSTFIX, "", remove_last("_", raw))), prog.type_of)
+        return Program(PSymbol(_clean(c.name)), prog.type_of)
     if isinstance(c, PApp):
-        raw = mapping.get(c.fun, c.fun)
-        fun_p = replace_id(HO_POSTFIX, "", remove_last("_", raw))
-        return Program(PApp(fun_p, tuple(recover_names(mapping, a) for a in c.args)), prog.type_of)
+        return Program(PApp(_clean(c.fun), tuple(recover_names(mapping, a) for a in c.args)), prog.type_of)
     if isinstance(c, PFun):
         return Program(PFun(c.arg, recover_names(mapping, c.body)), prog.type_of)
     return prog
