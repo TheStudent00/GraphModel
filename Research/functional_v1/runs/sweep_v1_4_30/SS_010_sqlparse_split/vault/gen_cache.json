@@ -58,5 +58,78 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "6def31a69c3f25a82175ad276aa09178090f23f3c42bf2245695f12cda10f2ba": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"statements\",\n      \"inputs\": {\n        \"sql\": \"str\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"str_rsplit_right\"\n      ],\n      \"literals\": [\";\"],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"sql\": \"grant foo to user1@`myhost`; grant bar to user1@`myhost`;\"\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \" grant bar to user1@`myhost`\"]\n        }\n      ]\n    },\n    {\n      \"var\": \"stripped_statements\",\n      \"inputs\": {\n        \"statements\": \"list\",\n        \"strip_semicolon\": \"bool\"\n      },\n      \"output_type\": \"list\",\n      \"ops\": [\n        \"if_else_str\",\n        \"str_strip\"\n      ],\n      \"literals\": [true, false],\n      \"max_ops\": 2,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"statements\": [\"grant foo to user1@`myhost`\", \" grant bar to user1@`myhost`\"],\n            \"strip_semicolon\": false\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \" grant bar to user1@`myhost`\"]\n        },\n        {\n          \"inputs\": {\n            \"statements\": [\"grant foo to user1@`myhost`\", \" grant bar to user1@`myhost`\"],\n            \"strip_semicolon\": true\n          },\n          \"expected\": [\"grant foo to user1@`myhost`\", \" grant bar to user1@`myhost`\"]\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"stripped_statements\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00852",
+      "latent://L_00850",
+      "latent://L_00853",
+      "latent://L_00849",
+      "latent://L_00848"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00852": 1.986804,
+      "latent://L_00850": 1.986804,
+      "latent://L_00853": 1.795673,
+      "latent://L_00849": 1.5625,
+      "latent://L_00848": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        145,
+        0.686527
+      ],
+      [
+        145,
+        463,
+        0.686527
+      ],
+      [
+        463,
+        566,
+        0.58538
+      ],
+      [
+        566,
+        733,
+        0.446287
+      ],
+      [
+        733,
+        882,
+        0.417423
+      ],
+      [
+        1145,
+        1153,
+        0.686527
+      ],
+      [
+        1153,
+        1161,
+        0.686527
+      ],
+      [
+        1161,
+        1169,
+        0.58538
+      ],
+      [
+        1169,
+        1177,
+        0.446287
+      ],
+      [
+        1177,
+        1185,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 30648.91
   }
 }
