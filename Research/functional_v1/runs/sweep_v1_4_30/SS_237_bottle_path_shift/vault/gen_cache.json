@@ -131,5 +131,253 @@
       ]
     ],
     "elapsed_ms": 23844.73
+  },
+  "deb99c539d59b3de964d9ab8e53663c6d0eee471e3e8643709065193464a1954": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"shifted_path_info\",\n      \"inputs\": {\n        \"script_name\": \"str\",\n        \"path_info\": \"str\",\n        \"shift\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_rsplit_right\",\n        \"str_join\"\n      ],\n      \"literals\": [1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"hello world\",\n            \"shift\": 1\n          },\n          \"expected\": \"/hello world/hello world\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"foo/bar/baz.py\",\n            \"shift\": 1\n          },\n          \"expected\": \"/hello world/foo\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"https://example.com/a/b?x=1\",\n            \"shift\": 1\n          },\n          \"expected\": \"/hello world/https:\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"a-b_c\",\n            \"shift\": 1\n          },\n          \"expected\": \"/hello world/a-b_c\"\n        }\n      ]\n    },\n    {\n      \"var\": \"shifted_script_name\",\n      \"inputs\": {\n        \"script_name\": \"str\",\n        \"path_info\": \"str\",\n        \"shift\": \"int\"\n      },\n      \"output_type\": \"str\",\n      \"ops\": [\n        \"str_rsplit_right\",\n        \"str_join\"\n      ],\n      \"literals\": [1],\n      \"max_ops\": 3,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"hello world\",\n            \"shift\": 1\n          },\n          \"expected\": \"/\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"foo/bar/baz.py\",\n            \"shift\": 1\n          },\n          \"expected\": \"/bar/baz.py\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"https://example.com/a/b?x=1\",\n            \"shift\": 1\n          },\n          \"expected\": \"//example.com/a/b?x=1\"\n        },\n        {\n          \"inputs\": {\n            \"script_name\": \"hello world\",\n            \"path_info\": \"a-b_c\",\n            \"shift\": 1\n          },\n          \"expected\": \"/\"\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"(shifted_path_info, shifted_script_name)\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01255",
+      "latent://L_01253",
+      "latent://L_01258",
+      "latent://L_01256",
+      "latent://L_01259",
+      "latent://L_01252",
+      "latent://L_01251",
+      "latent://L_01257"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01255": 1.986804,
+      "latent://L_01253": 1.986804,
+      "latent://L_01258": 1.986804,
+      "latent://L_01256": 1.795673,
+      "latent://L_01259": 1.795673,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045,
+      "latent://L_01257": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        124,
+        0.686527
+      ],
+      [
+        124,
+        397,
+        0.686527
+      ],
+      [
+        397,
+        416,
+        0.686527
+      ],
+      [
+        416,
+        497,
+        0.58538
+      ],
+      [
+        497,
+        544,
+        0.58538
+      ],
+      [
+        544,
+        1071,
+        0.446287
+      ],
+      [
+        1071,
+        1211,
+        0.417423
+      ],
+      [
+        1211,
+        1220,
+        -0.374693
+      ],
+      [
+        1520,
+        1528,
+        0.686527
+      ],
+      [
+        1528,
+        1536,
+        0.686527
+      ],
+      [
+        1536,
+        1544,
+        0.686527
+      ],
+      [
+        1544,
+        1552,
+        0.58538
+      ],
+      [
+        1552,
+        1560,
+        0.58538
+      ],
+      [
+        1560,
+        1568,
+        0.446287
+      ],
+      [
+        1568,
+        1576,
+        0.417423
+      ],
+      [
+        1576,
+        1583,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 46193.75
+  },
+  "443c6aeae4d8e58d7f6eb4379b65eda9033abe4c1b3614b53259cf478093eeea": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script = '/'.join(script_parts[:-shift])\n        shifted_path = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path = '/'.join(path_parts[:-shift])\n        shifted_script = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script = script_name\n        shifted_path = path_info\n    return (shifted_script, shifted_path)\n```",
+    "latent_ids_used": [
+      "latent://L_01255",
+      "latent://L_01253",
+      "latent://L_01258",
+      "latent://L_01256",
+      "latent://L_01259",
+      "latent://L_01252",
+      "latent://L_01251",
+      "latent://L_01257",
+      "latent://L_01260",
+      "latent://L_01261"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01255": 1.986804,
+      "latent://L_01253": 1.986804,
+      "latent://L_01258": 1.986804,
+      "latent://L_01256": 1.795673,
+      "latent://L_01259": 1.795673,
+      "latent://L_01252": 1.5625,
+      "latent://L_01251": 1.518045,
+      "latent://L_01257": 0.6875,
+      "latent://L_01260": 0.6875,
+      "latent://L_01261": 0.6875
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        125,
+        0.686527
+      ],
+      [
+        125,
+        398,
+        0.686527
+      ],
+      [
+        398,
+        417,
+        0.686527
+      ],
+      [
+        417,
+        498,
+        0.58538
+      ],
+      [
+        498,
+        545,
+        0.58538
+      ],
+      [
+        545,
+        1072,
+        0.446287
+      ],
+      [
+        1072,
+        1212,
+        0.417423
+      ],
+      [
+        1212,
+        1221,
+        -0.374693
+      ],
+      [
+        1221,
+        1230,
+        -0.374693
+      ],
+      [
+        1368,
+        1376,
+        0.686527
+      ],
+      [
+        1376,
+        1384,
+        0.686527
+      ],
+      [
+        1384,
+        1392,
+        0.686527
+      ],
+      [
+        1392,
+        1400,
+        0.58538
+      ],
+      [
+        1400,
+        1408,
+        0.58538
+      ],
+      [
+        1408,
+        1416,
+        0.446287
+      ],
+      [
+        1416,
+        1424,
+        0.417423
+      ],
+      [
+        1424,
+        1431,
+        -0.374693
+      ],
+      [
+        1431,
+        1438,
+        -0.374693
+      ],
+      [
+        1438,
+        1445,
+        -0.374693
+      ]
+    ],
+    "elapsed_ms": 14525.81,
+    "code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    script_parts = script_name.split('/')\n    path_parts = path_info.split('/')\n    shift = min(shift, len(script_parts) - 1, len(path_parts))\n    if shift > 0:\n        shifted_script = '/'.join(script_parts[:-shift])\n        shifted_path = '/'.join(script_parts[-shift:] + path_parts)\n    elif shift < 0:\n        shift = -shift\n        shifted_path = '/'.join(path_parts[:-shift])\n        shifted_script = '/'.join(script_parts + path_parts[-shift:])\n    else:\n        shifted_script = script_name\n        shifted_path = path_info\n    return (shifted_script, shifted_path)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
