@@ -42,10 +42,17 @@ class PetrinetEncoding:
     activity_decay: float = 0.95
     dynamic_activity: bool = False
 
-    def __init__(self, p: PetriNet, init_place: List[Place], tgt: Place) -> None:
+    def __init__(
+        self,
+        p: PetriNet,
+        init_place: List[Place],
+        tgt: Place,
+        allow_unused_inputs: bool = False,
+    ) -> None:
         self.petrinet: PetriNet = p
         self.inits: List[Place] = list(init_place)
         self.goal: Place = tgt
+        self.allow_unused_inputs: bool = bool(allow_unused_inputs)
 
         self.functionMap_vars: Dict[Pair[Transition, int], Variable] = {}
         self.placeMap_vars: Dict[Trio[Place, int, int], Variable] = {}
@@ -213,6 +220,15 @@ class PetrinetEncoding:
         for p in self.petrinet.getPlaces():
             if p.getId() == "void":
                 continue
+            if self.allow_unused_inputs:
+                # Python optional/unused-parameter mode: require goal place to hold >= 1 token
+                # without forcing unused parameter places to be drained to 0.
+                if p == self.goal:
+                    var0 = self.placeMap_vars[Trio(p, tick_stop, 0)]
+                    self.problem_constraints.append(
+                        Constraint([var0], None, ConstraintType.EQ, 0, EncodingType.GOAL)
+                    )
+                continue
             for token_num in range(p.getMaxToken()):
                 trio = Trio(p, tick_stop, token_num)
                 var = self.placeMap_vars[trio]
@@ -241,19 +257,20 @@ class PetrinetEncoding:
                 Constraint(constraint, coefficients, ConstraintType.GEQ, 0, EncodingType.INIT)
             )
 
-        # Fire at least one transition for each non-void input type.
-        seen_inits: Set[Place] = set()
-        for init_place in self.inits:
-            if init_place.getId() == "void" or init_place in seen_inits:
-                continue
-            seen_inits.add(init_place)
-            constraint = []
-            for t in init_place.getPostset():
-                for tick in range(self.maxTimeline):
-                    constraint.append(self.functionMap_vars[Pair(t, tick)])
-            self.problem_constraints.append(
-                Constraint(constraint, None, ConstraintType.GEQ, 1, EncodingType.INIT)
-            )
+        # Fire at least one transition for each non-void input type (strict upstream mode).
+        if not self.allow_unused_inputs:
+            seen_inits: Set[Place] = set()
+            for init_place in self.inits:
+                if init_place.getId() == "void" or init_place in seen_inits:
+                    continue
+                seen_inits.add(init_place)
+                constraint = []
+                for t in init_place.getPostset():
+                    for tick in range(self.maxTimeline):
+                        constraint.append(self.functionMap_vars[Pair(t, tick)])
+                self.problem_constraints.append(
+                    Constraint(constraint, None, ConstraintType.GEQ, 1, EncodingType.INIT)
+                )
 
         # Void constraints — increase max void-originating transitions on demand.
         if self.petrinet.containsNode("void"):

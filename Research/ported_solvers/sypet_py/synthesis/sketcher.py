@@ -24,6 +24,7 @@ class Sketcher:
         vals: List[Pair[str, str]],
         ret: str,
         target_lang: str = "python",
+        allow_unused_params: bool = False,
     ) -> None:
         self.stmts: List[Statement] = []
         self.templates: List[str] = list(tps)
@@ -32,6 +33,7 @@ class Sketcher:
         self.solver: Optional[SketchSolver] = None
         self.blocked: bool = False
         self.target_lang: str = target_lang
+        self.allow_unused_params: bool = bool(allow_unused_params)
 
     def fillHoles(self) -> str:
         if self.blocked:
@@ -134,6 +136,7 @@ class Sketcher:
 
         rows: List[Hole] = []
         cols: List[DefVar] = []
+        is_arg_col: List[bool] = []
         vars_list: List[Variable] = []
 
         index_map: Dict[int, int] = {}
@@ -146,6 +149,7 @@ class Sketcher:
                 if lhs.getType() == "void" or st.getName() == "return":
                     continue
                 cols.append(lhs)
+                is_arg_col.append(st.isArg())
                 index_map[id(lhs)] = idx
 
         cnt = 0
@@ -164,7 +168,15 @@ class Sketcher:
                     vars_list.append(v)
                     cnt += 1
 
-        self.solver = SketchSolver(variable_matrix, vars_list, cnt, len(rows), len(cols))
+        self.solver = SketchSolver(
+            variable_matrix,
+            vars_list,
+            cnt,
+            len(rows),
+            len(cols),
+            allow_unused_params=self.allow_unused_params,
+            is_arg_col=is_arg_col,
+        )
         return self.solver.createSketch()
 
     def _handle_hunter_method(

@@ -18,12 +18,18 @@ class SketchSolver:
         var_num: int,
         row_num: int,
         col_num: int,
+        allow_unused_params: bool = False,
+        is_arg_col: Optional[List[bool]] = None,
     ) -> None:
         self.variable_matrix: List[List[Optional[Variable]]] = matrix
         self.n_vars: int = int(var_num)
         self.rows: int = int(row_num)
         self.columns: int = int(col_num)
         self.variable_list: List[Variable] = list(v_list)
+        self.allow_unused_params: bool = bool(allow_unused_params)
+        self.is_arg_col: List[bool] = (
+            list(is_arg_col) if is_arg_col is not None else [False] * int(col_num)
+        )
         self.solver: Optional[Z3PBSolver] = None
 
     def createSketch(self) -> bool:
@@ -49,8 +55,10 @@ class SketchSolver:
             except ContradictionException:
                 return False
 
-        # Column constraints: primitive DefVar maps to exactly one hole; non-primitive to at least one
+        # Column constraints: intermediate DefVars must be used; input params optional when allow_unused_params=True
         for j in range(self.columns):
+            if self.allow_unused_params and j < len(self.is_arg_col) and self.is_arg_col[j]:
+                continue
             constraint = []
             primitive = False
             for i in range(self.rows):
@@ -60,7 +68,7 @@ class SketchSolver:
                         primitive = True
                     constraint.append(v.getSolverId())
             try:
-                if primitive:
+                if primitive and not self.allow_unused_params:
                     self.solver.addExactly(constraint, 1)
                 else:
                     self.solver.addAtLeast(constraint, 1)

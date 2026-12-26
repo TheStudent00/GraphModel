@@ -27,6 +27,7 @@ class PathFinder:
         obj_option: Option = Option.AT_LEAST_ONE,
         solver_limit: int = 5,
         white: Optional[Set[str]] = None,
+        allow_unused_inputs: bool = False,
     ) -> None:
         self.solver_limit: int = int(solver_limit)
         self.objectiveOption: Option = obj_option
@@ -37,7 +38,9 @@ class PathFinder:
 
         self.solver: Solver = Solver()
         self.solver.setMaxIterations(self.solver_limit)
-        self.encoding: PetrinetEncoding = PetrinetEncoding(p, inits, goal)
+        self.encoding: PetrinetEncoding = PetrinetEncoding(
+            p, inits, goal, allow_unused_inputs=allow_unused_inputs
+        )
         self.encoding.setBound(timeline, tokens)
         self.encoding.setClones(self.clones)
         self.encoding.setObjectiveOption(obj_option)
