@@ -1,0 +1,47 @@
+{
+  "split::8b69b7878431da733fe51591c66a35870e7c683816b94eb984baa5ba58969e10": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    match = _DISTRO_RELEASE_CONTENT_REVERSED_PATTERN.match(line)\n    if match:\n        return {'name': match.group(3).strip(), 'version_id': match.group(2).strip(), 'codename': match.group(1).strip() if match.group(1) else ''}\n    return {}"
+  },
+  "rung0_struct_v14::47a3c9e64647d597a28914623ef8cf29074ac6c602c909389c00083ed1079113": {
+    "ok": false,
+    "fn_name": "_parse_distro_release_content",
+    "error": "unsupported_output_type:dict",
+    "seam_reports": []
+  },
+  "llm_seam_v13::180cec42fb62d9c4daf6acc8d07ff5eeb9345a045c58eb22a442fbc7b15cf22c": {
+    "ok": true,
+    "fn_name": "_parse_distro_release_content",
+    "composed_code": "def _parse_distro_release_content(line):\n    match = (line in line)\n    group = (line.strip())\n    return { 'name': group }",
+    "seam_reports": [
+      {
+        "var": "match",
+        "status": "UNIQUE",
+        "survivor_count": 1,
+        "selected_expr": "(line in line)",
+        "python_code": "def _parse_distro_release_content__match(line):\n    return line in line",
+        "distinguishing_witness": null,
+        "unsat_core": [],
+        "relaxed_retry": false
+      },
+      {
+        "var": "group",
+        "status": "AMBIGUOUS",
+        "survivor_count": 2,
+        "selected_expr": "(line.strip())",
+        "python_code": "def _parse_distro_release_content__group(match, line):\n    return line.strip()",
+        "distinguishing_witness": {
+          "match": true,
+          "line": "__probe_-1__"
+        },
+        "unsat_core": [],
+        "relaxed_retry": false
+      }
+    ],
+    "any_unsat": false,
+    "any_ambiguous": true,
+    "cache_hit": false
+  }
+}
