@@ -1,0 +1,2329 @@
+{
+  "fn_id": "SS_209_stdlib_fnmatch_translate",
+  "package": "stdlib_fnmatch",
+  "task_node_id": "task::SS_209_stdlib_fnmatch_translate",
+  "cache_stats": {
+    "hits": 0,
+    "misses": 28
+  },
+  "zoom": {
+    "levels": [
+      {
+        "depth": 0,
+        "scored": [
+          {
+            "node_id": "pkg::stdlib_fnmatch",
+            "score": 0.920975
+          }
+        ],
+        "selected": [
+          "pkg::stdlib_fnmatch"
+        ],
+        "pruned": []
+      },
+      {
+        "depth": 1,
+        "scored": [
+          {
+            "node_id": "task::SS_209_stdlib_fnmatch_translate",
+            "score": 1.15
+          },
+          {
+            "node_id": "ctx::SS_209_stdlib_fnmatch_translate",
+            "score": 0.75543
+          },
+          {
+            "node_id": "obs::SS_209_stdlib_fnmatch_translate::train_io",
+            "score": 0.508988
+          }
+        ],
+        "selected": [
+          "task::SS_209_stdlib_fnmatch_translate",
+          "ctx::SS_209_stdlib_fnmatch_translate",
+          "obs::SS_209_stdlib_fnmatch_translate::train_io"
+        ],
+        "pruned": []
+      }
+    ],
+    "selected_nodes": [
+      "pkg::stdlib_fnmatch",
+      "task::SS_209_stdlib_fnmatch_translate",
+      "ctx::SS_209_stdlib_fnmatch_translate",
+      "obs::SS_209_stdlib_fnmatch_translate::train_io"
+    ]
+  },
+  "kv_plan": {
+    "ordered_latent_ids": [
+      "latent://L_00981",
+      "latent://L_00974",
+      "latent://L_00987",
+      "latent://L_00990",
+      "latent://L_00993",
+      "latent://L_00996",
+      "latent://L_00972",
+      "latent://L_00982",
+      "latent://L_00975",
+      "latent://L_00988",
+      "latent://L_00991",
+      "latent://L_00994",
+      "latent://L_00997",
+      "latent://L_00978",
+      "latent://L_00985",
+      "latent://L_00971",
+      "latent://L_00970",
+      "latent://L_00977",
+      "latent://L_00979",
+      "latent://L_00976",
+      "latent://L_00984",
+      "latent://L_00983"
+    ],
+    "ordered_gains": [
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.986804,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.795673,
+      1.5625,
+      1.518045,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875,
+      0.6875
+    ],
+    "per_handle_gains": {
+      "latent://L_00981": 1.986804,
+      "latent://L_00974": 1.986804,
+      "latent://L_00987": 1.986804,
+      "latent://L_00990": 1.986804,
+      "latent://L_00993": 1.986804,
+      "latent://L_00996": 1.986804,
+      "latent://L_00972": 1.986804,
+      "latent://L_00982": 1.795673,
+      "latent://L_00975": 1.795673,
+      "latent://L_00988": 1.795673,
+      "latent://L_00991": 1.795673,
+      "latent://L_00994": 1.795673,
+      "latent://L_00997": 1.795673,
+      "latent://L_00978": 1.795673,
+      "latent://L_00985": 1.795673,
+      "latent://L_00971": 1.5625,
+      "latent://L_00970": 1.518045,
+      "latent://L_00977": 0.6875,
+      "latent://L_00979": 0.6875,
+      "latent://L_00976": 0.6875,
+      "latent://L_00984": 0.6875,
+      "latent://L_00983": 0.6875
+    },
+    "withheld_low_certainty": [],
+    "excluded_falsified": [
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+        "latent_id": "latent://L_00973",
+        "entry_kind": "failed_draft_r0"
+      },
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+        "latent_id": "latent://L_00980",
+        "entry_kind": "failed_draft_r1"
+      },
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r2",
+        "latent_id": "latent://L_00986",
+        "entry_kind": "failed_draft_r2"
+      },
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r3",
+        "latent_id": "latent://L_00989",
+        "entry_kind": "failed_draft_r3"
+      },
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r4",
+        "latent_id": "latent://L_00992",
+        "entry_kind": "failed_draft_r4"
+      },
+      {
+        "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r5",
+        "latent_id": "latent://L_00995",
+        "entry_kind": "failed_draft_r5"
+      }
+    ],
+    "native_server_gain_supported": true
+  },
+  "generation": {
+    "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'",
+    "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'\n```",
+    "source": "best_retained::llm_round",
+    "retained_from_round": 1
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00972",
+          "latent://L_00971",
+          "latent://L_00970"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.5625,
+          1.518045
+        ],
+        "per_handle_gains": {
+          "latent://L_00972": 1.986804,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex = f'(?s:{escaped_pat})\\\\Z'\n    return regex\n```",
+        "latent_ids_used": [
+          "latent://L_00972",
+          "latent://L_00971",
+          "latent://L_00970"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00972": 1.986804,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            189,
+            0.686527
+          ],
+          [
+            189,
+            203,
+            0.446287
+          ],
+          [
+            203,
+            268,
+            0.417423
+          ],
+          [
+            339,
+            347,
+            0.686527
+          ],
+          [
+            347,
+            355,
+            0.446287
+          ],
+          [
+            355,
+            363,
+            0.417423
+          ]
+        ],
+        "elapsed_ms": 3916.99,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex = f'(?s:{escaped_pat})\\\\Z'\n    return regex",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 4,
+        "passed": 3,
+        "total": 4,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "pat": "https://example.com/a/b?x=1"
+            },
+            "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+            "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 411,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::r0",
+        "counterexample_node": "obs::SS_209_stdlib_fnmatch_translate::cx_r0",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex = f'(?s:{escaped_pat})\\\\Z'\n    return regex"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.4,
+          "certainty_f": 0.4152017008615654,
+          "rung_band": 2,
+          "mismatch_tension": 0.35,
+          "mismatch_count": 1,
+          "translator_archetype": "shared_code_archetype",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "translate",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "translated_pat",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 1,
+      "working_io_size": 4,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00974",
+          "latent://L_00972",
+          "latent://L_00975",
+          "latent://L_00978",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00974": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00975": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+            "latent_id": "latent://L_00973",
+            "entry_kind": "failed_draft_r0"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'\n```",
+        "latent_ids_used": [
+          "latent://L_00974",
+          "latent://L_00972",
+          "latent://L_00975",
+          "latent://L_00978",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00974": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00975": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            114,
+            0.686527
+          ],
+          [
+            114,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            351,
+            0.58538
+          ],
+          [
+            351,
+            376,
+            0.58538
+          ],
+          [
+            376,
+            390,
+            0.446287
+          ],
+          [
+            390,
+            455,
+            0.417423
+          ],
+          [
+            455,
+            464,
+            -0.374693
+          ],
+          [
+            464,
+            473,
+            -0.374693
+          ],
+          [
+            473,
+            476,
+            -0.374693
+          ],
+          [
+            605,
+            613,
+            0.686527
+          ],
+          [
+            613,
+            621,
+            0.686527
+          ],
+          [
+            621,
+            629,
+            0.58538
+          ],
+          [
+            629,
+            637,
+            0.58538
+          ],
+          [
+            637,
+            645,
+            0.446287
+          ],
+          [
+            645,
+            653,
+            0.417423
+          ],
+          [
+            653,
+            660,
+            -0.374693
+          ],
+          [
+            660,
+            667,
+            -0.374693
+          ],
+          [
+            667,
+            668,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5839.87,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": null,
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 597,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 4,
+          "inputs": {
+            "pat": "*a-b_c*"
+          },
+          "expected": "(?s:(?>.*?a\\-b_c).*)\\Z",
+          "got": "(?s:\\*a\\-b_c\\*)\\Z"
+        },
+        "failures_count": 3
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::cegis_r1",
+        "counterexample_node": null,
+        "cegis_cx_added": true,
+        "cegis_cx_added_count": 3,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.35,
+          "certainty_f": 0.33479829913843456,
+          "rung_band": 3,
+          "mismatch_tension": 0.7,
+          "mismatch_count": 2,
+          "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+          "differentiated_now": true,
+          "rung0_protected": false
+        }
+      },
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "solver_result": {
+          "ok": false,
+          "fn_name": "translate",
+          "composed_code": null,
+          "seam_reports": [
+            {
+              "var": "translated_pat",
+              "status": "UNSAT",
+              "survivor_count": 0,
+              "selected_expr": null,
+              "python_code": null,
+              "distinguishing_witness": null,
+              "unsat_core": [
+                "trace:3:t3"
+              ],
+              "relaxed_retry": true
+            }
+          ],
+          "any_unsat": true,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": false,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      }
+    },
+    {
+      "round": 2,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+            "latent_id": "latent://L_00973",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+            "latent_id": "latent://L_00980",
+            "entry_kind": "failed_draft_r1"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    translated_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{translated_pat})\\\\Z'\n```",
+        "latent_ids_used": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            189,
+            0.686527
+          ],
+          [
+            189,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            456,
+            0.686527
+          ],
+          [
+            456,
+            607,
+            0.58538
+          ],
+          [
+            607,
+            673,
+            0.58538
+          ],
+          [
+            673,
+            698,
+            0.58538
+          ],
+          [
+            698,
+            724,
+            0.58538
+          ],
+          [
+            724,
+            738,
+            0.446287
+          ],
+          [
+            738,
+            803,
+            0.417423
+          ],
+          [
+            803,
+            812,
+            -0.374693
+          ],
+          [
+            812,
+            821,
+            -0.374693
+          ],
+          [
+            821,
+            824,
+            -0.374693
+          ],
+          [
+            1069,
+            1077,
+            0.686527
+          ],
+          [
+            1077,
+            1085,
+            0.686527
+          ],
+          [
+            1085,
+            1093,
+            0.686527
+          ],
+          [
+            1093,
+            1101,
+            0.58538
+          ],
+          [
+            1101,
+            1109,
+            0.58538
+          ],
+          [
+            1109,
+            1117,
+            0.58538
+          ],
+          [
+            1117,
+            1125,
+            0.58538
+          ],
+          [
+            1125,
+            1133,
+            0.446287
+          ],
+          [
+            1133,
+            1141,
+            0.417423
+          ],
+          [
+            1141,
+            1148,
+            -0.374693
+          ],
+          [
+            1148,
+            1155,
+            -0.374693
+          ],
+          [
+            1155,
+            1156,
+            -0.374693
+          ],
+          [
+            1156,
+            1163,
+            -0.374693
+          ],
+          [
+            1163,
+            1164,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5857.29,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    translated_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{translated_pat})\\\\Z'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 7,
+        "passed": 3,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "pat": "https://example.com/a/b?x=1"
+            },
+            "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+            "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "pat": "*a-b_c*"
+            },
+            "expected": "(?s:(?>.*?a\\-b_c).*)\\Z",
+            "got": "(?s:.*?a\\-b_c.*?)\\Z"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "pat": "*foo/bar/baz.py*"
+            },
+            "expected": "(?s:(?>.*?foo/bar/baz\\.py).*)\\Z",
+            "got": "(?s:.*?foo/bar/baz\\.py.*?)\\Z"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "pat": "*hello world*"
+            },
+            "expected": "(?s:(?>.*?hello\\ world).*)\\Z",
+            "got": "(?s:.*?hello\\ world.*?)\\Z"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r2",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::r2",
+        "counterexample_node": "obs::SS_209_stdlib_fnmatch_translate::cx_r2",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    translated_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{translated_pat})\\\\Z'"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.3,
+          "certainty_f": 0.27540313131917865,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 3,
+          "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+            "latent_id": "latent://L_00973",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+            "latent_id": "latent://L_00980",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r2",
+            "latent_id": "latent://L_00986",
+            "entry_kind": "failed_draft_r2"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'\n```",
+        "latent_ids_used": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            189,
+            0.686527
+          ],
+          [
+            189,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            381,
+            0.686527
+          ],
+          [
+            381,
+            552,
+            0.686527
+          ],
+          [
+            552,
+            703,
+            0.58538
+          ],
+          [
+            703,
+            769,
+            0.58538
+          ],
+          [
+            769,
+            835,
+            0.58538
+          ],
+          [
+            835,
+            860,
+            0.58538
+          ],
+          [
+            860,
+            886,
+            0.58538
+          ],
+          [
+            886,
+            900,
+            0.446287
+          ],
+          [
+            900,
+            965,
+            0.417423
+          ],
+          [
+            965,
+            974,
+            -0.374693
+          ],
+          [
+            974,
+            983,
+            -0.374693
+          ],
+          [
+            983,
+            986,
+            -0.374693
+          ],
+          [
+            1223,
+            1231,
+            0.686527
+          ],
+          [
+            1231,
+            1239,
+            0.686527
+          ],
+          [
+            1239,
+            1247,
+            0.686527
+          ],
+          [
+            1247,
+            1255,
+            0.686527
+          ],
+          [
+            1255,
+            1263,
+            0.58538
+          ],
+          [
+            1263,
+            1271,
+            0.58538
+          ],
+          [
+            1271,
+            1279,
+            0.58538
+          ],
+          [
+            1279,
+            1287,
+            0.58538
+          ],
+          [
+            1287,
+            1295,
+            0.58538
+          ],
+          [
+            1295,
+            1303,
+            0.446287
+          ],
+          [
+            1303,
+            1311,
+            0.417423
+          ],
+          [
+            1311,
+            1318,
+            -0.374693
+          ],
+          [
+            1318,
+            1325,
+            -0.374693
+          ],
+          [
+            1325,
+            1326,
+            -0.374693
+          ],
+          [
+            1326,
+            1333,
+            -0.374693
+          ],
+          [
+            1333,
+            1334,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 6291.93,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 7,
+        "passed": 3,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "pat": "https://example.com/a/b?x=1"
+            },
+            "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+            "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "pat": "*a-b_c*"
+            },
+            "expected": "(?s:(?>.*?a\\-b_c).*)\\Z",
+            "got": "(?s:.*?a\\-b_c.*?)\\Z"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "pat": "*foo/bar/baz.py*"
+            },
+            "expected": "(?s:(?>.*?foo/bar/baz\\.py).*)\\Z",
+            "got": "(?s:.*?foo/bar/baz\\.py.*?)\\Z"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "pat": "*hello world*"
+            },
+            "expected": "(?s:(?>.*?hello\\ world).*)\\Z",
+            "got": "(?s:.*?hello\\ world.*?)\\Z"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r3",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::r3",
+        "counterexample_node": "obs::SS_209_stdlib_fnmatch_translate::cx_r3",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 4,
+          "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00990",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00991",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00990": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00991": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+            "latent_id": "latent://L_00973",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+            "latent_id": "latent://L_00980",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r2",
+            "latent_id": "latent://L_00986",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r3",
+            "latent_id": "latent://L_00989",
+            "entry_kind": "failed_draft_r3"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'\n```",
+        "latent_ids_used": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00990",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00991",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00990": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00991": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            189,
+            0.686527
+          ],
+          [
+            189,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            381,
+            0.686527
+          ],
+          [
+            381,
+            477,
+            0.686527
+          ],
+          [
+            477,
+            648,
+            0.686527
+          ],
+          [
+            648,
+            799,
+            0.58538
+          ],
+          [
+            799,
+            865,
+            0.58538
+          ],
+          [
+            865,
+            931,
+            0.58538
+          ],
+          [
+            931,
+            997,
+            0.58538
+          ],
+          [
+            997,
+            1022,
+            0.58538
+          ],
+          [
+            1022,
+            1048,
+            0.58538
+          ],
+          [
+            1048,
+            1062,
+            0.446287
+          ],
+          [
+            1062,
+            1127,
+            0.417423
+          ],
+          [
+            1127,
+            1136,
+            -0.374693
+          ],
+          [
+            1136,
+            1145,
+            -0.374693
+          ],
+          [
+            1145,
+            1148,
+            -0.374693
+          ],
+          [
+            1385,
+            1393,
+            0.686527
+          ],
+          [
+            1393,
+            1401,
+            0.686527
+          ],
+          [
+            1401,
+            1409,
+            0.686527
+          ],
+          [
+            1409,
+            1417,
+            0.686527
+          ],
+          [
+            1417,
+            1425,
+            0.686527
+          ],
+          [
+            1425,
+            1433,
+            0.58538
+          ],
+          [
+            1433,
+            1441,
+            0.58538
+          ],
+          [
+            1441,
+            1449,
+            0.58538
+          ],
+          [
+            1449,
+            1457,
+            0.58538
+          ],
+          [
+            1457,
+            1465,
+            0.58538
+          ],
+          [
+            1465,
+            1473,
+            0.58538
+          ],
+          [
+            1473,
+            1481,
+            0.446287
+          ],
+          [
+            1481,
+            1489,
+            0.417423
+          ],
+          [
+            1489,
+            1496,
+            -0.374693
+          ],
+          [
+            1496,
+            1503,
+            -0.374693
+          ],
+          [
+            1503,
+            1504,
+            -0.374693
+          ],
+          [
+            1504,
+            1511,
+            -0.374693
+          ],
+          [
+            1511,
+            1512,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 5966.32,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 7,
+        "passed": 3,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "pat": "https://example.com/a/b?x=1"
+            },
+            "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+            "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "pat": "*a-b_c*"
+            },
+            "expected": "(?s:(?>.*?a\\-b_c).*)\\Z",
+            "got": "(?s:.*?a\\-b_c.*?)\\Z"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "pat": "*foo/bar/baz.py*"
+            },
+            "expected": "(?s:(?>.*?foo/bar/baz\\.py).*)\\Z",
+            "got": "(?s:.*?foo/bar/baz\\.py.*?)\\Z"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "pat": "*hello world*"
+            },
+            "expected": "(?s:(?>.*?hello\\ world).*)\\Z",
+            "got": "(?s:.*?hello\\ world.*?)\\Z"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r4",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::r4",
+        "counterexample_node": "obs::SS_209_stdlib_fnmatch_translate::cx_r4",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 5,
+          "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "working_io_size": 7,
+      "kv_plan": {
+        "ordered_latent_ids": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00990",
+          "latent://L_00993",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00991",
+          "latent://L_00994",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ordered_gains": [
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.986804,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.795673,
+          1.5625,
+          1.518045,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875,
+          0.6875
+        ],
+        "per_handle_gains": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00990": 1.986804,
+          "latent://L_00993": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00991": 1.795673,
+          "latent://L_00994": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "withheld_low_certainty": [],
+        "excluded_falsified": [
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r0",
+            "latent_id": "latent://L_00973",
+            "entry_kind": "failed_draft_r0"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r1",
+            "latent_id": "latent://L_00980",
+            "entry_kind": "failed_draft_r1"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r2",
+            "latent_id": "latent://L_00986",
+            "entry_kind": "failed_draft_r2"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r3",
+            "latent_id": "latent://L_00989",
+            "entry_kind": "failed_draft_r3"
+          },
+          {
+            "node_id": "hyp::SS_209_stdlib_fnmatch_translate::r4",
+            "latent_id": "latent://L_00992",
+            "entry_kind": "failed_draft_r4"
+          }
+        ],
+        "native_server_gain_supported": true
+      },
+      "generation": {
+        "text": "```python\nfrom __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'\n```",
+        "latent_ids_used": [
+          "latent://L_00981",
+          "latent://L_00974",
+          "latent://L_00987",
+          "latent://L_00990",
+          "latent://L_00993",
+          "latent://L_00972",
+          "latent://L_00982",
+          "latent://L_00975",
+          "latent://L_00988",
+          "latent://L_00991",
+          "latent://L_00994",
+          "latent://L_00978",
+          "latent://L_00985",
+          "latent://L_00971",
+          "latent://L_00970",
+          "latent://L_00977",
+          "latent://L_00979",
+          "latent://L_00976",
+          "latent://L_00984",
+          "latent://L_00983"
+        ],
+        "ast_valid": true,
+        "temperature": 0.0,
+        "native_server_gain_supported": true,
+        "latent_gains_applied": {
+          "latent://L_00981": 1.986804,
+          "latent://L_00974": 1.986804,
+          "latent://L_00987": 1.986804,
+          "latent://L_00990": 1.986804,
+          "latent://L_00993": 1.986804,
+          "latent://L_00972": 1.986804,
+          "latent://L_00982": 1.795673,
+          "latent://L_00975": 1.795673,
+          "latent://L_00988": 1.795673,
+          "latent://L_00991": 1.795673,
+          "latent://L_00994": 1.795673,
+          "latent://L_00978": 1.795673,
+          "latent://L_00985": 1.795673,
+          "latent://L_00971": 1.5625,
+          "latent://L_00970": 1.518045,
+          "latent://L_00977": 0.6875,
+          "latent://L_00979": 0.6875,
+          "latent://L_00976": 0.6875,
+          "latent://L_00984": 0.6875,
+          "latent://L_00983": 0.6875
+        },
+        "slice_span_tokens": [
+          [
+            20,
+            189,
+            0.686527
+          ],
+          [
+            189,
+            285,
+            0.686527
+          ],
+          [
+            285,
+            381,
+            0.686527
+          ],
+          [
+            381,
+            477,
+            0.686527
+          ],
+          [
+            477,
+            573,
+            0.686527
+          ],
+          [
+            573,
+            744,
+            0.686527
+          ],
+          [
+            744,
+            895,
+            0.58538
+          ],
+          [
+            895,
+            961,
+            0.58538
+          ],
+          [
+            961,
+            1027,
+            0.58538
+          ],
+          [
+            1027,
+            1093,
+            0.58538
+          ],
+          [
+            1093,
+            1159,
+            0.58538
+          ],
+          [
+            1159,
+            1184,
+            0.58538
+          ],
+          [
+            1184,
+            1210,
+            0.58538
+          ],
+          [
+            1210,
+            1224,
+            0.446287
+          ],
+          [
+            1224,
+            1289,
+            0.417423
+          ],
+          [
+            1289,
+            1298,
+            -0.374693
+          ],
+          [
+            1298,
+            1307,
+            -0.374693
+          ],
+          [
+            1307,
+            1310,
+            -0.374693
+          ],
+          [
+            1547,
+            1555,
+            0.686527
+          ],
+          [
+            1555,
+            1563,
+            0.686527
+          ],
+          [
+            1563,
+            1571,
+            0.686527
+          ],
+          [
+            1571,
+            1579,
+            0.686527
+          ],
+          [
+            1579,
+            1587,
+            0.686527
+          ],
+          [
+            1587,
+            1595,
+            0.686527
+          ],
+          [
+            1595,
+            1603,
+            0.58538
+          ],
+          [
+            1603,
+            1611,
+            0.58538
+          ],
+          [
+            1611,
+            1619,
+            0.58538
+          ],
+          [
+            1619,
+            1627,
+            0.58538
+          ],
+          [
+            1627,
+            1635,
+            0.58538
+          ],
+          [
+            1635,
+            1643,
+            0.58538
+          ],
+          [
+            1643,
+            1651,
+            0.58538
+          ],
+          [
+            1651,
+            1659,
+            0.446287
+          ],
+          [
+            1659,
+            1667,
+            0.417423
+          ],
+          [
+            1667,
+            1674,
+            -0.374693
+          ],
+          [
+            1674,
+            1681,
+            -0.374693
+          ],
+          [
+            1681,
+            1682,
+            -0.374693
+          ],
+          [
+            1682,
+            1689,
+            -0.374693
+          ],
+          [
+            1689,
+            1690,
+            -0.374693
+          ]
+        ],
+        "elapsed_ms": 6063.58,
+        "code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'",
+        "ast_meta": {
+          "ast_valid": true,
+          "syntax_repaired": false,
+          "added_future_annotations": true,
+          "removed_none_stubs": [],
+          "added_imports": [],
+          "exported_delegates": [],
+          "reordered": false,
+          "syntax_error": ""
+        }
+      },
+      "verification": {
+        "compile_ok": true,
+        "train_passed": 3,
+        "train_total": 7,
+        "passed": 3,
+        "total": 7,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "pat": "https://example.com/a/b?x=1"
+            },
+            "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+            "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "pat": "*a-b_c*"
+            },
+            "expected": "(?s:(?>.*?a\\-b_c).*)\\Z",
+            "got": "(?s:.*?a\\-b_c.*?)\\Z"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "pat": "*foo/bar/baz.py*"
+            },
+            "expected": "(?s:(?>.*?foo/bar/baz\\.py).*)\\Z",
+            "got": "(?s:.*?foo/bar/baz\\.py.*?)\\Z"
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "pat": "*hello world*"
+            },
+            "expected": "(?s:(?>.*?hello\\ world).*)\\Z",
+            "got": "(?s:.*?hello\\ world.*?)\\Z"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "timeouts": 0,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "static_guard_rejected": false,
+        "has_opaque_loop_or_recursion": false
+      },
+      "abundant_verifier": {
+        "passed": 411,
+        "total": 600,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "pat": "https://example.com/a/b?x=1"
+          },
+          "expected": "(?s:https://example\\.com/a/b.x=1)\\Z",
+          "got": "(?s:https://example\\.com/a/b\\?x=1)\\Z"
+        },
+        "failures_count": 80
+      },
+      "repair_actions": {
+        "falsified_draft_node": "hyp::SS_209_stdlib_fnmatch_translate::r5",
+        "negative_constraint_node": "neg::SS_209_stdlib_fnmatch_translate::r5",
+        "counterexample_node": "obs::SS_209_stdlib_fnmatch_translate::cx_r5",
+        "cegis_cx_added": false,
+        "cegis_cx_added_count": 0,
+        "seam_analysis": {
+          "reports": [],
+          "hoisted_sub_nodes": [],
+          "control_flow_factored": false,
+          "transformed_src": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    regex_pat = escaped_pat.replace('\\\\*', '.*?')\n    return f'(?s:{regex_pat})\\\\Z'"
+        },
+        "node_update": {
+          "node_id": "task::SS_209_stdlib_fnmatch_translate",
+          "certainty_u": 0.25,
+          "certainty_f": 0.25,
+          "rung_band": 3,
+          "mismatch_tension": 1.0,
+          "mismatch_count": 6,
+          "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+          "differentiated_now": false,
+          "rung0_protected": false
+        }
+      }
+    }
+  ],
+  "solver_rescue": {
+    "ok": false,
+    "stage": "llm_seam_blueprint",
+    "solver_result": {
+      "ok": false,
+      "fn_name": "translate",
+      "composed_code": null,
+      "seam_reports": [
+        {
+          "var": "translated_pat",
+          "status": "UNSAT",
+          "survivor_count": 0,
+          "selected_expr": null,
+          "python_code": null,
+          "distinguishing_witness": null,
+          "unsat_core": [
+            "trace:3:t3"
+          ],
+          "relaxed_retry": true
+        }
+      ],
+      "any_unsat": true,
+      "any_ambiguous": false,
+      "cache_hit": false
+    },
+    "belief_revision_retried": false,
+    "disambiguation_events": [],
+    "witness_sanity_rejected": false
+  },
+  "solver": null,
+  "cegis_summary": {
+    "enabled": true,
+    "verified_full": false,
+    "initial_working_size": 4,
+    "final_working_size": 7,
+    "counterexamples_added": 3,
+    "contrasting_cx_batches": 1,
+    "static_guard_catches": 0,
+    "on_demand_probes_run": 0,
+    "on_demand_catches": 0,
+    "tight_one_hop_symbols_count": 0,
+    "solver_rescue_runs": 2,
+    "best_candidate_retained": true,
+    "best_candidate": {
+      "rank": [
+        0.995,
+        1.0,
+        1,
+        -33
+      ],
+      "round": 1,
+      "source": "llm_round",
+      "work_passed": 4,
+      "work_total": 4,
+      "pool_passed": 597,
+      "pool_total": 600
+    }
+  },
+  "header_after": {
+    "node_id": "task::SS_209_stdlib_fnmatch_translate",
+    "designation": "node",
+    "super_node_id": "pkg::stdlib_fnmatch",
+    "sub_node_ids": [],
+    "co_node_ids": [
+      "ctx::SS_209_stdlib_fnmatch_translate",
+      "obs::SS_209_stdlib_fnmatch_translate::train_io",
+      "hyp::SS_209_stdlib_fnmatch_translate::r0",
+      "obs::SS_209_stdlib_fnmatch_translate::cx_r0",
+      "neg::SS_209_stdlib_fnmatch_translate::r0",
+      "solver::SS_209_stdlib_fnmatch_translate::r0_struct",
+      "solver::SS_209_stdlib_fnmatch_translate::r0",
+      "neg::SS_209_stdlib_fnmatch_translate::unsat_r0",
+      "solver::SS_209_stdlib_fnmatch_translate::r0_rev1",
+      "hyp::SS_209_stdlib_fnmatch_translate::r1",
+      "obs::SS_209_stdlib_fnmatch_translate::cegis_batch_1_r1",
+      "neg::SS_209_stdlib_fnmatch_translate::cegis_r1",
+      "solver::SS_209_stdlib_fnmatch_translate::r10_struct",
+      "solver::SS_209_stdlib_fnmatch_translate::r10",
+      "neg::SS_209_stdlib_fnmatch_translate::unsat_r10",
+      "hyp::SS_209_stdlib_fnmatch_translate::r2",
+      "obs::SS_209_stdlib_fnmatch_translate::cx_r2",
+      "neg::SS_209_stdlib_fnmatch_translate::r2",
+      "hyp::SS_209_stdlib_fnmatch_translate::r3",
+      "obs::SS_209_stdlib_fnmatch_translate::cx_r3",
+      "neg::SS_209_stdlib_fnmatch_translate::r3",
+      "hyp::SS_209_stdlib_fnmatch_translate::r4",
+      "obs::SS_209_stdlib_fnmatch_translate::cx_r4",
+      "neg::SS_209_stdlib_fnmatch_translate::r4",
+      "hyp::SS_209_stdlib_fnmatch_translate::r5",
+      "obs::SS_209_stdlib_fnmatch_translate::cx_r5",
+      "neg::SS_209_stdlib_fnmatch_translate::r5"
+    ],
+    "distant_link_ids": [],
+    "tool_node_ids": [
+      "tool::mechanical_frame_solver"
+    ],
+    "key_sig64": [
+      0.001228,
+      0.000858,
+      -0.028498,
+      0.067011,
+      0.065862,
+      0.032969,
+      0.078611,
+      0.04926,
+      0.038113,
+      0.082606,
+      -0.068001,
+      0.072617,
+      -0.082209,
+      -0.085332,
+      -0.223426,
+      0.073119,
+      -0.017584,
+      0.020632,
+      0.027414,
+      -0.056227,
+      0.112556,
+      0.029888,
+      -0.168892,
+      0.020346,
+      0.093657,
+      0.110077,
+      0.001941,
+      -0.027511,
+      -0.036027,
+      -0.015796,
+      -0.098957,
+      0.156376,
+      -0.000965,
+      0.005382,
+      -0.146627,
+      0.179546,
+      0.093534,
+      0.098031,
+      0.368203,
+      -0.191643,
+      0.045293,
+      -0.051179,
+      -0.057305,
+      0.231171,
+      0.130619,
+      -0.012826,
+      0.056374,
+      0.009619,
+      -0.544823,
+      -0.137916,
+      0.204781,
+      -0.024778,
+      0.013188,
+      0.057255,
+      -0.009177,
+      0.056191,
+      0.097534,
+      -0.207574,
+      -0.203318,
+      -0.038292,
+      -0.032216,
+      -0.012791,
+      0.01703,
+      0.016918
+    ],
+    "certainty_u": 0.25,
+    "certainty_f": 0.25,
+    "rung_band": 3,
+    "blast_radius": 0.0,
+    "mismatch_tension": 1.0,
+    "mismatch_count": 6,
+    "translator_archetype": "private_adapter::task::SS_209_stdlib_fnmatch_translate",
+    "differentiated": true,
+    "stack_entry_hashes": [
+      "2e1ad7a1493989efeccee6edf7deed845788f31ecf147062b8029e3ef6aee793"
+    ],
+    "anchor_summary": "def translate(pat):",
+    "needs_active_disambiguation": false,
+    "falsified": false
+  }
+}

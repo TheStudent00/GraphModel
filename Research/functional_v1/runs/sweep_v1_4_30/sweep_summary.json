@@ -1,33 +1,33 @@
 {
   "benchmark": "functional_v1_4_sweep",
   "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
-  "completed_tasks": 15,
+  "completed_tasks": 16,
   "target_tasks": 30,
-  "distinct_packages": 15,
+  "distinct_packages": 16,
   "pool_build_elapsed_s": 0.35,
   "vanilla_full_pass_count": 0,
   "v1_4_full_pass_count": 7,
-  "v1_4_full_pass_pct": 46.7,
-  "vanilla_heldout_pct": 16.0,
-  "v1_4_heldout_pct": 50.9,
-  "v1_4_train_pct": 60.0,
+  "v1_4_full_pass_pct": 43.8,
+  "vanilla_heldout_pct": 14.9,
+  "v1_4_heldout_pct": 53.4,
+  "v1_4_train_pct": 62.5,
   "vanilla_total_heldout_passed": 26,
-  "vanilla_total_heldout": 163,
-  "v1_4_total_heldout_passed": 83,
-  "v1_4_total_heldout": 163,
+  "vanilla_total_heldout": 174,
+  "v1_4_total_heldout_passed": 93,
+  "v1_4_total_heldout": 174,
   "all_verifier_pools_disjoint_from_heldout": true,
   "all_reload_encode_calls_zero": true,
   "total_static_guard_catches": 0,
   "total_on_demand_probes_run": 5,
   "total_on_demand_catches": 1,
-  "avg_verifier_pool_size": 340.3,
+  "avg_verifier_pool_size": 356.6,
   "by_domain": {
     "string_parsing_path": {
-      "tasks": 7,
+      "tasks": 8,
       "full_pass": 4,
       "van_ho_p": 19,
-      "ho_p": 47,
-      "ho_t": 75
+      "ho_p": 57,
+      "ho_t": 86
     },
     "collection_data_transform": {
       "tasks": 3,
@@ -74,11 +74,11 @@
       "ho_t": 42
     },
     "failed_even_given_verified_train_io": {
-      "tasks": 5,
+      "tasks": 6,
       "full_pass": 0,
       "van_ho_p": 11,
-      "ho_p": 5,
-      "ho_t": 55
+      "ho_p": 15,
+      "ho_t": 66
     },
     "passed_train_io_failed_heldout_edge_case": {
       "tasks": 2,
@@ -88,7 +88,7 @@
       "ho_t": 22
     }
   },
-  "total_elapsed_s": 1218.1,
+  "total_elapsed_s": 1451.37,
   "tasks": [
     {
       "fn_id": "SS_075_bottle_parse_date",
@@ -1727,6 +1727,88 @@
           },
           "expected": "utf-8''ab%C3%A1r.txt",
           "error": "TypeError: quote() got an unexpected keyword argument 'safe'"
+        }
+      ],
+      "final_pool_error": null
+    },
+    {
+      "fn_id": "SS_209_stdlib_fnmatch_translate",
+      "package": "stdlib_fnmatch",
+      "domain": "string_parsing_path",
+      "signature": "def translate(pat):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 3,
+        "logical_depth_D": 0,
+        "line_count": 3,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 0,
+        "train_total": 4,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io"
+      },
+      "v1_4": {
+        "winning_stage": "best_retained::llm_round",
+        "rounds_count": 6,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "verifier_pool_passed": 597,
+        "verifier_pool_size": 600,
+        "verifier_pool_distinct_outputs": 600,
+        "verifier_disjoint_from_heldout": true,
+        "tight_one_hop_symbols": [],
+        "full_pass": false,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 7,
+          "counterexamples_added": 3,
+          "contrasting_cx_batches": 1,
+          "static_guard_catches": 0,
+          "on_demand_probes_run": 0,
+          "on_demand_catches": 0,
+          "tight_one_hop_symbols_count": 0,
+          "solver_rescue_runs": 2,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.995,
+              1.0,
+              1,
+              -33
+            ],
+            "round": 1,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 597,
+            "pool_total": 600
+          }
+        },
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 233.27
+      },
+      "final_code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'",
+      "final_heldout_failures_sample": [
+        {
+          "case_idx": 5,
+          "inputs": {
+            "pat": [
+              "a",
+              "b"
+            ]
+          },
+          "expected": "(?s:ab)\\Z",
+          "error": "TypeError: decoding to str: need a bytes-like object, list found"
         }
       ],
       "final_pool_error": null

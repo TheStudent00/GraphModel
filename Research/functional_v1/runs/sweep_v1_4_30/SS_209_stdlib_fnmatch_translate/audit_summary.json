@@ -1,0 +1,82 @@
+{
+  "fn_id": "SS_209_stdlib_fnmatch_translate",
+  "package": "stdlib_fnmatch",
+  "domain": "string_parsing_path",
+  "signature": "def translate(pat):",
+  "complexity": {
+    "ast_op_count_k": 3,
+    "frame_var_count_V": 3,
+    "logical_depth_D": 0,
+    "line_count": 3,
+    "has_branch": false,
+    "has_loop": false,
+    "domain_category": "string_parsing_path"
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "verifier_pool_passed": 597,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.995,
+          1.0,
+          1,
+          -33
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 597,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 233.27
+  },
+  "final_code": "from __future__ import annotations\n\ndef translate(pat):\n    escaped_pat = re.escape(pat)\n    escaped_pat = escaped_pat.replace('\\\\?', '.')\n    return f'(?s:{escaped_pat})\\\\Z'",
+  "final_heldout_failures_sample": [
+    {
+      "case_idx": 5,
+      "inputs": {
+        "pat": [
+          "a",
+          "b"
+        ]
+      },
+      "expected": "(?s:ab)\\Z",
+      "error": "TypeError: decoding to str: need a bytes-like object, list found"
+    }
+  ],
+  "final_pool_error": null
+}
