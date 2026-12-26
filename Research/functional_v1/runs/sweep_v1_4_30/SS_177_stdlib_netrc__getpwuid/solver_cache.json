@@ -20,5 +20,100 @@
       }
     ],
     "extracted_helpers": []
+  },
+  "llm_seam_v13::353b8da1b7634a7f0874ee061ac073caa429230130f4c91f2f073e66afa33de2": {
+    "ok": false,
+    "fn_name": "_getpwuid",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "username",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "llm_seam_v13::975d4994eb452cd5c1c2475fc8e3d00350822316d492e607dfa141ab3be8cb4b": {
+    "ok": false,
+    "fn_name": "_getpwuid",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "var": "username",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "python_code": null,
+        "distinguishing_witness": null,
+        "unsat_core": [
+          "trace:3:t3"
+        ],
+        "relaxed_retry": true
+      }
+    ],
+    "any_unsat": true,
+    "any_ambiguous": false,
+    "cache_hit": false
+  },
+  "split::3dec4a641d944dc2c9fcd4a7169aab6ec3aced2a38b32cc631456f948f13a303": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nimport os\n\ndef _getpwuid(uid):\n    try:\n        return os.getpwuid(uid).pw_name\n    except AttributeError:\n        return 'sys'"
+  },
+  "split::0ec320b67744ec1bbb26900b48896db496d4baa362348d7b1724b2103e8f23b6": {
+    "reports": [],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": false,
+    "transformed_src": "from __future__ import annotations\nimport os\n\ndef _getpwuid(uid):\n    try:\n        return os.getpwuid(uid).pw_name\n    except KeyError:\n        return 'sys'"
+  },
+  "split::50c84c204114ceb87bb2267a6fcf3e27cfb49dcc9312231db11eb92664699a45": {
+    "reports": [
+      {
+        "qualname": "_getpwuid",
+        "node_kind": "function",
+        "reason": "multi_branch_dispatch",
+        "reasons": [
+          "multi_branch_dispatch"
+        ],
+        "line_count": 11,
+        "branch_count": 5,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 13
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\nclass placeholder_object(object):\n    pass\n\ndef _getpwuid_branch_0() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _getpwuid branch `0` for condition (uid == 0).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _getpwuid_branch_1() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _getpwuid branch `1` for condition (uid == 1).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _getpwuid_branch_2() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _getpwuid branch `2` for condition (uid == 10).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _getpwuid_branch_3() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _getpwuid branch `3` for condition (uid == 3).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _getpwuid_branch_else() -> object:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    \"\"\"ToDo: Implement _getpwuid branch `else` for condition (fallback else arm).\"\"\"\n    return_placeholder = placeholder_object()  # auto-generated ToDo return placeholder\n    return return_placeholder\n\ndef _getpwuid(uid):\n    if uid == 0:\n        return _getpwuid_branch_0()\n    elif uid == 1:\n        return _getpwuid_branch_1()\n    elif uid == 10:\n        return _getpwuid_branch_2()\n    elif uid == 3:\n        return _getpwuid_branch_3()\n    else:\n        return _getpwuid_branch_else()\n"
+  },
+  "rung0_struct_v14::bffdb200493c6a746e5f9514cbd62d58564f51bffab12350b09438e27fd83c3e": {
+    "ok": false,
+    "fn_name": "_getpwuid",
+    "mode": "structured_mitm",
+    "composed_code": null,
+    "seam_reports": [
+      {
+        "seam_name": "structured_result",
+        "status": "UNSAT",
+        "survivor_count": 0,
+        "selected_expr": null,
+        "unsat_core": []
+      }
+    ],
+    "extracted_helpers": []
   }
 }
