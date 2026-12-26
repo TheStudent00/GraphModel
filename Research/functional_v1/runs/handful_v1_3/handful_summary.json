@@ -1,0 +1,3123 @@
+{
+  "benchmark": "functional_v1_3_handful_audit",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "total_tasks": 5,
+  "vanilla_full_pass_count": 0,
+  "v1_3_full_pass_count": 1,
+  "vanilla_total_train_passed": 15,
+  "vanilla_total_train": 20,
+  "v1_3_total_train_passed": 20,
+  "v1_3_total_train": 20,
+  "vanilla_total_heldout_passed": 14,
+  "vanilla_total_heldout": 55,
+  "v1_3_total_heldout_passed": 41,
+  "v1_3_total_heldout": 55,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "all_reload_encode_calls_zero": true,
+  "total_elapsed_s": 558.1,
+  "tasks": [
+    {
+      "fn_id": "SS_183_stdlib_uuid__is_universal",
+      "package": "stdlib_uuid",
+      "category": "bitwise_boolean_overfit",
+      "rationale": "Candidate 2: single-int bitwise/boolean flag where vanilla 14B overfit 4/4 train (4/11 heldout).",
+      "signature": "def _is_universal(mac):",
+      "complexity": {
+        "ast_op_count_k": 3,
+        "frame_var_count_V": 1,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "state_guard_predicate"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+        "first_error": "heldout_2:wrong_value:got=False!=exp=True"
+      },
+      "v1_3": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 7,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "extra_unseen_adv_eval": {
+          "passed": 6,
+          "total": 10
+        },
+        "verifier_pool_size": 27,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 6,
+          "counterexamples_added": 2,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.888889,
+              1.0,
+              1,
+              -10
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_template_solver",
+            "work_passed": 5,
+            "work_total": 5,
+            "pool_passed": 24,
+            "pool_total": 27
+          }
+        },
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 7,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 61.25
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "working_io_size": 4,
+          "ordered_latent_ids": [
+            "latent://L_00287",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "abundant_verifier": {
+            "passed": 22,
+            "total": 27,
+            "counterexample": {
+              "case_idx": 4,
+              "inputs": {
+                "mac": 2199023255552
+              },
+              "expected": false,
+              "got": true
+            }
+          },
+          "counterexample": null,
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        },
+        {
+          "round": 2,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00294",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00295",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        },
+        {
+          "round": 3,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00294",
+            "latent://L_00297",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00295",
+            "latent://L_00298",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 3,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        },
+        {
+          "round": 4,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00294",
+            "latent://L_00297",
+            "latent://L_00300",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00295",
+            "latent://L_00298",
+            "latent://L_00301",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 4,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        },
+        {
+          "round": 5,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00294",
+            "latent://L_00297",
+            "latent://L_00300",
+            "latent://L_00303",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00295",
+            "latent://L_00298",
+            "latent://L_00301",
+            "latent://L_00304",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 5,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        },
+        {
+          "round": 6,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00289",
+            "latent://L_00292",
+            "latent://L_00294",
+            "latent://L_00297",
+            "latent://L_00300",
+            "latent://L_00303",
+            "latent://L_00306",
+            "latent://L_00287",
+            "latent://L_00291",
+            "latent://L_00290",
+            "latent://L_00295",
+            "latent://L_00298",
+            "latent://L_00301",
+            "latent://L_00304",
+            "latent://L_00307",
+            "latent://L_00286",
+            "latent://L_00285"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 6,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": {
+            "passed": 24,
+            "total": 27,
+            "counterexample": {
+              "case_idx": 24,
+              "inputs": {
+                "mac": 4398046511104
+              },
+              "expected": true,
+              "got": false
+            }
+          },
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_183_stdlib_uuid__is_universal"
+        }
+      ],
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 5,
+          "train_total": 5,
+          "passed": 5,
+          "total": 5,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_is_universal",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "UNIQUE",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "(mac < 2199023255551)",
+                  "python_code": "def _is_universal__result(mac):\n    return mac < 2199023255551",
+                  "wiring_desc": "lt",
+                  "ops_used": [
+                    "lt"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null,
+              "cegis_forall_verified": false,
+              "elapsed_ms": 0.624,
+              "stratum": "1a",
+              "selected_expr": "(mac < 2199023255551)"
+            }
+          ],
+          "disambiguation_events": [],
+          "composed_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 24,
+          "total": 27,
+          "counterexample": {
+            "case_idx": 24,
+            "inputs": {
+              "mac": 4398046511104
+            },
+            "expected": true,
+            "got": false
+          }
+        }
+      },
+      "final_code": "def _is_universal(mac):\n    return (mac < 2199023255551)",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 9,
+        "train_total": 11,
+        "passed": 9,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 7,
+            "inputs": {
+              "mac": -2
+            },
+            "expected": false,
+            "got": true
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "mac": -1
+            },
+            "expected": false,
+            "got": true
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": {
+          "case_idx": 7,
+          "inputs": {
+            "mac": -2
+          },
+          "expected": false,
+          "got": true
+        }
+      },
+      "final_extra_adv_eval": {
+        "compile_ok": true,
+        "train_passed": 6,
+        "train_total": 10,
+        "passed": 6,
+        "total": 10,
+        "failures": [
+          {
+            "case_idx": 2,
+            "inputs": {
+              "mac": 4398046511159
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "mac": 70368744177741
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 6,
+            "inputs": {
+              "mac": 140737488355331
+            },
+            "expected": true,
+            "got": false
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "mac": 279275953455103
+            },
+            "expected": true,
+            "got": false
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": {
+          "case_idx": 2,
+          "inputs": {
+            "mac": 4398046511159
+          },
+          "expected": true,
+          "got": false
+        }
+      }
+    },
+    {
+      "fn_id": "SS_045_packaging__strip_auth_from_netloc",
+      "package": "packaging",
+      "category": "multi_branch_string_guard",
+      "rationale": "Candidate 3: multi-branch URL auth guard with 1-hop context where vanilla 14B overfit 4/4 train (3/11 heldout).",
+      "signature": "def _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:",
+      "complexity": {
+        "ast_op_count_k": 4,
+        "frame_var_count_V": 4,
+        "logical_depth_D": 1,
+        "line_count": 8,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "protocol_encoding"
+      },
+      "vanilla_14b": {
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 3,
+        "heldout_total": 11,
+        "failure_bucket": "passed_train_io_failed_heldout_edge_case",
+        "first_error": "heldout_0:wrong_value:got='user:pass@g.c'!=exp='g.c'"
+      },
+      "v1_3": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 7,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "full_pass": false,
+        "extra_unseen_adv_eval": null,
+        "verifier_pool_size": 32,
+        "verifier_pool_distinct_outputs": 16,
+        "verifier_disjoint_from_heldout": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 6,
+          "counterexamples_added": 2,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.5625,
+              1.0,
+              1,
+              -57
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 18,
+            "pool_total": 32
+          }
+        },
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 7,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 109.65
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "working_io_size": 4,
+          "ordered_latent_ids": [
+            "latent://L_00313",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "abundant_verifier": {
+            "passed": 18,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 4,
+              "inputs": {
+                "netloc": "admin@host.test",
+                "safe_user_passwords": [
+                  "git",
+                  "admin"
+                ]
+              },
+              "expected": "admin@host.test",
+              "got": "host.test"
+            }
+          },
+          "counterexample": null,
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "netloc": "${API_TOKEN}@host.test",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": []
+              }
+            },
+            "expected": "${API_TOKEN}@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        },
+        {
+          "round": 2,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00320",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00321",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        },
+        {
+          "round": 3,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00320",
+            "latent://L_00323",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00321",
+            "latent://L_00324",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 3,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        },
+        {
+          "round": 4,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00320",
+            "latent://L_00323",
+            "latent://L_00326",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00321",
+            "latent://L_00324",
+            "latent://L_00327",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 4,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        },
+        {
+          "round": 5,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00320",
+            "latent://L_00323",
+            "latent://L_00326",
+            "latent://L_00329",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00321",
+            "latent://L_00324",
+            "latent://L_00327",
+            "latent://L_00330",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 5,
+          "train_passed": 5,
+          "train_total": 6,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        },
+        {
+          "round": 6,
+          "working_io_size": 6,
+          "ordered_latent_ids": [
+            "latent://L_00315",
+            "latent://L_00318",
+            "latent://L_00320",
+            "latent://L_00323",
+            "latent://L_00326",
+            "latent://L_00329",
+            "latent://L_00332",
+            "latent://L_00313",
+            "latent://L_00317",
+            "latent://L_00316",
+            "latent://L_00321",
+            "latent://L_00324",
+            "latent://L_00327",
+            "latent://L_00330",
+            "latent://L_00333",
+            "latent://L_00312",
+            "latent://L_00311"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 6,
+          "train_passed": 4,
+          "train_total": 6,
+          "abundant_verifier": {
+            "passed": 9,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 4,
+              "inputs": {
+                "netloc": "admin@host.test",
+                "safe_user_passwords": [
+                  "git",
+                  "admin"
+                ]
+              },
+              "expected": "admin@host.test",
+              "got": "host.test"
+            }
+          },
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "admin@host.test",
+              "safe_user_passwords": [
+                "git",
+                "admin"
+              ]
+            },
+            "expected": "admin@host.test",
+            "got": "host.test"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_045_packaging__strip_auth_from_netloc"
+        }
+      ],
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_structured_solver",
+        "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 5,
+          "train_total": 5,
+          "passed": 5,
+          "total": 5,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/packaging/packaging-26.4/src",
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_strip_auth_from_netloc",
+          "mode": "structured_mitm",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "composed_code": "def _strip_auth_from_netloc(netloc, safe_user_passwords):\n    return (netloc.lower())",
+          "seam_reports": [
+            {
+              "seam_name": "structured_result",
+              "status": "UNIQUE",
+              "survivor_count": 1,
+              "selected_expr": "(netloc.lower())",
+              "survivors": [
+                {
+                  "ast_expr": "(netloc.lower())",
+                  "python_code": "def _strip_auth_from_netloc__struct_k1(netloc, safe_user_passwords):\n    return netloc.lower()"
+                }
+              ],
+              "distinguishing_witness": null,
+              "distinguishing_outputs": null
+            }
+          ],
+          "extracted_helpers": [
+            "regex__PEP610_USER_PASS_ENV_VARS_REGEX_match"
+          ],
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 14,
+          "total": 32,
+          "counterexample": {
+            "case_idx": 7,
+            "inputs": {
+              "netloc": "${API_TOKEN}@host.test",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": []
+              }
+            },
+            "expected": "${API_TOKEN}@host.test",
+            "got": "${api_token}@host.test"
+          }
+        }
+      },
+      "final_code": "from __future__ import annotations\n\ndef _strip_auth_from_netloc(netloc: str, safe_user_passwords: Collection[str]) -> str:\n    if not netloc:\n        return ''\n    if '@' in netloc:\n        user_info, rest = netloc.rsplit('@', 1)\n        if user_info in safe_user_passwords:\n            return rest\n    return netloc",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 2,
+        "train_total": 11,
+        "passed": 2,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 0,
+            "inputs": {
+              "netloc": "user:pass@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:pass@g.c"
+          },
+          {
+            "case_idx": 1,
+            "inputs": {
+              "netloc": "user:pa@ss@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:pa@ss@g.c"
+          },
+          {
+            "case_idx": 2,
+            "inputs": {
+              "netloc": "git@g.c",
+              "safe_user_passwords": []
+            },
+            "expected": "g.c",
+            "got": "git@g.c"
+          },
+          {
+            "case_idx": 3,
+            "inputs": {
+              "netloc": "git@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "git@g.c",
+            "got": "g.c"
+          },
+          {
+            "case_idx": 4,
+            "inputs": {
+              "netloc": "cvs@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "cvs@g.c"
+          },
+          {
+            "case_idx": 5,
+            "inputs": {
+              "netloc": "cvs@g.c",
+              "safe_user_passwords": [
+                "git",
+                "cvs"
+              ]
+            },
+            "expected": "cvs@g.c",
+            "got": "g.c"
+          },
+          {
+            "case_idx": 7,
+            "inputs": {
+              "netloc": "user:${PASSWORD}@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "user:${PASSWORD}@g.c"
+          },
+          {
+            "case_idx": 8,
+            "inputs": {
+              "netloc": "git:${PASSWORD}@g.c",
+              "safe_user_passwords": [
+                "git"
+              ]
+            },
+            "expected": "g.c",
+            "got": "git:${PASSWORD}@g.c"
+          },
+          {
+            "case_idx": 10,
+            "inputs": {
+              "netloc": "user:pass@g.c",
+              "safe_user_passwords": {
+                "__type__": "tuple",
+                "items": [
+                  "git"
+                ]
+              }
+            },
+            "expected": "g.c",
+            "got": "user:pass@g.c"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/packaging/packaging-26.4/src",
+        "counterexample": {
+          "case_idx": 0,
+          "inputs": {
+            "netloc": "user:pass@g.c",
+            "safe_user_passwords": [
+              "git"
+            ]
+          },
+          "expected": "g.c",
+          "got": "user:pass@g.c"
+        }
+      },
+      "final_extra_adv_eval": null
+    },
+    {
+      "fn_id": "SS_223_stdlib_ipaddress__count_righthand_zero_bits",
+      "package": "stdlib_ipaddress",
+      "category": "pure_int_bit_boundary",
+      "rationale": "Distinct package (stdlib_ipaddress): pure integer bit-counting boundary math (vanilla 3/4 train, 4/11 heldout).",
+      "signature": "def _count_righthand_zero_bits(number, bits):",
+      "complexity": {
+        "ast_op_count_k": 6,
+        "frame_var_count_V": 2,
+        "logical_depth_D": 1,
+        "line_count": 3,
+        "has_branch": true,
+        "has_loop": false,
+        "domain_category": "geometry_color_network"
+      },
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 4,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_0:wrong_value:got=1!=exp=0"
+      },
+      "v1_3": {
+        "native_server_gain_supported": true,
+        "winning_stage": "repair_round_6_llm",
+        "rounds_count": 7,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 9,
+        "heldout_total": 11,
+        "full_pass": false,
+        "extra_unseen_adv_eval": null,
+        "verifier_pool_size": 32,
+        "verifier_pool_distinct_outputs": 14,
+        "verifier_disjoint_from_heldout": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 5,
+          "counterexamples_added": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.78125,
+              1.0,
+              1,
+              -20
+            ],
+            "round": 0,
+            "source": "solver_rescue::rung0_template_solver",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 25,
+            "pool_total": 32
+          }
+        },
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 1,
+        "disambiguation_events": [
+          {
+            "seam_name": "result",
+            "round": 0,
+            "distinguishing_witness": {
+              "number": 3,
+              "bits": -2
+            },
+            "distinguishing_outputs": [
+              -3,
+              0
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "((1 - (number & (-number))).bit_length())"
+          }
+        ],
+        "negative_constraints_minted": 7,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 69.86
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "working_io_size": 4,
+          "ordered_latent_ids": [
+            "latent://L_00339",
+            "latent://L_00338",
+            "latent://L_00337"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 1,
+          "train_total": 4,
+          "abundant_verifier": {
+            "passed": 11,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 1,
+              "inputs": {
+                "number": 1,
+                "bits": 3
+              },
+              "expected": 0,
+              "got": 1
+            }
+          },
+          "counterexample": {
+            "case_idx": 1,
+            "inputs": {
+              "number": 1,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": 1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 4,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "number": 0,
+              "bits": 128
+            },
+            "expected": 128,
+            "got": 0
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        },
+        {
+          "round": 2,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00347",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00348",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 0,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "number": 3,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": -1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        },
+        {
+          "round": 3,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00347",
+            "latent://L_00350",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00348",
+            "latent://L_00351",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 3,
+          "train_passed": 0,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "number": 3,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": -1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        },
+        {
+          "round": 4,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00347",
+            "latent://L_00350",
+            "latent://L_00353",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00348",
+            "latent://L_00351",
+            "latent://L_00354",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 4,
+          "train_passed": 0,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "number": 3,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": -1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        },
+        {
+          "round": 5,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00347",
+            "latent://L_00350",
+            "latent://L_00353",
+            "latent://L_00356",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00348",
+            "latent://L_00351",
+            "latent://L_00354",
+            "latent://L_00357",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 5,
+          "train_passed": 0,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "number": 3,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": -1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        },
+        {
+          "round": 6,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00345",
+            "latent://L_00341",
+            "latent://L_00347",
+            "latent://L_00350",
+            "latent://L_00353",
+            "latent://L_00356",
+            "latent://L_00359",
+            "latent://L_00339",
+            "latent://L_00343",
+            "latent://L_00342",
+            "latent://L_00348",
+            "latent://L_00351",
+            "latent://L_00354",
+            "latent://L_00357",
+            "latent://L_00360",
+            "latent://L_00338",
+            "latent://L_00337",
+            "latent://L_00344"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 6,
+          "train_passed": 0,
+          "train_total": 5,
+          "abundant_verifier": {
+            "passed": 5,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 0,
+              "inputs": {
+                "number": 3,
+                "bits": 3
+              },
+              "expected": 0,
+              "got": -1
+            }
+          },
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "number": 3,
+              "bits": 3
+            },
+            "expected": 0,
+            "got": -1
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_223_stdlib_ipaddress__count_righthand_zero_bits"
+        }
+      ],
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_template_solver",
+        "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 4,
+          "train_total": 4,
+          "passed": 4,
+          "total": 4,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": null,
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_count_righthand_zero_bits",
+          "mode": "primitive",
+          "templates": [],
+          "seam_reports": [
+            {
+              "seam_name": "result",
+              "kind": "return",
+              "template": null,
+              "col_idx": null,
+              "status": "DISAMBIGUATED",
+              "engine_used": "OBSERVATIONAL_MITM",
+              "survivor_count": 1,
+              "survivors": [
+                {
+                  "ast_expr": "((1 - (number & (-number))).bit_length())",
+                  "python_code": "def _count_righthand_zero_bits__result(number, bits):\n    return (1 - (number & -number)).bit_length()",
+                  "wiring_desc": "lsb -> sub -> bit_length",
+                  "ops_used": [
+                    "lsb",
+                    "sub",
+                    "bit_length"
+                  ]
+                }
+              ],
+              "unsat_core": [],
+              "distinguishing_witness": {
+                "number": 3,
+                "bits": -2
+              },
+              "distinguishing_outputs": [
+                -3,
+                0
+              ],
+              "cegis_forall_verified": false,
+              "elapsed_ms": 14.393,
+              "stratum": "1c",
+              "selected_expr": "((1 - (number & (-number))).bit_length())"
+            }
+          ],
+          "disambiguation_events": [
+            {
+              "seam_name": "result",
+              "round": 0,
+              "distinguishing_witness": {
+                "number": 3,
+                "bits": -2
+              },
+              "distinguishing_outputs": [
+                -3,
+                0
+              ],
+              "before_count": 2,
+              "after_count": 1,
+              "selected_expr": "((1 - (number & (-number))).bit_length())"
+            }
+          ],
+          "composed_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "disambiguation_events": [
+          {
+            "seam_name": "result",
+            "round": 0,
+            "distinguishing_witness": {
+              "number": 3,
+              "bits": -2
+            },
+            "distinguishing_outputs": [
+              -3,
+              0
+            ],
+            "before_count": 2,
+            "after_count": 1,
+            "selected_expr": "((1 - (number & (-number))).bit_length())"
+          }
+        ],
+        "abundant_verifier": {
+          "passed": 25,
+          "total": 32,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "number": 0,
+              "bits": 128
+            },
+            "expected": 128,
+            "got": 1
+          }
+        }
+      },
+      "final_code": "def _count_righthand_zero_bits(number, bits):\n    return ((1 - (number & (-number))).bit_length())",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 9,
+        "train_total": 11,
+        "passed": 9,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 5,
+            "inputs": {
+              "number": 0,
+              "bits": 3
+            },
+            "expected": 3,
+            "got": 1
+          },
+          {
+            "case_idx": 9,
+            "inputs": {
+              "number": 16,
+              "bits": 3
+            },
+            "expected": 3,
+            "got": 4
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": null,
+        "counterexample": {
+          "case_idx": 5,
+          "inputs": {
+            "number": 0,
+            "bits": 3
+          },
+          "expected": 3,
+          "got": 1
+        }
+      },
+      "final_extra_adv_eval": null
+    },
+    {
+      "fn_id": "SS_096_mistune__has_strong_enabled",
+      "package": "mistune",
+      "category": "sequence_dict_indexing_predicate",
+      "rationale": "Distinct package (mistune): list-of-dicts token slice predicate (vanilla 3/4 train, 1/11 heldout).",
+      "signature": "def _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:",
+      "complexity": {
+        "ast_op_count_k": 9,
+        "frame_var_count_V": 3,
+        "logical_depth_D": 0,
+        "line_count": 1,
+        "has_branch": false,
+        "has_loop": false,
+        "domain_category": "state_guard_predicate"
+      },
+      "vanilla_14b": {
+        "train_passed": 3,
+        "train_total": 4,
+        "heldout_passed": 1,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_2:wrong_value:got=False!=exp=True"
+      },
+      "v1_3": {
+        "native_server_gain_supported": true,
+        "winning_stage": "repair_round_6_llm",
+        "rounds_count": 7,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "full_pass": true,
+        "extra_unseen_adv_eval": null,
+        "verifier_pool_size": 32,
+        "verifier_pool_distinct_outputs": 2,
+        "verifier_disjoint_from_heldout": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 5,
+          "counterexamples_added": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": false,
+          "best_candidate": {
+            "rank": [
+              0.59375,
+              0.8,
+              1,
+              -121
+            ],
+            "round": 6,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 5,
+            "pool_passed": 19,
+            "pool_total": 32
+          }
+        },
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 7,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 120.36
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "working_io_size": 4,
+          "ordered_latent_ids": [
+            "latent://L_00366",
+            "latent://L_00365",
+            "latent://L_00364"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 3,
+          "train_total": 4,
+          "abundant_verifier": {
+            "passed": 17,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 2,
+              "inputs": {
+                "parts": [
+                  {
+                    "type": "text",
+                    "raw": "**"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "bar"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "**"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "foo "
+                  }
+                ],
+                "opener_index": 1,
+                "closer_index": 3
+              },
+              "expected": true,
+              "got": false
+            }
+          },
+          "counterexample": {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 1,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 2,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00374",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00375",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 3,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 2,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "foo "
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 3,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00374",
+            "latent://L_00377",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00375",
+            "latent://L_00378",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 3,
+          "train_passed": 1,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 4,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00374",
+            "latent://L_00377",
+            "latent://L_00380",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00375",
+            "latent://L_00378",
+            "latent://L_00381",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 4,
+          "train_passed": 1,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 5,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00374",
+            "latent://L_00377",
+            "latent://L_00380",
+            "latent://L_00383",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00375",
+            "latent://L_00378",
+            "latent://L_00381",
+            "latent://L_00384",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 5,
+          "train_passed": 1,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "foo "
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                },
+                {
+                  "type": "text",
+                  "raw": "bar"
+                },
+                {
+                  "type": "text",
+                  "raw": "**"
+                }
+              ],
+              "opener_index": 1,
+              "closer_index": 3
+            },
+            "expected": true,
+            "got": false
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        },
+        {
+          "round": 6,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00372",
+            "latent://L_00368",
+            "latent://L_00374",
+            "latent://L_00377",
+            "latent://L_00380",
+            "latent://L_00383",
+            "latent://L_00386",
+            "latent://L_00366",
+            "latent://L_00369",
+            "latent://L_00375",
+            "latent://L_00378",
+            "latent://L_00381",
+            "latent://L_00384",
+            "latent://L_00387",
+            "latent://L_00365",
+            "latent://L_00370",
+            "latent://L_00364",
+            "latent://L_00371"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.5625,
+            1.518045,
+            1.273397
+          ],
+          "excluded_falsified_count": 6,
+          "train_passed": 4,
+          "train_total": 5,
+          "abundant_verifier": {
+            "passed": 19,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 5,
+              "inputs": {
+                "parts": [
+                  {
+                    "type": "text",
+                    "raw": "*"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "a"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "*"
+                  }
+                ],
+                "opener_index": 0,
+                "closer_index": 2
+              },
+              "expected": false,
+              "got": true
+            }
+          },
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "*"
+                },
+                {
+                  "type": "text",
+                  "raw": "a"
+                },
+                {
+                  "type": "text",
+                  "raw": "*"
+                }
+              ],
+              "opener_index": 0,
+              "closer_index": 2
+            },
+            "expected": false,
+            "got": true
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_096_mistune__has_strong_enabled"
+        }
+      ],
+      "solver_rescue": {
+        "ok": true,
+        "stage": "rung0_structured_solver",
+        "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 4,
+          "train_total": 4,
+          "passed": 4,
+          "total": 4,
+          "failures": [],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+          "counterexample": null
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_has_strong_enabled",
+          "mode": "structured_mitm",
+          "engine_used": "OBSERVATIONAL_MITM",
+          "composed_code": "def _has_strong_enabled(parts, opener_index, closer_index):\n    return ('' in '')",
+          "seam_reports": [
+            {
+              "seam_name": "structured_result",
+              "status": "AMBIGUOUS",
+              "survivor_count": 2,
+              "selected_expr": "('' in '')",
+              "survivors": [
+                {
+                  "ast_expr": "('' in '')",
+                  "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return '' in ''"
+                },
+                {
+                  "ast_expr": "(opener_index != closer_index)",
+                  "python_code": "def _has_strong_enabled__struct_k1(parts, opener_index, closer_index):\n    return opener_index != closer_index"
+                }
+              ],
+              "distinguishing_witness": {
+                "parts": [
+                  {
+                    "type": "text",
+                    "raw": "foo "
+                  },
+                  {
+                    "type": "text",
+                    "raw": "**"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "bar"
+                  },
+                  {
+                    "type": "text",
+                    "raw": "**"
+                  }
+                ],
+                "opener_index": 3,
+                "closer_index": 3
+              },
+              "distinguishing_outputs": [
+                true,
+                false
+              ]
+            }
+          ],
+          "extracted_helpers": [
+            "helper__text_raw"
+          ],
+          "cache_hit": false
+        },
+        "disambiguation_events": [],
+        "abundant_verifier": {
+          "passed": 18,
+          "total": 32,
+          "counterexample": {
+            "case_idx": 5,
+            "inputs": {
+              "parts": [
+                {
+                  "type": "text",
+                  "raw": "*"
+                },
+                {
+                  "type": "text",
+                  "raw": "a"
+                },
+                {
+                  "type": "text",
+                  "raw": "*"
+                }
+              ],
+              "opener_index": 0,
+              "closer_index": 2
+            },
+            "expected": false,
+            "got": true
+          }
+        }
+      },
+      "final_code": "from __future__ import annotations\nfrom typing import Any, Dict, List\n\ndef _has_strong_enabled(parts: List[Dict[str, Any]], opener_index: int, closer_index: int) -> bool:\n    if opener_index >= len(parts) or closer_index >= len(parts):\n        return False\n    opener_text = _text_raw(parts[opener_index])\n    closer_text = _text_raw(parts[closer_index])\n    if opener_text == '' or closer_text == '':\n        return False\n    opener_depth = token_depth(opener_text)\n    closer_depth = token_depth(closer_text)\n    if opener_depth != closer_depth:\n        return False\n    return True",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 11,
+        "train_total": 11,
+        "passed": 11,
+        "total": 11,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/mistune/mistune-3.4.0/src",
+        "counterexample": null
+      },
+      "final_extra_adv_eval": null
+    },
+    {
+      "fn_id": "SS_054_click__truncate_visible",
+      "package": "click",
+      "category": "ansi_string_slicing_formatting",
+      "rationale": "Distinct package (click): ANSI-aware visible string truncation (vanilla 1/4 train, 2/11 heldout).",
+      "signature": "def _truncate_visible(text: str, n: int) -> str:",
+      "complexity": {
+        "ast_op_count_k": 8,
+        "frame_var_count_V": 7,
+        "logical_depth_D": 2,
+        "line_count": 18,
+        "has_branch": true,
+        "has_loop": true,
+        "domain_category": "string_parsing_path"
+      },
+      "vanilla_14b": {
+        "train_passed": 1,
+        "train_total": 4,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "failure_bucket": "failed_even_given_verified_train_io",
+        "first_error": "train_0:wrong_value:got='\\x1b[31ma'!=exp='\\x1b[31mabcde'"
+      },
+      "v1_3": {
+        "native_server_gain_supported": true,
+        "winning_stage": "round0_llm_early_exit",
+        "rounds_count": 7,
+        "train_passed": 4,
+        "train_total": 4,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "full_pass": false,
+        "extra_unseen_adv_eval": null,
+        "verifier_pool_size": 32,
+        "verifier_pool_distinct_outputs": 27,
+        "verifier_disjoint_from_heldout": true,
+        "cegis_summary": {
+          "enabled": true,
+          "verified_full": false,
+          "initial_working_size": 4,
+          "final_working_size": 5,
+          "counterexamples_added": 1,
+          "solver_rescue_runs": 1,
+          "best_candidate_retained": true,
+          "best_candidate": {
+            "rank": [
+              0.78125,
+              1.0,
+              1,
+              -132
+            ],
+            "round": 0,
+            "source": "llm_round",
+            "work_passed": 4,
+            "work_total": 4,
+            "pool_passed": 25,
+            "pool_total": 32
+          }
+        },
+        "z3_solve_ms": 0.0,
+        "witness_queries_fired": 0,
+        "disambiguation_events": [],
+        "negative_constraints_minted": 8,
+        "cow_differentiated": true,
+        "reload_spec_cache_hit": true,
+        "reload_encode_calls": 0,
+        "elapsed_s": 196.98
+      },
+      "rounds_summary": [
+        {
+          "round": 0,
+          "working_io_size": 4,
+          "ordered_latent_ids": [
+            "latent://L_00393",
+            "latent://L_00392",
+            "latent://L_00391"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.5625,
+            1.518045
+          ],
+          "excluded_falsified_count": 0,
+          "train_passed": 4,
+          "train_total": 4,
+          "abundant_verifier": {
+            "passed": 25,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 11,
+              "inputs": {
+                "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+                "n": 2
+              },
+              "expected": "a\u001b[31mb",
+              "got": "a\u001b[31mb\u001b[0m"
+            }
+          },
+          "counterexample": null,
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "shared_code_archetype"
+        },
+        {
+          "round": 1,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 1,
+          "train_passed": 2,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": ""
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": true,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 2,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00403",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00404",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 2,
+          "train_passed": 2,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": ""
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 3,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00403",
+            "latent://L_00406",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00404",
+            "latent://L_00407",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 3,
+          "train_passed": 2,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31mmabcd"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 4,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00403",
+            "latent://L_00406",
+            "latent://L_00409",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00404",
+            "latent://L_00407",
+            "latent://L_00410",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 4,
+          "train_passed": 4,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 4,
+            "inputs": {
+              "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+              "n": 2
+            },
+            "expected": "a\u001b[31mb",
+            "got": "a\u001b[31mb\u001b[0m"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 5,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00403",
+            "latent://L_00406",
+            "latent://L_00409",
+            "latent://L_00412",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00404",
+            "latent://L_00407",
+            "latent://L_00410",
+            "latent://L_00413",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 5,
+          "train_passed": 2,
+          "train_total": 5,
+          "abundant_verifier": null,
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "[\u001b[31mabcd"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        },
+        {
+          "round": 6,
+          "working_io_size": 5,
+          "ordered_latent_ids": [
+            "latent://L_00395",
+            "latent://L_00403",
+            "latent://L_00406",
+            "latent://L_00409",
+            "latent://L_00412",
+            "latent://L_00415",
+            "latent://L_00393",
+            "latent://L_00401",
+            "latent://L_00396",
+            "latent://L_00404",
+            "latent://L_00407",
+            "latent://L_00410",
+            "latent://L_00413",
+            "latent://L_00416",
+            "latent://L_00400",
+            "latent://L_00392",
+            "latent://L_00391",
+            "latent://L_00398",
+            "latent://L_00399",
+            "latent://L_00397"
+          ],
+          "ordered_gains": [
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.986804,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.795673,
+            1.5625,
+            1.518045,
+            0.6875,
+            0.6875,
+            0.6875
+          ],
+          "excluded_falsified_count": 6,
+          "train_passed": 2,
+          "train_total": 5,
+          "abundant_verifier": {
+            "passed": 12,
+            "total": 32,
+            "counterexample": {
+              "case_idx": 0,
+              "inputs": {
+                "text": "\u001b[31mabcdefghij\u001b[0m",
+                "n": 5
+              },
+              "expected": "\u001b[31mabcde",
+              "got": "[\u001b[31mabcd"
+            }
+          },
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "[\u001b[31mabcd"
+          },
+          "spec_gate": null,
+          "gen_cache_hit": false,
+          "differentiated": false,
+          "translator_archetype": "private_adapter::task::SS_054_click__truncate_visible"
+        }
+      ],
+      "solver_rescue": {
+        "ok": false,
+        "stage": "llm_seam_blueprint",
+        "composed_code": "def _truncate_visible(text, n):\n    visible_count = (0 if (text in f\"{n},{n}\") else n)\n    return text[:visible_count]",
+        "verification": {
+          "compile_ok": true,
+          "train_passed": 2,
+          "train_total": 5,
+          "passed": 2,
+          "total": 5,
+          "failures": [
+            {
+              "case_idx": 0,
+              "inputs": {
+                "text": "\u001b[31mabcdefghij\u001b[0m",
+                "n": 5
+              },
+              "expected": "\u001b[31mabcde",
+              "got": "\u001b[31m"
+            },
+            {
+              "case_idx": 3,
+              "inputs": {
+                "text": "\u001b[31MABCDEFGHIJ\u001b[0M",
+                "n": 5
+              },
+              "expected": "\u001b[31MABCDE",
+              "got": "\u001b[31M"
+            },
+            {
+              "case_idx": 4,
+              "inputs": {
+                "text": "a\u001b[31mb\u001b[0mc\u001b[32md\u001b[0m",
+                "n": 2
+              },
+              "expected": "a\u001b[31mb",
+              "got": "a\u001b"
+            }
+          ],
+          "error": null,
+          "import_error": null,
+          "pkg_root": "/oss/click/click-8.5.1/src",
+          "counterexample": {
+            "case_idx": 0,
+            "inputs": {
+              "text": "\u001b[31mabcdefghij\u001b[0m",
+              "n": 5
+            },
+            "expected": "\u001b[31mabcde",
+            "got": "\u001b[31m"
+          }
+        },
+        "solver_result": {
+          "ok": true,
+          "fn_name": "_truncate_visible",
+          "composed_code": "def _truncate_visible(text, n):\n    visible_count = (0 if (text in f\"{n},{n}\") else n)\n    return text[:visible_count]",
+          "seam_reports": [
+            {
+              "var": "visible_count",
+              "status": "UNIQUE",
+              "survivor_count": 1,
+              "selected_expr": "(0 if (text in f\"{n},{n}\") else n)",
+              "python_code": "def _truncate_visible__visible_count(text, n):\n    return 0 if text in f'{n},{n}' else n",
+              "distinguishing_witness": null,
+              "unsat_core": [],
+              "relaxed_retry": false
+            }
+          ],
+          "any_unsat": false,
+          "any_ambiguous": false,
+          "cache_hit": false
+        },
+        "belief_revision_retried": true,
+        "disambiguation_events": [],
+        "witness_sanity_rejected": false
+      },
+      "final_code": "from __future__ import annotations\n\ndef _truncate_visible(text: str, n: int) -> str:\n    visible_chars = 0\n    truncated_text = []\n    escape_sequence = False\n    escape_sequence_start = -1\n    for i, char in enumerate(text):\n        if char == '\\x1b':\n            escape_sequence = True\n            escape_sequence_start = i\n            truncated_text.append(char)\n        elif escape_sequence:\n            truncated_text.append(char)\n            if char in 'mM':\n                escape_sequence = False\n        elif visible_chars < n:\n            truncated_text.append(char)\n            visible_chars += 1\n        else:\n            break\n    if escape_sequence:\n        truncated_text.append(text[escape_sequence_start:])\n    return ''.join(truncated_text)",
+      "final_train_eval": {
+        "compile_ok": true,
+        "train_passed": 4,
+        "train_total": 4,
+        "passed": 4,
+        "total": 4,
+        "failures": [],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": null
+      },
+      "final_heldout_eval": {
+        "compile_ok": true,
+        "train_passed": 10,
+        "train_total": 11,
+        "passed": 10,
+        "total": 11,
+        "failures": [
+          {
+            "case_idx": 9,
+            "inputs": {
+              "text": "m0[\u001bjihgfedcbam13[\u001b",
+              "n": 5
+            },
+            "expected": "m0[\u001bj",
+            "got": "m0[\u001bjihgfedcbam13"
+          }
+        ],
+        "error": null,
+        "import_error": null,
+        "pkg_root": "/oss/click/click-8.5.1/src",
+        "counterexample": {
+          "case_idx": 9,
+          "inputs": {
+            "text": "m0[\u001bjihgfedcbam13[\u001b",
+            "n": 5
+          },
+          "expected": "m0[\u001bj",
+          "got": "m0[\u001bjihgfedcbam13"
+        }
+      },
+      "final_extra_adv_eval": null
+    }
+  ]
+}
