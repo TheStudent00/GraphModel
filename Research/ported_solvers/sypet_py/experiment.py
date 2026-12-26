@@ -217,8 +217,7 @@ class Experiment:
                 )
             ]
             for tid in to_drop:
-                p_net.transitions.pop(tid, None)
-                p_net.edges = [e for e in p_net.edges if e.getSource().getId() != tid and e.getTarget().getId() != tid]
+                p_net.remove_transition(tid)
                 SootUtil.hunterMap.pop(tid, None)
                 SootUtil.consumeMap.pop(tid, None)
 

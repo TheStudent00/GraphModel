@@ -440,6 +440,25 @@ class PetriNet:
 
     createTransition = create_transition
 
+    def remove_transition(self, trans_id: str) -> None:
+        tid = str(trans_id)
+        if tid not in self._transitions:
+            return
+        self._transitions.pop(tid, None)
+        for f in self._trans_preset_edges.pop(tid, []):
+            pid = f.get_place().id
+            self._flows.pop((pid, tid), None)
+            if pid in self._place_postset_edges:
+                self._place_postset_edges[pid] = [e for e in self._place_postset_edges[pid] if e.get_transition().id != tid]
+        for f in self._trans_postset_edges.pop(tid, []):
+            pid = f.get_place().id
+            self._flows.pop((tid, pid), None)
+            if pid in self._place_preset_edges:
+                self._place_preset_edges[pid] = [e for e in self._place_preset_edges[pid] if e.get_transition().id != tid]
+        self._notify_structure_change()
+
+    removeTransition = remove_transition
+
     def get_place(self, place_id: str) -> Place:
         pid = str(place_id)
         if pid not in self._places:
