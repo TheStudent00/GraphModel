@@ -27,5 +27,28 @@
     "fn_name": "nth_combination",
     "error": "unsupported_output_type:list",
     "seam_reports": []
+  },
+  "split::336f693d4bd50e1c683e83210a65a17faee8af7dfcb0a41bcbc0728e24d34fa9": {
+    "reports": [
+      {
+        "qualname": "nth_combination",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 10,
+        "branch_count": 1,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 12
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef nth_combination_step(acc_state: tuple, i, iterable: object, r: object, n: object) -> tuple:\n    index, result = acc_state\n    k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n    result.append(iterable[k])\n    index -= comb(k, r - i)\n    return (index, result)\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    acc_state = (index, result)\n    for i in range(r):\n        acc_state = nth_combination_step(acc_state, i, iterable, r, n)\n    index, result = acc_state\n    return tuple(result)\n"
   }
 }

@@ -58,5 +58,162 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "aa75aa3edd704ffa28000c6b5b3cbb9b85d537447ea1561ea4a3214d552b2410": {
+    "text": "```json\n{\n  \"seams\": [\n    {\n      \"var\": \"n\",\n      \"inputs\": {\n        \"iterable\": \"str\",\n        \"r\": \"int\",\n        \"index\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"len\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"iterable\": \"abcdefg\",\n            \"r\": 4,\n            \"index\": 0\n          },\n          \"expected\": 7\n        }\n      ]\n    },\n    {\n      \"var\": \"total_combinations\",\n      \"inputs\": {\n        \"n\": \"int\",\n        \"r\": \"int\"\n      },\n      \"output_type\": \"int\",\n      \"ops\": [\n        \"comb\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"n\": 7,\n            \"r\": 4\n          },\n          \"expected\": 35\n        }\n      ]\n    },\n    {\n      \"var\": \"result\",\n      \"inputs\": {\n        \"iterable\": \"str\",\n        \"r\": \"int\",\n        \"index\": \"int\"\n      },\n      \"output_type\": \"tuple\",\n      \"ops\": [\n        \"nth_combination\"\n      ],\n      \"literals\": [],\n      \"max_ops\": 1,\n      \"traces\": [\n        {\n          \"inputs\": {\n            \"iterable\": \"abcdefg\",\n            \"r\": 4,\n            \"index\": 0\n          },\n          \"expected\": (\"a\", \"b\", \"c\", \"d\")\n        }\n      ]\n    }\n  ],\n  \"final_return\": \"result\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00804",
+      "latent://L_00802",
+      "latent://L_00805",
+      "latent://L_00801",
+      "latent://L_00800"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00804": 1.986804,
+      "latent://L_00802": 1.986804,
+      "latent://L_00805": 1.795673,
+      "latent://L_00801": 1.5625,
+      "latent://L_00800": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        19,
+        127,
+        0.686527
+      ],
+      [
+        127,
+        387,
+        0.686527
+      ],
+      [
+        387,
+        472,
+        0.58538
+      ],
+      [
+        472,
+        1968,
+        0.446287
+      ],
+      [
+        1968,
+        2128,
+        0.417423
+      ],
+      [
+        2372,
+        2380,
+        0.686527
+      ],
+      [
+        2380,
+        2388,
+        0.686527
+      ],
+      [
+        2388,
+        2396,
+        0.58538
+      ],
+      [
+        2396,
+        2404,
+        0.446287
+      ],
+      [
+        2404,
+        2412,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 29340.79
+  },
+  "f4e99af2b3595caf8eb585b25fb958e4260740633e53ba7699ef2501d6ee2251": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n        result.append(iterable[k])\n        index -= comb(k, r - i)\n    return tuple(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00804",
+      "latent://L_00802",
+      "latent://L_00805",
+      "latent://L_00801",
+      "latent://L_00800"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00804": 1.986804,
+      "latent://L_00802": 1.986804,
+      "latent://L_00805": 1.795673,
+      "latent://L_00801": 1.5625,
+      "latent://L_00800": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        128,
+        0.686527
+      ],
+      [
+        128,
+        388,
+        0.686527
+      ],
+      [
+        388,
+        473,
+        0.58538
+      ],
+      [
+        473,
+        1969,
+        0.446287
+      ],
+      [
+        1969,
+        2129,
+        0.417423
+      ],
+      [
+        2265,
+        2273,
+        0.686527
+      ],
+      [
+        2273,
+        2281,
+        0.686527
+      ],
+      [
+        2281,
+        2289,
+        0.58538
+      ],
+      [
+        2289,
+        2297,
+        0.446287
+      ],
+      [
+        2297,
+        2305,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 10042.7,
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    n = len(iterable)\n    if index < 0 or index >= comb(n, r):\n        raise ValueError('Index out of range')\n    result = []\n    for i in range(r):\n        k = bisect_left(range(n), index, lo=i, hi=n - r + i + 1, key=lambda k: comb(k, r - i))\n        result.append(iterable[k])\n        index -= comb(k, r - i)\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
