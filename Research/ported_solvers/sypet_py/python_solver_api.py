@@ -235,6 +235,7 @@ def solve_python_task(
     extra_modules: Sequence[types.ModuleType | str] = (),
     extra_classes: Sequence[type] = (),
     extra_methods: Sequence[CustomMethod] = (),
+    excluded_callables: Sequence[str] = (),
 ) -> Dict[str, Any]:
     """Uniform standalone SyPet entrypoint for arbitrary Python synthesis tasks.
 
@@ -408,6 +409,7 @@ def solve_python_task(
             solver_limit=5,
             target_lang="python",
             reset_soot_state=True,
+            excluded_callables=excluded_callables,
         )
 
         elapsed = time.perf_counter() - t0

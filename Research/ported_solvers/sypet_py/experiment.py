@@ -165,6 +165,7 @@ class Experiment:
         verbose: bool = False,
         target_lang: str = "python",
         reset_soot_state: bool = True,
+        excluded_callables: Sequence[str] = (),
     ) -> SynthesisReport:
         """Full programmatic entry point executing `Experiment.main`'s exact synthesis loop."""
         cls.VERBOSE = verbose
@@ -199,6 +200,27 @@ class Experiment:
         merged_ns = dict(harvester.exec_namespace)
         merged_ns.update(qb.exec_namespace)
         qb.exec_namespace = merged_ns
+
+        # Optional board-imported negative constraint pruning: remove excluded transitions before Z3
+        excl_set = {str(x) for x in excluded_callables if x}
+        if excl_set:
+            to_drop = [
+                t.getId()
+                for t in list(p_net.getTransitions())
+                if not t.getId().startswith("sypet_clone_")
+                and any(
+                    (ex == t.getId())
+                    or (f" {ex}(" in t.getId())
+                    or (f".{ex}(" in t.getId())
+                    or (ex == getattr(SootUtil.hunterMap.get(t.getId()), "name", ""))
+                    for ex in excl_set
+                )
+            ]
+            for tid in to_drop:
+                p_net.transitions.pop(tid, None)
+                p_net.edges = [e for e in p_net.edges if e.getSource().getId() != tid and e.getTarget().getId() != tid]
+                SootUtil.hunterMap.pop(tid, None)
+                SootUtil.consumeMap.pop(tid, None)
 
         p_net_list: List[PetriNet] = [p_net]
         cls.clones = SootUtil.getClones(qb.getSrcTypes())

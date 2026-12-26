@@ -1416,6 +1416,8 @@ def _build_grammar_from_specs(
     synth_fun: semantics_types.SynthFunction,
     callable_specs: Sequence[PythonCallableSpec],
     constants: Optional[Sequence[Any]],
+    extra_leaf_terms: Optional[Sequence[Tuple[str, Callable[..., Any], str, exprtypes.TypeBase]]] = None,
+    extra_predicates: Optional[Sequence[Tuple[str, Callable[..., Any], str]]] = None,
 ) -> Tuple[grammars.Grammar, grammars.Grammar, int]:
     """Construct upstream EUSolver term & predicate Grammars from PythonCallableSpecs."""
     type_to_nt: Dict[exprtypes.TypeBase, str] = {}
@@ -1481,6 +1483,37 @@ def _build_grammar_from_specs(
         else:
             rules[r_nt].append(grammars.FunctionRewrite(fn_obj, *child_nts))
 
+    # Optional atomic leaf terms imported from SharedSolverBoard (e.g., SyPet API chains, MFS linear formulas)
+    all_fps = tuple(
+        exprs.FormalParameterExpression(synth_fun, t, i)
+        for i, t in enumerate(synth_fun.domain_types)
+    )
+    for idx_lt, (lt_name, lt_fn, lt_expr_str, lt_ret_type) in enumerate(extra_leaf_terms or ()):
+        eff_ret = synth_fun.range_type if (lt_ret_type == synth_fun.range_type or synth_fun.range_type == exprtypes.PythonObjectType("any") or lt_ret_type == exprtypes.PythonObjectType("any")) else lt_ret_type
+        lt_fn_obj = PythonCallableFunction(
+            name=f"board_leaf_{idx_lt}_{lt_name}",
+            domain_types=tuple(synth_fun.domain_types),
+            range_type=eff_ret,
+            py_callable=lt_fn,
+            py_render=(lambda _args, _e=lt_expr_str: f"({_e})"),
+            commutative=False,
+        )
+        r_nt = ensure_nt(eff_ret)
+        rules[r_nt].append(grammars.ExpressionRewrite(exprs.FunctionExpression(lt_fn_obj, all_fps)))
+        if r_nt != start_nt and (eff_ret == synth_fun.range_type or synth_fun.range_type == exprtypes.PythonObjectType("any")):
+            rules[start_nt].append(grammars.ExpressionRewrite(exprs.FunctionExpression(lt_fn_obj, all_fps)))
+
+    for idx_pr, (pr_name, pr_fn, pr_expr_str) in enumerate(extra_predicates or ()):
+        pr_fn_obj = PythonCallableFunction(
+            name=f"board_pred_{idx_pr}_{pr_name}",
+            domain_types=tuple(synth_fun.domain_types),
+            range_type=exprtypes.BoolType(),
+            py_callable=pr_fn,
+            py_render=(lambda _args, _e=pr_expr_str: f"({_e})"),
+            commutative=False,
+        )
+        rules[bool_nt].append(grammars.ExpressionRewrite(exprs.FunctionExpression(pr_fn_obj, all_fps)))
+
     # Standard boolean combinators on StartBool
     not_fn = semantics_core.NotFunction()
     and_fn = semantics_core.AndFunction()
@@ -1521,6 +1554,8 @@ def synthesize_python_pbe(
     recorder: Optional[PythonCoverageRecorder] = None,
     timeout_s: Optional[float] = None,
     signature_hint: Optional[str] = None,
+    extra_leaf_terms: Optional[Sequence[Tuple[str, Callable[..., Any], str, exprtypes.TypeBase]]] = None,
+    extra_predicates: Optional[Sequence[Tuple[str, Callable[..., Any], str]]] = None,
 ) -> PythonSynthesisResult:
     """Synthesize a Python function (including arbitrary nested `if/elif/else` trees)
     using LITERAL upstream EUSolver (`Solver` + `PointDistinctTermSolver` +
@@ -1543,7 +1578,14 @@ def synthesize_python_pbe(
     synth_fun = semantics_types.SynthFunction(fn_name, n_params, tuple(in_types_per_pos), ret_type)
     syn_ctx.set_synth_funs([synth_fun])
 
-    term_grammar, pred_grammar, _ = _build_grammar_from_specs(syn_ctx, synth_fun, callable_specs, constants)
+    term_grammar, pred_grammar, _ = _build_grammar_from_specs(
+        syn_ctx,
+        synth_fun,
+        callable_specs,
+        constants,
+        extra_leaf_terms=extra_leaf_terms,
+        extra_predicates=extra_predicates,
+    )
 
     spec_obj = PythonPBESpec(examples, synth_fun)
     verifier_obj = PythonPBEVerifier(syn_ctx, spec_obj)
@@ -1852,6 +1894,13 @@ def solve_python_task(task_spec: Dict[str, Any], timeout_s: float = 20.0) -> Dic
         if task_spec.get("constants"):
             constants.extend(task_spec["constants"])
 
+    excluded_names = set(task_spec.get("excluded_callables") or ())
+    if excluded_names:
+        callable_specs = [
+            sp for sp in callable_specs
+            if sp.name not in excluded_names and not any(ex in sp.name for ex in excluded_names)
+        ]
+
     max_term_size = int(task_spec.get("max_term_size", 5))
     max_pred_size = int(task_spec.get("max_pred_size", 4))
 
@@ -1866,6 +1915,8 @@ def solve_python_task(task_spec: Dict[str, Any], timeout_s: float = 20.0) -> Dic
         recorder=rec,
         timeout_s=timeout_s,
         signature_hint=signature,
+        extra_leaf_terms=task_spec.get("extra_leaf_terms"),
+        extra_predicates=task_spec.get("extra_predicates"),
     )
 
     # Post-synthesis execution check on all train_io examples
