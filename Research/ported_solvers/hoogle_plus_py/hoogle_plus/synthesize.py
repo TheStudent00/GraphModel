@@ -6,6 +6,7 @@ from queue import Queue
 from typing import List, Optional, Tuple
 
 from ..database.util import HO_POSTFIX
+from ..petrinet.pn_encoder import SearchTimeoutError
 from ..petrinet.pn_solver import NoSolutionError, run_pn_solver
 from ..synquid.program import all_symbols
 from ..synquid.type import is_function_type, is_higher_order, last_type, to_fun_type, to_monotype
@@ -61,7 +62,9 @@ def synthesize(search_params: SearchParams, goal: Goal, message_chan: Queue) -> 
     try:
         run_pn_solver(st, env_p, destination_type)
     except NoSolutionError:
-        pass
+        message_chan.put(MesgClose(CloseStatus(CloseStatusKind.CS_NO_SOLUTION)))
+    except SearchTimeoutError:
+        message_chan.put(MesgClose(CloseStatus(CloseStatusKind.CS_TIMEOUT)))
     except Exception as exc:
         message_chan.put(MesgLog(level=0, tag="error", message=str(exc)))
         message_chan.put(MesgClose(CloseStatus(CloseStatusKind.CS_ERROR, error=exc)))

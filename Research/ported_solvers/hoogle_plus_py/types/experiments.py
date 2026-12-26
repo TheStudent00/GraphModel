@@ -52,6 +52,8 @@ class SearchParams:
     disable_copy: bool = False
     disable_black: bool = False
     disable_filter: bool = False
+    timeout_s: Optional[float] = None
+    max_pending_paths: int = 256
 
 
 def default_search_params() -> SearchParams:
