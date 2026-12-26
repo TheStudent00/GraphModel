@@ -1,0 +1,31 @@
+{
+  "split::1d0d90841e51889ac225755881aff19f5157ebeef4f06bf3c6196c73ca3d6c0a": {
+    "reports": [
+      {
+        "qualname": "split",
+        "node_kind": "function",
+        "reason": "loop_step_candidate",
+        "reasons": [
+          "loop_step_candidate"
+        ],
+        "line_count": 12,
+        "branch_count": 2,
+        "nested_closures": [],
+        "captured_vars": {},
+        "free_vars": [],
+        "class_name": null,
+        "lineno": 3,
+        "end_lineno": 14
+      }
+    ],
+    "hoisted_sub_nodes": [],
+    "control_flow_factored": true,
+    "transformed_src": "from __future__ import annotations\n\ndef split_step(acc_state: list, statement, strip_semicolon: bool) -> list:\n    if isinstance(statement, Statement):\n        sql_str = str(statement)\n        if strip_semicolon and sql_str.endswith(';'):\n            sql_str = sql_str.rstrip(';')\n        acc_state.append(sql_str)\n    return acc_state\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        result = split_step(result, statement, strip_semicolon)\n    return result\n"
+  },
+  "rung0_struct_v14::0848d55685794b113f8bcf1db56ff3f8cb7f3802e19e7a9f1e7bfd842ecc9bd0": {
+    "ok": false,
+    "fn_name": "split",
+    "error": "unsupported_param_type:encoding",
+    "seam_reports": []
+  }
+}

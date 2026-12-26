@@ -1,0 +1,62 @@
+{
+  "2d141d84d7c55508404d0e657e28047e9f1fe6f4b5fe5500eb4090ba7238aec9": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_00850",
+      "latent://L_00849",
+      "latent://L_00848"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00850": 1.986804,
+      "latent://L_00849": 1.5625,
+      "latent://L_00848": 1.518045
+    },
+    "slice_span_tokens": [
+      [
+        20,
+        336,
+        0.686527
+      ],
+      [
+        336,
+        503,
+        0.446287
+      ],
+      [
+        503,
+        652,
+        0.417423
+      ],
+      [
+        749,
+        757,
+        0.686527
+      ],
+      [
+        757,
+        765,
+        0.446287
+      ],
+      [
+        765,
+        773,
+        0.417423
+      ]
+    ],
+    "elapsed_ms": 8551.66,
+    "code": "from __future__ import annotations\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    from sqlparse import parse\n    from sqlparse.sql import Statement\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n        if isinstance(statement, Statement):\n            sql_str = str(statement)\n            if strip_semicolon and sql_str.endswith(';'):\n                sql_str = sql_str.rstrip(';')\n            result.append(sql_str)\n    return result",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  }
+}
