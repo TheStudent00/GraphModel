@@ -147777,5 +147777,174 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "d188975aaca8a552431c7a51917d4ec77d29be412309c195bafc949e282bb1d4": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"shift > 0\",\n    \"shift < 0\",\n    \"shift == 0\",\n    \"script_name == ''\",\n    \"path_info == ''\",\n    \"script_name.endswith('/')\",\n    \"path_info.endswith('/')\"\n  ],\n  \"nominated_callables\": [\n    \"split\",\n    \"len\",\n    \"join\",\n    \"strip\",\n    \"pop\",\n    \"insert\",\n    \"abs\"\n  ],\n  \"seam_splits\": [\n    {\n      \"description\": \"Split script_name and path_info into parts\",\n      \"sub_steps\": [\n        \"script_name_parts = script_name.strip('/').split('/')\",\n        \"path_info_parts = path_info.strip('/').split('/')\"\n      ]\n    },\n    {\n      \"description\": \"Shift path fragments\",\n      \"sub_steps\": [\n        \"for _ in range(num_shift):\",\n        \"    if shift > 0:\",\n        \"        if path_info_parts:\",\n        \"            script_name_parts.append(path_info_parts.pop(0))\",\n        \"    elif shift < 0:\",\n        \"        if script_name_parts:\",\n        \"            path_info_parts.insert(0, script_name_parts.pop())\"\n      ]\n    },\n    {\n      \"description\": \"Join the modified parts back into strings\",\n      \"sub_steps\": [\n        \"new_script_name = '/' + '/'.join(script_name_parts)\",\n        \"new_path_info = '/' + '/'.join(path_info_parts)\"\n      ]\n    }\n  ],\n  \"loop_sketches\": [\n    {\n      \"sketch_id\": \"shift_fragments\",\n      \"iterator_expr\": \"range(num_shift)\",\n      \"loop_var\": \"_\",\n      \"accumulator_init\": \"None\",\n      \"combine_expr\": \"None\",\n      \"hole_description\": \"Shift path fragments between script_name and path_info\"\n    }\n  ],\n  \"hypothesis_note\": \"The current implementation does not handle cases where script_name or path_info is empty correctly, and it does not account for leading/trailing slashes in the final output.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00229",
+      "latent://L_00231",
+      "latent://L_00228",
+      "latent://L_00240",
+      "latent://L_00230",
+      "latent://L_00232",
+      "latent://L_00233",
+      "latent://L_00234",
+      "latent://L_00235",
+      "latent://L_00236",
+      "latent://L_00237",
+      "latent://L_00238",
+      "latent://L_00239"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00229": 1.993756,
+      "latent://L_00231": 1.993756,
+      "latent://L_00228": 1.955545,
+      "latent://L_00240": 1.795673,
+      "latent://L_00230": 1.795673,
+      "latent://L_00232": 1.795673,
+      "latent://L_00233": 1.795673,
+      "latent://L_00234": 1.795673,
+      "latent://L_00235": 1.795673,
+      "latent://L_00236": 1.795673,
+      "latent://L_00237": 1.795673,
+      "latent://L_00238": 1.795673,
+      "latent://L_00239": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        384,
+        0.69002
+      ],
+      [
+        384,
+        545,
+        0.69002
+      ],
+      [
+        545,
+        1217,
+        0.670669
+      ],
+      [
+        1217,
+        1257,
+        0.58538
+      ],
+      [
+        1257,
+        1284,
+        0.58538
+      ],
+      [
+        1284,
+        1313,
+        0.58538
+      ],
+      [
+        1313,
+        1343,
+        0.58538
+      ],
+      [
+        1343,
+        1376,
+        0.58538
+      ],
+      [
+        1376,
+        1412,
+        0.58538
+      ],
+      [
+        1412,
+        1447,
+        0.58538
+      ],
+      [
+        1447,
+        1490,
+        0.58538
+      ],
+      [
+        1490,
+        1534,
+        0.58538
+      ],
+      [
+        1534,
+        1578,
+        0.58538
+      ],
+      [
+        4079,
+        4087,
+        0.69002
+      ],
+      [
+        4087,
+        4095,
+        0.69002
+      ],
+      [
+        4095,
+        4103,
+        0.670669
+      ],
+      [
+        4103,
+        4111,
+        0.58538
+      ],
+      [
+        4111,
+        4119,
+        0.58538
+      ],
+      [
+        4119,
+        4127,
+        0.58538
+      ],
+      [
+        4127,
+        4135,
+        0.58538
+      ],
+      [
+        4135,
+        4143,
+        0.58538
+      ],
+      [
+        4143,
+        4151,
+        0.58538
+      ],
+      [
+        4151,
+        4159,
+        0.58538
+      ],
+      [
+        4159,
+        4167,
+        0.58538
+      ],
+      [
+        4167,
+        4175,
+        0.58538
+      ],
+      [
+        4175,
+        4183,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 34342.9
   }
 }
