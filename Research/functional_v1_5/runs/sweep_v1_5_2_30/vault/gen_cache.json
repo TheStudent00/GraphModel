@@ -119389,5 +119389,74 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "4e43b6cb70b9a465d0970259e7149f15f44d1b0f50e975ecff25ff4aa63d2142": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed:\n                key.append(type(arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            key.append(k)\n            key.append(v)\n            if typed:\n                key.append(type(v))\n    return tuple(key)\n```",
+    "latent_ids_used": [
+      "latent://L_01374",
+      "latent://L_01373"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01374": 1.993756,
+      "latent://L_01373": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        613,
+        0.69002
+      ],
+      [
+        613,
+        806,
+        0.670669
+      ],
+      [
+        1134,
+        1142,
+        0.69002
+      ],
+      [
+        1142,
+        1150,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 9217.42,
+    "code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed:\n                key.append(type(arg))\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            key.append(k)\n            key.append(v)\n            if typed:\n                key.append(type(v))\n    return tuple(key)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "ae6f60c27510d448fde318be94de61dba5aeeb014c2a762d5246227fe259b409": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    output = list(arg_0) + list(arg_1)\n    if arg_4:\n        if isinstance(arg_4[0], int):\n            output.extend([arg_1[i] for i in arg_4 if 0 <= i < len(arg_1)])\n        else:\n            output.extend([arg_2.get(key, None) for key in arg_4])\n    if arg_3:\n        output.extend([{'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))} for item in output])\n    output.append(None)\n    return tuple(output)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    output = list(arg_0) + list(arg_1)\n    if arg_4:\n        if isinstance(arg_4[0], int):\n            output.extend([arg_1[i] for i in arg_4 if 0 <= i < len(arg_1)])\n        else:\n            output.extend([arg_2.get(key, None) for key in arg_4])\n    if arg_3:\n        output.extend([{'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))} for item in output])\n    output.append(None)\n    return tuple(output)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 20372.01,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
