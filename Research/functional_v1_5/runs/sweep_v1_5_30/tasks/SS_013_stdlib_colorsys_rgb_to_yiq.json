@@ -1,0 +1,329 @@
+{
+  "fn_id": "SS_013_stdlib_colorsys_rgb_to_yiq",
+  "package": "stdlib_colorsys",
+  "signature": "def rgb_to_yiq(r, g, b):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "mech_mfs_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 571,
+    "pool_passed": 537,
+    "pool_total": 571,
+    "balanced_pool_score": 0.991543,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 571,
+      "raw_gold_valid_count": 571,
+      "blind_valid_rate": 0.4079,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+      "code_alt_preview": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 0,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 6,
+    "elapsed_s": 323.812
+  },
+  "final_code": "def rgb_to_yiq(r, g, b):\n    return ((0.3 * r) + (0.59 * g) + (0.11 * b), (0.599 * r) - (0.2773 * g) - (0.3217 * b), (0.213 * r) - (0.5251 * g) + (0.3121 * b))",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 35,
+        "pool_total": 571,
+        "balanced_pool_score": 0.04927,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+        "pool_cex_added": 3
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 1.0,
+        "code_true_preview": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)",
+        "code_alt_preview": "from __future__ import annotations\n\ndef rgb_to_yiq(r, g, b):\n    y = 0.299 * r + 0.587 * g + 0.114 * b\n    i = 0.596 * r - 0.275 * g - 0.321 * b\n    q = 0.212 * r - 0.523 * g + 0.311 * b\n    return (y, i, q)"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0, arg_1, arg_2):",
+        "pool_passed": 35,
+        "pool_total": 571,
+        "balanced_pool_score": 0.04927,
+        "restored_code_preview": "from __future__ import annotations\nimport math\n\ndef rgb_to_yiq(r, g, b):\n    if b is False:\n        return (r * 0.07661, r * 0.1524233, r * 0.0546271)\n    elif b is True:\n        return (r * 0.07661 + g * 0.07661, r * 0.1524233 + g * 0.1524"
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "r < 0",
+          "r >= 0",
+          "g < 0",
+          "g >= 0",
+          "isinstance(g, bool)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "b < 0",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "b >= 0",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "isinstance(r, bool)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "math.isnan",
+          "isinstance",
+          "float",
+          "tuple",
+          "abs",
+          "round"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if r, g, b are boolean or numeric"
+          },
+          {
+            "description": "Convert boolean inputs to numeric values"
+          },
+          {
+            "description": "Apply the YIQ transformation formula"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the conversion of boolean inputs to numeric values and does not apply the correct YIQ transformation formula."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "mfs",
+        "pool_passed": 537,
+        "pool_total": 571,
+        "balanced_pool_score": 0.991543,
+        "elapsed_s": 14.8093,
+        "rcg_updates": {
+          "rung0_examples": 2,
+          "partial_sub_nodes": 1,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 57,
+        "pool_total": 571,
+        "balanced_pool_score": 0.081696,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport math\n\ndef rgb_to_yiq(r, g, b):\n    if math.isinf(r) or math.isinf(g) or math.isinf(b):\n        return (float('inf'), float('nan'), float('nan')) if r == float('inf') else (float('-inf'), float('nan'",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "math.isinf(r) or math.isinf(g) or math.isinf(b)",
+          "isinstance(r, bool) or isinstance(g, bool) or isinstance(b, bool)",
+          "r < 0",
+          "g < 0",
+          "b < 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "math.isinf",
+          "isinstance",
+          "float",
+          "tuple"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check for infinity in r, g, or b"
+          },
+          {
+            "description": "Convert boolean inputs to float"
+          },
+          {
+            "description": "Compute Y, I, and Q values"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the conversion of boolean inputs and the computation of Y, I, and Q values for all test cases."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "mfs",
+        "pool_passed": 537,
+        "pool_total": 571,
+        "balanced_pool_score": 0.991543,
+        "elapsed_s": 12.2633,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 29,
+        "pool_total": 571,
+        "balanced_pool_score": 0.039013,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport math\n\ndef rgb_to_yiq(r, g, b):\n    if math.isinf(r) or math.isinf(g) or math.isinf(b):\n        return (float('inf'), float('nan'), float('-inf')) if r == 0 else (float('-inf'), float('nan'), float('",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "math.isinf(r) or math.isinf(g) or math.isinf(b)",
+          "b == 0",
+          "b == 1"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "b == 2",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "b == 3",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "b == 4",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "b == 5",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "b == 6",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "math.isinf",
+          "math.isnan",
+          "isinstance",
+          "float",
+          "tuple"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check for infinite values in r, g, or b"
+          },
+          {
+            "description": "Handle the case when b is 0"
+          },
+          {
+            "description": "Handle the case when b is 1"
+          },
+          {
+            "description": "Handle the case when b is 2"
+          }
+        ],
+        "hypothesis_note": "The current implementation is incomplete and does not handle all cases correctly, particularly for values of b other than 0 and 1."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "mfs",
+        "pool_passed": 537,
+        "pool_total": 571,
+        "balanced_pool_score": 0.991543,
+        "elapsed_s": 13.6558,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 16,
+    "num_partial_terms": 1,
+    "num_negative_constraints": 3,
+    "num_predicates": 10,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 1,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.25,
+          0.25,
+          1,
+          -83
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 1,
+        "work_total": 4,
+        "pool_passed": 1,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 176.66
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 11,
+    "heldout_total": 11
+  }
+}
