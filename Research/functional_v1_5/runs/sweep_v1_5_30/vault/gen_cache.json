@@ -1881,5 +1881,186 @@
       ]
     ],
     "elapsed_ms": 14850.6
+  },
+  "b7743d3916dd0ae1a8f31205442523b1b10c81ea849c95dd3fa7b16e79f3b637": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return _merge_text_tokens(tokens)\n    if not tokens:\n        return []\n    if len(tokens) == 1:\n        return tokens\n    if _contains_emphasis_marker(tokens):\n        return _process_dense_emphasis(tokens, max_depth)\n    return _merge_text_tokens(tokens)\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    if not tokens:\n        return []\n    merged_tokens = []\n    current_text = tokens[0]['raw']\n    for token in tokens[1:]:\n        if token['type'] == 'text':\n            current_text += token['raw']\n        else:\n            merged_tokens.append({'type': 'text', 'raw': current_text})\n            current_text = token['raw']\n            merged_tokens.append(token)\n    merged_tokens.append({'type': 'text', 'raw': current_text})\n    return merged_tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    for token in tokens:\n        if re.search('\\\\*', token['raw']):\n            return True\n    return False\n\ndef _process_dense_emphasis(tokens: List[Dict[str, Any]], max_depth: int) -> List[Dict[str, Any]]:\n    processed_tokens = []\n    current_text = ''\n    in_emphasis = False\n    for token in tokens:\n        if token['type'] == 'text':\n            if re.search('\\\\*', token['raw']):\n                parts = re.split('(\\\\*)', token['raw'])\n                for part in parts:\n                    if part == '*':\n                        if in_emphasis:\n                            processed_tokens.append({'type': 'text', 'raw': current_text})\n                            current_text = ''\n                            in_emphasis = False\n                        else:\n                            in_emphasis = True\n                    elif in_emphasis:\n                        current_text += part\n                    else:\n                        processed_tokens.append({'type': 'text', 'raw': part})\n            elif in_emphasis:\n                current_text += token['raw']\n            else:\n                processed_tokens.append({'type': 'text', 'raw': token['raw']})\n    if in_emphasis:\n        processed_tokens.append({'type': 'text', 'raw': current_text})\n    return processed_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00296",
+      "latent://L_00297",
+      "latent://L_00295",
+      "latent://L_00298",
+      "latent://L_00299",
+      "latent://L_00300"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00296": 1.993756,
+      "latent://L_00297": 1.993756,
+      "latent://L_00295": 1.955545,
+      "latent://L_00298": 1.795673,
+      "latent://L_00299": 1.795673,
+      "latent://L_00300": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        522,
+        0.69002
+      ],
+      [
+        522,
+        737,
+        0.69002
+      ],
+      [
+        737,
+        1589,
+        0.670669
+      ],
+      [
+        1589,
+        1622,
+        0.58538
+      ],
+      [
+        1622,
+        1655,
+        0.58538
+      ],
+      [
+        1655,
+        1686,
+        0.58538
+      ],
+      [
+        3275,
+        3283,
+        0.69002
+      ],
+      [
+        3283,
+        3291,
+        0.69002
+      ],
+      [
+        3291,
+        3299,
+        0.670669
+      ],
+      [
+        3299,
+        3307,
+        0.58538
+      ],
+      [
+        3307,
+        3315,
+        0.58538
+      ],
+      [
+        3315,
+        3323,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 45312.49,
+    "code": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or max_depth <= 0:\n        return _merge_text_tokens(tokens)\n    if not tokens:\n        return []\n    if len(tokens) == 1:\n        return tokens\n    if _contains_emphasis_marker(tokens):\n        return _process_dense_emphasis(tokens, max_depth)\n    return _merge_text_tokens(tokens)\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    if not tokens:\n        return []\n    merged_tokens = []\n    current_text = tokens[0]['raw']\n    for token in tokens[1:]:\n        if token['type'] == 'text':\n            current_text += token['raw']\n        else:\n            merged_tokens.append({'type': 'text', 'raw': current_text})\n            current_text = token['raw']\n            merged_tokens.append(token)\n    merged_tokens.append({'type': 'text', 'raw': current_text})\n    return merged_tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    for token in tokens:\n        if re.search('\\\\*', token['raw']):\n            return True\n    return False\n\ndef _process_dense_emphasis(tokens: List[Dict[str, Any]], max_depth: int) -> List[Dict[str, Any]]:\n    processed_tokens = []\n    current_text = ''\n    in_emphasis = False\n    for token in tokens:\n        if token['type'] == 'text':\n            if re.search('\\\\*', token['raw']):\n                parts = re.split('(\\\\*)', token['raw'])\n                for part in parts:\n                    if part == '*':\n                        if in_emphasis:\n                            processed_tokens.append({'type': 'text', 'raw': current_text})\n                            current_text = ''\n                            in_emphasis = False\n                        else:\n                            in_emphasis = True\n                    elif in_emphasis:\n                        current_text += part\n                    else:\n                        processed_tokens.append({'type': 'text', 'raw': part})\n            elif in_emphasis:\n                current_text += token['raw']\n            else:\n                processed_tokens.append({'type': 'text', 'raw': token['raw']})\n    if in_emphasis:\n        processed_tokens.append({'type': 'text', 'raw': current_text})\n    return processed_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "409eaf78d45169279282bd200a64a75685361c82258f385d710845ea585b1e93": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"not enabled\",\n    \"max_depth <= 0\",\n    \"tokens is empty\",\n    \"len(tokens) == 1\",\n    \"_contains_emphasis_marker(tokens)\"\n  ],\n  \"nominated_callables\": [\n    \"len\",\n    \"isinstance\",\n    \"_merge_text_tokens\",\n    \"_process_dense_emphasis\",\n    \"_contains_emphasis_marker\"\n  ],\n  \"seam_splits\": [\n    \"Check if enabled and max_depth is positive\",\n    \"Handle empty tokens list\",\n    \"Handle single token list\",\n    \"Check for emphasis markers and process if present\",\n    \"Merge text tokens if no emphasis markers\"\n  ],\n  \"hypothesis_note\": \"The function needs to correctly handle cases where tokens are merged or processed based on the presence of emphasis markers, and should return the appropriate list of tokens.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00296",
+      "latent://L_00297",
+      "latent://L_00295",
+      "latent://L_00298",
+      "latent://L_00299",
+      "latent://L_00300"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00296": 1.993756,
+      "latent://L_00297": 1.993756,
+      "latent://L_00295": 1.955545,
+      "latent://L_00298": 1.795673,
+      "latent://L_00299": 1.795673,
+      "latent://L_00300": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        514,
+        0.69002
+      ],
+      [
+        514,
+        729,
+        0.69002
+      ],
+      [
+        729,
+        1581,
+        0.670669
+      ],
+      [
+        1581,
+        1614,
+        0.58538
+      ],
+      [
+        1614,
+        1647,
+        0.58538
+      ],
+      [
+        1647,
+        1678,
+        0.58538
+      ],
+      [
+        3877,
+        3885,
+        0.69002
+      ],
+      [
+        3885,
+        3893,
+        0.69002
+      ],
+      [
+        3893,
+        3901,
+        0.670669
+      ],
+      [
+        3901,
+        3909,
+        0.58538
+      ],
+      [
+        3909,
+        3917,
+        0.58538
+      ],
+      [
+        3917,
+        3925,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 15006.38
   }
 }
