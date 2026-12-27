@@ -24,17 +24,17 @@ for _p in (str(_RESEARCH_DIR.parent), str(_RESEARCH_DIR), str(_THIS_DIR)):
 
 try:
     from Research.proto_graph_model.dual_mode_lab import (
-        _call_local_with_timeout,
         canon_input_key,
         decode_value,
         encode_value,
+        safe_call_with_timeout,
     )
 except ImportError:
     from dual_mode_lab import (  # type: ignore[no-redef]
-        _call_local_with_timeout,
         canon_input_key,
         decode_value,
         encode_value,
+        safe_call_with_timeout,
     )
 
 
@@ -203,7 +203,7 @@ class CallGraphHarvester:
                 dec_inp = {k: decode_value(v) for k, v in raw_inp.items()}
                 call_stack.clear()
                 call_stack.append(super_node_name)
-                ok, res, _err = _call_local_with_timeout(super_fn, copy.deepcopy(dec_inp), timeout_s=timeout)
+                ok, res, _err = safe_call_with_timeout(super_fn, copy.deepcopy(dec_inp), timeout_s=timeout)
                 call_stack.clear()
                 if not ok:
                     super_errors += 1

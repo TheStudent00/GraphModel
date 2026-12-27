@@ -137,6 +137,20 @@ verify_against_abundant_pool = _AV.verify_against_abundant_pool
 verify_io_v14_on_tower = _AV.verify_io_v14_on_tower
 
 
+def safe_call_with_timeout(
+    fn_obj: Callable[..., Any],
+    inp_map: Dict[str, Any],
+    *,
+    timeout_s: float = 0.35,
+) -> Tuple[bool, Any, str]:
+    """Execute `fn_obj` with timeout guard, returning `(ok, result, error_string)`."""
+    try:
+        res = _call_local_with_timeout(fn_obj, inp_map, timeout_s=float(timeout_s))
+        return True, res, ""
+    except Exception as exc:
+        return False, None, f"{type(exc).__name__}: {exc}"
+
+
 @dataclass
 class PropertySpec:
     """Executable property-based invariant checked across generated inputs in oracle-free mode."""
@@ -439,7 +453,7 @@ def _run_integration_snippet(snippet: str, ns: Dict[str, Any], timeout_s: float 
         exec(compile(snippet, "<integration_test>", "exec"), test_ns, test_ns)
         return True
 
-    ok, _res, err = _call_local_with_timeout(_runner, {}, timeout_s=timeout_s)
+    ok, _res, err = safe_call_with_timeout(_runner, {}, timeout_s=timeout_s)
     return ok, err
 
 
@@ -600,7 +614,7 @@ class DualModeLab:
             expected = decode_value(ex.get("output"))
             total_checks += 1
             executions += 1
-            ok, got, err = _call_local_with_timeout(fn, copy.deepcopy(dec_inp), timeout_s=timeout)
+            ok, got, err = safe_call_with_timeout(fn, copy.deepcopy(dec_inp), timeout_s=timeout)
             if not ok:
                 crashes += 1
                 anchor_failures.append(
@@ -644,7 +658,7 @@ class DualModeLab:
         for idx, raw_inp in enumerate(gen_list):
             dec_inp = {k: decode_value(v) for k, v in raw_inp.items()}
             executions += 1
-            ok, got, err = _call_local_with_timeout(fn, copy.deepcopy(dec_inp), timeout_s=timeout)
+            ok, got, err = safe_call_with_timeout(fn, copy.deepcopy(dec_inp), timeout_s=timeout)
             if not ok:
                 crashes += 1
                 total_checks += 1

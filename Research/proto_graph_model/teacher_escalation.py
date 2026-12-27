@@ -32,23 +32,23 @@ for _p in (str(_RESEARCH_DIR.parent), str(_RESEARCH_DIR), str(_THIS_DIR)):
 try:
     from Research.proto_graph_model.dual_mode_lab import (
         OnDemandRNGGenerator,
-        _call_local_with_timeout,
         _compile_candidate_namespace,
         audit_generated_pool,
         canon_input_key,
         decode_value,
         encode_value,
+        safe_call_with_timeout,
         values_equal,
     )
 except ImportError:
     from dual_mode_lab import (  # type: ignore[no-redef]
         OnDemandRNGGenerator,
-        _call_local_with_timeout,
         _compile_candidate_namespace,
         audit_generated_pool,
         canon_input_key,
         decode_value,
         encode_value,
+        safe_call_with_timeout,
         values_equal,
     )
 
@@ -214,8 +214,8 @@ def find_distinguishing_witness(
         tested += 1
         dec_inp = {k: decode_value(v) for k, v in raw_inp.items()}
 
-        ok_a, out_a, e_a = _call_local_with_timeout(fn_a, copy.deepcopy(dec_inp), timeout_s=case_timeout_s)
-        ok_b, out_b, e_b = _call_local_with_timeout(fn_b, copy.deepcopy(dec_inp), timeout_s=case_timeout_s)
+        ok_a, out_a, e_a = safe_call_with_timeout(fn_a, copy.deepcopy(dec_inp), timeout_s=case_timeout_s)
+        ok_b, out_b, e_b = safe_call_with_timeout(fn_b, copy.deepcopy(dec_inp), timeout_s=case_timeout_s)
 
         disagrees = False
         if ok_a != ok_b:
@@ -420,7 +420,7 @@ class OracleTestTeacherBackend(BaseTeacherBackend):
             )
         self.queries_used += 1
         dec_inp = {k: decode_value(v) for k, v in request.witness_input.items()}
-        ok, out, err = _call_local_with_timeout(
+        ok, out, err = safe_call_with_timeout(
             self.reference_fn, copy.deepcopy(dec_inp), timeout_s=self.case_timeout_s
         )
         if not ok:
