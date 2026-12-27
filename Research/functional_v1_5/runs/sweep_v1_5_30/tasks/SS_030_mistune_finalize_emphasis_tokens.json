@@ -1,0 +1,326 @@
+{
+  "fn_id": "SS_030_mistune_finalize_emphasis_tokens",
+  "package": "mistune",
+  "signature": "def finalize_emphasis_tokens(\n    tokens: List[Dict[str, Any]],\n    enabled: bool,\n    max_depth: int,\n) -> List[Dict[str, Any]]:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 678,
+    "pool_total": 700,
+    "balanced_pool_score": 0.931193,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 824,
+      "blind_valid_rate": 0.5886,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 5,
+    "elapsed_s": 283.161
+  },
+  "final_code": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or not tokens:\n        return tokens\n    processed_tokens = []\n    for token in tokens:\n        if token['type'] == 'text':\n            processed_tokens.append(token)\n        else:\n            processed_tokens.append(_clean_emphasis_token(token))\n    if _contains_emphasis_marker(processed_tokens):\n        processed_tokens = _coalesce_emphasis_text(processed_tokens)\n    processed_tokens = _merge_text_tokens(processed_tokens)\n    return processed_tokens\n\ndef _clean_emphasis_token(token: Dict[str, Any]) -> Dict[str, Any]:\n    return token\n\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    return False\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 678,
+        "pool_total": 700,
+        "balanced_pool_score": 0.931193,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "not enabled"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "tokens is empty",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "max_depth is negative",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "contains emphasis marker",
+            "reason": "syntax_error"
+          },
+          {
+            "predicate": "does not contain emphasis marker",
+            "reason": "syntax_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "len",
+          "list",
+          "dict",
+          "bool",
+          "str",
+          "re.findall"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if enabled and tokens are not empty"
+          },
+          {
+            "description": "Process tokens based on their type"
+          },
+          {
+            "description": "Coalesce emphasis text if necessary"
+          },
+          {
+            "description": "Merge text tokens"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where emphasis markers are present and absent, and ensure that text tokens are merged correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.828,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 3,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 520,
+        "pool_total": 700,
+        "balanced_pool_score": 0.72818,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "not enabled",
+          "max_depth <= 0",
+          "len(tokens) == 1"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "tokens is empty",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "_contains_emphasis_marker(tokens)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "len",
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if enabled and max_depth is positive"
+          },
+          {
+            "description": "Handle empty tokens list"
+          },
+          {
+            "description": "Handle single token list"
+          },
+          {
+            "description": "Check for emphasis markers and process if present"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle cases where tokens are merged or processed based on the presence of emphasis markers, and should return the appropriate list of tokens."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.9088,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 4
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 669,
+        "pool_total": 700,
+        "balanced_pool_score": 0.923853,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "not enabled",
+          "max_depth <= 0"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "tokens is empty",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "_contains_emphasis_marker(tokens)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "len",
+          "list",
+          "dict",
+          "str",
+          "bool"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if enabled is False"
+          },
+          {
+            "description": "Check if tokens is empty"
+          },
+          {
+            "description": "Check if max_depth is less than or equal to 0"
+          },
+          {
+            "description": "Check if tokens contain emphasis markers"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where tokens are empty, max_depth is non-positive, and whether tokens contain emphasis markers."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 27.8707,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 5
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 17,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 5,
+    "num_predicates": 3,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "cegis_round_5_llm",
+    "rounds_count": 6,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 548,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 274,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "dataclass",
+      "Any",
+      "Dict",
+      "List",
+      "Optional",
+      "Tuple",
+      "cast",
+      "token_depth",
+      "_Delimiter",
+      "_coalesce_emphasis_text",
+      "_contains_emphasis_marker",
+      "_clean_emphasis_token",
+      "_emphasis_source_text",
+      "_emphasis_source_length",
+      "_merge_text_tokens"
+    ],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 15,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.913333,
+          0.857143,
+          1,
+          -120
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 6,
+        "work_total": 7,
+        "pool_passed": 548,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 230.44
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 11,
+    "heldout_total": 11
+  }
+}
