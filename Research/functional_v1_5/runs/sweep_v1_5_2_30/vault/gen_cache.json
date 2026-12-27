@@ -139675,5 +139675,401 @@
       ]
     ],
     "elapsed_ms": 16863.8
+  },
+  "2b4ae7a474d8ddc559f942e26eb241a56832f6691071ccb9015db01857fa3f1c": {
+    "text": "```python\nfrom __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom math import isfinite, isinf, nan\n\ndef median_grouped(data, interval=1.0):\n    numeric_parts = []\n    for part in data.split('.'):\n        try:\n            numeric_parts.append(float(part))\n        except ValueError:\n            return nan\n    if not numeric_parts:\n        return nan\n    numeric_parts.sort()\n    n = len(numeric_parts)\n    if n % 2 == 1:\n        median = numeric_parts[n // 2]\n    else:\n        median = (numeric_parts[n // 2 - 1] + numeric_parts[n // 2]) / 2\n    if isinf(interval) or not isfinite(interval):\n        return nan\n    pos = bisect_left(numeric_parts, median)\n    if pos == 0:\n        lower = 0\n    else:\n        lower = numeric_parts[pos - 1]\n    if pos == n:\n        upper = n - 1\n    else:\n        upper = numeric_parts[pos]\n    fraction = (median - lower) / (upper - lower)\n    return lower + fraction * interval\n```",
+    "latent_ids_used": [
+      "latent://L_00163",
+      "latent://L_00162",
+      "latent://L_00173",
+      "latent://L_00174",
+      "latent://L_00175",
+      "latent://L_00176",
+      "latent://L_00177",
+      "latent://L_00178",
+      "latent://L_00179",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00164",
+      "latent://L_00183",
+      "latent://L_00184",
+      "latent://L_00185",
+      "latent://L_00186",
+      "latent://L_00187",
+      "latent://L_00188",
+      "latent://L_00189",
+      "latent://L_00190",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00165",
+      "latent://L_00166",
+      "latent://L_00167",
+      "latent://L_00168",
+      "latent://L_00169",
+      "latent://L_00170",
+      "latent://L_00171",
+      "latent://L_00172"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00163": 1.993756,
+      "latent://L_00162": 1.955545,
+      "latent://L_00173": 1.795673,
+      "latent://L_00174": 1.795673,
+      "latent://L_00175": 1.795673,
+      "latent://L_00176": 1.795673,
+      "latent://L_00177": 1.795673,
+      "latent://L_00178": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00180": 1.795673,
+      "latent://L_00181": 1.795673,
+      "latent://L_00182": 1.795673,
+      "latent://L_00164": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00184": 1.795673,
+      "latent://L_00185": 1.795673,
+      "latent://L_00186": 1.795673,
+      "latent://L_00187": 1.795673,
+      "latent://L_00188": 1.795673,
+      "latent://L_00189": 1.795673,
+      "latent://L_00190": 1.795673,
+      "latent://L_00191": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00165": 1.795673,
+      "latent://L_00166": 1.795673,
+      "latent://L_00167": 1.795673,
+      "latent://L_00168": 1.795673,
+      "latent://L_00169": 1.795673,
+      "latent://L_00170": 1.795673,
+      "latent://L_00171": 1.795673,
+      "latent://L_00172": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        311,
+        0.69002
+      ],
+      [
+        311,
+        1921,
+        0.670669
+      ],
+      [
+        1921,
+        1947,
+        0.58538
+      ],
+      [
+        1947,
+        1973,
+        0.58538
+      ],
+      [
+        1973,
+        2000,
+        0.58538
+      ],
+      [
+        2000,
+        2027,
+        0.58538
+      ],
+      [
+        2027,
+        2054,
+        0.58538
+      ],
+      [
+        2054,
+        2080,
+        0.58538
+      ],
+      [
+        2080,
+        2109,
+        0.58538
+      ],
+      [
+        2109,
+        2135,
+        0.58538
+      ],
+      [
+        2135,
+        2161,
+        0.58538
+      ],
+      [
+        2161,
+        2187,
+        0.58538
+      ],
+      [
+        2187,
+        2213,
+        0.58538
+      ],
+      [
+        2213,
+        2243,
+        0.58538
+      ],
+      [
+        2243,
+        2269,
+        0.58538
+      ],
+      [
+        2269,
+        2297,
+        0.58538
+      ],
+      [
+        2297,
+        2325,
+        0.58538
+      ],
+      [
+        2325,
+        2352,
+        0.58538
+      ],
+      [
+        2352,
+        2379,
+        0.58538
+      ],
+      [
+        2379,
+        2407,
+        0.58538
+      ],
+      [
+        2407,
+        2435,
+        0.58538
+      ],
+      [
+        2435,
+        2462,
+        0.58538
+      ],
+      [
+        2462,
+        2490,
+        0.58538
+      ],
+      [
+        2490,
+        2517,
+        0.58538
+      ],
+      [
+        2517,
+        2543,
+        0.58538
+      ],
+      [
+        2543,
+        2574,
+        0.58538
+      ],
+      [
+        2574,
+        2605,
+        0.58538
+      ],
+      [
+        2605,
+        2631,
+        0.58538
+      ],
+      [
+        2631,
+        2658,
+        0.58538
+      ],
+      [
+        2658,
+        2684,
+        0.58538
+      ],
+      [
+        2684,
+        2711,
+        0.58538
+      ],
+      [
+        3967,
+        3975,
+        0.69002
+      ],
+      [
+        3975,
+        3983,
+        0.670669
+      ],
+      [
+        3983,
+        3991,
+        0.58538
+      ],
+      [
+        3991,
+        3999,
+        0.58538
+      ],
+      [
+        3999,
+        4007,
+        0.58538
+      ],
+      [
+        4007,
+        4015,
+        0.58538
+      ],
+      [
+        4015,
+        4023,
+        0.58538
+      ],
+      [
+        4023,
+        4031,
+        0.58538
+      ],
+      [
+        4031,
+        4039,
+        0.58538
+      ],
+      [
+        4039,
+        4047,
+        0.58538
+      ],
+      [
+        4047,
+        4055,
+        0.58538
+      ],
+      [
+        4055,
+        4063,
+        0.58538
+      ],
+      [
+        4063,
+        4071,
+        0.58538
+      ],
+      [
+        4071,
+        4079,
+        0.58538
+      ],
+      [
+        4079,
+        4087,
+        0.58538
+      ],
+      [
+        4087,
+        4095,
+        0.58538
+      ],
+      [
+        4095,
+        4103,
+        0.58538
+      ],
+      [
+        4103,
+        4111,
+        0.58538
+      ],
+      [
+        4111,
+        4119,
+        0.58538
+      ],
+      [
+        4119,
+        4127,
+        0.58538
+      ],
+      [
+        4127,
+        4135,
+        0.58538
+      ],
+      [
+        4135,
+        4143,
+        0.58538
+      ],
+      [
+        4143,
+        4151,
+        0.58538
+      ],
+      [
+        4151,
+        4159,
+        0.58538
+      ],
+      [
+        4159,
+        4167,
+        0.58538
+      ],
+      [
+        4167,
+        4175,
+        0.58538
+      ],
+      [
+        4175,
+        4183,
+        0.58538
+      ],
+      [
+        4183,
+        4191,
+        0.58538
+      ],
+      [
+        4191,
+        4199,
+        0.58538
+      ],
+      [
+        4199,
+        4207,
+        0.58538
+      ],
+      [
+        4207,
+        4215,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 28965.57,
+    "code": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom math import isfinite, isinf, nan\n\ndef median_grouped(data, interval=1.0):\n    numeric_parts = []\n    for part in data.split('.'):\n        try:\n            numeric_parts.append(float(part))\n        except ValueError:\n            return nan\n    if not numeric_parts:\n        return nan\n    numeric_parts.sort()\n    n = len(numeric_parts)\n    if n % 2 == 1:\n        median = numeric_parts[n // 2]\n    else:\n        median = (numeric_parts[n // 2 - 1] + numeric_parts[n // 2]) / 2\n    if isinf(interval) or not isfinite(interval):\n        return nan\n    pos = bisect_left(numeric_parts, median)\n    if pos == 0:\n        lower = 0\n    else:\n        lower = numeric_parts[pos - 1]\n    if pos == n:\n        upper = n - 1\n    else:\n        upper = numeric_parts[pos]\n    fraction = (median - lower) / (upper - lower)\n    return lower + fraction * interval",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
