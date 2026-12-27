@@ -271,8 +271,8 @@ def _enumerate_body_exprs(
         for e, _ in d0_vars[:4]:
             _try_add(f"{cname}({e})")
 
-    # Reserve up to ~28 slots for ternary at the end if splitting predicates exist
-    ternary_reserve = min(28, max(16, max_exprs // 4))
+    # Reserve enough slots for ternary at the end if splitting predicates exist
+    ternary_reserve = min(72, max(24, max_exprs // 3))
     bin_cap = max(len(kept) + 24, max_exprs - ternary_reserve)
 
     # Depth 1-2: string repetition, alignment, concat, arithmetic
@@ -353,17 +353,15 @@ def _enumerate_body_exprs(
                     concat_added.append(res2)
 
     # 2. Short constant + rep_added (e.g. ':' + '-' * max(0, w - 1))
-    obs_out_chars = {
-        ch for ex_out in [] for ch in ()
-    }
-    # Use chars from short_str_consts that are distinct from the repeated char itself
+    # Prioritize non-space punctuation delimiters distinct from the repeated char
+    punct_consts = [x for x in short_str_consts if x[1][0] != " "] or short_str_consts
     rep_concat_added: List[Tuple[str, List[Any], bool]] = []
     for a_e, a_vs, _ in rep_added[:6]:
         rep_ch = a_vs[0][0] if a_vs and isinstance(a_vs[0], str) and a_vs[0] else ""
-        for c_e, c_vs in short_str_consts[:3]:
+        for c_e, c_vs in punct_consts[:3]:
             if c_vs and c_vs[0] == rep_ch:
                 continue
-            if len(kept) >= bin_cap or len(rep_concat_added) >= 14:
+            if len(kept) >= bin_cap or len(rep_concat_added) >= 12:
                 break
             for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
                 res = _try_add(pat)
@@ -950,7 +948,7 @@ class LoopSynthesizerBoardAdapter:
                 board_partial_exprs,
                 obs_consts,
                 fn_name=board.fn_name,
-                max_exprs=160,
+                max_exprs=200,
                 deadline=deadline - 0.15,
             )
             pruned_during_search += (
