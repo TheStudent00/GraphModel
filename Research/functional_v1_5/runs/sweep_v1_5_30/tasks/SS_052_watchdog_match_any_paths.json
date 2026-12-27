@@ -1,0 +1,292 @@
+{
+  "fn_id": "SS_052_watchdog_match_any_paths",
+  "package": "watchdog",
+  "signature": "def match_any_paths(\n    paths: list[str],\n    *,\n    included_patterns: list[str] | None = None,\n    excluded_patterns: list[str] | None = None,\n    case_sensitive: bool = True,\n    base_path: str | None = None,\n) -> bool:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 594,
+    "pool_total": 700,
+    "balanced_pool_score": 0.76875,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 861,
+      "blind_valid_rate": 0.615,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 6,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 6,
+    "elapsed_s": 212.329
+  },
+  "final_code": "from __future__ import annotations\nfrom typing import Optional\nimport re\nfrom pathlib import PurePath\nfrom typing import TYPE_CHECKING, Iterable\nif TYPE_CHECKING:\n    from typing import Any, Optional\n\ndef translate(pat: str, *, recursive: bool=False, include_hidden: bool=False, seps: Optional[Iterable[str]]=None) -> str:\n    return re.escape(pat).replace('\\\\*', '.*').replace('\\\\?', '.')\n\ndef match_any_paths(paths: list[str], *, included_patterns: Optional[list[str]]=None, excluded_patterns: Optional[list[str]]=None, case_sensitive: bool=True, base_path: Optional[str]=None) -> bool:\n    if not paths:\n        return False\n    if included_patterns is None:\n        included_patterns = []\n    if excluded_patterns is None:\n        excluded_patterns = []\n\n    def matches_pattern(path: str, patterns: list[str]) -> bool:\n        for pattern in patterns:\n            regex = translate(pattern, recursive=True)\n            if case_sensitive:\n                if re.match(regex, path):\n                    return True\n            elif re.match(regex, path, re.IGNORECASE):\n                return True\n        return False\n    for path in paths:\n        if base_path:\n            path = PurePath(base_path) / path\n        if matches_pattern(str(path), excluded_patterns):\n            continue\n        if matches_pattern(str(path), included_patterns):\n            return True\n    return False",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 511,
+        "pool_total": 700,
+        "balanced_pool_score": 0.627679,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom pathlib import PurePath\nfrom typing import TYPE_CHECKING\nfrom watchdog.utils.backwards_compat import translate\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=N",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "len(paths) == 0",
+          "included_patterns is None",
+          "excluded_patterns is None",
+          "case_sensitive == False",
+          "base_path is not None"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "len",
+          "isinstance",
+          "re.compile",
+          "bool",
+          "str",
+          "PurePath",
+          "any",
+          "filter",
+          "math.isnan",
+          "tuple",
+          "list"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if paths list is empty"
+          },
+          {
+            "description": "Translate patterns to regex and check case sensitivity"
+          },
+          {
+            "description": "Filter paths based on included and excluded patterns"
+          }
+        ],
+        "hypothesis_note": "The function currently does not handle the case where paths are not empty but do not match any included patterns."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 19.0132,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 1,
+          "neg_co_nodes": 3,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 3
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 594,
+        "pool_total": 700,
+        "balanced_pool_score": 0.76875,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom typing import Optional\nimport re\nfrom pathlib import PurePath\nfrom typing import TYPE_CHECKING, Iterable\nif TYPE_CHECKING:\n    from typing import Any, Optional\n\ndef translate(pat: str, *, recursive: b",
+        "pool_cex_added": 1
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "bool(paths)",
+          "included_patterns is None",
+          "excluded_patterns is None",
+          "case_sensitive",
+          "base_path is not None"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "bool",
+          "isinstance",
+          "list",
+          "tuple",
+          "type",
+          "re.escape",
+          "re.match",
+          "any",
+          "filter"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if paths list is empty"
+          },
+          {
+            "description": "Translate patterns to regex and match paths"
+          },
+          {
+            "description": "Filter paths based on included and excluded patterns"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle empty paths, None patterns, case sensitivity, and base path transformations."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 20.8991,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 5
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 272,
+        "pool_total": 700,
+        "balanced_pool_score": 0.363393,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom pathlib import PurePath\nfrom typing import TYPE_CHECKING, Iterable\nif TYPE_CHECKING:\n    from typing import Any\n\ndef match_any_paths(paths: list[str], *, included_patterns: list[str] | None=",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "bool(paths)",
+          "included_patterns is None",
+          "excluded_patterns is None",
+          "case_sensitive",
+          "base_path is not None"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "bool",
+          "isinstance",
+          "re.match",
+          "PurePath",
+          "PurePosixPath",
+          "PureWindowsPath"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if paths list is empty"
+          },
+          {
+            "description": "Translate patterns to regex"
+          },
+          {
+            "description": "Match paths against included and excluded patterns"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle empty paths, None patterns, case sensitivity, and base path transformations."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 22.0438,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 6
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 15,
+    "num_partial_terms": 1,
+    "num_negative_constraints": 6,
+    "num_predicates": 7,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 5,
+    "heldout_total": 11,
+    "verifier_pool_passed": 475,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 2,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "PurePath",
+      "PurePosixPath",
+      "PureWindowsPath",
+      "TYPE_CHECKING",
+      "translate"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 5,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.791667,
+          0.75,
+          1,
+          -161
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 3,
+        "work_total": 4,
+        "pool_passed": 475,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 217.02
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  }
+}
