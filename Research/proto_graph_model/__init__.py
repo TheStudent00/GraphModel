@@ -36,7 +36,7 @@ __all__ = [
     "verify_assembled_module_integration",
 ]
 
-# Optional graceful re-exports from sibling Track 1A & Track 1B modules
+# Optional graceful re-exports from co-node Track 1A & Track 1B modules
 try:
     from .session_safe_vault import SessionSafeNodeVault  # type: ignore  # noqa: F401
     from .active_rcg_circuit import ActiveRCGCircuit, WarmHeader  # type: ignore  # noqa: F401

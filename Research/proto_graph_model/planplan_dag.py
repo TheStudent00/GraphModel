@@ -338,9 +338,9 @@ class PlanPlanDAG:
                     else:
                         rel_path = str(entry.get("path") or "").strip()
                         if rel_path:
-                            child_path = (md_path.parent / rel_path).resolve()
-                            if child_path.exists():
-                                sub_id = _visit(child_path, is_root=False)
+                            sub_node_path = (md_path.parent / rel_path).resolve()
+                            if sub_node_path.exists():
+                                sub_id = _visit(sub_node_path, is_root=False)
                                 if sub_id not in deps:
                                     deps.append(sub_id)
 
