@@ -1136,5 +1136,53 @@
       ]
     ],
     "elapsed_ms": 13503.09
+  },
+  "ab7f953320dd7732278093dc7395463ea8d02e72e9f129ceb56dcd2352c75399": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        parts = value.split()\n        if len(parts) > 1:\n            version_id = parts[-1]\n            value = ' '.join(parts[:-1])\n            return {'name': name, 'version_id': version_id}\n        else:\n            return {'name': name, 'version_id': value}\n    else:\n        return {'name': line.strip()}\n```",
+    "latent_ids_used": [
+      "latent://L_00290",
+      "latent://L_00289"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00290": 1.993756,
+      "latent://L_00289": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        265,
+        0.69002
+      ],
+      [
+        265,
+        839,
+        0.670669
+      ],
+      [
+        1347,
+        1355,
+        0.69002
+      ],
+      [
+        1355,
+        1363,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 18071.05,
+    "code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        parts = value.split()\n        if len(parts) > 1:\n            version_id = parts[-1]\n            value = ' '.join(parts[:-1])\n            return {'name': name, 'version_id': version_id}\n        else:\n            return {'name': name, 'version_id': value}\n    else:\n        return {'name': line.strip()}",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
