@@ -126633,5 +126633,42 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "c24413162e8c6c34719edf4d2426e3f937b88ce071c2ae49daf4866f4060ee61": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"denominator == 0\",\n    \"numerator == 0\",\n    \"numerator < 0\",\n    \"denominator < 0\"\n  ],\n  \"nominated_callables\": [\n    \"math.gcd\",\n    \"hash\",\n    \"abs\",\n    \"pow\",\n    \"sys.maxsize\"\n  ],\n  \"seam_splits\": [\n    {\n      \"sketch_id\": \"reduce_fraction\",\n      \"iterator_expr\": \"None\",\n      \"loop_var\": \"None\",\n      \"accumulator_init\": \"None\",\n      \"combine_expr\": \"None\",\n      \"hole_description\": \"Compute the greatest common divisor (gcd) of numerator and denominator, then reduce the fraction by dividing both by the gcd.\"\n    },\n    {\n      \"sketch_id\": \"compute_hash\",\n      \"iterator_expr\": \"None\",\n      \"loop_var\": \"None\",\n      \"accumulator_init\": \"None\",\n      \"combine_expr\": \"None\",\n      \"hole_description\": \"Compute the hash of the reduced numerator and denominator, then combine them using the XOR (^) operation.\"\n    },\n    {\n      \"sketch_id\": \"apply_modulus\",\n      \"iterator_expr\": \"None\",\n      \"loop_var\": \"None\",\n      \"accumulator_init\": \"None\",\n      \"combine_expr\": \"None\",\n      \"hole_description\": \"Apply the modulus operation to the combined hash value using _PyHASH_MODULUS.\"\n    }\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The current implementation does not correctly handle all edge cases, particularly for negative numerators and denominators, and the hash values do not match the expected outputs for some inputs.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00026",
+      "latent://L_00025"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00026": 1.993756,
+      "latent://L_00025": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        306,
+        0.69002
+      ],
+      [
+        306,
+        620,
+        0.670669
+      ],
+      [
+        1982,
+        1990,
+        0.69002
+      ],
+      [
+        1990,
+        1998,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 27574.99
   }
 }
