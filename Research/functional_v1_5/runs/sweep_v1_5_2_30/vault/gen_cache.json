@@ -100327,5 +100327,26 @@
       ]
     ],
     "elapsed_ms": 36289.83
+  },
+  "57b6d6e2382bf76a237e0ad163eafeb4970db508035665938e4e360ac74c3322": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_segment_with_colons(width, align):\n    if align == 'left':\n        return f\"|:{'-' * (width - 2)}\"\n    else:\n        return f\"|{'-' * (width - 2)}|\"\n\ndef transform_record(arg_0, arg_1):\n    colaligns = list(zip_longest(arg_1, ['left'] * len(arg_0), fillvalue='left'))\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(arg_0, colaligns)]\n    return ''.join(segments) + '|'\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_segment_with_colons(width, align):\n    if align == 'left':\n        return f\"|:{'-' * (width - 2)}\"\n    else:\n        return f\"|{'-' * (width - 2)}|\"\n\ndef transform_record(arg_0, arg_1):\n    colaligns = list(zip_longest(arg_1, ['left'] * len(arg_0), fillvalue='left'))\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(arg_0, colaligns)]\n    return ''.join(segments) + '|'",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 14542.17,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
