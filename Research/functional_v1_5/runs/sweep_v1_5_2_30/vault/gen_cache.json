@@ -124141,5 +124141,65 @@
       ]
     ],
     "elapsed_ms": 34408.85
+  },
+  "a7d70392afcecffefae5c309f967326d04d16263df1fbf69fd6c057c07a5c9f4": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)(?:=(?P<version_id>[^:]+))?(?:::(?P<additional>[^:]+))?$', re.IGNORECASE)\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        version_id = match.group('version_id')\n        additional = match.group('additional')\n        output = {'name': name}\n        if version_id:\n            output['version_id'] = version_id.strip()\n        if additional:\n            output['additional'] = additional.strip()\n        return output\n    else:\n        return {'name': line.strip()}\n```",
+    "latent_ids_used": [
+      "latent://L_01468",
+      "latent://L_01467",
+      "latent://L_01469"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01468": 1.993756,
+      "latent://L_01467": 1.955545,
+      "latent://L_01469": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        339,
+        0.69002
+      ],
+      [
+        339,
+        919,
+        0.670669
+      ],
+      [
+        919,
+        946,
+        0.58538
+      ],
+      [
+        1751,
+        1759,
+        0.69002
+      ],
+      [
+        1759,
+        1767,
+        0.670669
+      ],
+      [
+        1767,
+        1775,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 20840.4,
+    "code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)(?:=(?P<version_id>[^:]+))?(?:::(?P<additional>[^:]+))?$', re.IGNORECASE)\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        version_id = match.group('version_id')\n        additional = match.group('additional')\n        output = {'name': name}\n        if version_id:\n            output['version_id'] = version_id.strip()\n        if additional:\n            output['additional'] = additional.strip()\n        return output\n    else:\n        return {'name': line.strip()}",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
