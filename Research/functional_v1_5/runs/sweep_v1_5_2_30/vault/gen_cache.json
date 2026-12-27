@@ -145486,5 +145486,77 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "5d1897f08462811fc5dc9a84beb1e6ead82a469cb93cab5704b8e7a1a3a7bd82": {
+    "text": "```python\nfrom __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (bytes, bytearray)):\n        text_content = text\n    else:\n        text_content = text.encode('utf-8')\n    with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n        temp_file.write(text_content)\n        temp_file_path = temp_file.name\n    try:\n        if editor:\n            editor_command = [editor, temp_file_path]\n        else:\n            editor_command = os.environ.get('EDITOR', 'vi').split() + [temp_file_path]\n        env_vars = os.environ.copy()\n        if env:\n            env_vars.update(env)\n        subprocess.run(editor_command, env=env_vars, check=True)\n        with open(temp_file_path, 'rb') as edited_file:\n            edited_content = edited_file.read()\n        if isinstance(text, str):\n            return edited_content.decode('utf-8')\n        elif isinstance(text, bytes):\n            return edited_content\n        elif isinstance(text, bytearray):\n            return bytearray(edited_content)\n        else:\n            return None\n    finally:\n        os.unlink(temp_file_path)\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        567,
+        0.69002
+      ],
+      [
+        567,
+        1021,
+        0.670669
+      ],
+      [
+        1021,
+        1049,
+        0.58538
+      ],
+      [
+        1049,
+        1079,
+        0.58538
+      ],
+      [
+        1549,
+        1557,
+        0.69002
+      ],
+      [
+        1557,
+        1565,
+        0.670669
+      ],
+      [
+        1565,
+        1573,
+        0.58538
+      ],
+      [
+        1573,
+        1581,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 26066.19,
+    "code": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (bytes, bytearray)):\n        text_content = text\n    else:\n        text_content = text.encode('utf-8')\n    with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n        temp_file.write(text_content)\n        temp_file_path = temp_file.name\n    try:\n        if editor:\n            editor_command = [editor, temp_file_path]\n        else:\n            editor_command = os.environ.get('EDITOR', 'vi').split() + [temp_file_path]\n        env_vars = os.environ.copy()\n        if env:\n            env_vars.update(env)\n        subprocess.run(editor_command, env=env_vars, check=True)\n        with open(temp_file_path, 'rb') as edited_file:\n            edited_content = edited_file.read()\n        if isinstance(text, str):\n            return edited_content.decode('utf-8')\n        elif isinstance(text, bytes):\n            return edited_content\n        elif isinstance(text, bytearray):\n            return bytearray(edited_content)\n        else:\n            return None\n    finally:\n        os.unlink(temp_file_path)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
