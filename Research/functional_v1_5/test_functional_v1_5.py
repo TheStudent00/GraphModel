@@ -340,6 +340,318 @@ class TestFunctionalV15(unittest.TestCase):
         self.assertEqual(ns["parse_date"]("Fri, 25 Dec 2026 15:58:59 GMT"), 1798214339)
         self.assertIsNone(ns["parse_date"]("not-a-date"))
 
+    def test_9_error_shield_deterministic_symbol_resolver_monotonic_guard_and_crash_pin(self) -> None:
+        """Test deterministic `from time import timegm` -> `from calendar import timegm`, NameError, 1-hop constant, monotonic guard, and Rung 1 crash_signature pinning."""
+        from Research.functional_v1_5.error_shield import (
+            deterministic_resolve_and_patch_symbols,
+            inspect_verification_crashes,
+            record_crash_signature_constraint,
+            run_step_a_error_shield,
+            should_accept_candidate,
+        )
+
+        # (a) Bad import: `from time import timegm` -> `from calendar import timegm`
+        bad_timegm = (
+            "from email.utils import parsedate_tz\n"
+            "from time import timegm\n\n"
+            "def parse_date(ims):\n"
+            "    t = parsedate_tz(ims)\n"
+            "    return int(timegm(t)) if t else None\n"
+        )
+        crash_imp = inspect_verification_crashes(
+            {
+                "compile_ok": False,
+                "top_level_error": "ImportError: cannot import name 'timegm' from 'time' (unknown location)",
+                "pool_passed": 0,
+                "pool_total": 10,
+                "balanced_pool_score": 0.0,
+            }
+        )
+        self.assertTrue(crash_imp["needs_shield"])
+        self.assertTrue(crash_imp["is_compile_crash"])
+        patched = deterministic_resolve_and_patch_symbols(bad_timegm, crash_imp, fn_name="parse_date")
+        self.assertTrue(patched["patched"])
+        self.assertIn("from calendar import timegm", patched["code"])
+        self.assertNotIn("from time import timegm", patched["code"])
+        ns: Dict[str, Any] = {}
+        exec(compile(patched["code"], "<shield_timegm>", "exec"), ns)
+        self.assertEqual(ns["parse_date"]("Fri, 25 Dec 2026 15:58:59 GMT"), 1798214339)
+
+        # (b) Missing stdlib symbol via NameError (`zip_longest`)
+        missing_zl = "def pair_up(a, b):\n    return list(zip_longest(a, b, fillvalue=0))\n"
+        crash_name = inspect_verification_crashes(
+            {
+                "compile_ok": True,
+                "pool_passed": 0,
+                "pool_total": 10,
+                "balanced_pool_score": 0.0,
+                "crash_count": 10,
+                "crash_rate": 1.0,
+                "failing_samples": [{"inputs": {"a": [1], "b": [2, 3]}, "expected": [(1, 2), (0, 3)], "error": "NameError: name 'zip_longest' is not defined"}],
+            }
+        )
+        patched_zl = deterministic_resolve_and_patch_symbols(missing_zl, crash_name, fn_name="pair_up")
+        self.assertTrue(patched_zl["patched"])
+        self.assertIn("from itertools import zip_longest", patched_zl["code"])
+        ns2: Dict[str, Any] = {}
+        exec(compile(patched_zl["code"], "<shield_zl>", "exec"), ns2)
+        self.assertEqual(ns2["pair_up"]([1], [2, 3]), [(1, 2), (0, 3)])
+
+        # (c) Missing 1-hop constant via tight_one_hop_symbols
+        missing_1hop = "def tag_val(x):\n    return (x, SENTINEL_TAG)\n"
+        crash_1hop = inspect_verification_crashes(
+            {
+                "compile_ok": True,
+                "pool_passed": 0,
+                "pool_total": 5,
+                "crash_count": 5,
+                "crash_rate": 1.0,
+                "failing_samples": [{"error": "NameError: name 'SENTINEL_TAG' is not defined"}],
+            }
+        )
+        patched_1hop = deterministic_resolve_and_patch_symbols(
+            missing_1hop,
+            crash_1hop,
+            tight_one_hop_symbols={"SENTINEL_TAG": {"kind": "constant", "type": "str", "repr": "'__ENOVAL__'"}},
+            fn_name="tag_val",
+        )
+        self.assertTrue(patched_1hop["patched"])
+        self.assertIn("SENTINEL_TAG = '__ENOVAL__'", patched_1hop["code"])
+
+        # (d) Monotonic non-regression guard: crashing draft MUST NOT overwrite non-crashing baseline!
+        crashing_vdoc = {"compile_ok": True, "pool_passed": 3, "pool_total": 10, "balanced_pool_score": 0.30, "crash_rate": 0.70}
+        crashing_info = inspect_verification_crashes(crashing_vdoc)
+        self.assertFalse(
+            should_accept_candidate(
+                crashing_vdoc,
+                crashing_info,
+                best_pool_passed=5,
+                best_bal=0.50,
+                best_crash_rate=0.0,
+                best_is_compile_crash=False,
+            )
+        )
+        # Compile crash cannot overwrite compiling draft even at 0 passes
+        compile_crash_vdoc = {"compile_ok": False, "top_level_error": "SyntaxError: bad", "pool_passed": 0, "pool_total": 10, "balanced_pool_score": 0.0}
+        self.assertFalse(
+            should_accept_candidate(
+                compile_crash_vdoc,
+                inspect_verification_crashes(compile_crash_vdoc),
+                best_pool_passed=0,
+                best_bal=0.0,
+                best_crash_rate=0.0,
+                best_is_compile_crash=False,
+            )
+        )
+
+        # (e) Rung 1 crash_signature pinning + end-to-end run_step_a_error_shield micro-repair
+        board = SharedSolverBoard("sub_len", ["s", "n"], signature="def sub_len(s, n):")
+        pinned = record_crash_signature_constraint(board, crash_imp, cycle=1, source="llm_step_a")
+        self.assertIsNotNone(pinned)
+        self.assertTrue(any(nc.kind == "crash_signature" for nc in board.negative_constraints.values()))
+
+        # End-to-end micro-repair fixes TypeError inside Step A
+        bad_type_code = "def sub_len(s, n):\n    return s - n\n"
+        fixed_type_code = "def sub_len(s, n):\n    return len(s) - n\n"
+        fake_backend = _FakeLatentBackend([fixed_type_code])
+        pool = [
+            {"inputs": {"s": encode_value("abcd"), "n": encode_value(1)}, "output": encode_value(3)},
+            {"inputs": {"s": encode_value("hello"), "n": encode_value(2)}, "output": encode_value(3)},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            orch = FunctionalV15Orchestrator(TwoTierLatentVault(td), EpistemicRCGAdapter(), fake_backend, use_tower=False)
+            v0 = orch._verify_code_on_pool(
+                code=bad_type_code,
+                fn_name="sub_len",
+                abundant_pool_encoded=pool,
+                one_hop_context="",
+                live_namespace={},
+                job_tag="t9-init",
+            )
+            sh = run_step_a_error_shield(
+                code=bad_type_code,
+                vdoc=v0,
+                fn_name="sub_len",
+                signature="def sub_len(s, n):",
+                board=board,
+                backend=fake_backend,
+                verify_fn=lambda c, sfx: orch._verify_code_on_pool(
+                    code=c,
+                    fn_name="sub_len",
+                    abundant_pool_encoded=pool,
+                    one_hop_context="",
+                    live_namespace={},
+                    job_tag=f"t9-{sfx}",
+                ),
+                cycle=1,
+            )
+            self.assertTrue(sh["shield_triggered"])
+            self.assertTrue(sh["shield_saved"])
+            self.assertEqual(sh["vdoc"]["pool_passed"], 2)
+            self.assertEqual(sh["micro_repairs_run"], 1)
+            self.assertTrue(any("TypeError" in s for s in sh["crash_signatures_pinned"]))
+
+    def test_10_hypothesis_engine_loop_sketches_and_falsified_dedup(self) -> None:
+        """Verify Step B parses/sanitizes loop_sketches JSON and skips previously falsified sketches."""
+        from Research.functional_v1_5.hypothesis_engine import LLMHypothesisEngine, loop_sketch_fingerprint
+
+        sk_valid = {
+            "sketch_id": "sk_join_cols",
+            "iterator_expr": "cols",
+            "loop_var": "c",
+            "accumulator_init": "[]",
+            "combine_expr": "(' ' * spacing).join(acc)",
+            "hole_description": "center each column to colwidth",
+            "template_code": "(' ' * spacing).join(HOLE for c in cols)",
+        }
+        sk_bad = {
+            "sketch_id": "sk_dead",
+            "iterator_expr": "range(len(cols))",
+            "loop_var": "i",
+            "accumulator_init": "''",
+            "combine_expr": "acc",
+            "hole_description": "dead skeleton",
+        }
+        sk_syntax_err = {
+            "sketch_id": "sk_broken",
+            "iterator_expr": "for ??? in",
+            "loop_var": "x",
+        }
+        hyp_payload = json.dumps(
+            {
+                "branch_partitions": ["spacing > 0"],
+                "nominated_callables": ["str.center"],
+                "seam_splits": ["format each column then join"],
+                "loop_sketches": [sk_bad, sk_valid, sk_syntax_err],
+                "hypothesis_note": "join columns with spacing",
+            }
+        )
+        engine = LLMHypothesisEngine(_FakeLatentBackend([hyp_payload]))
+        res = engine.emit_hypotheses(
+            fn_name="formatstring",
+            signature="def formatstring(cols, colwidth=20, spacing=6):",
+            param_names=["cols", "colwidth", "spacing"],
+            docstring="Format columns with spacing.",
+            rcg_brief="RCG brief",
+            last_code="",
+            falsified_sketch_ids=["sk_dead"],
+            falsified_sketch_fps=[loop_sketch_fingerprint(sk_bad)],
+        )
+        self.assertTrue(res["parse_ok"])
+        self.assertEqual(len(res["loop_sketches"]), 1)
+        self.assertEqual(res["loop_sketches"][0]["sketch_id"], "sk_join_cols")
+        self.assertTrue(any(s["reason"] == "previously_falsified" for s in res["skipped_loop_sketches"]))
+
+    def test_11_bridge_loop_sketches_metadata_and_tree_trimming_extraction(self) -> None:
+        """Verify RCGBoardBridge passes loop_sketches into board.metadata (deduping falsified) and extracts tree_trimming_history cleanly."""
+        from Research.functional_v1_5.rcg_board_bridge import (
+            extract_tree_trimming_history,
+            get_board_metadata,
+        )
+
+        with tempfile.TemporaryDirectory() as td:
+            vault = TwoTierLatentVault(td)
+            adapter = EpistemicRCGAdapter()
+            bridge = RCGBoardBridge(vault, adapter)
+            board = SharedSolverBoard("fmt", ["cols", "spacing"], signature="def fmt(cols, spacing):")
+            board.add_example({"cols": ["a", "b"], "spacing": 2}, "a  b", origin="seed", cycle=0, solver="init")
+            # Pre-seed a falsified loop sketch co-node
+            board.export_negative_constraint(
+                "falsified_loop_sketch",
+                "loop_synthesizer",
+                1,
+                "sketch sk_old UNSAT",
+                {"sketch_id": "sk_old", "iterator_expr": "cols", "loop_var": "c", "accumulator_init": "0", "combine_expr": "acc"},
+            )
+            hyps = {
+                "branch_partitions": [],
+                "nominated_callables": [],
+                "seam_splits": [],
+                "loop_sketches": [
+                    {"sketch_id": "sk_old", "iterator_expr": "cols", "loop_var": "c", "accumulator_init": "0", "combine_expr": "acc"},
+                    {"sketch_id": "sk_new", "iterator_expr": "cols", "loop_var": "c", "accumulator_init": "[]", "combine_expr": "(' ' * spacing).join(acc)", "hole_description": "c"},
+                ],
+                "hypothesis_note": "try join sketch",
+            }
+            applied = bridge.apply_llm_hypotheses_to_board(board, hyps, cycle=2)
+            self.assertEqual(len(applied["added_loop_sketches"]), 1)
+            self.assertEqual(applied["added_loop_sketches"][0]["sketch_id"], "sk_new")
+            self.assertEqual(len(get_board_metadata(board)["loop_sketches"]), 1)
+            self.assertEqual(get_board_metadata(board)["loop_sketches"][0]["sketch_id"], "sk_new")
+
+            # Graceful empty extraction when tree_trimming_history absent
+            self.assertEqual(extract_tree_trimming_history(board), [])
+            # Normalized extraction from serialized board dict
+            wire_board = {
+                "tree_trimming_history": [
+                    {
+                        "solver": "loop_synthesizer",
+                        "cycle": 1,
+                        "initial_candidates": 200,
+                        "pruned_by_board": 40,
+                        "pruned_during_search": 120,
+                        "surviving_frontier": 40,
+                        "trim_rate_pct": 80.0,
+                        "monotone_shrunk": True,
+                    }
+                ]
+            }
+            hist = extract_tree_trimming_history(wire_board)
+            self.assertEqual(len(hist), 1)
+            self.assertEqual(hist[0]["solver"], "loop_synthesizer")
+            self.assertEqual(hist[0]["surviving_frontier"], 40)
+            self.assertEqual(hist[0]["trim_rate_pct"], 80.0)
+            self.assertTrue(hist[0]["monotone_shrunk"])
+
+    def test_12_run_v1_5_2_incomplete_selector_exact_14_vs_16_and_table(self) -> None:
+        """Verify run_v1_5_2_incomplete task selector strictly separates 16 solved vs 14 incomplete tasks (zero LLM calls)."""
+        from Research.functional_v1_5.run_v1_5_2_incomplete import (
+            render_tree_trimming_table,
+            select_v1_5_2_tasks,
+        )
+
+        # Synthetic 30-task v1.5.1 summary with exact 16 full_pass + 14 incomplete
+        synth_tasks = []
+        for i in range(30):
+            is_solved = i < 16
+            synth_tasks.append(
+                {
+                    "fn_id": f"SS_{i:03d}_pkg_fn_{i}",
+                    "v1_5": {
+                        "full_pass": is_solved,
+                        "heldout_passed": 10 if is_solved else 3,
+                        "heldout_total": 10,
+                        "cycles_run": 1 if is_solved else 6,
+                        "total_initial_candidates": 250,
+                        "total_surviving_frontier": 50,
+                        "overall_trim_rate_pct": 80.0,
+                        "loop_sketch_solved": False,
+                        "loop_sketches_refuted": 1,
+                        "error_shield_saves": 1,
+                    },
+                    "v1_5_1": {"heldout_passed": 3, "heldout_total": 10},
+                }
+            )
+        solved, incomplete = select_v1_5_2_tasks({"tasks": synth_tasks})
+        self.assertEqual(len(solved), 16)
+        self.assertEqual(len(incomplete), 14)
+        self.assertTrue(all(r["v1_5"]["full_pass"] for r in solved))
+        self.assertTrue(all(not r["v1_5"]["full_pass"] for r in incomplete))
+
+        tbl = render_tree_trimming_table(incomplete)
+        self.assertIn("Tree Trim %", tbl)
+        self.assertIn("Error Shield Saves", tbl)
+        self.assertEqual(len([ln for ln in tbl.splitlines() if ln.startswith("| ")]), 16)  # header + sep + 14 rows
+
+        # Also validate live v1.5.1 summary on disk if present in staged test tree
+        repo_root = Path(__file__).resolve().parents[2]
+        real_v151 = repo_root / "Research" / "functional_v1_5" / "runs" / "sweep_v1_5_1_30" / "sweep_summary.json"
+        if real_v151.exists():
+            real_doc = json.loads(real_v151.read_text(encoding="utf-8"))
+            r_solved, r_inc = select_v1_5_2_tasks(real_doc)
+            self.assertEqual(len(r_solved), 16)
+            self.assertEqual(len(r_inc), 14)
+
 
 if __name__ == "__main__":
     unittest.main()
