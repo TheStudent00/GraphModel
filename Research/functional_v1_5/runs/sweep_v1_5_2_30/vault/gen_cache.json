@@ -131068,5 +131068,580 @@
       ]
     ],
     "elapsed_ms": 19102.7
+  },
+  "e6ecd5a09e2756517224aa09693e9992d8041ce8936596bc5f5bbec7b4af7c14": {
+    "text": "```python\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    # Normalize the URL\n    url = url.strip().lower()\n    \n    # Split the URL into base and extension\n    base, ext = os.path.splitext(url)\n    \n    # Define MIME types based on extension\n    mime_types = {\n        '.py': 'text/x-python',\n        '.js': 'text/javascript',\n        '.json': 'application/json',\n        '.png': 'image/png',\n        '.html': 'text/html',\n        '.xml': 'application/xml',\n        '.csv': 'text/csv',\n        '.txt': 'text/plain',\n        '.pdf': 'application/pdf',\n        '.css': 'text/css',\n        '.gz': 'gzip',\n        '.nt': 'application/n-triples',\n        '.gf': 'application/x-tex-gf',\n        '.p': 'text/x-pascal',\n        '.svg': 'image/svg+xml',\n        '.jpg': 'image/jpeg',\n        '.jpeg': 'image/jpeg',\n        '.gif': 'image/gif',\n        '.tiff': 'image/tiff',\n        '.bmp': 'image/bmp',\n        '.ico': 'image/x-icon',\n        '.wav': 'audio/wav',\n        '.mp3': 'audio/mpeg',\n        '.mp4': 'video/mp4',\n        '.avi': 'video/x-msvideo',\n        '.mov': 'video/quicktime',\n        '.mkv': 'video/x-matroska',\n        '.flv': 'video/x-flv',\n        '.webm': 'video/webm',\n        '.ogv': 'video/ogg',\n        '.oga': 'audio/ogg',\n        '.ogx': 'application/ogg',\n        '.opus': 'audio/opus',\n        '.webp': 'image/webp',\n        '.woff': 'font/woff',\n        '.woff2': 'font/woff2',\n        '.ttf': 'font/ttf',\n        '.otf': 'font/otf',\n        '.eot': 'application/vnd.ms-fontobject',\n        '.sfnt': 'application/font-sfnt',\n        '.ttc': 'application/font-sfnt',\n        '.pfa': 'application/x-font-type1',\n        '.pfb': 'application/x-font-type1',\n        '.pfm': 'application/x-font-type1',\n        '.afm': 'application/x-font-type1',\n        '.psf': 'application/x-font-linux-psf',\n        '.otc': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd",
+    "latent_ids_used": [
+      "latent://L_00044",
+      "latent://L_00045",
+      "latent://L_00064",
+      "latent://L_00069",
+      "latent://L_00072",
+      "latent://L_00075",
+      "latent://L_00043",
+      "latent://L_00055",
+      "latent://L_00056",
+      "latent://L_00057",
+      "latent://L_00058",
+      "latent://L_00059",
+      "latent://L_00060",
+      "latent://L_00061",
+      "latent://L_00062",
+      "latent://L_00063",
+      "latent://L_00065",
+      "latent://L_00046",
+      "latent://L_00066",
+      "latent://L_00067",
+      "latent://L_00068",
+      "latent://L_00070",
+      "latent://L_00071",
+      "latent://L_00073",
+      "latent://L_00074",
+      "latent://L_00076",
+      "latent://L_00077",
+      "latent://L_00078",
+      "latent://L_00047",
+      "latent://L_00079",
+      "latent://L_00080",
+      "latent://L_00081",
+      "latent://L_00082",
+      "latent://L_00083",
+      "latent://L_00084",
+      "latent://L_00085",
+      "latent://L_00086",
+      "latent://L_00087",
+      "latent://L_00088",
+      "latent://L_00048",
+      "latent://L_00089",
+      "latent://L_00090",
+      "latent://L_00049",
+      "latent://L_00050",
+      "latent://L_00051",
+      "latent://L_00052",
+      "latent://L_00053",
+      "latent://L_00054"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00044": 1.993756,
+      "latent://L_00045": 1.993756,
+      "latent://L_00064": 1.993756,
+      "latent://L_00069": 1.993756,
+      "latent://L_00072": 1.993756,
+      "latent://L_00075": 1.993756,
+      "latent://L_00043": 1.955545,
+      "latent://L_00055": 1.795673,
+      "latent://L_00056": 1.795673,
+      "latent://L_00057": 1.795673,
+      "latent://L_00058": 1.795673,
+      "latent://L_00059": 1.795673,
+      "latent://L_00060": 1.795673,
+      "latent://L_00061": 1.795673,
+      "latent://L_00062": 1.795673,
+      "latent://L_00063": 1.795673,
+      "latent://L_00065": 1.795673,
+      "latent://L_00046": 1.795673,
+      "latent://L_00066": 1.795673,
+      "latent://L_00067": 1.795673,
+      "latent://L_00068": 1.795673,
+      "latent://L_00070": 1.795673,
+      "latent://L_00071": 1.795673,
+      "latent://L_00073": 1.795673,
+      "latent://L_00074": 1.795673,
+      "latent://L_00076": 1.795673,
+      "latent://L_00077": 1.795673,
+      "latent://L_00078": 1.795673,
+      "latent://L_00047": 1.795673,
+      "latent://L_00079": 1.795673,
+      "latent://L_00080": 1.795673,
+      "latent://L_00081": 1.795673,
+      "latent://L_00082": 1.795673,
+      "latent://L_00083": 1.795673,
+      "latent://L_00084": 1.795673,
+      "latent://L_00085": 1.795673,
+      "latent://L_00086": 1.795673,
+      "latent://L_00087": 1.795673,
+      "latent://L_00088": 1.795673,
+      "latent://L_00048": 1.795673,
+      "latent://L_00089": 1.795673,
+      "latent://L_00090": 1.795673,
+      "latent://L_00049": 1.795673,
+      "latent://L_00050": 1.795673,
+      "latent://L_00051": 1.795673,
+      "latent://L_00052": 1.795673,
+      "latent://L_00053": 1.795673,
+      "latent://L_00054": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        287,
+        0.69002
+      ],
+      [
+        287,
+        397,
+        0.69002
+      ],
+      [
+        397,
+        512,
+        0.69002
+      ],
+      [
+        512,
+        559,
+        0.69002
+      ],
+      [
+        559,
+        604,
+        0.69002
+      ],
+      [
+        604,
+        712,
+        0.69002
+      ],
+      [
+        712,
+        903,
+        0.670669
+      ],
+      [
+        903,
+        936,
+        0.58538
+      ],
+      [
+        936,
+        970,
+        0.58538
+      ],
+      [
+        970,
+        1004,
+        0.58538
+      ],
+      [
+        1004,
+        1038,
+        0.58538
+      ],
+      [
+        1038,
+        1072,
+        0.58538
+      ],
+      [
+        1072,
+        1109,
+        0.58538
+      ],
+      [
+        1109,
+        1144,
+        0.58538
+      ],
+      [
+        1144,
+        1178,
+        0.58538
+      ],
+      [
+        1178,
+        1228,
+        0.58538
+      ],
+      [
+        1228,
+        1272,
+        0.58538
+      ],
+      [
+        1272,
+        1317,
+        0.58538
+      ],
+      [
+        1317,
+        1351,
+        0.58538
+      ],
+      [
+        1351,
+        1385,
+        0.58538
+      ],
+      [
+        1385,
+        1419,
+        0.58538
+      ],
+      [
+        1419,
+        1453,
+        0.58538
+      ],
+      [
+        1453,
+        1486,
+        0.58538
+      ],
+      [
+        1486,
+        1524,
+        0.58538
+      ],
+      [
+        1524,
+        1566,
+        0.58538
+      ],
+      [
+        1566,
+        1603,
+        0.58538
+      ],
+      [
+        1603,
+        1638,
+        0.58538
+      ],
+      [
+        1638,
+        1671,
+        0.58538
+      ],
+      [
+        1671,
+        1704,
+        0.58538
+      ],
+      [
+        1704,
+        1740,
+        0.58538
+      ],
+      [
+        1740,
+        1776,
+        0.58538
+      ],
+      [
+        1776,
+        1812,
+        0.58538
+      ],
+      [
+        1812,
+        1849,
+        0.58538
+      ],
+      [
+        1849,
+        1884,
+        0.58538
+      ],
+      [
+        1884,
+        1919,
+        0.58538
+      ],
+      [
+        1919,
+        1954,
+        0.58538
+      ],
+      [
+        1954,
+        1988,
+        0.58538
+      ],
+      [
+        1988,
+        2023,
+        0.58538
+      ],
+      [
+        2023,
+        2063,
+        0.58538
+      ],
+      [
+        2063,
+        2102,
+        0.58538
+      ],
+      [
+        2102,
+        2139,
+        0.58538
+      ],
+      [
+        2139,
+        2174,
+        0.58538
+      ],
+      [
+        2174,
+        2209,
+        0.58538
+      ],
+      [
+        3939,
+        3947,
+        0.69002
+      ],
+      [
+        3947,
+        3955,
+        0.69002
+      ],
+      [
+        3955,
+        3963,
+        0.69002
+      ],
+      [
+        3963,
+        3971,
+        0.69002
+      ],
+      [
+        3971,
+        3979,
+        0.69002
+      ],
+      [
+        3979,
+        3987,
+        0.69002
+      ],
+      [
+        3987,
+        3995,
+        0.670669
+      ],
+      [
+        3995,
+        4003,
+        0.58538
+      ],
+      [
+        4003,
+        4011,
+        0.58538
+      ],
+      [
+        4011,
+        4019,
+        0.58538
+      ],
+      [
+        4019,
+        4027,
+        0.58538
+      ],
+      [
+        4027,
+        4035,
+        0.58538
+      ],
+      [
+        4035,
+        4043,
+        0.58538
+      ],
+      [
+        4043,
+        4051,
+        0.58538
+      ],
+      [
+        4051,
+        4059,
+        0.58538
+      ],
+      [
+        4059,
+        4067,
+        0.58538
+      ],
+      [
+        4067,
+        4075,
+        0.58538
+      ],
+      [
+        4075,
+        4083,
+        0.58538
+      ],
+      [
+        4083,
+        4091,
+        0.58538
+      ],
+      [
+        4091,
+        4099,
+        0.58538
+      ],
+      [
+        4099,
+        4107,
+        0.58538
+      ],
+      [
+        4107,
+        4115,
+        0.58538
+      ],
+      [
+        4115,
+        4123,
+        0.58538
+      ],
+      [
+        4123,
+        4131,
+        0.58538
+      ],
+      [
+        4131,
+        4139,
+        0.58538
+      ],
+      [
+        4139,
+        4147,
+        0.58538
+      ],
+      [
+        4147,
+        4155,
+        0.58538
+      ],
+      [
+        4155,
+        4163,
+        0.58538
+      ],
+      [
+        4163,
+        4171,
+        0.58538
+      ],
+      [
+        4171,
+        4179,
+        0.58538
+      ],
+      [
+        4179,
+        4187,
+        0.58538
+      ],
+      [
+        4187,
+        4195,
+        0.58538
+      ],
+      [
+        4195,
+        4203,
+        0.58538
+      ],
+      [
+        4203,
+        4211,
+        0.58538
+      ],
+      [
+        4211,
+        4219,
+        0.58538
+      ],
+      [
+        4219,
+        4227,
+        0.58538
+      ],
+      [
+        4227,
+        4235,
+        0.58538
+      ],
+      [
+        4235,
+        4243,
+        0.58538
+      ],
+      [
+        4243,
+        4251,
+        0.58538
+      ],
+      [
+        4251,
+        4259,
+        0.58538
+      ],
+      [
+        4259,
+        4267,
+        0.58538
+      ],
+      [
+        4267,
+        4275,
+        0.58538
+      ],
+      [
+        4275,
+        4283,
+        0.58538
+      ],
+      [
+        4283,
+        4291,
+        0.58538
+      ],
+      [
+        4291,
+        4299,
+        0.58538
+      ],
+      [
+        4299,
+        4307,
+        0.58538
+      ],
+      [
+        4307,
+        4315,
+        0.58538
+      ],
+      [
+        4315,
+        4323,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 109989.13,
+    "code": "import os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    # Normalize the URL\n    url = url.strip().lower()\n    \n    # Split the URL into base and extension\n    base, ext = os.path.splitext(url)\n    \n    # Define MIME types based on extension\n    mime_types = {\n        '.py': 'text/x-python',\n        '.js': 'text/javascript',\n        '.json': 'application/json',\n        '.png': 'image/png',\n        '.html': 'text/html',\n        '.xml': 'application/xml',\n        '.csv': 'text/csv',\n        '.txt': 'text/plain',\n        '.pdf': 'application/pdf',\n        '.css': 'text/css',\n        '.gz': 'gzip',\n        '.nt': 'application/n-triples',\n        '.gf': 'application/x-tex-gf',\n        '.p': 'text/x-pascal',\n        '.svg': 'image/svg+xml',\n        '.jpg': 'image/jpeg',\n        '.jpeg': 'image/jpeg',\n        '.gif': 'image/gif',\n        '.tiff': 'image/tiff',\n        '.bmp': 'image/bmp',\n        '.ico': 'image/x-icon',\n        '.wav': 'audio/wav',\n        '.mp3': 'audio/mpeg',\n        '.mp4': 'video/mp4',\n        '.avi': 'video/x-msvideo',\n        '.mov': 'video/quicktime',\n        '.mkv': 'video/x-matroska',\n        '.flv': 'video/x-flv',\n        '.webm': 'video/webm',\n        '.ogv': 'video/ogg',\n        '.oga': 'audio/ogg',\n        '.ogx': 'application/ogg',\n        '.opus': 'audio/opus',\n        '.webp': 'image/webp',\n        '.woff': 'font/woff',\n        '.woff2': 'font/woff2',\n        '.ttf': 'font/ttf',\n        '.otf': 'font/otf',\n        '.eot': 'application/vnd.ms-fontobject',\n        '.sfnt': 'application/font-sfnt',\n        '.ttc': 'application/font-sfnt',\n        '.pfa': 'application/x-font-type1',\n        '.pfb': 'application/x-font-type1',\n        '.pfm': 'application/x-font-type1',\n        '.afm': 'application/x-font-type1',\n        '.psf': 'application/x-font-linux-psf',\n        '.otc': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd.ms-opentype',\n        '.otf': 'application/vnd.ms-opentype',\n        '.woff': 'application/font-woff',\n        '.woff2': 'application/font-woff2',\n        '.ttc': 'application/vnd.ms-opentype',\n        '.ttf': 'application/vnd",
+    "ast_meta": {
+      "ast_valid": false,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": "unterminated string literal (detected at line 132) (line 132)"
+    }
   }
 }
