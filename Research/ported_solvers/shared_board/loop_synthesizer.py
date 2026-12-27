@@ -369,8 +369,8 @@ def _enumerate_body_exprs(
 
     if conds:
         str_tern_pool = [e for e, _, _ in concat_added[:8] + rep_added[:6]] + [
-            e for e, _, ic in kept if not ic and e not in {x for x, _, _ in concat_added + rep_added}
-            and all(isinstance(v, str) for v in _)
+            e for e, vs, ic in kept if not ic and e not in {x for x, _, _ in concat_added + rep_added}
+            and all(isinstance(v, str) for v in vs)
         ][:4] + [e for e, _ in short_str_consts[:3]]
         num_tern_pool = [e for e, _ in num_nonconst[:6]] + [
             e for e, _, ic in num_items if ic
