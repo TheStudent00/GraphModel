@@ -125951,5 +125951,26 @@
       ]
     ],
     "elapsed_ms": 13565.02
+  },
+  "766d1741ed2f7c3ad61c7bd068b79751066ef4a7eee29613c3975cfa8d92baf9": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import combinations\n\ndef transform_record(arg_0, arg_1, arg_2):\n    if arg_2 < 0 or arg_2 >= comb(len(arg_0), arg_1):\n        raise ValueError('Index out of range')\n    if isinstance(arg_0, str):\n        arg_0 = list(arg_0)\n    result = []\n    indices = list(range(len(arg_0)))\n    for i in range(arg_1):\n        comb_size = comb(len(indices) - 1, arg_1 - i - 1)\n        index = arg_2 // comb_size\n        result.append(arg_0[indices[index]])\n        indices.pop(index)\n        arg_2 %= comb_size\n    return tuple(result)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import combinations\n\ndef transform_record(arg_0, arg_1, arg_2):\n    if arg_2 < 0 or arg_2 >= comb(len(arg_0), arg_1):\n        raise ValueError('Index out of range')\n    if isinstance(arg_0, str):\n        arg_0 = list(arg_0)\n    result = []\n    indices = list(range(len(arg_0)))\n    for i in range(arg_1):\n        comb_size = comb(len(indices) - 1, arg_1 - i - 1)\n        index = arg_2 // comb_size\n        result.append(arg_0[indices[index]])\n        indices.pop(index)\n        arg_2 %= comb_size\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15951.81,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
