@@ -317,7 +317,7 @@ def _enumerate_body_exprs(
                     concat_added.append(res2)
 
     # Short constant + dynamic (e.g. ':' + '-' * max(0, w - 1) and ... + ':')
-    for a_e, _ in rep_added[:6] + str_dyn[:4]:
+    for a_e, _ in [(e, vs) for e, vs, _ in rep_added[:6]] + str_dyn[:4]:
         for c_e, _ in short_str_consts[:4]:
             if len(kept) >= bin_cap or len(concat_added) >= 32:
                 break
@@ -325,7 +325,7 @@ def _enumerate_body_exprs(
                 res = _try_add(pat)
                 if res is not None:
                     concat_added.append(res)
-    for a_e, _ in concat_added[:8]:
+    for a_e, _, _ in concat_added[:8]:
         for c_e, _ in short_str_consts[:3]:
             if len(kept) >= bin_cap or len(concat_added) >= 38:
                 break
