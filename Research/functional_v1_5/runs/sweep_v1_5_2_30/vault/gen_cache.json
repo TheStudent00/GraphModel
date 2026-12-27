@@ -4008,5 +4008,186 @@
     "native_server_gain_supported": true,
     "latent_gains_applied": {},
     "slice_span_tokens": []
+  },
+  "d15f132fbd87b3e52c21b42722427ce62c55182801d2a1f572204a92572f5500": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"isinstance(cols, list) and all(isinstance(c, str) for c in cols)\",\n    \"isinstance(cols, dict) and all(isinstance(v, str) for v in cols.values())\",\n    \"isinstance(cols, str)\",\n    \"isinstance(cols, bytes)\",\n    \"colwidth > 0\",\n    \"spacing >= 0\"\n  ],\n  \"nominated_callables\": [\n    \"join\",\n    \"center\",\n    \"str\",\n    \"len\",\n    \"max\",\n    \"isinstance\",\n    \"list\",\n    \"dict\",\n    \"tuple\",\n    \"type\",\n    \"math.isnan\",\n    \"isinstance\"\n  ],\n  \"seam_splits\": [\n    \"Check if cols is a list of strings and process accordingly\",\n    \"Check if cols is a dictionary of strings and process accordingly\",\n    \"Check if cols is a single string and return it directly\",\n    \"Check if cols is bytes and return it directly\",\n    \"Calculate the maximum length of strings in cols\",\n    \"Center each string in cols within the calculated maximum length\",\n    \"Join the centered strings with the specified spacing\"\n  ],\n  \"loop_sketches\": [\n    {\n      \"sketch_id\": \"center_cols\",\n      \"iterator_expr\": \"cols\",\n      \"loop_var\": \"col\",\n      \"accumulator_init\": \"[]\",\n      \"combine_expr\": \"acc.append(col.center(max_length))\",\n      \"hole_description\": \"Center each column string within the maximum length\",\n      \"template_code\": \"acc.append(HOLE)\"\n    },\n    {\n      \"sketch_id\": \"join_cols\",\n      \"iterator_expr\": \"centered_strings\",\n      \"loop_var\": \"centered_string\",\n      \"accumulator_init\": \"''\",\n      \"combine_expr\": \"acc += centered_string + (' ' * spacing)\",\n      \"hole_description\": \"Join centered strings with the specified spacing\",\n      \"template_code\": \"acc += HOLE\"\n    }\n  ],\n  \"hypothesis_note\": \"The function needs to handle different types of input for cols and ensure proper spacing and centering of strings.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00634",
+      "latent://L_00636",
+      "latent://L_00653",
+      "latent://L_00633",
+      "latent://L_00635",
+      "latent://L_00637",
+      "latent://L_00638",
+      "latent://L_00643",
+      "latent://L_00644",
+      "latent://L_00645",
+      "latent://L_00639",
+      "latent://L_00640",
+      "latent://L_00641",
+      "latent://L_00642"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00634": 1.993756,
+      "latent://L_00636": 1.993756,
+      "latent://L_00653": 1.993756,
+      "latent://L_00633": 1.955545,
+      "latent://L_00635": 1.795673,
+      "latent://L_00637": 1.795673,
+      "latent://L_00638": 1.795673,
+      "latent://L_00643": 1.795673,
+      "latent://L_00644": 1.795673,
+      "latent://L_00645": 1.795673,
+      "latent://L_00639": 1.156786,
+      "latent://L_00640": 1.156786,
+      "latent://L_00641": 1.156786,
+      "latent://L_00642": 1.156786
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        748,
+        0.69002
+      ],
+      [
+        748,
+        827,
+        0.69002
+      ],
+      [
+        827,
+        1772,
+        0.69002
+      ],
+      [
+        1772,
+        2039,
+        0.670669
+      ],
+      [
+        2039,
+        2066,
+        0.58538
+      ],
+      [
+        2066,
+        2124,
+        0.58538
+      ],
+      [
+        2124,
+        2177,
+        0.58538
+      ],
+      [
+        2177,
+        2210,
+        0.58538
+      ],
+      [
+        2210,
+        2249,
+        0.58538
+      ],
+      [
+        2249,
+        2288,
+        0.58538
+      ],
+      [
+        2288,
+        2340,
+        0.145645
+      ],
+      [
+        2340,
+        2392,
+        0.145645
+      ],
+      [
+        2392,
+        2446,
+        0.145645
+      ],
+      [
+        2446,
+        2500,
+        0.145645
+      ],
+      [
+        5500,
+        5508,
+        0.69002
+      ],
+      [
+        5508,
+        5516,
+        0.69002
+      ],
+      [
+        5516,
+        5524,
+        0.69002
+      ],
+      [
+        5524,
+        5532,
+        0.670669
+      ],
+      [
+        5532,
+        5540,
+        0.58538
+      ],
+      [
+        5540,
+        5548,
+        0.58538
+      ],
+      [
+        5548,
+        5556,
+        0.58538
+      ],
+      [
+        5556,
+        5564,
+        0.58538
+      ],
+      [
+        5564,
+        5572,
+        0.58538
+      ],
+      [
+        5572,
+        5580,
+        0.58538
+      ],
+      [
+        5580,
+        5588,
+        0.145645
+      ],
+      [
+        5588,
+        5596,
+        0.145645
+      ],
+      [
+        5596,
+        5604,
+        0.145645
+      ],
+      [
+        5604,
+        5612,
+        0.145645
+      ]
+    ],
+    "elapsed_ms": 36404.83
   }
 }
