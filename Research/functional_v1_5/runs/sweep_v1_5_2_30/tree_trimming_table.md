@@ -4,7 +4,7 @@
 | diskcache_args_to_key | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 0.0% | 0.0% |
 | distro__parse_distro_release_content | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 63.6% | 63.6% |
 | more-itertools_nth_combination | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 0.0% | 0.0% |
-| stdlib_calendar_formatstring | 6 | 1513 | 8 | 99.5% | 0 hit / 0 refuted | 0 | 0.0% | 0.0% |
+| stdlib_calendar_formatstring | 6 | 1844 | 8 | 99.6% | 0 hit / 2 refuted | 0 | 0.0% | 0.0% |
 | stdlib_fractions__hash_algorithm | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 90.9% | 90.9% |
 | stdlib_mimetypes_guess_type | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 90.9% | 90.9% |
 | stdlib_optparse__repr | 3 | 0 | 0 | 0.0% | 0 hit / 0 refuted | 0 | 0.0% | 0.0% |
