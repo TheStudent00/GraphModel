@@ -119516,5 +119516,402 @@
     "native_server_gain_supported": true,
     "latent_gains_applied": {},
     "slice_span_tokens": []
+  },
+  "7a5d016995cc58c7bbc5644d0caf8b51be69e39a1a539fa9656f65489fee07e4": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"len(base) == 0\",\n    \"len(args) == 0\",\n    \"len(kwargs) == 0\",\n    \"typed\",\n    \"len(ignore) > 0\"\n  ],\n  \"nominated_callables\": [\n    \"isinstance\",\n    \"sorted\",\n    \"tuple\",\n    \"list\",\n    \"type\",\n    \"str\",\n    \"enumerate\"\n  ],\n  \"seam_splits\": [\n    {\n      \"description\": \"Combine base and args into result list\",\n      \"code\": \"result = list(base) + list(args)\"\n    },\n    {\n      \"description\": \"Append types of args if typed is True\",\n      \"code\": \"if typed: for item in args: result.append({'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))})\"\n    },\n    {\n      \"description\": \"Append sorted kwargs to result list\",\n      \"code\": \"if kwargs: for key, value in sorted(kwargs.items()): result.extend([key, value])\"\n    },\n    {\n      \"description\": \"Append ignored items to result list\",\n      \"code\": \"if ignore: for index in ignore: if isinstance(index, int) and 0 <= index < len(args): result.append(args[index]) elif isinstance(index, str) and index in kwargs: result.append(kwargs[index])\"\n    },\n    {\n      \"description\": \"Append None to result list\",\n      \"code\": \"result.append(None)\"\n    }\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The function needs to correctly handle the order of appending items to the result list, especially when dealing with typed arguments and ignored items.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_01374",
+      "latent://L_01375",
+      "latent://L_01373",
+      "latent://L_01385",
+      "latent://L_01386",
+      "latent://L_01387",
+      "latent://L_01388",
+      "latent://L_01389",
+      "latent://L_01390",
+      "latent://L_01391",
+      "latent://L_01392",
+      "latent://L_01393",
+      "latent://L_01394",
+      "latent://L_01376",
+      "latent://L_01395",
+      "latent://L_01396",
+      "latent://L_01397",
+      "latent://L_01398",
+      "latent://L_01399",
+      "latent://L_01400",
+      "latent://L_01401",
+      "latent://L_01402",
+      "latent://L_01403",
+      "latent://L_01404",
+      "latent://L_01377",
+      "latent://L_01378",
+      "latent://L_01379",
+      "latent://L_01380",
+      "latent://L_01381",
+      "latent://L_01382",
+      "latent://L_01383",
+      "latent://L_01384"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01374": 1.993756,
+      "latent://L_01375": 1.993756,
+      "latent://L_01373": 1.955545,
+      "latent://L_01385": 1.795673,
+      "latent://L_01386": 1.795673,
+      "latent://L_01387": 1.795673,
+      "latent://L_01388": 1.795673,
+      "latent://L_01389": 1.795673,
+      "latent://L_01390": 1.795673,
+      "latent://L_01391": 1.795673,
+      "latent://L_01392": 1.795673,
+      "latent://L_01393": 1.795673,
+      "latent://L_01394": 1.795673,
+      "latent://L_01376": 1.795673,
+      "latent://L_01395": 1.795673,
+      "latent://L_01396": 1.795673,
+      "latent://L_01397": 1.795673,
+      "latent://L_01398": 1.795673,
+      "latent://L_01399": 1.795673,
+      "latent://L_01400": 1.795673,
+      "latent://L_01401": 1.795673,
+      "latent://L_01402": 1.795673,
+      "latent://L_01403": 1.795673,
+      "latent://L_01404": 1.795673,
+      "latent://L_01377": 1.795673,
+      "latent://L_01378": 1.795673,
+      "latent://L_01379": 1.795673,
+      "latent://L_01380": 1.795673,
+      "latent://L_01381": 1.795673,
+      "latent://L_01382": 1.795673,
+      "latent://L_01383": 1.795673,
+      "latent://L_01384": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        602,
+        0.69002
+      ],
+      [
+        602,
+        1010,
+        0.69002
+      ],
+      [
+        1010,
+        1203,
+        0.670669
+      ],
+      [
+        1203,
+        1245,
+        0.58538
+      ],
+      [
+        1245,
+        1288,
+        0.58538
+      ],
+      [
+        1288,
+        1331,
+        0.58538
+      ],
+      [
+        1331,
+        1370,
+        0.58538
+      ],
+      [
+        1370,
+        1412,
+        0.58538
+      ],
+      [
+        1412,
+        1455,
+        0.58538
+      ],
+      [
+        1455,
+        1498,
+        0.58538
+      ],
+      [
+        1498,
+        1537,
+        0.58538
+      ],
+      [
+        1537,
+        1579,
+        0.58538
+      ],
+      [
+        1579,
+        1622,
+        0.58538
+      ],
+      [
+        1622,
+        1655,
+        0.58538
+      ],
+      [
+        1655,
+        1698,
+        0.58538
+      ],
+      [
+        1698,
+        1737,
+        0.58538
+      ],
+      [
+        1737,
+        1779,
+        0.58538
+      ],
+      [
+        1779,
+        1822,
+        0.58538
+      ],
+      [
+        1822,
+        1865,
+        0.58538
+      ],
+      [
+        1865,
+        1904,
+        0.58538
+      ],
+      [
+        1904,
+        1946,
+        0.58538
+      ],
+      [
+        1946,
+        1989,
+        0.58538
+      ],
+      [
+        1989,
+        2032,
+        0.58538
+      ],
+      [
+        2032,
+        2071,
+        0.58538
+      ],
+      [
+        2071,
+        2106,
+        0.58538
+      ],
+      [
+        2106,
+        2141,
+        0.58538
+      ],
+      [
+        2141,
+        2176,
+        0.58538
+      ],
+      [
+        2176,
+        2211,
+        0.58538
+      ],
+      [
+        2211,
+        2252,
+        0.58538
+      ],
+      [
+        2252,
+        2294,
+        0.58538
+      ],
+      [
+        2294,
+        2336,
+        0.58538
+      ],
+      [
+        2336,
+        2374,
+        0.58538
+      ],
+      [
+        5244,
+        5252,
+        0.69002
+      ],
+      [
+        5252,
+        5260,
+        0.69002
+      ],
+      [
+        5260,
+        5268,
+        0.670669
+      ],
+      [
+        5268,
+        5276,
+        0.58538
+      ],
+      [
+        5276,
+        5284,
+        0.58538
+      ],
+      [
+        5284,
+        5292,
+        0.58538
+      ],
+      [
+        5292,
+        5300,
+        0.58538
+      ],
+      [
+        5300,
+        5308,
+        0.58538
+      ],
+      [
+        5308,
+        5316,
+        0.58538
+      ],
+      [
+        5316,
+        5324,
+        0.58538
+      ],
+      [
+        5324,
+        5332,
+        0.58538
+      ],
+      [
+        5332,
+        5340,
+        0.58538
+      ],
+      [
+        5340,
+        5348,
+        0.58538
+      ],
+      [
+        5348,
+        5356,
+        0.58538
+      ],
+      [
+        5356,
+        5364,
+        0.58538
+      ],
+      [
+        5364,
+        5372,
+        0.58538
+      ],
+      [
+        5372,
+        5380,
+        0.58538
+      ],
+      [
+        5380,
+        5388,
+        0.58538
+      ],
+      [
+        5388,
+        5396,
+        0.58538
+      ],
+      [
+        5396,
+        5404,
+        0.58538
+      ],
+      [
+        5404,
+        5412,
+        0.58538
+      ],
+      [
+        5412,
+        5420,
+        0.58538
+      ],
+      [
+        5420,
+        5428,
+        0.58538
+      ],
+      [
+        5428,
+        5436,
+        0.58538
+      ],
+      [
+        5436,
+        5444,
+        0.58538
+      ],
+      [
+        5444,
+        5452,
+        0.58538
+      ],
+      [
+        5452,
+        5460,
+        0.58538
+      ],
+      [
+        5460,
+        5468,
+        0.58538
+      ],
+      [
+        5468,
+        5476,
+        0.58538
+      ],
+      [
+        5476,
+        5484,
+        0.58538
+      ],
+      [
+        5484,
+        5492,
+        0.58538
+      ],
+      [
+        5492,
+        5500,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 32266.37
   }
 }
