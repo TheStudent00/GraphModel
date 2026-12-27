@@ -213,12 +213,23 @@ def _enumerate_body_exprs(
         if c is None or isinstance(c, (int, str)) and (not isinstance(c, str) or len(c) <= 12):
             _try_add(repr(c), is_const=True)
 
-    # Depth 1: unary transforms on non-constant expressions
+    # Depth 1: unary transforms on non-constant expressions (primary conversions first!)
     d0_vars = [(e, vs) for e, vs, ic in kept if not ic]
+    d1_primary_strs: List[Tuple[str, List[Any]]] = []
     for e, vs in d0_vars:
         if len(kept) >= max_exprs or (deadline > 0 and time.monotonic() >= deadline):
             break
-        _try_add(f"str({e})")
+        res_s = _try_add(f"str({e})")
+        if res_s is not None:
+            d1_primary_strs.append((res_s[0], res_s[1]))
+        if all(isinstance(v, str) for v in vs):
+            res_st = _try_add(f"{e}.strip()")
+            if res_st is not None:
+                d1_primary_strs.append((res_st[0], res_st[1]))
+
+    for e, vs in d0_vars:
+        if len(kept) >= max_exprs or (deadline > 0 and time.monotonic() >= deadline):
+            break
         if all(isinstance(v, (str, list, tuple, dict, set, bytes)) for v in vs):
             _try_add(f"len({e})")
             if all(len(v) >= 1 for v in vs):
@@ -227,7 +238,7 @@ def _enumerate_body_exprs(
             if all(len(v) >= 2 for v in vs):
                 _try_add(f"{e}[1]")
         if all(isinstance(v, str) for v in vs):
-            for m in ("strip", "lstrip", "rstrip", "lower", "upper", "title"):
+            for m in ("lstrip", "rstrip", "lower", "upper", "title"):
                 _try_add(f"{e}.{m}()")
         if all(_is_num_nonbool(v) for v in vs):
             _try_add(f"abs({e})")
@@ -263,10 +274,14 @@ def _enumerate_body_exprs(
     int_nonconst = [(e, vs) for e, vs, ic in int_items if not ic and all(0 <= abs(v) <= 500 for v in vs)]
     int_widths = int_nonconst + [(e, vs) for e, vs, ic in int_items if ic and all(1 <= v <= 20 for v in vs)]
 
-    # String repetition `s * n` and `s * max(0, n - k)` (adds new str patterns first!)
+    # String repetition `s * n` and `s * max(0, n - k)` (prioritize chars like '-'/' ' appearing repeated)
     short_str_consts = [(e, vs) for e, vs, ic in str_items if ic and all(1 <= len(v) <= 2 for v in vs)]
+    rep_chars_order = sorted(
+        short_str_consts,
+        key=lambda item: (0 if item[1][0] in ("-", " ", "_", "=", "*") else 1),
+    )
     rep_added: List[Tuple[str, List[Any], bool]] = []
-    for s_e, _ in short_str_consts[:6]:
+    for s_e, _ in rep_chars_order[:6]:
         for n_e, _n_vs in int_nonconst[:4]:
             if len(kept) >= bin_cap or len(rep_added) >= 18:
                 break
@@ -292,34 +307,48 @@ def _enumerate_body_exprs(
                 if _try_add(pat) is not None:
                     align_count += 1
 
-    # String concat (including newly formed rep_added + short str constants)
+    # String concat: prioritize (primary str var/str(var) pairs) and (const + rep / rep + const)
     str_all = [(e, vs, ic) for e, vs, ic in kept if all(isinstance(v, str) for v in vs)]
     str_dyn = [(e, vs) for e, vs, ic in str_all if not ic]
+    primary_str_set = {e for e, _ in d0_vars} | {e for e, _ in d1_primary_strs}
+    str_dyn_prio = [x for x in str_dyn if x[0] in primary_str_set] + [
+        x for x in str_dyn if x[0] not in primary_str_set
+    ]
     obs_seps = [
         c for c in observed_consts
         if isinstance(c, str) and len(c) == 1 and c in ":-|,=_/ "
     ][:5] or [":", "-", " ", "=", "_"]
 
     concat_added: List[Tuple[str, List[Any], bool]] = []
-    # Dynamic + dynamic (and dynamic + sep + dynamic)
-    for i, (a_e, _) in enumerate(str_dyn[:5]):
-        for j, (b_e, _) in enumerate(str_dyn[:5]):
-            if i == j or len(kept) >= bin_cap or len(concat_added) >= 18:
+    # 1. Short constant + rep_added (e.g. ':' + '-' * max(0, w - 1)) first so ternary sees them!
+    for a_e, _, _ in rep_added[:8]:
+        for c_e, _ in short_str_consts[:4]:
+            if len(kept) >= bin_cap or len(concat_added) >= 18:
+                break
+            for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
+                res = _try_add(pat)
+                if res is not None:
+                    concat_added.append(res)
+
+    # 2. Dynamic + dynamic (prioritizing distinct primary vars like a + ':' + str(b))
+    for i, (a_e, _) in enumerate(str_dyn_prio[:6]):
+        for j, (b_e, _) in enumerate(str_dyn_prio[:6]):
+            if i == j or len(kept) >= bin_cap or len(concat_added) >= 34:
                 break
             res = _try_add(f"({a_e} + {b_e})")
             if res is not None:
                 concat_added.append(res)
             for sep in obs_seps[:4]:
-                if len(kept) >= bin_cap or len(concat_added) >= 18:
+                if len(kept) >= bin_cap or len(concat_added) >= 34:
                     break
                 res2 = _try_add(f"({a_e} + {sep!r} + {b_e})")
                 if res2 is not None:
                     concat_added.append(res2)
 
-    # Short constant + dynamic (e.g. ':' + '-' * max(0, w - 1) and ... + ':')
-    for a_e, _ in [(e, vs) for e, vs, _ in rep_added[:6]] + str_dyn[:4]:
-        for c_e, _ in short_str_consts[:4]:
-            if len(kept) >= bin_cap or len(concat_added) >= 32:
+    # 3. Short constant + dynamic primary & chained const
+    for a_e, _ in str_dyn_prio[:4]:
+        for c_e, _ in short_str_consts[:3]:
+            if len(kept) >= bin_cap or len(concat_added) >= 40:
                 break
             for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
                 res = _try_add(pat)
@@ -327,7 +356,7 @@ def _enumerate_body_exprs(
                     concat_added.append(res)
     for a_e, _, _ in concat_added[:8]:
         for c_e, _ in short_str_consts[:3]:
-            if len(kept) >= bin_cap or len(concat_added) >= 38:
+            if len(kept) >= bin_cap or len(concat_added) >= 44:
                 break
             _try_add(f"({a_e} + {c_e})")
 
