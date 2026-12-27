@@ -255,10 +255,17 @@ class PlanPlanDAG:
             for nd in raw_nodes:
                 dag.add_node(PlanNodeSpec.from_dict(nd))
         if dag.root_node_id is None and dag.nodes:
-            # Pick top-most super_node or last node in bottom-up order
-            waves = dag.toposort_bottom_up()
-            if waves and waves[-1]:
-                dag.root_node_id = waves[-1][0]
+            # Prefer an explicit super_node; otherwise pick the top wave if acyclic
+            supers = [nid for nid, sp in dag.nodes.items() if sp.designation == "super_node"]
+            if supers:
+                dag.root_node_id = sorted(supers)[0]
+            else:
+                try:
+                    waves = dag.toposort_bottom_up()
+                    if waves and waves[-1]:
+                        dag.root_node_id = waves[-1][0]
+                except PlanPlanCycleError:
+                    dag.root_node_id = sorted(dag.nodes)[0]
         return dag
 
     @classmethod
