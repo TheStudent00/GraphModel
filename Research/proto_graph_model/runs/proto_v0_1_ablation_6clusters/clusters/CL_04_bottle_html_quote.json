@@ -1,0 +1,230 @@
+{
+  "cluster_id": "CL_04_bottle_html_quote",
+  "isolated": {
+    "dag_id": "CL_04_bottle_html_quote",
+    "enable_rcg_propagation": false,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_04_bottle_html_quote::html_escape"
+      ],
+      [
+        "CL_04_bottle_html_quote::html_quote"
+      ]
+    ],
+    "node_records": {
+      "CL_04_bottle_html_quote::html_escape": {
+        "node_id": "CL_04_bottle_html_quote::html_escape",
+        "name": "html_escape",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": false,
+        "code": "from __future__ import annotations\nimport html\n\ndef html_escape(string):\n    return html.escape(string)",
+        "pool_passed": 3,
+        "pool_total": 4,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 111.379,
+        "error": ""
+      },
+      "CL_04_bottle_html_quote::html_quote": {
+        "node_id": "CL_04_bottle_html_quote::html_quote",
+        "name": "html_quote",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": false,
+        "code": "from __future__ import annotations\nimport html\n\ndef html_quote(string):\n    escaped_string = html.escape(string)\n    quoted_string = f'\"{escaped_string}\"'\n    return quoted_string",
+        "pool_passed": 94,
+        "pool_total": 120,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 132.072,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport html\n\ndef html_escape(string):\n    return html.escape(string)\n\ndef html_quote(string):\n    escaped_string = html.escape(string)\n    quoted_string = f'\"{escaped_string}\"'\n    return quoted_string\n",
+    "integration_passed": 7,
+    "integration_total": 11,
+    "integration_pass_rate": 0.6364,
+    "integration_full_pass": false,
+    "integration_failures": [
+      {
+        "case_idx": 1,
+        "inputs": {
+          "string": "<script>alert('xss')</script>"
+        },
+        "expected": "\"&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;\"",
+        "got": "\"&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;\"",
+        "error": null
+      },
+      {
+        "case_idx": 4,
+        "inputs": {
+          "string": "single 'quote' test"
+        },
+        "expected": "\"single &#039;quote&#039; test\"",
+        "got": "\"single &#x27;quote&#x27; test\"",
+        "error": null
+      },
+      {
+        "case_idx": 5,
+        "inputs": {
+          "string": "<>&\"'"
+        },
+        "expected": "\"&lt;&gt;&amp;&quot;&#039;\"",
+        "got": "\"&lt;&gt;&amp;&quot;&#x27;\"",
+        "error": null
+      },
+      {
+        "case_idx": 6,
+        "inputs": {
+          "string": "line1\nline2"
+        },
+        "expected": "\"line1&#10;line2\"",
+        "got": "\"line1\nline2\"",
+        "error": null
+      }
+    ],
+    "rcg_messages_delivered": 0,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 0,
+      "deep_loaded": 0,
+      "enabled": false,
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 247.303,
+    "alerts": []
+  },
+  "proto_graph_model": {
+    "dag_id": "CL_04_bottle_html_quote",
+    "enable_rcg_propagation": true,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_04_bottle_html_quote::html_escape"
+      ],
+      [
+        "CL_04_bottle_html_quote::html_quote"
+      ]
+    ],
+    "node_records": {
+      "CL_04_bottle_html_quote::html_escape": {
+        "node_id": "CL_04_bottle_html_quote::html_escape",
+        "name": "html_escape",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": false,
+        "code": "from __future__ import annotations\nimport html\n\ndef html_escape(string):\n    return html.escape(string)",
+        "pool_passed": 104,
+        "pool_total": 120,
+        "heldout_passed": 8,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 135.932,
+        "error": ""
+      },
+      "CL_04_bottle_html_quote::html_quote": {
+        "node_id": "CL_04_bottle_html_quote::html_quote",
+        "name": "html_quote",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": false,
+        "code": "from __future__ import annotations\nimport html\n\ndef html_quote(string: str) -> str:\n    escaped_string = html.escape(string)\n    quoted_string = f'\"{escaped_string}\"'\n    return quoted_string",
+        "pool_passed": 94,
+        "pool_total": 120,
+        "heldout_passed": 7,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_04_bottle_html_quote::html_escape"
+        ],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 103.338,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport html\n\ndef html_escape(string):\n    return html.escape(string)\n\ndef html_quote(string: str) -> str:\n    escaped_string = html.escape(string)\n    quoted_string = f'\"{escaped_string}\"'\n    return quoted_string\n",
+    "integration_passed": 7,
+    "integration_total": 11,
+    "integration_pass_rate": 0.6364,
+    "integration_full_pass": false,
+    "integration_failures": [
+      {
+        "case_idx": 1,
+        "inputs": {
+          "string": "<script>alert('xss')</script>"
+        },
+        "expected": "\"&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;\"",
+        "got": "\"&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;\"",
+        "error": null
+      },
+      {
+        "case_idx": 4,
+        "inputs": {
+          "string": "single 'quote' test"
+        },
+        "expected": "\"single &#039;quote&#039; test\"",
+        "got": "\"single &#x27;quote&#x27; test\"",
+        "error": null
+      },
+      {
+        "case_idx": 5,
+        "inputs": {
+          "string": "<>&\"'"
+        },
+        "expected": "\"&lt;&gt;&amp;&quot;&#039;\"",
+        "got": "\"&lt;&gt;&amp;&quot;&#x27;\"",
+        "error": null
+      },
+      {
+        "case_idx": 6,
+        "inputs": {
+          "string": "line1\nline2"
+        },
+        "expected": "\"line1&#10;line2\"",
+        "got": "\"line1\nline2\"",
+        "error": null
+      }
+    ],
+    "rcg_messages_delivered": 4,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 4,
+      "deep_loaded": 4,
+      "enabled": true,
+      "beam_k": 4,
+      "bypass_ids": [],
+      "bypass_count": 0,
+      "surviving_ids": [
+        "CL_04_bottle_html_quote::html_escape",
+        "CL_04_bottle_html_quote::html_quote"
+      ],
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 243.631,
+    "alerts": []
+  }
+}
