@@ -1,0 +1,209 @@
+{
+  "fn_id": "SS_075_bottle_parse_date",
+  "package": "bottle",
+  "signature": "def parse_date(ims):",
+  "v1_5": {
+    "solved_full_pool": true,
+    "stop_reason": "solved_full_pool",
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 1,
+    "verifier_pool_size": 700,
+    "pool_passed": 700,
+    "pool_total": 700,
+    "balanced_pool_score": 1.0,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 1,
+      "recheck_catches": 0,
+      "initial_pool_size": 700
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "error_shield_triggers": 0,
+    "error_shield_saves": 0,
+    "error_shield_deterministic_patches": 0,
+    "error_shield_micro_repairs": 0,
+    "loop_sketches_proposed": 0,
+    "loop_sketches_refuted": 0,
+    "loop_sketch_solved": false,
+    "cycle_tree_trimming": [],
+    "total_initial_candidates": 0,
+    "total_surviving_frontier": 0,
+    "overall_trim_rate_pct": 0.0,
+    "vault_cache_hits": 1,
+    "vault_cache_misses": 1,
+    "elapsed_s": 20.645
+  },
+  "final_code": "from __future__ import annotations\nfrom email.utils import parsedate_tz\nimport time\n\ndef parse_date(ims):\n    if not isinstance(ims, str) or not ims:\n        return None\n    parsed_date = parsedate_tz(ims)\n    if parsed_date is None:\n        return None\n    try:\n        return int(time.mktime(parsed_date[:9]) - parsed_date[9])\n    except (TypeError, OverflowError):\n        return None",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 700,
+        "pool_total": 700,
+        "balanced_pool_score": 1.0,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": true,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom email.utils import parsedate_tz\nimport time\n\ndef parse_date(ims):\n    if not isinstance(ims, str) or not ims:\n        return None\n    parsed_date = parsedate_tz(ims)\n    if parsed_date is None:\n      "
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 8,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 3,
+    "num_predicates": 0,
+    "num_callable_profiles": 3
+  },
+  "carried_forward_from_v1_5_1": false,
+  "v1_5_2_origin": "rerun_v1_5_2",
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_4": {
+    "winning_stage": "cegis_round_1_llm",
+    "rounds_count": 2,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 82,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "FunctionType",
+      "datedate",
+      "datetime",
+      "timedelta",
+      "NamedTemporaryFile",
+      "format_exc",
+      "print_exc",
+      "normalize"
+    ],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 8,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -46
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 7,
+        "work_total": 7,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 108.28
+  },
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_reframed_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 559,
+    "pool_total": 700,
+    "balanced_pool_score": 0.201785,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 999,
+      "blind_valid_rate": 0.7136,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    if not isinstance(ims, str):\n        return None\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n   ",
+      "code_alt_preview": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    if not isinstance(ims, str):\n        return None\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n   "
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 3,
+    "vault_cache_misses": 0,
+    "elapsed_s": 360.458
+  },
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 0,
+    "pool_total": 700,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.959,
+      "code_true_preview": "from __future__ import annotations\nimport email.utils\nimport time\n\ndef parse_date(ims):\n    if not isinstance(ims, str):\n        return None\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n   ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef parse_date(ims):\n    if not isinstance(ims, str):\n        return None\n    parsed_date = email.utils.parsedate_tz(ims)\n    if parsed_date is None:\n        return None\n    return ema"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 2,
+    "elapsed_s": 440.857
+  }
+}
