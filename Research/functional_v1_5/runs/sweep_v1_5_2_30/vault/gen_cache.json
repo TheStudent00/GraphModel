@@ -128343,5 +128343,53 @@
       ]
     ],
     "elapsed_ms": 17177.06
+  },
+  "ad2a2e6a1e099e45aa97b231c2a8c70c4e9e4752cba820fe5817facb6733f9e6": {
+    "text": "```python\nfrom __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    mime_types = {'.py': 'text/x-python', '.nt': 'application/n-triples', '.gf': 'application/x-tex-gf', '.p': 'text/x-pascal'}\n    encoding_types = {'.gz': 'gzip'}\n    parsed_url = urllib.parse.urlparse(url)\n    path = parsed_url.path\n    _, ext = posixpath.splitext(path)\n    mime_type = mime_types.get(ext, None)\n    encoding = encoding_types.get(ext, None)\n    if strict and mime_type is None:\n        return (None, None)\n    return (mime_type, encoding)\n```",
+    "latent_ids_used": [
+      "latent://L_00044",
+      "latent://L_00043"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00044": 1.993756,
+      "latent://L_00043": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        287,
+        0.69002
+      ],
+      [
+        287,
+        478,
+        0.670669
+      ],
+      [
+        1038,
+        1046,
+        0.69002
+      ],
+      [
+        1046,
+        1054,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 19553.12,
+    "code": "from __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    mime_types = {'.py': 'text/x-python', '.nt': 'application/n-triples', '.gf': 'application/x-tex-gf', '.p': 'text/x-pascal'}\n    encoding_types = {'.gz': 'gzip'}\n    parsed_url = urllib.parse.urlparse(url)\n    path = parsed_url.path\n    _, ext = posixpath.splitext(path)\n    mime_type = mime_types.get(ext, None)\n    encoding = encoding_types.get(ext, None)\n    if strict and mime_type is None:\n        return (None, None)\n    return (mime_type, encoding)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
