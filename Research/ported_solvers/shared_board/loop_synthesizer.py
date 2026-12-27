@@ -951,9 +951,8 @@ class LoopSynthesizerBoardAdapter:
                 max_exprs=200,
                 deadline=deadline - 0.15,
             )
-            pruned_during_search += (
-                enum_stats["dedup_pruned"] + enum_stats["err_pruned"] + enum_stats["excluded_pruned"]
-            )
+            pruned_by_board += enum_stats["excluded_pruned"]
+            pruned_during_search += enum_stats["dedup_pruned"] + enum_stats["err_pruned"]
 
             best_code = ""
             best_solved = 0
@@ -1083,9 +1082,8 @@ class LoopSynthesizerBoardAdapter:
                             max_exprs=100,
                             deadline=deadline - 0.1,
                         )
-                        pruned_during_search += (
-                            estats["dedup_pruned"] + estats["err_pruned"] + estats["excluded_pruned"]
-                        )
+                        pruned_by_board += estats["excluded_pruned"]
+                        pruned_during_search += estats["dedup_pruned"] + estats["err_pruned"]
                         body_cache[cache_key] = (bodies, estats)
 
                 bodies, estats = body_cache[cache_key]
