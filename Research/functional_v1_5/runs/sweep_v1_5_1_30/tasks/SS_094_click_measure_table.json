@@ -1,0 +1,323 @@
+{
+  "fn_id": "SS_094_click_measure_table",
+  "package": "click",
+  "signature": "def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 448,
+    "pool_total": 700,
+    "balanced_pool_score": 0.623113,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.4482,
+      "code_true_preview": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    return tuple((max((term_len(item) for item in row)) for row in rows))",
+      "code_alt_preview": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    for row in rows:\n        if not row:\n           "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 5,
+    "elapsed_s": 193.405
+  },
+  "final_code": "from __future__ import annotations\nimport collections.abc as cabc\nfrom click._compat import term_len\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    for row in rows:\n        if not row:\n            continue\n        lengths = tuple((term_len(item) for item in row))\n        max_lengths.append(lengths)\n    if not max_lengths:\n        return ()\n    return tuple((max(lengths) for lengths in zip(*max_lengths)))",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 448,
+        "pool_total": 700,
+        "balanced_pool_score": 0.623113,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections.abc as cabc\nfrom click._compat import term_len\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    fo",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "len(rows) == 0",
+          "any(len(row) == 0 for row in rows)",
+          "all(len(row) > 0 for row in rows)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "len",
+          "max",
+          "tuple",
+          "enumerate",
+          "term_len",
+          "zip",
+          "any",
+          "all"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if rows is empty"
+          },
+          {
+            "description": "Iterate over rows and calculate lengths"
+          },
+          {
+            "description": "Aggregate maximum lengths across columns"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where rows or individual rows are empty, and correctly compute the maximum lengths for each column."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 23.6118,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 1,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 5,
+        "board_callable_profiles": 3
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 54,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0554,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections.abc as cabc\nfrom click._compat import term_len\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    fo",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "len(rows) == 0",
+          "any(len(row) == 0 for row in rows)",
+          "any(isinstance(row, tuple) for row in rows)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "len",
+          "max",
+          "tuple",
+          "enumerate",
+          "term_len",
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if rows is empty"
+          },
+          {
+            "description": "Iterate over each row and check if it is empty"
+          },
+          {
+            "description": "Calculate the maximum term length for each row"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle cases where rows contain non-tuple elements or where rows are empty tuples."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.4788,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 7,
+        "board_callable_profiles": 3
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 54,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0554,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections.abc as cabc\nfrom click._compat import term_len\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    fo",
+        "pool_cex_added": 0
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.4482,
+        "code_true_preview": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    return tuple((max((term_len(item) for item in row)) for row in rows))",
+        "code_alt_preview": "from __future__ import annotations\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    for row in rows:\n        if not row:\n           "
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "len(rows) == 0",
+          "any(isinstance(row, tuple) and len(row) > 0 for row in rows)",
+          "any(isinstance(row, str) for row in rows)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "len",
+          "isinstance",
+          "tuple",
+          "max",
+          "term_len",
+          "enumerate",
+          "sorted"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if rows is empty and return an empty tuple if true"
+          },
+          {
+            "description": "Iterate over rows, calculate max term_len for each non-empty tuple"
+          },
+          {
+            "description": "Return the tuple of max lengths"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle cases where rows contain non-tuple elements correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 18.0851,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 7,
+        "board_callable_profiles": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 13,
+    "num_partial_terms": 1,
+    "num_negative_constraints": 7,
+    "num_predicates": 6,
+    "num_callable_profiles": 3
+  },
+  "v1_5_1_origin": "rerun_v1_5_1",
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 5,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 282,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 328,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "contextmanager",
+      "_",
+      "term_len",
+      "_split_opt"
+    ],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 4,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.47,
+          1.0,
+          1,
+          -80
+        ],
+        "round": 1,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 282,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 201.24
+  },
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 75,
+    "pool_total": 700,
+    "balanced_pool_score": 0.08866,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1018,
+      "blind_valid_rate": 0.7271,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 5,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 5,
+    "elapsed_s": 165.642
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  }
+}
