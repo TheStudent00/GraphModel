@@ -1,0 +1,278 @@
+{
+  "cluster_id": "CL_01_tabulate_align_header",
+  "isolated": {
+    "dag_id": "CL_01_tabulate_align_header",
+    "enable_rcg_propagation": false,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_01_tabulate_align_header::_padboth",
+        "CL_01_tabulate_align_header::_padleft",
+        "CL_01_tabulate_align_header::_padright"
+      ],
+      [
+        "CL_01_tabulate_align_header::_align_header"
+      ]
+    ],
+    "node_records": {
+      "CL_01_tabulate_align_header::_padboth": {
+        "node_id": "CL_01_tabulate_align_header::_padboth",
+        "name": "_padboth",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padboth(width, s):\n    return s.center(width)",
+        "pool_passed": 1,
+        "pool_total": 1,
+        "heldout_passed": 4,
+        "heldout_total": 4,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 7.257,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_padleft": {
+        "node_id": "CL_01_tabulate_align_header::_padleft",
+        "name": "_padleft",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padleft(width, s):\n    return s.rjust(width)",
+        "pool_passed": 2,
+        "pool_total": 2,
+        "heldout_passed": 4,
+        "heldout_total": 4,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 6.791,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_padright": {
+        "node_id": "CL_01_tabulate_align_header::_padright",
+        "name": "_padright",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padright(width, s):\n    return s.ljust(width)",
+        "pool_passed": 1,
+        "pool_total": 1,
+        "heldout_passed": 2,
+        "heldout_total": 2,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 7.124,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_align_header": {
+        "node_id": "CL_01_tabulate_align_header::_align_header",
+        "name": "_align_header",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": false,
+        "code": "from __future__ import annotations\n\ndef _align_header(header, alignment, width, visible_width, is_multiline=False, width_fn=None):\n    if not header:\n        return ' ' * width\n    if visible_width < 0:\n        visible_width = 0\n    if alignment == 'left':\n        return header.ljust(width)\n    elif alignment == 'right':\n        return header.rjust(width)\n    elif alignment == 'center':\n        return header.center(width)\n    elif alignment == 'decimal':\n        return header.rjust(width)\n    else:\n        return header.rjust(width)\nprint(_align_header('col', 'left', 8, 3))\nprint(_align_header('val', 'right', 7, 3))\nprint(_align_header('mid', 'center', 9, 3))\nprint(_align_header('num', 'decimal', 8, 3))\nprint(_align_header('', 'right', 9, 0))\nprint(_align_header('val', 'right', 7, -5))\nprint(_align_header('mid', 'val_val', 10, 3))\nprint(_align_header('va', 'rightmid', 203, 3))\nprint(_align_header('', 'decimal', 134, 3))\nprint(_align_header('num', 'decimal', 32, -1))\nprint(_align_header('num', 'Left', 240, 0))",
+        "pool_passed": 68,
+        "pool_total": 120,
+        "heldout_passed": 10,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c2",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 302.486,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\ndef _padboth(width, s):\n    return s.center(width)\n\ndef _padleft(width, s):\n    return s.rjust(width)\n\ndef _padright(width, s):\n    return s.ljust(width)\n\ndef _align_header(header, alignment, width, visible_width, is_multiline=False, width_fn=None):\n    if not header:\n        return ' ' * width\n    if visible_width < 0:\n        visible_width = 0\n    if alignment == 'left':\n        return header.ljust(width)\n    elif alignment == 'right':\n        return header.rjust(width)\n    elif alignment == 'center':\n        return header.center(width)\n    elif alignment == 'decimal':\n        return header.rjust(width)\n    else:\n        return header.rjust(width)\n",
+    "integration_passed": 10,
+    "integration_total": 11,
+    "integration_pass_rate": 0.9091,
+    "integration_full_pass": false,
+    "integration_failures": [
+      {
+        "case_idx": 7,
+        "inputs": {
+          "header": "none_al",
+          "alignment": null,
+          "width": 10,
+          "visible_width": 7
+        },
+        "expected": "none_al",
+        "got": "   none_al",
+        "error": null
+      }
+    ],
+    "rcg_messages_delivered": 0,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 0,
+      "deep_loaded": 0,
+      "enabled": false,
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 326.99,
+    "alerts": []
+  },
+  "proto_graph_model": {
+    "dag_id": "CL_01_tabulate_align_header",
+    "enable_rcg_propagation": true,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_01_tabulate_align_header::_padboth",
+        "CL_01_tabulate_align_header::_padleft",
+        "CL_01_tabulate_align_header::_padright"
+      ],
+      [
+        "CL_01_tabulate_align_header::_align_header"
+      ]
+    ],
+    "node_records": {
+      "CL_01_tabulate_align_header::_padboth": {
+        "node_id": "CL_01_tabulate_align_header::_padboth",
+        "name": "_padboth",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padboth(width, s):\n    return s.center(width)",
+        "pool_passed": 31,
+        "pool_total": 31,
+        "heldout_passed": 4,
+        "heldout_total": 4,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 6.885,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_padleft": {
+        "node_id": "CL_01_tabulate_align_header::_padleft",
+        "name": "_padleft",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padleft(width, s):\n    return s.rjust(width)",
+        "pool_passed": 84,
+        "pool_total": 84,
+        "heldout_passed": 4,
+        "heldout_total": 4,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 6.513,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_padright": {
+        "node_id": "CL_01_tabulate_align_header::_padright",
+        "name": "_padright",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _padright(width: int, s: str) -> str:\n    return s.ljust(width)",
+        "pool_passed": 3,
+        "pool_total": 3,
+        "heldout_passed": 2,
+        "heldout_total": 2,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 7.672,
+        "error": ""
+      },
+      "CL_01_tabulate_align_header::_align_header": {
+        "node_id": "CL_01_tabulate_align_header::_align_header",
+        "name": "_align_header",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": false,
+        "code": "def _align_header(header, alignment, width, visible_width, is_multiline=False, width_fn=None):\n    if (alignment == 'left'):\n        return _padright(width, header)\n    else:\n        if (alignment == 'center'):\n            return _padboth(width, header)\n        else:\n            if (alignment == 'rightmid'):\n                return _padleft((-1 + width), header)\n            else:\n                if (visible_width < 0):\n                    return _padleft((len((' '.join((' ' for x in alignment)))) | width), header)\n                else:\n                    return _padleft(width, header)\n",
+        "pool_passed": 0,
+        "pool_total": 120,
+        "heldout_passed": 0,
+        "heldout_total": 11,
+        "winning_source": "mech_eusolver_c1",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_01_tabulate_align_header::_padleft",
+          "CL_01_tabulate_align_header::_padright",
+          "CL_01_tabulate_align_header::_padboth"
+        ],
+        "received_callable_profiles": 6,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.662776,
+        "escalations_used": 0,
+        "elapsed_s": 325.896,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\ndef _padboth(width, s):\n    return s.center(width)\n\ndef _padleft(width, s):\n    return s.rjust(width)\n\ndef _padright(width: int, s: str) -> str:\n    return s.ljust(width)\n\ndef _align_header(header, alignment, width, visible_width, is_multiline=False, width_fn=None):\n    if (alignment == 'left'):\n        return _padright(width, header)\n    else:\n        if (alignment == 'center'):\n            return _padboth(width, header)\n        else:\n            if (alignment == 'rightmid'):\n                return _padleft((-1 + width), header)\n            else:\n                if (visible_width < 0):\n                    return _padleft((len((' '.join((' ' for x in alignment)))) | width), header)\n                else:\n                    return _padleft(width, header)\n",
+    "integration_passed": 10,
+    "integration_total": 11,
+    "integration_pass_rate": 0.9091,
+    "integration_full_pass": false,
+    "integration_failures": [
+      {
+        "case_idx": 7,
+        "inputs": {
+          "header": "none_al",
+          "alignment": null,
+          "width": 10,
+          "visible_width": 7
+        },
+        "expected": "none_al",
+        "got": "   none_al",
+        "error": null
+      }
+    ],
+    "rcg_messages_delivered": 27,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 16,
+      "deep_loaded": 16,
+      "enabled": true,
+      "beam_k": 4,
+      "bypass_ids": [
+        "CL_01_tabulate_align_header::_padboth",
+        "CL_01_tabulate_align_header::_padleft",
+        "CL_01_tabulate_align_header::_padright"
+      ],
+      "bypass_count": 3,
+      "surviving_ids": [
+        "CL_01_tabulate_align_header::_align_header",
+        "CL_01_tabulate_align_header::_padboth",
+        "CL_01_tabulate_align_header::_padright",
+        "CL_01_tabulate_align_header::_padleft"
+      ],
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 351.149,
+    "alerts": []
+  }
+}
