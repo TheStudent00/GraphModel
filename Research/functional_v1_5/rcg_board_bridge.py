@@ -31,12 +31,17 @@ def extract_one_hop_file_imports(
     *,
     package: str = "",
     rel_file: str = "",
+    exclude_fn_name: str = "",
 ) -> Dict[str, Any]:
-    """Extract clean non-relative 1-hop import statements and resolve safe stdlib/package symbols."""
+    """Extract clean 1-hop import statements (including resolved relative imports) and resolve safe symbols."""
     import_lines: List[str] = []
     imported_names: List[str] = []
     namespace: Dict[str, Any] = {}
     seen_lines: set[str] = set()
+
+    mod_guess = ""
+    if rel_file:
+        mod_guess = rel_file.replace("/", ".").removesuffix(".py").removesuffix(".__init__")
 
     if one_hop_context and one_hop_context.strip():
         try:
@@ -63,11 +68,32 @@ def extract_one_hop_file_imports(
                         except Exception:
                             pass
                 elif isinstance(node, ast.ImportFrom):
-                    if node.level and node.level > 0:
-                        continue
                     mod_name = node.module or ""
+                    if node.level and node.level > 0:
+                        # Resolve relative import using rel_file's package path (e.g. click/formatting.py + ._compat -> click._compat)
+                        if not mod_guess:
+                            continue
+                        pkg_parts = mod_guess.split(".")
+                        # Drop module leaf (unless rel_file is __init__.py)
+                        is_init = rel_file.endswith("/__init__.py") or rel_file == "__init__.py"
+                        base_parts = pkg_parts if is_init else pkg_parts[:-1]
+                        up = max(0, int(node.level) - 1)
+                        if up > len(base_parts):
+                            continue
+                        anchor_parts = base_parts[: len(base_parts) - up] if up else base_parts
+                        if mod_name:
+                            mod_name = ".".join(anchor_parts + [mod_name]) if anchor_parts else mod_name
+                        else:
+                            mod_name = ".".join(anchor_parts)
+                        if not mod_name:
+                            continue
+                        alias_str = ", ".join(
+                            f"{a.name} as {a.asname}" if a.asname else a.name for a in node.names
+                        )
+                        src_line = f"from {mod_name} import {alias_str}"
+                    else:
+                        src_line = ast.unparse(node)
                     top = mod_name.split(".", 1)[0]
-                    src_line = ast.unparse(node)
                     if src_line in seen_lines:
                         continue
                     seen_lines.add(src_line)
@@ -82,33 +108,54 @@ def extract_one_hop_file_imports(
                         if alias.name == "*":
                             continue
                         asname = alias.asname or alias.name
+                        if exclude_fn_name and asname == exclude_fn_name:
+                            continue
                         imported_names.append(asname)
                         if hasattr(mod, alias.name):
                             namespace[asname] = getattr(mod, alias.name)
 
-    # Also attempt safe package submodule import for 1-hop module-level context (e.g. pwd in netrc)
-    if package and package != "stdlib" and rel_file:
-        mod_guess = rel_file.replace("/", ".").removesuffix(".py").removesuffix(".__init__")
-        if mod_guess and mod_guess.split(".", 1)[0] not in _UNSAFE_IMPORT_MODULES:
-            try:
-                mod = importlib.import_module(mod_guess)
-                for attr_name in dir(mod):
-                    if attr_name.startswith("__"):
-                        continue
-                    val = getattr(mod, attr_name, None)
-                    if isinstance(val, type(importlib)) and val.__name__.split(".", 1)[0] not in _UNSAFE_IMPORT_MODULES:
+    # Also inspect safe 1-hop module-level imported submodules & imported helpers (never leaking target fn_name!)
+    if mod_guess and mod_guess.split(".", 1)[0] not in _UNSAFE_IMPORT_MODULES:
+        try:
+            mod = importlib.import_module(mod_guess)
+            mod_name_full = getattr(mod, "__name__", mod_guess)
+            for attr_name in dir(mod):
+                if attr_name.startswith("__") or (exclude_fn_name and attr_name == exclude_fn_name):
+                    continue
+                val = getattr(mod, attr_name, None)
+                if isinstance(val, type(importlib)) and val.__name__.split(".", 1)[0] not in _UNSAFE_IMPORT_MODULES:
+                    if attr_name not in namespace:
+                        namespace[attr_name] = val
+                        imported_names.append(attr_name)
+                        line = f"import {val.__name__}" + (f" as {attr_name}" if attr_name != val.__name__ else "")
+                        if line not in seen_lines:
+                            seen_lines.add(line)
+                            import_lines.append(line)
+                elif callable(val) and not isinstance(val, type):
+                    val_mod = str(getattr(val, "__module__", "") or "")
+                    # Include imported helpers from other safe modules (e.g. calendar.timegm, email.utils.parsedate_tz, click._compat.term_len)
+                    if (
+                        val_mod
+                        and val_mod != mod_name_full
+                        and val_mod.split(".", 1)[0] not in _UNSAFE_IMPORT_MODULES
+                        and not attr_name.startswith("_")
+                    ):
                         if attr_name not in namespace:
                             namespace[attr_name] = val
                             imported_names.append(attr_name)
-                            line = f"import {val.__name__}" + (f" as {attr_name}" if attr_name != val.__name__ else "")
-                            if line not in seen_lines:
-                                seen_lines.add(line)
-                                import_lines.append(line)
-            except Exception:
-                pass
+                            orig_nm = str(getattr(val, "__name__", attr_name) or attr_name)
+                            if orig_nm.isidentifier() and not orig_nm.startswith("_"):
+                                line = f"from {val_mod} import {orig_nm}" + (
+                                    f" as {attr_name}" if attr_name != orig_nm else ""
+                                )
+                                if line not in seen_lines:
+                                    seen_lines.add(line)
+                                    import_lines.append(line)
+        except Exception:
+            pass
 
     return {
-        "import_lines": import_lines[:30],
+        "import_lines": import_lines[:35],
         "imported_names": sorted(set(imported_names)),
         "namespace": namespace,
     }
@@ -445,6 +492,23 @@ class RCGBoardBridge:
         if negs:
             nlines = [f"  - [{n.kind} via {n.source_solver}] {n.detail}" for n in negs]
             sections.append("Rung 1 Negative-Constraint Co-Nodes (DO NOT REPEAT these disproved paths):\n" + "\n".join(nlines))
+
+        # 1-Hop Callable Behavior Profiles persisted in RCG across cycles
+        if board.callable_profiles:
+            ranked_profs = sorted(
+                board.callable_profiles.values(),
+                key=lambda p: (bool(p.error_types and p.ret_type == "error"), p.constant, p.callable_name),
+            )[:8]
+            plines: List[str] = []
+            for p in ranked_profs:
+                args_s = ", ".join(p.arg_types) if p.arg_types else "arg"
+                outs_preview = ", ".join(repr(o)[:48] for o in (p.observed_outputs or [])[:3])
+                err_s = f"; errors={p.error_types[:3]}" if p.error_types else ""
+                const_s = " [constant]" if p.constant else ""
+                plines.append(
+                    f"  - {p.callable_name}({args_s}) -> {p.ret_type}{const_s}; sample outputs=[{outs_preview}]{err_s}"
+                )
+            sections.append("1-Hop Callable Behavior Profiles (persisted on RCG co-nodes):\n" + "\n".join(plines))
 
         if self.falsified_hypotheses:
             fh = self.falsified_hypotheses[-4:]

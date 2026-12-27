@@ -244,8 +244,146 @@ class _RestoreReframedAST(ast.NodeTransformer):
         return node
 
 
-def restore_reframed_code(code: str, meta: Dict[str, Any]) -> str:
-    """Deterministically restore original function and parameter names via AST transformation."""
+def ensure_required_one_hop_imports(
+    code: str,
+    available_import_lines: Sequence[str] = (),
+) -> str:
+    """Deterministically prepend missing 1-hop imports for any undefined Name referenced in `code`."""
+    if not code or not code.strip() or not available_import_lines:
+        return code
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+
+    import builtins as _builtins_mod
+    import importlib as _importlib_mod
+
+    builtin_names = set(dir(_builtins_mod))
+
+    # Collect every name bound anywhere at module level or inside functions (params, assigns, imports, defs, loops, excepts)
+    defined_names: set[str] = set(builtin_names)
+    loaded_names: List[str] = []
+    seen_loaded: set[str] = set()
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                defined_names.add(alias.asname or alias.name.split(".", 1)[0])
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name != "*":
+                    defined_names.add(alias.asname or alias.name)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defined_names.add(node.name)
+            for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs):
+                defined_names.add(arg.arg)
+            if node.args.vararg:
+                defined_names.add(node.args.vararg.arg)
+            if node.args.kwarg:
+                defined_names.add(node.args.kwarg.arg)
+        elif isinstance(node, ast.ClassDef):
+            defined_names.add(node.name)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            defined_names.add(node.name)
+        elif isinstance(node, ast.Lambda):
+            for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs):
+                defined_names.add(arg.arg)
+        elif isinstance(node, ast.Name):
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                defined_names.add(node.id)
+            elif isinstance(node.ctx, ast.Load) and node.id not in seen_loaded:
+                seen_loaded.add(node.id)
+                loaded_names.append(node.id)
+
+    missing = [nm for nm in loaded_names if nm not in defined_names]
+    if not missing:
+        return code
+
+    # Index available 1-hop import lines by exported symbol name + imported module names
+    symbol_to_line: Dict[str, str] = {}
+    imported_modules: List[str] = []
+    _UNSAFE_MODS = frozenset({"subprocess", "shutil", "ctypes", "multiprocessing", "socket", "signal"})
+    for raw_line in available_import_lines:
+        line = str(raw_line or "").strip()
+        if not line:
+            continue
+        try:
+            itree = ast.parse(line)
+        except SyntaxError:
+            continue
+        for stmt in itree.body:
+            if isinstance(stmt, ast.Import):
+                for alias in stmt.names:
+                    top = alias.name.split(".", 1)[0]
+                    if top in _UNSAFE_MODS:
+                        continue
+                    asname = alias.asname or top
+                    symbol_to_line.setdefault(asname, f"import {alias.name}" + (f" as {alias.asname}" if alias.asname else ""))
+                    if alias.name not in imported_modules:
+                        imported_modules.append(alias.name)
+            elif isinstance(stmt, ast.ImportFrom):
+                if stmt.level and stmt.level > 0:
+                    continue
+                mod_nm = stmt.module or ""
+                if not mod_nm or mod_nm.split(".", 1)[0] in _UNSAFE_MODS:
+                    continue
+                if mod_nm not in imported_modules:
+                    imported_modules.append(mod_nm)
+                for alias in stmt.names:
+                    if alias.name == "*":
+                        continue
+                    asname = alias.asname or alias.name
+                    imp_s = f"from {mod_nm} import {alias.name}" + (f" as {alias.asname}" if alias.asname else "")
+                    symbol_to_line.setdefault(asname, imp_s)
+
+    prepend_lines: List[str] = []
+    for nm in missing:
+        if nm in symbol_to_line:
+            line = symbol_to_line[nm]
+            if line not in prepend_lines:
+                prepend_lines.append(line)
+            continue
+        # Fallback: check if `nm` is an attribute of any safe 1-hop imported module (e.g. `import calendar` -> `from calendar import timegm`)
+        for mod_nm in imported_modules:
+            try:
+                mod = _importlib_mod.import_module(mod_nm)
+                if hasattr(mod, nm):
+                    line = f"from {mod_nm} import {nm}"
+                    if line not in prepend_lines:
+                        prepend_lines.append(line)
+                    break
+            except Exception:
+                continue
+
+    if not prepend_lines:
+        return code
+
+    # Insert cleanly AFTER any `from __future__ import ...` statements
+    lines = code.splitlines()
+    insert_idx = 0
+    for idx, ln in enumerate(lines):
+        stripped = ln.strip()
+        if stripped.startswith("from __future__ import ") or stripped == "" or stripped.startswith("#"):
+            insert_idx = idx + 1
+        else:
+            break
+    new_lines = lines[:insert_idx] + prepend_lines + lines[insert_idx:]
+    restored = "\n".join(new_lines)
+    try:
+        ast.parse(restored)
+        return restored
+    except SyntaxError:
+        return code
+
+
+def restore_reframed_code(
+    code: str,
+    meta: Dict[str, Any],
+    *,
+    available_import_lines: Sequence[str] = (),
+) -> str:
+    """Deterministically restore original function/param names via AST and preserve required 1-hop imports."""
     if not code or not code.strip():
         return code
     try:
@@ -254,7 +392,10 @@ def restore_reframed_code(code: str, meta: Dict[str, Any]) -> str:
         return code
     new_tree = _RestoreReframedAST(meta).visit(tree)
     ast.fix_missing_locations(new_tree)
-    return ast.unparse(new_tree)
+    restored = ast.unparse(new_tree)
+    if available_import_lines:
+        restored = ensure_required_one_hop_imports(restored, available_import_lines)
+    return restored
 
 
 def run_evidence_sensitivity_probe(

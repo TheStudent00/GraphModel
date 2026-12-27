@@ -649,6 +649,38 @@ class SharedSolverBoard:
             )
         return prof, False
 
+    def import_callable_profile(self, rec: Dict[str, Any]) -> Optional[CallableProfileRecord]:
+        """Losslessly import/merge a serialized CallableProfileRecord across process/JSON boundaries."""
+        if not isinstance(rec, dict):
+            return None
+        cname = str(rec.get("callable_name") or "").strip()
+        if not cname:
+            return None
+        arg_types = [str(x) for x in (rec.get("arg_types") or [])]
+        key = str(rec.get("profile_key") or "").strip()
+        if not key:
+            key = f"{cname}@{tuple(range(len(arg_types)))}" if arg_types else f"{cname}@(0,)"
+        if key in self.callable_profiles:
+            existing = self.callable_profiles[key]
+            # Monotonically merge any newly observed outputs or error types without clobbering history
+            if len(rec.get("observed_outputs") or []) > len(existing.observed_outputs):
+                existing.observed_outputs = list(rec.get("observed_outputs") or [])[:16]
+            merged_errs = sorted(set(existing.error_types) | {str(e) for e in (rec.get("error_types") or [])})
+            existing.error_types = merged_errs
+            return existing
+        prof = CallableProfileRecord(
+            callable_name=cname,
+            arg_types=arg_types,
+            ret_type=str(rec.get("ret_type") or "any"),
+            observed_outputs=list(rec.get("observed_outputs") or [])[:16],
+            error_types=sorted({str(e) for e in (rec.get("error_types") or [])}),
+            constant=bool(rec.get("constant", False)),
+            profiled_by=str(rec.get("profiled_by") or "imported"),
+            cycle=int(rec.get("cycle") or 0),
+        )
+        self.callable_profiles[key] = prof
+        return prof
+
     # -- Example Partitioning for Branch Sub-Solves ------------------------
 
     def compute_branch_partitions(self, max_partitions: int = 6) -> List[Tuple[str, List[Dict[str, Any]]]]:
@@ -730,7 +762,9 @@ class SharedSolverBoard:
             "partial_terms": [t.to_dict() for t in self.partial_terms.values()],
             "negative_constraints": [c.to_dict() for c in self.negative_constraints.values()],
             "predicates": [p.to_dict() for p in self.predicates.values()],
-            "callable_profiles": [p.to_dict() for p in self.callable_profiles.values()],
+            "callable_profiles": [
+                {**p.to_dict(), "profile_key": k} for k, p in self.callable_profiles.items()
+            ],
             "handoff_ledger": [e.to_dict() for e in self.handoff_ledger],
             "best_candidate": self.best_candidate,
         }
