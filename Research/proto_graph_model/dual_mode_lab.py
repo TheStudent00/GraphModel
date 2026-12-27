@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import ast
 import copy
+import importlib.util
 import inspect
 import json
 import sys
 import traceback
+import types
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -30,36 +32,65 @@ if str(_RESEARCH_DIR.parent) not in sys.path:
 if str(_RESEARCH_DIR) not in sys.path:
     sys.path.insert(0, str(_RESEARCH_DIR))
 
-try:
-    from Research.functional_v1.abundant_verifier import (
-        OnDemandRNGGenerator,
-        RecursiveValueMutator,
-        _call_local_with_timeout,
-        _exact_type_tag,
-        _is_empty_or_none_output,
-        canon_input_key,
-        check_candidate_termination_and_safety,
-        decode_value,
-        encode_value,
-        values_equal,
-        verify_against_abundant_pool,
-        verify_io_v14_on_tower,
-    )
-except ImportError:
-    from functional_v1.abundant_verifier import (  # type: ignore[no-redef]
-        OnDemandRNGGenerator,
-        RecursiveValueMutator,
-        _call_local_with_timeout,
-        _exact_type_tag,
-        _is_empty_or_none_output,
-        canon_input_key,
-        check_candidate_termination_and_safety,
-        decode_value,
-        encode_value,
-        values_equal,
-        verify_against_abundant_pool,
-        verify_io_v14_on_tower,
-    )
+
+def _import_abundant_verifier() -> Any:
+    """Import abundant_verifier cleanly even if functional_v1.__init__ optional deps are absent."""
+    try:
+        from Research.functional_v1 import abundant_verifier as av_mod
+
+        return av_mod
+    except ImportError:
+        pass
+    try:
+        from functional_v1 import abundant_verifier as av_mod  # type: ignore[no-redef]
+
+        return av_mod
+    except ImportError:
+        pass
+
+    fv1_dir = _RESEARCH_DIR / "functional_v1"
+    av_file = fv1_dir / "abundant_verifier.py"
+    sb_file = fv1_dir / "solver_bridge.py"
+    if not av_file.exists():
+        raise ImportError(f"Could not locate abundant_verifier.py at {av_file}")
+
+    pkg_name = "_proto_fv1_shim"
+    if pkg_name not in sys.modules:
+        pkg = types.ModuleType(pkg_name)
+        pkg.__path__ = [str(fv1_dir)]  # type: ignore[attr-defined]
+        sys.modules[pkg_name] = pkg
+
+    sb_mod_name = f"{pkg_name}.solver_bridge"
+    if sb_mod_name not in sys.modules:
+        sb_spec = importlib.util.spec_from_file_location(sb_mod_name, str(sb_file))
+        assert sb_spec is not None and sb_spec.loader is not None
+        sb_mod = importlib.util.module_from_spec(sb_spec)
+        sys.modules[sb_mod_name] = sb_mod
+        sb_spec.loader.exec_module(sb_mod)
+
+    av_mod_name = f"{pkg_name}.abundant_verifier"
+    if av_mod_name not in sys.modules:
+        av_spec = importlib.util.spec_from_file_location(av_mod_name, str(av_file))
+        assert av_spec is not None and av_spec.loader is not None
+        av_mod = importlib.util.module_from_spec(av_spec)
+        sys.modules[av_mod_name] = av_mod
+        av_spec.loader.exec_module(av_mod)
+    return sys.modules[av_mod_name]
+
+
+_AV = _import_abundant_verifier()
+OnDemandRNGGenerator = _AV.OnDemandRNGGenerator
+RecursiveValueMutator = _AV.RecursiveValueMutator
+_call_local_with_timeout = _AV._call_local_with_timeout
+_exact_type_tag = _AV._exact_type_tag
+_is_empty_or_none_output = _AV._is_empty_or_none_output
+canon_input_key = _AV.canon_input_key
+check_candidate_termination_and_safety = _AV.check_candidate_termination_and_safety
+decode_value = _AV.decode_value
+encode_value = _AV.encode_value
+values_equal = _AV.values_equal
+verify_against_abundant_pool = _AV.verify_against_abundant_pool
+verify_io_v14_on_tower = _AV.verify_io_v14_on_tower
 
 
 @dataclass

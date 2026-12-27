@@ -25,39 +25,31 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _THIS_DIR = Path(__file__).resolve().parent
 _RESEARCH_DIR = _THIS_DIR.parent
-if str(_RESEARCH_DIR.parent) not in sys.path:
-    sys.path.insert(0, str(_RESEARCH_DIR.parent))
-if str(_RESEARCH_DIR) not in sys.path:
-    sys.path.insert(0, str(_RESEARCH_DIR))
-
-try:
-    from Research.functional_v1.abundant_verifier import (
-        OnDemandRNGGenerator,
-        _call_local_with_timeout,
-        canon_input_key,
-        decode_value,
-        encode_value,
-        values_equal,
-    )
-except ImportError:
-    from functional_v1.abundant_verifier import (  # type: ignore[no-redef]
-        OnDemandRNGGenerator,
-        _call_local_with_timeout,
-        canon_input_key,
-        decode_value,
-        encode_value,
-        values_equal,
-    )
+for _p in (str(_RESEARCH_DIR.parent), str(_RESEARCH_DIR), str(_THIS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 try:
     from Research.proto_graph_model.dual_mode_lab import (
+        OnDemandRNGGenerator,
+        _call_local_with_timeout,
         _compile_candidate_namespace,
         audit_generated_pool,
+        canon_input_key,
+        decode_value,
+        encode_value,
+        values_equal,
     )
 except ImportError:
     from dual_mode_lab import (  # type: ignore[no-redef]
+        OnDemandRNGGenerator,
+        _call_local_with_timeout,
         _compile_candidate_namespace,
         audit_generated_pool,
+        canon_input_key,
+        decode_value,
+        encode_value,
+        values_equal,
     )
 
 

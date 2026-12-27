@@ -18,20 +18,19 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 
 _THIS_DIR = Path(__file__).resolve().parent
 _RESEARCH_DIR = _THIS_DIR.parent
-if str(_RESEARCH_DIR.parent) not in sys.path:
-    sys.path.insert(0, str(_RESEARCH_DIR.parent))
-if str(_RESEARCH_DIR) not in sys.path:
-    sys.path.insert(0, str(_RESEARCH_DIR))
+for _p in (str(_RESEARCH_DIR.parent), str(_RESEARCH_DIR), str(_THIS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 try:
-    from Research.functional_v1.abundant_verifier import (
+    from Research.proto_graph_model.dual_mode_lab import (
         _call_local_with_timeout,
         canon_input_key,
         decode_value,
         encode_value,
     )
 except ImportError:
-    from functional_v1.abundant_verifier import (  # type: ignore[no-redef]
+    from dual_mode_lab import (  # type: ignore[no-redef]
         _call_local_with_timeout,
         canon_input_key,
         decode_value,
