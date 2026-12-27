@@ -333,7 +333,9 @@ def _enumerate_body_exprs(
     # 2. Dynamic + dynamic (prioritizing distinct primary vars like a + ':' + str(b))
     for i, (a_e, _) in enumerate(str_dyn_prio[:6]):
         for j, (b_e, _) in enumerate(str_dyn_prio[:6]):
-            if i == j or len(kept) >= bin_cap or len(concat_added) >= 34:
+            if i == j:
+                continue
+            if len(kept) >= bin_cap or len(concat_added) >= 34:
                 break
             res = _try_add(f"({a_e} + {b_e})")
             if res is not None:
@@ -366,7 +368,9 @@ def _enumerate_body_exprs(
     arith_cnt = 0
     for a_e, _ in num_nonconst[:4]:
         for b_e, b_vs in num_pool:
-            if a_e == b_e or len(kept) >= bin_cap or arith_cnt >= 16:
+            if a_e == b_e:
+                continue
+            if len(kept) >= bin_cap or arith_cnt >= 16:
                 break
             for op in ("+", "-", "*"):
                 if _try_add(f"({a_e} {op} {b_e})") is not None:
@@ -408,7 +412,9 @@ def _enumerate_body_exprs(
             for pool in (str_tern_pool, num_tern_pool):
                 for i, e1 in enumerate(pool):
                     for j, e2 in enumerate(pool):
-                        if i == j or len(kept) >= max_exprs or (deadline > 0 and time.monotonic() >= deadline):
+                        if i == j:
+                            continue
+                        if len(kept) >= max_exprs or (deadline > 0 and time.monotonic() >= deadline):
                             break
                         _try_add(f"({e1} if {cond} else {e2})")
                     if len(kept) >= max_exprs or (deadline > 0 and time.monotonic() >= deadline):
