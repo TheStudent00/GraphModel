@@ -1,0 +1,208 @@
+{
+  "cluster_id": "CL_05_more_itertools_is_prime",
+  "isolated": {
+    "dag_id": "CL_05_more_itertools_is_prime",
+    "enable_rcg_propagation": false,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_05_more_itertools_is_prime::_shift_to_odd"
+      ],
+      [
+        "CL_05_more_itertools_is_prime::_strong_probable_prime"
+      ],
+      [
+        "CL_05_more_itertools_is_prime::is_prime"
+      ]
+    ],
+    "node_records": {
+      "CL_05_more_itertools_is_prime::_shift_to_odd": {
+        "node_id": "CL_05_more_itertools_is_prime::_shift_to_odd",
+        "name": "_shift_to_odd",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _shift_to_odd(n):\n    s = 0\n    while n % 2 == 0:\n        n //= 2\n        s += 1\n    return (s, n)",
+        "pool_passed": 4,
+        "pool_total": 4,
+        "heldout_passed": 5,
+        "heldout_total": 5,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 11.69,
+        "error": ""
+      },
+      "CL_05_more_itertools_is_prime::_strong_probable_prime": {
+        "node_id": "CL_05_more_itertools_is_prime::_strong_probable_prime",
+        "name": "_strong_probable_prime",
+        "designation": "node",
+        "wave_index": 1,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport math\n\ndef _strong_probable_prime(n: int, base: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0:\n        return False\n    r, d = (0, n - 1)\n    while d % 2 == 0:\n        d //= 2\n        r += 1\n    x = pow(base, d, n)\n    if x == 1 or x == n - 1:\n        return True\n    for _ in range(r - 1):\n        x = pow(x, 2, n)\n        if x == n - 1:\n            return True\n        if x == 1:\n            return False\n    return False",
+        "pool_passed": 9,
+        "pool_total": 9,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 25.397,
+        "error": ""
+      },
+      "CL_05_more_itertools_is_prime::is_prime": {
+        "node_id": "CL_05_more_itertools_is_prime::is_prime",
+        "name": "is_prime",
+        "designation": "super_node",
+        "wave_index": 2,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport math\n\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is prime and False otherwise.\"\"\"\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True",
+        "pool_passed": 120,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 25.494,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport math\n\ndef _shift_to_odd(n):\n    s = 0\n    while n % 2 == 0:\n        n //= 2\n        s += 1\n    return (s, n)\n\ndef _strong_probable_prime(n: int, base: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0:\n        return False\n    r, d = (0, n - 1)\n    while d % 2 == 0:\n        d //= 2\n        r += 1\n    x = pow(base, d, n)\n    if x == 1 or x == n - 1:\n        return True\n    for _ in range(r - 1):\n        x = pow(x, 2, n)\n        if x == n - 1:\n            return True\n        if x == 1:\n            return False\n    return False\n\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is prime and False otherwise.\"\"\"\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n",
+    "integration_passed": 11,
+    "integration_total": 11,
+    "integration_pass_rate": 1.0,
+    "integration_full_pass": true,
+    "integration_failures": [],
+    "rcg_messages_delivered": 0,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 0,
+      "deep_loaded": 0,
+      "enabled": false,
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 66.686,
+    "alerts": []
+  },
+  "proto_graph_model": {
+    "dag_id": "CL_05_more_itertools_is_prime",
+    "enable_rcg_propagation": true,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_05_more_itertools_is_prime::_shift_to_odd"
+      ],
+      [
+        "CL_05_more_itertools_is_prime::_strong_probable_prime"
+      ],
+      [
+        "CL_05_more_itertools_is_prime::is_prime"
+      ]
+    ],
+    "node_records": {
+      "CL_05_more_itertools_is_prime::_shift_to_odd": {
+        "node_id": "CL_05_more_itertools_is_prime::_shift_to_odd",
+        "name": "_shift_to_odd",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _shift_to_odd(n):\n    s = 0\n    while n % 2 == 0:\n        n //= 2\n        s += 1\n    return (s, n)",
+        "pool_passed": 40,
+        "pool_total": 40,
+        "heldout_passed": 5,
+        "heldout_total": 5,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 5.997,
+        "error": ""
+      },
+      "CL_05_more_itertools_is_prime::_strong_probable_prime": {
+        "node_id": "CL_05_more_itertools_is_prime::_strong_probable_prime",
+        "name": "_strong_probable_prime",
+        "designation": "node",
+        "wave_index": 1,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport math\n\ndef _strong_probable_prime(n: int, base: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0:\n        return False\n    r, d = (0, n - 1)\n    while d % 2 == 0:\n        d //= 2\n        r += 1\n    x = pow(base, d, n)\n    if x == 1 or x == n - 1:\n        return True\n    for _ in range(r - 1):\n        x = pow(x, 2, n)\n        if x == n - 1:\n            return True\n        if x == 1:\n            return False\n    return False",
+        "pool_passed": 89,
+        "pool_total": 89,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_05_more_itertools_is_prime::_shift_to_odd"
+        ],
+        "received_callable_profiles": 2,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.502483,
+        "escalations_used": 0,
+        "elapsed_s": 25.812,
+        "error": ""
+      },
+      "CL_05_more_itertools_is_prime::is_prime": {
+        "node_id": "CL_05_more_itertools_is_prime::is_prime",
+        "name": "is_prime",
+        "designation": "super_node",
+        "wave_index": 2,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport math\nfrom more_itertools.recipes import _strong_probable_prime\n\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is prime and False otherwise.\"\"\"\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    if n >= 10 ** 24:\n        return _strong_probable_prime(n, 2) and _strong_probable_prime(n, 3) and _strong_probable_prime(n, 5)\n    return True",
+        "pool_passed": 120,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_shield_c1",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_05_more_itertools_is_prime::_strong_probable_prime"
+        ],
+        "received_callable_profiles": 4,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.501458,
+        "escalations_used": 0,
+        "elapsed_s": 58.465,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport math\nfrom more_itertools.recipes import _strong_probable_prime\n\ndef _shift_to_odd(n):\n    s = 0\n    while n % 2 == 0:\n        n //= 2\n        s += 1\n    return (s, n)\n\ndef _strong_probable_prime(n: int, base: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2 or n == 3:\n        return True\n    if n % 2 == 0:\n        return False\n    r, d = (0, n - 1)\n    while d % 2 == 0:\n        d //= 2\n        r += 1\n    x = pow(base, d, n)\n    if x == 1 or x == n - 1:\n        return True\n    for _ in range(r - 1):\n        x = pow(x, 2, n)\n        if x == n - 1:\n            return True\n        if x == 1:\n            return False\n    return False\n\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is prime and False otherwise.\"\"\"\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    if n >= 10 ** 24:\n        return _strong_probable_prime(n, 2) and _strong_probable_prime(n, 3) and _strong_probable_prime(n, 5)\n    return True\n",
+    "integration_passed": 11,
+    "integration_total": 11,
+    "integration_pass_rate": 1.0,
+    "integration_full_pass": true,
+    "integration_failures": [],
+    "rcg_messages_delivered": 43,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 42,
+      "deep_loaded": 12,
+      "enabled": true,
+      "beam_k": 4,
+      "bypass_ids": [],
+      "bypass_count": 0,
+      "surviving_ids": [
+        "CL_05_more_itertools_is_prime::is_prime",
+        "CL_05_more_itertools_is_prime::_strong_probable_prime",
+        "CL_05_more_itertools_is_prime::_shift_to_odd",
+        "CL_02_tabulate_pipe_line::_pipe_segment_with_colons"
+      ],
+      "load_savings_pct": 71.43
+    },
+    "elapsed_s": 94.299,
+    "alerts": []
+  }
+}
