@@ -1221,5 +1221,77 @@
       ]
     ],
     "elapsed_ms": 15308.9
+  },
+  "1b714debccb38493df3ca3f214679437f45ac8a1230268cf57a57b1db0d75c08": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        if '?' in value:\n            name, version_id = value.rsplit('?', 1)\n            return {'name': name, 'version_id': version_id}\n        return {'name': name, 'version_id': value}\n    return {'name': line.strip()}\n```",
+    "latent_ids_used": [
+      "latent://L_00290",
+      "latent://L_00291",
+      "latent://L_00289",
+      "latent://L_00292"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00290": 1.993756,
+      "latent://L_00291": 1.993756,
+      "latent://L_00289": 1.955545,
+      "latent://L_00292": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        265,
+        0.69002
+      ],
+      [
+        265,
+        352,
+        0.69002
+      ],
+      [
+        352,
+        926,
+        0.670669
+      ],
+      [
+        926,
+        959,
+        0.58538
+      ],
+      [
+        1822,
+        1830,
+        0.69002
+      ],
+      [
+        1830,
+        1838,
+        0.69002
+      ],
+      [
+        1838,
+        1846,
+        0.670669
+      ],
+      [
+        1846,
+        1854,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 15790.87,
+    "code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        if '?' in value:\n            name, version_id = value.rsplit('?', 1)\n            return {'name': name, 'version_id': version_id}\n        return {'name': name, 'version_id': value}\n    return {'name': line.strip()}",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
