@@ -2291,5 +2291,149 @@
       ]
     ],
     "elapsed_ms": 15325.49
+  },
+  "c2b849b4f98fc29305c6d814767a58c882a2d3f96a3315c66ed6484fda3f824f": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import combinations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n            c = comb(n - 1, r - 1)\n        result.append(pool[n - 1])\n        r -= 1\n    return tuple(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00306",
+      "latent://L_00305"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00306": 1.993756,
+      "latent://L_00305": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        363,
+        0.69002
+      ],
+      [
+        363,
+        2202,
+        0.670669
+      ],
+      [
+        2966,
+        2974,
+        0.69002
+      ],
+      [
+        2974,
+        2982,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 11380.17,
+    "code": "from __future__ import annotations\nfrom itertools import combinations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n            c = comb(n - 1, r - 1)\n        result.append(pool[n - 1])\n        r -= 1\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "35c71b362528d9d446284d540678ac0d7a74f68159440415f3eb31d5cab9bcc6": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            c = comb(n - 2, r - i - 1)\n        result.append(pool.pop(n - 1 - i))\n    return tuple(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00306",
+      "latent://L_00305"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00306": 1.993756,
+      "latent://L_00305": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        366,
+        0.69002
+      ],
+      [
+        366,
+        2205,
+        0.670669
+      ],
+      [
+        2527,
+        2535,
+        0.69002
+      ],
+      [
+        2535,
+        2543,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 10261.93,
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - i - 1)\n        while index >= c:\n            index -= c\n            c = comb(n - 2, r - i - 1)\n        result.append(pool.pop(n - 1 - i))\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "aee7a7ffaa41375e895414e07e3e30d88108d5cd7d906c32d50559b3461cb3a3": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    iterable = list(iterable)\n    result = []\n    for i in range(r):\n        remaining = comb(len(iterable) - 1 - i, r - 1 - i)\n        while index >= remaining:\n            index -= remaining\n            remaining = comb(len(iterable) - 2 - i, r - 1 - i)\n        result.append(iterable.pop(0))\n    return tuple(result)\n```",
+    "latent_ids_used": [
+      "latent://L_00306",
+      "latent://L_00305"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00306": 1.993756,
+      "latent://L_00305": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        366,
+        0.69002
+      ],
+      [
+        366,
+        2205,
+        0.670669
+      ],
+      [
+        2543,
+        2551,
+        0.69002
+      ],
+      [
+        2551,
+        2559,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 10417.02,
+    "code": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    iterable = list(iterable)\n    result = []\n    for i in range(r):\n        remaining = comb(len(iterable) - 1 - i, r - 1 - i)\n        while index >= remaining:\n            index -= remaining\n            remaining = comb(len(iterable) - 2 - i, r - 1 - i)\n        result.append(iterable.pop(0))\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
