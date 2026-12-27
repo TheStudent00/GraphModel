@@ -1,0 +1,400 @@
+{
+  "fn_id": "SS_204_stdlib_urllib_parse__splitparams",
+  "package": "stdlib_urllib_parse",
+  "signature": "def _splitparams(url):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 145,
+    "pool_total": 700,
+    "balanced_pool_score": 0.207143,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 875,
+      "blind_valid_rate": 0.625,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.8463,
+      "code_true_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    question_mark_index = url.rfind('?')\n    if question_mark_index != -1:\n        return (url[:question_mark_index], url[question_mark_index + 1:])\n    else:\n  ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_start = url.find('?')\n    if query_start != -1:\n        return (url[:query_start], url[query_start + 1:])\n    else:\n        last_dot = url.rfind('.')\n "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 7,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.6
+  },
+  "final_code": "from __future__ import annotations\n\ndef _splitparams(url):\n    if '?' in url:\n        pos = url.rfind('?')\n        return (url[:pos], url[pos:])\n    else:\n        return (url, '')",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "url": "1.2.3"
+      },
+      "expected": [
+        "1.2.",
+        "1.2.3"
+      ],
+      "got": [
+        "1.2.3",
+        ""
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "url": "192.168.1.1"
+      },
+      "expected": [
+        "192.168.1.",
+        "192.168.1.1"
+      ],
+      "got": [
+        "192.168.1.1",
+        ""
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "url": "test@example.com"
+      },
+      "expected": [
+        "test@example.co",
+        "test@example.com"
+      ],
+      "got": [
+        "test@example.com",
+        ""
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "url": "ABC_123"
+      },
+      "expected": [
+        "ABC_12",
+        "ABC_123"
+      ],
+      "got": [
+        "ABC_123",
+        ""
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 11,
+        "pool_total": 700,
+        "balanced_pool_score": 0.015714,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_pos = url.rfind('?')\n    if query_pos != -1:\n        base = url[:query_pos]\n        query = url[query_pos:]\n    else:\n        base = url\n        query = ''\n    dot_pos = b",
+        "pool_cex_added": 2
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.8463,
+        "code_true_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    question_mark_index = url.rfind('?')\n    if question_mark_index != -1:\n        return (url[:question_mark_index], url[question_mark_index + 1:])\n    else:\n  ",
+        "code_alt_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_start = url.find('?')\n    if query_start != -1:\n        return (url[:query_start], url[query_start + 1:])\n    else:\n        last_dot = url.rfind('.')\n "
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "url.rfind('?') != -1",
+          "url.rfind('.') != -1"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "len",
+          "str",
+          "tuple"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if '?' is in the URL"
+          },
+          {
+            "description": "Determine if '.' is in the base URL"
+          },
+          {
+            "description": "Split the URL into main and query parts"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle URLs with query parameters and file extensions, ensuring the main part is split correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 27.896,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 17,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 17
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 145,
+        "pool_total": 700,
+        "balanced_pool_score": 0.207143,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    if '?' in url:\n        pos = url.rfind('?')\n        return (url[:pos], url[pos:])\n    else:\n        return (url, '')",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "url.find('?') != -1",
+          "url.find(' ') != -1",
+          "url.find('/') != -1",
+          "url.find('.') != -1",
+          "url.find('-') != -1",
+          "url.find('_') != -1"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [],
+        "seam_splits": [
+          {
+            "description": "Identify the position of the first '?' in the URL."
+          },
+          {
+            "description": "Identify the position of the last '/' in the URL."
+          },
+          {
+            "description": "Identify the position of the first space in the URL."
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly identify and split the URL at the '?' character if present, otherwise return the URL as is."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.5834,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 18
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 145,
+        "pool_total": 700,
+        "balanced_pool_score": 0.207143,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    if '?' in url:\n        pos = url.rfind('?')\n        return (url[:pos], url[pos:])\n    else:\n        return (url, '')",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "url.find('?') != -1",
+          "url.find('?') == -1",
+          "url.startswith('-')",
+          "url.endswith('.')",
+          "url.count(' ') > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [],
+        "seam_splits": [
+          {
+            "description": "Determine if '?' is present in the URL"
+          },
+          {
+            "description": "Split the URL at the '?' character if present"
+          },
+          {
+            "description": "Handle special cases for URLs starting with '-' or ending with '.'"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle URLs with query parameters, special characters, and spaces."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.7931,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 18
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 12,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 18,
+    "num_predicates": 12,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "verifier_pool_passed": 175,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "namedtuple"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 1,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.291667,
+          0.25,
+          1,
+          -49
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 1,
+        "work_total": 4,
+        "pool_passed": 175,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 149.78
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 145,
+    "pool_total": 700,
+    "balanced_pool_score": 0.207143,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 875,
+      "blind_valid_rate": 0.625,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.8463,
+      "code_true_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    question_mark_index = url.rfind('?')\n    if question_mark_index != -1:\n        return (url[:question_mark_index], url[question_mark_index + 1:])\n    else:\n  ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_start = url.find('?')\n    if query_start != -1:\n        return (url[:query_start], url[query_start + 1:])\n    else:\n        last_dot = url.rfind('.')\n "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 7,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.6
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 145,
+    "pool_total": 700,
+    "balanced_pool_score": 0.207143,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 875,
+      "blind_valid_rate": 0.625,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.8463,
+      "code_true_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    question_mark_index = url.rfind('?')\n    if question_mark_index != -1:\n        return (url[:question_mark_index], url[question_mark_index + 1:])\n    else:\n  ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _splitparams(url):\n    query_start = url.find('?')\n    if query_start != -1:\n        return (url[:query_start], url[query_start + 1:])\n    else:\n        last_dot = url.rfind('.')\n "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 7,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.6
+  }
+}

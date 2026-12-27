@@ -1,0 +1,365 @@
+{
+  "fn_id": "SS_176_stdlib_mimetypes_guess_type",
+  "package": "stdlib_mimetypes",
+  "signature": "def guess_type(url, strict=True):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 699,
+    "pool_total": 700,
+    "balanced_pool_score": 0.999651,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 905,
+      "blind_valid_rate": 0.6464,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.624
+  },
+  "final_code": "from __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    if isinstance(url, bytes):\n        url = url.decode('utf-8', errors='ignore')\n    url = url.strip()\n    if not url:\n        return (None, None)\n    _, ext = os.path.splitext(url)\n    ext = ext.lower()\n    mime_types = {'.py': 'text/x-python', '.p': 'text/x-pascal', '.d': 'text/x-dsrc', '.bar': 'application/vnd.qualcomm.brew-app-res'}\n    mime_type = mime_types.get(ext, None)\n    return (mime_type, None)",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "url": "foo/bar/baz.txt",
+        "strict": true
+      },
+      "expected": [
+        "text/plain",
+        null
+      ],
+      "got": [
+        null,
+        null
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 698,
+        "pool_total": 700,
+        "balanced_pool_score": 0.6,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    if isinstance(url, bytes):\n        url = url.decode('utf-8', errors='ignore')\n    _, ext = posixpath.splitex",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(url, bytes)",
+          "strict is None",
+          "url == ''"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "ext.lower() in mime_types",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "posixpath.splitext"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if url is bytes and decode if necessary"
+          },
+          {
+            "description": "Check if strict is None and handle accordingly"
+          },
+          {
+            "description": "Extract file extension and look up MIME type"
+          }
+        ],
+        "hypothesis_note": "The function currently does not handle cases where the file extension is not in the predefined mime_types dictionary, leading to incorrect outputs for some inputs."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.0711,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 17,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 17
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 699,
+        "pool_total": 700,
+        "balanced_pool_score": 0.999651,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    if isinstance(url, bytes):\n        url = url.decode('utf-8', errors='ignore')\n    url = url.strip()\n    if n",
+        "pool_cex_added": 1
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(url, bytes)",
+          "url.strip() == ''",
+          "strict is True",
+          "strict is False",
+          "strict is None"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "ext in mime_types",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "os.path.splitext"
+        ],
+        "seam_splits": [
+          {
+            "description": "Decode URL if it's bytes"
+          },
+          {
+            "description": "Strip whitespace from URL"
+          },
+          {
+            "description": "Check if URL is empty after stripping"
+          },
+          {
+            "description": "Extract file extension"
+          }
+        ],
+        "hypothesis_note": "The function currently fails to handle URLs with leading/trailing whitespace correctly, as seen in the example '\\nfoo/bar/baz.py\\n'."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 26.1023,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 18
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 699,
+        "pool_total": 700,
+        "balanced_pool_score": 0.999651,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport os\nimport sys\nimport posixpath\nimport urllib.parse\n\ndef guess_type(url, strict=True):\n    if isinstance(url, bytes):\n        url = url.decode('utf-8', errors='ignore')\n    url = url.strip()\n    if n",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(url, bytes)",
+          "url.strip() == ''",
+          "strict is True",
+          "strict is False",
+          "strict is None"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "ext.lower() in mime_types",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "os.path.splitext",
+          "tuple"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if url is bytes and decode it"
+          },
+          {
+            "description": "Strip leading and trailing whitespace from url"
+          },
+          {
+            "description": "Check if the stripped url is empty"
+          },
+          {
+            "description": "Split the url to get the extension"
+          }
+        ],
+        "hypothesis_note": "The function currently does not handle cases where the url contains leading or trailing whitespace correctly, leading to incorrect MIME type guessing."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.7908,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 18
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 11,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 18,
+    "num_predicates": 6,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 2,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 2,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "verifier_pool_passed": 323,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 5,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "init"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 1,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.538333,
+          0.5,
+          1,
+          -114
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 2,
+        "work_total": 4,
+        "pool_passed": 323,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 171.53
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 699,
+    "pool_total": 700,
+    "balanced_pool_score": 0.999651,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 905,
+      "blind_valid_rate": 0.6464,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.624
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 699,
+    "pool_total": 700,
+    "balanced_pool_score": 0.999651,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 905,
+      "blind_valid_rate": 0.6464,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 210.624
+  }
+}

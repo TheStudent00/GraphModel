@@ -1,0 +1,370 @@
+{
+  "fn_id": "SS_217_stdlib_difflib__format_range_context",
+  "package": "stdlib_difflib",
+  "signature": "def _format_range_context(start, stop):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 611,
+    "pool_total": 700,
+    "balanced_pool_score": 0.872816,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 718,
+      "blind_valid_rate": 0.5129,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5172,
+      "code_true_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(start + 1)\n    else:\n        return ','.join(map(str, range(start + 1, stop + 1)))",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return f'ALT::{start + 1}'\n    else:\n        return f'ALT::{stop},{start}'"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 7,
+    "elapsed_s": 208.079
+  },
+  "final_code": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(int(start) + 1)\n    else:\n        return f'{int(start) + 1},{int(stop)}'",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 5,
+        "pool_total": 700,
+        "balanced_pool_score": 0.00132,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(start + 1)\n    else:\n        return ','.join(map(str, range(start + 1, stop + 1)))",
+        "pool_cex_added": 2
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.5172,
+        "code_true_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(start + 1)\n    else:\n        return ','.join(map(str, range(start + 1, stop + 1)))",
+        "code_alt_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return f'ALT::{start + 1}'\n    else:\n        return f'ALT::{stop},{start}'"
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "start >= stop",
+          "isinstance(start, bool) or isinstance(stop, bool)",
+          "start < 0 or stop < 0",
+          "isinstance(start, float) or isinstance(stop, float)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "str",
+          "int",
+          "float",
+          "range",
+          "map",
+          "isinstance",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if start is greater than or equal to stop"
+          },
+          {
+            "description": "Handle cases where start or stop is a boolean"
+          },
+          {
+            "description": "Handle cases where start or stop is negative"
+          },
+          {
+            "description": "Handle cases where start or stop is a float"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle various data types and edge cases, such as boolean values, negative numbers, and floating-point numbers, to produce the expected output format."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 30.1326,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 2,
+          "neg_co_nodes": 5,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 2,
+        "board_negative_constraints": 5
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 611,
+        "pool_total": 700,
+        "balanced_pool_score": 0.872816,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(int(start) + 1)\n    else:\n        return f'{int(start) + 1},{int(stop)}'",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "start >= stop",
+          "isinstance(start, bool) or isinstance(stop, bool)",
+          "isinstance(start, float) or isinstance(stop, float)",
+          "math.isnan(start) or math.isnan(stop)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "math.isnan",
+          "isinstance",
+          "int",
+          "str",
+          "sorted",
+          "range"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if start and stop are valid integers or booleans"
+          },
+          {
+            "description": "Handle cases where start is greater than or equal to stop"
+          },
+          {
+            "description": "Format the range based on the start and stop values"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle various input types and edge cases, such as boolean and float inputs, and ensure the range is correctly formatted."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 30.1354,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 2,
+        "board_negative_constraints": 6
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 316,
+        "pool_total": 700,
+        "balanced_pool_score": 0.489561,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start is True:\n        start = 1\n    elif start is False:\n        start = 0\n    if stop is True:\n        stop = 1\n    elif stop is False:\n        stop = 0\n  ",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "start < stop",
+          "start == stop",
+          "start > stop",
+          "isinstance(start, bool)",
+          "isinstance(stop, bool)",
+          "math.isnan(start)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "math.isnan(stop)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "math.isnan",
+          "int",
+          "str",
+          "repr",
+          "sorted",
+          "min",
+          "max"
+        ],
+        "seam_splits": [
+          {
+            "description": "Handle boolean inputs for start and stop"
+          },
+          {
+            "description": "Convert start and stop to integers if they are not already"
+          },
+          {
+            "description": "Determine the range based on the comparison of start and stop"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle boolean inputs and edge cases like NaN values to produce the expected output format."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.9485,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 2,
+        "board_negative_constraints": 7
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 15,
+    "num_partial_terms": 2,
+    "num_negative_constraints": 7,
+    "num_predicates": 11,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 8,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "v1_4": {
+    "winning_stage": "solver_rescue::rung0_template_solver",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 4,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 3,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 2,
+      "on_demand_catches": 1,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -53
+        ],
+        "round": 0,
+        "source": "solver_rescue::rung0_template_solver",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 4,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 45.22
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 611,
+    "pool_total": 700,
+    "balanced_pool_score": 0.872816,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 718,
+      "blind_valid_rate": 0.5129,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5172,
+      "code_true_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(start + 1)\n    else:\n        return ','.join(map(str, range(start + 1, stop + 1)))",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return f'ALT::{start + 1}'\n    else:\n        return f'ALT::{stop},{start}'"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 7,
+    "elapsed_s": 208.079
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 611,
+    "pool_total": 700,
+    "balanced_pool_score": 0.872816,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 718,
+      "blind_valid_rate": 0.5129,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5172,
+      "code_true_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return str(start + 1)\n    else:\n        return ','.join(map(str, range(start + 1, stop + 1)))",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _format_range_context(start, stop):\n    if start >= stop:\n        return f'ALT::{start + 1}'\n    else:\n        return f'ALT::{stop},{start}'"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 4,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 7,
+    "elapsed_s": 208.079
+  }
+}

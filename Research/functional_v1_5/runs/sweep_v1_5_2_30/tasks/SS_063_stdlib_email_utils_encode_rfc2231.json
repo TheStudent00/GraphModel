@@ -1,0 +1,377 @@
+{
+  "fn_id": "SS_063_stdlib_email_utils_encode_rfc2231",
+  "package": "stdlib_email_utils",
+  "signature": "def encode_rfc2231(s, charset=None, language=None):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 502,
+    "pool_passed": 414,
+    "pool_total": 502,
+    "balanced_pool_score": 0.823887,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 502,
+      "raw_gold_valid_count": 502,
+      "blind_valid_rate": 0.3586,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9743,
+      "code_true_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo",
+      "code_alt_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 9,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 171.709
+  },
+  "final_code": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = urllib.parse.quote(s, safe='')\n    return f\"{charset}'{language}'{encoded_s}\"",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 414,
+        "pool_total": 502,
+        "balanced_pool_score": 0.823887,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = url",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "not charset and not language",
+          "charset and not language",
+          "charset and language"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "quote",
+          "urllib.parse.quote"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if charset and language are None or empty"
+          },
+          {
+            "description": "Encode the string using the given charset and language"
+          },
+          {
+            "description": "Return the encoded string in the correct format"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where charset or language is not a string and ensure proper encoding and formatting."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 502,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 19.4523,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 502,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport urllib.parse\nfrom email._parseaddr import quote\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset is None:\n        charset =",
+        "pool_cex_added": 2
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 0.9743,
+        "code_true_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo",
+        "code_alt_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0, arg_1=None, arg_2=None):",
+        "pool_passed": 97,
+        "pool_total": 502,
+        "balanced_pool_score": 0.194332,
+        "restored_code_preview": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if charset is None and language is None:\n        return s\n    if language is None:\n        language = ''\n    encoded_arg_0 = url"
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [],
+        "rejected_predicates": [
+          {
+            "predicate": "charset is None and language is None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "charset is not None and language is None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "charset is not None and language is not None",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "quote",
+          "urllib.parse.quote"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if charset and language are both None"
+          },
+          {
+            "description": "Check if charset is not None and language is None"
+          },
+          {
+            "description": "Check if charset is not None and language is not None"
+          },
+          {
+            "description": "Encode the string using the given charset and language"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle cases where charset or language is not a string, leading to incorrect encoding."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 502,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 20.1056,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 244,
+        "pool_total": 502,
+        "balanced_pool_score": 0.480769,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport urllib.parse\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if charset is None and language is None:\n        return s\n    if language is None:\n        language = ''\n    encoded_arg_0 = url",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [],
+        "rejected_predicates": [
+          {
+            "predicate": "charset is None and language is None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "charset is not None and language is None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "charset is not None and language is not None",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "quote",
+          "urllib.parse.quote"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if charset and language are None"
+          },
+          {
+            "description": "Check if language is None"
+          },
+          {
+            "description": "Encode the string using the given charset and language"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle cases where charset or language is not a string, leading to incorrect encoding."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 502,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 20.4178,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 13,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 3,
+    "num_predicates": 3,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -56
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 200.66
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 502,
+    "pool_passed": 414,
+    "pool_total": 502,
+    "balanced_pool_score": 0.823887,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 502,
+      "raw_gold_valid_count": 502,
+      "blind_valid_rate": 0.3586,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9743,
+      "code_true_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo",
+      "code_alt_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 9,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 171.709
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 502,
+    "pool_passed": 414,
+    "pool_total": 502,
+    "balanced_pool_score": 0.823887,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 502,
+      "raw_gold_valid_count": 502,
+      "blind_valid_rate": 0.3586,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9743,
+      "code_true_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo",
+      "code_alt_preview": "from __future__ import annotations\n\ndef encode_rfc2231(s, charset=None, language=None):\n    if not charset and (not language):\n        return s\n    if charset and (not language):\n        language = ''\n    encoded_s = quo"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 9,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 171.709
+  }
+}

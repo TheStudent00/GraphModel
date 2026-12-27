@@ -1,0 +1,341 @@
+{
+  "fn_id": "SS_010_sqlparse_split",
+  "package": "sqlparse",
+  "signature": "def split(\n    sql: str, encoding: str | None = None, strip_semicolon: bool = False\n) -> list[str]:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c3",
+    "winning_cycle": 3,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 695,
+    "pool_total": 700,
+    "balanced_pool_score": 0.992982,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 165.235
+  },
+  "final_code": "from __future__ import annotations\nimport sqlparse\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sqlparse.split(sql)\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt in statements]\n    return [stmt for stmt in statements if stmt]",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 611,
+        "pool_total": 700,
+        "balanced_pool_score": 0.864996,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom sqlparse import sql, parse\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = parse(sql)\n    result = []\n    for statement in statements:\n     ",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "sql == ''",
+          "strip_semicolon == True",
+          "sql.endswith(';')",
+          "isinstance(encoding, str) and encoding != ''"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "str",
+          "list",
+          "isinstance",
+          "len"
+        ],
+        "seam_splits": [
+          {
+            "description": "Parse the SQL input into statements."
+          },
+          {
+            "description": "Process each statement based on strip_semicolon flag."
+          },
+          {
+            "description": "Handle empty SQL input or encoding."
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle cases where SQL statements are separated by semicolons and ensure that trailing semicolons are removed if strip_semicolon is True."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 18.36,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 4,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 440,
+        "pool_total": 700,
+        "balanced_pool_score": 0.609996,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sql.split(';')\n    if strip_semicolon:\n        statements = [stmt.rstrip(';') for stmt ",
+        "pool_cex_added": 1
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "strip_semicolon == True",
+          "strip_semicolon == False",
+          "sql == ''",
+          "sql != ''",
+          "encoding is None",
+          "encoding is not None"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "re.split",
+          "list",
+          "filter",
+          "map",
+          "len",
+          "bool",
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Split the SQL string into statements using semicolon as a delimiter."
+          },
+          {
+            "description": "Optionally strip trailing semicolons from each statement."
+          },
+          {
+            "description": "Filter out any empty statements from the result."
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle multi-line SQL statements or statements with embedded semicolons."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 18.6777,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 695,
+        "pool_total": 700,
+        "balanced_pool_score": 0.992982,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport sqlparse\n\ndef split(sql: str, encoding: str | None=None, strip_semicolon: bool=False) -> list[str]:\n    statements = sqlparse.split(sql)\n    if strip_semicolon:\n        statements = [stmt.rstrip(';'",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "strip_semicolon == True",
+          "strip_semicolon == False",
+          "sql == ''",
+          "sql != ''",
+          "encoding is None",
+          "encoding is not None"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "list",
+          "filter",
+          "bool",
+          "len"
+        ],
+        "seam_splits": [
+          {
+            "description": "Split the SQL string into statements using sqlparse.split."
+          },
+          {
+            "description": "Strip trailing semicolons from each statement if strip_semicolon is True."
+          },
+          {
+            "description": "Filter out any empty statements from the result."
+          }
+        ],
+        "hypothesis_note": "The current implementation correctly handles splitting SQL statements and stripping semicolons, but it fails to handle cases where semicolons are not at the end of the statement or when there are leading/trailing semicolons."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 19.2031,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 13,
+    "num_partial_terms": 4,
+    "num_negative_constraints": 3,
+    "num_predicates": 8,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "verifier_pool_passed": 468,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 584,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "Generator",
+      "IO",
+      "Any"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 3,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.78,
+          0.75,
+          1,
+          -94
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 3,
+        "work_total": 4,
+        "pool_passed": 468,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 137.46
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c3",
+    "winning_cycle": 3,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 695,
+    "pool_total": 700,
+    "balanced_pool_score": 0.992982,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 165.235
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c3",
+    "winning_cycle": 3,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 695,
+    "pool_total": 700,
+    "balanced_pool_score": 0.992982,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 165.235
+  }
+}

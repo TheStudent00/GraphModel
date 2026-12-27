@@ -1,0 +1,394 @@
+{
+  "fn_id": "SS_179_stdlib_pprint_saferepr",
+  "package": "stdlib_pprint",
+  "signature": "def saferepr(object):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 663,
+    "pool_total": 700,
+    "balanced_pool_score": 0.947143,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.7803,
+      "code_true_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return repr(object)",
+      "code_alt_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return 'ALT::' + repr(object)[::-1]"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 180.864
+  },
+  "final_code": "from __future__ import annotations\nimport collections as _collections\nimport sys as _sys\nimport types as _types\n\ndef saferepr(object):\n    return repr(object)",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 649,
+        "pool_total": 700,
+        "balanced_pool_score": 0.927143,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections as _collections\nimport sys as _sys\nimport types as _types\n\ndef saferepr(object):\n    return _safe_repr(object, {}, 0)\n\ndef _safe_repr(object, visited, level):\n    if id(object) in visite",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(object, str)",
+          "isinstance(object, (int, float, bool, type(None)))",
+          "isinstance(object, _collections.abc.Mapping)",
+          "isinstance(object, _collections.abc.Set)",
+          "isinstance(object, _collections.abc.Iterable)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(object, _types.FunctionType)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "repr",
+          "id",
+          "isinstance",
+          "math.isnan",
+          "collections.abc.Mapping",
+          "collections.abc.Set",
+          "collections.abc.Iterable",
+          "types.FunctionType"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if object is a string and return its repr"
+          },
+          {
+            "description": "Check if object is a basic type (int, float, bool, None) and return its repr"
+          },
+          {
+            "description": "Handle mapping types by recursively repr-ing keys and values"
+          },
+          {
+            "description": "Handle set types by recursively repr-ing items"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle all types correctly, especially complex or recursive structures, leading to unexpected output formats."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 11.855,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 4,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 663,
+        "pool_total": 700,
+        "balanced_pool_score": 0.947143,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections as _collections\nimport sys as _sys\nimport types as _types\n\ndef saferepr(object):\n    return repr(object)",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(object, str)",
+          "isinstance(object, dict)",
+          "isinstance(object, set)",
+          "isinstance(object, tuple)",
+          "isinstance(object, (int, float))"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(object, list)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "repr",
+          "str",
+          "dict",
+          "set",
+          "tuple",
+          "list",
+          "isinstance",
+          "collections.OrderedDict",
+          "sys.getsizeof",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if object is a string and return repr(object)"
+          },
+          {
+            "description": "Check if object is a dictionary and return repr(object)"
+          },
+          {
+            "description": "Check if object is a set and return repr(object)"
+          },
+          {
+            "description": "Check if object is a tuple and return repr(object)"
+          }
+        ],
+        "hypothesis_note": "The current implementation of saferepr does not handle recursive data structures, which is required by the specification."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 12.7464,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 663,
+        "pool_total": 700,
+        "balanced_pool_score": 0.947143,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport collections as _collections\nimport sys as _sys\nimport types as _types\n\ndef saferepr(object):\n    return repr(object)",
+        "pool_cex_added": 2
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.7803,
+        "code_true_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return repr(object)",
+        "code_alt_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return 'ALT::' + repr(object)[::-1]"
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(object, str)",
+          "isinstance(object, dict)",
+          "isinstance(object, set)",
+          "isinstance(object, tuple)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(object, list)",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "isinstance(object, bool)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "repr",
+          "str",
+          "dict",
+          "set",
+          "tuple",
+          "list",
+          "isinstance",
+          "collections.OrderedDict",
+          "sys.getsizeof",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if the object is a string and return it directly."
+          },
+          {
+            "description": "Handle dictionary, set, tuple, and list by converting them to a string representation."
+          },
+          {
+            "description": "Handle other types using the default repr function."
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle recursive data structures or specific types like None, which need special handling to avoid infinite recursion or incorrect representation."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 13.478,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 14,
+    "num_partial_terms": 4,
+    "num_negative_constraints": 3,
+    "num_predicates": 9,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "runtime_exception_other"
+  },
+  "v1_4": {
+    "winning_stage": "round0_verified_cegis_pass",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": true,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 0,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -271
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 31.84
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 11,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 663,
+    "pool_total": 700,
+    "balanced_pool_score": 0.947143,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.7803,
+      "code_true_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return repr(object)",
+      "code_alt_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return 'ALT::' + repr(object)[::-1]"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 180.864
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 663,
+    "pool_total": 700,
+    "balanced_pool_score": 0.947143,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.7803,
+      "code_true_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return repr(object)",
+      "code_alt_preview": "from __future__ import annotations\n\ndef saferepr(object):\n    return 'ALT::' + repr(object)[::-1]"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 3,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 9,
+    "elapsed_s": 180.864
+  }
+}

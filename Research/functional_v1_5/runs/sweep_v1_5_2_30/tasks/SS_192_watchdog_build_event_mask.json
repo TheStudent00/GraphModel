@@ -1,0 +1,384 @@
+{
+  "fn_id": "SS_192_watchdog_build_event_mask",
+  "package": "watchdog",
+  "signature": "def build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "mech_eusolver_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 568,
+    "pool_total": 700,
+    "balanced_pool_score": 0.813669,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9879,
+      "code_true_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 33554432",
+      "code_alt_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 2147483648"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 11,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 6,
+    "elapsed_s": 250.185
+  },
+  "final_code": "def build_event_mask(event_mask, *, follow_symlink):\n    if ((event_mask < 0) and follow_symlink):\n        return (event_mask - 33554432)\n    else:\n        if follow_symlink:\n            return event_mask\n        else:\n            if (event_mask < 0):\n                if ((-33556478) < event_mask):\n                    return event_mask\n                else:\n                    return (33554432 + event_mask)\n            else:\n                return (33554432 + event_mask)\n",
+  "heldout_failures_sample": [],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 307,
+        "pool_total": 700,
+        "balanced_pool_score": 0.440288,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom watchdog.observers.inotify_c import Mask\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask ",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "event_mask < 0",
+          "event_mask > 0",
+          "follow_symlink"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "event_mask == 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "abs",
+          "isinstance",
+          "math.isnan",
+          "min",
+          "max",
+          "pow",
+          "round",
+          "sum",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if event_mask is negative, zero, or positive"
+          },
+          {
+            "description": "Handle the case when follow_symlink is True"
+          },
+          {
+            "description": "Handle the case when follow_symlink is False"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the bitwise OR operation for non-zero event_mask values when follow_symlink is False."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 54.8828,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 16,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 16
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom watchdog.observers.inotify_c import Mask\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask & ~Mask.SYMLINK\n    else:\n        re",
+        "pool_cex_added": 1
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 0.9879,
+        "code_true_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 33554432",
+        "code_alt_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 2147483648"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0, *, arg_1):",
+        "pool_passed": 158,
+        "pool_total": 700,
+        "balanced_pool_score": 0.226619,
+        "restored_code_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask ^ 4294967295"
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "event_mask < 0",
+          "event_mask > 0 and follow_symlink",
+          "event_mask > 0 and not follow_symlink"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "event_mask == 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "abs",
+          "isinstance",
+          "math.isnan",
+          "int",
+          "bool",
+          "max",
+          "min",
+          "sum",
+          "len",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if event_mask is negative"
+          },
+          {
+            "description": "Determine if event_mask is zero"
+          },
+          {
+            "description": "Determine if event_mask is positive and follow_symlink is True"
+          },
+          {
+            "description": "Determine if event_mask is positive and follow_symlink is False"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the case where event_mask is positive and follow_symlink is False, resulting in incorrect bitwise operations."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "eusolver",
+        "pool_passed": 568,
+        "pool_total": 700,
+        "balanced_pool_score": 0.813669,
+        "elapsed_s": 30.1719,
+        "rcg_updates": {
+          "rung0_examples": 6,
+          "partial_sub_nodes": 1,
+          "neg_co_nodes": 4,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 20
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 158,
+        "pool_total": 700,
+        "balanced_pool_score": 0.226619,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask, *, follow_symlink):\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask ^ 4294967295",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "event_mask < 0",
+          "follow_symlink"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "event_mask == 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "abs",
+          "isinstance",
+          "math.isnan",
+          "round"
+        ],
+        "seam_splits": [
+          {
+            "description": "Determine if follow_symlink is True or False"
+          },
+          {
+            "description": "Check if event_mask is negative"
+          },
+          {
+            "description": "Apply transformation based on follow_symlink and event_mask"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the transformation of event_mask based on follow_symlink for all cases, particularly for negative event_mask values."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.7399,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 20
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 17,
+    "num_partial_terms": 1,
+    "num_negative_constraints": 20,
+    "num_predicates": 5,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 2,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -28
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 90.42
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 11,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "mech_eusolver_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 568,
+    "pool_total": 700,
+    "balanced_pool_score": 0.813669,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9879,
+      "code_true_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 33554432",
+      "code_alt_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 2147483648"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 11,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 6,
+    "elapsed_s": 250.185
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "mech_eusolver_c2",
+    "winning_cycle": 2,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 568,
+    "pool_total": 700,
+    "balanced_pool_score": 0.813669,
+    "heldout_passed": 11,
+    "heldout_total": 11,
+    "full_pass": true,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9879,
+      "code_true_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 33554432",
+      "code_alt_preview": "from __future__ import annotations\n\ndef build_event_mask(event_mask: Mask, *, follow_symlink: bool) -> Mask:\n    if follow_symlink:\n        return event_mask\n    else:\n        return event_mask | 2147483648"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 11,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 6,
+    "elapsed_s": 250.185
+  }
+}

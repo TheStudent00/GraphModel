@@ -1,0 +1,514 @@
+{
+  "fn_id": "SS_004_diskcache_args_to_key",
+  "package": "diskcache",
+  "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 444,
+    "pool_passed": 0,
+    "pool_total": 444,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 444,
+      "raw_gold_valid_count": 444,
+      "blind_valid_rate": 0.3171,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 14,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 233.664
+  },
+  "final_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__name__))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v).__name__))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "base": [
+          "fib"
+        ],
+        "args": [
+          4
+        ],
+        "kwargs": {},
+        "typed": false,
+        "ignore": []
+      },
+      "expected": [
+        "fib",
+        4,
+        null
+      ],
+      "got": [
+        "fib",
+        4
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "base": [
+          "fib"
+        ],
+        "args": [
+          5
+        ],
+        "kwargs": {},
+        "typed": false,
+        "ignore": []
+      },
+      "expected": [
+        "fib",
+        5,
+        null
+      ],
+      "got": [
+        "fib",
+        5
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "base": [
+          "fib"
+        ],
+        "args": [
+          6
+        ],
+        "kwargs": {},
+        "typed": false,
+        "ignore": []
+      },
+      "expected": [
+        "fib",
+        6,
+        null
+      ],
+      "got": [
+        "fib",
+        6
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "base": [
+          "fib"
+        ],
+        "args": [
+          7
+        ],
+        "kwargs": {},
+        "typed": false,
+        "ignore": []
+      },
+      "expected": [
+        "fib",
+        7,
+        null
+      ],
+      "got": [
+        "fib",
+        7
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__n",
+        "pool_cex_added": 3
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 1.0,
+        "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+        "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):",
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "restored_code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    if isinstance(args, tuple):\n        for i, value in enumerate(args):\n            if i in ignore:\n                output.appe"
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(args, tuple)",
+          "isinstance(args, dict)",
+          "isinstance(kwargs, dict)",
+          "typed"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "len(ignore) > 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "enumerate",
+          "items",
+          "tuple",
+          "sorted",
+          "type",
+          "repr"
+        ],
+        "seam_splits": [
+          {
+            "description": "Initialize output with base"
+          },
+          {
+            "description": "Process positional arguments"
+          },
+          {
+            "description": "Process keyword arguments"
+          },
+          {
+            "description": "Include types if typed is True"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle the inclusion of positional and keyword arguments in the cache key, especially when ignoring certain arguments."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 20.5678,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    if isinstance(args, tuple):\n        output.extend(args)\n    elif isinstance(args, dict):\n        for key, value in args.item",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(args, tuple)",
+          "isinstance(args, dict)",
+          "isinstance(kwargs, dict)",
+          "typed",
+          "isinstance(ignore, set)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "tuple",
+          "type",
+          "sorted",
+          "items",
+          "enumerate"
+        ],
+        "seam_splits": [
+          {
+            "description": "Initialize output with base"
+          },
+          {
+            "description": "Process positional arguments"
+          },
+          {
+            "description": "Process keyword arguments"
+          },
+          {
+            "description": "Include types if typed is True"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle the case where args is not a tuple or dict, and it does not correctly ignore specified arguments."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 22.5051,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    output.extend(args)\n    if isinstance(kwargs, dict):\n        output.extend(kwargs.values())\n    if typed:\n        for item i",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "len(base) > 0",
+          "len(args) > 0",
+          "typed"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "len(kwargs) > 0",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "len(ignore) > 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "tuple",
+          "sorted",
+          "items",
+          "enumerate",
+          "type",
+          "list",
+          "dict",
+          "set",
+          "str",
+          "repr"
+        ],
+        "seam_splits": [
+          {
+            "description": "Initialize output with base"
+          },
+          {
+            "description": "Append args to output"
+          },
+          {
+            "description": "Append kwargs values to output"
+          },
+          {
+            "description": "Append types to output if typed is True"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle the ignore parameter correctly, leading to incorrect cache keys."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 444,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 22.5771,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 2
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 15,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 2,
+    "num_predicates": 7,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 5,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -129
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 130.42
+  },
+  "v1_5_audit1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 600,
+    "pool_passed": 0,
+    "pool_total": 600,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 14,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 400.354
+  },
+  "reused_from_audit3": true,
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 444,
+    "pool_passed": 0,
+    "pool_total": 444,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 444,
+      "raw_gold_valid_count": 444,
+      "blind_valid_rate": 0.3171,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 14,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 233.664
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 444,
+    "pool_passed": 0,
+    "pool_total": 444,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 444,
+      "raw_gold_valid_count": 444,
+      "blind_valid_rate": 0.3171,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
+      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 14,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 233.664
+  }
+}

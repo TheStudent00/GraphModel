@@ -1,0 +1,399 @@
+{
+  "fn_id": "SS_251_distro__parse_distro_release_content",
+  "package": "distro",
+  "signature": "def _parse_distro_release_content(line: str) -> Dict[str, str]:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 354,
+    "pool_total": 700,
+    "balanced_pool_score": 0.5,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5475,
+      "code_true_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(",
+      "code_alt_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match("
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 10,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 218.143
+  },
+  "final_code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        parts = value.split()\n        if len(parts) > 1:\n            version_id = parts[-1]\n            value = ' '.join(parts[:-1])\n            return {'name': name, 'version_id': version_id}\n        else:\n            return {'name': name, 'version_id': value}\n    else:\n        return {'name': line.strip()}",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "line": "1.2.3"
+      },
+      "expected": {
+        "name": "1.",
+        "version_id": "2.3"
+      },
+      "got": {
+        "name": "1.2.3"
+      },
+      "error": null
+    },
+    {
+      "inputs": {
+        "line": "192.168.1.1"
+      },
+      "expected": {
+        "name": "1",
+        "version_id": "92.168.1.1"
+      },
+      "got": {
+        "name": "192.168.1.1"
+      },
+      "error": null
+    },
+    {
+      "inputs": {
+        "line": ""
+      },
+      "expected": {},
+      "got": {
+        "name": ""
+      },
+      "error": null
+    },
+    {
+      "inputs": {
+        "line": "ABC_123"
+      },
+      "expected": {
+        "name": "ABC_",
+        "version_id": "123"
+      },
+      "got": {
+        "name": "ABC_123"
+      },
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 354,
+        "pool_total": 700,
+        "balanced_pool_score": 0.5,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "line.startswith('http')",
+          "line.count('=') > 0",
+          "line.isdigit()",
+          "line.isalpha()",
+          "line.isalnum()",
+          "line.count('?') > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "re.match",
+          "re.split"
+        ],
+        "seam_splits": [
+          {
+            "description": "Identify the type of line (URL, key-value pair, etc.)"
+          },
+          {
+            "description": "Extract and clean the name and version_id if applicable"
+          },
+          {
+            "description": "Return the parsed dictionary"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle lines with query parameters and ensure version_id is extracted properly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 15.8975,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 354,
+        "pool_total": 700,
+        "balanced_pool_score": 0.5,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "line.startswith('http')",
+          "line.isdigit()",
+          "line.count('?') > 0",
+          "line.count('-') > 0",
+          "line.count('.') > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "re.match",
+          "re.split"
+        ],
+        "seam_splits": [
+          {
+            "description": "Identify the type of line (URL, digit, etc.)"
+          },
+          {
+            "description": "Extract the name and version_id if applicable"
+          },
+          {
+            "description": "Handle special cases like URLs with query parameters"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle lines with query parameters in URLs or lines with multiple hyphens."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 16.2055,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 354,
+        "pool_total": 700,
+        "balanced_pool_score": 0.5,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n",
+        "pool_cex_added": 0
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.5475,
+        "code_true_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(",
+        "code_alt_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match("
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "line.startswith('http')",
+          "line.isdigit()",
+          "line.count('?') > 0",
+          "line.count('-') > 0",
+          "line.count('.') > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "re.match",
+          "re.split"
+        ],
+        "seam_splits": [
+          {
+            "description": "Identify the type of line (URL, digit, etc.)"
+          },
+          {
+            "description": "Extract the name and version_id if applicable"
+          },
+          {
+            "description": "Handle special cases like URLs with query parameters"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not correctly handle lines with query parameters in URLs or lines with multiple hyphens."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 16.3347,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 1
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 10,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 1,
+    "num_predicates": 8,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 5,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 1,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -61
+        ],
+        "round": 4,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 80.83
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 354,
+    "pool_total": 700,
+    "balanced_pool_score": 0.5,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5475,
+      "code_true_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(",
+      "code_alt_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match("
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 10,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 218.143
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 354,
+    "pool_total": 700,
+    "balanced_pool_score": 0.5,
+    "heldout_passed": 7,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5475,
+      "code_true_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(",
+      "code_alt_preview": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match("
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 10,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 218.143
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "fn_id": "SS_050_tabulate__pipe_line_with_colons",
+  "package": "tabulate",
+  "signature": "def _pipe_line_with_colons(colwidths, colaligns):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 0,
+    "pool_total": 700,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 3,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.6065,
+      "code_true_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 13,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 2,
+    "elapsed_s": 531.572
+  },
+  "final_code": "from __future__ import annotations\n\nfrom itertools import zip_longest as izip_longest\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns = list(colaligns)\n    zipped = izip_longest(colwidths, colaligns, fillvalue='left')\n    segments = [_pipe_segment_with_colons(align, colwidth) for colwidth, align in zipped]\n    return '|' + '|'.join(segments) + '|'",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "colwidths": [
+          8
+        ],
+        "colaligns": [
+          "left",
+          "left",
+          "left"
+        ]
+      },
+      "expected": "|:-------|",
+      "got": null,
+      "error": "TypeError: unsupported operand type(s) for -: 'str' and 'int'"
+    },
+    {
+      "inputs": {
+        "colwidths": [
+          8,
+          8
+        ],
+        "colaligns": [
+          "left",
+          "left",
+          "left"
+        ]
+      },
+      "expected": "|:-------|:-------|",
+      "got": null,
+      "error": "TypeError: unsupported operand type(s) for -: 'str' and 'int'"
+    },
+    {
+      "inputs": {
+        "colwidths": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "colaligns": [
+          "left",
+          "left",
+          "left"
+        ]
+      },
+      "expected": "|:-------|:-------|:-------|",
+      "got": "|:-------|:-------|:-------|:-------|",
+      "error": null
+    },
+    {
+      "inputs": {
+        "colwidths": [
+          8,
+          8,
+          8
+        ],
+        "colaligns": []
+      },
+      "expected": "|--------|--------|--------|",
+      "got": "|:-------|:-------|:-------|",
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\nfrom itertools import zip_longest as izip_longest\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colali",
+        "pool_cex_added": 0
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.6065,
+        "code_true_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns ",
+        "code_alt_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns "
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(colwidths, list) and isinstance(colaligns, list)",
+          "len(colwidths) == 0 or len(colaligns) == 0",
+          "any(isinstance(width, int) and width > 0 for width in colwidths)",
+          "any(align in ['left', 'right', 'center'] for align in colaligns)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "len",
+          "zip",
+          "izip_longest",
+          "map",
+          "filter",
+          "any",
+          "all",
+          "str",
+          "int"
+        ],
+        "seam_splits": [
+          {
+            "description": "Validate and normalize input types and values"
+          },
+          {
+            "description": "Generate segments for each column based on width and alignment"
+          },
+          {
+            "description": "Join segments into a complete horizontal line"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where inputs are not lists and ensure that colwidths are positive integers and colaligns are valid alignment strings."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 27.4708,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 36,
+          "callable_profiles": 3
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 41,
+        "board_callable_profiles": 10
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns = list(colaligns)\n  ",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(colwidths, list) and isinstance(colaligns, list)",
+          "len(colwidths) == 0 or len(colaligns) == 0",
+          "any(width <= 0 for width in colwidths)",
+          "any(align not in ['left', 'right', 'center'] for align in colaligns)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "max",
+          "zip"
+        ],
+        "seam_splits": [
+          {
+            "description": "Normalize colwidths and colaligns to lists"
+          },
+          {
+            "description": "Determine the number of columns based on the lengths of colwidths and colaligns"
+          },
+          {
+            "description": "Extend colwidths and colaligns to match the number of columns"
+          },
+          {
+            "description": "Generate segments for each column using _pipe_segment_with_colons"
+          }
+        ],
+        "hypothesis_note": "The function may fail if _pipe_segment_with_colons is not handling certain input types correctly, leading to TypeErrors."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.117,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 41,
+        "board_callable_profiles": 10
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns = list(colaligns)\n  ",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(colwidths, list) and isinstance(colaligns, list)",
+          "len(colwidths) > 0 and len(colaligns) > 0",
+          "any(isinstance(width, int) for width in colwidths)",
+          "all(isinstance(align, str) for align in colaligns)"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "max",
+          "len"
+        ],
+        "seam_splits": [
+          {
+            "description": "Validate and normalize input types and lengths"
+          },
+          {
+            "description": "Generate segments for each column"
+          },
+          {
+            "description": "Join segments with pipes and add outer pipes"
+          }
+        ],
+        "hypothesis_note": "The function may fail if inputs are not properly validated or if _pipe_segment_with_colons does not handle certain input types correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.1073,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 41,
+        "board_callable_profiles": 10
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 8,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 41,
+    "num_predicates": 9,
+    "num_callable_profiles": 10
+  },
+  "v1_5_1_origin": "rerun_v1_5_1",
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 3,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "verifier_pool_passed": 453,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 313,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "_version",
+      "_PackageNotFoundError",
+      "namedtuple",
+      "Iterable",
+      "Sized",
+      "htmlescape",
+      "chain",
+      "izip_longest",
+      "reduce",
+      "partial",
+      "_pipe_segment_with_colons"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 11,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.755,
+          0.75,
+          1,
+          -47
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 3,
+        "work_total": 4,
+        "pool_passed": 453,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 133.33
+  },
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "fatal_error",
+    "winning_cycle": 0,
+    "cycles_run": 0,
+    "verifier_pool_size": 0,
+    "pool_passed": 0,
+    "pool_total": 0,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "reframe_triggered": false,
+    "elapsed_s": 0.0
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "carried_forward_from_v1_5_1": true,
+  "v1_5_2_origin": "carried_forward_from_v1_5_1",
+  "v1_5_1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 0,
+    "pool_total": 700,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 3,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.6065,
+      "code_true_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    if not isinstance(colwidths, list):\n        colwidths = list(colwidths)\n    if not isinstance(colaligns, list):\n        colaligns "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 13,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 2,
+    "elapsed_s": 531.572
+  }
+}
