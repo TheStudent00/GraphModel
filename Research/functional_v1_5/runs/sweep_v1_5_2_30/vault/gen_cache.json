@@ -94989,5 +94989,26 @@
     "native_server_gain_supported": true,
     "latent_gains_applied": {},
     "slice_span_tokens": []
+  },
+  "1a4f40da1ee8c57a863e04282748456f0891617f3c5f904747a3714b9e0c2265": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_segment_with_colons(width, align):\n    if align == 'left':\n        return f\"|:{'-' * (width - 2)}\"\n    else:\n        return f\"|{'-' * (width - 2)}|\"\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    max_widths = [max(len(str(x)), len(y)) for x, y in zip_longest(colwidths, colaligns, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(max_widths, colaligns + ['left'] * (len(colwidths) - len(colaligns)))]\n    return ''.join(segments) + '|'\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_segment_with_colons(width, align):\n    if align == 'left':\n        return f\"|:{'-' * (width - 2)}\"\n    else:\n        return f\"|{'-' * (width - 2)}|\"\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    max_widths = [max(len(str(x)), len(y)) for x, y in zip_longest(colwidths, colaligns, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(max_widths, colaligns + ['left'] * (len(colwidths) - len(colaligns)))]\n    return ''.join(segments) + '|'",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 13936.93,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
