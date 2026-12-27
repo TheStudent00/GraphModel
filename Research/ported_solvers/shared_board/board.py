@@ -61,6 +61,25 @@ def canon_json_val(v: Any) -> Any:
     return {"__type__": "object_repr", "cls": type(v).__qualname__, "repr": repr(v)}
 
 
+def _json_safe(v: Any) -> Any:
+    """Convert arbitrary metadata values into plain JSON-safe primitives."""
+    if v is None or isinstance(v, (bool, int, str)):
+        return v
+    if isinstance(v, float):
+        if math.isnan(v):
+            return "NaN"
+        if math.isinf(v):
+            return "Inf" if v > 0 else "-Inf"
+        return v
+    if isinstance(v, dict):
+        return {str(k): _json_safe(val) for k, val in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_json_safe(x) for x in v]
+    if isinstance(v, (set, frozenset)):
+        return [_json_safe(x) for x in sorted(v, key=lambda x: repr(x))]
+    return repr(v)
+
+
 def values_match(a: Any, b: Any, float_tol: float = 1e-6) -> bool:
     """Strict type-aware Python equality with float tolerance and NaN/Inf handling."""
     if type(a) is bool or type(b) is bool:
@@ -248,8 +267,40 @@ class HandoffEvent:
         return dataclasses.asdict(self)
 
 
+@dataclasses.dataclass
+class TreeTrimmingRecord:
+    solver: str
+    cycle: int
+    initial_candidates: int
+    pruned_by_board: int
+    pruned_during_search: int
+    surviving_frontier: int
+    trim_rate_pct: float
+    monotone_shrunk: Optional[bool]
+    notes: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return dataclasses.asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TreeTrimmingRecord":
+        return cls(
+            solver=str(data.get("solver") or ""),
+            cycle=int(data.get("cycle") or 0),
+            initial_candidates=int(data.get("initial_candidates") or 0),
+            pruned_by_board=int(data.get("pruned_by_board") or 0),
+            pruned_during_search=int(data.get("pruned_during_search") or 0),
+            surviving_frontier=int(data.get("surviving_frontier") or 0),
+            trim_rate_pct=float(data.get("trim_rate_pct") or 0.0),
+            monotone_shrunk=(
+                None if data.get("monotone_shrunk") is None else bool(data.get("monotone_shrunk"))
+            ),
+            notes=str(data.get("notes") or ""),
+        )
+
+
 class SharedSolverBoard:
-    """Shared blackboard exchanged across all four literal mechanical solvers across cycles."""
+    """Shared blackboard exchanged across all literal mechanical solvers across cycles."""
 
     def __init__(
         self,
@@ -261,6 +312,7 @@ class SharedSolverBoard:
         package: str = "",
         rel_file: str = "",
         tight_one_hop_symbols: Optional[Dict[str, Any]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
         extra_namespace: Optional[Dict[str, Any]] = None,
         extra_modules: Sequence[Any] = (),
         extra_classes: Sequence[type] = (),
@@ -272,6 +324,7 @@ class SharedSolverBoard:
         self.package = package or ""
         self.rel_file = rel_file or ""
         self.tight_one_hop_symbols = dict(tight_one_hop_symbols or {})
+        self.metadata: Dict[str, Any] = dict(metadata or {})
         self.live_namespace: Dict[str, Any] = dict(extra_namespace or {})
         self.extra_modules = list(extra_modules)
         self.extra_classes = list(extra_classes)
@@ -290,9 +343,55 @@ class SharedSolverBoard:
 
         self.callable_profiles: Dict[str, CallableProfileRecord] = {}
         self.handoff_ledger: List[HandoffEvent] = []
+        self.tree_trimming_history: List[TreeTrimmingRecord] = []
 
         self.best_candidate: Optional[Dict[str, Any]] = None
         self._t0 = time.monotonic()
+
+    def record_tree_trimming(
+        self,
+        solver: str,
+        cycle: int,
+        *,
+        initial_candidates: int,
+        pruned_by_board: int,
+        pruned_during_search: int,
+        surviving_frontier: int,
+        notes: str = "",
+    ) -> TreeTrimmingRecord:
+        pruned_by_board = max(0, int(pruned_by_board))
+        pruned_during_search = max(0, int(pruned_during_search))
+        surviving_frontier = max(0, int(surviving_frontier))
+        initial_candidates = max(
+            int(initial_candidates),
+            pruned_by_board + pruned_during_search + surviving_frontier,
+        )
+        trim_rate_pct = round(
+            100.0 * (pruned_by_board + pruned_during_search) / max(1, initial_candidates),
+            2,
+        )
+        prev: Optional[TreeTrimmingRecord] = None
+        for r in reversed(self.tree_trimming_history):
+            if r.solver == solver:
+                prev = r
+                break
+        if prev is not None:
+            monotone_shrunk: Optional[bool] = bool(surviving_frontier < prev.surviving_frontier)
+        else:
+            monotone_shrunk = None
+        rec = TreeTrimmingRecord(
+            solver=solver,
+            cycle=int(cycle),
+            initial_candidates=initial_candidates,
+            pruned_by_board=pruned_by_board,
+            pruned_during_search=pruned_during_search,
+            surviving_frontier=surviving_frontier,
+            trim_rate_pct=trim_rate_pct,
+            monotone_shrunk=monotone_shrunk,
+            notes=str(notes or ""),
+        )
+        self.tree_trimming_history.append(rec)
+        return rec
 
     # -- Ledger logging ----------------------------------------------------
 
@@ -758,6 +857,11 @@ class SharedSolverBoard:
         return {
             "fn_name": self.fn_name,
             "param_names": self.param_names,
+            "signature": self.signature,
+            "one_hop_context": self.one_hop_context,
+            "package": self.package,
+            "rel_file": self.rel_file,
+            "metadata": _json_safe(self.metadata),
             "num_verified_examples": len(self.verified_examples),
             "partial_terms": [t.to_dict() for t in self.partial_terms.values()],
             "negative_constraints": [c.to_dict() for c in self.negative_constraints.values()],
@@ -766,5 +870,108 @@ class SharedSolverBoard:
                 {**p.to_dict(), "profile_key": k} for k, p in self.callable_profiles.items()
             ],
             "handoff_ledger": [e.to_dict() for e in self.handoff_ledger],
+            "tree_trimming_history": [r.to_dict() for r in self.tree_trimming_history],
             "best_candidate": self.best_candidate,
         }
+
+    @classmethod
+    def from_dict(
+        cls,
+        data: Dict[str, Any],
+        *,
+        extra_namespace: Optional[Dict[str, Any]] = None,
+        extra_modules: Sequence[Any] = (),
+        extra_classes: Sequence[type] = (),
+    ) -> "SharedSolverBoard":
+        board = cls(
+            fn_name=str(data.get("fn_name") or ""),
+            param_names=list(data.get("param_names") or []),
+            signature=str(data.get("signature") or ""),
+            one_hop_context=str(data.get("one_hop_context") or ""),
+            package=str(data.get("package") or ""),
+            rel_file=str(data.get("rel_file") or ""),
+            metadata=dict(data.get("metadata") or {}),
+            extra_namespace=extra_namespace,
+            extra_modules=extra_modules,
+            extra_classes=extra_classes,
+        )
+        for td in data.get("partial_terms") or []:
+            if not isinstance(td, dict):
+                continue
+            rec = PartialTermRecord(
+                term_id=str(td.get("term_id") or ""),
+                expr_python=str(td.get("expr_python") or ""),
+                full_code=str(td.get("full_code") or ""),
+                source_solver=str(td.get("source_solver") or ""),
+                cycle=int(td.get("cycle") or 0),
+                solved_mask=int(td.get("solved_mask") or 0),
+                solved_count=int(td.get("solved_count") or 0),
+                total_examples=int(td.get("total_examples") or 0),
+                output_vector=list(td.get("output_vector") or []),
+                ret_type=str(td.get("ret_type") or "any"),
+                pool_score=td.get("pool_score"),
+            )
+            if rec.term_id:
+                board.partial_terms[rec.term_id] = rec
+                if rec.expr_python:
+                    board._expr_to_term_id[rec.expr_python] = rec.term_id
+
+        for nd in data.get("negative_constraints") or []:
+            if not isinstance(nd, dict):
+                continue
+            pl = dict(nd.get("payload") or {})
+            rec_n = NegativeConstraintRecord(
+                constraint_id=str(nd.get("constraint_id") or ""),
+                kind=str(nd.get("kind") or ""),
+                source_solver=str(nd.get("source_solver") or ""),
+                cycle=int(nd.get("cycle") or 0),
+                detail=str(nd.get("detail") or ""),
+                payload=pl,
+            )
+            if rec_n.constraint_id:
+                board.negative_constraints[rec_n.constraint_id] = rec_n
+                sig = f"{rec_n.kind}::{json.dumps(pl, sort_keys=True, default=str)}"
+                board._neg_sig_to_id[sig] = rec_n.constraint_id
+
+        for pd in data.get("predicates") or []:
+            if not isinstance(pd, dict):
+                continue
+            rec_p = PredicateRecord(
+                pred_id=str(pd.get("pred_id") or ""),
+                expr_python=str(pd.get("expr_python") or ""),
+                source_solver=str(pd.get("source_solver") or ""),
+                cycle=int(pd.get("cycle") or 0),
+                true_mask=int(pd.get("true_mask") or 0),
+                false_mask=int(pd.get("false_mask") or 0),
+            )
+            if rec_p.pred_id:
+                board.predicates[rec_p.pred_id] = rec_p
+                if rec_p.expr_python:
+                    board._pred_expr_to_id[rec_p.expr_python] = rec_p.pred_id
+
+        for cp in data.get("callable_profiles") or []:
+            board.import_callable_profile(cp)
+
+        for ev in data.get("handoff_ledger") or []:
+            if not isinstance(ev, dict):
+                continue
+            board.handoff_ledger.append(
+                HandoffEvent(
+                    seq=int(ev.get("seq") or 0),
+                    cycle=int(ev.get("cycle") or 0),
+                    solver=str(ev.get("solver") or ""),
+                    direction=str(ev.get("direction") or ""),
+                    kind=str(ev.get("kind") or ""),
+                    summary=str(ev.get("summary") or ""),
+                    artifact_ids=list(ev.get("artifact_ids") or []),
+                    ts_offset_s=float(ev.get("ts_offset_s") or 0.0),
+                )
+            )
+
+        for tr in data.get("tree_trimming_history") or []:
+            if isinstance(tr, dict):
+                board.tree_trimming_history.append(TreeTrimmingRecord.from_dict(tr))
+
+        bc = data.get("best_candidate")
+        board.best_candidate = dict(bc) if isinstance(bc, dict) else None
+        return board

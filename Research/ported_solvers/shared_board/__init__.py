@@ -13,6 +13,7 @@ from .board import (
     PartialTermRecord,
     PredicateRecord,
     SharedSolverBoard,
+    TreeTrimmingRecord,
     extract_inline_expr_from_code,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "PartialTermRecord",
     "PredicateRecord",
     "SharedSolverBoard",
+    "TreeTrimmingRecord",
     "extract_inline_expr_from_code",
 ]
