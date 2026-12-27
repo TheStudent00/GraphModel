@@ -210,6 +210,53 @@ class TestFunctionalV15(unittest.TestCase):
         self.assertTrue(res["attractor_locked"])
         self.assertGreaterEqual(res["ast_similarity"], 0.99)
 
+    def test_6_persistent_reframe_stays_active_in_cycle_2(self) -> None:
+        """Once Cycle 1 evidence-sensitivity probe confirms an attractor lock, Cycle 2 stays reframed and AST-restores."""
+        with tempfile.TemporaryDirectory() as td:
+            vault = TwoTierLatentVault(td)
+            adapter = EpistemicRCGAdapter()
+            locked_bad = "def args_to_key(base, args):\n    return (base[0],)\n"
+            reframe_c1_bad = "def transform_record(arg_0, arg_1):\n    return (arg_0[0], arg_1[0])\n"
+            hyp_c1 = json.dumps({"branch_partitions": [], "nominated_callables": [], "seam_splits": [], "hypothesis_note": "append None"})
+            reframe_c2_good = "def transform_record(arg_0, arg_1):\n    return (arg_0[0], arg_1[0], None)\n"
+            # Call order: C1 StepA, Probe true, Probe alt, C1 Reframe, C1 StepB hyp, C2 StepA (must be reframed!)
+            backend = _FakeLatentBackend([locked_bad, locked_bad, locked_bad, reframe_c1_bad, hyp_c1, reframe_c2_good])
+            orch = FunctionalV15Orchestrator(
+                vault,
+                adapter,
+                backend,
+                use_tower=False,
+                max_cycles=2,
+                mech_cycles_per_turn=1,
+                mech_total_timeout_s=4.0,
+                mech_per_step_timeout_s=1.0,
+            )
+            pool = [
+                {"inputs": {"base": encode_value(("fib",)), "args": encode_value((i,))}, "output": encode_value(("fib", i, None))}
+                for i in range(1, 12)
+            ]
+            task = {
+                "fn_id": "SYNTH_REFRAME_PERSIST",
+                "fn_name": "args_to_key",
+                "package": "diskcache",
+                "signature": "def args_to_key(base, args):",
+                "param_names": ["base", "args"],
+                "self_sufficient_todo_docstring": "Build cache key tuple from base and args.",
+                "one_hop_context": "",
+                "verified_train_io": pool[:3],
+                "verified_heldout_io": [
+                    {"inputs": {"base": encode_value(("fib",)), "args": encode_value((99,))}, "output": encode_value(("fib", 99, None))}
+                ],
+            }
+            res = orch.run_task(task, pool, evaluate_heldout_after=True)
+            v = res["v1_5"]
+            self.assertTrue(v["reframe_triggered"])
+            self.assertTrue(v["solved_full_pool"])
+            self.assertEqual(v["heldout_passed"], 1)
+            self.assertIn("def args_to_key(base, args):", res["final_code"])
+            # Verify Cycle 2 Step A prompt used reframed transform_record (not reverted to args_to_key!)
+            self.assertIn("def transform_record(arg_0, arg_1):", backend.prompts_seen[-1])
+
 
 if __name__ == "__main__":
     unittest.main()

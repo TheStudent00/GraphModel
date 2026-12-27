@@ -153,6 +153,90 @@ class TestAbundantVerifierV15(unittest.TestCase):
         self.assertTrue(good_res["all_passed"])
         self.assertAlmostEqual(good_res["output_balanced_score"], 1.0, places=4)
 
+    def test_6_on_demand_rng_preserves_many_to_one_branches_and_custom_constructors(self) -> None:
+        # 1. Filelock-style many-to-one clamping: must keep abundant (timeout < 0, any_negative=True) cases!
+        fl_seeds = [
+            {"inputs": {"timeout": -1.0, "any_negative": True}, "output": -1.0},
+            {"inputs": {"timeout": 0.0, "any_negative": True}, "output": 0.0},
+            {"inputs": {"timeout": 0.5, "any_negative": True}, "output": 0.5},
+        ]
+        heldout = [{"timeout": -0.5, "any_negative": True}]
+        gen = av.OnDemandRNGGenerator(seed=42)
+        inps = gen.generate_on_demand_inputs(
+            fl_seeds,
+            heldout,
+            target_count=1000,
+            signature="def timeout_behavior(timeout: float, *, any_negative: bool) -> float | str:",
+        )
+        # Evaluate against exact filelock gold rule
+        gold_cases = []
+        for enc_i in inps:
+            t_v = av.decode_value(enc_i["timeout"])
+            flag = av.decode_value(enc_i["any_negative"])
+            if not isinstance(t_v, (int, float)) or isinstance(t_v, bool) or not isinstance(flag, bool):
+                continue
+            out = "nan" if math.isnan(t_v) else (-1.0 if (t_v == math.inf or (flag and t_v < 0)) else t_v)
+            gold_cases.append({"inputs": enc_i, "output": av.encode_value(out)})
+        pool = av.select_balanced_and_rng_pool(gold_cases, fl_seeds, target_pool_size=600, rng_seed=42)
+        neg_true = [
+            c for c in pool
+            if isinstance(av.decode_value(c["inputs"]["timeout"]), float)
+            and not math.isinf(av.decode_value(c["inputs"]["timeout"]))
+            and av.decode_value(c["inputs"]["timeout"]) < 0
+            and av.decode_value(c["inputs"]["any_negative"]) is True
+        ]
+        self.assertGreaterEqual(len(neg_true), 30, msg=f"Many-to-one neg_true branch starved: only {len(neg_true)} cases")
+        # Strictly disjoint from heldout!
+        self.assertNotIn(av.canon_input_key(heldout[0]), {av.canon_input_key(c["inputs"]) for c in pool})
+
+        # 2. Bottle makelist-style polymorphic falsy many-to-one [] bucket preserved!
+        mk_seeds = [{"inputs": {"data": "hello"}, "output": ["hello"]}]
+        mk_inps = av.OnDemandRNGGenerator(seed=77).generate_on_demand_inputs(
+            mk_seeds, [], target_count=1000, signature="def makelist(data):"
+        )
+        mk_gold = []
+        for enc_i in mk_inps:
+            dv = av.decode_value(enc_i["data"])
+            if isinstance(dv, (tuple, list, set, dict)):
+                out = list(dv)
+            elif dv:
+                out = [dv]
+            else:
+                out = []
+            mk_gold.append({"inputs": enc_i, "output": av.encode_value(out)})
+        mk_pool = av.select_balanced_and_rng_pool(mk_gold, mk_seeds, target_pool_size=600, rng_seed=77)
+        falsy_vals = {repr(av.decode_value(c["inputs"]["data"])) for c in mk_pool if c["output"] == []}
+        self.assertIn("''", falsy_vals)
+        self.assertIn("0", falsy_vals)
+        self.assertIn("None", falsy_vals)
+
+        # 3. Recursive custom class constructor instantiation + object_repr encode idempotency!
+        class _Point:
+            def __init__(self, x: int, y: float, label: str = "p") -> None:
+                self.x = x
+                self.y = y
+                self.label = label
+
+        pt = gen.generate_from_constructor(_Point)
+        self.assertIsInstance(pt, _Point)
+        self.assertIsInstance(pt.x, int)
+        self.assertIsInstance(pt.y, float)
+        obj_rep = {"__type__": "object_repr", "cls": "type", "repr": "<class 'int'>"}
+        self.assertEqual(av.encode_value(obj_rep), obj_rep)
+
+        # 4. Contrasting failure bucketing prioritizes falsy & neg-flag edges!
+        fails = [
+            {"case_idx": i, "inputs": {"data": f"word_{i}"}, "expected": [f"word_{i}"], "got": ["wrong"]}
+            for i in range(10)
+        ] + [
+            {"case_idx": 11, "inputs": {"data": ""}, "expected": [], "got": [""]},
+            {"case_idx": 12, "inputs": {"data": 0}, "expected": [], "got": [0]},
+        ]
+        cexs = av.select_contrasting_failures(fails, max_k=3)
+        cex_vals = [c["inputs"]["data"] for c in cexs]
+        self.assertIn("", cex_vals)
+        self.assertIn(0, cex_vals)
+
 
 if __name__ == "__main__":
     unittest.main()
