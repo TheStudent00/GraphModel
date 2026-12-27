@@ -1,0 +1,2197 @@
+{
+  "cluster_count": 1,
+  "all_verifier_pools_disjoint_from_heldout": true,
+  "alerts": [],
+  "clusters": [
+    {
+      "cluster_id": "CL_04_bottle_html_quote",
+      "package": "bottle",
+      "module": "bottle",
+      "super_node": "html_quote",
+      "sub_nodes": [
+        "html_escape"
+      ],
+      "ast_edges_verified": [
+        [
+          "html_quote",
+          "html_escape"
+        ]
+      ],
+      "runtime_call_counts": {
+        "html_escape": 4
+      },
+      "waves": [
+        [
+          "CL_04_bottle_html_quote::html_escape"
+        ],
+        [
+          "CL_04_bottle_html_quote::html_quote"
+        ]
+      ],
+      "dag": {
+        "dag_id": "CL_04_bottle_html_quote",
+        "title": "bottle.html_quote cluster",
+        "root_node_id": "CL_04_bottle_html_quote::html_quote",
+        "nodes": [
+          {
+            "node_id": "CL_04_bottle_html_quote::html_escape",
+            "name": "html_escape",
+            "designation": "sub_node",
+            "signature": "def html_escape(string):",
+            "docstring": "Escape HTML special characters ``&<>`` and quotes ``'\"``. ",
+            "dependencies": [],
+            "train_seeds": [
+              {
+                "inputs": {
+                  "string": "hello"
+                },
+                "output": "hello",
+                "origin": "live_call_graph_harvest"
+              },
+              {
+                "inputs": {
+                  "string": "<a href=\"x\">&</a>"
+                },
+                "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+                "origin": "live_call_graph_harvest"
+              },
+              {
+                "inputs": {
+                  "string": "it's ok"
+                },
+                "output": "it&#039;s ok",
+                "origin": "live_call_graph_harvest"
+              },
+              {
+                "inputs": {
+                  "string": ""
+                },
+                "output": "",
+                "origin": "live_call_graph_harvest"
+              }
+            ],
+            "properties": [],
+            "imports": [],
+            "in_file": true,
+            "metadata": {
+              "package": "bottle",
+              "module": "bottle",
+              "rel_file": "/usr/local/lib/python3.13/dist-packages/bottle.py",
+              "param_names": [
+                "string"
+              ],
+              "reference_source": "def html_escape(string):\n    \"\"\" Escape HTML special characters ``&<>`` and quotes ``'\"``. \"\"\"\n    return string.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')\\\n                 .replace('\"', '&quot;').replace(\"'\", '&#039;')"
+            }
+          },
+          {
+            "node_id": "CL_04_bottle_html_quote::html_quote",
+            "name": "html_quote",
+            "designation": "super_node",
+            "signature": "def html_quote(string):",
+            "docstring": "Escape and quote a string to be used as an HTTP attribute.",
+            "dependencies": [
+              "CL_04_bottle_html_quote::html_escape"
+            ],
+            "train_seeds": [
+              {
+                "inputs": {
+                  "string": "hello"
+                },
+                "output": "\"hello\"",
+                "origin": "train_seed"
+              },
+              {
+                "inputs": {
+                  "string": "<a href=\"x\">&</a>"
+                },
+                "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+                "origin": "train_seed"
+              },
+              {
+                "inputs": {
+                  "string": "it's ok"
+                },
+                "output": "\"it&#039;s ok\"",
+                "origin": "train_seed"
+              },
+              {
+                "inputs": {
+                  "string": ""
+                },
+                "output": "\"\"",
+                "origin": "train_seed"
+              }
+            ],
+            "properties": [],
+            "imports": [],
+            "in_file": false,
+            "metadata": {
+              "package": "bottle",
+              "module": "bottle",
+              "rel_file": "/usr/local/lib/python3.13/dist-packages/bottle.py",
+              "param_names": [
+                "string"
+              ],
+              "reference_source": "def html_quote(string):\n    \"\"\" Escape and quote a string to be used as an HTTP attribute.\"\"\"\n    return '\"%s\"' % html_escape(string).replace('\\n', '&#10;')\\\n                    .replace('\\r', '&#13;').replace('\\t', '&#9;')"
+            }
+          }
+        ],
+        "metadata": {
+          "package": "bottle",
+          "module": "bottle",
+          "super_node": "html_quote"
+        }
+      },
+      "super_heldout_io": [
+        {
+          "inputs": {
+            "string": "plain text 123"
+          },
+          "output": "\"plain text 123\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "<script>alert('xss')</script>"
+          },
+          "output": "\"&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "a & b & c"
+          },
+          "output": "\"a &amp; b &amp; c\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "He said \"hi\""
+          },
+          "output": "\"He said &quot;hi&quot;\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "single 'quote' test"
+          },
+          "output": "\"single &#039;quote&#039; test\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "<>&\"'"
+          },
+          "output": "\"&lt;&gt;&amp;&quot;&#039;\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "line1\nline2"
+          },
+          "output": "\"line1&#10;line2\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "already &amp; escaped"
+          },
+          "output": "\"already &amp;amp; escaped\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "1 < 2 && 3 > 1"
+          },
+          "output": "\"1 &lt; 2 &amp;&amp; 3 &gt; 1\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "attr=val"
+          },
+          "output": "\"attr=val\"",
+          "origin": "verified_heldout_io"
+        },
+        {
+          "inputs": {
+            "string": "  spaces  "
+          },
+          "output": "\"  spaces  \"",
+          "origin": "verified_heldout_io"
+        }
+      ],
+      "extra_imports": [],
+      "extra_setup_code": "",
+      "disjoint_from_heldout": true,
+      "super_working_pool": [
+        {
+          "inputs": {
+            "string": "hello"
+          },
+          "output": "\"hello\"",
+          "origin": "train_seed"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "train_seed"
+        },
+        {
+          "inputs": {
+            "string": "it's ok"
+          },
+          "output": "\"it&#039;s ok\"",
+          "origin": "train_seed"
+        },
+        {
+          "inputs": {
+            "string": ""
+          },
+          "output": "\"\"",
+          "origin": "train_seed"
+        },
+        {
+          "inputs": {
+            "string": "  "
+          },
+          "output": "\"  \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " <a href=\"x\">&</a> "
+          },
+          "output": "\" &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt; \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " <a href=\"x\">&</a>"
+          },
+          "output": "\" &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " -it's-\"x\">&</a>- "
+          },
+          "output": "\" -it&#039;s-&quot;x&quot;&gt;&amp;&lt;/a&gt;- \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " @it's@=@&"
+          },
+          "output": "\" @it&#039;s@=@&amp;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " "
+          },
+          "output": "\" \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " \u001b[31m<a href=\"x\">&</a>\u001b[31mit's ok"
+          },
+          "output": "\" \u001b[31m&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\u001b[31mit&#039;s ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " hello "
+          },
+          "output": "\" hello \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " hello"
+          },
+          "output": "\" hello\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " it's ok "
+          },
+          "output": "\" it&#039;s ok \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " it's ok"
+          },
+          "output": "\" it&#039;s ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " o"
+          },
+          "output": "\" o\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": " ok"
+          },
+          "output": "\" ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "${API_TOKEN}@host.test"
+          },
+          "output": "\"${API_TOKEN}@host.test\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "${USER}:${PASS}@host.test"
+          },
+          "output": "\"${USER}:${PASS}@host.test\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "'"
+          },
+          "output": "\"&#039;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "'s "
+          },
+          "output": "\"&#039;s \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "'s o"
+          },
+          "output": "\"&#039;s o\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "'s ok"
+          },
+          "output": "\"&#039;s ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "'s"
+          },
+          "output": "\"&#039;s\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\n\n"
+          },
+          "output": "\"&#10;&#10;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\n<a href=\"x\">&</a>\n"
+          },
+          "output": "\"&#10;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&#10;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\n"
+          },
+          "output": "\"&#10;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\nhello\n"
+          },
+          "output": "\"&#10;hello&#10;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\nit's ok\n"
+          },
+          "output": "\"&#10;it&#039;s ok&#10;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\t\t"
+          },
+          "output": "\"&#9;&#9;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\t<a href=\"x\">&</a>\t"
+          },
+          "output": "\"&#9;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&#9;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\t"
+          },
+          "output": "\"&#9;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\thello\t"
+          },
+          "output": "\"&#9;hello&#9;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "\tit's ok\t"
+          },
+          "output": "\"&#9;it&#039;s ok&#9;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&\"x\">&</a> "
+          },
+          "output": "\"&amp;&quot;x&quot;&gt;&amp;&lt;/a&gt; \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&/oka>"
+          },
+          "output": "\"&amp;/oka&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&"
+          },
+          "output": "\"&amp;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&_href=\"x\">&</a>"
+          },
+          "output": "\"&amp;_href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&_it's_ok_hello"
+          },
+          "output": "\"&amp;_it&#039;s_ok_hello\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "&it's ok"
+          },
+          "output": "\"&amp;it&#039;s ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": ">"
+          },
+          "output": "\"&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": ">a/<&>\"x\"=ferh a<"
+          },
+          "output": "\"&gt;a/&lt;&amp;&gt;&quot;x&quot;=ferh a&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a> hello"
+          },
+          "output": "\"&lt;/a&gt; hello\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&</a>&<a href=\"x\">"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&</a>&a>"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;/a&gt;&amp;a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&</a>1"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;/a&gt;1\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&</a>"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&<a href=\"x\">&</a>"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&<a href=\"x\">&a>"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&<a href=\"x\">"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&<a href=\"x\">_a"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;_a\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>&<a href=\"x\">x"
+          },
+          "output": "\"&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;x\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>/<a href=\"x\">&<"
+          },
+          "output": "\"&lt;/a&gt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>/<a href=\"x\">/ok"
+          },
+          "output": "\"&lt;/a&gt;/&lt;a href=&quot;x&quot;&gt;/ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>/a>"
+          },
+          "output": "\"&lt;/a&gt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>=<a href"
+          },
+          "output": "\"&lt;/a&gt;=&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>=\"x\">&</a>2"
+          },
+          "output": "\"&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;2\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>=\"x\">&</a>"
+          },
+          "output": "\"&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>=\"x\">&</a>x"
+          },
+          "output": "\"&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;x\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "</a>"
+          },
+          "output": "\"&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<A HREF=\"X\">&</A>"
+          },
+          "output": "\"&lt;A HREF=&quot;X&quot;&gt;&amp;&lt;/A&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a hhelloref=\"x\">&</a>"
+          },
+          "output": "\"&lt;a hhelloref=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a hr=ef=\"x\">&</a>"
+          },
+          "output": "\"&lt;a hr=ef=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a hre=\"x\">&</a>"
+          },
+          "output": "\"&lt;a hre=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a hrea=\"x\">&</a>"
+          },
+          "output": "\"&lt;a hrea=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href ok"
+          },
+          "output": "\"&lt;a href ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href\n \n<a href=\"x\">&<\n "
+          },
+          "output": "\"&lt;a href&#10; &#10;&lt;a href=&quot;x&quot;&gt;&amp;&lt;&#10; \"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href&</a>"
+          },
+          "output": "\"&lt;a href&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href&</a>_a"
+          },
+          "output": "\"&lt;a href&amp;&lt;/a&gt;_a\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href&<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href-hello-\"x\">&</a>-href=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href-hello-&quot;x&quot;&gt;&amp;&lt;/a&gt;-href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/&/ok/</a>"
+          },
+          "output": "\"&lt;a href/&amp;/ok/&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/</a>"
+          },
+          "output": "\"&lt;a href/&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href/&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/<a href"
+          },
+          "output": "\"&lt;a href/&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/<a/ok"
+          },
+          "output": "\"&lt;a href/&lt;a/ok\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href/=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/a>/<a href"
+          },
+          "output": "\"&lt;a href/a&gt;/&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/a>/\"x\">&</a>"
+          },
+          "output": "\"&lt;a href/a&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/a>2"
+          },
+          "output": "\"&lt;a href/a&gt;2\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href/a>"
+          },
+          "output": "\"&lt;a href/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href1=<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href1=&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href1=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href1=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href1=\"x\">&</a>_a"
+          },
+          "output": "\"&lt;a href1=&quot;x&quot;&gt;&amp;&lt;/a&gt;_a\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href2=\"x\">&</a>=<a href=\"x\">"
+          },
+          "output": "\"&lt;a href2=&quot;x&quot;&gt;&amp;&lt;/a&gt;=&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href2=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href2=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href: :a>"
+          },
+          "output": "\"&lt;a href: :a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href;p=1=\"x\">&</a>2"
+          },
+          "output": "\"&lt;a href;p=1=&quot;x&quot;&gt;&amp;&lt;/a&gt;2\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href;p=1=\"x\">&</a>"
+          },
+          "output": "\"&lt;a href;p=1=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=</a>=</a>"
+          },
+          "output": "\"&lt;a href=&lt;/a&gt;=&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=</a>"
+          },
+          "output": "\"&lt;a href=&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=<a href=<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&lt;a href=&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=<a href=<a href"
+          },
+          "output": "\"&lt;a href=&lt;a href=&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=<a href=\"x\">"
+          },
+          "output": "\"&lt;a href=&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=<a href"
+          },
+          "output": "\"&lt;a href=&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"\"x\">&</a>x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;&quot;x&quot;&gt;&amp;&lt;/a&gt;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x>&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x</a>\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&lt;/a&gt;&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x<a href=\"x\">&</a>\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\" >&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot; &gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\"&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">\n<a href=\"x\">&<\n\"x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&#10;&lt;a href=&quot;x&quot;&gt;&amp;&lt;&#10;&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<'a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&#039;a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<&</a>&<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<&<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<&<a href=\"x\">"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<<a href=\"x\">&</a><a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&<\"x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</</a>/\"x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;/a&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href/</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href/&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href/<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href/&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href=\"x\">&</<a href"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href=\"x\">/<a href=\"x\">&<"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href=\"x\">/\"x\">&</a>"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href=\"x\">"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;\"",
+          "origin": "recursive_mutator"
+        },
+        {
+          "inputs": {
+            "string": "<a href=\"x\">&</<a href"
+          },
+          "output": "\"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href\"",
+          "origin": "recursive_mutator"
+        }
+      ],
+      "sub_working_pools": {
+        "html_escape": [
+          {
+            "inputs": {
+              "string": "hello"
+            },
+            "output": "hello",
+            "origin": "live_call_graph_harvest"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "live_call_graph_harvest"
+          },
+          {
+            "inputs": {
+              "string": "it's ok"
+            },
+            "output": "it&#039;s ok",
+            "origin": "live_call_graph_harvest"
+          },
+          {
+            "inputs": {
+              "string": ""
+            },
+            "output": "",
+            "origin": "live_call_graph_harvest"
+          },
+          {
+            "inputs": {
+              "string": "  "
+            },
+            "output": "  ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " <a href=\"x\">&</a> "
+            },
+            "output": " &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt; ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " <a href=\"x\">&</a>"
+            },
+            "output": " &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " -it's-\"x\">&</a>- "
+            },
+            "output": " -it&#039;s-&quot;x&quot;&gt;&amp;&lt;/a&gt;- ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " @it's@=@&"
+            },
+            "output": " @it&#039;s@=@&amp;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " "
+            },
+            "output": " ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " \u001b[31m<a href=\"x\">&</a>\u001b[31mit's ok"
+            },
+            "output": " \u001b[31m&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\u001b[31mit&#039;s ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " hello "
+            },
+            "output": " hello ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " hello"
+            },
+            "output": " hello",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " it's ok "
+            },
+            "output": " it&#039;s ok ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " it's ok"
+            },
+            "output": " it&#039;s ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " o"
+            },
+            "output": " o",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": " ok"
+            },
+            "output": " ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "${API_TOKEN}@host.test"
+            },
+            "output": "${API_TOKEN}@host.test",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "${USER}:${PASS}@host.test"
+            },
+            "output": "${USER}:${PASS}@host.test",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "'"
+            },
+            "output": "&#039;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "'s "
+            },
+            "output": "&#039;s ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "'s o"
+            },
+            "output": "&#039;s o",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "'s ok"
+            },
+            "output": "&#039;s ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "'s"
+            },
+            "output": "&#039;s",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\n\n"
+            },
+            "output": "\n\n",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\n<a href=\"x\">&</a>\n"
+            },
+            "output": "\n&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\n",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\n"
+            },
+            "output": "\n",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\nhello\n"
+            },
+            "output": "\nhello\n",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\nit's ok\n"
+            },
+            "output": "\nit&#039;s ok\n",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\t\t"
+            },
+            "output": "\t\t",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\t<a href=\"x\">&</a>\t"
+            },
+            "output": "\t&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\t",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\t"
+            },
+            "output": "\t",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\thello\t"
+            },
+            "output": "\thello\t",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "\tit's ok\t"
+            },
+            "output": "\tit&#039;s ok\t",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&\"x\">&</a> "
+            },
+            "output": "&amp;&quot;x&quot;&gt;&amp;&lt;/a&gt; ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&/oka>"
+            },
+            "output": "&amp;/oka&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&"
+            },
+            "output": "&amp;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&_href=\"x\">&</a>"
+            },
+            "output": "&amp;_href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&_it's_ok_hello"
+            },
+            "output": "&amp;_it&#039;s_ok_hello",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "&it's ok"
+            },
+            "output": "&amp;it&#039;s ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": ">"
+            },
+            "output": "&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": ">a/<&>\"x\"=ferh a<"
+            },
+            "output": "&gt;a/&lt;&amp;&gt;&quot;x&quot;=ferh a&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a> hello"
+            },
+            "output": "&lt;/a&gt; hello",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&</a>&<a href=\"x\">"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&</a>&a>"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;/a&gt;&amp;a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&</a>1"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;/a&gt;1",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&</a>"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&<a href=\"x\">&</a>"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&<a href=\"x\">&a>"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&<a href=\"x\">"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&<a href=\"x\">_a"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;_a",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>&<a href=\"x\">x"
+            },
+            "output": "&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;x",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>/<a href=\"x\">&<"
+            },
+            "output": "&lt;/a&gt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>/<a href=\"x\">/ok"
+            },
+            "output": "&lt;/a&gt;/&lt;a href=&quot;x&quot;&gt;/ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>/a>"
+            },
+            "output": "&lt;/a&gt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>=<a href"
+            },
+            "output": "&lt;/a&gt;=&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>=\"x\">&</a>2"
+            },
+            "output": "&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;2",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>=\"x\">&</a>"
+            },
+            "output": "&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>=\"x\">&</a>x"
+            },
+            "output": "&lt;/a&gt;=&quot;x&quot;&gt;&amp;&lt;/a&gt;x",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "</a>"
+            },
+            "output": "&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<A HREF=\"X\">&</A>"
+            },
+            "output": "&lt;A HREF=&quot;X&quot;&gt;&amp;&lt;/A&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a hhelloref=\"x\">&</a>"
+            },
+            "output": "&lt;a hhelloref=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a hr=ef=\"x\">&</a>"
+            },
+            "output": "&lt;a hr=ef=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a hre=\"x\">&</a>"
+            },
+            "output": "&lt;a hre=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a hrea=\"x\">&</a>"
+            },
+            "output": "&lt;a hrea=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href ok"
+            },
+            "output": "&lt;a href ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href\n \n<a href=\"x\">&<\n "
+            },
+            "output": "&lt;a href\n \n&lt;a href=&quot;x&quot;&gt;&amp;&lt;\n ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href&</a>"
+            },
+            "output": "&lt;a href&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href&</a>_a"
+            },
+            "output": "&lt;a href&amp;&lt;/a&gt;_a",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href&<a href=\"x\">&<"
+            },
+            "output": "&lt;a href&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href-hello-\"x\">&</a>-href=\"x\">&</a>"
+            },
+            "output": "&lt;a href-hello-&quot;x&quot;&gt;&amp;&lt;/a&gt;-href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/&/ok/</a>"
+            },
+            "output": "&lt;a href/&amp;/ok/&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/</a>"
+            },
+            "output": "&lt;a href/&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/<a href=\"x\">&<"
+            },
+            "output": "&lt;a href/&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/<a href"
+            },
+            "output": "&lt;a href/&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/<a/ok"
+            },
+            "output": "&lt;a href/&lt;a/ok",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/=\"x\">&</a>"
+            },
+            "output": "&lt;a href/=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/a>/<a href"
+            },
+            "output": "&lt;a href/a&gt;/&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/a>/\"x\">&</a>"
+            },
+            "output": "&lt;a href/a&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/a>2"
+            },
+            "output": "&lt;a href/a&gt;2",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href/a>"
+            },
+            "output": "&lt;a href/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href1=<a href=\"x\">&<"
+            },
+            "output": "&lt;a href1=&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href1=\"x\">&</a>"
+            },
+            "output": "&lt;a href1=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href1=\"x\">&</a>_a"
+            },
+            "output": "&lt;a href1=&quot;x&quot;&gt;&amp;&lt;/a&gt;_a",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href2=\"x\">&</a>=<a href=\"x\">"
+            },
+            "output": "&lt;a href2=&quot;x&quot;&gt;&amp;&lt;/a&gt;=&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href2=\"x\">&</a>"
+            },
+            "output": "&lt;a href2=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href: :a>"
+            },
+            "output": "&lt;a href: :a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href;p=1=\"x\">&</a>2"
+            },
+            "output": "&lt;a href;p=1=&quot;x&quot;&gt;&amp;&lt;/a&gt;2",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href;p=1=\"x\">&</a>"
+            },
+            "output": "&lt;a href;p=1=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=</a>=</a>"
+            },
+            "output": "&lt;a href=&lt;/a&gt;=&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=</a>"
+            },
+            "output": "&lt;a href=&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=<a href=<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&lt;a href=&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=<a href=<a href"
+            },
+            "output": "&lt;a href=&lt;a href=&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=<a href=\"x\">"
+            },
+            "output": "&lt;a href=&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=<a href"
+            },
+            "output": "&lt;a href=&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"\"x\">&</a>x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;&quot;x&quot;&gt;&amp;&lt;/a&gt;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x>&</a>"
+            },
+            "output": "&lt;a href=&quot;x&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x</a>\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&lt;/a&gt;&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x<a href=\"x\">&</a>\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\" >&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot; &gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\"&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">\n<a href=\"x\">&<\n\"x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;\n&lt;a href=&quot;x&quot;&gt;&amp;&lt;\n&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<'a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&#039;a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<&</a>&<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;/a&gt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<&<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<&<a href=\"x\">"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&amp;&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<<a href=\"x\">&</a><a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&<\"x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</</a>/\"x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;/a&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href/</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href/&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href/<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href/&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href=\"x\">&</<a href"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href=\"x\">/<a href=\"x\">&<"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;/&lt;a href=&quot;x&quot;&gt;&amp;&lt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href=\"x\">/\"x\">&</a>"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;/&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href=\"x\">"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href=&quot;x&quot;&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<a href=\"x\">&</<a href"
+            },
+            "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/&lt;a href",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          }
+        ]
+      },
+      "sub_heldout_io": {
+        "html_escape": [
+          {
+            "inputs": {
+              "string": "plain text 123"
+            },
+            "output": "plain text 123",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<script>alert('xss')</script>"
+            },
+            "output": "&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "a & b & c"
+            },
+            "output": "a &amp; b &amp; c",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "He said \"hi\""
+            },
+            "output": "He said &quot;hi&quot;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "single 'quote' test"
+            },
+            "output": "single &#039;quote&#039; test",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "<>&\"'"
+            },
+            "output": "&lt;&gt;&amp;&quot;&#039;",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "line1\nline2"
+            },
+            "output": "line1\nline2",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "already &amp; escaped"
+            },
+            "output": "already &amp;amp; escaped",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "1 < 2 && 3 > 1"
+            },
+            "output": "1 &lt; 2 &amp;&amp; 3 &gt; 1",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "attr=val"
+            },
+            "output": "attr=val",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          },
+          {
+            "inputs": {
+              "string": "  spaces  "
+            },
+            "output": "  spaces  ",
+            "origin": "call_graph_harvest",
+            "caller": "html_quote"
+          }
+        ]
+      },
+      "harvest_call_edges": {
+        "html_quote->html_escape": 120
+      },
+      "quality_gates": {
+        "html_quote": {
+          "pool_size": 120,
+          "generated_audited": 50,
+          "type_mismatch_pct": 0.0,
+          "empty_out_pct": 0.0,
+          "unique_outputs": 120,
+          "disjoint_from_heldout": true,
+          "heldout_overlap_count": 0,
+          "passed": true,
+          "alerts": [],
+          "sample_rows": [
+            {
+              "inputs": {
+                "string": "  "
+              },
+              "output": "\"  \"",
+              "origin": "recursive_mutator"
+            },
+            {
+              "inputs": {
+                "string": " <a href=\"x\">&</a> "
+              },
+              "output": "\" &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt; \"",
+              "origin": "recursive_mutator"
+            },
+            {
+              "inputs": {
+                "string": " <a href=\"x\">&</a>"
+              },
+              "output": "\" &lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;\"",
+              "origin": "recursive_mutator"
+            }
+          ]
+        },
+        "html_escape": {
+          "pool_size": 120,
+          "generated_audited": 50,
+          "type_mismatch_pct": 0.0,
+          "empty_out_pct": 2.0,
+          "unique_outputs": 120,
+          "disjoint_from_heldout": true,
+          "heldout_overlap_count": 0,
+          "passed": true,
+          "alerts": [],
+          "sample_rows": [
+            {
+              "inputs": {
+                "string": "hello"
+              },
+              "output": "hello",
+              "origin": "live_call_graph_harvest"
+            },
+            {
+              "inputs": {
+                "string": "<a href=\"x\">&</a>"
+              },
+              "output": "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
+              "origin": "live_call_graph_harvest"
+            },
+            {
+              "inputs": {
+                "string": "it's ok"
+              },
+              "output": "it&#039;s ok",
+              "origin": "live_call_graph_harvest"
+            }
+          ]
+        }
+      },
+      "quality_gate_alerts": []
+    }
+  ]
+}
