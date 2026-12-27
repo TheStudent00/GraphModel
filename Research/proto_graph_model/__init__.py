@@ -40,8 +40,19 @@ __all__ = [
 try:
     from .session_safe_vault import SessionSafeNodeVault  # type: ignore  # noqa: F401
     from .active_rcg_circuit import ActiveRCGCircuit, WarmHeader  # type: ignore  # noqa: F401
-    from .stratified_maxsat import StratifiedMaxSAT  # type: ignore  # noqa: F401
-    __all__.extend(["SessionSafeNodeVault", "ActiveRCGCircuit", "WarmHeader", "StratifiedMaxSAT"])
+    from .stratified_maxsat import (  # type: ignore  # noqa: F401
+        BeliefAtom,
+        MaxSATRevisionResult,
+        solve_with_stratified_assumptions,
+    )
+    __all__.extend([
+        "SessionSafeNodeVault",
+        "ActiveRCGCircuit",
+        "WarmHeader",
+        "BeliefAtom",
+        "MaxSATRevisionResult",
+        "solve_with_stratified_assumptions",
+    ])
 except Exception:
     pass
 
