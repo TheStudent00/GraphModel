@@ -353,10 +353,17 @@ def _enumerate_body_exprs(
                     concat_added.append(res2)
 
     # 2. Short constant + rep_added (e.g. ':' + '-' * max(0, w - 1))
+    obs_out_chars = {
+        ch for ex_out in [] for ch in ()
+    }
+    # Use chars from short_str_consts that are distinct from the repeated char itself
     rep_concat_added: List[Tuple[str, List[Any], bool]] = []
-    for a_e, _, _ in rep_added[:6]:
-        for c_e, _ in short_str_consts[:3]:
-            if len(kept) >= bin_cap or len(rep_concat_added) >= 16:
+    for a_e, a_vs, _ in rep_added[:6]:
+        rep_ch = a_vs[0][0] if a_vs and isinstance(a_vs[0], str) and a_vs[0] else ""
+        for c_e, c_vs in short_str_consts[:3]:
+            if c_vs and c_vs[0] == rep_ch:
+                continue
+            if len(kept) >= bin_cap or len(rep_concat_added) >= 14:
                 break
             for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
                 res = _try_add(pat)
@@ -438,7 +445,7 @@ def _enumerate_body_exprs(
             e for e, _, ic in num_items if ic
         ][:3]
         for cond in conds[:4]:
-            for pool in (str_tern_pool, num_tern_pool):
+            for pool in (str_tern_pool[:10], num_tern_pool[:8]):
                 for i, e1 in enumerate(pool):
                     for j, e2 in enumerate(pool):
                         if i == j:
@@ -943,7 +950,7 @@ class LoopSynthesizerBoardAdapter:
                 board_partial_exprs,
                 obs_consts,
                 fn_name=board.fn_name,
-                max_exprs=120,
+                max_exprs=160,
                 deadline=deadline - 0.15,
             )
             pruned_during_search += (
