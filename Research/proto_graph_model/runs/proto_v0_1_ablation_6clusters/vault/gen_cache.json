@@ -24652,5 +24652,90 @@
       ]
     ],
     "elapsed_ms": 14880.29
+  },
+  "8e3100299a7d07d8140cad65892dd47f667922de359cf5729ca235fc364b384a": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    line = '|'\n    for width, align in zip(colwidths, colaligns):\n        if align == 'left':\n            line += ':' + '-' * (width - 1) + '|'\n        elif align == 'right':\n            line += '-' * (width - 1) + ':|'\n        elif align == 'center':\n            line += ':' + '-' * (width - 2) + ':|'\n        elif align == 'decimal':\n            line += '-' * (width - 1) + ':|'\n        else:\n            line += '-' * width + '|'\n    return line\n```",
+    "latent_ids_used": [
+      "latent://L_00727",
+      "latent://L_00726"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00727": 1.993756,
+      "latent://L_00726": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        399,
+        0.69002
+      ],
+      [
+        399,
+        443,
+        0.670669
+      ],
+      [
+        955,
+        963,
+        0.69002
+      ],
+      [
+        963,
+        971,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 11914.86,
+    "code": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    line = '|'\n    for width, align in zip(colwidths, colaligns):\n        if align == 'left':\n            line += ':' + '-' * (width - 1) + '|'\n        elif align == 'right':\n            line += '-' * (width - 1) + ':|'\n        elif align == 'center':\n            line += ':' + '-' * (width - 2) + ':|'\n        elif align == 'decimal':\n            line += '-' * (width - 1) + ':|'\n        else:\n            line += '-' * width + '|'\n    return line",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "9ca5dd03641445eef2cd2a351099946559a2b6a1f26449716b268d2df986a780": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"len(colwidths) == 1\",\n    \"len(colaligns) == 0\",\n    \"any(align is None for align in colaligns)\",\n    \"any(align == 'left' for align in colaligns)\",\n    \"any(align == 'right' for align in colaligns)\",\n    \"any(align == 'center' for align in colaligns)\",\n    \"any(align == 'decimal' for align in colaligns)\"\n  ],\n  \"nominated_callables\": [\n    \"len\",\n    \"zip\",\n    \"any\",\n    \"isinstance\",\n    \"str.join\",\n    \"list.append\"\n  ],\n  \"seam_splits\": [\n    {\n      \"sketch_id\": \"1\",\n      \"iterator_expr\": \"zip(colwidths, colaligns)\",\n      \"loop_var\": \"width, align\",\n      \"accumulator_init\": \"|\",\n      \"combine_expr\": \"acc += HOLE\",\n      \"hole_description\": \"Construct the segment for each column based on width and alignment\",\n      \"template_code\": \"acc += HOLE\"\n    }\n  ],\n  \"loop_sketches\": [\n    {\n      \"sketch_id\": \"1\",\n      \"iterator_expr\": \"zip(colwidths, colaligns)\",\n      \"loop_var\": \"width, align\",\n      \"accumulator_init\": \"|\",\n      \"combine_expr\": \"acc += HOLE\",\n      \"hole_description\": \"Construct the segment for each column based on width and alignment\",\n      \"template_code\": \"acc += HOLE\"\n    }\n  ],\n  \"hypothesis_note\": \"The function needs to handle cases where colaligns is empty or contains None values, and ensure the output matches the expected format for different alignments.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00727",
+      "latent://L_00726"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00727": 1.993756,
+      "latent://L_00726": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        391,
+        0.69002
+      ],
+      [
+        391,
+        435,
+        0.670669
+      ],
+      [
+        1791,
+        1799,
+        0.69002
+      ],
+      [
+        1799,
+        1807,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 30515.97
   }
 }
