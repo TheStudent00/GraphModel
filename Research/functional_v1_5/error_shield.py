@@ -649,6 +649,99 @@ def _number_lines(code: str) -> str:
     return "\n".join(f"{idx:3d}: {ln}" for idx, ln in enumerate(code.splitlines(), 1))
 
 
+def extract_one_hop_callee_signatures(
+    tight_one_hop_symbols: Optional[Dict[str, Any]] = None,
+    one_hop_context: str = "",
+    *,
+    fn_name: str = "",
+    max_sigs: int = 12,
+) -> List[str]:
+    """Extract concise 1-hop helper signatures (excluding target `fn_name`) for micro-repair prompts."""
+    sigs: List[str] = []
+    seen_names: set = set()
+
+    def _add_sig(name: str, sig_text: str) -> None:
+        nm = str(name or "").strip()
+        st = str(sig_text or "").strip()
+        if not nm or not st or nm == fn_name or nm in seen_names:
+            return
+        seen_names.add(nm)
+        sigs.append(st)
+
+    # 1. Parse explicit `def` signatures from 1-hop context AST (exact parameter order!)
+    if one_hop_context and one_hop_context.strip():
+        try:
+            tree = ast.parse(one_hop_context)
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if node.name == fn_name:
+                        continue
+                    try:
+                        arg_s = ast.unparse(node.args)
+                    except Exception:
+                        arg_s = ", ".join(a.arg for a in node.args.args)
+                    ret_s = ""
+                    if node.returns is not None:
+                        try:
+                            ret_s = f" -> {ast.unparse(node.returns)}"
+                        except Exception:
+                            ret_s = ""
+                    _add_sig(node.name, f"def {node.name}({arg_s}){ret_s}")
+        except SyntaxError:
+            for m in re.finditer(r"^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)", one_hop_context, flags=re.MULTILINE):
+                nm, params = m.group(1), " ".join(m.group(2).split())
+                _add_sig(nm, f"def {nm}({params})")
+
+    # 2. Supplement with any callable signatures present in tight_one_hop_symbols
+    if isinstance(tight_one_hop_symbols, dict):
+        for sym, info in sorted(tight_one_hop_symbols.items()):
+            if sym == fn_name or not isinstance(info, dict):
+                continue
+            sig_val = str(info.get("signature") or "").strip()
+            if sig_val:
+                if not sig_val.startswith("def ") and not sig_val.startswith("class "):
+                    sig_val = f"def {sym}{sig_val}" if sig_val.startswith("(") else f"{sym}: {sig_val}"
+                _add_sig(sym, sig_val)
+            elif info.get("kind") in ("function", "callable", "method") and isinstance(info.get("params"), list):
+                params_s = ", ".join(str(p) for p in info["params"])
+                _add_sig(sym, f"def {sym}({params_s})")
+
+    return sigs[:max_sigs]
+
+
+def _build_micro_repair_prompt(
+    *,
+    signature: str,
+    best_code: str,
+    best_crash: Dict[str, Any],
+    llm_hint: str = "",
+    one_hop_sigs: Sequence[str] = (),
+) -> str:
+    """Build a surgical traceback micro-repair prompt including concise 1-hop callee signatures."""
+    sample = best_crash.get("sample_failure") or {}
+    sample_block = ""
+    if sample:
+        sample_block = (
+            f"Failing input: {sample.get('inputs')!r}\n"
+            f"Expected output: {sample.get('expected')!r}\n"
+        )
+    sigs_block = ""
+    if one_hop_sigs:
+        sigs_block = "Available 1-hop helper signatures (check parameter order carefully!):\n" + "\n".join(
+            f"  - {s}" for s in one_hop_sigs
+        ) + "\n"
+    return (
+        f"Your Python draft for `{signature}` crashed with a shallow runtime error.\n"
+        f"Exception: {best_crash['dominant_error']}\n"
+        + sample_block
+        + (f"Deterministic symbol hint: {llm_hint}\n" if llm_hint else "")
+        + sigs_block
+        + f"\nCurrent draft (with line numbers):\n```python\n{_number_lines(best_code)[:1800]}\n```\n\n"
+        "Fix ONLY the crash cleanly (keep the function name, signature, and general logic intact; "
+        "include all needed imports). Output ONLY valid Python code."
+    )
+
+
 def run_step_a_error_shield(
     *,
     code: str,
@@ -662,6 +755,7 @@ def run_step_a_error_shield(
     source_tag: str = "llm_step_a",
     one_hop_import_lines: Sequence[str] = (),
     tight_one_hop_symbols: Optional[Dict[str, Any]] = None,
+    one_hop_context: str = "",
     package: str = "",
     rel_file: str = "",
     max_micro_repairs: int = 2,
@@ -743,23 +837,19 @@ def run_step_a_error_shield(
 
     # ---- Phase 2: Fast Targeted Traceback Micro-Repair (up to 2 shots inside Step A) ----
     if best_crash["needs_shield"] and backend is not None and max_micro_repairs > 0:
+        one_hop_sigs = extract_one_hop_callee_signatures(
+            tight_one_hop_symbols=tight_one_hop_symbols,
+            one_hop_context=one_hop_context,
+            fn_name=fn_name,
+        )
         for shot in range(1, int(max_micro_repairs) + 1):
             micro_runs += 1
-            sample = best_crash.get("sample_failure") or {}
-            sample_block = ""
-            if sample:
-                sample_block = (
-                    f"Failing input: {sample.get('inputs')!r}\n"
-                    f"Expected output: {sample.get('expected')!r}\n"
-                )
-            prompt = (
-                f"Your Python draft for `{signature}` crashed with a shallow runtime error.\n"
-                f"Exception: {best_crash['dominant_error']}\n"
-                + sample_block
-                + (f"Deterministic symbol hint: {llm_hint}\n" if llm_hint else "")
-                + f"\nCurrent draft (with line numbers):\n```python\n{_number_lines(best_code)[:1800]}\n```\n\n"
-                "Fix ONLY the crash cleanly (keep the function name, signature, and general logic intact; "
-                "include all needed imports). Output ONLY valid Python code."
+            prompt = _build_micro_repair_prompt(
+                signature=signature,
+                best_code=best_code,
+                best_crash=best_crash,
+                llm_hint=llm_hint,
+                one_hop_sigs=one_hop_sigs,
             )
             gkw: Dict[str, Any] = {
                 "system": "You are a surgical Python traceback fixer. Output ONLY valid, corrected Python code.",

@@ -808,6 +808,43 @@ class TestFunctionalV15(unittest.TestCase):
         self.assertIn("Cycles / Stop", tbl)
         self.assertIn("3 (flatlined)", tbl)
 
+    def test_14_error_shield_injects_one_hop_helper_signatures(self) -> None:
+        """Verify error_shield extracts 1-hop callee signatures and includes them in micro-repair prompts."""
+        from Research.functional_v1_5.error_shield import (
+            _build_micro_repair_prompt,
+            extract_one_hop_callee_signatures,
+        )
+
+        one_hop = (
+            "def _pipe_segment_with_colons(align, colwidth):\n"
+            "    return '-' * colwidth\n\n"
+            "def _pipe_line_with_colons(colwidths, colaligns):\n"
+            "    pass\n"
+        )
+        tight_syms = {
+            "_helper_extra": {"kind": "function", "signature": "(x: int, y: str) -> str"},
+        }
+        sigs = extract_one_hop_callee_signatures(
+            tight_one_hop_symbols=tight_syms,
+            one_hop_context=one_hop,
+            fn_name="_pipe_line_with_colons",
+        )
+        self.assertTrue(any("_pipe_segment_with_colons(align, colwidth)" in s for s in sigs), f"Missing AST helper sig: {sigs}")
+        self.assertTrue(any("_helper_extra(x: int, y: str) -> str" in s for s in sigs), f"Missing tight symbol sig: {sigs}")
+        self.assertFalse(any("_pipe_line_with_colons" in s for s in sigs), f"Must exclude target fn_name: {sigs}")
+
+        prompt = _build_micro_repair_prompt(
+            signature="def _pipe_line_with_colons(colwidths, colaligns):",
+            best_code="def _pipe_line_with_colons(colwidths, colaligns):\n    return '|'.join(_pipe_segment_with_colons(w, a) for w, a in zip(colwidths, colaligns))",
+            best_crash={
+                "dominant_error": "TypeError: unsupported operand type(s) for -: 'str' and 'int'",
+                "sample_failure": {"inputs": {"colwidths": [4], "colaligns": ["left"]}, "expected": "|:---|"},
+            },
+            one_hop_sigs=sigs,
+        )
+        self.assertIn("Available 1-hop helper signatures", prompt)
+        self.assertIn("def _pipe_segment_with_colons(align, colwidth)", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

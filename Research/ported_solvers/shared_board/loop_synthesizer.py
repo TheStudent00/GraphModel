@@ -178,7 +178,7 @@ def _enumerate_body_exprs(
     deadline: float = 0.0,
 ) -> Tuple[List[str], Dict[str, int]]:
     """Bottom-up observational equivalence enumerator for inner loop body expressions."""
-    samples = elem_samples[:16]
+    samples = elem_samples[:24]
     if not samples or not elem_vars:
         return [], {"dedup_pruned": 0, "err_pruned": 0, "excluded_pruned": 0}
 
@@ -489,8 +489,15 @@ def _collect_iter_samples(
     extra_params: List[str],
     examples: Sequence[Dict[str, Any]],
     live_namespace: Dict[str, Any],
+    *,
+    max_samples: int = 24,
 ) -> Tuple[List[Dict[str, Any]], int]:
-    """Evaluate `iterator_expr` on verified examples; return `(samples, ok_examples_count)`."""
+    """Evaluate `iterator_expr` on ALL verified examples and sample round-robin across them.
+
+    Round-robin sampling prevents observational-equivalence deduplication from starving when
+    early seed examples all share a degenerate property (e.g. `len(x) >= colwidth` making
+    `x.center(colwidth)` indistinguishable from `x` on examples 0..3 alone).
+    """
     if not iterator_expr or not elem_vars or not _is_safe_ast(iterator_expr, is_expr=True):
         return [], 0
     try:
@@ -498,7 +505,7 @@ def _collect_iter_samples(
     except SyntaxError:
         return [], 0
 
-    samples: List[Dict[str, Any]] = []
+    per_ex_rows: List[List[Dict[str, Any]]] = []
     ok_cnt = 0
     for ex in examples:
         env = dict(live_namespace)
@@ -510,11 +517,10 @@ def _collect_iter_samples(
             continue
         ok_cnt += 1
         extra_env = {p: ex["inputs"].get(p) for p in extra_params if p in ex["inputs"]}
-        for item in it_val:
-            if len(samples) >= 16:
-                break
+        ex_rows: List[Dict[str, Any]] = []
+        for item in it_val[:max_samples]:
             if len(elem_vars) == 1:
-                samples.append({elem_vars[0]: item, **extra_env})
+                ex_rows.append({elem_vars[0]: item, **extra_env})
             else:
                 try:
                     unpacked = list(item)
@@ -524,7 +530,24 @@ def _collect_iter_samples(
                     continue
                 row = {v: val for v, val in zip(elem_vars, unpacked)}
                 row.update(extra_env)
-                samples.append(row)
+                ex_rows.append(row)
+        if ex_rows:
+            per_ex_rows.append(ex_rows)
+
+    samples: List[Dict[str, Any]] = []
+    if per_ex_rows:
+        depth = 0
+        while len(samples) < max_samples:
+            added_any = False
+            for rows in per_ex_rows:
+                if depth < len(rows):
+                    samples.append(rows[depth])
+                    added_any = True
+                    if len(samples) >= max_samples:
+                        break
+            if not added_any:
+                break
+            depth += 1
     return samples, ok_cnt
 
 
@@ -889,6 +912,8 @@ class LoopSynthesizerBoardAdapter:
         pruned_by_board = 0
         pruned_during_search = 0
         evaluated_candidates = 0
+        newly_refuted_branches = 0
+        unexplored_candidates = 0
         unresolved_sketches = 0
         obs_consts = _extract_observed_consts(examples)
         board_partial_exprs = [pt.expr_python for pt in board.partial_terms.values()]
@@ -1021,8 +1046,11 @@ class LoopSynthesizerBoardAdapter:
             best_code = ""
             best_solved = 0
             sketch_evals = 0
-            for body_expr in bodies:
+            sketch_exhausted = True
+            for b_idx, body_expr in enumerate(bodies):
                 if time.monotonic() >= mode_b_deadline:
+                    sketch_exhausted = False
+                    unexplored_candidates += max(0, len(bodies) - b_idx)
                     break
                 cand_code = _instantiate_sketch_code(board, sk, body_expr, iterator_expr, loop_var)
                 if not cand_code:
@@ -1035,7 +1063,6 @@ class LoopSynthesizerBoardAdapter:
                     tid = _export_synthesized_code(board, cand_code, self.name, cycle)
                     if tid:
                         exported_terms.append(tid)
-                    pruned_during_search += max(0, sketch_evals - 1)
                     return _finish(
                         solved_active=True,
                         code=cand_code,
@@ -1043,6 +1070,7 @@ class LoopSynthesizerBoardAdapter:
                         notes=f"solved_via_loop_sketch:{sketch_id}",
                         extra_diag={"sketch_id": sketch_id, "body_expr": body_expr},
                     )
+                pruned_during_search += 1
                 if solved > best_solved:
                     best_solved = solved
                     best_code = cand_code
@@ -1051,6 +1079,8 @@ class LoopSynthesizerBoardAdapter:
                 tid = _export_synthesized_code(board, best_code, self.name, cycle)
                 if tid:
                     exported_terms.append(tid)
+            if sketch_exhausted:
+                newly_refuted_branches += 1
             body_space_size = max(1, len(bodies) + enum_stats["dedup_pruned"] + enum_stats["err_pruned"])
             board.export_negative_constraint(
                 "falsified_loop_sketch",
@@ -1118,7 +1148,6 @@ class LoopSynthesizerBoardAdapter:
                         tid = _export_synthesized_code(board, skel["fixed_code"], self.name, cycle)
                         if tid:
                             exported_terms.append(tid)
-                        pruned_during_search += max(0, evaluated_candidates - 1)
                         return _finish(
                             solved_active=True,
                             code=skel["fixed_code"],
@@ -1126,6 +1155,8 @@ class LoopSynthesizerBoardAdapter:
                             notes="solved_via_mechanical_fold",
                             extra_diag={"skel_id": skel_id},
                         )
+                    pruned_during_search += 1
+                    newly_refuted_branches += 1
                     if solved > best_a_solved:
                         best_a_solved = solved
                         best_a_code = skel["fixed_code"]
@@ -1175,9 +1206,10 @@ class LoopSynthesizerBoardAdapter:
 
                 bodies, estats = body_cache[cache_key]
                 exhausted_all_bodies = True
-                for body_expr in bodies:
+                for b_idx, body_expr in enumerate(bodies):
                     if time.monotonic() >= deadline - 0.05:
                         exhausted_all_bodies = False
+                        unexplored_candidates += max(0, len(bodies) - b_idx)
                         break
                     cand_code = skel["template"].replace("HOLE", body_expr)
                     evaluated_candidates += 1
@@ -1186,7 +1218,6 @@ class LoopSynthesizerBoardAdapter:
                         tid = _export_synthesized_code(board, cand_code, self.name, cycle)
                         if tid:
                             exported_terms.append(tid)
-                        pruned_during_search += max(0, evaluated_candidates - 1)
                         return _finish(
                             solved_active=True,
                             code=cand_code,
@@ -1194,11 +1225,13 @@ class LoopSynthesizerBoardAdapter:
                             notes="solved_via_mechanical_fold",
                             extra_diag={"skel_id": skel_id, "body_expr": body_expr},
                         )
+                    pruned_during_search += 1
                     if solved > best_a_solved:
                         best_a_solved = solved
                         best_a_code = cand_code
 
                 if exhausted_all_bodies:
+                    newly_refuted_branches += 1
                     board.export_negative_constraint(
                         "falsified_loop_skeleton",
                         self.name,
@@ -1219,7 +1252,10 @@ class LoopSynthesizerBoardAdapter:
                 if tid:
                     exported_terms.append(tid)
 
-        surviving = evaluated_candidates + unresolved_sketches
+        # Failed evaluated bodies are counted honestly under pruned_during_search above;
+        # surviving_frontier tracks only genuinely unexplored bodies + branches explored this cycle
+        # (which drop to 0 on the next cycle once pruned_by_board eliminates them).
+        surviving = unexplored_candidates + unresolved_sketches + newly_refuted_branches
         return _finish(
             solved_active=False,
             code="",
