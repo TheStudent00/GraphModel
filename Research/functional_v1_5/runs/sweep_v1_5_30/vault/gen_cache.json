@@ -1426,5 +1426,149 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "24c8afb188e135b6cf84f6d072650d6d4625bccf4520da144bfa166b142d7c7d": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        version_pattern = re.compile('^(?P<name>[^?]+)\\\\?(?P<params>.+)$')\n        version_match = version_pattern.match(value)\n        if version_match:\n            name = version_match.group('name').strip()\n            params = version_match.group('params').strip()\n            param_pattern = re.compile('[^&]+=(?P<version_id>[^&]+)')\n            param_match = param_pattern.search(params)\n            if param_match:\n                version_id = param_match.group('version_id').strip()\n                return {'name': name, 'version_id': version_id}\n        return {'name': name, 'value': value}\n    return {'name': line.strip()}\n```",
+    "latent_ids_used": [
+      "latent://L_00290",
+      "latent://L_00291",
+      "latent://L_00289",
+      "latent://L_00292"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00290": 1.993756,
+      "latent://L_00291": 1.993756,
+      "latent://L_00289": 1.955545,
+      "latent://L_00292": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        268,
+        0.69002
+      ],
+      [
+        268,
+        355,
+        0.69002
+      ],
+      [
+        355,
+        929,
+        0.670669
+      ],
+      [
+        929,
+        962,
+        0.58538
+      ],
+      [
+        1187,
+        1195,
+        0.69002
+      ],
+      [
+        1195,
+        1203,
+        0.69002
+      ],
+      [
+        1203,
+        1211,
+        0.670669
+      ],
+      [
+        1211,
+        1219,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 21154.89,
+    "code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        version_pattern = re.compile('^(?P<name>[^?]+)\\\\?(?P<params>.+)$')\n        version_match = version_pattern.match(value)\n        if version_match:\n            name = version_match.group('name').strip()\n            params = version_match.group('params').strip()\n            param_pattern = re.compile('[^&]+=(?P<version_id>[^&]+)')\n            param_match = param_pattern.search(params)\n            if param_match:\n                version_id = param_match.group('version_id').strip()\n                return {'name': name, 'version_id': version_id}\n        return {'name': name, 'value': value}\n    return {'name': line.strip()}",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "417e84cf25d2447c29ea918717c220a01e259ccd48778ccc825a142cb4791ee3": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        version_match = re.search('(?P<version_id>\\\\d+)$', value)\n        if version_match:\n            version_id = version_match.group('version_id')\n            value = value.rsplit(version_id, 1)[0].strip()\n            return {'name': name, 'version_id': version_id}\n        return {'name': name, 'value': value}\n    return {'name': line.strip()}\n```",
+    "latent_ids_used": [
+      "latent://L_00290",
+      "latent://L_00291",
+      "latent://L_00289",
+      "latent://L_00292"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00290": 1.993756,
+      "latent://L_00291": 1.993756,
+      "latent://L_00289": 1.955545,
+      "latent://L_00292": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        268,
+        0.69002
+      ],
+      [
+        268,
+        355,
+        0.69002
+      ],
+      [
+        355,
+        929,
+        0.670669
+      ],
+      [
+        929,
+        962,
+        0.58538
+      ],
+      [
+        1174,
+        1182,
+        0.69002
+      ],
+      [
+        1182,
+        1190,
+        0.69002
+      ],
+      [
+        1190,
+        1198,
+        0.670669
+      ],
+      [
+        1198,
+        1206,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 19758.44,
+    "code": "from __future__ import annotations\nimport re\nfrom typing import Dict\n\ndef _parse_distro_release_content(line: str) -> Dict[str, str]:\n    pattern = re.compile('^(?P<name>[^=]+)=(?P<value>.*)$')\n    match = pattern.match(line)\n    if match:\n        name = match.group('name').strip()\n        value = match.group('value').strip()\n        version_match = re.search('(?P<version_id>\\\\d+)$', value)\n        if version_match:\n            version_id = version_match.group('version_id')\n            value = value.rsplit(version_id, 1)[0].strip()\n            return {'name': name, 'version_id': version_id}\n        return {'name': name, 'value': value}\n    return {'name': line.strip()}",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
