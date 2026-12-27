@@ -9,6 +9,7 @@ Rung-1 negative constraint export/import, and exact `TreeTrimmingRecord` telemet
 from __future__ import annotations
 
 import ast
+import collections.abc
 import inspect
 import itertools
 import json
@@ -277,11 +278,16 @@ def _enumerate_body_exprs(
 
     # Depth 1-2: string repetition, alignment, concat, arithmetic
     str_items = [(e, vs, ic) for e, vs, ic in kept if all(isinstance(v, str) for v in vs)]
-    int_items = [(e, vs, ic) for e, vs, ic in kept if all(_is_int_nonbool(v) for v in vs)]
+    # Allow Python bool edge values (e.g., True/False) alongside ints when at least one non-bool int appears
+    int_items = [
+        (e, vs, ic)
+        for e, vs, ic in kept
+        if all(isinstance(v, int) for v in vs) and any(_is_int_nonbool(v) for v in vs)
+    ]
     num_items = [(e, vs, ic) for e, vs, ic in kept if all(_is_num_nonbool(v) for v in vs)]
 
-    # Prioritized int expressions (extra_params/elem_vars before constants)
-    int_nonconst = [(e, vs) for e, vs, ic in int_items if not ic and all(0 <= abs(v) <= 500 for v in vs)]
+    # Prioritized int expressions (extra_params/elem_vars before constants; allow up to _REP_LIMIT)
+    int_nonconst = [(e, vs) for e, vs, ic in int_items if not ic and all(0 <= abs(v) <= _REP_LIMIT for v in vs)]
     int_widths = int_nonconst + [(e, vs) for e, vs, ic in int_items if ic and all(1 <= v <= 20 for v in vs)]
 
     # String repetition `s * n` and `s * max(0, n - k)` (only punctuation/space chars!)
@@ -624,7 +630,30 @@ def _infer_target_type(examples: Sequence[Dict[str, Any]]) -> str:
     return "any"
 
 
-def _candidate_seps(examples: Sequence[Dict[str, Any]], extra_params: Sequence[str]) -> List[str]:
+def _is_general_iterable(v: Any) -> bool:
+    """True for general Python iterables (list, tuple, set, dict, str, custom Iterable) excluding raw bytes."""
+    return isinstance(v, collections.abc.Iterable) and not isinstance(v, (bytes, bytearray))
+
+
+def _iterable_len_safe(v: Any) -> int:
+    if isinstance(v, collections.abc.Sized):
+        try:
+            return len(v)
+        except Exception:
+            return 0
+    if _is_general_iterable(v):
+        try:
+            return len(list(itertools.islice(v, 64)))
+        except Exception:
+            return 0
+    return 0
+
+
+def _candidate_seps(
+    examples: Sequence[Dict[str, Any]],
+    extra_params: Sequence[str],
+    seq_param: Optional[str] = None,
+) -> List[str]:
     seps: List[str] = []
     seen: Set[str] = set()
 
@@ -633,11 +662,23 @@ def _candidate_seps(examples: Sequence[Dict[str, Any]], extra_params: Sequence[s
             seen.add(s)
             seps.append(s)
 
+    # Infer scalar/separator helper types from non-empty collection examples first so
+    # edge inputs on empty-collection cases (e.g., spacing=None when cols=[]) never block valid folds.
+    non_empty_examples: List[Dict[str, Any]] = []
+    if seq_param:
+        non_empty_examples = [
+            ex for ex in examples if _iterable_len_safe((ex.get("inputs") or {}).get(seq_param)) > 0
+        ]
+    active_examples = non_empty_examples or list(examples)
+
     for p in extra_params:
-        vals = [ex["inputs"].get(p) for ex in examples]
-        if all(isinstance(v, str) for v in vals):
+        vals_active = [ex["inputs"].get(p) for ex in active_examples]
+        vals_all = [ex["inputs"].get(p) for ex in examples]
+        if vals_active and all(isinstance(v, str) for v in vals_active):
             _add(p)
-        elif all(isinstance(v, int) for v in vals) and any(_is_int_nonbool(v) for v in vals):
+        elif vals_active and all(isinstance(v, int) for v in vals_active) and (
+            any(_is_int_nonbool(v) for v in vals_active) or any(_is_int_nonbool(v) for v in vals_all)
+        ):
             _add(f"(' ' * {p})")
 
     outputs = [str(ex["output"]) for ex in examples if isinstance(ex.get("output"), str)]
@@ -663,9 +704,17 @@ class LoopSynthesizerBoardAdapter:
         prim_iters: List[str] = []
         for p in board.param_names:
             vals = [ex["inputs"].get(p) for ex in examples]
-            if all(isinstance(v, (list, tuple, str, dict, set, frozenset)) for v in vals) and any(
-                isinstance(v, (list, tuple, dict, set, frozenset)) and len(v) > 0 for v in vals
-            ):
+            iter_vals = [v for v in vals if _is_general_iterable(v)]
+            non_str_non_empty = any(
+                _is_general_iterable(v) and not isinstance(v, str) and _iterable_len_safe(v) > 0
+                for v in vals
+            )
+            if len(iter_vals) == len(vals) and non_str_non_empty:
+                prim_iters.append(p)
+            elif len(vals) > 0 and non_str_non_empty and all(
+                _is_general_iterable(v) for v in vals if v is not None
+            ) and len(iter_vals) >= max(1, (len(vals) + 1) // 2):
+                # Duck-typed fallback when majority & all non-None examples are iterables
                 prim_iters.append(p)
 
         tgt_type = _infer_target_type(examples)
@@ -720,7 +769,7 @@ class LoopSynthesizerBoardAdapter:
                     "template": f"{board.signature}\n    return tuple(HOLE for x in {seq_p})",
                 })
             if tgt_type in ("str", "any"):
-                for sep in _candidate_seps(examples, extra_p):
+                for sep in _candidate_seps(examples, extra_p, seq_param=seq_p):
                     skeletons.append({
                         "skel_id": f"single_join:{seq_p}:{sep}",
                         "iterator_expr": seq_p,
@@ -804,7 +853,7 @@ class LoopSynthesizerBoardAdapter:
                                 "template": f"{pfx}{board.signature}\n    return tuple(HOLE for a, b in {iexpr})",
                             })
                         if tgt_type in ("str", "any"):
-                            for sep in _candidate_seps(examples, extra_p)[:6]:
+                            for sep in _candidate_seps(examples, extra_p, seq_param=s1)[:6]:
                                 skeletons.append({
                                     "skel_id": f"pair_join:{s1},{s2}:{ikind}:{sep}",
                                     "iterator_expr": iexpr,
@@ -886,6 +935,7 @@ class LoopSynthesizerBoardAdapter:
         falsified_negs = board.get_negative_constraints(kinds=["falsified_loop_sketch"])
         blocked_by_id = {str(nc.payload.get("sketch_id")): nc for nc in falsified_negs if nc.payload.get("sketch_id")}
         blocked_by_sig = {str(nc.payload.get("sketch_sig")): nc for nc in falsified_negs if nc.payload.get("sketch_sig")}
+        blocked_by_fp = {str(nc.payload.get("fingerprint")): nc for nc in falsified_negs if nc.payload.get("fingerprint")}
 
         for idx, sk in enumerate(sketches):
             if time.monotonic() >= mode_b_deadline:
@@ -898,9 +948,14 @@ class LoopSynthesizerBoardAdapter:
             acc_init = str(sk.get("accumulator_init") or "").strip()
             combine_expr = str(sk.get("combine_expr") or "").strip()
             template_code = str(sk.get("template_code") or "").strip()
+            sketch_fp = str(sk.get("fingerprint") or "").strip()
             sketch_sig = f"{iterator_expr}|{loop_var}|{acc_init}|{combine_expr}|{template_code}"
 
-            matched_nc = blocked_by_id.get(sketch_id) or blocked_by_sig.get(sketch_sig)
+            matched_nc = (
+                blocked_by_id.get(sketch_id)
+                or blocked_by_sig.get(sketch_sig)
+                or (blocked_by_fp.get(sketch_fp) if sketch_fp else None)
+            )
             if matched_nc is not None:
                 saved_sz = int(matched_nc.payload.get("body_space_size") or 16)
                 pruned_by_board += saved_sz
@@ -1019,14 +1074,25 @@ class LoopSynthesizerBoardAdapter:
 
         # ------------------------------------------------------------------
         # Mode A: Pure Mechanical Single- & Paired-Iterable Higher-Order Folds
+        # Re-open Mode A whenever new examples, partial terms, predicates, or callable profiles arrive.
         # ------------------------------------------------------------------
         if (deadline - time.monotonic()) > 0.3:
             skeletons = self._build_mode_a_skeletons(board, examples)
+            board_sig = (
+                n_ex,
+                len(board.partial_terms),
+                len(board.predicates),
+                len(board.callable_profiles),
+            )
             skel_negs = board.get_negative_constraints(kinds=["falsified_loop_skeleton"])
             blocked_skels = {
                 str(nc.payload.get("skel_id")): nc
                 for nc in skel_negs
-                if int(nc.payload.get("num_examples", -1)) == n_ex and nc.payload.get("skel_id")
+                if nc.payload.get("skel_id")
+                and int(nc.payload.get("num_examples", -1)) == board_sig[0]
+                and int(nc.payload.get("num_partials", board_sig[1])) == board_sig[1]
+                and int(nc.payload.get("num_predicates", board_sig[2])) == board_sig[2]
+                and int(nc.payload.get("num_profiles", board_sig[3])) == board_sig[3]
             }
 
             body_cache: Dict[Tuple[str, Tuple[str, ...]], Tuple[List[str], Dict[str, int]]] = {}
@@ -1068,7 +1134,14 @@ class LoopSynthesizerBoardAdapter:
                         self.name,
                         cycle,
                         f"skeleton {skel_id} failed on {n_ex} examples",
-                        {"skel_id": skel_id, "num_examples": n_ex, "body_space_size": 1},
+                        {
+                            "skel_id": skel_id,
+                            "num_examples": board_sig[0],
+                            "num_partials": board_sig[1],
+                            "num_predicates": board_sig[2],
+                            "num_profiles": board_sig[3],
+                            "body_space_size": 1,
+                        },
                     )
                     continue
 
@@ -1133,7 +1206,10 @@ class LoopSynthesizerBoardAdapter:
                         f"skeleton {skel_id} exhausted {len(bodies)} bodies on {n_ex} examples",
                         {
                             "skel_id": skel_id,
-                            "num_examples": n_ex,
+                            "num_examples": board_sig[0],
+                            "num_partials": board_sig[1],
+                            "num_predicates": board_sig[2],
+                            "num_profiles": board_sig[3],
                             "body_space_size": max(1, len(bodies)),
                         },
                     )

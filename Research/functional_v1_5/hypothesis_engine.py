@@ -596,14 +596,46 @@ class LLMHypothesisEngine:
         native_gain: bool = False,
         falsified_sketch_ids: Sequence[str] = (),
         falsified_sketch_fps: Sequence[str] = (),
+        falsified_sketches: Sequence[Dict[str, Any]] = (),
     ) -> Dict[str, Any]:
         """Step B: Emit structured hypotheses (branch_partitions, seam_splits, nominated_callables, loop_sketches)."""
+        refuted_block = ""
+        refuted_lines: List[str] = []
+        seen_ref_ids: Set[str] = set()
+        for item in falsified_sketches:
+            if not isinstance(item, dict):
+                continue
+            payload = item.get("payload") if isinstance(item.get("payload"), dict) else item
+            sid = str(payload.get("sketch_id") or item.get("sketch_id") or "").strip()
+            it_expr = str(payload.get("iterator_expr") or "").strip()
+            comb = str(payload.get("combine_expr") or "").strip()
+            detail = str(item.get("detail") or payload.get("reason") or "refuted").strip()
+            key = sid or f"{it_expr}|{comb}"
+            if key in seen_ref_ids:
+                continue
+            seen_ref_ids.add(key)
+            refuted_lines.append(f"  - {sid or 'sketch'}: iterator={it_expr!r}, combine={comb!r} ({detail[:120]})")
+        for sid in falsified_sketch_ids:
+            sid_s = str(sid or "").strip()
+            if sid_s and sid_s not in seen_ref_ids:
+                seen_ref_ids.add(sid_s)
+                refuted_lines.append(f"  - {sid_s} (mechanically refuted)")
+        if refuted_lines:
+            refuted_block = (
+                "\nPreviously REFUTED `loop_sketches` (DO NOT REPEAT any of these):\n"
+                + "\n".join(refuted_lines[-6:])
+                + "\nBecause those earlier loop outlines failed mechanically, propose 1 to 2 GENUINELY DIFFERENT "
+                "`loop_sketches` (using a different iterator, accumulator, separator/combine expression, or inner-body structure) "
+                "if this function iterates over a collection — do NOT return an empty `loop_sketches` list just because an earlier outline failed.\n"
+            )
+
         prompt = (
             f"We need mechanical solvers (SyPet, Hoogle+/TyGar, Z3/MFS, EUSolver, LoopSynthesizer) to help solve `{signature}`.\n"
             f"Parameters: {list(param_names)}\n"
             f"Spec:\n{docstring[:1000]}\n\n"
             f"{rcg_brief}\n\n"
             + (f"Latest incomplete draft:\n```python\n{last_code[:900]}\n```\n\n" if last_code.strip() else "")
+            + refuted_block
             + "Emit compact structured hypotheses so the mechanical solvers can isolate rare branches, focus API search, decompose seams, and fill loop bodies:\n"
             "1. `branch_partitions`: 2 to 6 valid Python boolean expressions ONLY over the parameters "
             f"{list(param_names)} (plus stdlib like math.isnan/isinstance) that separate distinct behavioral cases "
