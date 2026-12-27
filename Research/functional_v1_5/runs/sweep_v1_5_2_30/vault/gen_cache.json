@@ -140456,5 +140456,821 @@
       ]
     ],
     "elapsed_ms": 27696.67
+  },
+  "2b1c8938ad5e075993d9d34034c783659902cf85a7473d1a1f426b97f289d480": {
+    "text": "```python\nfrom __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom statistics import StatisticsError\n\ndef median_grouped(data, interval=1.0):\n    if not isinstance(data, str) or not isinstance(interval, (int, float)):\n        raise TypeError('Invalid input types')\n    if interval == 0:\n        raise StatisticsError('Interval must not be zero')\n    numeric_parts = []\n    for part in data.split('.'):\n        try:\n            numeric_parts.append(float(part))\n        except ValueError:\n            return float('nan')\n    if not numeric_parts:\n        raise StatisticsError('No numeric data found')\n    sorted_parts = sorted(numeric_parts)\n    n = len(sorted_parts)\n    mid = n // 2\n    if n % 2 == 1:\n        return sorted_parts[mid]\n    else:\n        lower = sorted_parts[mid - 1]\n        upper = sorted_parts[mid]\n        return (lower + upper) / 2\n```",
+    "latent_ids_used": [
+      "latent://L_00163",
+      "latent://L_00193",
+      "latent://L_00162",
+      "latent://L_00173",
+      "latent://L_00174",
+      "latent://L_00175",
+      "latent://L_00176",
+      "latent://L_00177",
+      "latent://L_00178",
+      "latent://L_00179",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00164",
+      "latent://L_00183",
+      "latent://L_00184",
+      "latent://L_00185",
+      "latent://L_00186",
+      "latent://L_00187",
+      "latent://L_00188",
+      "latent://L_00189",
+      "latent://L_00190",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00165",
+      "latent://L_00166",
+      "latent://L_00167",
+      "latent://L_00168",
+      "latent://L_00169",
+      "latent://L_00170",
+      "latent://L_00171",
+      "latent://L_00172"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00163": 1.993756,
+      "latent://L_00193": 1.993756,
+      "latent://L_00162": 1.955545,
+      "latent://L_00173": 1.795673,
+      "latent://L_00174": 1.795673,
+      "latent://L_00175": 1.795673,
+      "latent://L_00176": 1.795673,
+      "latent://L_00177": 1.795673,
+      "latent://L_00178": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00180": 1.795673,
+      "latent://L_00181": 1.795673,
+      "latent://L_00182": 1.795673,
+      "latent://L_00164": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00184": 1.795673,
+      "latent://L_00185": 1.795673,
+      "latent://L_00186": 1.795673,
+      "latent://L_00187": 1.795673,
+      "latent://L_00188": 1.795673,
+      "latent://L_00189": 1.795673,
+      "latent://L_00190": 1.795673,
+      "latent://L_00191": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00165": 1.795673,
+      "latent://L_00166": 1.795673,
+      "latent://L_00167": 1.795673,
+      "latent://L_00168": 1.795673,
+      "latent://L_00169": 1.795673,
+      "latent://L_00170": 1.795673,
+      "latent://L_00171": 1.795673,
+      "latent://L_00172": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        311,
+        0.69002
+      ],
+      [
+        311,
+        471,
+        0.69002
+      ],
+      [
+        471,
+        2081,
+        0.670669
+      ],
+      [
+        2081,
+        2107,
+        0.58538
+      ],
+      [
+        2107,
+        2133,
+        0.58538
+      ],
+      [
+        2133,
+        2160,
+        0.58538
+      ],
+      [
+        2160,
+        2187,
+        0.58538
+      ],
+      [
+        2187,
+        2214,
+        0.58538
+      ],
+      [
+        2214,
+        2240,
+        0.58538
+      ],
+      [
+        2240,
+        2269,
+        0.58538
+      ],
+      [
+        2269,
+        2295,
+        0.58538
+      ],
+      [
+        2295,
+        2321,
+        0.58538
+      ],
+      [
+        2321,
+        2347,
+        0.58538
+      ],
+      [
+        2347,
+        2373,
+        0.58538
+      ],
+      [
+        2373,
+        2403,
+        0.58538
+      ],
+      [
+        2403,
+        2429,
+        0.58538
+      ],
+      [
+        2429,
+        2457,
+        0.58538
+      ],
+      [
+        2457,
+        2485,
+        0.58538
+      ],
+      [
+        2485,
+        2512,
+        0.58538
+      ],
+      [
+        2512,
+        2539,
+        0.58538
+      ],
+      [
+        2539,
+        2567,
+        0.58538
+      ],
+      [
+        2567,
+        2595,
+        0.58538
+      ],
+      [
+        2595,
+        2622,
+        0.58538
+      ],
+      [
+        2622,
+        2650,
+        0.58538
+      ],
+      [
+        2650,
+        2677,
+        0.58538
+      ],
+      [
+        2677,
+        2703,
+        0.58538
+      ],
+      [
+        2703,
+        2734,
+        0.58538
+      ],
+      [
+        2734,
+        2765,
+        0.58538
+      ],
+      [
+        2765,
+        2791,
+        0.58538
+      ],
+      [
+        2791,
+        2818,
+        0.58538
+      ],
+      [
+        2818,
+        2844,
+        0.58538
+      ],
+      [
+        2844,
+        2871,
+        0.58538
+      ],
+      [
+        4545,
+        4553,
+        0.69002
+      ],
+      [
+        4553,
+        4561,
+        0.69002
+      ],
+      [
+        4561,
+        4569,
+        0.670669
+      ],
+      [
+        4569,
+        4577,
+        0.58538
+      ],
+      [
+        4577,
+        4585,
+        0.58538
+      ],
+      [
+        4585,
+        4593,
+        0.58538
+      ],
+      [
+        4593,
+        4601,
+        0.58538
+      ],
+      [
+        4601,
+        4609,
+        0.58538
+      ],
+      [
+        4609,
+        4617,
+        0.58538
+      ],
+      [
+        4617,
+        4625,
+        0.58538
+      ],
+      [
+        4625,
+        4633,
+        0.58538
+      ],
+      [
+        4633,
+        4641,
+        0.58538
+      ],
+      [
+        4641,
+        4649,
+        0.58538
+      ],
+      [
+        4649,
+        4657,
+        0.58538
+      ],
+      [
+        4657,
+        4665,
+        0.58538
+      ],
+      [
+        4665,
+        4673,
+        0.58538
+      ],
+      [
+        4673,
+        4681,
+        0.58538
+      ],
+      [
+        4681,
+        4689,
+        0.58538
+      ],
+      [
+        4689,
+        4697,
+        0.58538
+      ],
+      [
+        4697,
+        4705,
+        0.58538
+      ],
+      [
+        4705,
+        4713,
+        0.58538
+      ],
+      [
+        4713,
+        4721,
+        0.58538
+      ],
+      [
+        4721,
+        4729,
+        0.58538
+      ],
+      [
+        4729,
+        4737,
+        0.58538
+      ],
+      [
+        4737,
+        4745,
+        0.58538
+      ],
+      [
+        4745,
+        4753,
+        0.58538
+      ],
+      [
+        4753,
+        4761,
+        0.58538
+      ],
+      [
+        4761,
+        4769,
+        0.58538
+      ],
+      [
+        4769,
+        4777,
+        0.58538
+      ],
+      [
+        4777,
+        4785,
+        0.58538
+      ],
+      [
+        4785,
+        4793,
+        0.58538
+      ],
+      [
+        4793,
+        4801,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 39423.9,
+    "code": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom statistics import StatisticsError\n\ndef median_grouped(data, interval=1.0):\n    if not isinstance(data, str) or not isinstance(interval, (int, float)):\n        raise TypeError('Invalid input types')\n    if interval == 0:\n        raise StatisticsError('Interval must not be zero')\n    numeric_parts = []\n    for part in data.split('.'):\n        try:\n            numeric_parts.append(float(part))\n        except ValueError:\n            return float('nan')\n    if not numeric_parts:\n        raise StatisticsError('No numeric data found')\n    sorted_parts = sorted(numeric_parts)\n    n = len(sorted_parts)\n    mid = n // 2\n    if n % 2 == 1:\n        return sorted_parts[mid]\n    else:\n        lower = sorted_parts[mid - 1]\n        upper = sorted_parts[mid]\n        return (lower + upper) / 2",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "7249733c35c494776ac98e91141fcc186e7545bf0e8125ac86d82aca4d004c3a": {
+    "text": "```python\nfrom __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\n\ndef median_grouped(data, interval=1.0):\n    parts = data.split('.')\n    numeric_parts = [float(part) for part in parts if part.replace('.', '', 1).isdigit()]\n    if not numeric_parts:\n        return float('nan')\n    numeric_parts.sort()\n    n = len(numeric_parts)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    if n % 2 == 1:\n        median = numeric_parts[n // 2]\n    else:\n        median = (numeric_parts[n // 2 - 1] + numeric_parts[n // 2]) / 2\n    if interval == 0:\n        return float('nan')\n    pos = bisect_left(numeric_parts, median)\n    if pos == 0:\n        lower = 0\n    else:\n        lower = numeric_parts[pos - 1]\n    if pos == n:\n        upper = lower + interval\n    else:\n        upper = numeric_parts[pos]\n    fraction = (median - lower) / interval\n    return lower + fraction * interval\n```",
+    "latent_ids_used": [
+      "latent://L_00163",
+      "latent://L_00193",
+      "latent://L_00162",
+      "latent://L_00173",
+      "latent://L_00174",
+      "latent://L_00175",
+      "latent://L_00176",
+      "latent://L_00177",
+      "latent://L_00178",
+      "latent://L_00179",
+      "latent://L_00180",
+      "latent://L_00181",
+      "latent://L_00182",
+      "latent://L_00164",
+      "latent://L_00183",
+      "latent://L_00184",
+      "latent://L_00185",
+      "latent://L_00186",
+      "latent://L_00187",
+      "latent://L_00188",
+      "latent://L_00189",
+      "latent://L_00190",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00165",
+      "latent://L_00166",
+      "latent://L_00167",
+      "latent://L_00168",
+      "latent://L_00169",
+      "latent://L_00170",
+      "latent://L_00171",
+      "latent://L_00172"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00163": 1.993756,
+      "latent://L_00193": 1.993756,
+      "latent://L_00162": 1.955545,
+      "latent://L_00173": 1.795673,
+      "latent://L_00174": 1.795673,
+      "latent://L_00175": 1.795673,
+      "latent://L_00176": 1.795673,
+      "latent://L_00177": 1.795673,
+      "latent://L_00178": 1.795673,
+      "latent://L_00179": 1.795673,
+      "latent://L_00180": 1.795673,
+      "latent://L_00181": 1.795673,
+      "latent://L_00182": 1.795673,
+      "latent://L_00164": 1.795673,
+      "latent://L_00183": 1.795673,
+      "latent://L_00184": 1.795673,
+      "latent://L_00185": 1.795673,
+      "latent://L_00186": 1.795673,
+      "latent://L_00187": 1.795673,
+      "latent://L_00188": 1.795673,
+      "latent://L_00189": 1.795673,
+      "latent://L_00190": 1.795673,
+      "latent://L_00191": 1.795673,
+      "latent://L_00192": 1.795673,
+      "latent://L_00165": 1.795673,
+      "latent://L_00166": 1.795673,
+      "latent://L_00167": 1.795673,
+      "latent://L_00168": 1.795673,
+      "latent://L_00169": 1.795673,
+      "latent://L_00170": 1.795673,
+      "latent://L_00171": 1.795673,
+      "latent://L_00172": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        314,
+        0.69002
+      ],
+      [
+        314,
+        474,
+        0.69002
+      ],
+      [
+        474,
+        2084,
+        0.670669
+      ],
+      [
+        2084,
+        2110,
+        0.58538
+      ],
+      [
+        2110,
+        2136,
+        0.58538
+      ],
+      [
+        2136,
+        2163,
+        0.58538
+      ],
+      [
+        2163,
+        2190,
+        0.58538
+      ],
+      [
+        2190,
+        2217,
+        0.58538
+      ],
+      [
+        2217,
+        2243,
+        0.58538
+      ],
+      [
+        2243,
+        2272,
+        0.58538
+      ],
+      [
+        2272,
+        2298,
+        0.58538
+      ],
+      [
+        2298,
+        2324,
+        0.58538
+      ],
+      [
+        2324,
+        2350,
+        0.58538
+      ],
+      [
+        2350,
+        2376,
+        0.58538
+      ],
+      [
+        2376,
+        2406,
+        0.58538
+      ],
+      [
+        2406,
+        2432,
+        0.58538
+      ],
+      [
+        2432,
+        2460,
+        0.58538
+      ],
+      [
+        2460,
+        2488,
+        0.58538
+      ],
+      [
+        2488,
+        2515,
+        0.58538
+      ],
+      [
+        2515,
+        2542,
+        0.58538
+      ],
+      [
+        2542,
+        2570,
+        0.58538
+      ],
+      [
+        2570,
+        2598,
+        0.58538
+      ],
+      [
+        2598,
+        2625,
+        0.58538
+      ],
+      [
+        2625,
+        2653,
+        0.58538
+      ],
+      [
+        2653,
+        2680,
+        0.58538
+      ],
+      [
+        2680,
+        2706,
+        0.58538
+      ],
+      [
+        2706,
+        2737,
+        0.58538
+      ],
+      [
+        2737,
+        2768,
+        0.58538
+      ],
+      [
+        2768,
+        2794,
+        0.58538
+      ],
+      [
+        2794,
+        2821,
+        0.58538
+      ],
+      [
+        2821,
+        2847,
+        0.58538
+      ],
+      [
+        2847,
+        2874,
+        0.58538
+      ],
+      [
+        3148,
+        3156,
+        0.69002
+      ],
+      [
+        3156,
+        3164,
+        0.69002
+      ],
+      [
+        3164,
+        3172,
+        0.670669
+      ],
+      [
+        3172,
+        3180,
+        0.58538
+      ],
+      [
+        3180,
+        3188,
+        0.58538
+      ],
+      [
+        3188,
+        3196,
+        0.58538
+      ],
+      [
+        3196,
+        3204,
+        0.58538
+      ],
+      [
+        3204,
+        3212,
+        0.58538
+      ],
+      [
+        3212,
+        3220,
+        0.58538
+      ],
+      [
+        3220,
+        3228,
+        0.58538
+      ],
+      [
+        3228,
+        3236,
+        0.58538
+      ],
+      [
+        3236,
+        3244,
+        0.58538
+      ],
+      [
+        3244,
+        3252,
+        0.58538
+      ],
+      [
+        3252,
+        3260,
+        0.58538
+      ],
+      [
+        3260,
+        3268,
+        0.58538
+      ],
+      [
+        3268,
+        3276,
+        0.58538
+      ],
+      [
+        3276,
+        3284,
+        0.58538
+      ],
+      [
+        3284,
+        3292,
+        0.58538
+      ],
+      [
+        3292,
+        3300,
+        0.58538
+      ],
+      [
+        3300,
+        3308,
+        0.58538
+      ],
+      [
+        3308,
+        3316,
+        0.58538
+      ],
+      [
+        3316,
+        3324,
+        0.58538
+      ],
+      [
+        3324,
+        3332,
+        0.58538
+      ],
+      [
+        3332,
+        3340,
+        0.58538
+      ],
+      [
+        3340,
+        3348,
+        0.58538
+      ],
+      [
+        3348,
+        3356,
+        0.58538
+      ],
+      [
+        3356,
+        3364,
+        0.58538
+      ],
+      [
+        3364,
+        3372,
+        0.58538
+      ],
+      [
+        3372,
+        3380,
+        0.58538
+      ],
+      [
+        3380,
+        3388,
+        0.58538
+      ],
+      [
+        3388,
+        3396,
+        0.58538
+      ],
+      [
+        3396,
+        3404,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 26816.86,
+    "code": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\n\ndef median_grouped(data, interval=1.0):\n    parts = data.split('.')\n    numeric_parts = [float(part) for part in parts if part.replace('.', '', 1).isdigit()]\n    if not numeric_parts:\n        return float('nan')\n    numeric_parts.sort()\n    n = len(numeric_parts)\n    if n == 0:\n        raise StatisticsError('At least one value must be present')\n    if n % 2 == 1:\n        median = numeric_parts[n // 2]\n    else:\n        median = (numeric_parts[n // 2 - 1] + numeric_parts[n // 2]) / 2\n    if interval == 0:\n        return float('nan')\n    pos = bisect_left(numeric_parts, median)\n    if pos == 0:\n        lower = 0\n    else:\n        lower = numeric_parts[pos - 1]\n    if pos == n:\n        upper = lower + interval\n    else:\n        upper = numeric_parts[pos]\n    fraction = (median - lower) / interval\n    return lower + fraction * interval",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
