@@ -62,11 +62,55 @@ def _import_abundant_verifier() -> Any:
 
     sb_mod_name = f"{pkg_name}.solver_bridge"
     if sb_mod_name not in sys.modules:
-        sb_spec = importlib.util.spec_from_file_location(sb_mod_name, str(sb_file))
-        assert sb_spec is not None and sb_spec.loader is not None
-        sb_mod = importlib.util.module_from_spec(sb_spec)
-        sys.modules[sb_mod_name] = sb_mod
-        sb_spec.loader.exec_module(sb_mod)
+        try:
+            sb_spec = importlib.util.spec_from_file_location(sb_mod_name, str(sb_file))
+            assert sb_spec is not None and sb_spec.loader is not None
+            sb_mod = importlib.util.module_from_spec(sb_spec)
+            sys.modules[sb_mod_name] = sb_mod
+            sb_spec.loader.exec_module(sb_mod)
+        except Exception:
+            import base64
+            import re
+
+            sb_stub = types.ModuleType(sb_mod_name)
+
+            def _extract_framed_json(
+                text: str,
+                begin_tag: str,
+                end_tag: str,
+                b64_begin_tag: str = "",
+                b64_end_tag: str = "",
+            ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+                if b64_begin_tag and b64_end_tag:
+                    b64_matches = re.findall(
+                        re.escape(b64_begin_tag) + r"(.*?)" + re.escape(b64_end_tag),
+                        text,
+                        flags=re.DOTALL,
+                    )
+                    for raw_b64 in reversed(b64_matches):
+                        cleaned = re.sub(r"\s+", "", raw_b64)
+                        try:
+                            obj = json.loads(base64.b64decode(cleaned).decode("utf-8"))
+                            if isinstance(obj, dict):
+                                return obj, None
+                        except Exception:
+                            continue
+                matches = re.findall(
+                    re.escape(begin_tag) + r"(.*?)" + re.escape(end_tag),
+                    text,
+                    flags=re.DOTALL,
+                )
+                for m in reversed(matches):
+                    try:
+                        obj = json.loads(m.strip())
+                        if isinstance(obj, dict):
+                            return obj, None
+                    except Exception:
+                        continue
+                return None, "no_json_frame"
+
+            sb_stub.extract_framed_json = _extract_framed_json  # type: ignore[attr-defined]
+            sys.modules[sb_mod_name] = sb_stub
 
     av_mod_name = f"{pkg_name}.abundant_verifier"
     if av_mod_name not in sys.modules:
