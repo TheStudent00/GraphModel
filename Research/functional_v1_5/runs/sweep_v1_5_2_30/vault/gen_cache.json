@@ -119495,5 +119495,26 @@
       ]
     ],
     "elapsed_ms": 18823.51
+  },
+  "306e61928ace616e2045ae04be7ccd97f9c51c94bb02355210198e55e7bca32c": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    result = list(arg_0) + list(arg_1)\n    if arg_3:\n        for item in arg_1:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))})\n    if arg_2:\n        for key, value in sorted(arg_2.items()):\n            result.extend([key, value])\n    if arg_4:\n        for index in arg_4:\n            if isinstance(index, int) and 0 <= index < len(arg_1):\n                result.append(arg_1[index])\n            elif isinstance(index, str) and index in arg_2:\n                result.append(arg_2[index])\n    result.append(None)\n    return tuple(result)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    result = list(arg_0) + list(arg_1)\n    if arg_3:\n        for item in arg_1:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))})\n    if arg_2:\n        for key, value in sorted(arg_2.items()):\n            result.extend([key, value])\n    if arg_4:\n        for index in arg_4:\n            if isinstance(index, int) and 0 <= index < len(arg_1):\n                result.append(arg_1[index])\n            elif isinstance(index, str) and index in arg_2:\n                result.append(arg_2[index])\n    result.append(None)\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15213.57,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
