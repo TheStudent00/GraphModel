@@ -1796,5 +1796,90 @@
     "native_server_gain_supported": true,
     "latent_gains_applied": {},
     "slice_span_tokens": []
+  },
+  "c3513e70cf112a34fb242d4518f9fe2d77b1e8e574c0b30354d96bf247896b70": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or not tokens:\n        return tokens\n    processed_tokens = []\n    for token in tokens:\n        if token['type'] == 'text':\n            processed_tokens.append(token)\n        else:\n            processed_tokens.append(_clean_emphasis_token(token))\n    if _contains_emphasis_marker(processed_tokens):\n        processed_tokens = _coalesce_emphasis_text(processed_tokens)\n    processed_tokens = _merge_text_tokens(processed_tokens)\n    return processed_tokens\n\ndef _clean_emphasis_token(token: Dict[str, Any]) -> Dict[str, Any]:\n    return token\n\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    return False\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00296",
+      "latent://L_00295"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00296": 1.993756,
+      "latent://L_00295": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        522,
+        0.69002
+      ],
+      [
+        522,
+        1374,
+        0.670669
+      ],
+      [
+        2193,
+        2201,
+        0.69002
+      ],
+      [
+        2201,
+        2209,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 26991.08,
+    "code": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled or not tokens:\n        return tokens\n    processed_tokens = []\n    for token in tokens:\n        if token['type'] == 'text':\n            processed_tokens.append(token)\n        else:\n            processed_tokens.append(_clean_emphasis_token(token))\n    if _contains_emphasis_marker(processed_tokens):\n        processed_tokens = _coalesce_emphasis_text(processed_tokens)\n    processed_tokens = _merge_text_tokens(processed_tokens)\n    return processed_tokens\n\ndef _clean_emphasis_token(token: Dict[str, Any]) -> Dict[str, Any]:\n    return token\n\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    return False\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "66fa584165c3ec734c5051bec0bdf4ab0cbaf1a7b9f1b78731aeae0ef09dab71": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"not enabled\",\n    \"tokens is empty\",\n    \"max_depth is negative\",\n    \"contains emphasis marker\",\n    \"does not contain emphasis marker\"\n  ],\n  \"nominated_callables\": [\n    \"isinstance\",\n    \"len\",\n    \"list\",\n    \"dict\",\n    \"bool\",\n    \"str\",\n    \"re.findall\",\n    \"_contains_emphasis_marker\",\n    \"_coalesce_emphasis_text\",\n    \"_merge_text_tokens\"\n  ],\n  \"seam_splits\": [\n    \"Check if enabled and tokens are not empty\",\n    \"Process tokens based on their type\",\n    \"Coalesce emphasis text if necessary\",\n    \"Merge text tokens\"\n  ],\n  \"hypothesis_note\": \"The function needs to handle cases where emphasis markers are present and absent, and ensure that text tokens are merged correctly.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00296",
+      "latent://L_00295"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00296": 1.993756,
+      "latent://L_00295": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        514,
+        0.69002
+      ],
+      [
+        514,
+        1366,
+        0.670669
+      ],
+      [
+        3172,
+        3180,
+        0.69002
+      ],
+      [
+        3180,
+        3188,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 14850.6
   }
 }
