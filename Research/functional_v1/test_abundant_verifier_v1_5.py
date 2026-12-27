@@ -237,6 +237,43 @@ class TestAbundantVerifierV15(unittest.TestCase):
         self.assertIn("", cex_vals)
         self.assertIn(0, cex_vals)
 
+    def test_7_memory_guard_survives_huge_allocation_calendar_and_tabulate(self) -> None:
+        import calendar
+
+        codec_ns: dict = {}
+        exec(compile(av._TOWER_COMMON_CODEC, "<codec>", "exec"), codec_ns)
+        guarded_call = codec_ns["call_fn_with_timeout"]
+
+        # Huge spacing allocation in stdlib calendar.formatstring must raise MemoryError cleanly, NOT OOM-kill!
+        with self.assertRaises((MemoryError, OverflowError)):
+            guarded_call(
+                calendar.formatstring,
+                {"cols": ["Mon", "Tue"], "colwidth": 20, "spacing": 1 << 48},
+                timeout_s=0.5,
+                mem_headroom_mb=256,
+            )
+
+        # Tabulate-style huge '-' * width allocation must also raise MemoryError cleanly!
+        def _huge_pipe(colwidths, colaligns):
+            return "|" + "|".join("-" * w for w in colwidths) + "|"
+
+        with self.assertRaises((MemoryError, OverflowError)):
+            guarded_call(
+                _huge_pipe,
+                {"colwidths": [1 << 48], "colaligns": ["left"]},
+                timeout_s=0.5,
+                mem_headroom_mb=256,
+            )
+
+        # Verify RLIMIT_AS was cleanly restored: normal calls succeed right after!
+        ok_res = guarded_call(
+            calendar.formatstring,
+            {"cols": ["Mon", "Tue"], "colwidth": 6, "spacing": 2},
+            timeout_s=0.5,
+            mem_headroom_mb=256,
+        )
+        self.assertEqual(ok_res, " Mon    Tue  ")
+
 
 if __name__ == "__main__":
     unittest.main()

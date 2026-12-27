@@ -257,6 +257,89 @@ class TestFunctionalV15(unittest.TestCase):
             # Verify Cycle 2 Step A prompt used reframed transform_record (not reverted to args_to_key!)
             self.assertIn("def transform_record(arg_0, arg_1):", backend.prompts_seen[-1])
 
+    def test_7_callable_profiles_json_roundtrip_rcg_projection_and_prompt_brief(self) -> None:
+        """Verify callable_profiles survive run_mech.py JSON serialization, project onto RCG co-nodes, and appear in Cycle 2 brief."""
+        from Research.ported_solvers.shared_board.adapters import _profile_scope_callables
+
+        with tempfile.TemporaryDirectory() as td:
+            vault = TwoTierLatentVault(td)
+            adapter = EpistemicRCGAdapter()
+            backend = _FakeLatentBackend([])
+            pkg_id, task_id = "pkg::click", "task::measure"
+            vault.register_node(pkg_id, designation="super_node", super_node_id=None, anchor_summary="click")
+            vault.register_node(task_id, designation="node", super_node_id=pkg_id, anchor_summary="measure")
+
+            def _helper_len(x: str) -> int:
+                return len(x)
+
+            # Simulate Colab run_mech.py profiling + serializing to JSON
+            mech_board = SharedSolverBoard(
+                "demo_fn",
+                ["s"],
+                signature="def demo_fn(s):",
+                extra_namespace={"helper_len": _helper_len},
+            )
+            mech_board.add_example({"s": "abc"}, 3, origin="seed", cycle=0, solver="init")
+            mech_board.add_example({"s": "hello"}, 5, origin="seed", cycle=0, solver="init")
+            _reused, newly = _profile_scope_callables(mech_board, "mech_init", cycle=1)
+            self.assertGreaterEqual(newly, 1)
+
+            wire_json = json.dumps(mech_board.to_dict())
+            wire_dict = json.loads(wire_json)
+            self.assertGreaterEqual(len(wire_dict.get("callable_profiles") or []), 1)
+
+            # Simulate host board importing back from run_mech.py JSON -> syncing to RCG -> rendering Cycle 2 brief
+            host_board = SharedSolverBoard("demo_fn", ["s"], signature="def demo_fn(s):")
+            host_board.add_example({"s": "abc"}, 3, origin="seed", cycle=0, solver="init")
+            for cp in wire_dict["callable_profiles"]:
+                host_board.import_callable_profile(cp)
+            self.assertGreaterEqual(len(host_board.callable_profiles), 1)
+
+            bridge = RCGBoardBridge(vault, adapter)
+            counts = bridge.sync_board_to_rcg(host_board, backend, task_id=task_id, pkg_id=pkg_id, cycle=1)
+            self.assertGreater(counts["callable_profiles"], 0)
+            self.assertTrue(any(nid.startswith("callable_co::demo_fn::") for nid in vault.headers))
+
+            brief_c2 = bridge.render_rcg_prompt_brief(host_board, cycle=2)
+            self.assertIn("1-Hop Callable Behavior Profiles", brief_c2)
+            self.assertIn("helper_len", brief_c2)
+
+    def test_8_reframe_preserves_required_one_hop_imports_timegm(self) -> None:
+        """Verify AST restoration deterministically restores missing 1-hop imports (e.g. from calendar import timegm)."""
+        sig = "def parse_date(ims):"
+        doc = "Parse rfc1123 timestamps and return UTC epoch. Relevant helpers: parsedate_tz, timegm."
+        exs = [{"inputs": {"ims": "Fri, 25 Dec 2026 15:58:59 GMT"}, "output": 1798214339}]
+        _spec, meta = build_docstring_preserving_reframe(
+            fn_name="parse_date",
+            signature=sig,
+            docstring=doc,
+            param_names=["ims"],
+            examples=exs,
+            package="bottle",
+        )
+        reframed_missing_timegm = (
+            "from __future__ import annotations\n"
+            "from email.utils import parsedate_tz\n\n"
+            "def transform_record(arg_0):\n"
+            "    if not isinstance(arg_0, str):\n"
+            "        return None\n"
+            "    parsed = parsedate_tz(arg_0)\n"
+            "    if parsed is None:\n"
+            "        return None\n"
+            "    return int(timegm(parsed))\n"
+        )
+        restored = restore_reframed_code(
+            reframed_missing_timegm,
+            meta,
+            available_import_lines=["import calendar, email.utils, time", "from email.utils import parsedate_tz"],
+        )
+        self.assertIn("from calendar import timegm", restored)
+        self.assertTrue(restored.startswith("from __future__ import annotations"))
+        ns: Dict[str, Any] = {}
+        exec(compile(restored, "<test_timegm>", "exec"), ns)
+        self.assertEqual(ns["parse_date"]("Fri, 25 Dec 2026 15:58:59 GMT"), 1798214339)
+        self.assertIsNone(ns["parse_date"]("not-a-date"))
+
 
 if __name__ == "__main__":
     unittest.main()
