@@ -879,14 +879,16 @@ class LoopSynthesizerBoardAdapter:
 
         # ------------------------------------------------------------------
         # Mode B FIRST: LLM-hinted `loop_sketches` in `board.metadata`
+        # Reserve at least 45% of step budget for Mode A so LLM sketches never starve Mode A.
         # ------------------------------------------------------------------
+        mode_b_deadline = min(deadline - 0.15, t0 + max(0.6, (deadline - t0) * 0.55))
         sketches = list(board.metadata.get("loop_sketches") or [])
         falsified_negs = board.get_negative_constraints(kinds=["falsified_loop_sketch"])
         blocked_by_id = {str(nc.payload.get("sketch_id")): nc for nc in falsified_negs if nc.payload.get("sketch_id")}
         blocked_by_sig = {str(nc.payload.get("sketch_sig")): nc for nc in falsified_negs if nc.payload.get("sketch_sig")}
 
         for idx, sk in enumerate(sketches):
-            if time.monotonic() >= deadline - 0.15:
+            if time.monotonic() >= mode_b_deadline:
                 break
             if not isinstance(sk, dict):
                 continue
@@ -955,8 +957,8 @@ class LoopSynthesizerBoardAdapter:
                 board_partial_exprs,
                 obs_consts,
                 fn_name=board.fn_name,
-                max_exprs=200,
-                deadline=deadline - 0.15,
+                max_exprs=140,
+                deadline=mode_b_deadline,
             )
             pruned_by_board += enum_stats["excluded_pruned"]
             pruned_during_search += enum_stats["dedup_pruned"] + enum_stats["err_pruned"]
@@ -965,7 +967,7 @@ class LoopSynthesizerBoardAdapter:
             best_solved = 0
             sketch_evals = 0
             for body_expr in bodies:
-                if time.monotonic() >= deadline - 0.05:
+                if time.monotonic() >= mode_b_deadline:
                     break
                 cand_code = _instantiate_sketch_code(board, sk, body_expr, iterator_expr, loop_var)
                 if not cand_code:
