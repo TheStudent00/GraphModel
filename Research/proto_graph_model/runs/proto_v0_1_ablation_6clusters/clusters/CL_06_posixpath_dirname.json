@@ -1,0 +1,160 @@
+{
+  "cluster_id": "CL_06_posixpath_dirname",
+  "isolated": {
+    "dag_id": "CL_06_posixpath_dirname",
+    "enable_rcg_propagation": false,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_06_posixpath_dirname::_get_sep"
+      ],
+      [
+        "CL_06_posixpath_dirname::dirname"
+      ]
+    ],
+    "node_records": {
+      "CL_06_posixpath_dirname::_get_sep": {
+        "node_id": "CL_06_posixpath_dirname::_get_sep",
+        "name": "_get_sep",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport os\n\ndef _get_sep(path):\n    if isinstance(path, bytes):\n        return os.path.sep.encode()\n    else:\n        return os.path.sep",
+        "pool_passed": 4,
+        "pool_total": 4,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 12.183,
+        "error": ""
+      },
+      "CL_06_posixpath_dirname::dirname": {
+        "node_id": "CL_06_posixpath_dirname::dirname",
+        "name": "dirname",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport os\n\ndef dirname(p):\n    return os.path.dirname(p)",
+        "pool_passed": 120,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 11.169,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport os\n\ndef _get_sep(path):\n    if isinstance(path, bytes):\n        return os.path.sep.encode()\n    else:\n        return os.path.sep\n\ndef dirname(p):\n    return os.path.dirname(p)\n",
+    "integration_passed": 11,
+    "integration_total": 11,
+    "integration_pass_rate": 1.0,
+    "integration_full_pass": true,
+    "integration_failures": [],
+    "rcg_messages_delivered": 0,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 0,
+      "deep_loaded": 0,
+      "enabled": false,
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 27.399,
+    "alerts": []
+  },
+  "proto_graph_model": {
+    "dag_id": "CL_06_posixpath_dirname",
+    "enable_rcg_propagation": true,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_06_posixpath_dirname::_get_sep"
+      ],
+      [
+        "CL_06_posixpath_dirname::dirname"
+      ]
+    ],
+    "node_records": {
+      "CL_06_posixpath_dirname::_get_sep": {
+        "node_id": "CL_06_posixpath_dirname::_get_sep",
+        "name": "_get_sep",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport os\n\ndef _get_sep(path):\n    if isinstance(path, bytes):\n        return os.path.sep.encode()\n    else:\n        return os.path.sep",
+        "pool_passed": 120,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 10.663,
+        "error": ""
+      },
+      "CL_06_posixpath_dirname::dirname": {
+        "node_id": "CL_06_posixpath_dirname::dirname",
+        "name": "dirname",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": true,
+        "code": "from __future__ import annotations\nimport os\n\ndef dirname(p):\n    return os.path.dirname(p)",
+        "pool_passed": 120,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_06_posixpath_dirname::_get_sep"
+        ],
+        "received_callable_profiles": 2,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.502483,
+        "escalations_used": 0,
+        "elapsed_s": 8.693,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\nimport os\n\ndef _get_sep(path):\n    if isinstance(path, bytes):\n        return os.path.sep.encode()\n    else:\n        return os.path.sep\n\ndef dirname(p):\n    return os.path.dirname(p)\n",
+    "integration_passed": 11,
+    "integration_total": 11,
+    "integration_pass_rate": 1.0,
+    "integration_full_pass": true,
+    "integration_failures": [],
+    "rcg_messages_delivered": 25,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 32,
+      "deep_loaded": 8,
+      "enabled": true,
+      "beam_k": 4,
+      "bypass_ids": [
+        "CL_06_posixpath_dirname::_get_sep"
+      ],
+      "bypass_count": 1,
+      "surviving_ids": [
+        "CL_06_posixpath_dirname::dirname",
+        "CL_01_tabulate_align_header::_align_header",
+        "CL_06_posixpath_dirname::_get_sep",
+        "CL_04_bottle_html_quote::html_escape"
+      ],
+      "load_savings_pct": 75.0
+    },
+    "elapsed_s": 23.396,
+    "alerts": []
+  }
+}
