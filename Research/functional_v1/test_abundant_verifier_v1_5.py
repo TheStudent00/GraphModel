@@ -272,7 +272,7 @@ class TestAbundantVerifierV15(unittest.TestCase):
             timeout_s=0.5,
             mem_headroom_mb=256,
         )
-        self.assertEqual(ok_res, " Mon    Tue  ")
+        self.assertEqual(ok_res, calendar.formatstring(["Mon", "Tue"], 6, 2))
 
 
 if __name__ == "__main__":
