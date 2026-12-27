@@ -1,0 +1,389 @@
+{
+  "fn_id": "SS_243_stdlib_statistics_median_grouped",
+  "package": "stdlib_statistics",
+  "signature": "def median_grouped(data, interval=1.0):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 536,
+    "pool_passed": 65,
+    "pool_total": 536,
+    "balanced_pool_score": 0.114227,
+    "heldout_passed": 1,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 536,
+      "raw_gold_valid_count": 536,
+      "blind_valid_rate": 0.3829,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.7093,
+      "code_true_preview": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [float(x) for x in str(data).split('.') if x.isdigit()]\n    except ValueError:\n        raise StatisticsError('Da",
+      "code_alt_preview": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [float(x) for x in str(data).split('.') if x.isdigit()]\n    except ValueError:\n        raise StatisticsError('Da"
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 14,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 316.962
+  },
+  "final_code": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom collections import Counter\nfrom statistics import StatisticsError\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [float(x) for x in data]\n    except (ValueError, TypeError):\n        raise StatisticsError('Data must be numeric or convertible to float')\n    if not numeric_data:\n        raise StatisticsError('At least one value must be present')\n    sorted_data = sorted(numeric_data)\n    n = len(sorted_data)\n    mid = n // 2\n    if n % 2 == 1:\n        return sorted_data[mid]\n    lower_mid = sorted_data[mid - 1]\n    upper_mid = sorted_data[mid]\n    if interval == 0:\n        raise StatisticsError('Interval must not be zero')\n    lower_pos = bisect_left(sorted_data, lower_mid)\n    upper_pos = bisect_right(sorted_data, upper_mid)\n    median = lower_mid + (upper_mid - lower_mid) * (0.5 - (lower_pos - mid) / (upper_pos - lower_pos))\n    return median",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "data": "1.",
+        "interval": 1.0
+      },
+      "expected": 0.5,
+      "got": null,
+      "error": "StatisticsError: Data must be numeric or convertible to float"
+    },
+    {
+      "inputs": {
+        "data": ".2.3",
+        "interval": 1.0
+      },
+      "expected": 1.5,
+      "got": null,
+      "error": "StatisticsError: Data must be numeric or convertible to float"
+    },
+    {
+      "inputs": {
+        "data": "1.2.",
+        "interval": 1.0
+      },
+      "expected": 0.5,
+      "got": null,
+      "error": "StatisticsError: Data must be numeric or convertible to float"
+    },
+    {
+      "inputs": {
+        "data": "3.2.1",
+        "interval": 1.0
+      },
+      "expected": 1.0,
+      "got": null,
+      "error": "StatisticsError: Data must be numeric or convertible to float"
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 65,
+        "pool_total": 536,
+        "balanced_pool_score": 0.114227,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom collections import Counter\nfrom statistics import StatisticsError\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [flo",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(data, str) and '.' in data",
+          "isinstance(data, (list, tuple, set))",
+          "isinstance(data, bytes)",
+          "interval == 0",
+          "isinstance(interval, bool)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, (bool, int, float))",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "float",
+          "sorted",
+          "len",
+          "bisect_left",
+          "bisect_right",
+          "isinstance",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Convert data to numeric values"
+          },
+          {
+            "description": "Sort the numeric data"
+          },
+          {
+            "description": "Calculate the median based on the sorted data and interval"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle different types of input data and intervals, and correctly calculate the median for each case."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 536,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.9786,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 28,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 28
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 536,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom collections import Counter\n\ndef median_grouped(data, interval=1.0):\n    if isinstance(data, str):\n        try:\n            data = [float(x) for",
+        "pool_cex_added": 0
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.7093,
+        "code_true_preview": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [float(x) for x in str(data).split('.') if x.isdigit()]\n    except ValueError:\n        raise StatisticsError('Da",
+        "code_alt_preview": "from __future__ import annotations\n\ndef median_grouped(data, interval=1.0):\n    try:\n        numeric_data = [float(x) for x in str(data).split('.') if x.isdigit()]\n    except ValueError:\n        raise StatisticsError('Da"
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(data, str)",
+          "isinstance(data, (tuple, set))",
+          "isinstance(data, bytes)",
+          "isinstance(interval, (int, float))"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, (bool, int, float))",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "isinstance(data, (list, Counter))",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "float",
+          "int",
+          "str",
+          "list",
+          "tuple",
+          "set",
+          "bytes",
+          "sorted",
+          "len",
+          "bisect_left",
+          "bisect_right"
+        ],
+        "seam_splits": [
+          {
+            "description": "Parse and convert input data to a list of numbers"
+          },
+          {
+            "description": "Sort the data list"
+          },
+          {
+            "description": "Determine the median based on the sorted data and interval"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle various input types and intervals, and correctly compute the median for numeric data binned around midpoints of consecutive, fixed-width intervals."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 536,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 30.0087,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 28
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 19,
+        "pool_total": 536,
+        "balanced_pool_score": 0.040632,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport math\nfrom bisect import bisect_left, bisect_right\nfrom collections import Counter\n\ndef median_grouped(data, interval=1.0):\n    if isinstance(data, str):\n        try:\n            data = [float(x) for",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(data, str)",
+          "isinstance(data, (set, tuple))",
+          "isinstance(data, bytes)",
+          "interval == 0"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, (bool, int, float))",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "n % 2 == 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "float",
+          "list",
+          "len",
+          "bisect_left",
+          "bisect_right"
+        ],
+        "seam_splits": [
+          {
+            "description": "Parse and convert input data to a list of floats"
+          },
+          {
+            "description": "Sort the list of data points"
+          },
+          {
+            "description": "Determine the median based on the number of data points"
+          },
+          {
+            "description": "Adjust the median by half the interval if interval is not zero"
+          }
+        ],
+        "hypothesis_note": "The current implementation fails to correctly parse and convert various input types, leading to incorrect median calculations."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 536,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.9718,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 30
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 13,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 30,
+    "num_predicates": 9,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "fallback_unsolved_train",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 16,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 258,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "Fraction",
+      "Decimal",
+      "count",
+      "groupby",
+      "repeat",
+      "bisect_left",
+      "bisect_right",
+      "hypot",
+      "sqrt",
+      "fabs",
+      "exp",
+      "erf",
+      "tau",
+      "log",
+      "fsum",
+      "sumprod",
+      "isfinite",
+      "isinf",
+      "pi",
+      "cos",
+      "sin",
+      "tan",
+      "cosh",
+      "asin",
+      "atan",
+      "acos",
+      "reduce",
+      "itemgetter",
+      "Counter",
+      "namedtuple",
+      "defaultdict",
+      "StatisticsError"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 32,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          0.026667,
+          0.0,
+          1,
+          -115
+        ],
+        "round": 5,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 16,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 197.87
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  }
+}
