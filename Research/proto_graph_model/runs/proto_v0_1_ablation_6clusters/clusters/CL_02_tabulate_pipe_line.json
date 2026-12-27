@@ -1,0 +1,319 @@
+{
+  "cluster_id": "CL_02_tabulate_pipe_line",
+  "isolated": {
+    "dag_id": "CL_02_tabulate_pipe_line",
+    "enable_rcg_propagation": false,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_02_tabulate_pipe_line::_pipe_segment_with_colons"
+      ],
+      [
+        "CL_02_tabulate_pipe_line::_pipe_line_with_colons"
+      ]
+    ],
+    "node_records": {
+      "CL_02_tabulate_pipe_line::_pipe_segment_with_colons": {
+        "node_id": "CL_02_tabulate_pipe_line::_pipe_segment_with_colons",
+        "name": "_pipe_segment_with_colons",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": false,
+        "code": "from __future__ import annotations\n\ndef _pipe_segment_with_colons(align, colwidth):\n    if align is None:\n        return '-' * colwidth\n    elif align == 'left':\n        return ':' + '-' * (colwidth - 1)\n    elif align == 'right':\n        return '-' * (colwidth - 1) + ':'\n    elif align == 'center':\n        left_width = (colwidth - 1) // 2\n        right_width = colwidth - 1 - left_width\n        return ':' + '-' * left_width + ':' + '-' * right_width\n    elif align == 'decimal':\n        return '-' * (colwidth - 1) + ':'\n    else:\n        raise ValueError(f'Unsupported alignment: {align}')",
+        "pool_passed": 6,
+        "pool_total": 8,
+        "heldout_passed": 10,
+        "heldout_total": 14,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 175.822,
+        "error": ""
+      },
+      "CL_02_tabulate_pipe_line::_pipe_line_with_colons": {
+        "node_id": "CL_02_tabulate_pipe_line::_pipe_line_with_colons",
+        "name": "_pipe_line_with_colons",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": true,
+        "code": "from __future__ import annotations\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    line = '|'\n    for width, align in zip(colwidths, colaligns):\n        if align == 'left':\n            line += ':' + '-' * (width - 1) + '|'\n        elif align == 'right':\n            line += '-' * (width - 1) + ':|'\n        elif align == 'center':\n            line += ':' + '-' * (width - 2) + ':|'\n        elif align == 'decimal':\n            line += '-' * (width - 1) + ':|'\n        else:\n            line += '-' * width + '|'\n    return line",
+        "pool_passed": 105,
+        "pool_total": 120,
+        "heldout_passed": 11,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 314.521,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\ndef _pipe_segment_with_colons(align, colwidth):\n    if align is None:\n        return '-' * colwidth\n    elif align == 'left':\n        return ':' + '-' * (colwidth - 1)\n    elif align == 'right':\n        return '-' * (colwidth - 1) + ':'\n    elif align == 'center':\n        left_width = (colwidth - 1) // 2\n        right_width = colwidth - 1 - left_width\n        return ':' + '-' * left_width + ':' + '-' * right_width\n    elif align == 'decimal':\n        return '-' * (colwidth - 1) + ':'\n    else:\n        raise ValueError(f'Unsupported alignment: {align}')\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n    line = '|'\n    for width, align in zip(colwidths, colaligns):\n        if align == 'left':\n            line += ':' + '-' * (width - 1) + '|'\n        elif align == 'right':\n            line += '-' * (width - 1) + ':|'\n        elif align == 'center':\n            line += ':' + '-' * (width - 2) + ':|'\n        elif align == 'decimal':\n            line += '-' * (width - 1) + ':|'\n        else:\n            line += '-' * width + '|'\n    return line\n",
+    "integration_passed": 11,
+    "integration_total": 11,
+    "integration_pass_rate": 1.0,
+    "integration_full_pass": true,
+    "integration_failures": [],
+    "rcg_messages_delivered": 0,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 0,
+      "deep_loaded": 0,
+      "enabled": false,
+      "load_savings_pct": 0.0
+    },
+    "elapsed_s": 494.662,
+    "alerts": []
+  },
+  "proto_graph_model": {
+    "dag_id": "CL_02_tabulate_pipe_line",
+    "enable_rcg_propagation": true,
+    "lab_mode": "oracle_differential",
+    "waves": [
+      [
+        "CL_02_tabulate_pipe_line::_pipe_segment_with_colons"
+      ],
+      [
+        "CL_02_tabulate_pipe_line::_pipe_line_with_colons"
+      ]
+    ],
+    "node_records": {
+      "CL_02_tabulate_pipe_line::_pipe_segment_with_colons": {
+        "node_id": "CL_02_tabulate_pipe_line::_pipe_segment_with_colons",
+        "name": "_pipe_segment_with_colons",
+        "designation": "sub_node",
+        "wave_index": 0,
+        "solved": false,
+        "code": "from __future__ import annotations\n\ndef _pipe_segment_with_colons(align, colwidth):\n    if align is None:\n        return '-' * colwidth\n    if colwidth < 2:\n        return '-' * colwidth\n    if align == 'left':\n        return ':' + '-' * (colwidth - 1)\n    elif align == 'right':\n        return '-' * (colwidth - 1) + ':'\n    elif align == 'center':\n        left_width = (colwidth - 1) // 2\n        right_width = colwidth - 1 - left_width\n        return ':' + '-' * left_width + '-' * right_width + ':'\n    elif align == 'decimal':\n        return '-' * (colwidth - 1) + ':'\n    else:\n        return '-' * colwidth",
+        "pool_passed": 100,
+        "pool_total": 117,
+        "heldout_passed": 10,
+        "heldout_total": 14,
+        "winning_source": "llm_step_a_c1",
+        "propagated_context_used": false,
+        "received_sub_nodes": [],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 151.518,
+        "error": ""
+      },
+      "CL_02_tabulate_pipe_line::_pipe_line_with_colons": {
+        "node_id": "CL_02_tabulate_pipe_line::_pipe_line_with_colons",
+        "name": "_pipe_line_with_colons",
+        "designation": "super_node",
+        "wave_index": 1,
+        "solved": false,
+        "code": "from __future__ import annotations\n\ndef _pipe_segment_with_colons(width: int, align: str | None) -> str:\n    if align == 'left':\n        return f\"|:{'-' * (width - 1)}\"\n    elif align == 'right':\n        return f\"|{'-' * (width - 1)}:|\"\n    elif align == 'center' or align == 'decimal':\n        return f\"|:{'-' * (width - 2)}:|\"\n    else:\n        return f\"|{'-' * width}|\"\n\ndef _pipe_line_with_colons(colwidths: list[int], colaligns: list[str | None]) -> str:\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(colwidths, colaligns)]\n    return ''.join(segments)",
+        "pool_passed": 33,
+        "pool_total": 120,
+        "heldout_passed": 2,
+        "heldout_total": 11,
+        "winning_source": "llm_step_a_c2",
+        "propagated_context_used": true,
+        "received_sub_nodes": [
+          "CL_02_tabulate_pipe_line::_pipe_segment_with_colons"
+        ],
+        "received_callable_profiles": 0,
+        "received_negatives": 0,
+        "kv_attention_gain": 0.446287,
+        "escalations_used": 0,
+        "elapsed_s": 364.449,
+        "error": ""
+      }
+    },
+    "assembled_module_code": "from __future__ import annotations\n\ndef _pipe_segment_with_colons(align, colwidth):\n    if align is None:\n        return '-' * colwidth\n    if colwidth < 2:\n        return '-' * colwidth\n    if align == 'left':\n        return ':' + '-' * (colwidth - 1)\n    elif align == 'right':\n        return '-' * (colwidth - 1) + ':'\n    elif align == 'center':\n        left_width = (colwidth - 1) // 2\n        right_width = colwidth - 1 - left_width\n        return ':' + '-' * left_width + '-' * right_width + ':'\n    elif align == 'decimal':\n        return '-' * (colwidth - 1) + ':'\n    else:\n        return '-' * colwidth\n\ndef _pipe_line_with_colons(colwidths: list[int], colaligns: list[str | None]) -> str:\n    segments = [_pipe_segment_with_colons(width, align) for width, align in zip(colwidths, colaligns)]\n    return ''.join(segments)\n",
+    "integration_passed": 0,
+    "integration_total": 11,
+    "integration_pass_rate": 0.0,
+    "integration_full_pass": false,
+    "integration_failures": [
+      {
+        "case_idx": 0,
+        "inputs": {
+          "colwidths": [
+            5
+          ],
+          "colaligns": [
+            "left"
+          ]
+        },
+        "expected": "|:----|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 1,
+        "inputs": {
+          "colwidths": [
+            5
+          ],
+          "colaligns": [
+            "center"
+          ]
+        },
+        "expected": "|:---:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 2,
+        "inputs": {
+          "colwidths": [
+            5
+          ],
+          "colaligns": [
+            null
+          ]
+        },
+        "expected": "|-----|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'NoneType' and 'int'"
+      },
+      {
+        "case_idx": 3,
+        "inputs": {
+          "colwidths": [
+            8,
+            4,
+            6
+          ],
+          "colaligns": [
+            "right",
+            "left",
+            "center"
+          ]
+        },
+        "expected": "|-------:|:---|:----:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 4,
+        "inputs": {
+          "colwidths": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "colaligns": [
+            "left",
+            "right",
+            "center",
+            "decimal"
+          ]
+        },
+        "expected": "|:--|--:|:-:|--:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 5,
+        "inputs": {
+          "colwidths": [
+            10,
+            2
+          ],
+          "colaligns": [
+            "decimal",
+            "right"
+          ]
+        },
+        "expected": "|---------:|-:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 6,
+        "inputs": {
+          "colwidths": [
+            4,
+            5
+          ],
+          "colaligns": [
+            null,
+            null
+          ]
+        },
+        "expected": "|----|-----|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'NoneType' and 'int'"
+      },
+      {
+        "case_idx": 7,
+        "inputs": {
+          "colwidths": [
+            7,
+            7
+          ],
+          "colaligns": [
+            "center",
+            "center"
+          ]
+        },
+        "expected": "|:-----:|:-----:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 8,
+        "inputs": {
+          "colwidths": [
+            2,
+            3,
+            4
+          ],
+          "colaligns": [
+            "right",
+            null,
+            "left"
+          ]
+        },
+        "expected": "|-:|---|:---|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "case_idx": 9,
+        "inputs": {
+          "colwidths": [
+            9
+          ],
+          "colaligns": [
+            "decimal"
+          ]
+        },
+        "expected": "|--------:|",
+        "got": null,
+        "error": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      }
+    ],
+    "rcg_messages_delivered": 16,
+    "pyramid_zoom_stats": {
+      "headers_scanned": 12,
+      "deep_loaded": 8,
+      "enabled": true,
+      "beam_k": 4,
+      "bypass_ids": [],
+      "bypass_count": 0,
+      "surviving_ids": [
+        "CL_02_tabulate_pipe_line::_pipe_segment_with_colons",
+        "CL_02_tabulate_pipe_line::_pipe_line_with_colons",
+        "CL_01_tabulate_align_header::_padleft",
+        "CL_01_tabulate_align_header::_padright"
+      ],
+      "load_savings_pct": 33.33
+    },
+    "elapsed_s": 519.788,
+    "alerts": []
+  }
+}
