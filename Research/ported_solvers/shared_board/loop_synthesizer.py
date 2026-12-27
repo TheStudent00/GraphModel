@@ -120,28 +120,38 @@ def _extract_observed_consts(examples: Sequence[Dict[str, Any]]) -> List[Any]:
             seen.add(key)
             consts.append(v)
 
-    def _walk(v: Any, depth: int = 0) -> None:
+    def _walk_chars(v: Any, depth: int = 0) -> None:
+        if depth > 2:
+            return
+        if isinstance(v, str):
+            for ch in v:
+                if ch in ":-|,=_/ ":
+                    _add(ch)
+        elif isinstance(v, (list, tuple)):
+            for item in v[:8]:
+                _walk_chars(item, depth + 1)
+
+    def _walk_vals(v: Any, depth: int = 0) -> None:
         if depth > 2:
             return
         if type(v) is int and -20 <= v <= 200:
             _add(v)
-        elif isinstance(v, str):
-            if len(v) <= 12:
-                _add(v)
-            for ch in v:
-                if ch in " :-|,=_/\n":
-                    _add(ch)
+        elif isinstance(v, str) and len(v) <= 12:
+            _add(v)
         elif isinstance(v, (list, tuple)):
             for item in v[:8]:
-                _walk(item, depth + 1)
+                _walk_vals(item, depth + 1)
 
+    # Prioritize 1-char delimiter/space symbols appearing in expected outputs FIRST
     for ex in examples[:8]:
-        _walk(ex.get("output"))
-    for ex in examples[:8]:
-        for val in (ex.get("inputs") or {}).values():
-            _walk(val)
+        _walk_chars(ex.get("output"))
     for c in _UNIVERSAL_CONSTS:
         _add(c)
+    for ex in examples[:8]:
+        _walk_vals(ex.get("output"))
+    for ex in examples[:8]:
+        for val in (ex.get("inputs") or {}).values():
+            _walk_vals(val)
     return consts
 
 
@@ -208,7 +218,7 @@ def _enumerate_body_exprs(
         if names.issubset(allowed_names) and (names & (set(elem_vars) | set(extra_params))):
             _try_add(pe, is_const=False)
     for c in observed_consts:
-        if len(kept) >= max(24, max_exprs // 4):
+        if len(kept) >= max(16, max_exprs // 6):
             break
         if c is None or isinstance(c, (int, str)) and (not isinstance(c, str) or len(c) <= 12):
             _try_add(repr(c), is_const=True)
@@ -261,9 +271,9 @@ def _enumerate_body_exprs(
         for e, _ in d0_vars[:4]:
             _try_add(f"{cname}({e})")
 
-    # Reserve up to ~32 slots for ternary at the end if splitting predicates exist
-    ternary_reserve = min(32, max(16, max_exprs // 4))
-    bin_cap = max(len(kept) + 8, max_exprs - ternary_reserve)
+    # Reserve up to ~28 slots for ternary at the end if splitting predicates exist
+    ternary_reserve = min(28, max(16, max_exprs // 4))
+    bin_cap = max(len(kept) + 24, max_exprs - ternary_reserve)
 
     # Depth 1-2: string repetition, alignment, concat, arithmetic
     str_items = [(e, vs, ic) for e, vs, ic in kept if all(isinstance(v, str) for v in vs)]
@@ -274,16 +284,21 @@ def _enumerate_body_exprs(
     int_nonconst = [(e, vs) for e, vs, ic in int_items if not ic and all(0 <= abs(v) <= 500 for v in vs)]
     int_widths = int_nonconst + [(e, vs) for e, vs, ic in int_items if ic and all(1 <= v <= 20 for v in vs)]
 
-    # String repetition `s * n` and `s * max(0, n - k)` (prioritize chars like '-'/' ' appearing repeated)
-    short_str_consts = [(e, vs) for e, vs, ic in str_items if ic and all(1 <= len(v) <= 2 for v in vs)]
+    # String repetition `s * n` and `s * max(0, n - k)` (only punctuation/space chars!)
+    short_str_consts = [
+        (e, vs) for e, vs, ic in str_items
+        if ic and all(len(v) == 1 and v in ":-|,=_/ *" for v in vs)
+    ]
+    if not short_str_consts:
+        short_str_consts = [(e, vs) for e, vs, ic in str_items if ic and all(1 <= len(v) <= 2 for v in vs)]
     rep_chars_order = sorted(
         short_str_consts,
         key=lambda item: (0 if item[1][0] in ("-", " ", "_", "=", "*") else 1),
     )
     rep_added: List[Tuple[str, List[Any], bool]] = []
-    for s_e, _ in rep_chars_order[:6]:
-        for n_e, _n_vs in int_nonconst[:4]:
-            if len(kept) >= bin_cap or len(rep_added) >= 18:
+    for s_e, _ in rep_chars_order[:4]:
+        for n_e, _n_vs in int_nonconst[:3]:
+            if len(kept) >= bin_cap or len(rep_added) >= 12:
                 break
             for pat in (f"({s_e} * {n_e})", f"({s_e} * max(0, {n_e} - 1))", f"({s_e} * max(0, {n_e} - 2))"):
                 res = _try_add(pat)
@@ -293,9 +308,9 @@ def _enumerate_body_exprs(
     # String alignment methods (capped so concat & arithmetic always get budget)
     str_nonconst = [(e, vs) for e, vs, ic in str_items if not ic]
     align_count = 0
-    for s_e, _ in str_nonconst[:4]:
-        for w_e, _ in int_widths[:3]:
-            if len(kept) >= bin_cap or align_count >= 16:
+    for s_e, _ in str_nonconst[:3]:
+        for w_e, _ in int_widths[:2]:
+            if len(kept) >= bin_cap or align_count >= 12:
                 break
             for pat in (
                 f"{s_e}.center({w_e})",
@@ -320,32 +335,34 @@ def _enumerate_body_exprs(
     ][:5] or [":", "-", " ", "=", "_"]
 
     concat_added: List[Tuple[str, List[Any], bool]] = []
-    # 1. Short constant + rep_added (e.g. ':' + '-' * max(0, w - 1)) first so ternary sees them!
-    for a_e, _, _ in rep_added[:8]:
-        for c_e, _ in short_str_consts[:4]:
-            if len(kept) >= bin_cap or len(concat_added) >= 18:
-                break
-            for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
-                res = _try_add(pat)
-                if res is not None:
-                    concat_added.append(res)
-
-    # 2. Dynamic + dynamic (prioritizing distinct primary vars like a + ':' + str(b))
-    for i, (a_e, _) in enumerate(str_dyn_prio[:6]):
-        for j, (b_e, _) in enumerate(str_dyn_prio[:6]):
+    # 1. Dynamic + dynamic (prioritizing distinct primary vars like a + ':' + str(b))
+    for i, (a_e, _) in enumerate(str_dyn_prio[:5]):
+        for j, (b_e, _) in enumerate(str_dyn_prio[:5]):
             if i == j:
                 continue
-            if len(kept) >= bin_cap or len(concat_added) >= 34:
+            if len(kept) >= bin_cap or len(concat_added) >= 18:
                 break
             res = _try_add(f"({a_e} + {b_e})")
             if res is not None:
                 concat_added.append(res)
             for sep in obs_seps[:4]:
-                if len(kept) >= bin_cap or len(concat_added) >= 34:
+                if len(kept) >= bin_cap or len(concat_added) >= 18:
                     break
                 res2 = _try_add(f"({a_e} + {sep!r} + {b_e})")
                 if res2 is not None:
                     concat_added.append(res2)
+
+    # 2. Short constant + rep_added (e.g. ':' + '-' * max(0, w - 1))
+    rep_concat_added: List[Tuple[str, List[Any], bool]] = []
+    for a_e, _, _ in rep_added[:6]:
+        for c_e, _ in short_str_consts[:3]:
+            if len(kept) >= bin_cap or len(rep_concat_added) >= 16:
+                break
+            for pat in (f"({c_e} + {a_e})", f"({a_e} + {c_e})"):
+                res = _try_add(pat)
+                if res is not None:
+                    rep_concat_added.append(res)
+                    concat_added.append(res)
 
     # 3. Short constant + dynamic primary & chained const
     for a_e, _ in str_dyn_prio[:4]:
@@ -356,11 +373,13 @@ def _enumerate_body_exprs(
                 res = _try_add(pat)
                 if res is not None:
                     concat_added.append(res)
-    for a_e, _, _ in concat_added[:8]:
-        for c_e, _ in short_str_consts[:3]:
+    for a_e, _, _ in rep_concat_added[:8]:
+        for c_e, _ in short_str_consts[:2]:
             if len(kept) >= bin_cap or len(concat_added) >= 44:
                 break
-            _try_add(f"({a_e} + {c_e})")
+            res = _try_add(f"({a_e} + {c_e})")
+            if res is not None:
+                rep_concat_added.append(res)
 
     # Arithmetic on numeric expressions
     num_nonconst = [(e, vs) for e, vs, ic in num_items if not ic]
@@ -401,10 +420,20 @@ def _enumerate_body_exprs(
                 conds.append(p_expr)
 
     if conds:
-        str_tern_pool = [e for e, _, _ in concat_added[:8] + rep_added[:6]] + [
-            e for e, vs, ic in kept if not ic and e not in {x for x, _, _ in concat_added + rep_added}
-            and all(isinstance(v, str) for v in vs)
-        ][:4] + [e for e, _ in short_str_consts[:3]]
+        tern_seed = rep_concat_added[:12] + concat_added[:6] + rep_added[:6]
+        seen_t: Set[str] = set()
+        str_tern_pool: List[str] = []
+        for e, _, _ in tern_seed:
+            if e not in seen_t:
+                seen_t.add(e)
+                str_tern_pool.append(e)
+        for e, vs, ic in kept:
+            if not ic and e not in seen_t and all(isinstance(v, str) for v in vs):
+                seen_t.add(e)
+                str_tern_pool.append(e)
+                if len(str_tern_pool) >= 16:
+                    break
+        str_tern_pool.extend([e for e, _ in short_str_consts[:2] if e not in seen_t])
         num_tern_pool = [e for e, _ in num_nonconst[:6]] + [
             e for e, _, ic in num_items if ic
         ][:3]
