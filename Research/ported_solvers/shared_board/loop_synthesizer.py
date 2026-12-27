@@ -637,7 +637,7 @@ def _candidate_seps(examples: Sequence[Dict[str, Any]], extra_params: Sequence[s
         vals = [ex["inputs"].get(p) for ex in examples]
         if all(isinstance(v, str) for v in vals):
             _add(p)
-        elif all(_is_int_nonbool(v) and 0 <= v <= 16 for v in vals):
+        elif all(isinstance(v, int) for v in vals) and any(_is_int_nonbool(v) for v in vals):
             _add(f"(' ' * {p})")
 
     outputs = [str(ex["output"]) for ex in examples if isinstance(ex.get("output"), str)]
@@ -663,8 +663,8 @@ class LoopSynthesizerBoardAdapter:
         prim_iters: List[str] = []
         for p in board.param_names:
             vals = [ex["inputs"].get(p) for ex in examples]
-            if all(isinstance(v, (list, tuple, str)) for v in vals) and any(
-                isinstance(v, (list, tuple)) and len(v) > 0 for v in vals
+            if all(isinstance(v, (list, tuple, str, dict, set, frozenset)) for v in vals) and any(
+                isinstance(v, (list, tuple, dict, set, frozenset)) and len(v) > 0 for v in vals
             ):
                 prim_iters.append(p)
 
