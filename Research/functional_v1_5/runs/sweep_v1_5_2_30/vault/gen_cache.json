@@ -146777,5 +146777,101 @@
       ]
     ],
     "elapsed_ms": 20874.72
+  },
+  "c2ff6b028fd36a02de0922d3d4778066fe84de7ad9fb2ebdf17fe4f4869b55e1": {
+    "text": "```python\nfrom __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_filename = temp_file.name\n            if isinstance(text, str):\n                temp_file.write(text.encode('utf-8'))\n            else:\n                temp_file.write(text)\n    if editor is None:\n        editor = os.environ.get('EDITOR', 'nano')\n    env = {**os.environ, **(env or {})}\n    try:\n        subprocess.run([editor, temp_filename], env=env, check=True)\n    except subprocess.CalledProcessError:\n        if require_save:\n            return None\n    with open(temp_filename, 'rb') as file:\n        edited_content = file.read()\n    os.remove(temp_filename)\n    if isinstance(text, str):\n        return edited_content.decode('utf-8')\n    elif isinstance(text, bytes):\n        return edited_content\n    elif isinstance(text, bytearray):\n        return bytearray(edited_content)\n    else:\n        return None\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00226",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225",
+      "latent://L_00227"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00226": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673,
+      "latent://L_00227": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        564,
+        0.69002
+      ],
+      [
+        564,
+        704,
+        0.69002
+      ],
+      [
+        704,
+        1158,
+        0.670669
+      ],
+      [
+        1158,
+        1186,
+        0.58538
+      ],
+      [
+        1186,
+        1216,
+        0.58538
+      ],
+      [
+        1216,
+        1249,
+        0.58538
+      ],
+      [
+        3245,
+        3253,
+        0.69002
+      ],
+      [
+        3253,
+        3261,
+        0.69002
+      ],
+      [
+        3261,
+        3269,
+        0.670669
+      ],
+      [
+        3269,
+        3277,
+        0.58538
+      ],
+      [
+        3277,
+        3285,
+        0.58538
+      ],
+      [
+        3285,
+        3293,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 25532.1,
+    "code": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_filename = temp_file.name\n            if isinstance(text, str):\n                temp_file.write(text.encode('utf-8'))\n            else:\n                temp_file.write(text)\n    if editor is None:\n        editor = os.environ.get('EDITOR', 'nano')\n    env = {**os.environ, **(env or {})}\n    try:\n        subprocess.run([editor, temp_filename], env=env, check=True)\n    except subprocess.CalledProcessError:\n        if require_save:\n            return None\n    with open(temp_filename, 'rb') as file:\n        edited_content = file.read()\n    os.remove(temp_filename)\n    if isinstance(text, str):\n        return edited_content.decode('utf-8')\n    elif isinstance(text, bytes):\n        return edited_content\n    elif isinstance(text, bytearray):\n        return bytearray(edited_content)\n    else:\n        return None",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
