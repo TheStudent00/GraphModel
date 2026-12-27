@@ -18,12 +18,81 @@ Every export and import is appended to `handoff_ledger` for 100% auditable coord
 from __future__ import annotations
 
 import ast
+import contextlib
 import dataclasses
 import hashlib
+import io
 import json
 import math
+import sys
 import time
+import warnings
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+
+_BLOCKED_INTERACTIVE_CALLABLES: Set[str] = {
+    "input",
+    "breakpoint",
+    "getchar",
+    "pause",
+    "prompt",
+    "confirm",
+    "launch",
+    "echo_via_pager",
+    "progressbar",
+    "edit",
+    "edit_file",
+    "system",
+    "popen",
+    "Popen",
+    "call",
+    "check_call",
+    "check_output",
+    "open_new",
+    "open_new_tab",
+    "startfile",
+    "getpass",
+    "interact",
+    "exit",
+    "quit",
+}
+
+
+def _expr_uses_blocked_interactive(expr_python: str) -> bool:
+    """Return True if an expression calls known interactive TTY/editor/subprocess functions."""
+    try:
+        tree = ast.parse(expr_python, mode="eval")
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            if isinstance(fn, ast.Name) and fn.id in _BLOCKED_INTERACTIVE_CALLABLES:
+                return True
+            if isinstance(fn, ast.Attribute) and fn.attr in _BLOCKED_INTERACTIVE_CALLABLES:
+                return True
+    return False
+
+
+def _callable_is_blocked_interactive(callable_name: str, fn: Any) -> bool:
+    leaf = str(callable_name or "").rsplit(".", 1)[-1]
+    fn_name = getattr(fn, "__name__", "")
+    return leaf in _BLOCKED_INTERACTIVE_CALLABLES or fn_name in _BLOCKED_INTERACTIVE_CALLABLES
+
+
+@contextlib.contextmanager
+def _quiet_nonblocking_stdio():
+    """Prevent evaluated expressions or profiled callables from blocking on TTY stdin or spamming stdout/stderr."""
+    old_in = sys.stdin
+    sink_out = io.StringIO()
+    sink_err = io.StringIO()
+    try:
+        sys.stdin = io.StringIO("")
+        with warnings.catch_warnings(), contextlib.redirect_stdout(sink_out), contextlib.redirect_stderr(sink_err):
+            warnings.simplefilter("ignore")
+            yield
+    finally:
+        sys.stdin = old_in
 
 
 def canon_json_val(v: Any) -> Any:
@@ -468,6 +537,8 @@ class SharedSolverBoard:
         n = len(self.verified_examples)
         if n == 0:
             return 0, 0, [], "any"
+        if _expr_uses_blocked_interactive(expr_python):
+            return 0, 0, [{"__exc__": "BlockedInteractiveCallable"}] * n, "error"
         try:
             code_obj = compile(expr_python, "<board_expr>", "eval")
         except SyntaxError:
@@ -477,18 +548,19 @@ class SharedSolverBoard:
         solved = 0
         outs: List[Any] = []
         ret_types: Set[str] = set()
-        for idx, ex in enumerate(self.verified_examples):
-            env = dict(self.live_namespace)
-            env.update(ex["inputs"])
-            try:
-                val = eval(code_obj, env)
-                ret_types.add(runtime_type_name(val))
-                outs.append(canon_json_val(val))
-                if values_match(val, ex["output"]):
-                    mask |= 1 << idx
-                    solved += 1
-            except Exception as exc:
-                outs.append({"__exc__": type(exc).__name__})
+        with _quiet_nonblocking_stdio():
+            for idx, ex in enumerate(self.verified_examples):
+                env = dict(self.live_namespace)
+                env.update(ex["inputs"])
+                try:
+                    val = eval(code_obj, env)
+                    ret_types.add(runtime_type_name(val))
+                    outs.append(canon_json_val(val))
+                    if values_match(val, ex["output"]):
+                        mask |= 1 << idx
+                        solved += 1
+                except Exception as exc:
+                    outs.append({"__exc__": type(exc).__name__})
         rt = next(iter(ret_types)) if len(ret_types) == 1 else "any"
         return mask, solved, outs, rt
 
@@ -613,23 +685,26 @@ class SharedSolverBoard:
     # -- Separating Predicates ---------------------------------------------
 
     def evaluate_predicate(self, pred_expr: str) -> Tuple[int, int]:
+        if _expr_uses_blocked_interactive(pred_expr):
+            return 0, 0
         try:
             code_obj = compile(pred_expr, "<board_pred>", "eval")
         except SyntaxError:
             return 0, 0
         t_mask = 0
         f_mask = 0
-        for idx, ex in enumerate(self.verified_examples):
-            env = dict(self.live_namespace)
-            env.update(ex["inputs"])
-            try:
-                res = bool(eval(code_obj, env))
-                if res:
-                    t_mask |= 1 << idx
-                else:
-                    f_mask |= 1 << idx
-            except Exception:
-                return 0, 0
+        with _quiet_nonblocking_stdio():
+            for idx, ex in enumerate(self.verified_examples):
+                env = dict(self.live_namespace)
+                env.update(ex["inputs"])
+                try:
+                    res = bool(eval(code_obj, env))
+                    if res:
+                        t_mask |= 1 << idx
+                    else:
+                        f_mask |= 1 << idx
+                except Exception:
+                    return 0, 0
         return t_mask, f_mask
 
     def export_predicate(self, expr_python: str, source_solver: str, cycle: int) -> Optional[PredicateRecord]:
@@ -692,20 +767,25 @@ class SharedSolverBoard:
 
         val_to_expected: Dict[str, Set[str]] = {}
         ok_keys: List[str] = []
-        for ex in self.verified_examples:
-            args = [ex["inputs"].get(self.param_names[p]) for p in arg_positions if p < len(self.param_names)]
-            try:
-                out = fn(*args)
-                ret_types.add(runtime_type_name(out))
-                c_out = canon_json_val(out)
-                obs_outs.append(c_out)
-                ok_k = json.dumps(c_out, sort_keys=True)
-                exp_k = json.dumps(canon_json_val(ex["output"]), sort_keys=True)
-                ok_keys.append(ok_k)
-                val_to_expected.setdefault(ok_k, set()).add(exp_k)
-            except Exception as exc:
-                err_types.add(type(exc).__name__)
-                obs_outs.append({"__exc__": type(exc).__name__})
+        if _callable_is_blocked_interactive(callable_name, fn):
+            err_types.add("BlockedInteractiveCallable")
+            obs_outs = [{"__exc__": "BlockedInteractiveCallable"} for _ in self.verified_examples]
+        else:
+            with _quiet_nonblocking_stdio():
+                for ex in self.verified_examples:
+                    args = [ex["inputs"].get(self.param_names[p]) for p in arg_positions if p < len(self.param_names)]
+                    try:
+                        out = fn(*args)
+                        ret_types.add(runtime_type_name(out))
+                        c_out = canon_json_val(out)
+                        obs_outs.append(c_out)
+                        ok_k = json.dumps(c_out, sort_keys=True)
+                        exp_k = json.dumps(canon_json_val(ex["output"]), sort_keys=True)
+                        ok_keys.append(ok_k)
+                        val_to_expected.setdefault(ok_k, set()).add(exp_k)
+                    except Exception as exc:
+                        err_types.add(type(exc).__name__)
+                        obs_outs.append({"__exc__": type(exc).__name__})
 
         constant = len(set(ok_keys)) <= 1 and len(ok_keys) >= 2
         rt = next(iter(ret_types)) if len(ret_types) == 1 else ("error" if not ret_types else "any")
