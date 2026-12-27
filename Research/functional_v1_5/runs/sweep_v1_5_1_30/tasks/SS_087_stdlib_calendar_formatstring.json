@@ -1,0 +1,392 @@
+{
+  "fn_id": "SS_087_stdlib_calendar_formatstring",
+  "package": "stdlib_calendar",
+  "signature": "def formatstring(cols, colwidth=_colwidth, spacing=_spacing):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_reframed_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 614,
+    "pool_passed": 129,
+    "pool_total": 614,
+    "balanced_pool_score": 0.123162,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 614
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    if not isinstance(cols, list):\n        cols = [str(cols)]\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' '",
+      "code_alt_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    if not isinstance(cols, list):\n        cols = [str(cols)]\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' '"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 5,
+    "vault_cache_hits": 7,
+    "vault_cache_misses": 0,
+    "elapsed_s": 349.823
+  },
+  "final_code": "from __future__ import annotations\n\ndef formatstring(cols, colwidth, spacing):\n    if not isinstance(cols, list):\n        return str(cols)\n    formatted_strings = [s.center(colwidth) for s in cols]\n    return ' '.join(formatted_strings)",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "cols": [
+          "26 27 28 29 30 31   ",
+          "23 24 25 26 27 28 29",
+          "29 30 31            "
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": "26 27 28 29 30 31         23 24 25 26 27 28 29      29 30 31            ",
+      "got": "26 27 28 29 30 31    23 24 25 26 27 28 29 29 30 31            ",
+      "error": null
+    },
+    {
+      "inputs": {
+        "cols": [
+          "          1  2  3  4",
+          "                1  2",
+          "    1  2  3  4  5  6"
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": "          1  2  3  4                      1  2          1  2  3  4  5  6",
+      "got": "          1  2  3  4                 1  2     1  2  3  4  5  6",
+      "error": null
+    },
+    {
+      "inputs": {
+        "cols": [
+          " 5  6  7  8  9 10 11",
+          " 3  4  5  6  7  8  9",
+          " 7  8  9 10 11 12 13"
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": " 5  6  7  8  9 10 11       3  4  5  6  7  8  9       7  8  9 10 11 12 13",
+      "got": " 5  6  7  8  9 10 11  3  4  5  6  7  8  9  7  8  9 10 11 12 13",
+      "error": null
+    },
+    {
+      "inputs": {
+        "cols": [
+          "12 13 14 15 16 17 18",
+          "10 11 12 13 14 15 16",
+          "14 15 16 17 18 19 20"
+        ],
+        "colwidth": 20,
+        "spacing": 6
+      },
+      "expected": "12 13 14 15 16 17 18      10 11 12 13 14 15 16      14 15 16 17 18 19 20",
+      "got": "12 13 14 15 16 17 18 10 11 12 13 14 15 16 14 15 16 17 18 19 20",
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    if not isinstance(cols, list):\n        cols = [str(cols)]\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' ' * spacing.join(form",
+        "pool_cex_added": 2
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 1.0,
+        "code_true_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    if not isinstance(cols, list):\n        cols = [str(cols)]\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' '",
+        "code_alt_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth=20, spacing=6):\n    if not isinstance(cols, list):\n        cols = [str(cols)]\n    formatted_cols = [col.center(colwidth) for col in cols]\n    return ' '"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0, arg_1, arg_2):",
+        "pool_passed": 129,
+        "pool_total": 614,
+        "balanced_pool_score": 0.123162,
+        "restored_code_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth, spacing):\n    if not isinstance(cols, list):\n        return str(cols)\n    formatted_strings = [s.center(colwidth) for s in cols]\n    return ' '.join(formatted_strings)"
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(cols, list)",
+          "isinstance(colwidth, int)",
+          "spacing >= 0",
+          "cols != []"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(spacing, int)",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "colwidth > 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "list",
+          "tuple",
+          "type",
+          "math.isnan",
+          "len",
+          "max",
+          "min"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if cols is a list"
+          },
+          {
+            "description": "Center each string in cols within colwidth"
+          },
+          {
+            "description": "Join the centered strings with spacing"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle non-list inputs correctly and does not account for negative colwidth or spacing values."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 24.7933,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 4,
+          "neg_co_nodes": 2,
+          "callable_profiles": 1
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 4,
+        "board_callable_profiles": 2
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth, spacing):\n    if not isinstance(cols, list):\n        return str(cols)\n    joined_string = ' '.join(cols)\n    centered_string = joined_string.center(colwidth)\n    return ce",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(cols, list)",
+          "spacing >= 0",
+          "len(cols) > 0"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "colwidth > 0",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "len"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if cols is a list"
+          },
+          {
+            "description": "Join the elements of cols into a single string"
+          },
+          {
+            "description": "Center the joined string within the specified colwidth"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle cases where cols is not a list and return the string representation of cols. It also needs to ensure that colwidth and spacing are non-negative and that cols is not empty before attempting to join and center the strings."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 26.1468,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 4,
+        "board_callable_profiles": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef formatstring(cols, colwidth, spacing):\n    if not isinstance(cols, list):\n        return str(cols)\n    joined_string = ' '.join(cols)\n    centered_string = joined_string.center(colwidth)\n    return ce",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(cols, list)",
+          "spacing > 0",
+          "isinstance(colwidth, int)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "colwidth > 0",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "isinstance(spacing, int)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "len",
+          "max",
+          "min",
+          "abs",
+          "round"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if cols is a list"
+          },
+          {
+            "description": "Join the elements of cols into a single string"
+          },
+          {
+            "description": "Center the joined string within the specified colwidth"
+          }
+        ],
+        "hypothesis_note": "The function currently fails to handle cases where cols is not a list and does not properly format the string when colwidth or spacing is not positive."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 614,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.5477,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 4,
+        "board_negative_constraints": 4,
+        "board_callable_profiles": 2
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 13,
+    "num_partial_terms": 4,
+    "num_negative_constraints": 4,
+    "num_predicates": 6,
+    "num_callable_profiles": 2
+  },
+  "v1_5_1_origin": "rerun_v1_5_1",
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "missing_helper_or_attr_error"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 0,
+    "verifier_pool_size": 4,
+    "verifier_pool_distinct_outputs": 4,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 0,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.0,
+          0.0,
+          1,
+          -32
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 0,
+        "pool_total": 4
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 109.89
+  },
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "fatal_error",
+    "winning_cycle": 0,
+    "cycles_run": 0,
+    "verifier_pool_size": 0,
+    "pool_passed": 0,
+    "pool_total": 0,
+    "balanced_pool_score": 0.0,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "reframe_triggered": false,
+    "elapsed_s": 0.0
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  }
+}
