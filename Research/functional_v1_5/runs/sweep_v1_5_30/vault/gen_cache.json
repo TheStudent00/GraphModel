@@ -569,5 +569,53 @@
       ]
     ],
     "elapsed_ms": 11001.46
+  },
+  "fb0c61290ee013d219fd74eb7edb61a76ed711e49518f929d6029a6e5cdfab12": {
+    "text": "```python\nfrom __future__ import annotations\nimport collections.abc as cabc\nfrom contextlib import contextmanager\nfrom gettext import gettext as _\nimport typing as t\n\ndef term_len(x: str) -> int:\n    return len(x)\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    for row in rows:\n        if not row:\n            max_lengths.append(0)\n            continue\n        max_lengths.append(max((term_len(item) for item in row)))\n    return tuple(max_lengths)\n```",
+    "latent_ids_used": [
+      "latent://L_00280",
+      "latent://L_00279"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00280": 1.993756,
+      "latent://L_00279": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        317,
+        0.69002
+      ],
+      [
+        317,
+        575,
+        0.670669
+      ],
+      [
+        1114,
+        1122,
+        0.69002
+      ],
+      [
+        1122,
+        1130,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 10765.09,
+    "code": "from __future__ import annotations\nimport collections.abc as cabc\nfrom contextlib import contextmanager\nfrom gettext import gettext as _\nimport typing as t\n\ndef term_len(x: str) -> int:\n    return len(x)\n\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:\n    if not rows:\n        return ()\n    max_lengths = []\n    for row in rows:\n        if not row:\n            max_lengths.append(0)\n            continue\n        max_lengths.append(max((term_len(item) for item in row)))\n    return tuple(max_lengths)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
