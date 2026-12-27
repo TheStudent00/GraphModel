@@ -652,6 +652,162 @@ class TestFunctionalV15(unittest.TestCase):
             self.assertEqual(len(r_solved), 16)
             self.assertEqual(len(r_inc), 14)
 
+    def test_13_refuted_sketch_renewal_prompt_flatline_early_stop_and_tasks_cli(self) -> None:
+        """Verify: (a) Step B prompt explicitly surfaces refuted loop_sketches and asks for different outlines;
+        (b) orchestrator early-stops cleanly (`frontier_flatlined`) after 2 flat cycles;
+        (c) `--tasks` CSV selector filters strictly within the 14 incomplete IDs and table renders stop reason."""
+        from Research.functional_v1_5.hypothesis_engine import LLMHypothesisEngine
+        from Research.functional_v1_5.run_v1_5_2_incomplete import (
+            render_tree_trimming_table,
+            resolve_selected_task_ids,
+        )
+
+        # (a) Refuted loop_sketches renewal prompt
+        fake_b = _FakeLatentBackend(
+            [
+                json.dumps(
+                    {
+                        "branch_partitions": [],
+                        "nominated_callables": [],
+                        "seam_splits": [],
+                        "loop_sketches": [
+                            {
+                                "sketch_id": "fresh_sk_2",
+                                "iterator_expr": "cols",
+                                "loop_var": "c",
+                                "accumulator_init": "[]",
+                                "combine_expr": "(' ' * spacing).join(acc)",
+                                "hole_description": "center each column",
+                            }
+                        ],
+                        "hypothesis_note": "try spacing join instead of list return",
+                    }
+                )
+            ]
+        )
+        eng = LLMHypothesisEngine(fake_b)
+        h_res = eng.emit_hypotheses(
+            fn_name="formatstring",
+            signature="def formatstring(cols, colwidth, spacing):",
+            param_names=["cols", "colwidth", "spacing"],
+            docstring="Format columns.",
+            rcg_brief="RCG",
+            last_code="",
+            falsified_sketch_ids=["old_bad_sk"],
+            falsified_sketches=[
+                {
+                    "detail": "loop sketch old_bad_sk refuted across 40 bodies",
+                    "payload": {
+                        "sketch_id": "old_bad_sk",
+                        "iterator_expr": "cols",
+                        "combine_expr": "list",
+                    },
+                }
+            ],
+        )
+        self.assertEqual(len(h_res["loop_sketches"]), 1)
+        self.assertEqual(h_res["loop_sketches"][0]["sketch_id"], "fresh_sk_2")
+        prompt_sent = fake_b.prompts_seen[0]
+        self.assertIn("Previously REFUTED `loop_sketches`", prompt_sent)
+        self.assertIn("old_bad_sk", prompt_sent)
+        self.assertIn("GENUINELY DIFFERENT", prompt_sent)
+
+        # (b) Stall-aware early stopping (`frontier_flatlined`) after 2 consecutive flat cycles (stops at Cycle 3 of 6!)
+        with tempfile.TemporaryDirectory() as td:
+            vault = TwoTierLatentVault(td)
+            adapter = EpistemicRCGAdapter()
+            # Unsolvable constant-wrong draft (never improves, zero new sketches/partials across cycles)
+            stuck_code = "def weird_fn(a, b):\n    return {'const': 0}\n"
+            empty_hyp = json.dumps(
+                {
+                    "branch_partitions": [],
+                    "nominated_callables": [],
+                    "seam_splits": [],
+                    "loop_sketches": [],
+                    "hypothesis_note": "stalled",
+                }
+            )
+            # Provide plenty of responses for up to 6 cycles + probe if triggered
+            backend_flat = _FakeLatentBackend([stuck_code, stuck_code, stuck_code, empty_hyp] * 8)
+            orch = FunctionalV15Orchestrator(
+                vault,
+                adapter,
+                backend_flat,
+                use_tower=False,
+                max_cycles=6,
+                mech_cycles_per_turn=1,
+                mech_total_timeout_s=2.0,
+                mech_per_step_timeout_s=0.6,
+                solver_order=("loop_synthesizer",),
+            )
+            pool = [
+                {"inputs": {"a": encode_value(i), "b": encode_value(i + 1)}, "output": encode_value({"k": i * i + 17})}
+                for i in range(1, 10)
+            ]
+            task = {
+                "fn_id": "SYNTH_FLATLINE_TEST",
+                "fn_name": "weird_fn",
+                "package": "demo",
+                "signature": "def weird_fn(a: int, b: int) -> dict:",
+                "param_names": ["a", "b"],
+                "self_sufficient_todo_docstring": "Return opaque dict.",
+                "one_hop_context": "",
+                "verified_train_io": pool[:3],
+                "verified_heldout_io": [
+                    {"inputs": {"a": encode_value(99), "b": encode_value(100)}, "output": encode_value({"k": 9818})}
+                ],
+            }
+            res_flat = orch.run_task(task, pool, evaluate_heldout_after=True)
+            v_flat = res_flat["v1_5"]
+            self.assertEqual(v_flat["stop_reason"], "frontier_flatlined", f"Expected frontier_flatlined, got: {v_flat}")
+            self.assertLess(v_flat["cycles_run"], 6, f"Expected early stop before max_cycles=6, ran {v_flat['cycles_run']}")
+            self.assertEqual(v_flat["cycles_run"], 3)
+
+        # (c) `--tasks` CSV selector + stop reason column in tree-trimming table
+        inc_ids = [
+            "SS_087_stdlib_calendar_formatstring",
+            "SS_075_bottle_parse_date",
+            "SS_050_tabulate__pipe_line_with_colons",
+            "SS_004_diskcache_args_to_key",
+        ]
+        sel = resolve_selected_task_ids(
+            inc_ids,
+            tasks_csv="SS_087_stdlib_calendar_formatstring, SS_075_bottle_parse_date, SS_050_tabulate__pipe_line_with_colons",
+        )
+        self.assertEqual(
+            sel,
+            [
+                "SS_087_stdlib_calendar_formatstring",
+                "SS_075_bottle_parse_date",
+                "SS_050_tabulate__pipe_line_with_colons",
+            ],
+        )
+        with self.assertRaises(ValueError):
+            resolve_selected_task_ids(inc_ids, tasks_csv="SS_999_not_incomplete")
+
+        tbl = render_tree_trimming_table(
+            [
+                {
+                    "fn_id": "SS_087_stdlib_calendar_formatstring",
+                    "v1_5": {
+                        "cycles_run": 3,
+                        "stop_reason": "frontier_flatlined",
+                        "total_initial_candidates": 400,
+                        "total_surviving_frontier": 8,
+                        "overall_trim_rate_pct": 98.0,
+                        "loop_sketch_solved": False,
+                        "loop_sketches_refuted": 2,
+                        "error_shield_saves": 1,
+                        "heldout_passed": 0,
+                        "heldout_total": 11,
+                    },
+                    "v1_5_1": {"heldout_passed": 0, "heldout_total": 11},
+                }
+            ]
+        )
+        self.assertIn("Cycles / Stop", tbl)
+        self.assertIn("3 (flatlined)", tbl)
+
 
 if __name__ == "__main__":
     unittest.main()

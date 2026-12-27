@@ -822,7 +822,7 @@ class LoopSynthesizerBoardAdapter:
                     s1, s2 = prim_iters[i], prim_iters[j]
                     extra_p = [p for p in board.param_names if p not in (s1, s2)]
                     diff_lens = any(
-                        len(ex["inputs"].get(s1) or ()) != len(ex["inputs"].get(s2) or ())
+                        _iterable_len_safe(ex["inputs"].get(s1)) != _iterable_len_safe(ex["inputs"].get(s2))
                         for ex in examples
                     )
                     iter_specs: List[Tuple[str, str]] = []
