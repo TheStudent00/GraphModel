@@ -933,6 +933,11 @@ class LoopSynthesizerBoardAdapter:
                     {
                         "sketch_id": sketch_id,
                         "sketch_sig": sketch_sig,
+                        "iterator_expr": iterator_expr,
+                        "loop_var": loop_var,
+                        "accumulator_init": acc_init,
+                        "combine_expr": combine_expr,
+                        "fingerprint": str(sk.get("fingerprint") or ""),
                         "reason": "iterator_error",
                         "body_space_size": 16,
                     },
@@ -996,6 +1001,11 @@ class LoopSynthesizerBoardAdapter:
                 {
                     "sketch_id": sketch_id,
                     "sketch_sig": sketch_sig,
+                    "iterator_expr": iterator_expr,
+                    "loop_var": loop_var,
+                    "accumulator_init": acc_init,
+                    "combine_expr": combine_expr,
+                    "fingerprint": str(sk.get("fingerprint") or ""),
                     "reason": "no_body_matched_all_examples",
                     "body_space_size": body_space_size,
                     "best_solved": best_solved,
