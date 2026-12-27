@@ -147199,5 +147199,54 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "c8812c8b50ab59c64623c6cb746786c5314019e3cfeb8e2de902c046e76afe05": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"shift > 0\",\n    \"shift < 0\",\n    \"shift == 0\",\n    \"script_name == ''\",\n    \"path_info == ''\",\n    \"script_name.endswith('/')\",\n    \"path_info.endswith('/')\"\n  ],\n  \"nominated_callables\": [\n    \"split\",\n    \"len\",\n    \"join\",\n    \"strip\",\n    \"max\",\n    \"min\",\n    \"extend\",\n    \"append\",\n    \"isinstance\",\n    \"abs\"\n  ],\n  \"seam_splits\": [\n    {\n      \"description\": \"Split script_name and path_info into parts\",\n      \"script_name_parts\": \"script_name.strip('/').split('/')\",\n      \"path_info_parts\": \"path_info.strip('/').split('/')\"\n    },\n    {\n      \"description\": \"Adjust shift value within valid range\",\n      \"shift\": \"max(-len(script_name_parts), min(shift, len(path_info_parts)))\"\n    },\n    {\n      \"description\": \"Shift path fragments based on the shift value\",\n      \"shift_positive\": \"script_name_parts.extend(path_info_parts[:shift]); path_info_parts = path_info_parts[shift:]\",\n      \"shift_negative\": \"path_info_parts = script_name_parts[-shift:] + path_info_parts; script_name_parts = script_name_parts[:-shift]\"\n    },\n    {\n      \"description\": \"Reconstruct script_name and path_info\",\n      \"new_script_name\": \"'/' + '/'.join(script_name_parts)\",\n      \"new_path_info\": \"'/' + '/'.join(path_info_parts) if path_info_parts else '/'\"\n    }\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The current implementation handles most cases but fails when script_name or path_info contains leading/trailing slashes or when shift is zero.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00229",
+      "latent://L_00228",
+      "latent://L_00230"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00229": 1.993756,
+      "latent://L_00228": 1.955545,
+      "latent://L_00230": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        384,
+        0.69002
+      ],
+      [
+        384,
+        1056,
+        0.670669
+      ],
+      [
+        1056,
+        1083,
+        0.58538
+      ],
+      [
+        2928,
+        2936,
+        0.69002
+      ],
+      [
+        2936,
+        2944,
+        0.670669
+      ],
+      [
+        2944,
+        2952,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 30131.51
   }
 }
