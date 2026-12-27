@@ -4,34 +4,782 @@
   "signature": "def makelist(data):  # This is just too handy",
   "v1_5": {
     "solved_full_pool": false,
-    "winning_source": "llm_step_a_c1",
-    "winning_cycle": 1,
-    "cycles_run": 3,
+    "stop_reason": "max_cycles_reached",
+    "winning_source": "llm_reframed_c6",
+    "winning_cycle": 6,
+    "cycles_run": 6,
     "verifier_pool_size": 700,
-    "pool_passed": 686,
+    "pool_passed": 681,
     "pool_total": 700,
-    "balanced_pool_score": 0.984385,
+    "balanced_pool_score": 0.975658,
     "heldout_passed": 9,
     "heldout_total": 11,
     "full_pass": false,
     "verifier_disjoint_from_heldout": true,
     "on_demand_rng": {
       "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
       "rechecks_run": 0,
       "recheck_catches": 0,
-      "initial_pool_size": 700,
-      "raw_gold_valid_count": 1400,
-      "blind_valid_rate": 1.0,
-      "adapted_seed_anchored": false
+      "initial_pool_size": 700
     },
-    "attractor_probe": null,
-    "reframe_triggered": false,
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 1.0,
+      "code_true_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, (list, tuple, set)):",
+      "code_alt_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, (list, tuple, set)):"
+    },
+    "reframe_triggered": true,
     "one_hop_imports_count": 8,
+    "error_shield_triggers": 0,
+    "error_shield_saves": 0,
+    "error_shield_deterministic_patches": 0,
+    "error_shield_micro_repairs": 0,
+    "loop_sketches_proposed": 1,
+    "loop_sketches_refuted": 1,
+    "loop_sketch_solved": false,
+    "cycle_tree_trimming": [
+      {
+        "outer_cycle": 1,
+        "initial_candidates": 557,
+        "pruned_by_board": 54,
+        "pruned_during_search": 151,
+        "surviving_frontier": 38,
+        "trim_rate_pct": 93.18,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 12,
+            "pruned_by_board": 8,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 66.67,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 144,
+            "pruned_by_board": 14,
+            "pruned_during_search": 130,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 141,
+            "pruned_by_board": 14,
+            "pruned_during_search": 127,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 2,
+        "initial_candidates": 973,
+        "pruned_by_board": 231,
+        "pruned_during_search": 151,
+        "surviving_frontier": 38,
+        "trim_rate_pct": 96.09,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 239,
+            "pruned_by_board": 15,
+            "pruned_during_search": 220,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 98.33,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 189,
+            "pruned_by_board": 11,
+            "pruned_during_search": 177,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.47,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 144,
+            "pruned_by_board": 14,
+            "pruned_during_search": 130,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 177,
+            "pruned_by_board": 177,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 141,
+            "pruned_by_board": 14,
+            "pruned_during_search": 127,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 3,
+        "initial_candidates": 572,
+        "pruned_by_board": 54,
+        "pruned_during_search": 152,
+        "surviving_frontier": 38,
+        "trim_rate_pct": 93.36,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 77.78,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 323,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.26,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 145,
+            "pruned_by_board": 14,
+            "pruned_during_search": 131,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 323,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.26,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 142,
+            "pruned_by_board": 14,
+            "pruned_during_search": 128,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 4,
+        "initial_candidates": 522,
+        "pruned_by_board": 52,
+        "pruned_during_search": 157,
+        "surviving_frontier": 6,
+        "trim_rate_pct": 98.85,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 77.78,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 325,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.23,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 164,
+            "pruned_by_board": 14,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 18,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 83.33,
+            "monotone_shrunk": true,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 316,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.01,
+            "monotone_shrunk": true,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 161,
+            "pruned_by_board": 14,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 5,
+        "initial_candidates": 513,
+        "pruned_by_board": 55,
+        "pruned_during_search": 532,
+        "surviving_frontier": 6,
+        "trim_rate_pct": 98.83,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 83.33,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 316,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.01,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 164,
+            "pruned_by_board": 14,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 396,
+            "pruned_by_board": 18,
+            "pruned_during_search": 375,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 99.24,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 228,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 8.33,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 161,
+            "pruned_by_board": 14,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 6,
+        "initial_candidates": 517,
+        "pruned_by_board": 59,
+        "pruned_during_search": 157,
+        "surviving_frontier": 6,
+        "trim_rate_pct": 98.84,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 19,
+            "pruned_by_board": 16,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 84.21,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 317,
+            "pruned_by_board": 10,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.31,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 16,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.75,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 165,
+            "pruned_by_board": 15,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 19,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 86.36,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 314,
+            "pruned_by_board": 10,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.37,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 16,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.75,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 162,
+            "pruned_by_board": 15,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      }
+    ],
+    "total_initial_candidates": 557,
+    "total_surviving_frontier": 6,
+    "overall_trim_rate_pct": 98.92,
     "vault_cache_hits": 0,
-    "vault_cache_misses": 4,
-    "elapsed_s": 213.979
+    "vault_cache_misses": 9,
+    "elapsed_s": 497.257
   },
-  "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif isinstance(data, tuple):\n        return list(data)\n    elif isinstance(data, list):\n        return data\n    else:\n        return [data]",
+  "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str) and data:\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, bool) and (not data):\n        return []\n    elif data is None:\n        return []\n    else:\n        return [data]",
   "heldout_failures_sample": [
     {
       "inputs": {
@@ -58,9 +806,18 @@
     {
       "cycle": 1,
       "step_a_llm": {
-        "pool_passed": 686,
+        "pool_passed": 678,
         "pool_total": 700,
-        "balanced_pool_score": 0.984385,
+        "balanced_pool_score": 0.973837,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": true,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
         "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif",
         "pool_cex_added": 3
@@ -72,7 +829,7 @@
           "isinstance(data, dict)",
           "isinstance(data, set)",
           "isinstance(data, tuple)",
-          "isinstance(data, (int, float, bool, type(None)))"
+          "isinstance(data, (bool, int, float, type(None)))"
         ],
         "rejected_predicates": [
           {
@@ -87,26 +844,37 @@
           "set",
           "tuple",
           "str",
+          "bool",
           "int",
           "float",
-          "bool",
           "type"
         ],
         "seam_splits": [
           {
-            "description": "Check if data is a string and return it in a list"
+            "description": "Check if data is a string and return it in a list",
+            "condition": "isinstance(data, str)",
+            "result": "[data]"
           },
           {
-            "description": "Check if data is a dictionary and return its keys as a list"
+            "description": "Check if data is a dictionary and return its keys as a list",
+            "condition": "isinstance(data, dict)",
+            "result": "list(data.keys())"
           },
           {
-            "description": "Check if data is a set and return its elements as a list"
+            "description": "Check if data is a set and return it as a list",
+            "condition": "isinstance(data, set)",
+            "result": "list(data)"
           },
           {
-            "description": "Check if data is a tuple and return its elements as a list"
+            "description": "Check if data is a tuple and return it as a list",
+            "condition": "isinstance(data, tuple)",
+            "result": "list(data)"
           }
         ],
-        "hypothesis_note": "The function needs to handle None, empty sets, and unordered collections like sets and dictionaries correctly."
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function should handle various data types and return them in a list format, with special cases for strings, dictionaries, sets, tuples, lists, and basic data types."
       },
       "step_c_mechanical": {
         "status": "unsolved",
@@ -115,26 +883,153 @@
         "pool_passed": 0,
         "pool_total": 700,
         "balanced_pool_score": 0.0,
-        "elapsed_s": 33.0574,
+        "elapsed_s": 35.557,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
-          "neg_co_nodes": 7,
-          "callable_profiles": 0
+          "neg_co_nodes": 18,
+          "callable_profiles": 9
         },
         "board_partial_terms": 0,
-        "board_negative_constraints": 7
+        "board_negative_constraints": 21,
+        "board_callable_profiles": 12,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 12,
+            "pruned_by_board": 8,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 66.67,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 144,
+            "pruned_by_board": 14,
+            "pruned_during_search": 130,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 141,
+            "pruned_by_board": 14,
+            "pruned_during_search": 127,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "reason": "cycle_1_baseline"
       }
     },
     {
       "cycle": 2,
       "step_a_llm": {
-        "pool_passed": 687,
+        "pool_passed": 678,
         "pool_total": 700,
-        "balanced_pool_score": 0.982064,
+        "balanced_pool_score": 0.973837,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
-        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif",
-        "pool_cex_added": 3
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, (str, bytes, int, float, bool, type(None))):\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(",
+        "pool_cex_added": 0
       },
       "step_b_hypotheses": {
         "cycle": 2,
@@ -142,12 +1037,14 @@
           "isinstance(data, str)",
           "isinstance(data, dict)",
           "isinstance(data, set)",
-          "isinstance(data, (list, tuple))",
-          "data is None or data is False or data == b''"
+          "isinstance(data, tuple)",
+          "isinstance(data, bool)",
+          "isinstance(data, bytes)",
+          "isinstance(data, type(None))"
         ],
         "rejected_predicates": [
           {
-            "predicate": "isinstance(data, (int, float)) or data is nan",
+            "predicate": "isinstance(data, list)",
             "reason": "non_separating_or_eval_error"
           }
         ],
@@ -158,23 +1055,29 @@
           "set",
           "tuple",
           "str",
-          "math.isnan"
+          "bool",
+          "bytes"
         ],
-        "seam_splits": [
+        "seam_splits": [],
+        "added_loop_sketches": [
           {
-            "description": "Check if data is a string and return it in a list"
-          },
-          {
-            "description": "Check if data is a dictionary and return its keys as a list"
-          },
-          {
-            "description": "Check if data is a set and return its elements as a list"
-          },
-          {
-            "description": "Check if data is a list or tuple and return it as a list"
+            "iterator_expr": "data",
+            "loop_var": "item",
+            "accumulator_init": "[]",
+            "combine_expr": "acc.append(item)",
+            "hole_description": "Convert each item to a list element",
+            "template_code": "acc.append(HOLE)",
+            "sketch_id": "1",
+            "fingerprint": "e3fc41501126",
+            "param_names": [
+              "data"
+            ],
+            "proposed_cycle": 2
           }
         ],
-        "hypothesis_note": "The function needs to handle the case where the input is a number (int, float) or NaN, which is currently not covered by the existing branches."
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 1,
+        "hypothesis_note": "The function needs to handle various data types and convert them into a list format, with special cases for strings, dictionaries, sets, tuples, and lists."
       },
       "step_c_mechanical": {
         "status": "unsolved",
@@ -183,7 +1086,7 @@
         "pool_passed": 0,
         "pool_total": 700,
         "balanced_pool_score": 0.0,
-        "elapsed_s": 29.3423,
+        "elapsed_s": 35.3938,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
@@ -191,31 +1094,802 @@
           "callable_profiles": 0
         },
         "board_partial_terms": 0,
-        "board_negative_constraints": 8
+        "board_negative_constraints": 22,
+        "board_callable_profiles": 12,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 239,
+            "pruned_by_board": 15,
+            "pruned_during_search": 220,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 98.33,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 189,
+            "pruned_by_board": 11,
+            "pruned_during_search": 177,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.47,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 144,
+            "pruned_by_board": 14,
+            "pruned_during_search": 130,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 315,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.4,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 177,
+            "pruned_by_board": 177,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 141,
+            "pruned_by_board": 14,
+            "pruned_during_search": 127,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": true,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
       }
     },
     {
       "cycle": 3,
       "step_a_llm": {
-        "pool_passed": 620,
+        "pool_passed": 679,
         "pool_total": 700,
-        "balanced_pool_score": 0.88563,
+        "balanced_pool_score": 0.974002,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": true,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
-        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, dict):\n        return list(data.k",
-        "pool_cex_added": 0
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, (str, bytes)) and (not data):\n        return []\n    elif isinstance(data, (list, tuple, set, frozenset)):\n        return list(data)\n    elif isinstance(data, di",
+        "pool_cex_added": 1
       },
       "step_b_hypotheses": {
         "cycle": 3,
         "added_predicates": [
-          "isinstance(data, str)",
-          "isinstance(data, (list, tuple, set))",
+          "isinstance(data, (str, bytes)) and (not data)",
+          "isinstance(data, (list, tuple, set, frozenset))",
           "isinstance(data, dict)",
-          "isinstance(data, bytes)",
-          "isinstance(data, bool)"
+          "isinstance(data, (int, float, bool, type(None)))"
         ],
         "rejected_predicates": [
           {
-            "predicate": "isinstance(data, (int, float)) or data is None or data is False or data is True or math.isnan(data)",
+            "predicate": "not isinstance(data, (str, bytes, list, tuple, set, frozenset, dict, int, float, bool, type(None)))",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "tuple",
+          "set",
+          "frozenset",
+          "dict",
+          "str",
+          "bytes",
+          "int",
+          "float",
+          "bool",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is an empty string or bytes"
+          },
+          {
+            "description": "Convert list, tuple, set, or frozenset to list"
+          },
+          {
+            "description": "Extract keys from dictionary"
+          },
+          {
+            "description": "Wrap non-iterable data in a list"
+          }
+        ],
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function should handle various data types and convert them into a list, with special cases for empty strings/bytes and non-iterable data."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 32.7028,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 23,
+        "board_callable_profiles": 12,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 77.78,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 323,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.26,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 145,
+            "pruned_by_board": 14,
+            "pruned_during_search": 131,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 18,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 81.82,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 323,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.26,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 86,
+            "pruned_by_board": 14,
+            "pruned_during_search": 15,
+            "surviving_frontier": 31,
+            "trim_rate_pct": 33.72,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 142,
+            "pruned_by_board": 14,
+            "pruned_during_search": 128,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": true,
+        "frontier_shrank": false,
+        "board_pruning_grew": false,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
+      }
+    },
+    {
+      "cycle": 4,
+      "step_a_llm": {
+        "pool_passed": 236,
+        "pool_total": 700,
+        "balanced_pool_score": 0.336976,
+        "crash_rate": 0.05,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, (str, bytes, list, tuple, set, frozenset, dict, int, float, bool, type(None))):\n        return list(data)\n    else:\n        return []",
+        "pool_cex_added": 2
+      },
+      "step_b_hypotheses": {
+        "cycle": 4,
+        "added_predicates": [
+          "isinstance(data, (str, bytes)) and (not data)",
+          "isinstance(data, (list, tuple, set, frozenset))",
+          "isinstance(data, dict)",
+          "isinstance(data, (int, float, bool, type(None)))"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "not isinstance(data, (str, bytes, list, tuple, set, frozenset, dict, int, float, bool, type(None)))",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "tuple",
+          "set",
+          "frozenset",
+          "dict",
+          "int",
+          "float",
+          "bool",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is an empty string or bytes"
+          },
+          {
+            "description": "Convert list, tuple, set, or frozenset to list"
+          },
+          {
+            "description": "Extract keys from dictionary"
+          },
+          {
+            "description": "Wrap int, float, bool, or None in a list"
+          }
+        ],
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function needs to handle various types of input and convert them into a list. The current implementation covers most cases but needs to be refined to handle edge cases correctly."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "mfs",
+        "pool_passed": 451,
+        "pool_total": 700,
+        "balanced_pool_score": 0.666667,
+        "elapsed_s": 31.4801,
+        "rcg_updates": {
+          "rung0_examples": 3,
+          "partial_sub_nodes": 1,
+          "neg_co_nodes": 2,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 25,
+        "board_callable_profiles": 12,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 77.78,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 325,
+            "pruned_by_board": 8,
+            "pruned_during_search": 9,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 5.23,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 164,
+            "pruned_by_board": 14,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 18,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 83.33,
+            "monotone_shrunk": true,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 316,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.01,
+            "monotone_shrunk": true,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 161,
+            "pruned_by_board": 14,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": false,
+        "frontier_shrank": true,
+        "board_pruning_grew": false,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": true
+      }
+    },
+    {
+      "cycle": 5,
+      "step_a_llm": {
+        "pool_passed": 510,
+        "pool_total": 700,
+        "balanced_pool_score": 0.729343,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (list, tuple, set, frozenset)):\n        return list(data)\n    elif isinstance(data, dict):\n        return ",
+        "pool_cex_added": 1
+      },
+      "step_b_hypotheses": {
+        "cycle": 5,
+        "added_predicates": [
+          "isinstance(data, (str, bytes)) and (not data)",
+          "isinstance(data, (list, tuple, set, frozenset))",
+          "isinstance(data, dict)",
+          "isinstance(data, (int, float, bool, type(None)))"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "not isinstance(data, (str, bytes, list, tuple, set, frozenset, dict, int, float, bool, type(None)))",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "tuple",
+          "set",
+          "frozenset",
+          "dict",
+          "int",
+          "float",
+          "bool",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is an empty string or bytes"
+          },
+          {
+            "description": "Convert list, tuple, set, or frozenset to list"
+          },
+          {
+            "description": "Extract keys from dictionary"
+          },
+          {
+            "description": "Wrap int, float, bool, or None in a list"
+          }
+        ],
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function should handle various data types by converting them into a list. The current implementation covers most cases but needs to handle empty strings and bytes correctly."
+      },
+      "step_c_mechanical": {
+        "status": "best_retained_partial",
+        "error": "",
+        "winning_solver": "mfs",
+        "pool_passed": 451,
+        "pool_total": 700,
+        "balanced_pool_score": 0.666667,
+        "elapsed_s": 33.1327,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 1,
+        "board_negative_constraints": 26,
+        "board_callable_profiles": 12,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 18,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 83.33,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 316,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.01,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 164,
+            "pruned_by_board": 14,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 396,
+            "pruned_by_board": 18,
+            "pruned_during_search": 375,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 99.24,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 228,
+            "pruned_by_board": 9,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 8.33,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 15,
+            "pruned_by_board": 14,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.33,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 161,
+            "pruned_by_board": 14,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": true,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
+      }
+    },
+    {
+      "cycle": 6,
+      "step_a_llm": {
+        "pool_passed": 510,
+        "pool_total": 700,
+        "balanced_pool_score": 0.730667,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (list, tuple, set, frozenset)):\n        return list(data)\n    elif isinstance(data, dict):\n        return ",
+        "pool_cex_added": 0
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 1.0,
+        "code_true_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, (list, tuple, set)):",
+        "code_alt_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, (list, tuple, set)):"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0):",
+        "pool_passed": 681,
+        "pool_total": 700,
+        "balanced_pool_score": 0.975658,
+        "error_shield_saved": false,
+        "restored_code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str) and data:\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, dict):\n        return li"
+      },
+      "step_b_hypotheses": {
+        "cycle": 6,
+        "added_predicates": [
+          "isinstance(data, str) and data",
+          "isinstance(data, (list, tuple, set))",
+          "isinstance(data, dict)",
+          "isinstance(data, bool) and (not data)",
+          "data is None"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "not isinstance(data, (str, bytes, list, tuple, set, frozenset, dict, int, float, bool, type(None)))",
             "reason": "non_separating_or_eval_error"
           }
         ],
@@ -225,56 +1899,191 @@
           "tuple",
           "set",
           "dict",
+          "bool",
+          "type",
+          "str",
+          "bytes",
           "math.isnan"
         ],
         "seam_splits": [
           {
-            "description": "Check if data is a string and return it in a list"
+            "description": "Check if data is a non-empty string and return it in a list."
           },
           {
-            "description": "Convert lists, tuples, and sets to a list"
+            "description": "Convert lists, tuples, or sets to a list."
           },
           {
-            "description": "Extract keys from a dictionary and return them in a list"
+            "description": "Extract keys from a dictionary and return them in a list."
           },
           {
-            "description": "Handle numeric types, None, and booleans by returning them in a list"
+            "description": "Return an empty list if data is False or None."
           }
         ],
-        "hypothesis_note": "The function needs to handle bytes and boolean values separately to cover all cases."
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function needs to handle various data types and edge cases to produce the correct list output."
       },
       "step_c_mechanical": {
-        "status": "unsolved",
+        "status": "best_retained_partial",
         "error": "",
-        "winning_solver": "",
-        "pool_passed": 0,
+        "winning_solver": "mfs",
+        "pool_passed": 451,
         "pool_total": 700,
-        "balanced_pool_score": 0.0,
-        "elapsed_s": 29.5656,
+        "balanced_pool_score": 0.666667,
+        "elapsed_s": 31.6428,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
-          "neg_co_nodes": 0,
-          "callable_profiles": 0
+          "neg_co_nodes": 2,
+          "callable_profiles": 1
         },
-        "board_partial_terms": 0,
-        "board_negative_constraints": 8
+        "board_partial_terms": 1,
+        "board_negative_constraints": 28,
+        "board_callable_profiles": 13,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 19,
+            "pruned_by_board": 16,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 84.21,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 317,
+            "pruned_by_board": 10,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.31,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 16,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.75,
+            "monotone_shrunk": null,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 165,
+            "pruned_by_board": 15,
+            "pruned_during_search": 150,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 22,
+            "pruned_by_board": 19,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 86.36,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 314,
+            "pruned_by_board": 10,
+            "pruned_during_search": 10,
+            "surviving_frontier": 2,
+            "trim_rate_pct": 6.37,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 16,
+            "pruned_by_board": 15,
+            "pruned_during_search": 0,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 93.75,
+            "monotone_shrunk": false,
+            "notes": "solved_linear_real_global"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 0,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 162,
+            "pruned_by_board": 15,
+            "pruned_during_search": 147,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": true,
+        "frontier_shrank": false,
+        "board_pruning_grew": true,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
       }
     }
   ],
   "board_summary": {
-    "num_verified_examples": 14,
-    "num_partial_terms": 0,
-    "num_negative_constraints": 8,
-    "num_predicates": 10,
-    "num_callable_profiles": 0
+    "num_verified_examples": 19,
+    "num_partial_terms": 1,
+    "num_negative_constraints": 28,
+    "num_predicates": 15,
+    "num_callable_profiles": 13
   },
+  "carried_forward_from_v1_5_1": false,
+  "v1_5_2_origin": "rerun_v1_5_2",
   "vanilla_14b": {
     "train_passed": 4,
     "train_total": 4,
     "heldout_passed": 4,
     "heldout_total": 11,
     "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
   },
   "v1_4": {
     "winning_stage": "round0_verified_cegis_pass",
@@ -330,32 +2139,6 @@
     "reload_encode_calls": 0,
     "elapsed_s": 14.25
   },
-  "v1_5_audit1": {
-    "solved_full_pool": false,
-    "winning_source": "llm_step_a_c3",
-    "winning_cycle": 3,
-    "cycles_run": 3,
-    "verifier_pool_size": 600,
-    "pool_passed": 595,
-    "pool_total": 600,
-    "balanced_pool_score": 0.997484,
-    "heldout_passed": 9,
-    "heldout_total": 11,
-    "full_pass": false,
-    "verifier_disjoint_from_heldout": true,
-    "attractor_probe": null,
-    "reframe_triggered": false,
-    "one_hop_imports_count": 8,
-    "vault_cache_hits": 0,
-    "vault_cache_misses": 5,
-    "elapsed_s": 213.491
-  },
-  "reused_from_audit3": true,
-  "coordinated_zero_llm": {
-    "heldout_passed": 0,
-    "heldout_total": 11
-  },
-  "v1_5_1_origin": "reused_from_v1_5_0",
   "v1_5_0": {
     "solved_full_pool": false,
     "winning_source": "llm_step_a_c1",
@@ -385,8 +2168,6 @@
     "vault_cache_misses": 4,
     "elapsed_s": 213.979
   },
-  "carried_forward_from_v1_5_1": true,
-  "v1_5_2_origin": "carried_forward_from_v1_5_1",
   "v1_5_1": {
     "solved_full_pool": false,
     "winning_source": "llm_step_a_c1",
