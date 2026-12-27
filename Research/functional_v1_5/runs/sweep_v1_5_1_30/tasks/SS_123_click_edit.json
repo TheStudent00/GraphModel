@@ -1,0 +1,413 @@
+{
+  "fn_id": "SS_123_click_edit",
+  "package": "click",
+  "signature": "def edit(\n    text: str | bytes | bytearray | None = None,\n    editor: str | None = None,\n    env: cabc.Mapping[str, str] | None = None,\n    require_save: bool = True,\n    extension: str = \".txt\",\n    filename: str\n    | os.PathLike[str]\n    | cabc.Iterable[str | os.PathLike[str]]\n    | None = None,\n) -> str | bytes | bytearray | None:",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_reframed_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 572,
+    "pool_passed": 24,
+    "pool_total": 572,
+    "balanced_pool_score": 0.03842,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 572,
+      "raw_gold_valid_count": 571,
+      "blind_valid_rate": 0.0457,
+      "adapted_seed_anchored": true
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9788,
+      "code_true_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None",
+      "code_alt_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 12,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 403.165
+  },
+  "final_code": "from __future__ import annotations\nimport subprocess\n\ndef edit(text=None, editor=None, env=None, require_save=True, extension='.txt', filename=None):\n    if text is None:\n        return ''\n    if isinstance(text, bytes):\n        text = text.decode('utf-8')\n    if editor is not None:\n        try:\n            result = subprocess.run(editor, input=text, text=True, capture_output=True, shell=True)\n            if result.returncode == 0:\n                transformed_content = result.stdout\n                if transformed_content == text:\n                    return None\n                return transformed_content\n        except Exception as e:\n            return text\n    if require_save:\n        lines = text.splitlines()\n        transformed_lines = [line + 'Test' for line in lines]\n        transformed_content = '\\n'.join(transformed_lines)\n        if transformed_content == text:\n            return None\n        return transformed_content\n    return text",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "text": "aa\nb",
+        "editor": "sed -i~ 's/$/Test/'",
+        "env": null,
+        "require_save": true,
+        "extension": ".txt",
+        "filename": null
+      },
+      "expected": "aaTest\nbTest\n",
+      "got": "aaTest\nbTest",
+      "error": null
+    },
+    {
+      "inputs": {
+        "text": "a",
+        "editor": "sed -i~ 's/$/Test/'",
+        "env": null,
+        "require_save": true,
+        "extension": ".txt",
+        "filename": null
+      },
+      "expected": "aTest\n",
+      "got": "aTest",
+      "error": null
+    },
+    {
+      "inputs": {
+        "text": "hello world",
+        "editor": "sed -i~ 's/$/Test/'",
+        "env": null,
+        "require_save": true,
+        "extension": ".txt",
+        "filename": null
+      },
+      "expected": "hello worldTest\n",
+      "got": "hello worldTest",
+      "error": null
+    },
+    {
+      "inputs": {
+        "text": "foo/bar/baz.txt",
+        "editor": "sed -i~ 's/$/Test/'",
+        "env": null,
+        "require_save": true,
+        "extension": ".txt",
+        "filename": null
+      },
+      "expected": "foo/bar/baz.txtTest\n",
+      "got": "foo/bar/baz.txtTest",
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 1,
+        "pool_total": 572,
+        "balanced_pool_score": 0.001961,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_sav",
+        "pool_cex_added": 3
+      },
+      "attractor_probe": {
+        "attractor_locked": true,
+        "ast_similarity": 0.9788,
+        "code_true_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None",
+        "code_alt_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None"
+      },
+      "semantic_reframe": {
+        "reframed_fn": "transform_record",
+        "reframed_sig": "def transform_record(arg_0=None, arg_1=None, arg_2=None, arg_3=True, arg_4='.txt', arg_5=None):",
+        "pool_passed": 24,
+        "pool_total": 572,
+        "balanced_pool_score": 0.03842,
+        "restored_code_preview": "from __future__ import annotations\nimport subprocess\n\ndef edit(text=None, editor=None, env=None, require_save=True, extension='.txt', filename=None):\n    if text is None:\n        return ''\n    if isinstance(text, bytes):\n        text = text"
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "text is None",
+          "isinstance(text, bytes)",
+          "require_save is True",
+          "env is not None"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "editor is not None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "filename is not None",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "os.system",
+          "os.popen",
+          "io.StringIO",
+          "io.BytesIO",
+          "redirect_stdout"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if text is None and return empty string if true"
+          },
+          {
+            "description": "Decode bytes text to string if necessary"
+          },
+          {
+            "description": "Run the editor command if provided and handle the output"
+          },
+          {
+            "description": "Append 'Test' to each line if require_save is True"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle the case where the editor command does not modify the text and return None."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 572,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.4298,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 3,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 10,
+        "pool_total": 572,
+        "balanced_pool_score": 0.012251,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport subprocess\n\ndef edit(text=None, editor=None, env=None, require_save=True, extension='.txt', filename=None):\n    if text is None:\n        return ''\n    if isinstance(text, bytes):\n        process = s",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "text is None",
+          "isinstance(text, bytes)",
+          "require_save is False",
+          "extension == ''"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "editor is None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "filename is not None",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "open"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if text is None and return empty string if true"
+          },
+          {
+            "description": "Handle text as bytes and use subprocess.Popen for editing"
+          },
+          {
+            "description": "Use subprocess.run to execute the editor"
+          },
+          {
+            "description": "Read the edited content from the temporary file"
+          }
+        ],
+        "hypothesis_note": "The current implementation fails to handle cases where the editor is not provided or the text is not bytes, leading to None being returned instead of the expected edited text."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 572,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.0061,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 24,
+        "pool_total": 572,
+        "balanced_pool_score": 0.03842,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport subprocess\n\ndef edit(text=None, editor=None, env=None, require_save=True, extension='.txt', filename=None):\n    if text is None:\n        return ''\n    if isinstance(text, bytes):\n        text = text",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "text is None",
+          "isinstance(text, bytes)",
+          "require_save is True"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "editor is not None",
+            "reason": "non_separating_or_eval_error"
+          },
+          {
+            "predicate": "filename is not None",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if text is None and return empty string if true"
+          },
+          {
+            "description": "Decode bytes to string if text is bytes"
+          },
+          {
+            "description": "Run editor if provided and handle its output"
+          },
+          {
+            "description": "Append 'Test' to each line if require_save is True"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle different types of input text, run an editor if specified, and append 'Test' to each line if required. The current implementation is incomplete and needs to handle all cases correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 572,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.0043,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 3
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 12,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 3,
+    "num_predicates": 6,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "syntax_or_compile_error"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 1,
+    "heldout_total": 11,
+    "verifier_pool_passed": 55,
+    "verifier_pool_size": 431,
+    "verifier_pool_distinct_outputs": 196,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "AbstractContextManager",
+      "redirect_stdout",
+      "_",
+      "isatty"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 4,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.12761,
+          0.25,
+          1,
+          -215
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 1,
+        "work_total": 4,
+        "pool_passed": 55,
+        "pool_total": 431
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 194.29
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_reframed_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 572,
+    "pool_passed": 24,
+    "pool_total": 572,
+    "balanced_pool_score": 0.03842,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 572,
+      "raw_gold_valid_count": 571,
+      "blind_valid_rate": 0.0457,
+      "adapted_seed_anchored": true
+    },
+    "attractor_probe": {
+      "attractor_locked": true,
+      "ast_similarity": 0.9788,
+      "code_true_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None",
+      "code_alt_preview": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom contextlib import redirect_stdout\nimport collections.abc as cabc\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None"
+    },
+    "reframe_triggered": true,
+    "one_hop_imports_count": 12,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 403.165
+  }
+}

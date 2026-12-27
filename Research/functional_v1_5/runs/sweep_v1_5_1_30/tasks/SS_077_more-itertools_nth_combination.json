@@ -1,0 +1,471 @@
+{
+  "fn_id": "SS_077_more-itertools_nth_combination",
+  "package": "more-itertools",
+  "signature": "def nth_combination(iterable, r, index):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 499,
+    "pool_passed": 35,
+    "pool_total": 499,
+    "balanced_pool_score": 0.047999,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 499,
+      "raw_gold_valid_count": 499,
+      "blind_valid_rate": 0.1221,
+      "adapted_seed_anchored": true
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5768,
+      "code_true_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    iterable = list(iterable)\n    result = "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 12,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 343.853
+  },
+  "final_code": "from __future__ import annotations\nfrom itertools import combinations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n    n = len(pool)\n    for i in range(r):\n        c = comb(n - 1, r - 1)\n        while index >= c:\n            index -= c\n            n -= 1\n            c = comb(n - 1, r - 1)\n        result.append(pool[n - 1])\n        r -= 1\n    return tuple(result)",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "iterable": "abcdefg",
+        "r": 4,
+        "index": 4
+      },
+      "expected": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "got": [
+        "g",
+        "g",
+        "g",
+        "c"
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "iterable": "abcdefg",
+        "r": 4,
+        "index": 5
+      },
+      "expected": [
+        "a",
+        "b",
+        "d",
+        "f"
+      ],
+      "got": [
+        "g",
+        "g",
+        "g",
+        "b"
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "iterable": "abcdefg",
+        "r": 4,
+        "index": 6
+      },
+      "expected": [
+        "a",
+        "b",
+        "d",
+        "g"
+      ],
+      "got": [
+        "g",
+        "g",
+        "f",
+        "f"
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "iterable": "abcdefg",
+        "r": 4,
+        "index": 7
+      },
+      "expected": [
+        "a",
+        "b",
+        "e",
+        "f"
+      ],
+      "got": [
+        "g",
+        "g",
+        "f",
+        "e"
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 35,
+        "pool_total": 499,
+        "balanced_pool_score": 0.047999,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom itertools import combinations\nfrom math import comb\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    re",
+        "pool_cex_added": 3
+      },
+      "attractor_probe": {
+        "attractor_locked": false,
+        "ast_similarity": 0.5768,
+        "code_true_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n ",
+        "code_alt_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    iterable = list(iterable)\n    result = "
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "index < 0",
+          "isinstance(iterable, str)",
+          "isinstance(iterable, bytes)",
+          "isinstance(iterable, list)",
+          "isinstance(iterable, tuple)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "index >= comb(len(iterable), r)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "comb",
+          "len",
+          "tuple",
+          "list",
+          "isinstance",
+          "math.isnan",
+          "bisect_left",
+          "insort",
+          "heappush",
+          "heappushpop"
+        ],
+        "seam_splits": [
+          {
+            "description": "Validate index and raise ValueError if out of range"
+          },
+          {
+            "description": "Initialize result list and pool from iterable"
+          },
+          {
+            "description": "Iterate to find the nth combination"
+          }
+        ],
+        "hypothesis_note": "The current implementation incorrectly appends 'g' to the result list instead of the correct elements."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 499,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 33.0957,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 6,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 6
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 499,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom itertools import combinations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    return tuple(combination",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "index < 0",
+          "isinstance(iterable, str)",
+          "isinstance(iterable, bytes)",
+          "isinstance(iterable, tuple)",
+          "isinstance(iterable, list)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "index >= comb(len(iterable), r)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "comb",
+          "isinstance",
+          "tuple",
+          "len",
+          "bisect_left",
+          "getitem",
+          "reduce",
+          "product",
+          "islice"
+        ],
+        "seam_splits": [
+          {
+            "description": "Validate index and iterable type"
+          },
+          {
+            "description": "Calculate the combination directly"
+          },
+          {
+            "description": "Return the result as a tuple"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle all edge cases and types correctly, leading to potential errors or incorrect outputs."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 499,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 34.2896,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 6
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 0,
+        "pool_total": 499,
+        "balanced_pool_score": 0.0,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nfrom itertools import combinations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    return tuple(combination",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "index < 0",
+          "isinstance(iterable, str)",
+          "isinstance(iterable, bytes)",
+          "isinstance(iterable, tuple)",
+          "isinstance(iterable, list)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "index >= comb(len(iterable), r)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "comb",
+          "isinstance",
+          "tuple",
+          "len",
+          "bisect_left",
+          "insort",
+          "reduce",
+          "product",
+          "combinations"
+        ],
+        "seam_splits": [
+          {
+            "description": "Validate index and iterable type"
+          },
+          {
+            "description": "Calculate the combination directly"
+          },
+          {
+            "description": "Return the result as a tuple"
+          }
+        ],
+        "hypothesis_note": "The current implementation does not handle all edge cases and types correctly, leading to potential errors or incorrect outputs."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 499,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 32.5296,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 6
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 11,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 6,
+    "num_predicates": 5,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 1,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "verifier_pool_passed": 17,
+    "verifier_pool_size": 281,
+    "verifier_pool_distinct_outputs": 191,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "bisect_left",
+      "insort",
+      "deque",
+      "suppress",
+      "dataclass",
+      "lru_cache",
+      "reduce",
+      "heappush",
+      "heappushpop",
+      "accumulate",
+      "chain",
+      "combinations",
+      "compress",
+      "count",
+      "cycle",
+      "filterfalse",
+      "groupby",
+      "islice",
+      "itertools_pairwise",
+      "product",
+      "repeat",
+      "starmap",
+      "takewhile",
+      "tee",
+      "zip_longest",
+      "prod",
+      "comb",
+      "isqrt",
+      "gcd",
+      "mul",
+      "getitem",
+      "_index",
+      "is_",
+      "itemgetter",
+      "truediv",
+      "randrange",
+      "sample",
+      "choice",
+      "shuffle",
+      "hexversion"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 40,
+      "solver_rescue_runs": 1,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.060498,
+          0.0,
+          1,
+          -128
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 0,
+        "work_total": 4,
+        "pool_passed": 17,
+        "pool_total": 281
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 117.79
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 499,
+    "pool_passed": 35,
+    "pool_total": 499,
+    "balanced_pool_score": 0.047999,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 499,
+      "raw_gold_valid_count": 499,
+      "blind_valid_rate": 0.1221,
+      "adapted_seed_anchored": true
+    },
+    "attractor_probe": {
+      "attractor_locked": false,
+      "ast_similarity": 0.5768,
+      "code_true_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    result = []\n    pool = list(iterable)\n ",
+      "code_alt_preview": "from __future__ import annotations\n\ndef nth_combination(iterable, r, index):\n    if index < 0 or index >= comb(len(iterable), r):\n        raise ValueError('Index out of range')\n    iterable = list(iterable)\n    result = "
+    },
+    "reframe_triggered": false,
+    "one_hop_imports_count": 12,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 3,
+    "elapsed_s": 343.853
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "fn_id": "SS_185_bottle_makelist",
+  "package": "bottle",
+  "signature": "def makelist(data):  # This is just too handy",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 686,
+    "pool_total": 700,
+    "balanced_pool_score": 0.984385,
+    "heldout_passed": 9,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 213.979
+  },
+  "final_code": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif isinstance(data, tuple):\n        return list(data)\n    elif isinstance(data, list):\n        return data\n    else:\n        return [data]",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "data": ""
+      },
+      "expected": [],
+      "got": [
+        ""
+      ],
+      "error": null
+    },
+    {
+      "inputs": {
+        "data": 0
+      },
+      "expected": [],
+      "got": [
+        0
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 686,
+        "pool_total": 700,
+        "balanced_pool_score": 0.984385,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(data, str)",
+          "isinstance(data, dict)",
+          "isinstance(data, set)",
+          "isinstance(data, tuple)",
+          "isinstance(data, (int, float, bool, type(None)))"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, list)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "dict",
+          "set",
+          "tuple",
+          "str",
+          "int",
+          "float",
+          "bool",
+          "type"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is a string and return it in a list"
+          },
+          {
+            "description": "Check if data is a dictionary and return its keys as a list"
+          },
+          {
+            "description": "Check if data is a set and return its elements as a list"
+          },
+          {
+            "description": "Check if data is a tuple and return its elements as a list"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle None, empty sets, and unordered collections like sets and dictionaries correctly."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 33.0574,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 7,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 7
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 687,
+        "pool_total": 700,
+        "balanced_pool_score": 0.982064,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, dict):\n        return list(data.keys())\n    elif isinstance(data, set):\n        return list(data)\n    elif",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(data, str)",
+          "isinstance(data, dict)",
+          "isinstance(data, set)",
+          "isinstance(data, (list, tuple))",
+          "data is None or data is False or data == b''"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, (int, float)) or data is nan",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "dict",
+          "set",
+          "tuple",
+          "str",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is a string and return it in a list"
+          },
+          {
+            "description": "Check if data is a dictionary and return its keys as a list"
+          },
+          {
+            "description": "Check if data is a set and return its elements as a list"
+          },
+          {
+            "description": "Check if data is a list or tuple and return it as a list"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle the case where the input is a number (int, float) or NaN, which is currently not covered by the existing branches."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.3423,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 8
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 620,
+        "pool_total": 700,
+        "balanced_pool_score": 0.88563,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef makelist(data):\n    if isinstance(data, str):\n        return [data]\n    elif isinstance(data, (list, tuple, set)):\n        return list(data)\n    elif isinstance(data, dict):\n        return list(data.k",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(data, str)",
+          "isinstance(data, (list, tuple, set))",
+          "isinstance(data, dict)",
+          "isinstance(data, bytes)",
+          "isinstance(data, bool)"
+        ],
+        "rejected_predicates": [
+          {
+            "predicate": "isinstance(data, (int, float)) or data is None or data is False or data is True or math.isnan(data)",
+            "reason": "non_separating_or_eval_error"
+          }
+        ],
+        "added_callables": [
+          "isinstance",
+          "list",
+          "tuple",
+          "set",
+          "dict",
+          "math.isnan"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if data is a string and return it in a list"
+          },
+          {
+            "description": "Convert lists, tuples, and sets to a list"
+          },
+          {
+            "description": "Extract keys from a dictionary and return them in a list"
+          },
+          {
+            "description": "Handle numeric types, None, and booleans by returning them in a list"
+          }
+        ],
+        "hypothesis_note": "The function needs to handle bytes and boolean values separately to cover all cases."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.5656,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 8
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 14,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 8,
+    "num_predicates": 10,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "failure_bucket": "passed_train_io_failed_heldout_edge_case"
+  },
+  "v1_4": {
+    "winning_stage": "round0_verified_cegis_pass",
+    "rounds_count": 1,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 4,
+    "heldout_total": 11,
+    "verifier_pool_passed": 600,
+    "verifier_pool_size": 600,
+    "verifier_pool_distinct_outputs": 600,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "FunctionType",
+      "datedate",
+      "datetime",
+      "timedelta",
+      "NamedTemporaryFile",
+      "format_exc",
+      "print_exc",
+      "normalize"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": true,
+      "initial_working_size": 4,
+      "final_working_size": 4,
+      "counterexamples_added": 0,
+      "contrasting_cx_batches": 0,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 1,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 8,
+      "solver_rescue_runs": 0,
+      "best_candidate_retained": false,
+      "best_candidate": {
+        "rank": [
+          1.0,
+          1.0,
+          1,
+          -25
+        ],
+        "round": 0,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 600,
+        "pool_total": 600
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 14.25
+  },
+  "v1_5_audit1": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c3",
+    "winning_cycle": 3,
+    "cycles_run": 3,
+    "verifier_pool_size": 600,
+    "pool_passed": 595,
+    "pool_total": 600,
+    "balanced_pool_score": 0.997484,
+    "heldout_passed": 9,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 5,
+    "elapsed_s": 213.491
+  },
+  "reused_from_audit3": true,
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  },
+  "v1_5_1_origin": "reused_from_v1_5_0",
+  "v1_5_0": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 700,
+    "pool_passed": 686,
+    "pool_total": 700,
+    "balanced_pool_score": 0.984385,
+    "heldout_passed": 9,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 700,
+      "raw_gold_valid_count": 1400,
+      "blind_valid_rate": 1.0,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 213.979
+  }
+}
