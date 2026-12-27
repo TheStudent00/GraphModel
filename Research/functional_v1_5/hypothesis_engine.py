@@ -633,8 +633,16 @@ class LLMHypothesisEngine:
         try:
             obj = json.loads(m.group(0) if m else raw)
             if isinstance(obj, dict):
+                raw_seams = list(obj.get("seam_splits") or [])
+                raw_sketches = list(obj.get("loop_sketches") or [])
+                clean_seams: List[Any] = []
+                for item in raw_seams:
+                    if isinstance(item, dict) and (item.get("iterator_expr") or item.get("template_code")):
+                        raw_sketches.append(item)
+                    else:
+                        clean_seams.append(item)
                 sketches, skipped_sketches = sanitize_loop_sketches(
-                    obj.get("loop_sketches") or [],
+                    raw_sketches,
                     param_names,
                     falsified_ids=falsified_sketch_ids,
                     falsified_fps=falsified_sketch_fps,
@@ -643,7 +651,7 @@ class LLMHypothesisEngine:
                 return {
                     "branch_partitions": [str(x) for x in (obj.get("branch_partitions") or []) if isinstance(x, str)],
                     "nominated_callables": [str(x) for x in (obj.get("nominated_callables") or []) if isinstance(x, str)],
-                    "seam_splits": list(obj.get("seam_splits") or []),
+                    "seam_splits": clean_seams,
                     "loop_sketches": sketches,
                     "skipped_loop_sketches": skipped_sketches,
                     "hypothesis_note": str(obj.get("hypothesis_note") or "").strip(),

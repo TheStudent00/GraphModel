@@ -663,7 +663,9 @@ class LoopSynthesizerBoardAdapter:
         prim_iters: List[str] = []
         for p in board.param_names:
             vals = [ex["inputs"].get(p) for ex in examples]
-            if all(isinstance(v, (list, tuple)) for v in vals) and any(len(v) > 0 for v in vals):
+            if all(isinstance(v, (list, tuple, str)) for v in vals) and any(
+                isinstance(v, (list, tuple)) and len(v) > 0 for v in vals
+            ):
                 prim_iters.append(p)
 
         tgt_type = _infer_target_type(examples)
