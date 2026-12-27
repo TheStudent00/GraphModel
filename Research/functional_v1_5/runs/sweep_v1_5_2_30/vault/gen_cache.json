@@ -145558,5 +145558,138 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "29023d093be708963a6a828dcc02345efa3b056850869992941f57773cda2b7a": {
+    "text": "```python\nfrom __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_file.write(text)\n            temp_file_path = temp_file.name\n        try:\n            if editor:\n                subprocess.run([editor, temp_file_path], env=env)\n            else:\n                os.system(f\"{os.getenv('EDITOR', 'nano')} {temp_file_path}\")\n            with open(temp_file_path, 'rb') as file:\n                edited_text = file.read()\n            if require_save and edited_text == text:\n                return None\n            return edited_text\n        finally:\n            os.remove(temp_file_path)\n    return None\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        567,
+        0.69002
+      ],
+      [
+        567,
+        1021,
+        0.670669
+      ],
+      [
+        1021,
+        1049,
+        0.58538
+      ],
+      [
+        1049,
+        1079,
+        0.58538
+      ],
+      [
+        1566,
+        1574,
+        0.69002
+      ],
+      [
+        1574,
+        1582,
+        0.670669
+      ],
+      [
+        1582,
+        1590,
+        0.58538
+      ],
+      [
+        1590,
+        1598,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 19732.4,
+    "code": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_file.write(text)\n            temp_file_path = temp_file.name\n        try:\n            if editor:\n                subprocess.run([editor, temp_file_path], env=env)\n            else:\n                os.system(f\"{os.getenv('EDITOR', 'nano')} {temp_file_path}\")\n            with open(temp_file_path, 'rb') as file:\n                edited_text = file.read()\n            if require_save and edited_text == text:\n                return None\n            return edited_text\n        finally:\n            os.remove(temp_file_path)\n    return None",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "daced27babfb886af892aca384f5a3b2ef17c308aca33222455802669a0c339f": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"text is None\",\n    \"isinstance(text, (str, bytes, bytearray))\",\n    \"editor is not None\",\n    \"require_save is True\",\n    \"filename is not None\"\n  ],\n  \"nominated_callables\": [\n    \"isinstance\",\n    \"tempfile.NamedTemporaryFile\",\n    \"subprocess.run\",\n    \"os.remove\",\n    \"open\",\n    \"read\",\n    \"write\",\n    \"encode\",\n    \"decode\"\n  ],\n  \"seam_splits\": [\n    {\n      \"description\": \"Check if text is None and return None if true\"\n    },\n    {\n      \"description\": \"Write text to a temporary file\"\n    },\n    {\n      \"description\": \"Run the editor on the temporary file\"\n    },\n    {\n      \"description\": \"Read the edited content from the temporary file\"\n    },\n    {\n      \"description\": \"Remove the temporary file\"\n    }\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The function needs to handle different types of text inputs, write them to a temporary file, run an editor, read the edited content, and clean up the temporary file.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        556,
+        0.69002
+      ],
+      [
+        556,
+        1010,
+        0.670669
+      ],
+      [
+        1010,
+        1038,
+        0.58538
+      ],
+      [
+        1038,
+        1068,
+        0.58538
+      ],
+      [
+        3315,
+        3323,
+        0.69002
+      ],
+      [
+        3323,
+        3331,
+        0.670669
+      ],
+      [
+        3331,
+        3339,
+        0.58538
+      ],
+      [
+        3339,
+        3347,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 20065.63
   }
 }
