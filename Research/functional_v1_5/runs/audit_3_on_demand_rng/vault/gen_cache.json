@@ -829,5 +829,74 @@
       "reordered": false,
       "syntax_error": ""
     }
+  },
+  "909ae3e679ebdc029b6e3c62be09b0745d73cdb8a2ded82bd105c109e84175d9": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__name__))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v).__name__))\n            else:\n                key.append((k, v))\n    return tuple(key)\n```",
+    "latent_ids_used": [
+      "latent://L_00271",
+      "latent://L_00270"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00271": 1.993756,
+      "latent://L_00270": 1.955545
+    },
+    "slice_span_tokens": [
+      [
+        28,
+        533,
+        0.69002
+      ],
+      [
+        533,
+        726,
+        0.670669
+      ],
+      [
+        1054,
+        1062,
+        0.69002
+      ],
+      [
+        1062,
+        1070,
+        0.670669
+      ]
+    ],
+    "elapsed_ms": 10088.98,
+    "code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__name__))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v).__name__))\n            else:\n                key.append((k, v))\n    return tuple(key)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "972b2b9943129b81100b524aa2f733eab3879058ecb112677e20c80a6c8847ba": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    output = list(arg_0)\n    if isinstance(arg_1, tuple):\n        for i, value in enumerate(arg_1):\n            if i in arg_4:\n                output.append(value)\n    elif isinstance(arg_1, dict):\n        for key, value in arg_1.items():\n            if key in arg_4:\n                output.append(value)\n    if isinstance(arg_2, dict):\n        for key, value in arg_2.items():\n            if key in arg_4:\n                output.append(value)\n    if arg_3:\n        for i, value in enumerate(output):\n            if i in arg_4:\n                output[i] = (value, {'__type__': 'object_repr', 'cls': type(value).__name__, 'repr': repr(type(value))})\n    return tuple(output)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):\n    output = list(arg_0)\n    if isinstance(arg_1, tuple):\n        for i, value in enumerate(arg_1):\n            if i in arg_4:\n                output.append(value)\n    elif isinstance(arg_1, dict):\n        for key, value in arg_1.items():\n            if key in arg_4:\n                output.append(value)\n    if isinstance(arg_2, dict):\n        for key, value in arg_2.items():\n            if key in arg_4:\n                output.append(value)\n    if arg_3:\n        for i, value in enumerate(output):\n            if i in arg_4:\n                output[i] = (value, {'__type__': 'object_repr', 'cls': type(value).__name__, 'repr': repr(type(value))})\n    return tuple(output)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 14689.41,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
