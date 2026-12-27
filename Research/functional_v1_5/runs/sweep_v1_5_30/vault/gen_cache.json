@@ -2062,5 +2062,125 @@
       ]
     ],
     "elapsed_ms": 15006.38
+  },
+  "4ebec72639d39a3ad837b590c5dfa31fa6c164c0a4ee787236ee98d5fa54b435": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled:\n        return _merge_text_tokens(tokens)\n    if not tokens:\n        return []\n    if max_depth <= 0:\n        return tokens\n    if _contains_emphasis_marker(tokens):\n        return _process_dense_emphasis(tokens, max_depth)\n    return _coalesce_emphasis_text(tokens)\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    merged_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                merged_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            merged_tokens.append(token)\n    if current_text:\n        merged_tokens.append({'type': 'text', 'raw': current_text})\n    return merged_tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    for token in tokens:\n        if 'raw' in token and re.search('\\\\x1b\\\\[31m', token['raw']):\n            return True\n    return False\n\ndef _process_dense_emphasis(tokens: List[Dict[str, Any]], max_depth: int) -> List[Dict[str, Any]]:\n    processed_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                processed_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            processed_tokens.append(token)\n    if current_text:\n        processed_tokens.append({'type': 'text', 'raw': current_text})\n    return processed_tokens\n\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    coalesced_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                coalesced_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            coalesced_tokens.append(token)\n    if current_text:\n        coalesced_tokens.append({'type': 'text', 'raw': current_text})\n    return coalesced_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00296",
+      "latent://L_00297",
+      "latent://L_00301",
+      "latent://L_00295",
+      "latent://L_00298",
+      "latent://L_00299",
+      "latent://L_00300",
+      "latent://L_00302"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00296": 1.993756,
+      "latent://L_00297": 1.993756,
+      "latent://L_00301": 1.993756,
+      "latent://L_00295": 1.955545,
+      "latent://L_00298": 1.795673,
+      "latent://L_00299": 1.795673,
+      "latent://L_00300": 1.795673,
+      "latent://L_00302": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        522,
+        0.69002
+      ],
+      [
+        522,
+        737,
+        0.69002
+      ],
+      [
+        737,
+        927,
+        0.69002
+      ],
+      [
+        927,
+        1779,
+        0.670669
+      ],
+      [
+        1779,
+        1812,
+        0.58538
+      ],
+      [
+        1812,
+        1845,
+        0.58538
+      ],
+      [
+        1845,
+        1876,
+        0.58538
+      ],
+      [
+        1876,
+        1909,
+        0.58538
+      ],
+      [
+        3800,
+        3808,
+        0.69002
+      ],
+      [
+        3808,
+        3816,
+        0.69002
+      ],
+      [
+        3816,
+        3824,
+        0.69002
+      ],
+      [
+        3824,
+        3832,
+        0.670669
+      ],
+      [
+        3832,
+        3840,
+        0.58538
+      ],
+      [
+        3840,
+        3848,
+        0.58538
+      ],
+      [
+        3848,
+        3856,
+        0.58538
+      ],
+      [
+        3856,
+        3864,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 46144.37,
+    "code": "from __future__ import annotations\nimport re\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, List, Optional, Tuple, cast\n\ndef finalize_emphasis_tokens(tokens: List[Dict[str, Any]], enabled: bool, max_depth: int) -> List[Dict[str, Any]]:\n    if not enabled:\n        return _merge_text_tokens(tokens)\n    if not tokens:\n        return []\n    if max_depth <= 0:\n        return tokens\n    if _contains_emphasis_marker(tokens):\n        return _process_dense_emphasis(tokens, max_depth)\n    return _coalesce_emphasis_text(tokens)\n\ndef _merge_text_tokens(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    merged_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                merged_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            merged_tokens.append(token)\n    if current_text:\n        merged_tokens.append({'type': 'text', 'raw': current_text})\n    return merged_tokens\n\ndef _contains_emphasis_marker(tokens: List[Dict[str, Any]]) -> bool:\n    for token in tokens:\n        if 'raw' in token and re.search('\\\\x1b\\\\[31m', token['raw']):\n            return True\n    return False\n\ndef _process_dense_emphasis(tokens: List[Dict[str, Any]], max_depth: int) -> List[Dict[str, Any]]:\n    processed_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                processed_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            processed_tokens.append(token)\n    if current_text:\n        processed_tokens.append({'type': 'text', 'raw': current_text})\n    return processed_tokens\n\ndef _coalesce_emphasis_text(tokens: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    coalesced_tokens = []\n    current_text = ''\n    for token in tokens:\n        if token.get('type') == 'text':\n            current_text += token['raw']\n        else:\n            if current_text:\n                coalesced_tokens.append({'type': 'text', 'raw': current_text})\n                current_text = ''\n            coalesced_tokens.append(token)\n    if current_text:\n        coalesced_tokens.append({'type': 'text', 'raw': current_text})\n    return coalesced_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
   }
 }
