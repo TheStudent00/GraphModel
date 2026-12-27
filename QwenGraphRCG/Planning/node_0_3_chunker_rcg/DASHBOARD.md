@@ -48,7 +48,7 @@ counted by scanning every PROGRESS.md bullet in this sub-tree for these words; a
 
 ## SUPPORT files in this sub-tree
 
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_chunker_contract.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_trinity_trace.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/SUPPORT_infused_brief.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_chunker_contract.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_trinity_trace.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/SUPPORT_infused_brief.md`

@@ -48,5 +48,5 @@ counted by scanning every PROGRESS.md bullet in this sub-tree for these words; a
 
 ## SUPPORT files in this sub-tree
 
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_downward_infusion.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_upward_pyramid.md`
+- `QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_downward_infusion.md`
+- `QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_upward_pyramid.md`

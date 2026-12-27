@@ -48,4 +48,4 @@ counted by scanning every PROGRESS.md bullet in this sub-tree for these words; a
 
 ## SUPPORT files in this sub-tree
 
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/SUPPORT_infused_brief.md`

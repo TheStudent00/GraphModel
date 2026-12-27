@@ -16,21 +16,22 @@ A rollup over this node's own sub-tree (itself plus everything beneath it). Rege
 
 ## sub-tree
 
-sub-node count: 8
+sub-node count: 14
 
 ### status breakdown
 
 | status | count |
 | --- | --- |
-| draft | 9 |
+| draft | 15 |
 
 ### designation breakdown
 
 | designation | count |
 | --- | --- |
-| code (module) | 2 |
+| code (class) | 4 |
+| code (module) | 3 |
 | grouping | 5 |
-| research | 2 |
+| research | 3 |
 
 ## blocked
 
@@ -50,12 +51,15 @@ counted by scanning every PROGRESS.md bullet in this sub-tree for these words; a
 
 ## SUPPORT files in this sub-tree
 
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_downward_infusion.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_upward_pyramid.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/SUPPORT_trinity_trace.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_0_shapes_and_loader/SUPPORT_infused_brief.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/SUPPORT_infused_brief.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_chunker_contract.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_trinity_trace.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/SUPPORT_infused_brief.md`
-- `~/local_mount/Programming/LOCAL/QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_downward_infusion.md`
+- `QwenGraphRCG/Planning/node_0_0_pyramid_memory/SUPPORT_upward_pyramid.md`
+- `QwenGraphRCG/Planning/node_0_1_words_rcg/SUPPORT_trinity_trace.md`
+- `QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_0_shapes_and_loader/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_1_words_rcg/node_0_1_1_table_and_identifier/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_chunker_contract.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/SUPPORT_trinity_trace.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_0_fixed_and_dispatch/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_3_chunker_rcg/node_0_3_1_gear_cdc/SUPPORT_infused_brief.md`
+- `QwenGraphRCG/Planning/node_0_5_pyramid_3d_and_complexity_basis/SUPPORT_3d_pyramid_and_single_core_factoid_benchmarks.md`
+- `QwenGraphRCG/Planning/node_0_5_pyramid_3d_and_complexity_basis/SUPPORT_full_task_ab_and_research_synthesis.md`
+- `QwenGraphRCG/Planning/node_0_5_pyramid_3d_and_complexity_basis/SUPPORT_live_factoid_xray_results.md`
