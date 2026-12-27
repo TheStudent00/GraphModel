@@ -125425,5 +125425,262 @@
       ]
     ],
     "elapsed_ms": 16212.96
+  },
+  "570f6ac85fce04d97e879a631faa6e708dbfd3d0e68be6c3d6093feb4e945e3a": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import combinations\n\ndef transform_record(arg_0, arg_1, arg_2):\n    if arg_2 < 0 or arg_2 >= comb(len(arg_0), arg_1):\n        raise ValueError('Index out of range')\n    if isinstance(arg_0, str):\n        arg_0 = list(arg_0)\n    result = []\n    indices = list(range(len(arg_0)))\n    for i in range(arg_1):\n        skip = arg_2 // comb(len(indices) - 1, arg_1 - i - 1)\n        result.append(arg_0[indices[skip]])\n        indices.pop(skip)\n        arg_2 %= comb(len(indices) - 1, arg_1 - i - 1)\n    return tuple(result)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import combinations\n\ndef transform_record(arg_0, arg_1, arg_2):\n    if arg_2 < 0 or arg_2 >= comb(len(arg_0), arg_1):\n        raise ValueError('Index out of range')\n    if isinstance(arg_0, str):\n        arg_0 = list(arg_0)\n    result = []\n    indices = list(range(len(arg_0)))\n    for i in range(arg_1):\n        skip = arg_2 // comb(len(indices) - 1, arg_1 - i - 1)\n        result.append(arg_0[indices[skip]])\n        indices.pop(skip)\n        arg_2 %= comb(len(indices) - 1, arg_1 - i - 1)\n    return tuple(result)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 17506.02,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
+  },
+  "7a98b1845f0d55750f6bc158e5979c0bb657715773c1dc092116b190722da6d3": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"index < 0\",\n    \"index >= comb(len(iterable), r)\",\n    \"len(iterable) < r\",\n    \"r == 0\"\n  ],\n  \"nominated_callables\": [\n    \"comb\",\n    \"tuple\",\n    \"combinations\",\n    \"len\",\n    \"ValueError\",\n    \"islice\",\n    \"bisect_left\"\n  ],\n  \"seam_splits\": [\n    \"Check if index is out of range\",\n    \"Generate combinations and select the nth one\",\n    \"Handle edge cases for empty iterable or r=0\"\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The function needs to handle edge cases and directly compute the nth combination without generating all combinations.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00006",
+      "latent://L_00014",
+      "latent://L_00018",
+      "latent://L_00005",
+      "latent://L_00017",
+      "latent://L_00020",
+      "latent://L_00021",
+      "latent://L_00022",
+      "latent://L_00023",
+      "latent://L_00007",
+      "latent://L_00008",
+      "latent://L_00009",
+      "latent://L_00010",
+      "latent://L_00011",
+      "latent://L_00012",
+      "latent://L_00013",
+      "latent://L_00015",
+      "latent://L_00016",
+      "latent://L_00019"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00006": 1.993756,
+      "latent://L_00014": 1.993756,
+      "latent://L_00018": 1.993756,
+      "latent://L_00005": 1.955545,
+      "latent://L_00017": 1.795673,
+      "latent://L_00020": 1.795673,
+      "latent://L_00021": 1.795673,
+      "latent://L_00022": 1.795673,
+      "latent://L_00023": 1.795673,
+      "latent://L_00007": 1.795673,
+      "latent://L_00008": 1.795673,
+      "latent://L_00009": 1.795673,
+      "latent://L_00010": 1.795673,
+      "latent://L_00011": 1.795673,
+      "latent://L_00012": 1.795673,
+      "latent://L_00013": 1.795673,
+      "latent://L_00015": 1.795673,
+      "latent://L_00016": 1.795673,
+      "latent://L_00019": 1.149666
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        408,
+        0.69002
+      ],
+      [
+        408,
+        499,
+        0.69002
+      ],
+      [
+        499,
+        606,
+        0.69002
+      ],
+      [
+        606,
+        2472,
+        0.670669
+      ],
+      [
+        2472,
+        2507,
+        0.58538
+      ],
+      [
+        2507,
+        2540,
+        0.58538
+      ],
+      [
+        2540,
+        2579,
+        0.58538
+      ],
+      [
+        2579,
+        2615,
+        0.58538
+      ],
+      [
+        2615,
+        2643,
+        0.58538
+      ],
+      [
+        2643,
+        2669,
+        0.58538
+      ],
+      [
+        2669,
+        2696,
+        0.58538
+      ],
+      [
+        2696,
+        2724,
+        0.58538
+      ],
+      [
+        2724,
+        2751,
+        0.58538
+      ],
+      [
+        2751,
+        2777,
+        0.58538
+      ],
+      [
+        2777,
+        2804,
+        0.58538
+      ],
+      [
+        2804,
+        2837,
+        0.58538
+      ],
+      [
+        2837,
+        2874,
+        0.58538
+      ],
+      [
+        2874,
+        2932,
+        0.139471
+      ],
+      [
+        5542,
+        5550,
+        0.69002
+      ],
+      [
+        5550,
+        5558,
+        0.69002
+      ],
+      [
+        5558,
+        5566,
+        0.69002
+      ],
+      [
+        5566,
+        5574,
+        0.670669
+      ],
+      [
+        5574,
+        5582,
+        0.58538
+      ],
+      [
+        5582,
+        5590,
+        0.58538
+      ],
+      [
+        5590,
+        5598,
+        0.58538
+      ],
+      [
+        5598,
+        5606,
+        0.58538
+      ],
+      [
+        5606,
+        5614,
+        0.58538
+      ],
+      [
+        5614,
+        5622,
+        0.58538
+      ],
+      [
+        5622,
+        5630,
+        0.58538
+      ],
+      [
+        5630,
+        5638,
+        0.58538
+      ],
+      [
+        5638,
+        5646,
+        0.58538
+      ],
+      [
+        5646,
+        5654,
+        0.58538
+      ],
+      [
+        5654,
+        5662,
+        0.58538
+      ],
+      [
+        5662,
+        5670,
+        0.58538
+      ],
+      [
+        5670,
+        5678,
+        0.58538
+      ],
+      [
+        5678,
+        5686,
+        0.58538
+      ],
+      [
+        5686,
+        5694,
+        0.139471
+      ]
+    ],
+    "elapsed_ms": 13712.14
   }
 }
