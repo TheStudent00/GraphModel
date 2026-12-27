@@ -106337,5 +106337,47 @@
       ]
     ],
     "elapsed_ms": 45557.68
+  },
+  "418b3062d48bb262c52ef9fbd3c88c4be577b7f0073b27aafa12c18d7830490e": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import zip_longest\n\ndef transform_record(arg_0, arg_1):\n\n    def _pipe_segment_with_colons(width, align):\n        if align == 'left':\n            return f\"|:{'-' * (width - 2)}|\"\n        else:\n            return f\"|{'-' * (width - 2)}:|\"\n    max_widths = [max(len(str(x)), w) for x, w in zip_longest(arg_0, arg_1, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(w, a) for w, a in zip(max_widths, arg_1 + ['left'] * len(arg_0))]\n    return ''.join(segments)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import zip_longest\n\ndef transform_record(arg_0, arg_1):\n\n    def _pipe_segment_with_colons(width, align):\n        if align == 'left':\n            return f\"|:{'-' * (width - 2)}|\"\n        else:\n            return f\"|{'-' * (width - 2)}:|\"\n    max_widths = [max(len(str(x)), w) for x, w in zip_longest(arg_0, arg_1, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(w, a) for w, a in zip(max_widths, arg_1 + ['left'] * len(arg_0))]\n    return ''.join(segments)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": true,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 14386.35,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
+  },
+  "6853af0bbf0af251be270e407a4a0b2401c5d9c89821fa7d83604175dc9a749b": {
+    "text": "```python\nfrom __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n\n    def _pipe_segment_with_colons(width, align):\n        if align == 'left':\n            return f\"|:{'-' * (width - 2)}|\"\n        else:\n            return f\"|{'-' * (width - 2)}:|\"\n    max_widths = [max(w, len(str(x))) for x, w in zip_longest(colwidths, colaligns, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(w, a) for w, a in zip(max_widths, colaligns + ['left'] * len(colwidths))]\n    return ''.join(segments)\n```",
+    "latent_ids_used": [],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nfrom itertools import zip_longest\n\ndef _pipe_line_with_colons(colwidths, colaligns):\n\n    def _pipe_segment_with_colons(width, align):\n        if align == 'left':\n            return f\"|:{'-' * (width - 2)}|\"\n        else:\n            return f\"|{'-' * (width - 2)}:|\"\n    max_widths = [max(w, len(str(x))) for x, w in zip_longest(colwidths, colaligns, fillvalue=0)]\n    segments = [_pipe_segment_with_colons(w, a) for w, a in zip(max_widths, colaligns + ['left'] * len(colwidths))]\n    return ''.join(segments)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": false,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 12796.17,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {},
+    "slice_span_tokens": []
   }
 }
