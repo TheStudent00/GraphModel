@@ -146053,5 +146053,186 @@
       ]
     ],
     "elapsed_ms": 20426.82
+  },
+  "3593f98ae43caa43bd5d713b7cc058d536a535bc079c7473a26f1bfdbda03c02": {
+    "text": "```python\nfrom __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_filename = temp_file.name\n            if isinstance(text, str):\n                temp_file.write(text.encode('utf-8'))\n            else:\n                temp_file.write(text)\n    if editor is None:\n        editor = os.environ.get('EDITOR', 'nano')\n    env = {**os.environ, **(env or {})}\n    try:\n        subprocess.run([editor, temp_filename], env=env, check=True)\n    except subprocess.CalledProcessError:\n        return None\n    with open(temp_filename, 'rb') as file:\n        edited_content = file.read()\n    os.remove(temp_filename)\n    if isinstance(text, str):\n        return edited_content.decode('utf-8')\n    elif isinstance(text, bytes):\n        return edited_content\n    elif isinstance(text, bytearray):\n        return bytearray(edited_content)\n    else:\n        return None\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00226",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225",
+      "latent://L_00227"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00226": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673,
+      "latent://L_00227": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        25,
+        564,
+        0.69002
+      ],
+      [
+        564,
+        704,
+        0.69002
+      ],
+      [
+        704,
+        1158,
+        0.670669
+      ],
+      [
+        1158,
+        1186,
+        0.58538
+      ],
+      [
+        1186,
+        1216,
+        0.58538
+      ],
+      [
+        1216,
+        1249,
+        0.58538
+      ],
+      [
+        3180,
+        3188,
+        0.69002
+      ],
+      [
+        3188,
+        3196,
+        0.69002
+      ],
+      [
+        3196,
+        3204,
+        0.670669
+      ],
+      [
+        3204,
+        3212,
+        0.58538
+      ],
+      [
+        3212,
+        3220,
+        0.58538
+      ],
+      [
+        3220,
+        3228,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 24582.76,
+    "code": "from __future__ import annotations\nimport os\nimport subprocess\nimport tempfile\nfrom collections.abc import Mapping\n\ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | None=None) -> str | bytes | bytearray | None:\n    if text is None:\n        return None\n    if isinstance(text, (str, bytes, bytearray)):\n        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp_file:\n            temp_filename = temp_file.name\n            if isinstance(text, str):\n                temp_file.write(text.encode('utf-8'))\n            else:\n                temp_file.write(text)\n    if editor is None:\n        editor = os.environ.get('EDITOR', 'nano')\n    env = {**os.environ, **(env or {})}\n    try:\n        subprocess.run([editor, temp_filename], env=env, check=True)\n    except subprocess.CalledProcessError:\n        return None\n    with open(temp_filename, 'rb') as file:\n        edited_content = file.read()\n    os.remove(temp_filename)\n    if isinstance(text, str):\n        return edited_content.decode('utf-8')\n    elif isinstance(text, bytes):\n        return edited_content\n    elif isinstance(text, bytearray):\n        return bytearray(edited_content)\n    else:\n        return None",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "fc5e4751e87855cd2441c65b2d86f43331ee03c063c08ad73affe744eaf9c2d1": {
+    "text": "```json\n{\n  \"branch_partitions\": [\n    \"text is None\",\n    \"isinstance(text, (str, bytes, bytearray))\",\n    \"editor is not None\",\n    \"require_save is True\",\n    \"extension != ''\",\n    \"filename is not None\"\n  ],\n  \"nominated_callables\": [\n    \"isinstance\",\n    \"subprocess.run\",\n    \"tempfile.NamedTemporaryFile\",\n    \"os.remove\",\n    \"str.encode\",\n    \"bytes\",\n    \"bytearray\",\n    \"open\",\n    \"read\",\n    \"write\"\n  ],\n  \"seam_splits\": [\n    {\n      \"description\": \"Check if text is None and return None if true\"\n    },\n    {\n      \"description\": \"Write text to a temporary file\"\n    },\n    {\n      \"description\": \"Run the editor on the temporary file\"\n    },\n    {\n      \"description\": \"Read the edited content from the temporary file\"\n    },\n    {\n      \"description\": \"Remove the temporary file\"\n    }\n  ],\n  \"loop_sketches\": [],\n  \"hypothesis_note\": \"The function needs to handle different types of text inputs, run an editor on a temporary file, and return the edited content.\"\n}\n```",
+    "latent_ids_used": [
+      "latent://L_00223",
+      "latent://L_00226",
+      "latent://L_00222",
+      "latent://L_00224",
+      "latent://L_00225",
+      "latent://L_00227"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00223": 1.993756,
+      "latent://L_00226": 1.993756,
+      "latent://L_00222": 1.955545,
+      "latent://L_00224": 1.795673,
+      "latent://L_00225": 1.795673,
+      "latent://L_00227": 1.795673
+    },
+    "slice_span_tokens": [
+      [
+        17,
+        556,
+        0.69002
+      ],
+      [
+        556,
+        696,
+        0.69002
+      ],
+      [
+        696,
+        1150,
+        0.670669
+      ],
+      [
+        1150,
+        1178,
+        0.58538
+      ],
+      [
+        1178,
+        1208,
+        0.58538
+      ],
+      [
+        1208,
+        1241,
+        0.58538
+      ],
+      [
+        3753,
+        3761,
+        0.69002
+      ],
+      [
+        3761,
+        3769,
+        0.69002
+      ],
+      [
+        3769,
+        3777,
+        0.670669
+      ],
+      [
+        3777,
+        3785,
+        0.58538
+      ],
+      [
+        3785,
+        3793,
+        0.58538
+      ],
+      [
+        3793,
+        3801,
+        0.58538
+      ]
+    ],
+    "elapsed_ms": 20541.87
   }
 }
