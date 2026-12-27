@@ -21,8 +21,8 @@ sub_nodes:
 super_node: null
 node:
     name: qwen_graph_rcg
-    path: Planning/CORE_0.md
-    repo: QwenGraphRCG
+    path: QwenGraphRCG/Planning/CORE_0.md
+    repo: GraphModel
 ---
 
 # CORE 0 — qwen_graph_rcg
