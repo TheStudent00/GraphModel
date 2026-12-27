@@ -1,0 +1,8914 @@
+{
+  "fn_id": "SS_095_filelock_timeout_behavior",
+  "ok": true,
+  "summary": {
+    "fn_id": "SS_095_filelock_timeout_behavior",
+    "package": "filelock",
+    "ok": true,
+    "error": null,
+    "working_pool_size": 700,
+    "recheck_pool_size": 400,
+    "working_raw_gold_valid": 1800,
+    "recheck_raw_gold_valid": 1000,
+    "working_blind_valid_rate": 1.0,
+    "working_adapted_seed_anchored": false,
+    "disjoint_from_heldout": true,
+    "recheck_disjoint_from_working": true,
+    "tight_one_hop_symbols_count": 13,
+    "task_file": "Research/functional_v1_5/runs/rng_pools_v1_5_2/tasks/SS_095_filelock_timeout_behavior.json",
+    "elapsed_s": 26.76,
+    "carried_from": "Research/functional_v1_5/runs/rng_pools_v1_5_1/tasks/SS_095_filelock_timeout_behavior.json"
+  },
+  "tight_one_hop_symbols": {
+    "Callable": {
+      "kind": "callable",
+      "signature": "Callable()",
+      "doc": ""
+    },
+    "dataclass": {
+      "kind": "callable",
+      "signature": "dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False, match_args=True, kw_only=False, slots=False, weakref_slot=False)",
+      "doc": "Add dunder methods based on the fields defined in the class.\n\nExamines PEP 526 __annotations__ to determine fields.\n\nIf init is true, an __init__() method is added to the class. If repr\nis true, a __r"
+    },
+    "Decimal": {
+      "kind": "callable",
+      "signature": "Decimal(value='0', context=None)",
+      "doc": "Construct a new Decimal object. 'value' can be an integer, string, tuple,\nor another Decimal object. If no value is given, return Decimal('0'). The\ncontext does not affect the conversion and is only p"
+    },
+    "Real": {
+      "kind": "callable",
+      "signature": "Real()",
+      "doc": "To Complex, Real adds the operations that work on real numbers.\n\nIn short, those are: a conversion to float, trunc(), divmod,\n%, <, <=, >, and >=.\n\nReal also provides defaults for the derived operatio"
+    },
+    "TIMEOUT_MAX": {
+      "kind": "constant",
+      "type": "float",
+      "repr": "9223372036.0"
+    },
+    "RLock": {
+      "kind": "callable",
+      "signature": "RLock(*args, **kwargs)",
+      "doc": "Factory function that returns a new reentrant lock.\n\nA reentrant lock must be released by the thread that acquired it. Once a\nthread has acquired a reentrant lock, the same thread may acquire it again"
+    },
+    "TYPE_CHECKING": {
+      "kind": "constant",
+      "type": "bool",
+      "repr": "False"
+    },
+    "Final": {
+      "kind": "callable",
+      "signature": "Final(*args, **kwds)",
+      "doc": "Special typing construct to indicate final names to type checkers.\n\nA final name cannot be re-assigned or overridden in a subclass.\n\nFor example::\n\n    MAX_SIZE: Final = 9000\n    MAX_SIZE += 1  # Erro"
+    },
+    "Literal": {
+      "kind": "callable",
+      "signature": "Literal(*args, **kwds)",
+      "doc": "Special typing form to define literal types (a.k.a. value types).\n\nThis form can be used to indicate to type checkers that the corresponding\nvariable or function parameter has a value equivalent to th"
+    },
+    "TypedDict": {
+      "kind": "callable",
+      "signature": "TypedDict(typename, fields=<sentinel>, /, *, total=True)",
+      "doc": "A simple typed namespace. At runtime it is equivalent to a plain dict.\n\nTypedDict creates a dictionary type such that a type checker will expect all\ninstances to have a certain set of keys, where each"
+    },
+    "TypeVar": {
+      "kind": "callable",
+      "signature": "TypeVar(...)",
+      "doc": "Type variable.\n\nThe preferred way to construct a type variable is via the dedicated\nsyntax for generic functions, classes, and type aliases::\n\n    class Sequence[T]:  # T is a TypeVar\n        ...\n\nThi"
+    },
+    "cast": {
+      "kind": "callable",
+      "signature": "cast(typ, val)",
+      "doc": "Cast a value to a type.\n\nThis returns the value unchanged.  To the type checker this\nsignals that the return value has the designated type, but at\nruntime we intentionally don't check anything (we wan"
+    },
+    "WeakKeyDictionary": {
+      "kind": "callable",
+      "signature": "WeakKeyDictionary(dict=None)",
+      "doc": "Mapping class that references keys weakly.\n\nEntries in the dictionary will be discarded when there is no\nlonger a strong reference to the key. This can be used to\nassociate additional data with an obj"
+    }
+  },
+  "working_pool": [
+    {
+      "inputs": {
+        "timeout": -1.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0,
+        "any_negative": true
+      },
+      "output": 0.0,
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "timeout": 0.25,
+        "any_negative": true
+      },
+      "output": 0.25,
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5,
+        "any_negative": true
+      },
+      "output": 0.5,
+      "origin": "train_seed"
+    },
+    {
+      "inputs": {
+        "timeout": 1.25,
+        "any_negative": false
+      },
+      "output": 1.25,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.2,
+        "any_negative": false
+      },
+      "output": -4.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9787,
+        "any_negative": true
+      },
+      "output": 0.9787,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 223.1,
+        "any_negative": false
+      },
+      "output": 223.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.249999,
+        "any_negative": false
+      },
+      "output": 0.249999,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4,
+        "any_negative": true
+      },
+      "output": 0.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -257.89,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1861,
+        "any_negative": true
+      },
+      "output": 0.1861,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -445.851509,
+        "any_negative": false
+      },
+      "output": -445.851509,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9505,
+        "any_negative": false
+      },
+      "output": 0.9505,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1000000.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5143,
+        "any_negative": false
+      },
+      "output": 0.5143,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -106.3592,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.669,
+        "any_negative": true
+      },
+      "output": 0.669,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4161,
+        "any_negative": true
+      },
+      "output": 0.4161,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 454.8,
+        "any_negative": true
+      },
+      "output": 454.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -408.082842,
+        "any_negative": false
+      },
+      "output": -408.082842,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.59,
+        "any_negative": false
+      },
+      "output": -2.59,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.377,
+        "any_negative": false
+      },
+      "output": 3.377,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -10.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.03,
+        "any_negative": false
+      },
+      "output": -1.03,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.006,
+        "any_negative": false
+      },
+      "output": 0.006,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 280.7138,
+        "any_negative": true
+      },
+      "output": 280.7138,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.6,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -348.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.141592653589793,
+        "any_negative": true
+      },
+      "output": 3.141592653589793,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.424,
+        "any_negative": false
+      },
+      "output": -3.424,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.749,
+        "any_negative": false
+      },
+      "output": -4.749,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 8.2539,
+        "any_negative": false
+      },
+      "output": 8.2539,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1689,
+        "any_negative": false
+      },
+      "output": 0.1689,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 483.469,
+        "any_negative": false
+      },
+      "output": 483.469,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 381.381752,
+        "any_negative": true
+      },
+      "output": 381.381752,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -383.7778,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.329,
+        "any_negative": false
+      },
+      "output": 0.329,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.3,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 180.2,
+        "any_negative": true
+      },
+      "output": 180.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.395,
+        "any_negative": false
+      },
+      "output": -3.395,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.194,
+        "any_negative": false
+      },
+      "output": 0.194,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -104.788667,
+        "any_negative": false
+      },
+      "output": -104.788667,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.4,
+        "any_negative": false
+      },
+      "output": 4.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.836,
+        "any_negative": true
+      },
+      "output": 0.836,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -388.3,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 441.9,
+        "any_negative": true
+      },
+      "output": 441.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 287.09,
+        "any_negative": true
+      },
+      "output": 287.09,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3012,
+        "any_negative": true
+      },
+      "output": 0.3012,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 426.6,
+        "any_negative": false
+      },
+      "output": 426.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 138.603,
+        "any_negative": false
+      },
+      "output": 138.603,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -54.811,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.782,
+        "any_negative": false
+      },
+      "output": -4.782,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.15,
+        "any_negative": false
+      },
+      "output": 0.15,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.07,
+        "any_negative": true
+      },
+      "output": 0.07,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.927,
+        "any_negative": false
+      },
+      "output": -1.927,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 5.77,
+        "any_negative": false
+      },
+      "output": 5.77,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7222,
+        "any_negative": true
+      },
+      "output": 0.7222,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.12,
+        "any_negative": true
+      },
+      "output": 3.12,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -252.0019,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -97.1025,
+        "any_negative": false
+      },
+      "output": -97.1025,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.79,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.7,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8658,
+        "any_negative": true
+      },
+      "output": 0.8658,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.314,
+        "any_negative": true
+      },
+      "output": 0.314,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -297.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.1,
+        "any_negative": false
+      },
+      "output": -5.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -9.5,
+        "any_negative": false
+      },
+      "output": -9.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 364.57,
+        "any_negative": false
+      },
+      "output": 364.57,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.8,
+        "any_negative": false
+      },
+      "output": -1.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -208.26,
+        "any_negative": false
+      },
+      "output": -208.26,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.465,
+        "any_negative": false
+      },
+      "output": 0.465,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.725,
+        "any_negative": true
+      },
+      "output": 0.725,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.491,
+        "any_negative": true
+      },
+      "output": 0.491,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.737,
+        "any_negative": false
+      },
+      "output": 0.737,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -424.2,
+        "any_negative": false
+      },
+      "output": -424.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5771,
+        "any_negative": true
+      },
+      "output": 0.5771,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -217.6572,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 428.89,
+        "any_negative": false
+      },
+      "output": 428.89,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 90.2,
+        "any_negative": false
+      },
+      "output": 90.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -455.7,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -281.16,
+        "any_negative": false
+      },
+      "output": -281.16,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.69,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.6,
+        "any_negative": false
+      },
+      "output": -4.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.0,
+        "any_negative": false
+      },
+      "output": -2.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 344.5,
+        "any_negative": false
+      },
+      "output": 344.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.199,
+        "any_negative": false
+      },
+      "output": 0.199,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 73.0577,
+        "any_negative": true
+      },
+      "output": 73.0577,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -138.09,
+        "any_negative": false
+      },
+      "output": -138.09,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.288,
+        "any_negative": true
+      },
+      "output": 0.288,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.6751,
+        "any_negative": true
+      },
+      "output": 4.6751,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.17,
+        "any_negative": true
+      },
+      "output": 0.17,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.541,
+        "any_negative": true
+      },
+      "output": 0.541,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.078,
+        "any_negative": true
+      },
+      "output": 0.078,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 6.92,
+        "any_negative": false
+      },
+      "output": 6.92,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2,
+        "any_negative": false
+      },
+      "output": 0.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -7.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.08,
+        "any_negative": false
+      },
+      "output": 0.08,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.81,
+        "any_negative": true
+      },
+      "output": 0.81,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -104.1,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.465,
+        "any_negative": true
+      },
+      "output": 0.465,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.079,
+        "any_negative": true
+      },
+      "output": 1.079,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.704,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.914,
+        "any_negative": false
+      },
+      "output": 0.914,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 119.4,
+        "any_negative": false
+      },
+      "output": 119.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 176.49,
+        "any_negative": false
+      },
+      "output": 176.49,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.682,
+        "any_negative": true
+      },
+      "output": 0.682,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 487.828,
+        "any_negative": true
+      },
+      "output": 487.828,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.38,
+        "any_negative": true
+      },
+      "output": 0.38,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.329,
+        "any_negative": false
+      },
+      "output": 4.329,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.68,
+        "any_negative": false
+      },
+      "output": 0.68,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5981,
+        "any_negative": true
+      },
+      "output": 0.5981,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -19.0,
+        "any_negative": false
+      },
+      "output": -19.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -9.1,
+        "any_negative": false
+      },
+      "output": -9.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 63.4,
+        "any_negative": false
+      },
+      "output": 63.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -325.7,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.294,
+        "any_negative": true
+      },
+      "output": 0.294,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 172.193,
+        "any_negative": true
+      },
+      "output": 172.193,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -382.20784,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.925,
+        "any_negative": false
+      },
+      "output": 4.925,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.473,
+        "any_negative": false
+      },
+      "output": 0.473,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 26.12,
+        "any_negative": false
+      },
+      "output": 26.12,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.837,
+        "any_negative": false
+      },
+      "output": 3.837,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8484,
+        "any_negative": true
+      },
+      "output": 0.8484,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7,
+        "any_negative": false
+      },
+      "output": 0.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.25,
+        "any_negative": false
+      },
+      "output": -1.25,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.845509,
+        "any_negative": true
+      },
+      "output": 1.845509,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -132.7,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.82,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -7.2,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.335,
+        "any_negative": true
+      },
+      "output": 0.335,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.248,
+        "any_negative": false
+      },
+      "output": -4.248,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.535,
+        "any_negative": false
+      },
+      "output": 0.535,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.94,
+        "any_negative": true
+      },
+      "output": 0.94,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.633,
+        "any_negative": true
+      },
+      "output": 0.633,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.72,
+        "any_negative": false
+      },
+      "output": -3.72,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.347,
+        "any_negative": true
+      },
+      "output": 4.347,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -374.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9685,
+        "any_negative": true
+      },
+      "output": 0.9685,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -20.1,
+        "any_negative": false
+      },
+      "output": -20.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 13.5,
+        "any_negative": false
+      },
+      "output": 13.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0645,
+        "any_negative": false
+      },
+      "output": 0.0645,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.52,
+        "any_negative": true
+      },
+      "output": 0.52,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -8.0,
+        "any_negative": false
+      },
+      "output": -8.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -8.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.529,
+        "any_negative": false
+      },
+      "output": 0.529,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.013,
+        "any_negative": true
+      },
+      "output": 0.013,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2535,
+        "any_negative": true
+      },
+      "output": 0.2535,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -465.3,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 375.04,
+        "any_negative": true
+      },
+      "output": 375.04,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.48,
+        "any_negative": true
+      },
+      "output": 0.48,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.077,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -285.748,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -221.26,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 431.35791,
+        "any_negative": false
+      },
+      "output": 431.35791,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -13.0,
+        "any_negative": false
+      },
+      "output": -13.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.711,
+        "any_negative": false
+      },
+      "output": 0.711,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.446,
+        "any_negative": false
+      },
+      "output": 0.446,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 16.0,
+        "any_negative": true
+      },
+      "output": 16.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.5,
+        "any_negative": false
+      },
+      "output": -1.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1000000.0,
+        "any_negative": true
+      },
+      "output": 1000000.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -17.0,
+        "any_negative": false
+      },
+      "output": -17.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.391,
+        "any_negative": false
+      },
+      "output": 2.391,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 9.2,
+        "any_negative": true
+      },
+      "output": 9.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.975,
+        "any_negative": false
+      },
+      "output": -5.975,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.33,
+        "any_negative": false
+      },
+      "output": 0.33,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5769,
+        "any_negative": false
+      },
+      "output": 0.5769,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 374.4151,
+        "any_negative": true
+      },
+      "output": 374.4151,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.67,
+        "any_negative": false
+      },
+      "output": -1.67,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.854,
+        "any_negative": true
+      },
+      "output": 0.854,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 452.4717,
+        "any_negative": true
+      },
+      "output": 452.4717,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.668,
+        "any_negative": false
+      },
+      "output": 0.668,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.500001,
+        "any_negative": true
+      },
+      "output": 0.500001,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.28,
+        "any_negative": false
+      },
+      "output": -0.28,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9,
+        "any_negative": true
+      },
+      "output": 0.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.822,
+        "any_negative": false
+      },
+      "output": 0.822,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 359.6809,
+        "any_negative": true
+      },
+      "output": 359.6809,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4584,
+        "any_negative": true
+      },
+      "output": 0.4584,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.99,
+        "any_negative": true
+      },
+      "output": 0.99,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.118,
+        "any_negative": false
+      },
+      "output": 4.118,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 366.2,
+        "any_negative": false
+      },
+      "output": 366.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -342.0689,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -172.913368,
+        "any_negative": false
+      },
+      "output": -172.913368,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.23,
+        "any_negative": false
+      },
+      "output": 0.23,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -499.9,
+        "any_negative": false
+      },
+      "output": -499.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -226.8,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -404.2,
+        "any_negative": false
+      },
+      "output": -404.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 484.3,
+        "any_negative": true
+      },
+      "output": 484.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 432.0,
+        "any_negative": true
+      },
+      "output": 432.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -135.1055,
+        "any_negative": false
+      },
+      "output": -135.1055,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -480.03,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 129.24,
+        "any_negative": true
+      },
+      "output": 129.24,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.5,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -16.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3906,
+        "any_negative": true
+      },
+      "output": 0.3906,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 5.0,
+        "any_negative": true
+      },
+      "output": 5.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.06,
+        "any_negative": true
+      },
+      "output": 0.06,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 8.1,
+        "any_negative": false
+      },
+      "output": 8.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 278.404,
+        "any_negative": false
+      },
+      "output": 278.404,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.417,
+        "any_negative": false
+      },
+      "output": -4.417,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -165.7,
+        "any_negative": false
+      },
+      "output": -165.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.27,
+        "any_negative": false
+      },
+      "output": 0.27,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.507,
+        "any_negative": true
+      },
+      "output": 2.507,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.9,
+        "any_negative": true
+      },
+      "output": 2.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 129.298,
+        "any_negative": true
+      },
+      "output": 129.298,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -95.75,
+        "any_negative": false
+      },
+      "output": -95.75,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9761,
+        "any_negative": true
+      },
+      "output": 0.9761,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -418.14,
+        "any_negative": false
+      },
+      "output": -418.14,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7971,
+        "any_negative": true
+      },
+      "output": 0.7971,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.361,
+        "any_negative": true
+      },
+      "output": 0.361,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 41.534,
+        "any_negative": false
+      },
+      "output": 41.534,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -443.9363,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.29,
+        "any_negative": true
+      },
+      "output": 0.29,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 9.71,
+        "any_negative": false
+      },
+      "output": 9.71,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -239.57,
+        "any_negative": false
+      },
+      "output": -239.57,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 482.8,
+        "any_negative": true
+      },
+      "output": 482.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -27.442,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 319.51,
+        "any_negative": false
+      },
+      "output": 319.51,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -435.674,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.51,
+        "any_negative": true
+      },
+      "output": 0.51,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 360.6898,
+        "any_negative": true
+      },
+      "output": 360.6898,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -463.86,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.863,
+        "any_negative": true
+      },
+      "output": 2.863,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.384,
+        "any_negative": true
+      },
+      "output": 0.384,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 450.3276,
+        "any_negative": true
+      },
+      "output": 450.3276,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -192.7,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 244.4,
+        "any_negative": false
+      },
+      "output": 244.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.956,
+        "any_negative": false
+      },
+      "output": -4.956,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -242.7,
+        "any_negative": false
+      },
+      "output": -242.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -222.619,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 177.12,
+        "any_negative": true
+      },
+      "output": 177.12,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.86,
+        "any_negative": false
+      },
+      "output": 0.86,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 477.11,
+        "any_negative": false
+      },
+      "output": 477.11,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 423.3959,
+        "any_negative": true
+      },
+      "output": 423.3959,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -60.497909,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 88.875,
+        "any_negative": false
+      },
+      "output": 88.875,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 401.7605,
+        "any_negative": false
+      },
+      "output": 401.7605,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.494,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -418.368,
+        "any_negative": false
+      },
+      "output": -418.368,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.61,
+        "any_negative": false
+      },
+      "output": 4.61,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.989,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -380.8715,
+        "any_negative": false
+      },
+      "output": -380.8715,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 19.0,
+        "any_negative": true
+      },
+      "output": 19.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4475,
+        "any_negative": true
+      },
+      "output": 0.4475,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -97.5295,
+        "any_negative": false
+      },
+      "output": -97.5295,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.0,
+        "any_negative": false
+      },
+      "output": 2.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -238.098826,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -95.8,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -219.61,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -443.5,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.689,
+        "any_negative": true
+      },
+      "output": 1.689,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 495.4,
+        "any_negative": false
+      },
+      "output": 495.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 16.489111,
+        "any_negative": true
+      },
+      "output": 16.489111,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -363.3,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -36.991,
+        "any_negative": false
+      },
+      "output": -36.991,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 166.210872,
+        "any_negative": false
+      },
+      "output": 166.210872,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.584,
+        "any_negative": true
+      },
+      "output": 2.584,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -332.967266,
+        "any_negative": false
+      },
+      "output": -332.967266,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -109.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -478.516,
+        "any_negative": false
+      },
+      "output": -478.516,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -52.75,
+        "any_negative": false
+      },
+      "output": -52.75,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5336,
+        "any_negative": true
+      },
+      "output": 0.5336,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.592,
+        "any_negative": false
+      },
+      "output": 0.592,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.095,
+        "any_negative": true
+      },
+      "output": 0.095,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 168.2907,
+        "any_negative": false
+      },
+      "output": 168.2907,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.8,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 293.852,
+        "any_negative": false
+      },
+      "output": 293.852,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7894,
+        "any_negative": true
+      },
+      "output": 0.7894,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.995,
+        "any_negative": false
+      },
+      "output": -4.995,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.619,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4404,
+        "any_negative": false
+      },
+      "output": 0.4404,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.464,
+        "any_negative": true
+      },
+      "output": 0.464,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 228.638,
+        "any_negative": false
+      },
+      "output": 228.638,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.102,
+        "any_negative": false
+      },
+      "output": 1.102,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -163.5557,
+        "any_negative": false
+      },
+      "output": -163.5557,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 323.99,
+        "any_negative": true
+      },
+      "output": 323.99,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 143.0,
+        "any_negative": true
+      },
+      "output": 143.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -233.4515,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.253,
+        "any_negative": true
+      },
+      "output": 0.253,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.084,
+        "any_negative": true
+      },
+      "output": 0.084,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 356.4,
+        "any_negative": true
+      },
+      "output": 356.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.892,
+        "any_negative": false
+      },
+      "output": 3.892,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.033,
+        "any_negative": false
+      },
+      "output": -3.033,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.69,
+        "any_negative": true
+      },
+      "output": 2.69,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.396,
+        "any_negative": true
+      },
+      "output": 0.396,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -401.2286,
+        "any_negative": false
+      },
+      "output": -401.2286,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1,
+        "any_negative": false
+      },
+      "output": 0.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 128.9,
+        "any_negative": false
+      },
+      "output": 128.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 187.1423,
+        "any_negative": true
+      },
+      "output": 187.1423,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 290.117,
+        "any_negative": false
+      },
+      "output": 290.117,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 350.929628,
+        "any_negative": true
+      },
+      "output": 350.929628,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -21.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -319.9,
+        "any_negative": false
+      },
+      "output": -319.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.96,
+        "any_negative": true
+      },
+      "output": 0.96,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.311,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.684,
+        "any_negative": true
+      },
+      "output": 0.684,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.034,
+        "any_negative": false
+      },
+      "output": 0.034,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3424,
+        "any_negative": true
+      },
+      "output": 0.3424,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.889,
+        "any_negative": true
+      },
+      "output": 0.889,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "-inf"
+        },
+        "any_negative": false
+      },
+      "output": {
+        "__type__": "float_special",
+        "val": "-inf"
+      },
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.019,
+        "any_negative": false
+      },
+      "output": 4.019,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 80.0,
+        "any_negative": true
+      },
+      "output": 80.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 458.7,
+        "any_negative": false
+      },
+      "output": 458.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1803,
+        "any_negative": false
+      },
+      "output": 0.1803,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8462,
+        "any_negative": true
+      },
+      "output": 0.8462,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.758,
+        "any_negative": true
+      },
+      "output": 0.758,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9412,
+        "any_negative": false
+      },
+      "output": 0.9412,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6085,
+        "any_negative": true
+      },
+      "output": 0.6085,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.546,
+        "any_negative": true
+      },
+      "output": 0.546,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -432.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.617,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.706,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -463.563,
+        "any_negative": false
+      },
+      "output": -463.563,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 279.727,
+        "any_negative": true
+      },
+      "output": 279.727,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.207,
+        "any_negative": true
+      },
+      "output": 2.207,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 123.4,
+        "any_negative": true
+      },
+      "output": 123.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -412.963409,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.607,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 406.7662,
+        "any_negative": false
+      },
+      "output": 406.7662,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.67,
+        "any_negative": true
+      },
+      "output": 0.67,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 17.0,
+        "any_negative": false
+      },
+      "output": 17.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -316.38,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 96.4,
+        "any_negative": true
+      },
+      "output": 96.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.3,
+        "any_negative": false
+      },
+      "output": -5.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.404,
+        "any_negative": false
+      },
+      "output": 1.404,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.131,
+        "any_negative": false
+      },
+      "output": 4.131,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.12,
+        "any_negative": true
+      },
+      "output": 0.12,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -453.768,
+        "any_negative": false
+      },
+      "output": -453.768,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -208.4,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.55,
+        "any_negative": true
+      },
+      "output": 0.55,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4795,
+        "any_negative": false
+      },
+      "output": 0.4795,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.488,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.851,
+        "any_negative": false
+      },
+      "output": 3.851,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.848,
+        "any_negative": false
+      },
+      "output": 3.848,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.13,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.329,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 275.484,
+        "any_negative": false
+      },
+      "output": 275.484,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8233,
+        "any_negative": false
+      },
+      "output": 0.8233,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.616,
+        "any_negative": false
+      },
+      "output": 0.616,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.98,
+        "any_negative": true
+      },
+      "output": 0.98,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -389.15,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 312.01,
+        "any_negative": false
+      },
+      "output": 312.01,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -319.9983,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.717,
+        "any_negative": false
+      },
+      "output": 0.717,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -246.3702,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.904,
+        "any_negative": true
+      },
+      "output": 0.904,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 455.55,
+        "any_negative": false
+      },
+      "output": 455.55,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 309.81,
+        "any_negative": false
+      },
+      "output": 309.81,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.41,
+        "any_negative": false
+      },
+      "output": 0.41,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.199,
+        "any_negative": false
+      },
+      "output": 3.199,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.913,
+        "any_negative": true
+      },
+      "output": 1.913,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 219.6,
+        "any_negative": false
+      },
+      "output": 219.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.07,
+        "any_negative": false
+      },
+      "output": -0.07,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "-inf"
+        },
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "inf"
+        },
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "nan"
+        },
+        "any_negative": true
+      },
+      "output": "nan",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.1,
+        "any_negative": false
+      },
+      "output": -0.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "inf"
+        },
+        "any_negative": false
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": {
+          "__type__": "float_special",
+          "val": "nan"
+        },
+        "any_negative": false
+      },
+      "output": "nan",
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.254,
+        "any_negative": false
+      },
+      "output": -0.254,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.48,
+        "any_negative": false
+      },
+      "output": -0.48,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.513,
+        "any_negative": false
+      },
+      "output": -0.513,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.651,
+        "any_negative": false
+      },
+      "output": -0.651,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.762,
+        "any_negative": false
+      },
+      "output": -0.762,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.806,
+        "any_negative": false
+      },
+      "output": -0.806,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.922,
+        "any_negative": false
+      },
+      "output": -0.922,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.966,
+        "any_negative": false
+      },
+      "output": -0.966,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.999999,
+        "any_negative": false
+      },
+      "output": -0.999999,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.047,
+        "any_negative": false
+      },
+      "output": -1.047,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.1,
+        "any_negative": false
+      },
+      "output": -1.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.171,
+        "any_negative": false
+      },
+      "output": -1.171,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.479,
+        "any_negative": false
+      },
+      "output": -1.479,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.562,
+        "any_negative": false
+      },
+      "output": -1.562,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.757,
+        "any_negative": false
+      },
+      "output": -1.757,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.9,
+        "any_negative": false
+      },
+      "output": -1.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -10.0,
+        "any_negative": false
+      },
+      "output": -10.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1000000.0,
+        "any_negative": false
+      },
+      "output": -1000000.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -104.3,
+        "any_negative": false
+      },
+      "output": -104.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -12.0,
+        "any_negative": false
+      },
+      "output": -12.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -122.26,
+        "any_negative": false
+      },
+      "output": -122.26,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -126.1011,
+        "any_negative": false
+      },
+      "output": -126.1011,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -138.4,
+        "any_negative": false
+      },
+      "output": -138.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -140.7,
+        "any_negative": false
+      },
+      "output": -140.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -146.1277,
+        "any_negative": false
+      },
+      "output": -146.1277,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -147.5805,
+        "any_negative": false
+      },
+      "output": -147.5805,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -152.740679,
+        "any_negative": false
+      },
+      "output": -152.740679,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -155.3,
+        "any_negative": false
+      },
+      "output": -155.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -159.2,
+        "any_negative": false
+      },
+      "output": -159.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -163.3,
+        "any_negative": false
+      },
+      "output": -163.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -166.0184,
+        "any_negative": false
+      },
+      "output": -166.0184,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -178.4895,
+        "any_negative": false
+      },
+      "output": -178.4895,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -179.5,
+        "any_negative": false
+      },
+      "output": -179.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -180.29,
+        "any_negative": false
+      },
+      "output": -180.29,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -194.9,
+        "any_negative": false
+      },
+      "output": -194.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1e-06,
+        "any_negative": false
+      },
+      "output": -1e-06,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.194,
+        "any_negative": false
+      },
+      "output": -2.194,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.34,
+        "any_negative": false
+      },
+      "output": -2.34,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.5,
+        "any_negative": false
+      },
+      "output": -2.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.571,
+        "any_negative": false
+      },
+      "output": -2.571,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.826,
+        "any_negative": false
+      },
+      "output": -2.826,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.988,
+        "any_negative": false
+      },
+      "output": -2.988,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -20.0,
+        "any_negative": false
+      },
+      "output": -20.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -206.792,
+        "any_negative": false
+      },
+      "output": -206.792,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -215.913,
+        "any_negative": false
+      },
+      "output": -215.913,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -221.38,
+        "any_negative": false
+      },
+      "output": -221.38,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -228.81,
+        "any_negative": false
+      },
+      "output": -228.81,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -23.0,
+        "any_negative": false
+      },
+      "output": -23.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -24.0,
+        "any_negative": false
+      },
+      "output": -24.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -246.8,
+        "any_negative": false
+      },
+      "output": -246.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -25.0,
+        "any_negative": false
+      },
+      "output": -25.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -257.1692,
+        "any_negative": false
+      },
+      "output": -257.1692,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -260.187451,
+        "any_negative": false
+      },
+      "output": -260.187451,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -268.6,
+        "any_negative": false
+      },
+      "output": -268.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -276.05,
+        "any_negative": false
+      },
+      "output": -276.05,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -277.63,
+        "any_negative": false
+      },
+      "output": -277.63,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -280.21,
+        "any_negative": false
+      },
+      "output": -280.21,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -291.792,
+        "any_negative": false
+      },
+      "output": -291.792,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -294.6356,
+        "any_negative": false
+      },
+      "output": -294.6356,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.0,
+        "any_negative": false
+      },
+      "output": -3.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.181,
+        "any_negative": false
+      },
+      "output": -3.181,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.416,
+        "any_negative": false
+      },
+      "output": -3.416,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.5,
+        "any_negative": false
+      },
+      "output": -3.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.66,
+        "any_negative": false
+      },
+      "output": -3.66,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.965,
+        "any_negative": false
+      },
+      "output": -3.965,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -300.2812,
+        "any_negative": false
+      },
+      "output": -300.2812,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -31.27,
+        "any_negative": false
+      },
+      "output": -31.27,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -312.8732,
+        "any_negative": false
+      },
+      "output": -312.8732,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -317.8653,
+        "any_negative": false
+      },
+      "output": -317.8653,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -32.5585,
+        "any_negative": false
+      },
+      "output": -32.5585,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -33.1441,
+        "any_negative": false
+      },
+      "output": -33.1441,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -342.4,
+        "any_negative": false
+      },
+      "output": -342.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -344.2437,
+        "any_negative": false
+      },
+      "output": -344.2437,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -350.3,
+        "any_negative": false
+      },
+      "output": -350.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -355.901,
+        "any_negative": false
+      },
+      "output": -355.901,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -369.9654,
+        "any_negative": false
+      },
+      "output": -369.9654,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -378.6,
+        "any_negative": false
+      },
+      "output": -378.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.0,
+        "any_negative": false
+      },
+      "output": -4.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.018,
+        "any_negative": false
+      },
+      "output": -4.018,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.288,
+        "any_negative": false
+      },
+      "output": -4.288,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.362,
+        "any_negative": false
+      },
+      "output": -4.362,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.485,
+        "any_negative": false
+      },
+      "output": -4.485,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.577,
+        "any_negative": false
+      },
+      "output": -4.577,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.644,
+        "any_negative": false
+      },
+      "output": -4.644,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.7,
+        "any_negative": false
+      },
+      "output": -4.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.916,
+        "any_negative": false
+      },
+      "output": -4.916,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -407.535975,
+        "any_negative": false
+      },
+      "output": -407.535975,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -415.9,
+        "any_negative": false
+      },
+      "output": -415.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -428.9,
+        "any_negative": false
+      },
+      "output": -428.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -430.5,
+        "any_negative": false
+      },
+      "output": -430.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -437.6677,
+        "any_negative": false
+      },
+      "output": -437.6677,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -445.978,
+        "any_negative": false
+      },
+      "output": -445.978,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -452.8449,
+        "any_negative": false
+      },
+      "output": -452.8449,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -459.0,
+        "any_negative": false
+      },
+      "output": -459.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -46.638,
+        "any_negative": false
+      },
+      "output": -46.638,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -464.98,
+        "any_negative": false
+      },
+      "output": -464.98,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -473.632443,
+        "any_negative": false
+      },
+      "output": -473.632443,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -482.0,
+        "any_negative": false
+      },
+      "output": -482.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -491.915,
+        "any_negative": false
+      },
+      "output": -491.915,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -493.972172,
+        "any_negative": false
+      },
+      "output": -493.972172,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.0,
+        "any_negative": false
+      },
+      "output": -5.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.71,
+        "any_negative": false
+      },
+      "output": -5.71,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.98,
+        "any_negative": false
+      },
+      "output": -5.98,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -54.0916,
+        "any_negative": false
+      },
+      "output": -54.0916,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -57.7,
+        "any_negative": false
+      },
+      "output": -57.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.0,
+        "any_negative": false
+      },
+      "output": -6.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.84,
+        "any_negative": false
+      },
+      "output": -6.84,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -65.13,
+        "any_negative": false
+      },
+      "output": -65.13,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -7.0,
+        "any_negative": false
+      },
+      "output": -7.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -7.561,
+        "any_negative": false
+      },
+      "output": -7.561,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -70.7,
+        "any_negative": false
+      },
+      "output": -70.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -75.8155,
+        "any_negative": false
+      },
+      "output": -75.8155,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -78.957,
+        "any_negative": false
+      },
+      "output": -78.957,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -8.8,
+        "any_negative": false
+      },
+      "output": -8.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -81.7,
+        "any_negative": false
+      },
+      "output": -81.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -9.988,
+        "any_negative": false
+      },
+      "output": -9.988,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -96.22,
+        "any_negative": false
+      },
+      "output": -96.22,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.01,
+        "any_negative": true
+      },
+      "output": 0.01,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.019,
+        "any_negative": true
+      },
+      "output": 0.019,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.027,
+        "any_negative": true
+      },
+      "output": 0.027,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.03,
+        "any_negative": true
+      },
+      "output": 0.03,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.035,
+        "any_negative": false
+      },
+      "output": 0.035,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0391,
+        "any_negative": true
+      },
+      "output": 0.0391,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0431,
+        "any_negative": true
+      },
+      "output": 0.0431,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.049,
+        "any_negative": true
+      },
+      "output": 0.049,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.059,
+        "any_negative": false
+      },
+      "output": 0.059,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.065,
+        "any_negative": true
+      },
+      "output": 0.065,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.08,
+        "any_negative": true
+      },
+      "output": 0.08,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.083,
+        "any_negative": true
+      },
+      "output": 0.083,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.09,
+        "any_negative": false
+      },
+      "output": 0.09,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.096,
+        "any_negative": false
+      },
+      "output": 0.096,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1,
+        "any_negative": true
+      },
+      "output": 0.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1045,
+        "any_negative": false
+      },
+      "output": 0.1045,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.108,
+        "any_negative": true
+      },
+      "output": 0.108,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1092,
+        "any_negative": true
+      },
+      "output": 0.1092,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1138,
+        "any_negative": true
+      },
+      "output": 0.1138,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.119,
+        "any_negative": false
+      },
+      "output": 0.119,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.126,
+        "any_negative": true
+      },
+      "output": 0.126,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1329,
+        "any_negative": true
+      },
+      "output": 0.1329,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.136,
+        "any_negative": false
+      },
+      "output": 0.136,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1472,
+        "any_negative": false
+      },
+      "output": 0.1472,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.154,
+        "any_negative": true
+      },
+      "output": 0.154,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.161,
+        "any_negative": true
+      },
+      "output": 0.161,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.165,
+        "any_negative": true
+      },
+      "output": 0.165,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.17,
+        "any_negative": false
+      },
+      "output": 0.17,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.183,
+        "any_negative": true
+      },
+      "output": 0.183,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.189,
+        "any_negative": false
+      },
+      "output": 0.189,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1944,
+        "any_negative": false
+      },
+      "output": 0.1944,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1964,
+        "any_negative": true
+      },
+      "output": 0.1964,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1991,
+        "any_negative": false
+      },
+      "output": 0.1991,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.203,
+        "any_negative": true
+      },
+      "output": 0.203,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2046,
+        "any_negative": true
+      },
+      "output": 0.2046,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2086,
+        "any_negative": true
+      },
+      "output": 0.2086,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2122,
+        "any_negative": true
+      },
+      "output": 0.2122,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2153,
+        "any_negative": true
+      },
+      "output": 0.2153,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.22,
+        "any_negative": true
+      },
+      "output": 0.22,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.221,
+        "any_negative": false
+      },
+      "output": 0.221,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.223,
+        "any_negative": false
+      },
+      "output": 0.223,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2268,
+        "any_negative": true
+      },
+      "output": 0.2268,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.23,
+        "any_negative": true
+      },
+      "output": 0.23,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2402,
+        "any_negative": true
+      },
+      "output": 0.2402,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2486,
+        "any_negative": false
+      },
+      "output": 0.2486,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2507,
+        "any_negative": false
+      },
+      "output": 0.2507,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.255,
+        "any_negative": true
+      },
+      "output": 0.255,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2594,
+        "any_negative": true
+      },
+      "output": 0.2594,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2606,
+        "any_negative": true
+      },
+      "output": 0.2606,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.264,
+        "any_negative": true
+      },
+      "output": 0.264,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.27,
+        "any_negative": true
+      },
+      "output": 0.27,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2716,
+        "any_negative": true
+      },
+      "output": 0.2716,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2733,
+        "any_negative": true
+      },
+      "output": 0.2733,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.285,
+        "any_negative": true
+      },
+      "output": 0.285,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2854,
+        "any_negative": false
+      },
+      "output": 0.2854,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.287,
+        "any_negative": true
+      },
+      "output": 0.287,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.291,
+        "any_negative": true
+      },
+      "output": 0.291,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.302,
+        "any_negative": true
+      },
+      "output": 0.302,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.311,
+        "any_negative": true
+      },
+      "output": 0.311,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.318,
+        "any_negative": true
+      },
+      "output": 0.318,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3252,
+        "any_negative": false
+      },
+      "output": 0.3252,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.329,
+        "any_negative": true
+      },
+      "output": 0.329,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.332,
+        "any_negative": false
+      },
+      "output": 0.332,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.335,
+        "any_negative": false
+      },
+      "output": 0.335,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3398,
+        "any_negative": false
+      },
+      "output": 0.3398,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.347,
+        "any_negative": true
+      },
+      "output": 0.347,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3502,
+        "any_negative": false
+      },
+      "output": 0.3502,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3586,
+        "any_negative": true
+      },
+      "output": 0.3586,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3615,
+        "any_negative": true
+      },
+      "output": 0.3615,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.367,
+        "any_negative": false
+      },
+      "output": 0.367,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.374,
+        "any_negative": true
+      },
+      "output": 0.374,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.38,
+        "any_negative": false
+      },
+      "output": 0.38,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.389,
+        "any_negative": false
+      },
+      "output": 0.389,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3934,
+        "any_negative": false
+      },
+      "output": 0.3934,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.397,
+        "any_negative": false
+      },
+      "output": 0.397,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.399,
+        "any_negative": false
+      },
+      "output": 0.399,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.403,
+        "any_negative": true
+      },
+      "output": 0.403,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4052,
+        "any_negative": true
+      },
+      "output": 0.4052,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.411,
+        "any_negative": true
+      },
+      "output": 0.411,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4159,
+        "any_negative": true
+      },
+      "output": 0.4159,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.419,
+        "any_negative": true
+      },
+      "output": 0.419,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4259,
+        "any_negative": true
+      },
+      "output": 0.4259,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.432,
+        "any_negative": true
+      },
+      "output": 0.432,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.436,
+        "any_negative": false
+      },
+      "output": 0.436,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.445,
+        "any_negative": true
+      },
+      "output": 0.445,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.45,
+        "any_negative": true
+      },
+      "output": 0.45,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.451,
+        "any_negative": false
+      },
+      "output": 0.451,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.46,
+        "any_negative": true
+      },
+      "output": 0.46,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.462,
+        "any_negative": false
+      },
+      "output": 0.462,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.47,
+        "any_negative": true
+      },
+      "output": 0.47,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.477,
+        "any_negative": false
+      },
+      "output": 0.477,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.482,
+        "any_negative": true
+      },
+      "output": 0.482,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4958,
+        "any_negative": true
+      },
+      "output": 0.4958,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.501,
+        "any_negative": true
+      },
+      "output": 0.501,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.504,
+        "any_negative": true
+      },
+      "output": 0.504,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.516,
+        "any_negative": true
+      },
+      "output": 0.516,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5258,
+        "any_negative": false
+      },
+      "output": 0.5258,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5321,
+        "any_negative": true
+      },
+      "output": 0.5321,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.541,
+        "any_negative": false
+      },
+      "output": 0.541,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5433,
+        "any_negative": true
+      },
+      "output": 0.5433,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.55,
+        "any_negative": false
+      },
+      "output": 0.55,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5549,
+        "any_negative": true
+      },
+      "output": 0.5549,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.56,
+        "any_negative": true
+      },
+      "output": 0.56,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5624,
+        "any_negative": true
+      },
+      "output": 0.5624,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.565,
+        "any_negative": true
+      },
+      "output": 0.565,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5771,
+        "any_negative": false
+      },
+      "output": 0.5771,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5801,
+        "any_negative": true
+      },
+      "output": 0.5801,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5816,
+        "any_negative": true
+      },
+      "output": 0.5816,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5858,
+        "any_negative": true
+      },
+      "output": 0.5858,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5878,
+        "any_negative": true
+      },
+      "output": 0.5878,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.592,
+        "any_negative": true
+      },
+      "output": 0.592,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5983,
+        "any_negative": true
+      },
+      "output": 0.5983,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.608,
+        "any_negative": false
+      },
+      "output": 0.608,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.617,
+        "any_negative": false
+      },
+      "output": 0.617,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.622,
+        "any_negative": true
+      },
+      "output": 0.622,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6279,
+        "any_negative": false
+      },
+      "output": 0.6279,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.629,
+        "any_negative": false
+      },
+      "output": 0.629,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6355,
+        "any_negative": false
+      },
+      "output": 0.6355,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.643,
+        "any_negative": true
+      },
+      "output": 0.643,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.656,
+        "any_negative": true
+      },
+      "output": 0.656,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6571,
+        "any_negative": false
+      },
+      "output": 0.6571,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.661,
+        "any_negative": false
+      },
+      "output": 0.661,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6741,
+        "any_negative": false
+      },
+      "output": 0.6741,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.676,
+        "any_negative": false
+      },
+      "output": 0.676,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.689,
+        "any_negative": true
+      },
+      "output": 0.689,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.697,
+        "any_negative": true
+      },
+      "output": 0.697,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7,
+        "any_negative": true
+      },
+      "output": 0.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.705,
+        "any_negative": false
+      },
+      "output": 0.705,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7111,
+        "any_negative": true
+      },
+      "output": 0.7111,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.714,
+        "any_negative": false
+      },
+      "output": 0.714,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7206,
+        "any_negative": true
+      },
+      "output": 0.7206,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7254,
+        "any_negative": true
+      },
+      "output": 0.7254,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.73,
+        "any_negative": true
+      },
+      "output": 0.73,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.743,
+        "any_negative": false
+      },
+      "output": 0.743,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7474,
+        "any_negative": true
+      },
+      "output": 0.7474,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.76,
+        "any_negative": false
+      },
+      "output": 0.76,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7637,
+        "any_negative": true
+      },
+      "output": 0.7637,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7688,
+        "any_negative": true
+      },
+      "output": 0.7688,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.781,
+        "any_negative": true
+      },
+      "output": 0.781,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.797,
+        "any_negative": true
+      },
+      "output": 0.797,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.803,
+        "any_negative": false
+      },
+      "output": 0.803,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8092,
+        "any_negative": true
+      },
+      "output": 0.8092,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.828,
+        "any_negative": false
+      },
+      "output": 0.828,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.833,
+        "any_negative": true
+      },
+      "output": 0.833,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.839,
+        "any_negative": false
+      },
+      "output": 0.839,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8423,
+        "any_negative": true
+      },
+      "output": 0.8423,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8556,
+        "any_negative": true
+      },
+      "output": 0.8556,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.859,
+        "any_negative": false
+      },
+      "output": 0.859,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8624,
+        "any_negative": true
+      },
+      "output": 0.8624,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.864,
+        "any_negative": true
+      },
+      "output": 0.864,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.87,
+        "any_negative": true
+      },
+      "output": 0.87,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.88,
+        "any_negative": false
+      },
+      "output": 0.88,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.885,
+        "any_negative": false
+      },
+      "output": 0.885,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8927,
+        "any_negative": true
+      },
+      "output": 0.8927,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.901,
+        "any_negative": true
+      },
+      "output": 0.901,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9045,
+        "any_negative": true
+      },
+      "output": 0.9045,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9131,
+        "any_negative": true
+      },
+      "output": 0.9131,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.92,
+        "any_negative": true
+      },
+      "output": 0.92,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9303,
+        "any_negative": true
+      },
+      "output": 0.9303,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.936,
+        "any_negative": false
+      },
+      "output": 0.936,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.942,
+        "any_negative": true
+      },
+      "output": 0.942,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.966,
+        "any_negative": false
+      },
+      "output": 0.966,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9689,
+        "any_negative": false
+      },
+      "output": 0.9689,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9763,
+        "any_negative": true
+      },
+      "output": 0.9763,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9792,
+        "any_negative": true
+      },
+      "output": 0.9792,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.985,
+        "any_negative": false
+      },
+      "output": 0.985,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9911,
+        "any_negative": false
+      },
+      "output": 0.9911,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9997,
+        "any_negative": false
+      },
+      "output": 0.9997,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.006,
+        "any_negative": false
+      },
+      "output": 1.006,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.1,
+        "any_negative": false
+      },
+      "output": 1.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.149,
+        "any_negative": false
+      },
+      "output": 1.149,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.25,
+        "any_negative": true
+      },
+      "output": 1.25,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.275,
+        "any_negative": false
+      },
+      "output": 1.275,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.38,
+        "any_negative": false
+      },
+      "output": 1.38,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.403,
+        "any_negative": true
+      },
+      "output": 1.403,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.431,
+        "any_negative": false
+      },
+      "output": 1.431,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.443,
+        "any_negative": false
+      },
+      "output": 1.443,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.492,
+        "any_negative": true
+      },
+      "output": 1.492,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.515,
+        "any_negative": true
+      },
+      "output": 1.515,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.694,
+        "any_negative": true
+      },
+      "output": 1.694,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.741,
+        "any_negative": true
+      },
+      "output": 1.741,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.8,
+        "any_negative": true
+      },
+      "output": 1.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.899,
+        "any_negative": false
+      },
+      "output": 1.899,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.993,
+        "any_negative": true
+      },
+      "output": 1.993,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1000000000.0,
+        "any_negative": true
+      },
+      "output": 1000000000.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 101.44,
+        "any_negative": true
+      },
+      "output": 101.44,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 105.24,
+        "any_negative": true
+      },
+      "output": 105.24,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 110.806,
+        "any_negative": true
+      },
+      "output": 110.806,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 113.367,
+        "any_negative": true
+      },
+      "output": 113.367,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 117.007,
+        "any_negative": true
+      },
+      "output": 117.007,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 125.6242,
+        "any_negative": false
+      },
+      "output": 125.6242,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 128.574453,
+        "any_negative": true
+      },
+      "output": 128.574453,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 140.73,
+        "any_negative": true
+      },
+      "output": 140.73,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 142.58,
+        "any_negative": true
+      },
+      "output": 142.58,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 148.0989,
+        "any_negative": true
+      },
+      "output": 148.0989,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 151.07,
+        "any_negative": true
+      },
+      "output": 151.07,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 153.5292,
+        "any_negative": true
+      },
+      "output": 153.5292,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 156.453,
+        "any_negative": true
+      },
+      "output": 156.453,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 16.0,
+        "any_negative": false
+      },
+      "output": 16.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 161.2,
+        "any_negative": true
+      },
+      "output": 161.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 168.6,
+        "any_negative": true
+      },
+      "output": 168.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 17.0,
+        "any_negative": true
+      },
+      "output": 17.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 182.895,
+        "any_negative": false
+      },
+      "output": 182.895,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 184.7427,
+        "any_negative": true
+      },
+      "output": 184.7427,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 19.0,
+        "any_negative": false
+      },
+      "output": 19.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 191.0,
+        "any_negative": true
+      },
+      "output": 191.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 194.8,
+        "any_negative": true
+      },
+      "output": 194.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 196.10033,
+        "any_negative": true
+      },
+      "output": 196.10033,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1e-09,
+        "any_negative": true
+      },
+      "output": 1e-09,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.014,
+        "any_negative": true
+      },
+      "output": 2.014,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.091,
+        "any_negative": true
+      },
+      "output": 2.091,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.111,
+        "any_negative": true
+      },
+      "output": 2.111,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.154,
+        "any_negative": false
+      },
+      "output": 2.154,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.182,
+        "any_negative": false
+      },
+      "output": 2.182,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.239,
+        "any_negative": true
+      },
+      "output": 2.239,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.313,
+        "any_negative": false
+      },
+      "output": 2.313,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.334,
+        "any_negative": true
+      },
+      "output": 2.334,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.373,
+        "any_negative": true
+      },
+      "output": 2.373,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.517,
+        "any_negative": false
+      },
+      "output": 2.517,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.6,
+        "any_negative": true
+      },
+      "output": 2.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.676,
+        "any_negative": false
+      },
+      "output": 2.676,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.7,
+        "any_negative": false
+      },
+      "output": 2.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.76,
+        "any_negative": false
+      },
+      "output": 2.76,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.795,
+        "any_negative": false
+      },
+      "output": 2.795,
+      "origin": "abundant_verifier_gold"
+    }
+  ],
+  "stress_recheck_pool": [
+    {
+      "inputs": {
+        "timeout": -363.1,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.046,
+        "any_negative": true
+      },
+      "output": 0.046,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.999,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.1,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 25.0,
+        "any_negative": false
+      },
+      "output": 25.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -430.7226,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -8.7,
+        "any_negative": false
+      },
+      "output": -8.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -493.314,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 10.0,
+        "any_negative": false
+      },
+      "output": 10.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.69,
+        "any_negative": true
+      },
+      "output": 0.69,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 277.657,
+        "any_negative": false
+      },
+      "output": 277.657,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 148.103328,
+        "any_negative": false
+      },
+      "output": 148.103328,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5735,
+        "any_negative": true
+      },
+      "output": 0.5735,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 21.0,
+        "any_negative": false
+      },
+      "output": 21.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.368,
+        "any_negative": false
+      },
+      "output": 0.368,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 420.562565,
+        "any_negative": true
+      },
+      "output": 420.562565,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.733,
+        "any_negative": false
+      },
+      "output": 0.733,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6803,
+        "any_negative": true
+      },
+      "output": 0.6803,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.657,
+        "any_negative": true
+      },
+      "output": 0.657,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -451.573,
+        "any_negative": false
+      },
+      "output": -451.573,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 304.586144,
+        "any_negative": true
+      },
+      "output": 304.586144,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.301,
+        "any_negative": true
+      },
+      "output": 0.301,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 43.95,
+        "any_negative": false
+      },
+      "output": 43.95,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.657,
+        "any_negative": false
+      },
+      "output": 4.657,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.552,
+        "any_negative": false
+      },
+      "output": -1.552,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 401.1466,
+        "any_negative": true
+      },
+      "output": 401.1466,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -220.3457,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 122.8,
+        "any_negative": false
+      },
+      "output": 122.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8839,
+        "any_negative": true
+      },
+      "output": 0.8839,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 247.593985,
+        "any_negative": true
+      },
+      "output": 247.593985,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.747,
+        "any_negative": false
+      },
+      "output": -2.747,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -479.91,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5389,
+        "any_negative": true
+      },
+      "output": 0.5389,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.93,
+        "any_negative": false
+      },
+      "output": 0.93,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.73,
+        "any_negative": false
+      },
+      "output": 0.73,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -24.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 140.61,
+        "any_negative": false
+      },
+      "output": 140.61,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.496,
+        "any_negative": false
+      },
+      "output": 0.496,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 312.8041,
+        "any_negative": false
+      },
+      "output": 312.8041,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 74.486,
+        "any_negative": true
+      },
+      "output": 74.486,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 454.5,
+        "any_negative": true
+      },
+      "output": 454.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.292,
+        "any_negative": true
+      },
+      "output": 0.292,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.000001,
+        "any_negative": false
+      },
+      "output": -1.000001,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.247,
+        "any_negative": true
+      },
+      "output": 4.247,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -216.27,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 397.36,
+        "any_negative": true
+      },
+      "output": 397.36,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -5.84,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 248.26,
+        "any_negative": false
+      },
+      "output": 248.26,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3067,
+        "any_negative": false
+      },
+      "output": 0.3067,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2073,
+        "any_negative": false
+      },
+      "output": 0.2073,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -413.3,
+        "any_negative": false
+      },
+      "output": -413.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.43,
+        "any_negative": true
+      },
+      "output": 0.43,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2522,
+        "any_negative": true
+      },
+      "output": 0.2522,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.19,
+        "any_negative": true
+      },
+      "output": 0.19,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9836,
+        "any_negative": false
+      },
+      "output": 0.9836,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -421.322595,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.366,
+        "any_negative": false
+      },
+      "output": -3.366,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.657,
+        "any_negative": false
+      },
+      "output": -1.657,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3618,
+        "any_negative": true
+      },
+      "output": 0.3618,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 482.6378,
+        "any_negative": true
+      },
+      "output": 482.6378,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.497,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -281.6407,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8914,
+        "any_negative": true
+      },
+      "output": 0.8914,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -432.9,
+        "any_negative": false
+      },
+      "output": -432.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.424,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -285.16,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 486.1,
+        "any_negative": true
+      },
+      "output": 486.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8305,
+        "any_negative": false
+      },
+      "output": 0.8305,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.0,
+        "any_negative": false
+      },
+      "output": 4.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 21.0,
+        "any_negative": true
+      },
+      "output": 21.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.559,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 9.0,
+        "any_negative": true
+      },
+      "output": 9.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -421.5,
+        "any_negative": false
+      },
+      "output": -421.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 23.0,
+        "any_negative": false
+      },
+      "output": 23.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.967,
+        "any_negative": false
+      },
+      "output": 3.967,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6644,
+        "any_negative": false
+      },
+      "output": 0.6644,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.141592653589793,
+        "any_negative": false
+      },
+      "output": 3.141592653589793,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 488.3821,
+        "any_negative": true
+      },
+      "output": 488.3821,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 11.0,
+        "any_negative": false
+      },
+      "output": 11.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 233.4184,
+        "any_negative": true
+      },
+      "output": 233.4184,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.447,
+        "any_negative": false
+      },
+      "output": 4.447,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.67,
+        "any_negative": false
+      },
+      "output": 0.67,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 4.412,
+        "any_negative": false
+      },
+      "output": 4.412,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2033,
+        "any_negative": true
+      },
+      "output": 0.2033,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.05,
+        "any_negative": true
+      },
+      "output": 0.05,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -221.1,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 288.738,
+        "any_negative": false
+      },
+      "output": 288.738,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.375,
+        "any_negative": false
+      },
+      "output": 0.375,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.055,
+        "any_negative": false
+      },
+      "output": -4.055,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -196.6813,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -19.91,
+        "any_negative": false
+      },
+      "output": -19.91,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2555,
+        "any_negative": true
+      },
+      "output": 0.2555,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 3.565,
+        "any_negative": true
+      },
+      "output": 3.565,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -141.5,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 124.865,
+        "any_negative": true
+      },
+      "output": 124.865,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -160.7901,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0936,
+        "any_negative": true
+      },
+      "output": 0.0936,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 51.32,
+        "any_negative": true
+      },
+      "output": 51.32,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 452.0,
+        "any_negative": false
+      },
+      "output": 452.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -248.45,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -353.4,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -61.271,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -356.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 116.780146,
+        "any_negative": true
+      },
+      "output": 116.780146,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 316.65,
+        "any_negative": true
+      },
+      "output": 316.65,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -415.5037,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -63.6973,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.82,
+        "any_negative": true
+      },
+      "output": 0.82,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.75,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9589,
+        "any_negative": true
+      },
+      "output": 0.9589,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -357.269,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2,
+        "any_negative": true
+      },
+      "output": 0.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -20.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.359,
+        "any_negative": true
+      },
+      "output": 1.359,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 364.2,
+        "any_negative": true
+      },
+      "output": 364.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.081,
+        "any_negative": true
+      },
+      "output": 2.081,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.000001,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.896,
+        "any_negative": false
+      },
+      "output": 0.896,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4491,
+        "any_negative": true
+      },
+      "output": 0.4491,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 57.58,
+        "any_negative": false
+      },
+      "output": 57.58,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -332.641,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -38.71,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.66,
+        "any_negative": true
+      },
+      "output": 2.66,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.97,
+        "any_negative": true
+      },
+      "output": 0.97,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1e-06,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.763,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 8.169,
+        "any_negative": false
+      },
+      "output": 8.169,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 261.33,
+        "any_negative": true
+      },
+      "output": 261.33,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.923,
+        "any_negative": true
+      },
+      "output": 0.923,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -449.67,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1248,
+        "any_negative": true
+      },
+      "output": 0.1248,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -12.0,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.502,
+        "any_negative": false
+      },
+      "output": -0.502,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.298,
+        "any_negative": false
+      },
+      "output": 2.298,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1985,
+        "any_negative": true
+      },
+      "output": 0.1985,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8961,
+        "any_negative": false
+      },
+      "output": 0.8961,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.457,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8724,
+        "any_negative": true
+      },
+      "output": 0.8724,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.961,
+        "any_negative": true
+      },
+      "output": 1.961,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -450.5412,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.378,
+        "any_negative": true
+      },
+      "output": 0.378,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.427,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.13,
+        "any_negative": true
+      },
+      "output": 0.13,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 141.8218,
+        "any_negative": true
+      },
+      "output": 141.8218,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1743,
+        "any_negative": true
+      },
+      "output": 0.1743,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2694,
+        "any_negative": false
+      },
+      "output": 0.2694,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 136.204837,
+        "any_negative": false
+      },
+      "output": 136.204837,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -216.17,
+        "any_negative": false
+      },
+      "output": -216.17,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -343.46,
+        "any_negative": false
+      },
+      "output": -343.46,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.865,
+        "any_negative": false
+      },
+      "output": 1.865,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 8.0,
+        "any_negative": false
+      },
+      "output": 8.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.917,
+        "any_negative": true
+      },
+      "output": 0.917,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -170.3,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.056,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -9.763,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 389.3229,
+        "any_negative": false
+      },
+      "output": 389.3229,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -446.4833,
+        "any_negative": false
+      },
+      "output": -446.4833,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.324263,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 18.0,
+        "any_negative": false
+      },
+      "output": 18.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -340.74,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.2,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -86.8004,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -78.203,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3389,
+        "any_negative": true
+      },
+      "output": 0.3389,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 376.21,
+        "any_negative": false
+      },
+      "output": 376.21,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 140.9209,
+        "any_negative": true
+      },
+      "output": 140.9209,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -208.2,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.362,
+        "any_negative": false
+      },
+      "output": 0.362,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -383.9,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 8.4,
+        "any_negative": true
+      },
+      "output": 8.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8743,
+        "any_negative": false
+      },
+      "output": 0.8743,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -29.82,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 73.515,
+        "any_negative": false
+      },
+      "output": 73.515,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.15,
+        "any_negative": true
+      },
+      "output": 0.15,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 94.406,
+        "any_negative": true
+      },
+      "output": 94.406,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 25.0,
+        "any_negative": true
+      },
+      "output": 25.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0297,
+        "any_negative": true
+      },
+      "output": 0.0297,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -337.5621,
+        "any_negative": false
+      },
+      "output": -337.5621,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -172.4506,
+        "any_negative": false
+      },
+      "output": -172.4506,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.986,
+        "any_negative": true
+      },
+      "output": 0.986,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.392,
+        "any_negative": false
+      },
+      "output": 0.392,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.52,
+        "any_negative": false
+      },
+      "output": 0.52,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.92,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.763,
+        "any_negative": false
+      },
+      "output": 0.763,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 235.54,
+        "any_negative": false
+      },
+      "output": 235.54,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -429.13,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.054,
+        "any_negative": false
+      },
+      "output": -1.054,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 6.0,
+        "any_negative": true
+      },
+      "output": 6.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 199.16,
+        "any_negative": false
+      },
+      "output": 199.16,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 7.16,
+        "any_negative": false
+      },
+      "output": 7.16,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.04,
+        "any_negative": true
+      },
+      "output": 0.04,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -413.046059,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 24.2,
+        "any_negative": true
+      },
+      "output": 24.2,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.97,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -336.78,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.693,
+        "any_negative": true
+      },
+      "output": 0.693,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -120.1,
+        "any_negative": true
+      },
+      "output": -1.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2589,
+        "any_negative": true
+      },
+      "output": 0.2589,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -361.437,
+        "any_negative": false
+      },
+      "output": -361.437,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.156,
+        "any_negative": false
+      },
+      "output": -0.156,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.237,
+        "any_negative": false
+      },
+      "output": -0.237,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.285,
+        "any_negative": false
+      },
+      "output": -0.285,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.378,
+        "any_negative": false
+      },
+      "output": -0.378,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.75,
+        "any_negative": false
+      },
+      "output": -0.75,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.821,
+        "any_negative": false
+      },
+      "output": -0.821,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.9,
+        "any_negative": false
+      },
+      "output": -0.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -0.94,
+        "any_negative": false
+      },
+      "output": -0.94,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.313,
+        "any_negative": false
+      },
+      "output": -1.313,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.408,
+        "any_negative": false
+      },
+      "output": -1.408,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.63,
+        "any_negative": false
+      },
+      "output": -1.63,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.709,
+        "any_negative": false
+      },
+      "output": -1.709,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -1.866,
+        "any_negative": false
+      },
+      "output": -1.866,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -105.27,
+        "any_negative": false
+      },
+      "output": -105.27,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -111.0,
+        "any_negative": false
+      },
+      "output": -111.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -116.3,
+        "any_negative": false
+      },
+      "output": -116.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -13.3,
+        "any_negative": false
+      },
+      "output": -13.3,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -14.0,
+        "any_negative": false
+      },
+      "output": -14.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -16.109,
+        "any_negative": false
+      },
+      "output": -16.109,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -179.67,
+        "any_negative": false
+      },
+      "output": -179.67,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.049,
+        "any_negative": false
+      },
+      "output": -2.049,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.135,
+        "any_negative": false
+      },
+      "output": -2.135,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.237,
+        "any_negative": false
+      },
+      "output": -2.237,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.719,
+        "any_negative": false
+      },
+      "output": -2.719,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -2.85,
+        "any_negative": false
+      },
+      "output": -2.85,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -200.7174,
+        "any_negative": false
+      },
+      "output": -200.7174,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -206.19,
+        "any_negative": false
+      },
+      "output": -206.19,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -220.8,
+        "any_negative": false
+      },
+      "output": -220.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -224.5,
+        "any_negative": false
+      },
+      "output": -224.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -257.49,
+        "any_negative": false
+      },
+      "output": -257.49,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -261.485662,
+        "any_negative": false
+      },
+      "output": -261.485662,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -262.717959,
+        "any_negative": false
+      },
+      "output": -262.717959,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -265.6,
+        "any_negative": false
+      },
+      "output": -265.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -268.669551,
+        "any_negative": false
+      },
+      "output": -268.669551,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.513,
+        "any_negative": false
+      },
+      "output": -3.513,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.6,
+        "any_negative": false
+      },
+      "output": -3.6,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.76,
+        "any_negative": false
+      },
+      "output": -3.76,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -3.856,
+        "any_negative": false
+      },
+      "output": -3.856,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -304.1,
+        "any_negative": false
+      },
+      "output": -304.1,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -339.688,
+        "any_negative": false
+      },
+      "output": -339.688,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -35.03,
+        "any_negative": false
+      },
+      "output": -35.03,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -357.4623,
+        "any_negative": false
+      },
+      "output": -357.4623,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -359.557607,
+        "any_negative": false
+      },
+      "output": -359.557607,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -369.975,
+        "any_negative": false
+      },
+      "output": -369.975,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -383.9702,
+        "any_negative": false
+      },
+      "output": -383.9702,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -396.78,
+        "any_negative": false
+      },
+      "output": -396.78,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.28,
+        "any_negative": false
+      },
+      "output": -4.28,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.619,
+        "any_negative": false
+      },
+      "output": -4.619,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.786,
+        "any_negative": false
+      },
+      "output": -4.786,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.8108,
+        "any_negative": false
+      },
+      "output": -4.8108,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -4.939,
+        "any_negative": false
+      },
+      "output": -4.939,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -409.4,
+        "any_negative": false
+      },
+      "output": -409.4,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -435.432,
+        "any_negative": false
+      },
+      "output": -435.432,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -442.9,
+        "any_negative": false
+      },
+      "output": -442.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -457.65,
+        "any_negative": false
+      },
+      "output": -457.65,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -479.7,
+        "any_negative": false
+      },
+      "output": -479.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -490.68,
+        "any_negative": false
+      },
+      "output": -490.68,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -57.7523,
+        "any_negative": false
+      },
+      "output": -57.7523,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -6.04,
+        "any_negative": false
+      },
+      "output": -6.04,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -60.52,
+        "any_negative": false
+      },
+      "output": -60.52,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -72.388341,
+        "any_negative": false
+      },
+      "output": -72.388341,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -77.364,
+        "any_negative": false
+      },
+      "output": -77.364,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -8.44,
+        "any_negative": false
+      },
+      "output": -8.44,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": -9.0,
+        "any_negative": false
+      },
+      "output": -9.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0002,
+        "any_negative": true
+      },
+      "output": 0.0002,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0169,
+        "any_negative": true
+      },
+      "output": 0.0169,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.0263,
+        "any_negative": true
+      },
+      "output": 0.0263,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.039,
+        "any_negative": false
+      },
+      "output": 0.039,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.049,
+        "any_negative": false
+      },
+      "output": 0.049,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.053,
+        "any_negative": false
+      },
+      "output": 0.053,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.061,
+        "any_negative": false
+      },
+      "output": 0.061,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.079,
+        "any_negative": false
+      },
+      "output": 0.079,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.092,
+        "any_negative": true
+      },
+      "output": 0.092,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1005,
+        "any_negative": false
+      },
+      "output": 0.1005,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.104,
+        "any_negative": true
+      },
+      "output": 0.104,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.11,
+        "any_negative": true
+      },
+      "output": 0.11,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.117,
+        "any_negative": true
+      },
+      "output": 0.117,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.128,
+        "any_negative": true
+      },
+      "output": 0.128,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.149,
+        "any_negative": true
+      },
+      "output": 0.149,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.16,
+        "any_negative": true
+      },
+      "output": 0.16,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.168,
+        "any_negative": true
+      },
+      "output": 0.168,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1768,
+        "any_negative": false
+      },
+      "output": 0.1768,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.1815,
+        "any_negative": false
+      },
+      "output": 0.1815,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.188,
+        "any_negative": true
+      },
+      "output": 0.188,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.21,
+        "any_negative": true
+      },
+      "output": 0.21,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2186,
+        "any_negative": true
+      },
+      "output": 0.2186,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2236,
+        "any_negative": false
+      },
+      "output": 0.2236,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.228,
+        "any_negative": true
+      },
+      "output": 0.228,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2387,
+        "any_negative": true
+      },
+      "output": 0.2387,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2411,
+        "any_negative": true
+      },
+      "output": 0.2411,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.249999,
+        "any_negative": true
+      },
+      "output": 0.249999,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.265,
+        "any_negative": true
+      },
+      "output": 0.265,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.2715,
+        "any_negative": true
+      },
+      "output": 0.2715,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.293,
+        "any_negative": true
+      },
+      "output": 0.293,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.296,
+        "any_negative": false
+      },
+      "output": 0.296,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3256,
+        "any_negative": true
+      },
+      "output": 0.3256,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.337,
+        "any_negative": true
+      },
+      "output": 0.337,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.341,
+        "any_negative": true
+      },
+      "output": 0.341,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3438,
+        "any_negative": true
+      },
+      "output": 0.3438,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.354,
+        "any_negative": true
+      },
+      "output": 0.354,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.362,
+        "any_negative": true
+      },
+      "output": 0.362,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.37,
+        "any_negative": false
+      },
+      "output": 0.37,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.381,
+        "any_negative": true
+      },
+      "output": 0.381,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.39,
+        "any_negative": true
+      },
+      "output": 0.39,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.3993,
+        "any_negative": false
+      },
+      "output": 0.3993,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.402,
+        "any_negative": false
+      },
+      "output": 0.402,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.42,
+        "any_negative": false
+      },
+      "output": 0.42,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4582,
+        "any_negative": false
+      },
+      "output": 0.4582,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.483,
+        "any_negative": false
+      },
+      "output": 0.483,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.493,
+        "any_negative": true
+      },
+      "output": 0.493,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.4959,
+        "any_negative": true
+      },
+      "output": 0.4959,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.502,
+        "any_negative": true
+      },
+      "output": 0.502,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.51,
+        "any_negative": false
+      },
+      "output": 0.51,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.5271,
+        "any_negative": false
+      },
+      "output": 0.5271,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.54,
+        "any_negative": true
+      },
+      "output": 0.54,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.553,
+        "any_negative": true
+      },
+      "output": 0.553,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.56,
+        "any_negative": false
+      },
+      "output": 0.56,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.569,
+        "any_negative": true
+      },
+      "output": 0.569,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.58,
+        "any_negative": true
+      },
+      "output": 0.58,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.591,
+        "any_negative": false
+      },
+      "output": 0.591,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.6045,
+        "any_negative": false
+      },
+      "output": 0.6045,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.614,
+        "any_negative": true
+      },
+      "output": 0.614,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.623,
+        "any_negative": true
+      },
+      "output": 0.623,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.629,
+        "any_negative": true
+      },
+      "output": 0.629,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.634,
+        "any_negative": false
+      },
+      "output": 0.634,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.637,
+        "any_negative": false
+      },
+      "output": 0.637,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.65,
+        "any_negative": true
+      },
+      "output": 0.65,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.667,
+        "any_negative": true
+      },
+      "output": 0.667,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.673,
+        "any_negative": false
+      },
+      "output": 0.673,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.69,
+        "any_negative": false
+      },
+      "output": 0.69,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7004,
+        "any_negative": true
+      },
+      "output": 0.7004,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.71,
+        "any_negative": true
+      },
+      "output": 0.71,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7348,
+        "any_negative": false
+      },
+      "output": 0.7348,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7488,
+        "any_negative": true
+      },
+      "output": 0.7488,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.7609,
+        "any_negative": false
+      },
+      "output": 0.7609,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.77,
+        "any_negative": true
+      },
+      "output": 0.77,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.78,
+        "any_negative": true
+      },
+      "output": 0.78,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.79,
+        "any_negative": true
+      },
+      "output": 0.79,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8077,
+        "any_negative": false
+      },
+      "output": 0.8077,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.812,
+        "any_negative": true
+      },
+      "output": 0.812,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8257,
+        "any_negative": false
+      },
+      "output": 0.8257,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.831,
+        "any_negative": false
+      },
+      "output": 0.831,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.85,
+        "any_negative": false
+      },
+      "output": 0.85,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8555,
+        "any_negative": true
+      },
+      "output": 0.8555,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8662,
+        "any_negative": false
+      },
+      "output": 0.8662,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.874,
+        "any_negative": true
+      },
+      "output": 0.874,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.89,
+        "any_negative": true
+      },
+      "output": 0.89,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.8917,
+        "any_negative": true
+      },
+      "output": 0.8917,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.902,
+        "any_negative": true
+      },
+      "output": 0.902,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9155,
+        "any_negative": true
+      },
+      "output": 0.9155,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.924,
+        "any_negative": false
+      },
+      "output": 0.924,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9325,
+        "any_negative": true
+      },
+      "output": 0.9325,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9385,
+        "any_negative": true
+      },
+      "output": 0.9385,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.944,
+        "any_negative": true
+      },
+      "output": 0.944,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.948,
+        "any_negative": true
+      },
+      "output": 0.948,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9546,
+        "any_negative": false
+      },
+      "output": 0.9546,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9669,
+        "any_negative": false
+      },
+      "output": 0.9669,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9797,
+        "any_negative": true
+      },
+      "output": 0.9797,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.984,
+        "any_negative": false
+      },
+      "output": 0.984,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9933,
+        "any_negative": true
+      },
+      "output": 0.9933,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 0.9988,
+        "any_negative": true
+      },
+      "output": 0.9988,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.089,
+        "any_negative": false
+      },
+      "output": 1.089,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.107,
+        "any_negative": false
+      },
+      "output": 1.107,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.328,
+        "any_negative": false
+      },
+      "output": 1.328,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.35,
+        "any_negative": true
+      },
+      "output": 1.35,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.388,
+        "any_negative": false
+      },
+      "output": 1.388,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.463,
+        "any_negative": true
+      },
+      "output": 1.463,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.495,
+        "any_negative": true
+      },
+      "output": 1.495,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.822,
+        "any_negative": false
+      },
+      "output": 1.822,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.922,
+        "any_negative": true
+      },
+      "output": 1.922,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1.972,
+        "any_negative": false
+      },
+      "output": 1.972,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 1000000.0,
+        "any_negative": false
+      },
+      "output": 1000000.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 103.69,
+        "any_negative": true
+      },
+      "output": 103.69,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 108.0,
+        "any_negative": true
+      },
+      "output": 108.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 11.53,
+        "any_negative": false
+      },
+      "output": 11.53,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 113.9,
+        "any_negative": true
+      },
+      "output": 113.9,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 120.5,
+        "any_negative": true
+      },
+      "output": 120.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 127.076,
+        "any_negative": true
+      },
+      "output": 127.076,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 132.8,
+        "any_negative": false
+      },
+      "output": 132.8,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 148.1942,
+        "any_negative": false
+      },
+      "output": 148.1942,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 148.83,
+        "any_negative": true
+      },
+      "output": 148.83,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 153.24,
+        "any_negative": false
+      },
+      "output": 153.24,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 155.37,
+        "any_negative": true
+      },
+      "output": 155.37,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 158.2494,
+        "any_negative": true
+      },
+      "output": 158.2494,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 165.4524,
+        "any_negative": false
+      },
+      "output": 165.4524,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 167.183271,
+        "any_negative": true
+      },
+      "output": 167.183271,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 171.5,
+        "any_negative": true
+      },
+      "output": 171.5,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 177.0,
+        "any_negative": true
+      },
+      "output": 177.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 185.95,
+        "any_negative": false
+      },
+      "output": 185.95,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 189.7,
+        "any_negative": true
+      },
+      "output": 189.7,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 192.7751,
+        "any_negative": false
+      },
+      "output": 192.7751,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 194.72,
+        "any_negative": true
+      },
+      "output": 194.72,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.0,
+        "any_negative": true
+      },
+      "output": 2.0,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.082,
+        "any_negative": true
+      },
+      "output": 2.082,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.127,
+        "any_negative": true
+      },
+      "output": 2.127,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.238,
+        "any_negative": true
+      },
+      "output": 2.238,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.295,
+        "any_negative": true
+      },
+      "output": 2.295,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.3827,
+        "any_negative": true
+      },
+      "output": 2.3827,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.462,
+        "any_negative": false
+      },
+      "output": 2.462,
+      "origin": "abundant_verifier_gold"
+    },
+    {
+      "inputs": {
+        "timeout": 2.589,
+        "any_negative": false
+      },
+      "output": 2.589,
+      "origin": "abundant_verifier_gold"
+    }
+  ]
+}
