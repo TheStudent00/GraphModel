@@ -4,268 +4,1486 @@
   "signature": "def args_to_key(base, args, kwargs, typed, ignore):",
   "v1_5": {
     "solved_full_pool": false,
-    "winning_source": "llm_step_a_c1",
-    "winning_cycle": 1,
-    "cycles_run": 3,
-    "verifier_pool_size": 444,
-    "pool_passed": 0,
-    "pool_total": 444,
-    "balanced_pool_score": 0.0,
-    "heldout_passed": 0,
+    "stop_reason": "max_cycles_reached",
+    "winning_source": "llm_step_a_c2",
+    "winning_cycle": 2,
+    "cycles_run": 6,
+    "verifier_pool_size": 700,
+    "pool_passed": 225,
+    "pool_total": 700,
+    "balanced_pool_score": 0.303198,
+    "heldout_passed": 11,
     "heldout_total": 11,
-    "full_pass": false,
+    "full_pass": true,
     "verifier_disjoint_from_heldout": true,
     "on_demand_rng": {
       "enabled": true,
+      "pregenerated_working_pool": true,
+      "pregenerated_recheck_pool": true,
       "rechecks_run": 0,
       "recheck_catches": 0,
-      "initial_pool_size": 444,
-      "raw_gold_valid_count": 444,
-      "blind_valid_rate": 0.3171,
-      "adapted_seed_anchored": false
+      "initial_pool_size": 700
     },
     "attractor_probe": {
       "attractor_locked": true,
       "ast_similarity": 1.0,
-      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
-      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed",
+      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed"
     },
     "reframe_triggered": true,
     "one_hop_imports_count": 14,
+    "error_shield_triggers": 0,
+    "error_shield_saves": 0,
+    "error_shield_deterministic_patches": 0,
+    "error_shield_micro_repairs": 0,
+    "loop_sketches_proposed": 4,
+    "loop_sketches_refuted": 4,
+    "loop_sketch_solved": false,
+    "cycle_tree_trimming": [
+      {
+        "outer_cycle": 1,
+        "initial_candidates": 4244,
+        "pruned_by_board": 2804,
+        "pruned_during_search": 624,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.84,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 405,
+            "pruned_by_board": 0,
+            "pruned_during_search": 340,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 83.95,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 123,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.81,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 109,
+            "pruned_by_board": 0,
+            "pruned_during_search": 52,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 47.71,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3577,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3549,
+            "surviving_frontier": 28,
+            "trim_rate_pct": 99.22,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 30,
+            "pruned_by_board": 0,
+            "pruned_during_search": 30,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 123,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.81,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 109,
+            "pruned_by_board": 0,
+            "pruned_during_search": 52,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 47.71,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 30,
+            "pruned_by_board": 0,
+            "pruned_during_search": 30,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 2,
+        "initial_candidates": 4045,
+        "pruned_by_board": 2804,
+        "pruned_during_search": 660,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.83,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 405,
+            "pruned_by_board": 0,
+            "pruned_during_search": 343,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 84.69,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 91,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3373,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3345,
+            "surviving_frontier": 28,
+            "trim_rate_pct": 99.17,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 25,
+            "pruned_by_board": 0,
+            "pruned_during_search": 25,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 91,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 25,
+            "pruned_by_board": 0,
+            "pruned_during_search": 25,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 3,
+        "initial_candidates": 4833,
+        "pruned_by_board": 3324,
+        "pruned_during_search": 662,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.86,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 4007,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3977,
+            "surviving_frontier": 30,
+            "trim_rate_pct": 99.25,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 3320,
+            "pruned_by_board": 3320,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 4,
+        "initial_candidates": 3808,
+        "pruned_by_board": 2985,
+        "pruned_during_search": 662,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.82,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 2982,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 181,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2981,
+            "pruned_by_board": 2981,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 5,
+        "initial_candidates": 3966,
+        "pruned_by_board": 3143,
+        "pruned_during_search": 662,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.82,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3140,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 339,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 3139,
+            "pruned_by_board": 3139,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      {
+        "outer_cycle": 6,
+        "initial_candidates": 3626,
+        "pruned_by_board": 2804,
+        "pruned_during_search": 662,
+        "surviving_frontier": 7,
+        "trim_rate_pct": 99.81,
+        "records": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      }
+    ],
+    "total_initial_candidates": 4244,
+    "total_surviving_frontier": 7,
+    "overall_trim_rate_pct": 99.84,
     "vault_cache_hits": 0,
     "vault_cache_misses": 4,
-    "elapsed_s": 233.664
+    "elapsed_s": 553.833
   },
-  "final_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__name__))\n            else:\n                key.append(arg)\n    for k, v in sorted(kwargs.items()):\n        if k not in ignore:\n            if typed:\n                key.append((k, v, type(v).__name__))\n            else:\n                key.append((k, v))\n    return tuple(key)",
-  "heldout_failures_sample": [
-    {
-      "inputs": {
-        "base": [
-          "fib"
-        ],
-        "args": [
-          4
-        ],
-        "kwargs": {},
-        "typed": false,
-        "ignore": []
-      },
-      "expected": [
-        "fib",
-        4,
-        null
-      ],
-      "got": [
-        "fib",
-        4
-      ],
-      "error": null
-    },
-    {
-      "inputs": {
-        "base": [
-          "fib"
-        ],
-        "args": [
-          5
-        ],
-        "kwargs": {},
-        "typed": false,
-        "ignore": []
-      },
-      "expected": [
-        "fib",
-        5,
-        null
-      ],
-      "got": [
-        "fib",
-        5
-      ],
-      "error": null
-    },
-    {
-      "inputs": {
-        "base": [
-          "fib"
-        ],
-        "args": [
-          6
-        ],
-        "kwargs": {},
-        "typed": false,
-        "ignore": []
-      },
-      "expected": [
-        "fib",
-        6,
-        null
-      ],
-      "got": [
-        "fib",
-        6
-      ],
-      "error": null
-    },
-    {
-      "inputs": {
-        "base": [
-          "fib"
-        ],
-        "args": [
-          7
-        ],
-        "kwargs": {},
-        "typed": false,
-        "ignore": []
-      },
-      "expected": [
-        "fib",
-        7,
-        null
-      ],
-      "got": [
-        "fib",
-        7
-      ],
-      "error": null
-    }
-  ],
+  "final_code": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if typed:\n        for item in args:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))})\n    if kwargs:\n        for key, value in sorted(kwargs.items()):\n            result.extend([key, value])\n    if ignore:\n        for index in ignore:\n            if isinstance(index, int) and 0 <= index < len(args):\n                result.append(args[index])\n            elif isinstance(index, str) and index in kwargs:\n                result.append(kwargs[index])\n    result.append(None)\n    return tuple(result)",
+  "heldout_failures_sample": [],
   "cycle_traces": [
     {
       "cycle": 1,
       "step_a_llm": {
         "pool_passed": 0,
-        "pool_total": 444,
+        "pool_total": 700,
         "balanced_pool_score": 0.0,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": true,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
-        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append((arg, type(arg).__n",
-        "pool_cex_added": 3
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed:\n                ke",
+        "pool_cex_added": 2
       },
       "attractor_probe": {
         "attractor_locked": true,
         "ast_similarity": 1.0,
-        "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
-        "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
+        "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed",
+        "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            key.append(arg)\n            if typed"
       },
       "semantic_reframe": {
         "reframed_fn": "transform_record",
         "reframed_sig": "def transform_record(arg_0, arg_1, arg_2, arg_3, arg_4):",
-        "pool_passed": 0,
-        "pool_total": 444,
-        "balanced_pool_score": 0.0,
-        "restored_code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    if isinstance(args, tuple):\n        for i, value in enumerate(args):\n            if i in ignore:\n                output.appe"
+        "pool_passed": 116,
+        "pool_total": 700,
+        "balanced_pool_score": 0.154414,
+        "error_shield_saved": false,
+        "restored_code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base) + list(args)\n    if ignore:\n        if isinstance(ignore[0], int):\n            output.extend([args[i] for i in ignore if 0 <= i "
       },
       "step_b_hypotheses": {
         "cycle": 1,
         "added_predicates": [
-          "isinstance(args, tuple)",
-          "isinstance(args, dict)",
-          "isinstance(kwargs, dict)",
-          "typed"
+          "len(base) > 0",
+          "len(args) > 0",
+          "len(kwargs) > 0",
+          "typed",
+          "len(ignore) > 0"
         ],
-        "rejected_predicates": [
-          {
-            "predicate": "len(ignore) > 0",
-            "reason": "non_separating_or_eval_error"
-          }
-        ],
+        "rejected_predicates": [],
         "added_callables": [
           "isinstance",
-          "enumerate",
-          "items",
           "tuple",
           "sorted",
+          "items",
+          "enumerate",
           "type",
-          "repr"
+          "list",
+          "get"
         ],
         "seam_splits": [
           {
-            "description": "Initialize output with base"
+            "description": "Initialize output with base and args"
           },
           {
-            "description": "Process positional arguments"
+            "description": "Filter and add ignored args"
           },
           {
-            "description": "Process keyword arguments"
+            "description": "Filter and add ignored kwargs"
           },
           {
-            "description": "Include types if typed is True"
+            "description": "Add types if typed is True"
           }
         ],
-        "hypothesis_note": "The current implementation does not correctly handle the inclusion of positional and keyword arguments in the cache key, especially when ignoring certain arguments."
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function needs to correctly handle the inclusion of types and the filtering of ignored arguments and keyword arguments."
       },
       "step_c_mechanical": {
         "status": "unsolved",
         "error": "",
         "winning_solver": "",
         "pool_passed": 0,
-        "pool_total": 444,
+        "pool_total": 700,
         "balanced_pool_score": 0.0,
-        "elapsed_s": 20.5678,
+        "elapsed_s": 25.0192,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
-          "neg_co_nodes": 1,
-          "callable_profiles": 0
+          "neg_co_nodes": 29,
+          "callable_profiles": 1
         },
         "board_partial_terms": 0,
-        "board_negative_constraints": 1
+        "board_negative_constraints": 29,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 405,
+            "pruned_by_board": 0,
+            "pruned_during_search": 340,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 83.95,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 123,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.81,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 109,
+            "pruned_by_board": 0,
+            "pruned_during_search": 52,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 47.71,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3577,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3549,
+            "surviving_frontier": 28,
+            "trim_rate_pct": 99.22,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 30,
+            "pruned_by_board": 0,
+            "pruned_during_search": 30,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 123,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.81,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 109,
+            "pruned_by_board": 0,
+            "pruned_during_search": 52,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 47.71,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 30,
+            "pruned_by_board": 0,
+            "pruned_during_search": 30,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "reason": "cycle_1_baseline"
       }
     },
     {
       "cycle": 2,
       "step_a_llm": {
-        "pool_passed": 0,
-        "pool_total": 444,
-        "balanced_pool_score": 0.0,
+        "pool_passed": 225,
+        "pool_total": 700,
+        "balanced_pool_score": 0.303198,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": true,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
-        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    if isinstance(args, tuple):\n        output.extend(args)\n    elif isinstance(args, dict):\n        for key, value in args.item",
-        "pool_cex_added": 2
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if typed:\n        for item in args:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr'",
+        "pool_cex_added": 1
       },
       "step_b_hypotheses": {
         "cycle": 2,
         "added_predicates": [
-          "isinstance(args, tuple)",
-          "isinstance(args, dict)",
-          "isinstance(kwargs, dict)",
+          "len(base) == 0",
+          "len(args) == 0",
+          "len(kwargs) == 0",
           "typed",
-          "isinstance(ignore, set)"
+          "len(ignore) > 0"
         ],
         "rejected_predicates": [],
         "added_callables": [
           "isinstance",
-          "list",
-          "tuple",
-          "type",
           "sorted",
-          "items",
+          "tuple",
+          "list",
+          "type",
+          "str",
           "enumerate"
         ],
         "seam_splits": [
           {
-            "description": "Initialize output with base"
+            "description": "Combine base and args into result list",
+            "code": "result = list(base) + list(args)"
           },
           {
-            "description": "Process positional arguments"
+            "description": "Append types of args if typed is True",
+            "code": "if typed: for item in args: result.append({'__type__': 'object_repr', 'cls': 'type', 'repr': str(type(item))})"
           },
           {
-            "description": "Process keyword arguments"
+            "description": "Append sorted kwargs to result list",
+            "code": "if kwargs: for key, value in sorted(kwargs.items()): result.extend([key, value])"
           },
           {
-            "description": "Include types if typed is True"
+            "description": "Append ignored items to result list",
+            "code": "if ignore: for index in ignore: if isinstance(index, int) and 0 <= index < len(args): result.append(args[index]) elif isinstance(index, str) and index in kwargs: result.append(kwargs[index])"
           }
         ],
-        "hypothesis_note": "The current implementation does not handle the case where args is not a tuple or dict, and it does not correctly ignore specified arguments."
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function needs to correctly handle the order of appending items to the result list, especially when dealing with typed arguments and ignored items."
       },
       "step_c_mechanical": {
         "status": "unsolved",
         "error": "",
         "winning_solver": "",
         "pool_passed": 0,
-        "pool_total": 444,
+        "pool_total": 700,
         "balanced_pool_score": 0.0,
-        "elapsed_s": 22.5051,
+        "elapsed_s": 24.7704,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 29,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 58,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 405,
+            "pruned_by_board": 0,
+            "pruned_during_search": 343,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 84.69,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 91,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3373,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3345,
+            "surviving_frontier": 28,
+            "trim_rate_pct": 99.17,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 25,
+            "pruned_by_board": 0,
+            "pruned_during_search": 25,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 91,
+            "pruned_by_board": 0,
+            "pruned_during_search": 0,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 25,
+            "pruned_by_board": 0,
+            "pruned_during_search": 25,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": true,
+        "frontier_shrank": false,
+        "board_pruning_grew": false,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 225,
+        "pool_total": 700,
+        "balanced_pool_score": 0.303198,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if typed:\n        for item in args:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr'",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "len(base) == 0",
+          "len(args) == 0",
+          "len(kwargs) == 0",
+          "typed",
+          "len(ignore) == 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "tuple",
+          "sorted",
+          "items",
+          "enumerate",
+          "type"
+        ],
+        "seam_splits": [],
+        "added_loop_sketches": [
+          {
+            "iterator_expr": "args",
+            "loop_var": "item",
+            "accumulator_init": "list(base)",
+            "combine_expr": "acc.append(item)",
+            "hole_description": "Append each item from args to the accumulator",
+            "template_code": "",
+            "sketch_id": "ls_02b055d70088",
+            "fingerprint": "02b055d70088",
+            "param_names": [
+              "base",
+              "args",
+              "kwargs",
+              "typed",
+              "ignore"
+            ],
+            "proposed_cycle": 3
+          },
+          {
+            "iterator_expr": "sorted(kwargs.items())",
+            "loop_var": "key, value",
+            "accumulator_init": "acc",
+            "combine_expr": "acc.extend([key, value])",
+            "hole_description": "Extend the accumulator with key-value pairs from kwargs",
+            "template_code": "",
+            "sketch_id": "ls_cb62da9f3822",
+            "fingerprint": "cb62da9f3822",
+            "param_names": [
+              "base",
+              "args",
+              "kwargs",
+              "typed",
+              "ignore"
+            ],
+            "proposed_cycle": 3
+          }
+        ],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 2,
+        "hypothesis_note": "The current implementation has issues with the order of elements in the cache key, especially with the handling of kwargs and ignore. The order of kwargs should be consistent, and the ignore logic needs to be correctly applied."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 25.9641,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 30,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 88,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 4007,
+            "pruned_by_board": 0,
+            "pruned_during_search": 3977,
+            "surviving_frontier": 30,
+            "trim_rate_pct": 99.25,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 3320,
+            "pruned_by_board": 3320,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": true,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
+      }
+    },
+    {
+      "cycle": 4,
+      "step_a_llm": {
+        "pool_passed": 225,
+        "pool_total": 700,
+        "balanced_pool_score": 0.303198,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if ignore:\n        for index in ignore:\n            if isinstance(index, int):\n                if 0 <= index < ",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 4,
+        "added_predicates": [
+          "len(base) > 0",
+          "len(args) > 0",
+          "len(kwargs) > 0",
+          "typed",
+          "len(ignore) > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "tuple",
+          "sorted",
+          "items",
+          "enumerate",
+          "type",
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Initialize result with base"
+          },
+          {
+            "description": "Append args to result"
+          },
+          {
+            "description": "Append kwargs to result"
+          },
+          {
+            "description": "Append types if typed"
+          }
+        ],
+        "added_loop_sketches": [
+          {
+            "iterator_expr": "sorted(kwargs.items())",
+            "loop_var": "key, value",
+            "accumulator_init": "list(base) + list(args)",
+            "combine_expr": "acc.extend([key, value])",
+            "hole_description": "Append each key-value pair to the accumulator",
+            "template_code": "for key, value in sorted(kwargs.items()):\n    acc.extend([key, value])",
+            "sketch_id": "sketch_2",
+            "fingerprint": "4cae2e0abcaa",
+            "param_names": [
+              "base",
+              "args",
+              "kwargs",
+              "typed",
+              "ignore"
+            ],
+            "proposed_cycle": 4
+          }
+        ],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 1,
+        "hypothesis_note": "The function iterates over args and kwargs to build the cache key, and may need to handle types and ignore conditions."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 22.7737,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
@@ -273,73 +1491,410 @@
           "callable_profiles": 0
         },
         "board_partial_terms": 0,
-        "board_negative_constraints": 2
+        "board_negative_constraints": 89,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 2982,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 181,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2981,
+            "pruned_by_board": 2981,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": true,
+        "flatline_streak": 1,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": false,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
       }
     },
     {
-      "cycle": 3,
+      "cycle": 5,
       "step_a_llm": {
-        "pool_passed": 0,
-        "pool_total": 444,
-        "balanced_pool_score": 0.0,
+        "pool_passed": 225,
+        "pool_total": 700,
+        "balanced_pool_score": 0.303198,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
         "safety_blocked": false,
-        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    output = list(base)\n    output.extend(args)\n    if isinstance(kwargs, dict):\n        output.extend(kwargs.values())\n    if typed:\n        for item i",
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if typed:\n        for item in args:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr'",
         "pool_cex_added": 0
       },
       "step_b_hypotheses": {
-        "cycle": 3,
+        "cycle": 5,
         "added_predicates": [
           "len(base) > 0",
           "len(args) > 0",
-          "typed"
+          "len(kwargs) > 0",
+          "typed",
+          "len(ignore) > 0"
         ],
-        "rejected_predicates": [
-          {
-            "predicate": "len(kwargs) > 0",
-            "reason": "non_separating_or_eval_error"
-          },
-          {
-            "predicate": "len(ignore) > 0",
-            "reason": "non_separating_or_eval_error"
-          }
-        ],
+        "rejected_predicates": [],
         "added_callables": [
-          "isinstance",
           "tuple",
           "sorted",
           "items",
           "enumerate",
           "type",
-          "list",
-          "dict",
-          "set",
-          "str",
-          "repr"
+          "isinstance"
         ],
         "seam_splits": [
           {
-            "description": "Initialize output with base"
+            "description": "Initialize result with base and args"
           },
           {
-            "description": "Append args to output"
+            "description": "Append types of args if typed is True"
           },
           {
-            "description": "Append kwargs values to output"
+            "description": "Sort and append kwargs items"
           },
           {
-            "description": "Append types to output if typed is True"
+            "description": "Ignore specified args and kwargs"
           }
         ],
-        "hypothesis_note": "The current implementation does not handle the ignore parameter correctly, leading to incorrect cache keys."
+        "added_loop_sketches": [
+          {
+            "iterator_expr": "args",
+            "loop_var": "item",
+            "accumulator_init": "list(base) + list(args)",
+            "combine_expr": "acc.append(item)",
+            "hole_description": "Append each item from args to accumulator",
+            "template_code": "",
+            "sketch_id": "sketch_1",
+            "fingerprint": "19f19694eca5",
+            "param_names": [
+              "base",
+              "args",
+              "kwargs",
+              "typed",
+              "ignore"
+            ],
+            "proposed_cycle": 5
+          }
+        ],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 1,
+        "hypothesis_note": "The function needs to handle base, args, and kwargs, and conditionally include types and ignore specified arguments."
       },
       "step_c_mechanical": {
         "status": "unsolved",
         "error": "",
         "winning_solver": "",
         "pool_passed": 0,
-        "pool_total": 444,
+        "pool_total": 700,
         "balanced_pool_score": 0.0,
-        "elapsed_s": 22.5771,
+        "elapsed_s": 22.9408,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 90,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 3140,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 339,
+            "surviving_frontier": 1,
+            "trim_rate_pct": 99.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 3139,
+            "pruned_by_board": 3139,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": true,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": false,
+        "flatline_streak": 0,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": true,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
+      }
+    },
+    {
+      "cycle": 6,
+      "step_a_llm": {
+        "pool_passed": 225,
+        "pool_total": 700,
+        "balanced_pool_score": 0.303198,
+        "crash_rate": 0.0,
+        "accepted_by_monotonic_guard": false,
+        "error_shield": {
+          "triggered": false,
+          "saved": false,
+          "deterministic_patches": [],
+          "micro_repairs_run": 0,
+          "crash_signatures_pinned": []
+        },
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    result = list(base) + list(args)\n    if typed:\n        for item in args:\n            result.append({'__type__': 'object_repr', 'cls': 'type', 'repr'",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 6,
+        "added_predicates": [
+          "len(base) > 0",
+          "len(args) > 0",
+          "len(kwargs) > 0",
+          "typed",
+          "len(ignore) > 0"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "tuple",
+          "sorted",
+          "items",
+          "enumerate",
+          "type",
+          "isinstance"
+        ],
+        "seam_splits": [
+          {
+            "description": "Initialize result with base and args"
+          },
+          {
+            "description": "Append types of args if typed is True"
+          },
+          {
+            "description": "Sort and append kwargs items"
+          },
+          {
+            "description": "Ignore specified args and kwargs"
+          }
+        ],
+        "added_loop_sketches": [],
+        "skipped_loop_sketches": [],
+        "active_loop_sketches_count": 0,
+        "hypothesis_note": "The function iterates over args and kwargs to build the cache key, and needs to handle the inclusion of types and ignoring specified arguments or keyword arguments."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 700,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 22.7387,
         "rcg_updates": {
           "rung0_examples": 0,
           "partial_sub_nodes": 0,
@@ -347,23 +1902,151 @@
           "callable_profiles": 0
         },
         "board_partial_terms": 0,
-        "board_negative_constraints": 2
+        "board_negative_constraints": 90,
+        "board_callable_profiles": 1,
+        "tree_trimming": [
+          {
+            "solver": "sypet",
+            "cycle": 1,
+            "initial_candidates": 546,
+            "pruned_by_board": 1,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 1,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": null,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 1,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": null,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 1,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 1,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": null,
+            "notes": "unsolved"
+          },
+          {
+            "solver": "sypet",
+            "cycle": 2,
+            "initial_candidates": 549,
+            "pruned_by_board": 4,
+            "pruned_during_search": 541,
+            "surviving_frontier": 4,
+            "trim_rate_pct": 99.27,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "hoogle_plus",
+            "cycle": 2,
+            "initial_candidates": 103,
+            "pruned_by_board": 0,
+            "pruned_during_search": 1,
+            "surviving_frontier": 3,
+            "trim_rate_pct": 0.97,
+            "monotone_shrunk": false,
+            "notes": "unsolved_or_partial_partitions"
+          },
+          {
+            "solver": "mfs",
+            "cycle": 2,
+            "initial_candidates": 151,
+            "pruned_by_board": 0,
+            "pruned_during_search": 94,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 62.25,
+            "monotone_shrunk": false,
+            "notes": "partial_or_unsat"
+          },
+          {
+            "solver": "loop_synthesizer",
+            "cycle": 2,
+            "initial_candidates": 2800,
+            "pruned_by_board": 2800,
+            "pruned_during_search": 0,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved_loop_search"
+          },
+          {
+            "solver": "eusolver",
+            "cycle": 2,
+            "initial_candidates": 26,
+            "pruned_by_board": 0,
+            "pruned_during_search": 26,
+            "surviving_frontier": 0,
+            "trim_rate_pct": 100.0,
+            "monotone_shrunk": false,
+            "notes": "unsolved"
+          }
+        ]
+      },
+      "flatline_check": {
+        "is_flat": true,
+        "flatline_streak": 1,
+        "passed_improved": false,
+        "frontier_shrank": false,
+        "board_pruning_grew": false,
+        "added_non_refuted_sketch": false,
+        "added_new_partial": false
       }
     }
   ],
   "board_summary": {
-    "num_verified_examples": 15,
+    "num_verified_examples": 13,
     "num_partial_terms": 0,
-    "num_negative_constraints": 2,
-    "num_predicates": 7,
-    "num_callable_profiles": 0
+    "num_negative_constraints": 90,
+    "num_predicates": 9,
+    "num_callable_profiles": 1
   },
+  "carried_forward_from_v1_5_1": false,
+  "v1_5_2_origin": "rerun_v1_5_2",
   "vanilla_14b": {
     "train_passed": 0,
     "train_total": 4,
     "heldout_passed": 0,
     "heldout_total": 11,
     "failure_bucket": "failed_even_given_verified_train_io"
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
   },
   "v1_4": {
     "winning_stage": "fallback_unsolved_train",
@@ -410,37 +2093,6 @@
     "reload_encode_calls": 0,
     "elapsed_s": 130.42
   },
-  "v1_5_audit1": {
-    "solved_full_pool": false,
-    "winning_source": "llm_step_a_c1",
-    "winning_cycle": 1,
-    "cycles_run": 3,
-    "verifier_pool_size": 600,
-    "pool_passed": 0,
-    "pool_total": 600,
-    "balanced_pool_score": 0.0,
-    "heldout_passed": 0,
-    "heldout_total": 11,
-    "full_pass": false,
-    "verifier_disjoint_from_heldout": true,
-    "attractor_probe": {
-      "attractor_locked": true,
-      "ast_similarity": 1.0,
-      "code_true_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append",
-      "code_alt_preview": "from __future__ import annotations\n\ndef args_to_key(base, args, kwargs, typed, ignore):\n    key = list(base)\n    for i, arg in enumerate(args):\n        if i not in ignore:\n            if typed:\n                key.append"
-    },
-    "reframe_triggered": true,
-    "one_hop_imports_count": 14,
-    "vault_cache_hits": 0,
-    "vault_cache_misses": 3,
-    "elapsed_s": 400.354
-  },
-  "reused_from_audit3": true,
-  "coordinated_zero_llm": {
-    "heldout_passed": 0,
-    "heldout_total": 11
-  },
-  "v1_5_1_origin": "reused_from_v1_5_0",
   "v1_5_0": {
     "solved_full_pool": false,
     "winning_source": "llm_step_a_c1",
@@ -475,8 +2127,6 @@
     "vault_cache_misses": 4,
     "elapsed_s": 233.664
   },
-  "carried_forward_from_v1_5_1": true,
-  "v1_5_2_origin": "carried_forward_from_v1_5_1",
   "v1_5_1": {
     "solved_full_pool": false,
     "winning_source": "llm_step_a_c1",
