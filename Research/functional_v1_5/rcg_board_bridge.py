@@ -22,6 +22,72 @@ from Research.functional_v1.epistemic_rcg_adapter import (
 from Research.functional_v1.latent_vault import TwoTierLatentVault
 from Research.ported_solvers.shared_board.board import SharedSolverBoard, example_key
 
+from .hypothesis_engine import loop_sketch_fingerprint, sanitize_loop_sketches
+
+
+def extract_tree_trimming_history(board_or_dict: Any) -> List[Dict[str, Any]]:
+    """Gracefully extract normalized `TreeTrimmingRecord` dicts from a board object or JSON dict."""
+    if isinstance(board_or_dict, dict):
+        raw = board_or_dict.get("tree_trimming_history") or []
+    else:
+        raw = getattr(board_or_dict, "tree_trimming_history", None) or []
+    out: List[Dict[str, Any]] = []
+    for item in raw:
+        d = item.to_dict() if hasattr(item, "to_dict") else (dict(item) if isinstance(item, dict) else None)
+        if not isinstance(d, dict):
+            continue
+        init_c = int(d.get("initial_candidates", 0))
+        p_board = int(d.get("pruned_by_board", 0))
+        p_search = int(d.get("pruned_during_search", 0))
+        surv = int(d.get("surviving_frontier", max(0, init_c - p_board - p_search)))
+        rate = float(
+            d.get("trim_rate_pct")
+            if d.get("trim_rate_pct") is not None
+            else (100.0 * (p_board + p_search) / max(1, init_c))
+        )
+        out.append(
+            {
+                "solver": str(d.get("solver") or "unknown"),
+                "cycle": int(d.get("cycle", 0)),
+                "initial_candidates": init_c,
+                "pruned_by_board": p_board,
+                "pruned_during_search": p_search,
+                "surviving_frontier": surv,
+                "trim_rate_pct": round(rate, 2),
+                "monotone_shrunk": d.get("monotone_shrunk"),
+                "notes": str(d.get("notes") or ""),
+            }
+        )
+    return out
+
+
+def collect_falsified_loop_sketches(board: SharedSolverBoard) -> Tuple[List[str], List[str]]:
+    """Return `(falsified_sketch_ids, falsified_fingerprints)` from Rung 1 `falsified_loop_sketch` co-nodes."""
+    ids: List[str] = []
+    fps: List[str] = []
+    for nc in board.negative_constraints.values():
+        if nc.kind != "falsified_loop_sketch":
+            continue
+        payload = nc.payload if isinstance(nc.payload, dict) else {}
+        sid = str(payload.get("sketch_id") or "").strip()
+        if sid and sid not in ids:
+            ids.append(sid)
+        fp = str(payload.get("fingerprint") or "").strip()
+        if not fp and payload.get("iterator_expr"):
+            fp = loop_sketch_fingerprint(payload)
+        if fp and fp not in fps:
+            fps.append(fp)
+    return ids, fps
+
+
+def get_board_metadata(board: SharedSolverBoard) -> Dict[str, Any]:
+    """Safely return (and lazily initialize if absent) `board.metadata` dict."""
+    meta = getattr(board, "metadata", None)
+    if not isinstance(meta, dict):
+        meta = {}
+        setattr(board, "metadata", meta)
+    return meta
+
 
 _UNSAFE_IMPORT_MODULES = frozenset({"subprocess", "shutil", "ctypes", "multiprocessing", "socket", "signal"})
 
@@ -412,12 +478,36 @@ class RCGBoardBridge:
             elif isinstance(raw_seam, str) and raw_seam.strip():
                 seams.append({"description": raw_seam.strip()})
 
+        # 4. Loop sketches -> deduplicated against Rung 1 `falsified_loop_sketch` co-nodes and written onto board.metadata
+        falsified_ids, falsified_fps = collect_falsified_loop_sketches(board)
+        meta = get_board_metadata(board)
+        existing_sketches: List[Dict[str, Any]] = [
+            s for s in (meta.get("loop_sketches") or [])
+            if isinstance(s, dict)
+            and str(s.get("sketch_id") or "") not in falsified_ids
+            and str(s.get("fingerprint") or loop_sketch_fingerprint(s)) not in falsified_fps
+        ]
+        existing_fps = [str(s.get("fingerprint") or loop_sketch_fingerprint(s)) for s in existing_sketches]
+        new_sketches, skipped_sketches = sanitize_loop_sketches(
+            hypotheses.get("loop_sketches") or [],
+            board.param_names,
+            falsified_ids=falsified_ids,
+            falsified_fps=list(falsified_fps) + existing_fps,
+            max_sketches=2,
+        )
+        for sk in new_sketches:
+            sk["proposed_cycle"] = cycle
+        meta["loop_sketches"] = (existing_sketches + new_sketches)[-6:]
+
         summary = {
             "cycle": cycle,
             "added_predicates": added_preds,
             "rejected_predicates": rejected_preds,
             "added_callables": added_callables,
             "seam_splits": seams,
+            "added_loop_sketches": new_sketches,
+            "skipped_loop_sketches": skipped_sketches,
+            "active_loop_sketches_count": len(meta["loop_sketches"]),
             "hypothesis_note": str(hypotheses.get("hypothesis_note") or "").strip(),
         }
         self.recorded_hypotheses.append(summary)
@@ -426,8 +516,8 @@ class RCGBoardBridge:
             "llm_hypothesis",
             "export",
             "structured_hypotheses",
-            f"preds={len(added_preds)} callables={len(added_callables)} seams={len(seams)}",
-            added_preds + added_callables,
+            f"preds={len(added_preds)} callables={len(added_callables)} seams={len(seams)} loop_sketches={len(new_sketches)}",
+            added_preds + added_callables + [s["sketch_id"] for s in new_sketches],
         )
         return summary
 
@@ -487,11 +577,24 @@ class RCGBoardBridge:
             ]
             sections.append("Rung 1/2 partial sub-solutions on RCG (verified on subsets):\n" + "\n".join(tlines))
 
-        # Rung 1 Negative-Constraint Co-Nodes (what mechanical solvers already ruled out!)
-        negs = list(board.negative_constraints.values())[-8:]
+        # Rung 1 Negative-Constraint Co-Nodes (what mechanical solvers & error shield already ruled out!)
+        negs = list(board.negative_constraints.values())[-10:]
         if negs:
             nlines = [f"  - [{n.kind} via {n.source_solver}] {n.detail}" for n in negs]
-            sections.append("Rung 1 Negative-Constraint Co-Nodes (DO NOT REPEAT these disproved paths):\n" + "\n".join(nlines))
+            sections.append("Rung 1 Negative-Constraint Co-Nodes (DO NOT REPEAT these disproved paths or crashes):\n" + "\n".join(nlines))
+
+        # Active LLM-proposed loop sketches currently on the board (not yet falsified)
+        active_sketches = [
+            s for s in (get_board_metadata(board).get("loop_sketches") or [])
+            if isinstance(s, dict)
+        ]
+        if active_sketches:
+            slines = [
+                f"  - [{s.get('sketch_id')}] for {s.get('loop_var')} in {s.get('iterator_expr')} "
+                f"(init={s.get('accumulator_init')}; combine={s.get('combine_expr')}; hole={s.get('hole_description')})"
+                for s in active_sketches[-4:]
+            ]
+            sections.append("Active Loop Sketches on RCG:\n" + "\n".join(slines))
 
         # 1-Hop Callable Behavior Profiles persisted in RCG across cycles
         if board.callable_profiles:

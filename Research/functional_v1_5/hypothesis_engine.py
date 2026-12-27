@@ -5,9 +5,96 @@ from __future__ import annotations
 import ast
 import copy
 import difflib
+import hashlib
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+
+def loop_sketch_fingerprint(sketch: Dict[str, Any]) -> str:
+    """Stable canonical fingerprint for deduplicating active and falsified loop sketches."""
+    key_obj = {
+        "iterator_expr": str(sketch.get("iterator_expr") or "").strip(),
+        "loop_var": str(sketch.get("loop_var") or "").strip(),
+        "accumulator_init": str(sketch.get("accumulator_init") or "").strip(),
+        "combine_expr": str(sketch.get("combine_expr") or "").strip(),
+    }
+    raw = json.dumps(key_obj, sort_keys=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def sanitize_loop_sketches(
+    raw_sketches: Any,
+    param_names: Sequence[str],
+    *,
+    falsified_ids: Sequence[str] = (),
+    falsified_fps: Sequence[str] = (),
+    max_sketches: int = 2,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]]]:
+    """Validate and normalize at most `max_sketches` LLM loop sketches, skipping falsified ones."""
+    if not isinstance(raw_sketches, (list, tuple)):
+        return [], []
+    bad_ids: Set[str] = {str(x).strip() for x in falsified_ids if str(x).strip()}
+    bad_fps: Set[str] = {str(x).strip() for x in falsified_fps if str(x).strip()}
+    seen_fps: Set[str] = set()
+    accepted: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, str]] = []
+
+    for idx, item in enumerate(raw_sketches):
+        if len(accepted) >= max_sketches:
+            break
+        if not isinstance(item, dict):
+            skipped.append({"sketch_id": f"idx_{idx}", "reason": "not_a_dict"})
+            continue
+        iterator_expr = str(item.get("iterator_expr") or "").strip()
+        loop_var = str(item.get("loop_var") or "x").strip() or "x"
+        acc_init = str(item.get("accumulator_init") if item.get("accumulator_init") is not None else "[]").strip() or "[]"
+        combine_expr = str(item.get("combine_expr") or "").strip()
+        hole_desc = str(item.get("hole_description") or "").strip()
+        template_code = str(item.get("template_code") or "").strip()
+
+        if not iterator_expr:
+            skipped.append({"sketch_id": str(item.get("sketch_id") or f"idx_{idx}"), "reason": "empty_iterator_expr"})
+            continue
+        try:
+            ast.parse(iterator_expr, mode="eval")
+        except SyntaxError:
+            skipped.append({"sketch_id": str(item.get("sketch_id") or f"idx_{idx}"), "reason": "invalid_iterator_syntax"})
+            continue
+        try:
+            ast.parse(acc_init, mode="eval")
+        except SyntaxError:
+            acc_init = "[]"
+        try:
+            ast.parse(f"for {loop_var} in {iterator_expr}:\n    pass")
+        except SyntaxError:
+            skipped.append({"sketch_id": str(item.get("sketch_id") or f"idx_{idx}"), "reason": "invalid_loop_var_syntax"})
+            continue
+
+        norm = {
+            "iterator_expr": iterator_expr,
+            "loop_var": loop_var,
+            "accumulator_init": acc_init,
+            "combine_expr": combine_expr,
+            "hole_description": hole_desc,
+            "template_code": template_code,
+        }
+        fp = loop_sketch_fingerprint(norm)
+        sketch_id = str(item.get("sketch_id") or f"ls_{fp}").strip() or f"ls_{fp}"
+        norm["sketch_id"] = sketch_id
+        norm["fingerprint"] = fp
+        norm["param_names"] = list(param_names)
+
+        if sketch_id in bad_ids or fp in bad_fps:
+            skipped.append({"sketch_id": sketch_id, "reason": "previously_falsified"})
+            continue
+        if fp in seen_fps:
+            skipped.append({"sketch_id": sketch_id, "reason": "duplicate"})
+            continue
+        seen_fps.add(fp)
+        accepted.append(norm)
+
+    return accepted, skipped
 
 
 def _parse_sig_details(sig: str, param_names: Sequence[str]) -> Dict[str, Any]:
@@ -507,29 +594,37 @@ class LLMHypothesisEngine:
         last_code: str,
         kv_plan: Optional[Dict[str, Any]] = None,
         native_gain: bool = False,
+        falsified_sketch_ids: Sequence[str] = (),
+        falsified_sketch_fps: Sequence[str] = (),
     ) -> Dict[str, Any]:
-        """Step B: Emit structured hypotheses (branch_partitions, seam_splits, nominated_callables) for mechanical solvers."""
+        """Step B: Emit structured hypotheses (branch_partitions, seam_splits, nominated_callables, loop_sketches)."""
         prompt = (
-            f"We need mechanical solvers (SyPet, Hoogle+/TyGar, Z3/MFS, EUSolver) to help solve `{signature}`.\n"
+            f"We need mechanical solvers (SyPet, Hoogle+/TyGar, Z3/MFS, EUSolver, LoopSynthesizer) to help solve `{signature}`.\n"
             f"Parameters: {list(param_names)}\n"
             f"Spec:\n{docstring[:1000]}\n\n"
             f"{rcg_brief}\n\n"
             + (f"Latest incomplete draft:\n```python\n{last_code[:900]}\n```\n\n" if last_code.strip() else "")
-            + "Emit compact structured hypotheses so the mechanical solvers can isolate rare branches, focus API search, and decompose seams:\n"
+            + "Emit compact structured hypotheses so the mechanical solvers can isolate rare branches, focus API search, decompose seams, and fill loop bodies:\n"
             "1. `branch_partitions`: 2 to 6 valid Python boolean expressions ONLY over the parameters "
             f"{list(param_names)} (plus stdlib like math.isnan/isinstance) that separate distinct behavioral cases "
             "(for example, negative vs non-negative, None/empty vs non-empty, isinstance checks, or flag checks).\n"
             "2. `nominated_callables`: 3 to 12 exact Python builtin/stdlib/1-hop callable names relevant to this function "
             "(for example, 'math.isnan', 'isinstance', 'list', 'tuple', 'type').\n"
             "3. `seam_splits`: 1 to 3 concise sub-step descriptions breaking the function into tiny verifiable steps.\n"
-            "4. `hypothesis_note`: one sentence diagnosing the remaining failure mode.\n\n"
-            'Output ONLY valid JSON: {"branch_partitions": [...], "nominated_callables": [...], "seam_splits": [...], "hypothesis_note": "..."}'
+            "4. `loop_sketches`: OPTIONAL list of 0 to 2 concise loop skeletons ONLY if the function iterates over a collection/sequence "
+            "(otherwise []). Each entry must be a JSON object with keys: "
+            "`sketch_id`, `iterator_expr` (valid Python expression over parameters, e.g. `cols` or `zip(a, b)`), "
+            "`loop_var` (e.g. `item` or `a, b`), `accumulator_init` (e.g. `[]` or `0`), "
+            "`combine_expr` (how per-item results combine, e.g. `(' ' * spacing).join(acc)` or `acc.append(HOLE)`), "
+            "`hole_description` (what the single per-item expression HOLE computes), and optional `template_code` containing `HOLE`.\n"
+            "5. `hypothesis_note`: one sentence diagnosing the remaining failure mode.\n\n"
+            'Output ONLY valid JSON: {"branch_partitions": [...], "nominated_callables": [...], "seam_splits": [...], "loop_sketches": [...], "hypothesis_note": "..."}'
         )
         gkw: Dict[str, Any] = {
             "system": "Output ONLY valid JSON matching the requested schema.",
             "latent_ids": list((kv_plan or {}).get("ordered_latent_ids") or []),
             "prompt": prompt,
-            "max_tokens": 600,
+            "max_tokens": 750,
         }
         if native_gain and kv_plan and kv_plan.get("per_handle_gains"):
             gkw["latent_gains"] = kv_plan["per_handle_gains"]
@@ -538,10 +633,19 @@ class LLMHypothesisEngine:
         try:
             obj = json.loads(m.group(0) if m else raw)
             if isinstance(obj, dict):
+                sketches, skipped_sketches = sanitize_loop_sketches(
+                    obj.get("loop_sketches") or [],
+                    param_names,
+                    falsified_ids=falsified_sketch_ids,
+                    falsified_fps=falsified_sketch_fps,
+                    max_sketches=2,
+                )
                 return {
                     "branch_partitions": [str(x) for x in (obj.get("branch_partitions") or []) if isinstance(x, str)],
                     "nominated_callables": [str(x) for x in (obj.get("nominated_callables") or []) if isinstance(x, str)],
                     "seam_splits": list(obj.get("seam_splits") or []),
+                    "loop_sketches": sketches,
+                    "skipped_loop_sketches": skipped_sketches,
                     "hypothesis_note": str(obj.get("hypothesis_note") or "").strip(),
                     "parse_ok": True,
                 }
@@ -551,6 +655,8 @@ class LLMHypothesisEngine:
             "branch_partitions": [],
             "nominated_callables": [],
             "seam_splits": [],
+            "loop_sketches": [],
+            "skipped_loop_sketches": [],
             "hypothesis_note": "json_parse_fallback",
             "parse_ok": False,
         }
