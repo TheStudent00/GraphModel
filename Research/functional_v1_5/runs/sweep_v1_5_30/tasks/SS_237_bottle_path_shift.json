@@ -1,0 +1,312 @@
+{
+  "fn_id": "SS_237_bottle_path_shift",
+  "package": "bottle",
+  "signature": "def path_shift(script_name, path_info, shift=1):",
+  "v1_5": {
+    "solved_full_pool": false,
+    "winning_source": "llm_step_a_c1",
+    "winning_cycle": 1,
+    "cycles_run": 3,
+    "verifier_pool_size": 366,
+    "pool_passed": 321,
+    "pool_total": 366,
+    "balanced_pool_score": 0.885475,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "full_pass": false,
+    "verifier_disjoint_from_heldout": true,
+    "on_demand_rng": {
+      "enabled": true,
+      "rechecks_run": 0,
+      "recheck_catches": 0,
+      "initial_pool_size": 366,
+      "raw_gold_valid_count": 366,
+      "blind_valid_rate": 0.2614,
+      "adapted_seed_anchored": false
+    },
+    "attractor_probe": null,
+    "reframe_triggered": false,
+    "one_hop_imports_count": 8,
+    "vault_cache_hits": 0,
+    "vault_cache_misses": 4,
+    "elapsed_s": 231.245
+  },
+  "final_code": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    if not isinstance(script_name, str) or not isinstance(path_info, str):\n        return (script_name, path_info)\n    script_name = script_name.strip('/')\n    path_info = path_info.strip('/')\n    if not script_name and (not path_info):\n        return ('/', '/')\n    script_name_parts = script_name.split('/')\n    path_info_parts = path_info.split('/')\n    if shift > 0:\n        shift = min(shift, len(path_info_parts))\n        script_name_parts.extend(path_info_parts[:shift])\n        path_info_parts = path_info_parts[shift:]\n    elif shift < 0:\n        shift = max(shift, -len(script_name_parts))\n        path_info_parts = script_name_parts[shift:] + path_info_parts\n        script_name_parts = script_name_parts[:shift]\n    new_script_name = '/' + '/'.join(script_name_parts)\n    new_path_info = '/' + '/'.join(path_info_parts) if path_info_parts else '/'\n    return (new_script_name, new_path_info)",
+  "heldout_failures_sample": [
+    {
+      "inputs": {
+        "script_name": "",
+        "path_info": "hello world",
+        "shift": 1
+      },
+      "expected": [
+        "/hello world",
+        "/"
+      ],
+      "got": [
+        "//hello world",
+        "/"
+      ],
+      "error": null
+    }
+  ],
+  "cycle_traces": [
+    {
+      "cycle": 1,
+      "step_a_llm": {
+        "pool_passed": 321,
+        "pool_total": 366,
+        "balanced_pool_score": 0.885475,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    if not isinstance(script_name, str) or not isinstance(path_info, str):\n        return (script_name, path_info)\n    script_name = script_name.strip('/')",
+        "pool_cex_added": 3
+      },
+      "step_b_hypotheses": {
+        "cycle": 1,
+        "added_predicates": [
+          "isinstance(script_name, str) and isinstance(path_info, str)",
+          "shift > 0",
+          "shift < 0",
+          "shift == 0",
+          "not script_name and not path_info"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "len",
+          "min",
+          "max"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if script_name and path_info are strings"
+          },
+          {
+            "description": "Handle positive shift"
+          },
+          {
+            "description": "Handle negative shift"
+          },
+          {
+            "description": "Handle zero shift"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle cases where script_name or path_info is not a string, and ensure that the shift operation does not result in invalid paths."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 366,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 28.9439,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 1
+      }
+    },
+    {
+      "cycle": 2,
+      "step_a_llm": {
+        "pool_passed": 207,
+        "pool_total": 366,
+        "balanced_pool_score": 0.560987,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\n\ndef path_shift(script_name, path_info, shift=1):\n    if not isinstance(script_name, str) or not isinstance(path_info, str):\n        return (script_name, path_info)\n    script_name = script_name.strip()\n  ",
+        "pool_cex_added": 1
+      },
+      "step_b_hypotheses": {
+        "cycle": 2,
+        "added_predicates": [
+          "isinstance(script_name, str) and isinstance(path_info, str)",
+          "shift > 0",
+          "shift < 0",
+          "shift == 0",
+          "not script_name",
+          "not path_info"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "len",
+          "min",
+          "max"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if script_name and path_info are strings"
+          },
+          {
+            "description": "Handle positive shift"
+          },
+          {
+            "description": "Handle negative shift"
+          },
+          {
+            "description": "Handle zero shift"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle edge cases where script_name or path_info is empty, and ensure that the shift operation does not result in incorrect path manipulations."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 366,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.5643,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 1,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 2
+      }
+    },
+    {
+      "cycle": 3,
+      "step_a_llm": {
+        "pool_passed": 156,
+        "pool_total": 366,
+        "balanced_pool_score": 0.426443,
+        "safety_blocked": false,
+        "code_preview": "from __future__ import annotations\nimport os\n\ndef path_shift(script_name, path_info, shift=1):\n    if not isinstance(script_name, str) or not isinstance(path_info, str):\n        return (script_name, path_info)\n    script_name = script_name.",
+        "pool_cex_added": 0
+      },
+      "step_b_hypotheses": {
+        "cycle": 3,
+        "added_predicates": [
+          "isinstance(script_name, str) and isinstance(path_info, str)",
+          "shift > 0",
+          "shift < 0",
+          "shift == 0",
+          "script_name == ''",
+          "path_info == ''"
+        ],
+        "rejected_predicates": [],
+        "added_callables": [
+          "isinstance",
+          "str",
+          "len",
+          "min",
+          "max"
+        ],
+        "seam_splits": [
+          {
+            "description": "Check if script_name and path_info are strings"
+          },
+          {
+            "description": "Handle positive shift"
+          },
+          {
+            "description": "Handle negative shift"
+          },
+          {
+            "description": "Handle zero shift"
+          }
+        ],
+        "hypothesis_note": "The function needs to correctly handle different types of input and shift values, ensuring that path fragments are shifted appropriately between script_name and path_info."
+      },
+      "step_c_mechanical": {
+        "status": "unsolved",
+        "error": "",
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 366,
+        "balanced_pool_score": 0.0,
+        "elapsed_s": 29.5744,
+        "rcg_updates": {
+          "rung0_examples": 0,
+          "partial_sub_nodes": 0,
+          "neg_co_nodes": 0,
+          "callable_profiles": 0
+        },
+        "board_partial_terms": 0,
+        "board_negative_constraints": 2
+      }
+    }
+  ],
+  "board_summary": {
+    "num_verified_examples": 12,
+    "num_partial_terms": 0,
+    "num_negative_constraints": 2,
+    "num_predicates": 9,
+    "num_callable_profiles": 0
+  },
+  "vanilla_14b": {
+    "train_passed": 0,
+    "train_total": 4,
+    "heldout_passed": 0,
+    "heldout_total": 11,
+    "failure_bucket": "syntax_or_compile_error"
+  },
+  "v1_4": {
+    "winning_stage": "best_retained::llm_round",
+    "rounds_count": 6,
+    "train_passed": 4,
+    "train_total": 4,
+    "heldout_passed": 10,
+    "heldout_total": 11,
+    "verifier_pool_passed": 416,
+    "verifier_pool_size": 516,
+    "verifier_pool_distinct_outputs": 511,
+    "verifier_disjoint_from_heldout": true,
+    "tight_one_hop_symbols": [
+      "FunctionType",
+      "datedate",
+      "datetime",
+      "timedelta",
+      "NamedTemporaryFile",
+      "format_exc",
+      "print_exc",
+      "normalize"
+    ],
+    "full_pass": false,
+    "cegis_summary": {
+      "enabled": true,
+      "verified_full": false,
+      "initial_working_size": 4,
+      "final_working_size": 7,
+      "counterexamples_added": 3,
+      "contrasting_cx_batches": 1,
+      "static_guard_catches": 0,
+      "on_demand_probes_run": 0,
+      "on_demand_catches": 0,
+      "tight_one_hop_symbols_count": 8,
+      "solver_rescue_runs": 2,
+      "best_candidate_retained": true,
+      "best_candidate": {
+        "rank": [
+          0.806202,
+          1.0,
+          1,
+          -154
+        ],
+        "round": 3,
+        "source": "llm_round",
+        "work_passed": 4,
+        "work_total": 4,
+        "pool_passed": 416,
+        "pool_total": 516
+      }
+    },
+    "reload_spec_cache_hit": true,
+    "reload_encode_calls": 0,
+    "elapsed_s": 271.73
+  },
+  "coordinated_zero_llm": {
+    "heldout_passed": 0,
+    "heldout_total": 11
+  }
+}
