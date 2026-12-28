@@ -631,9 +631,32 @@ class M3BTodoDepthPyramid:
                 temperature=eff_temp,
             )
             raw_skel = str(gen0.get("text", ""))
+            if not raw_skel.strip():
+                gen0_fb = _call_generate(
+                    backend,
+                    system=(
+                        "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
+                        "never `from __future__` imports and never bare `pass` stubs for functions)."
+                    ),
+                    latent_ids=cond_ids,
+                    prompt=step0_prompt,
+                    max_tokens=1024,
+                    latent_gains=latent_gains,
+                    ast_grammar_mode=False,
+                    required_symbols=[node.name],
+                    temperature=max(0.2, eff_temp),
+                )
+                raw_skel = str(gen0_fb.get("text", ""))
 
         stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
         current_code = sync_todo_return_placeholders(stripped_skel)
+        if not is_exc_node and self.code_generator_hook is None and node.name not in _extract_defined_names(current_code):
+            sig_header = node_sig.strip() if node_sig.strip().startswith("def ") else f"def {node.name}():"
+            if not sig_header.endswith(":"):
+                sig_header += ":"
+            current_code = sync_todo_return_placeholders(
+                f'{sig_header}\n    """ToDo: implement {node.name} completely per specification"""\n'
+            )
         if not is_exc_node and self.code_generator_hook is None and not find_open_todo_slots(current_code):
             try:
                 _t = ast.parse(current_code)
@@ -738,14 +761,28 @@ class M3BTodoDepthPyramid:
                             system="M3B isolated ToDo slot completion. Emit ONLY replacement statements for the slot.",
                             latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
                             prompt=slot_prompt,
-                            max_tokens=512,
+                            max_tokens=1024,
                             latent_gains=slot_gains,
                             ast_grammar_mode=True,
                             temperature=eff_temp,
                         )
                         slot_snippet = str(gen_slot.get("text", ""))
 
-                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, _strip_code_fences(slot_snippet or ""))
+                cleaned_slot = _strip_code_fences(slot_snippet or "")
+                fn_leaf = live_slot.enclosing_fn.split(".")[-1]
+                if fn_leaf and fn_leaf != "<module>":
+                    try:
+                        _st = ast.parse(cleaned_slot)
+                        if any(
+                            isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef)) and _n.name == fn_leaf
+                            for _n in _st.body
+                        ):
+                            _ext_body = _extract_callable_body_for_slot(cleaned_slot, fn_leaf)
+                            if _ext_body:
+                                cleaned_slot = _ext_body
+                    except SyntaxError:
+                        pass
+                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, cleaned_slot)
                 if spliced is not None:
                     current_code = sync_todo_return_placeholders(spliced)
 
@@ -792,7 +829,8 @@ class M3BTodoDepthPyramid:
                 )
                 try:
                     ast.parse(cand_rep)
-                    current_code = cand_rep
+                    if cand_rep.strip() and node.name in _extract_defined_names(cand_rep):
+                        current_code = cand_rep
                     ref_names = _collect_called_or_referenced_names(current_code)
                     delegated = [nm for nm in req_names if nm in ref_names]
                     bypassed = [nm for nm in req_names if nm not in ref_names]
