@@ -15,8 +15,10 @@ Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import inspect
+import json
 import os
 import re
 import sys
@@ -166,6 +168,249 @@ def _invoke_node_checks(
     if len(pos_params) >= 2:
         return node_checks_fn(eval_code, isolated_code)
     return node_checks_fn(eval_code)
+
+
+def synthesize_spec_driven_leaf_check(
+    node: OntologyNodeSpec | PlanPlanNodeSpec,
+    task_spec: str,
+    run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
+    """Synthesize a Wave-1 spec-driven edge-case leaf probe from public `task_spec` text only."""
+    spec = str(task_spec or "")
+    if not spec.strip():
+        return None
+
+    node_name = str(getattr(node, "name", "") or "").strip()
+    node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
+    node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", "") or "")
+    text_blob = f"{node_name} {node_sig} {node_sum}".lower()
+    spec_l = spec.lower()
+
+    has_lex_grammar = (
+        ("list[tuple[str, object]]" in spec or "list[tuple" in spec_l)
+        and bool(re.findall(r'\("([A-Z_]+)",\s*([^)]+)\)', spec))
+    )
+    has_field_lookup = ("record" in spec_l and ('"."' in spec or "dotted" in spec_l) and "strict" in spec_l)
+    has_cmp_semantics = (
+        "bool" in spec_l
+        and ("true == 1" in spec_l or "distinct from `int`" in spec_l or "incompatible_types" in spec_l)
+    )
+
+    is_lex_node = has_lex_grammar and (
+        any(k in node_name.lower() for k in ("token", "lex"))
+        or "-> list[tuple" in node_sig.lower()
+        or "tokenizer" in text_blob
+        or "lexer" in text_blob
+    )
+    is_resolve_node = has_field_lookup and (
+        any(k in node_name.lower() for k in ("resolv", "lookup", "field_val", "field_path", "get_field"))
+        or ("record" in node_sig.lower() and "field" in node_sig.lower())
+    )
+    is_cmp_node = has_cmp_semantics and (
+        any(k in node_name.lower() for k in ("compar", "relop"))
+        or ("left" in node_sig.lower() and "right" in node_sig.lower() and "op" in node_sig.lower())
+    )
+    is_exc_node = (
+        getattr(node, "kind", "") == "exception"
+        or node_name.endswith(("Error", "Exception"))
+    ) and ("valueerror" in spec_l)
+
+    if not (is_lex_node or is_resolve_node or is_cmp_node or is_exc_node):
+        return None
+
+    spec_tags = set(re.findall(r'\("([A-Z_]+)",', spec))
+    has_dotted_ident = "[A-Za-z_][A-Za-z0-9_.]*" in spec or "dotted" in spec_l
+    has_int_num = "int(text)" in spec or "integer literals" in spec_l
+    has_syntax_err = "QuerySyntaxError" in spec
+    has_eval_err = "QueryEvalError" in spec
+
+    def _exec_probe(probe_script: str, job_name: str) -> Tuple[bool, str]:
+        if run_probe_fn is not None:
+            rc, out, err = run_probe_fn(probe_script, job_name)
+            combined = f"{out}\n{err}"
+            for ln in reversed(combined.splitlines()):
+                if "LEAF_PROBE_JSON:" in ln:
+                    data = json.loads(ln.split("LEAF_PROBE_JSON:", 1)[1].strip())
+                    return bool(data.get("ok")), str(data.get("report", ""))
+            return False, f"Leaf probe failed (rc={rc}): {combined[-400:]}"
+
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                exec(compile(probe_script, f"<{job_name}>", "exec"), {})
+        except Exception as exc:
+            return False, f"Leaf probe crashed ({type(exc).__name__}: {exc})"
+        for ln in reversed(buf.getvalue().splitlines()):
+            if "LEAF_PROBE_JSON:" in ln:
+                data = json.loads(ln.split("LEAF_PROBE_JSON:", 1)[1].strip())
+                return bool(data.get("ok")), str(data.get("report", ""))
+        return False, f"Leaf probe produced no JSON: {buf.getvalue()[-300:]}"
+
+    def _check(eval_code: str, _isolated_code: Optional[str] = None) -> Tuple[bool, str]:
+        cfg = {
+            "symbol": node_name,
+            "is_lex": is_lex_node,
+            "is_resolve": is_resolve_node,
+            "is_cmp": is_cmp_node,
+            "is_exc": is_exc_node,
+            "spec_tags": sorted(spec_tags),
+            "has_dotted_ident": has_dotted_ident,
+            "has_int_num": has_int_num,
+            "has_syntax_err": has_syntax_err,
+            "has_eval_err": has_eval_err,
+        }
+        probe_script = f"""import ast, inspect, json
+CODE = {json.dumps(eval_code)}
+CFG = {json.dumps(cfg)}
+SYM = CFG["symbol"]
+try:
+    ast.parse(CODE)
+    ns = {{}}
+    exec(compile(CODE, "<leaf_probe>", "exec"), ns)
+    if SYM not in ns:
+        print("LEAF_PROBE_JSON:" + json.dumps({{"ok": False, "report": f"Missing symbol {{SYM}}"}}))
+    else:
+        obj = ns[SYM]
+        fails = []
+        checks = 0
+        if CFG["is_exc"]:
+            checks += 1
+            if not (isinstance(obj, type) and issubclass(obj, ValueError)):
+                fails.append(f"{{SYM}} must subclass ValueError")
+        if CFG["is_lex"]:
+            if not callable(obj):
+                fails.append(f"{{SYM}} is not callable")
+            else:
+                qse = ns.get("QuerySyntaxError")
+                if qse is not None:
+                    checks += 1
+                    if not (isinstance(qse, type) and issubclass(qse, ValueError)):
+                        fails.append("QuerySyntaxError must subclass ValueError (not bare Exception)")
+                # 1. Edge-case compound expression with dotted ident, >=, negative int, IN list, quotes, bool
+                checks += 1
+                try:
+                    q1 = "user.age >= -5 AND active == true OR tier IN ['gold', \\"silver\\"]"
+                    t1 = obj(q1)
+                    if not isinstance(t1, list):
+                        fails.append(f"Expected list from {{SYM}}, got {{type(t1).__name__}}")
+                    else:
+                        if CFG["has_dotted_ident"] and ("IDENT", "user.age") not in t1:
+                            fails.append(f"Missing ('IDENT', 'user.age') in {{t1!r}}")
+                        if ("OP", ">=") not in t1:
+                            fails.append(f"Missing ('OP', '>=') in {{t1!r}}")
+                        if CFG["has_int_num"] and not any(
+                            isinstance(tk, tuple) and len(tk) == 2 and tk[0] == "NUMBER" and tk[1] == -5 and type(tk[1]) is int
+                            for tk in t1
+                        ):
+                            fails.append(f"Expected exact int -5 ('NUMBER', -5) in {{t1!r}}")
+                        if ("BOOL", True) not in t1:
+                            fails.append(f"Expected ('BOOL', True) in {{t1!r}}")
+                        if ("OP", "IN") not in t1:
+                            fails.append(f"Expected ('OP', 'IN') in {{t1!r}}")
+                        if ("STRING", "gold") not in t1 or ("STRING", "silver") not in t1:
+                            fails.append(f"Expected STRING tokens 'gold'/'silver' in {{t1!r}}")
+                except Exception as exc:
+                    fails.append(f"{{SYM}}(compound_query) raised {{type(exc).__name__}}: {{exc}}")
+                # 2. Paren & != & 0
+                checks += 1
+                try:
+                    t2 = obj("(a != 0)")
+                    exp2 = [("LPAREN", "("), ("IDENT", "a"), ("OP", "!="), ("NUMBER", 0), ("RPAREN", ")")]
+                    if t2 != exp2 or type(t2[3][1]) is not int:
+                        fails.append(f"(a != 0) expected {{exp2!r}}, got {{t2!r}}")
+                except Exception as exc:
+                    fails.append(f"{{SYM}}('(a != 0)') raised {{type(exc).__name__}}: {{exc}}")
+                # 3. Malformed inputs must raise QuerySyntaxError (ValueError subclass)
+                if CFG["has_syntax_err"]:
+                    err_cls = qse if isinstance(qse, type) else ValueError
+                    for bad_inp in ("", "@bad", "a = 1", "'unclosed"):
+                        checks += 1
+                        try:
+                            res_bad = obj(bad_inp)
+                            fails.append(f"{{SYM}}({{bad_inp!r}}) returned {{res_bad!r}} instead of raising QuerySyntaxError")
+                        except err_cls:
+                            pass
+                        except Exception as exc:
+                            fails.append(f"{{SYM}}({{bad_inp!r}}) raised {{type(exc).__name__}} instead of QuerySyntaxError")
+        if CFG["is_resolve"]:
+            if not callable(obj):
+                fails.append(f"{{SYM}} is not callable")
+            else:
+                sig = inspect.signature(obj)
+                pnames = [p.name.lower() for p in sig.parameters.values()]
+                rec = {{"user": {{"tier": "gold"}}}}
+                def _call_resolve(r_val, fp_val, strict_val=None):
+                    if len(pnames) >= 2 and ("field" in pnames[0] or "path" in pnames[0] or "ident" in pnames[0]):
+                        args = [fp_val, r_val]
+                    else:
+                        args = [r_val, fp_val]
+                    if "strict" in pnames and strict_val is not None:
+                        return obj(*args, strict=strict_val)
+                    return obj(*args)
+                checks += 1
+                try:
+                    got = _call_resolve(rec, "user.tier", True)
+                    if got != "gold":
+                        fails.append(f"Expected 'gold' for user.tier, got {{got!r}}")
+                except Exception as exc:
+                    fails.append(f"Dotted lookup 'user.tier' raised {{type(exc).__name__}}: {{exc}}")
+                if "strict" in pnames and CFG["has_eval_err"]:
+                    qee = ns.get("QueryEvalError", ValueError)
+                    checks += 1
+                    try:
+                        _call_resolve(rec, "user.missing", True)
+                        fails.append("Missing field with strict=True did not raise QueryEvalError")
+                    except qee:
+                        pass
+                    except Exception as exc:
+                        fails.append(f"Missing field strict=True raised {{type(exc).__name__}} instead of QueryEvalError")
+                    checks += 1
+                    try:
+                        got_ns = _call_resolve(rec, "user.missing", False)
+                        if got_ns is not None:
+                            fails.append(f"Missing field with strict=False expected None, got {{got_ns!r}}")
+                    except Exception as exc:
+                        fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
+        if CFG["is_cmp"]:
+            if not callable(obj):
+                fails.append(f"{{SYM}} is not callable")
+            else:
+                sig = inspect.signature(obj)
+                pnames = [p.name.lower() for p in sig.parameters.values()]
+                def _call_cmp(l_v, op_v, r_v):
+                    if len(pnames) >= 4:
+                        return obj(l_v, op_v, r_v, True)
+                    return obj(l_v, op_v, r_v)
+                checks += 2
+                try:
+                    if _call_cmp(True, "==", 1) is not False or _call_cmp(False, "==", 0) is not False:
+                        fails.append("bool must not equal int under == (True == 1 / False == 0)")
+                    if _call_cmp("gold", "IN", ["gold"]) is not True:
+                        fails.append("Expected 'gold' IN ['gold'] -> True")
+                except Exception as exc:
+                    fails.append(f"Comparison probe raised {{type(exc).__name__}}: {{exc}}")
+                if CFG["has_eval_err"]:
+                    qee = ns.get("QueryEvalError", ValueError)
+                    checks += 1
+                    try:
+                        _call_cmp(True, "<", 2)
+                        fails.append("True < 2 did not raise QueryEvalError")
+                    except qee:
+                        pass
+                    except Exception as exc:
+                        fails.append(f"True < 2 raised {{type(exc).__name__}} instead of QueryEvalError")
+        passed_cnt = max(0, checks - len(fails))
+        ok = (len(fails) == 0 and checks > 0)
+        rep = f"{{passed_cnt}}/{{checks}} PASS" if ok else f"{{passed_cnt}}/{{checks}} PASS: " + "; ".join(fails[:5])
+        print("LEAF_PROBE_JSON:" + json.dumps({{"ok": ok, "report": rep}}))
+except Exception as exc:
+    print("LEAF_PROBE_JSON:" + json.dumps({{"ok": False, "report": f"{{type(exc).__name__}}: {{exc}}"}}))
+"""
+        return _exec_probe(probe_script, f"leaf-probe-{node_name}")
+
+    return _check
 
 
 def _persist_node_state(

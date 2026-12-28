@@ -779,6 +779,201 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             self.assertIn("double_x", res.assembled_code)
             self.assertIn("add_one", res.assembled_code)
 
+    def test_8_stage_checkpoint_resume_pass2_stage_preservation_sig_defaults_and_leaf_probe(self) -> None:
+        from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
+            OntologyNodeSpec,
+            _classify_pipeline_stage,
+            rehydrate_ontology_result,
+        )
+        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+            _signature_matches_locked,
+            _strip_foreign_exception_wrapping,
+        )
+        from Research.pyramid_graph_model.per_node_lab_verifier import synthesize_spec_driven_leaf_check
+
+        # 1. Default-value AST signature lock check (strict: bool = True vs False)
+        ok_false, hdr_locked = _signature_matches_locked(
+            "def evaluate_query(query: str, record: dict, strict: bool = False) -> bool:\n    return True\n",
+            "evaluate_query",
+            "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+        )
+        self.assertFalse(ok_false)
+        self.assertIn("strict: bool = True", hdr_locked)
+        ok_true, _ = _signature_matches_locked(
+            "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\n    return True\n",
+            "evaluate_query",
+            "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+        )
+        self.assertTrue(ok_true)
+
+        # 2. Lexer foreign exception wrapping cleanup
+        wrapped_tok = (
+            "def tokenize_query(query: str) -> list:\n"
+            "    try:\n"
+            "        return parse_tokens(query)\n"
+            "    except QuerySyntaxError:\n"
+            "        raise\n"
+            "    except Exception as exc:\n"
+            "        raise QueryEvalError(str(exc))\n"
+        )
+        cleaned_tok = _strip_foreign_exception_wrapping(wrapped_tok, "tokenize_query", "Tokenize query")
+        self.assertNotIn("QueryEvalError", cleaned_tok)
+
+        # 3. Pass-2 pipeline stage preservation across distinct stages
+        resolve_n = OntologyNodeSpec(
+            node_id="dsl.evaluate_query.field_value_resolver",
+            addr="0_3_0",
+            name="field_value_resolver",
+            kind="helper",
+            level=2,
+            super_node_id="dsl.evaluate_query",
+            in_file=True,
+            estimated_lines=10,
+            signature="def field_value_resolver(record: dict, field_path: str) -> object:",
+        )
+        eval_n = OntologyNodeSpec(
+            node_id="dsl.evaluate_query.recursive_expression_evaluator",
+            addr="0_3_1",
+            name="recursive_expression_evaluator",
+            kind="helper",
+            level=2,
+            super_node_id="dsl.evaluate_query",
+            in_file=True,
+            estimated_lines=10,
+            signature="def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
+        )
+        cmp_n = OntologyNodeSpec(
+            node_id="dsl.evaluate_query.handle_comparison",
+            addr="0_3_2",
+            name="handle_comparison",
+            kind="helper",
+            level=2,
+            super_node_id="dsl.evaluate_query",
+            in_file=True,
+            estimated_lines=10,
+            signature="def handle_comparison(left: object, op: str, right: object) -> bool:",
+        )
+        self.assertEqual(_classify_pipeline_stage(resolve_n), "resolve")
+        self.assertEqual(_classify_pipeline_stage(eval_n), "eval")
+        self.assertEqual(_classify_pipeline_stage(cmp_n), "compare")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            be = lel.MockLosslessLatentBackend()
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            root_n = OntologyNodeSpec(
+                node_id="dsl", addr="0", name="dsl", kind="package", level=0,
+                sub_node_ids=["dsl.evaluate_query"],
+            )
+            sup_eval = OntologyNodeSpec(
+                node_id="dsl.evaluate_query", addr="0_3", name="evaluate_query", kind="function", level=1,
+                super_node_id="dsl",
+                sub_node_ids=[resolve_n.node_id, eval_n.node_id, cmp_n.node_id],
+            )
+            test_nodes = {
+                "dsl": root_n,
+                "dsl.evaluate_query": sup_eval,
+                resolve_n.node_id: resolve_n,
+                eval_n.node_id: eval_n,
+                cmp_n.node_id: cmp_n,
+            }
+            stats = m3a.run("dsl", "spec", required_symbols=["evaluate_query"]).stats
+            m3a._apply_merge_group(
+                test_nodes,
+                ["field_value_resolver", "recursive_expression_evaluator", "handle_comparison"],
+                "",
+                28,
+                {"evaluate_query"},
+                stats,
+            )
+            self.assertIn(resolve_n.node_id, test_nodes)
+            self.assertIn(eval_n.node_id, test_nodes)
+            self.assertIn(cmp_n.node_id, test_nodes)
+
+            # 4. Stage checkpoint persistence & zero-call M1/M2/M3A/Wave resume
+            stages_dir = tpath / "stages"
+            forms = {
+                "demo_pkg": (
+                    "name: demo_pkg\nkind: package\nin_file: false\nestimated_lines: 0\n"
+                    "summary: Demo package.\nsub_nodes:\n"
+                    "  - name: add_two\n    kind: function\n    in_file: true\n"
+                    "    estimated_lines: 10\n    summary: Add two.\n"
+                    "    signature: 'def add_two(x: int) -> int:'\n    sub_nodes: []\n"
+                ),
+            }
+            b1 = _ScriptedPyramidBackend(boundary_forms=forms)
+            m3b1 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: "def add_two(x: int) -> int:\n    return x + 2\n"
+                if stage == "depth_1_frame"
+                else ""
+            )
+            mind1 = FiveModulePyramidMind(backend=b1, bridge=bridge, m3b=m3b1)
+            res1 = mind1.run(
+                "Define add_two(x: int) -> int returning x + 2.",
+                root_name="demo_pkg",
+                required_symbols=["add_two"],
+                node_checks_map={"add_two": lambda c: (exec(c, ns := {}) or ns["add_two"](3) == 5, "ok")},
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["add_two"](4) == 6, "ok"),
+                stage_checkpoint_dir=stages_dir,
+            )
+            self.assertTrue(res1.root_verified)
+            self.assertTrue((stages_dir / "stage_01_m1.json").is_file())
+            self.assertTrue((stages_dir / "stage_02_m2.json").is_file())
+            self.assertTrue((stages_dir / "stage_03a_m3a_pass1.json").is_file())
+            self.assertTrue((stages_dir / "stage_03b_m3a_pass2.json").is_file())
+            wave_files = list(stages_dir.glob("stage_04_wave_*.json"))
+            self.assertTrue(len(wave_files) >= 1)
+
+            rehydrated = rehydrate_ontology_result(json.loads((stages_dir / "stage_03b_m3a_pass2.json").read_text()))
+            self.assertEqual(rehydrated.root_id, "demo_pkg")
+
+            # Resume at `waves` level with a fresh backend holding M1 handles stubbed via live check
+            b2 = _ScriptedPyramidBackend(boundary_forms=forms)
+            b2.local_handles.update(b1.local_handles)
+            m3b2 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda **kw: (_ for _ in ()).throw(AssertionError("M3B must not run on wave resume"))
+            )
+            mind2 = FiveModulePyramidMind(backend=b2, bridge=bridge, m3b=m3b2)
+            res2 = mind2.run(
+                "Define add_two(x: int) -> int returning x + 2.",
+                root_name="demo_pkg",
+                required_symbols=["add_two"],
+                node_checks_map={"add_two": lambda c: (exec(c, ns := {}) or ns["add_two"](3) == 5, "ok")},
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["add_two"](4) == 6, "ok"),
+                stage_checkpoint_dir=stages_dir,
+                resume_from_stage="waves",
+            )
+            self.assertTrue(res2.root_verified)
+            self.assertEqual(len(b2.generate_calls), 0)
+
+        # 5. Spec-driven Wave-1 leaf probe catches dotted ident / float bug
+        dsl_spec = (
+            "DEFINE QuerySyntaxError: Exception subclass of ValueError.\n"
+            "Lexical Grammar (`tokenize_query(query: str) -> list[tuple[str, object]]`):\n"
+            '- ("LPAREN", "("), ("OP", ">="), ("OP", "!="), ("OP", "IN"), ("BOOL", True), ("STRING", ...)\n'
+            "- integer literals: `(\"NUMBER\", int(text))`\n"
+            "- `[A-Za-z_][A-Za-z0-9_.]*` dotted field paths -> `(\"IDENT\", word)`\n"
+        )
+        tok_leaf = OntologyNodeSpec(
+            node_id="dsl.tok.parse_tokens",
+            addr="0_0_0",
+            name="parse_tokens",
+            kind="helper",
+            level=2,
+            in_file=True,
+            signature="def parse_tokens(query: str) -> list[tuple[str, object]]:",
+        )
+        leaf_chk = synthesize_spec_driven_leaf_check(tok_leaf, dsl_spec)
+        self.assertIsNotNone(leaf_chk)
+        buggy_code = (
+            "class QuerySyntaxError(Exception): pass\n"
+            "def parse_tokens(query: str):\n"
+            "    return [('NUMBER', float(''))]\n"
+        )
+        ok_bad, _ = leaf_chk(buggy_code, buggy_code)
+        self.assertFalse(ok_bad)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

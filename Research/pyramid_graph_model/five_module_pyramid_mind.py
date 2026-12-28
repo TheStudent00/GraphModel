@@ -18,10 +18,11 @@ Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -42,17 +43,22 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
     OntologyNodeSpec,
     TwoPassOntologyResult,
+    _atomic_write_json,
+    _slugify,
+    rehydrate_ontology_result,
     sanitize_planplan_text,
 )
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
     MAX_ISOLATED_NODE_LINES,
     M3BTodoDepthPyramid,
+    _prune_redefined_dependencies,
 )
 from Research.pyramid_graph_model.per_node_lab_verifier import (
     NodeVerificationOutcome,
     PerNodeLabVerifier,
     _invoke_node_checks,
     _parse_check_progress,
+    synthesize_spec_driven_leaf_check,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
 
@@ -118,6 +124,10 @@ def _assemble_bottom_up_code(
     kept_blocks: List[str] = []
     for nid in wave_order_ids:
         blk = (code_by_id.get(nid) or "").strip()
+        if not blk:
+            continue
+        if seen_defs:
+            blk = _prune_redefined_dependencies(blk, "", seen_defs).strip()
         if not blk:
             continue
         try:
@@ -262,18 +272,179 @@ class FiveModulePyramidMind:
         planplan_out_dir: Optional[str | Path] = None,
         progress_callback: Optional[Callable[[str, Dict[str, Any]], None]] = None,
         allow_partial_delivery: bool = False,
+        stage_checkpoint_dir: Optional[str | Path] = None,
+        resume_from_stage: Optional[str] = None,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
     ) -> FiveModuleMindResult:
-        """Execute full `M1 -> M2 -> M3A -> [M3B <-> M4 bottom-up waves] -> M5` pipeline."""
+        """Execute full `M1 -> M2 -> M3A -> [M3B <-> M4 bottom-up waves] -> M5` pipeline with stage checkpoints."""
+        import hashlib
+        from types import SimpleNamespace
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessPyramidResult
+
         checks_map = dict(node_checks_map or {})
         examples_map = dict(worked_examples_by_symbol or {})
+        spec_sha256 = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()
+
+        stages_dir: Optional[Path] = None
+        if stage_checkpoint_dir is not None:
+            stages_dir = Path(stage_checkpoint_dir)
+        else:
+            vault_dir = getattr(getattr(self.bridge, "vault", None), "vault_dir", None)
+            if vault_dir is not None:
+                stages_dir = Path(vault_dir).parent / "stages"
+
+        valid_stages = {None, "m1_input", "m2_coord", "m3a_pass1", "m3a_pass2", "waves"}
+        if resume_from_stage not in valid_stages:
+            raise ValueError(f"Unsupported resume_from_stage={resume_from_stage!r}")
 
         def _emit(stage: str, payload: Dict[str, Any]) -> None:
             if progress_callback is not None:
                 progress_callback(stage, payload)
 
-        # 1. M1 Input Analysis
-        m1_res = self.m1.analyze(task_spec, self.backend, self.bridge)
-        svc_pyr = m1_res["core_results"]["service"]
+        def _register_handle_stubs(lids: Sequence[str], handle_sigs: Dict[str, List[float]]) -> None:
+            local_h = getattr(self.backend, "local_handles", None)
+            if not isinstance(local_h, dict):
+                return
+            for lid in lids:
+                if not lid or lid in local_h:
+                    continue
+                sig = [float(x) for x in (handle_sigs.get(lid) or [0.0] * 64)]
+                local_h[lid] = SimpleNamespace(
+                    latent_id=lid,
+                    shape=(1, 1),
+                    sig64=sig,
+                    top_tokens=[],
+                    elapsed_ms=0.0,
+                    role="stage_ckpt_stub",
+                    source_text="",
+                    to_dict=lambda _lid=lid, _sig=sig: {
+                        "latent_id": _lid,
+                        "shape": [1, 1],
+                        "sig64": list(_sig),
+                        "top_tokens": [],
+                        "elapsed_ms": 0.0,
+                        "role": "stage_ckpt_stub",
+                    },
+                )
+
+        def _is_handle_live_on_backend(lid: str) -> bool:
+            if not lid:
+                return False
+            local_h = getattr(self.backend, "local_handles", None)
+            store = getattr(self.backend, "latent_store", None)
+            if (isinstance(local_h, dict) and lid in local_h) or (isinstance(store, dict) and lid in store):
+                return True
+            if hasattr(self.backend, "inspect"):
+                try:
+                    info = self.backend.inspect(lid, max_tokens=16)
+                    if isinstance(info, dict) and info.get("latent_id") == lid:
+                        return True
+                except Exception:
+                    return False
+            return False
+
+        # 1. M1 Input Analysis (checkpoint + mid-flow resume)
+        m1_ckpt_path = (stages_dir / "stage_01_m1.json") if stages_dir is not None else None
+        m1_kv_path = (stages_dir / "stage_01_m1_kv.json") if stages_dir is not None else None
+        m1_res: Optional[Dict[str, Any]] = None
+        svc_pyr: Any = None
+        if (
+            resume_from_stage in ("m1_input", "m2_coord", "m3a_pass1", "m3a_pass2", "waves")
+            and m1_ckpt_path is not None
+            and m1_ckpt_path.is_file()
+        ):
+            m1_saved = json.loads(m1_ckpt_path.read_text(encoding="utf-8"))
+            if str(m1_saved.get("spec_sha256", "")) == spec_sha256:
+                apex_lid = str(m1_saved.get("apex_latent_id") or "")
+                all_saved_lids = [apex_lid] + list(m1_saved.get("leaf_latent_ids") or []) + list(m1_saved.get("section_latent_ids") or [])
+                for tier in (m1_saved.get("global_up_latent_ids") or []):
+                    all_saved_lids.extend(tier)
+                for tier in (m1_saved.get("global_down_latent_ids") or []):
+                    all_saved_lids.extend(tier)
+                live_ok = _is_handle_live_on_backend(apex_lid)
+                if not live_ok and m1_kv_path is not None and m1_kv_path.is_file() and hasattr(self.backend, "import_handles_snapshot"):
+                    try:
+                        imp = self.backend.import_handles_snapshot(json.loads(m1_kv_path.read_text(encoding="utf-8")))
+                        live_ok = bool(imp)
+                    except Exception:
+                        live_ok = False
+                if live_ok:
+                    saved_sigs = {
+                        str(k): [float(v) for v in vs]
+                        for k, vs in (m1_saved.get("handle_sigs") or {}).items()
+                    }
+                    _register_handle_stubs(all_saved_lids, saved_sigs)
+
+                    def _stub_obj(lid: str) -> Any:
+                        sig = saved_sigs.get(lid, [0.0] * 64)
+                        return SimpleNamespace(latent_id=lid, sig64=sig)
+
+                    svc_pyr = LosslessPyramidResult(
+                        sections=list(m1_saved.get("sections") or []),
+                        templated_sections=list(m1_saved.get("templated_sections") or m1_saved.get("sections") or []),
+                        basis=str(m1_saved.get("basis") or "2d"),
+                        local_depth_used=int(m1_saved.get("local_depth_used", 1)),
+                        global_depth_used=int(m1_saved.get("global_depth_used", 0)),
+                        section_handles=[_stub_obj(lid) for lid in (m1_saved.get("section_latent_ids") or [])],
+                        local_up_layers=[],
+                        global_up_layers=[[_stub_obj(lid) for lid in t] for t in (m1_saved.get("global_up_latent_ids") or [])],
+                        global_down_layers=[[_stub_obj(lid) for lid in t] for t in (m1_saved.get("global_down_latent_ids") or [])],
+                        local_down_layers=[],
+                        apex_handle=_stub_obj(apex_lid),
+                        leaf_handles=[_stub_obj(lid) for lid in (m1_saved.get("leaf_latent_ids") or [])],
+                    )
+                    m1_res = {
+                        "cache_hit": True,
+                        "scan": dict(m1_saved.get("scan") or {}),
+                        "apex_handle": svc_pyr.apex_handle,
+                        "leaf_handles": list(svc_pyr.leaf_handles),
+                        "core_results": {"service": svc_pyr},
+                    }
+
+        if m1_res is None:
+            m1_res = self.m1.analyze(task_spec, self.backend, self.bridge)
+            svc_pyr = m1_res["core_results"]["service"]
+            if m1_ckpt_path is not None:
+                m1_handle_sigs: Dict[str, List[float]] = {}
+                all_objs = [getattr(svc_pyr, "apex_handle", None)] + list(getattr(svc_pyr, "leaf_handles", None) or []) + list(getattr(svc_pyr, "section_handles", None) or [])
+                for tier in (getattr(svc_pyr, "global_up_layers", None) or []):
+                    all_objs.extend(tier)
+                for tier in (getattr(svc_pyr, "global_down_layers", None) or []):
+                    all_objs.extend(tier)
+                all_lids_seen: List[str] = []
+                for hobj in all_objs:
+                    lid = _latent_id_of(hobj)
+                    if lid:
+                        if lid not in all_lids_seen:
+                            all_lids_seen.append(lid)
+                        sig_v = getattr(hobj, "sig64", None)
+                        if sig_v:
+                            m1_handle_sigs[lid] = [float(x) for x in sig_v]
+                _atomic_write_json(
+                    m1_ckpt_path,
+                    {
+                        "spec_sha256": spec_sha256,
+                        "apex_latent_id": _latent_id_of(getattr(svc_pyr, "apex_handle", None)),
+                        "leaf_latent_ids": [_latent_id_of(lh) for lh in (getattr(svc_pyr, "leaf_handles", None) or []) if _latent_id_of(lh)],
+                        "section_latent_ids": [_latent_id_of(sh) for sh in (getattr(svc_pyr, "section_handles", None) or []) if _latent_id_of(sh)],
+                        "global_up_latent_ids": [[_latent_id_of(h) for h in t if _latent_id_of(h)] for t in (getattr(svc_pyr, "global_up_layers", None) or [])],
+                        "global_down_latent_ids": [[_latent_id_of(h) for h in t if _latent_id_of(h)] for t in (getattr(svc_pyr, "global_down_layers", None) or [])],
+                        "sections": list(getattr(svc_pyr, "sections", None) or []),
+                        "templated_sections": list(getattr(svc_pyr, "templated_sections", None) or []),
+                        "basis": str(getattr(svc_pyr, "basis", "2d")),
+                        "local_depth_used": int(getattr(svc_pyr, "local_depth_used", 1)),
+                        "global_depth_used": int(getattr(svc_pyr, "global_depth_used", 0)),
+                        "handle_sigs": m1_handle_sigs,
+                        "scan": m1_res.get("scan", {}),
+                    },
+                )
+                if m1_kv_path is not None and all_lids_seen and hasattr(self.backend, "export_handles_snapshot"):
+                    try:
+                        snap = self.backend.export_handles_snapshot(all_lids_seen)
+                        _atomic_write_json(m1_kv_path, snap)
+                    except Exception:
+                        pass
+
         m1_apex_id = _latent_id_of(getattr(svc_pyr, "apex_handle", None))
         m1_leaf_ids = [
             _latent_id_of(lh)
@@ -281,20 +452,43 @@ class FiveModulePyramidMind:
             if _latent_id_of(lh)
         ]
         grounding_latent_ids = [lid for lid in [m1_apex_id, *m1_leaf_ids[:2]] if lid]
-        _emit("m1_done", {"apex_latent_id": m1_apex_id, "leaf_count": len(m1_leaf_ids)})
+        _emit("m1_done", {"apex_latent_id": m1_apex_id, "leaf_count": len(m1_leaf_ids), "resumed": bool(m1_res.get("cache_hit"))})
 
         # 2. M2 Operations Coordinator (coder_liaison + lab_liaison, hidden ETA gated)
-        m2_dispatch = self.m2.plan_and_dispatch(m1_res, ["coder_liaison", "lab_liaison"], self.backend)
+        m2_ckpt_path = (stages_dir / "stage_02_m2.json") if stages_dir is not None else None
+        if (
+            resume_from_stage in ("m2_coord", "m3a_pass1", "m3a_pass2", "waves")
+            and m2_ckpt_path is not None
+            and m2_ckpt_path.is_file()
+        ):
+            m2_dispatch = json.loads(m2_ckpt_path.read_text(encoding="utf-8"))
+        else:
+            m2_dispatch = self.m2.plan_and_dispatch(m1_res, ["coder_liaison", "lab_liaison"], self.backend)
+            if m2_ckpt_path is not None:
+                _atomic_write_json(m2_ckpt_path, m2_dispatch)
         _emit("m2_done", {"chronology_gate_g": m2_dispatch.get("chronology_gate_g")})
 
         # 3. M3A Two-Pass Ontology Pyramid
-        ont_res = self.m3a.run(
-            task_name=root_name,
-            spec_text=task_spec,
-            required_symbols=required_symbols,
-            m1_pyramid_input=svc_pyr,
-            planplan_dir=planplan_out_dir,
-        )
+        p2_ckpt_path = (stages_dir / "stage_03b_m3a_pass2.json") if stages_dir is not None else None
+        if (
+            resume_from_stage in ("m3a_pass2", "waves")
+            and p2_ckpt_path is not None
+            and p2_ckpt_path.is_file()
+        ):
+            ont_res = rehydrate_ontology_result(json.loads(p2_ckpt_path.read_text(encoding="utf-8")))
+            self.m3a._nodes = dict(ont_res.nodes)
+            self.m3a._last_root_id = ont_res.root_id
+            self.m3a._register_rcg2(ont_res.nodes)
+        else:
+            ont_res = self.m3a.run(
+                task_name=root_name,
+                spec_text=task_spec,
+                required_symbols=required_symbols,
+                m1_pyramid_input=svc_pyr,
+                planplan_dir=planplan_out_dir,
+                stage_checkpoint_dir=stages_dir,
+                resume_from_pass1=(resume_from_stage == "m3a_pass1"),
+            )
         _emit(
             "m3a_done",
             {
@@ -380,6 +574,9 @@ class FiveModulePyramidMind:
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
             spec_excerpts = _extract_aligned_spec_excerpts(target_n, max_sections=2)
+            all_other_syms = [
+                n.name for n in ont_res.nodes.values() if n.name != target_n.name
+            ] + [str(s) for s in required_symbols if str(s) != target_n.name]
             syn_res = self.m3b.synthesize_node(
                 target_n,
                 self.backend,
@@ -390,10 +587,15 @@ class FiveModulePyramidMind:
                 one_hop_stubs=one_hop_stubs,
                 extra_context_sections=spec_excerpts,
                 grounding_latent_ids=grounding_latent_ids,
+                extra_forbidden_symbols=all_other_syms,
             )
             check_fn = checks_map.get(target_n.name)
             if check_fn is None and (target_n.name == root_name or target_nid == ont_res.root_id):
                 check_fn = root_checks_fn
+            if check_fn is None:
+                check_fn = synthesize_spec_driven_leaf_check(
+                    target_n, task_spec, run_probe_fn=leaf_probe_runner
+                )
             out = self.verifier.verify_and_repair_node(
                 target_n,
                 syn_res.code,
@@ -424,8 +626,45 @@ class FiveModulePyramidMind:
             )
             return out
 
+        resumed_wave_outcomes: Dict[str, NodeVerificationOutcome] = {}
+        if resume_from_stage == "waves" and stages_dir is not None and stages_dir.is_dir():
+            for w_file in sorted(stages_dir.glob("stage_04_wave_*.json")):
+                try:
+                    w_data = json.loads(w_file.read_text(encoding="utf-8"))
+                    od = dict(w_data.get("outcome_dict") or {})
+                    if od.get("passed") is True and od.get("node_id"):
+                        resumed_wave_outcomes[str(od["node_id"])] = NodeVerificationOutcome(**od)
+                except Exception:
+                    continue
+
+        def _save_wave_checkpoint(w_idx: int, nid: str, outcome: NodeVerificationOutcome) -> None:
+            if stages_dir is None:
+                return
+            _atomic_write_json(
+                stages_dir / f"stage_04_wave_{w_idx}_{_slugify(outcome.symbol_name)}.json",
+                {
+                    "wave_index": int(w_idx),
+                    "node_id": nid,
+                    "symbol_name": outcome.symbol_name,
+                    "outcome_dict": asdict(outcome),
+                    "code": outcome.code,
+                },
+            )
+
+        # Ensure atomic exception nodes run first so downstream leaves never shadow them.
+        exc_first_wave: List[str] = []
         for wave in ont_res.waves_bottom_up:
             for nid in wave:
+                n = ont_res.nodes[nid]
+                if n.in_file and (n.kind == "exception" or n.name.endswith(("Error", "Exception"))):
+                    exc_first_wave.append(nid)
+        effective_waves: List[List[str]] = ([exc_first_wave] if exc_first_wave else []) + list(ont_res.waves_bottom_up)
+        seen_wave_nids: Set[str] = set()
+
+        for w_idx, wave in enumerate(effective_waves):
+            for nid in wave:
+                if nid in seen_wave_nids:
+                    continue
                 node: OntologyNodeSpec = ont_res.nodes[nid]
                 is_package_container = (
                     node.kind == "package"
@@ -435,9 +674,26 @@ class FiveModulePyramidMind:
                 )
                 if is_package_container:
                     continue
-
+                seen_wave_nids.add(nid)
                 ordered_ids.append(nid)
-                outcome = _run_node_synth_and_verify(nid)
+                if nid in resumed_wave_outcomes:
+                    outcome = resumed_wave_outcomes[nid]
+                    node_outcomes[nid] = outcome
+                    verified_code_by_id[nid] = outcome.code
+                    _emit(
+                        f"node_verified:{node.name}",
+                        {
+                            "node_id": nid,
+                            "passed": outcome.passed,
+                            "repair_rounds_used": outcome.repair_rounds_used,
+                            "focal_3d_escalations": outcome.focal_3d_escalations,
+                            "lines": len(outcome.code.splitlines()),
+                            "resumed": True,
+                        },
+                    )
+                else:
+                    outcome = _run_node_synth_and_verify(nid)
+                    _save_wave_checkpoint(w_idx, nid, outcome)
                 if (
                     not outcome.passed
                     and outcome.resplit_requested
@@ -458,9 +714,12 @@ class FiveModulePyramidMind:
                         for sub_id in new_sub_ids:
                             if sub_id not in ordered_ids:
                                 ordered_ids.append(sub_id)
-                            _run_node_synth_and_verify(sub_id)
+                            seen_wave_nids.add(sub_id)
+                            sub_out = _run_node_synth_and_verify(sub_id)
+                            _save_wave_checkpoint(w_idx, sub_id, sub_out)
                         ordered_ids.append(nid)
                         outcome = _run_node_synth_and_verify(nid)
+                        _save_wave_checkpoint(w_idx, nid, outcome)
                         _emit(
                             f"node_resplit:{node.name}",
                             {"node_id": nid, "sub_node_ids": list(new_sub_ids), "passed": outcome.passed},

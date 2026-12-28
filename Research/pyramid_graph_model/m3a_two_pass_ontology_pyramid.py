@@ -21,6 +21,7 @@ ontology engine operating in continuous 48-layer KV latent space:
 from __future__ import annotations
 
 import inspect
+import json
 import math
 import re
 import sys
@@ -168,7 +169,10 @@ _PASS2_SETTLE_SYS = (
     "You are the M3A Pass-2 ontology cleanup and co-node contract aligner conditioned "
     "on 48-layer Pass-2 upward+downward KV Latent-ese states. Emit ONLY compact YAML "
     "(no prose outside YAML, no <think>). Identify redundant micro-nodes to collapse "
-    "into cohesive 20-40 line units and lock matching co-node I/O contract types."
+    "into cohesive 20-40 line units and lock matching co-node I/O contract types. "
+    "Only merge duplicate micro-helpers within the SAME pipeline stage and I/O "
+    "representation; NEVER merge across distinct stages (e.g. lexer vs. parser vs. "
+    "field-resolver vs. comparison/boolean evaluator)."
 )
 
 _DIAG_SYS = (
@@ -854,6 +858,128 @@ def _types_compatible(t_prod: str, t_cons: str) -> bool:
     return a == b
 
 
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    """Atomically write JSON payload to `path` via a sibling `.tmp` file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _deserialize_ontology_node(raw: Dict[str, Any]) -> OntologyNodeSpec:
+    """Reconstruct an `OntologyNodeSpec` from serialized checkpoint JSON."""
+    d = dict(raw or {})
+    return OntologyNodeSpec(
+        node_id=str(d["node_id"]),
+        addr=str(d.get("addr", "0")),
+        name=str(d.get("name", "")),
+        kind=str(d.get("kind", "function")),
+        level=int(d.get("level", 0)),
+        super_node_id=d.get("super_node_id"),
+        in_file=bool(d.get("in_file", False)),
+        is_dense=bool(d.get("is_dense", False)),
+        estimated_lines=int(d.get("estimated_lines", 24)),
+        latent_id=str(d.get("latent_id", "")),
+        sig64=[float(x) for x in (d.get("sig64") or [0.0] * 64)],
+        recurrent_steps=int(d.get("recurrent_steps", 4)),
+        summary=str(d.get("summary", "")),
+        signature=str(d.get("signature", "")),
+        inputs=list(d.get("inputs") or []),
+        outputs=list(d.get("outputs") or []),
+        sub_node_ids=list(d.get("sub_node_ids") or []),
+        co_node_ids=list(d.get("co_node_ids") or []),
+        co_node_contracts=dict(d.get("co_node_contracts") or {}),
+        dependencies=list(d.get("dependencies") or []),
+        aligned_section_ids=list(d.get("aligned_section_ids") or []),
+        pass1_origin_ids=list(d.get("pass1_origin_ids") or []),
+        status=str(d.get("status", "pending")),
+        metadata=dict(d.get("metadata") or {}),
+    )
+
+
+def _deserialize_m1_view(raw: Dict[str, Any]) -> M1FallbackPyramid:
+    """Reconstruct an `M1FallbackPyramid` from serialized checkpoint JSON."""
+    d = dict(raw or {})
+    return M1FallbackPyramid(
+        apex_handle=str(d.get("apex_handle", "")),
+        overview_handle=str(d.get("overview_handle", d.get("apex_handle", ""))),
+        global_up_tiers=[[str(x) for x in t] for t in (d.get("global_up_tiers") or [])],
+        global_down_tiers=[[str(x) for x in t] for t in (d.get("global_down_tiers") or [])],
+        section_handles=[str(x) for x in (d.get("section_handles") or [])],
+        sections=[dict(s) for s in (d.get("sections") or [])],
+        handle_sigs={str(k): [float(v) for v in vs] for k, vs in (d.get("handle_sigs") or {}).items()},
+    )
+
+
+def rehydrate_ontology_result(data: Dict[str, Any]) -> TwoPassOntologyResult:
+    """Rehydrate a `TwoPassOntologyResult` from `stage_03b_m3a_pass2.json` in zero M3A calls."""
+    return TwoPassOntologyResult(
+        root_id=str(data["root_id"]),
+        pass1_draft_nodes={
+            str(k): _deserialize_ontology_node(v)
+            for k, v in (data.get("pass1_draft_nodes") or {}).items()
+        },
+        nodes={
+            str(k): _deserialize_ontology_node(v)
+            for k, v in (data.get("nodes") or {}).items()
+        },
+        stats=TwoPassExpansionStats(**dict(data.get("stats") or {})),
+        planplan_dir=data.get("planplan_dir"),
+        core_files=list(data.get("core_files") or []),
+        check_files=list(data.get("check_files") or []),
+        waves_bottom_up=[list(w) for w in (data.get("waves_bottom_up") or [])],
+        conode_alignments=dict(data.get("conode_alignments") or {}),
+    )
+
+
+def _classify_pipeline_stage(node: OntologyNodeSpec) -> str:
+    """Classify a helper sub_node into its semantic pipeline stage (`lex`, `parse`, `resolve`, `compare`, `eval`, or `other`)."""
+    name_l = str(node.name or "").lower()
+    text = f"{node.name} {node.summary} {node.signature}".lower()
+    in_desc = " ".join(f"{i.get('name', '')} {i.get('type', '')}" for i in (node.inputs or [])).lower()
+    out_desc = " ".join(f"{o.get('name', '')} {o.get('type', '')}" for o in (node.outputs or [])).lower()
+
+    if any(k in name_l for k in ("token", "lex")) or "tokenize" in text or "lexer" in text:
+        return "lex"
+    if any(k in name_l for k in ("resolv", "lookup", "field_val", "field_path", "get_field")):
+        return "resolve"
+    if any(k in text for k in ("field_path", "field_value", "dot_path", "dotted field", "lookup")):
+        return "resolve"
+    if "record" in in_desc and any(k in in_desc for k in ("field", "path", "ident", "key")) and "expr" not in in_desc and "tokens" not in in_desc:
+        return "resolve"
+    if any(k in name_l for k in ("compar", "relop")) or any(k in text for k in ("comparison", "in_operator", "relational")):
+        return "compare"
+    if ("left" in in_desc and "right" in in_desc and ("operator" in in_desc or "op" in in_desc)) and "bool" not in in_desc.split("left", 1)[1].split("right", 1)[0]:
+        return "compare"
+    if any(k in text for k in ("ast", "syntax_tree", "parse_expr", "precedence")) and "list[tuple" not in out_desc:
+        return "parse"
+    if any(k in name_l for k in ("evaluat", "eval_", "logical", "boolean", "short_circuit", "not_expr", "and_expr", "or_expr")):
+        return "eval"
+    if any(k in text for k in ("evaluat", "short-circuit", "short circuit", "logical", "boolean")):
+        return "eval"
+    return "other"
+
+
+def _stages_compatible_for_merge(n1: OntologyNodeSpec, n2: OntologyNodeSpec) -> bool:
+    """Return True only when two sub_nodes share the same pipeline stage (and compatible I/O when `other`)."""
+    s1 = _classify_pipeline_stage(n1)
+    s2 = _classify_pipeline_stage(n2)
+    if s1 != s2:
+        return False
+    if s1 == "other":
+        in1 = [_canonical_type(str(i.get("type", "Any"))) for i in (n1.inputs or [])]
+        in2 = [_canonical_type(str(i.get("type", "Any"))) for i in (n2.inputs or [])]
+        out1 = [_canonical_type(str(o.get("type", "Any"))) for o in (n1.outputs or [])]
+        out2 = [_canonical_type(str(o.get("type", "Any"))) for o in (n2.outputs or [])]
+        if in1 and in2 and len(in1) != len(in2):
+            return False
+        if any(not _types_compatible(a, b) for a, b in zip(in1, in2) if a != "Any" and b != "Any"):
+            return False
+        if out1 and out2 and any(not _types_compatible(a, b) for a, b in zip(out1, out2) if a != "Any" and b != "Any"):
+            return False
+    return True
+
+
 class M3ATwoPassOntologyPyramid:
     """Two-Pass Pyramid Ontology Engine replacing blind external DFS."""
 
@@ -888,149 +1014,179 @@ class M3ATwoPassOntologyPyramid:
         sections: Optional[Sequence[Dict[str, Any]]] = None,
         planplan_dir: Optional[str | Path] = None,
         m4_toolset: Optional[Any] = None,
+        stage_checkpoint_dir: Optional[str | Path] = None,
+        resume_from_pass1: bool = False,
     ) -> TwoPassOntologyResult:
         """Execute Pass 1 (seeding + dense sub-pyramids) and Pass 2 (cleanup + RCG/PlanPlan)."""
         del m4_toolset  # M3A ontology runs purely in M3 without executing M4 solvers
         req_syms = [str(s) for s in (required_symbols or []) if str(s).strip()]
         self._active_spec_text = str(spec_text or "")
-        stats = TwoPassExpansionStats(debug_cycles_consumed=0, internal_prose_handoffs=0)
-        m1 = _normalize_m1_view(
-            m1_pyramid_input,
-            self.latent_backend,
-            spec_text,
-            sections=sections,
-            recurrent_steps=self.recurrent_steps,
-        )
+        ckpt_dir = Path(stage_checkpoint_dir) if stage_checkpoint_dir is not None else None
+        p1_ckpt_path = (ckpt_dir / "stage_03a_m3a_pass1.json") if ckpt_dir is not None else None
+        p2_ckpt_path = (ckpt_dir / "stage_03b_m3a_pass2.json") if ckpt_dir is not None else None
 
-        # ---- PASS 1: Apex Downward Step (Level 0 -> Level 1) ----
-        root_name = _slugify(task_name)
-        root_id = root_name
-        apex_mix = _call_mix_batch(
-            self.latent_backend,
-            [
-                {
-                    "role": "m3a_pass1_apex_down",
-                    "instruction": f"pass1_apex_down:{root_name}:package",
-                    "prompt": "[ROLE:DOWN][ANCHOR:apex][TARGET:level_1_seeding]",
-                    "anchor_id": m1.apex_handle,
-                    "context_ids": list(m1.global_down_tiers[0][:4]),
-                    "recurrent_steps": self.recurrent_steps,
-                }
-            ],
-        )[0]
-        stats.latent_mix_calls += 1
-        root_latent_id = _extract_handle_id(apex_mix, "lat_p1_apex")
-        root_sig = _extract_sig64(apex_mix, f"{root_name}:{spec_text[:120]}")
+        if resume_from_pass1 and p1_ckpt_path is not None and p1_ckpt_path.is_file():
+            p1_data = json.loads(p1_ckpt_path.read_text(encoding="utf-8"))
+            root_id = str(p1_data["root_id"])
+            draft_nodes = {
+                str(k): _deserialize_ontology_node(v)
+                for k, v in (p1_data.get("draft_nodes") or {}).items()
+            }
+            m1 = _deserialize_m1_view(p1_data.get("m1_view") or {})
+            stats = TwoPassExpansionStats(**dict(p1_data.get("stats") or {}))
+            pass1_snapshot = {
+                k: OntologyNodeSpec(**{**asdict(v), "sig64": list(v.sig64)})
+                for k, v in draft_nodes.items()
+            }
+        else:
+            stats = TwoPassExpansionStats(debug_cycles_consumed=0, internal_prose_handoffs=0)
+            m1 = _normalize_m1_view(
+                m1_pyramid_input,
+                self.latent_backend,
+                spec_text,
+                sections=sections,
+                recurrent_steps=self.recurrent_steps,
+            )
 
-        stats.external_boundary_decodes += 1
-        root_gen = _call_generate(
-            self.latent_backend,
-            system=_PASS1_BOUNDARY_SYS,
-            latent_ids=[m1.apex_handle, root_latent_id],
-            prompt=(
-                f"node_name: {root_name}\nnode_addr: 0\nlevel: 0\n"
-                f"required_symbols: {req_syms}\n"
-                "Emit YAML with summary and sub_nodes (name, kind, in_file, is_dense, "
-                "estimated_lines, summary, signature, inputs, outputs, dependencies)."
-            ),
-            max_tokens=768,
-            ast_grammar_mode=False,
-        )
-        root_yaml = _parse_yaml_doc(str(root_gen.get("text", "")))
-        root_node = OntologyNodeSpec(
-            node_id=root_id,
-            addr="0",
-            name=root_name,
-            kind=str(root_yaml.get("kind") or "package"),
-            level=0,
-            super_node_id=None,
-            in_file=False,
-            is_dense=False,
-            estimated_lines=0,
-            latent_id=root_latent_id,
-            sig64=root_sig,
-            recurrent_steps=self.recurrent_steps,
-            summary=sanitize_planplan_text(str(root_yaml.get("summary") or f"Root package for {root_name}")),
-        )
+            # ---- PASS 1: Apex Downward Step (Level 0 -> Level 1) ----
+            root_name = _slugify(task_name)
+            root_id = root_name
+            apex_mix = _call_mix_batch(
+                self.latent_backend,
+                [
+                    {
+                        "role": "m3a_pass1_apex_down",
+                        "instruction": f"pass1_apex_down:{root_name}:package",
+                        "prompt": "[ROLE:DOWN][ANCHOR:apex][TARGET:level_1_seeding]",
+                        "anchor_id": m1.apex_handle,
+                        "context_ids": list(m1.global_down_tiers[0][:4]),
+                        "recurrent_steps": self.recurrent_steps,
+                    }
+                ],
+            )[0]
+            stats.latent_mix_calls += 1
+            root_latent_id = _extract_handle_id(apex_mix, "lat_p1_apex")
+            root_sig = _extract_sig64(apex_mix, f"{root_name}:{spec_text[:120]}")
 
-        draft_nodes: Dict[str, OntologyNodeSpec] = {root_id: root_node}
-        seed_entries = self._extract_seed_entries(_normalize_subnode_entries(root_yaml), req_syms, spec_text)
-        self._attach_draft_children(
-            parent_node=root_node,
-            entries=seed_entries,
-            draft_nodes=draft_nodes,
-            m1=m1,
-            stats=stats,
-            ancestor_keys={(root_node.name.lower(), root_node.kind.lower())},
-            allow_dense_zoom=False,
-        )
+            stats.external_boundary_decodes += 1
+            root_gen = _call_generate(
+                self.latent_backend,
+                system=_PASS1_BOUNDARY_SYS,
+                latent_ids=[m1.apex_handle, root_latent_id],
+                prompt=(
+                    f"node_name: {root_name}\nnode_addr: 0\nlevel: 0\n"
+                    f"required_symbols: {req_syms}\n"
+                    "Emit YAML with summary and sub_nodes (name, kind, in_file, is_dense, "
+                    "estimated_lines, summary, signature, inputs, outputs, dependencies)."
+                ),
+                max_tokens=768,
+                ast_grammar_mode=False,
+            )
+            root_yaml = _parse_yaml_doc(str(root_gen.get("text", "")))
+            root_node = OntologyNodeSpec(
+                node_id=root_id,
+                addr="0",
+                name=root_name,
+                kind=str(root_yaml.get("kind") or "package"),
+                level=0,
+                super_node_id=None,
+                in_file=False,
+                is_dense=False,
+                estimated_lines=0,
+                latent_id=root_latent_id,
+                sig64=root_sig,
+                recurrent_steps=self.recurrent_steps,
+                summary=sanitize_planplan_text(str(root_yaml.get("summary") or f"Root package for {root_name}")),
+            )
 
-        # ---- PASS 1: Multi-Level Global-Down Seeding ----
-        queue: List[Tuple[str, Set[Tuple[str, str]]]] = [
-            (cid, {(root_node.name.lower(), root_node.kind.lower())})
-            for cid in root_node.sub_node_ids
-        ]
-        while queue and len(draft_nodes) < self.safety_max_nodes:
-            nid, anc_keys = queue.pop(0)
-            node = draft_nodes[nid]
-            stats.levels_reached = max(stats.levels_reached, node.level)
-            if node.in_file or node.level >= self.safety_max_depth:
-                continue
-            # Defer dense / oversized branches to Selective Dense-Branch Sub-Pyramid Zoom
-            if node.level >= 1 and (node.is_dense or node.estimated_lines > 40):
-                continue
-            key = (node.name.lower(), node.kind.lower())
-            if key in anc_keys:
-                stats.cycle_guard_hits += 1
-                node.in_file = True
-                node.is_dense = False
-                continue
+            draft_nodes = {root_id: root_node}
+            seed_entries = self._extract_seed_entries(_normalize_subnode_entries(root_yaml), req_syms, spec_text)
+            self._attach_draft_children(
+                parent_node=root_node,
+                entries=seed_entries,
+                draft_nodes=draft_nodes,
+                m1=m1,
+                stats=stats,
+                ancestor_keys={(root_node.name.lower(), root_node.kind.lower())},
+                allow_dense_zoom=False,
+            )
 
-            sub_entries = self._expand_branch_pass1(node, draft_nodes, m1, stats, is_subpyramid=False)
-            if sub_entries:
-                new_anc = set(anc_keys) | {key}
-                added = self._attach_draft_children(
-                    parent_node=node,
-                    entries=sub_entries,
-                    draft_nodes=draft_nodes,
-                    m1=m1,
-                    stats=stats,
-                    ancestor_keys=new_anc,
-                    allow_dense_zoom=False,
-                )
-                for cid in added:
-                    queue.append((cid, new_anc))
+            # ---- PASS 1: Multi-Level Global-Down Seeding ----
+            queue: List[Tuple[str, Set[Tuple[str, str]]]] = [
+                (cid, {(root_node.name.lower(), root_node.kind.lower())})
+                for cid in root_node.sub_node_ids
+            ]
+            while queue and len(draft_nodes) < self.safety_max_nodes:
+                nid, anc_keys = queue.pop(0)
+                node = draft_nodes[nid]
+                stats.levels_reached = max(stats.levels_reached, node.level)
+                if node.in_file or node.level >= self.safety_max_depth:
+                    continue
+                # Defer dense / oversized branches to Selective Dense-Branch Sub-Pyramid Zoom
+                if node.level >= 1 and (node.is_dense or node.estimated_lines > 40):
+                    continue
+                key = (node.name.lower(), node.kind.lower())
+                if key in anc_keys:
+                    stats.cycle_guard_hits += 1
+                    node.in_file = True
+                    node.is_dense = False
+                    continue
 
-        if len(draft_nodes) >= self.safety_max_nodes:
-            stats.stopped_reason = "safety_max_nodes"
+                sub_entries = self._expand_branch_pass1(node, draft_nodes, m1, stats, is_subpyramid=False)
+                if sub_entries:
+                    new_anc = set(anc_keys) | {key}
+                    added = self._attach_draft_children(
+                        parent_node=node,
+                        entries=sub_entries,
+                        draft_nodes=draft_nodes,
+                        m1=m1,
+                        stats=stats,
+                        ancestor_keys=new_anc,
+                        allow_dense_zoom=False,
+                    )
+                    for cid in added:
+                        queue.append((cid, new_anc))
 
-        # ---- PASS 1: Selective Dense-Branch Sub-Pyramid Zoom ----
-        dense_candidates = [
-            n
-            for n in list(draft_nodes.values())
-            if n.level >= 1
-            and not n.sub_node_ids
-            and not n.in_file
-            and (n.is_dense or n.estimated_lines > 40 or n.kind.lower() in _NON_LEAF_KINDS)
-            and n.level < self.safety_max_depth
-        ]
-        for dense_node in dense_candidates:
             if len(draft_nodes) >= self.safety_max_nodes:
                 stats.stopped_reason = "safety_max_nodes"
-                break
-            self._run_dense_subpyramid(dense_node, draft_nodes, m1, stats)
 
-        # Normalize Pass-1 leaf flag
-        for n in draft_nodes.values():
-            n.in_file = len(n.sub_node_ids) == 0
-            stats.levels_reached = max(stats.levels_reached, n.level)
-        stats.pass1_draft_nodes = len(draft_nodes)
+            # ---- PASS 1: Selective Dense-Branch Sub-Pyramid Zoom ----
+            dense_candidates = [
+                n
+                for n in list(draft_nodes.values())
+                if n.level >= 1
+                and not n.sub_node_ids
+                and not n.in_file
+                and (n.is_dense or n.estimated_lines > 40 or n.kind.lower() in _NON_LEAF_KINDS)
+                and n.level < self.safety_max_depth
+            ]
+            for dense_node in dense_candidates:
+                if len(draft_nodes) >= self.safety_max_nodes:
+                    stats.stopped_reason = "safety_max_nodes"
+                    break
+                self._run_dense_subpyramid(dense_node, draft_nodes, m1, stats)
 
-        # Snapshot Pass-1 draft nodes
-        pass1_snapshot = {
-            k: OntologyNodeSpec(**{**asdict(v), "sig64": list(v.sig64)})
-            for k, v in draft_nodes.items()
-        }
+            # Normalize Pass-1 leaf flag
+            for n in draft_nodes.values():
+                n.in_file = len(n.sub_node_ids) == 0
+                stats.levels_reached = max(stats.levels_reached, n.level)
+            stats.pass1_draft_nodes = len(draft_nodes)
+
+            # Snapshot Pass-1 draft nodes
+            pass1_snapshot = {
+                k: OntologyNodeSpec(**{**asdict(v), "sig64": list(v.sig64)})
+                for k, v in draft_nodes.items()
+            }
+            if p1_ckpt_path is not None:
+                _atomic_write_json(
+                    p1_ckpt_path,
+                    {
+                        "root_id": root_id,
+                        "stats": asdict(stats),
+                        "m1_view": asdict(m1),
+                        "draft_nodes": {k: asdict(v) for k, v in pass1_snapshot.items()},
+                    },
+                )
 
         # ---- PASS 2: Way UP (Side-by-Side Co-Level Re-Clustering) ----
         cleanup_apex = self._pass2_way_up(draft_nodes, m1, stats)
@@ -1072,6 +1228,21 @@ class M3ATwoPassOntologyPyramid:
 
         self._nodes = settled_nodes
         self._last_root_id = root_id
+        if p2_ckpt_path is not None:
+            _atomic_write_json(
+                p2_ckpt_path,
+                {
+                    "root_id": root_id,
+                    "stats": asdict(stats),
+                    "pass1_draft_nodes": {k: asdict(v) for k, v in pass1_snapshot.items()},
+                    "nodes": {k: asdict(v) for k, v in settled_nodes.items()},
+                    "waves_bottom_up": waves,
+                    "conode_alignments": conode_alignments,
+                    "planplan_dir": plan_dir_str,
+                    "core_files": core_files,
+                    "check_files": check_files,
+                },
+            )
         return TwoPassOntologyResult(
             root_id=root_id,
             pass1_draft_nodes=pass1_snapshot,
@@ -1499,14 +1670,18 @@ class M3ATwoPassOntologyPyramid:
         }
         req_set = set(req_syms)
 
-        # 1. Apply explicit Pass-2 YAML merge_groups (protecting required_symbols)
+        # 1. Apply explicit Pass-2 YAML merge_groups (protecting required_symbols and distinct pipeline stages)
         merge_groups = settle_doc.get("merge_groups")
         if isinstance(merge_groups, list):
             for mg in merge_groups:
                 if not isinstance(mg, dict):
                     continue
                 target_name = str(mg.get("target_name") or "").strip()
-                sources = [str(s).strip() for s in (mg.get("sources") or []) if str(s).strip()]
+                sources = [
+                    str(s).strip()
+                    for s in (mg.get("sources") or mg.get("nodes") or [])
+                    if str(s).strip()
+                ]
                 merged_lines = int(mg.get("estimated_lines") or 28)
                 self._apply_merge_group(nodes, sources, target_name, merged_lines, req_set, stats)
 
@@ -1540,48 +1715,77 @@ class M3ATwoPassOntologyPyramid:
         stats: TwoPassExpansionStats,
     ) -> None:
         resolved = [self._resolve_node_id(nodes, s) for s in sources]
-        cand_ids = [nid for nid in resolved if nid and nid in nodes and not nodes[nid].sub_node_ids]
+        cand_ids = [
+            nid
+            for nid in dict.fromkeys(r for r in resolved if r)
+            if nid in nodes and not nodes[nid].sub_node_ids
+        ]
         if len(cand_ids) < 2:
             return
-        # Never collapse away or rename any required_symbol
-        protected = [nid for nid in cand_ids if nodes[nid].name in req_set]
-        if len(protected) >= 2:
-            return
-        keeper_id = protected[0] if protected else (
-            self._resolve_node_id(nodes, target_name) if target_name else None
-        )
-        if keeper_id not in cand_ids:
-            keeper_id = max(cand_ids, key=lambda nid: nodes[nid].estimated_lines)
-        keeper = nodes[keeper_id]
-        if target_name and keeper.name not in req_set:
-            keeper.name = target_name
-        total_lines = sum(nodes[nid].estimated_lines for nid in cand_ids)
-        keeper.estimated_lines = max(20, min(40, max(merged_lines, total_lines)))
-        keeper.in_file = True
 
-        for drop_id in cand_ids:
-            if drop_id == keeper_id:
+        # Partition by (super_node_id, pipeline_stage) so distinct stages never collapse together.
+        buckets: Dict[Tuple[str, str], List[str]] = {}
+        for nid in cand_ids:
+            sup_key = str(nodes[nid].super_node_id or "")
+            stage_key = _classify_pipeline_stage(nodes[nid])
+            buckets.setdefault((sup_key, stage_key), []).append(nid)
+
+        for (sup_key, stage_key), bucket in buckets.items():
+            if len(bucket) < 2:
                 continue
-            drop = nodes.pop(drop_id)
-            keeper.pass1_origin_ids.extend(drop.pass1_origin_ids)
-            for inp in drop.inputs:
-                if inp not in keeper.inputs:
-                    keeper.inputs.append(inp)
-            for outp in drop.outputs:
-                if outp not in keeper.outputs:
-                    keeper.outputs.append(outp)
-            for dep in drop.dependencies:
-                if dep != keeper_id and dep != keeper.name and dep not in keeper.dependencies:
-                    keeper.dependencies.append(dep)
-            if drop.super_node_id and drop.super_node_id in nodes:
-                sup = nodes[drop.super_node_id]
-                sup.sub_node_ids = [s for s in sup.sub_node_ids if s != drop_id]
-            for other in nodes.values():
-                other.dependencies = [
-                    keeper.name if d in (drop_id, drop.name) else d
-                    for d in other.dependencies
-                ]
-            stats.pass2_collapsed_merges += 1
+            # Filter compatible pairs when stage is `other`.
+            anchor = nodes[bucket[0]]
+            compat_ids = [
+                nid for nid in bucket
+                if nid == bucket[0] or _stages_compatible_for_merge(anchor, nodes[nid])
+            ]
+            if len(compat_ids) < 2:
+                continue
+            # Never collapse a multi-stage super_node down to < 2 sub_nodes.
+            if sup_key and sup_key in nodes:
+                sup_subs = [cid for cid in nodes[sup_key].sub_node_ids if cid in nodes]
+                distinct_stages = {_classify_pipeline_stage(nodes[cid]) for cid in sup_subs}
+                if len(distinct_stages) >= 2 and (len(sup_subs) - (len(compat_ids) - 1)) < 2:
+                    continue
+            # Never collapse away or rename any required_symbol
+            protected = [nid for nid in compat_ids if nodes[nid].name in req_set]
+            if len(protected) >= 2:
+                continue
+            keeper_id = protected[0] if protected else (
+                self._resolve_node_id(nodes, target_name) if target_name else None
+            )
+            if keeper_id not in compat_ids:
+                keeper_id = max(compat_ids, key=lambda nid: nodes[nid].estimated_lines)
+            keeper = nodes[keeper_id]
+            if target_name and keeper.name not in req_set and len(buckets) == 1:
+                keeper.name = target_name
+            total_lines = sum(nodes[nid].estimated_lines for nid in compat_ids)
+            keeper.estimated_lines = max(20, min(40, max(merged_lines, total_lines)))
+            keeper.in_file = True
+
+            for drop_id in compat_ids:
+                if drop_id == keeper_id:
+                    continue
+                drop = nodes.pop(drop_id)
+                keeper.pass1_origin_ids.extend(drop.pass1_origin_ids)
+                for inp in drop.inputs:
+                    if inp not in keeper.inputs:
+                        keeper.inputs.append(inp)
+                for outp in drop.outputs:
+                    if outp not in keeper.outputs:
+                        keeper.outputs.append(outp)
+                for dep in drop.dependencies:
+                    if dep != keeper_id and dep != keeper.name and dep not in keeper.dependencies:
+                        keeper.dependencies.append(dep)
+                if drop.super_node_id and drop.super_node_id in nodes:
+                    sup = nodes[drop.super_node_id]
+                    sup.sub_node_ids = [s for s in sup.sub_node_ids if s != drop_id]
+                for other in nodes.values():
+                    other.dependencies = [
+                        keeper.name if d in (drop_id, drop.name) else d
+                        for d in other.dependencies
+                    ]
+                stats.pass2_collapsed_merges += 1
 
     def _deterministic_micro_collapse(
         self,
@@ -1589,44 +1793,53 @@ class M3ATwoPassOntologyPyramid:
         req_set: Set[str],
         stats: TwoPassExpansionStats,
     ) -> None:
-        """Collapse tiny (<12 line) non-required overlapping micro-helpers under same super_node."""
+        """Collapse tiny (<12 line) non-required overlapping micro-helpers within the SAME stage under same super_node."""
         by_super: Dict[str, List[str]] = {}
         for nid, n in list(nodes.items()):
             if n.super_node_id and not n.sub_node_ids and n.kind != "exception":
                 by_super.setdefault(n.super_node_id, []).append(nid)
 
-        for sup_id, child_ids in by_super.items():
+        for sup_id, sub_ids in by_super.items():
             if sup_id not in nodes:
                 continue
-            tiny = [
-                cid
-                for cid in child_ids
-                if cid in nodes
-                and nodes[cid].estimated_lines < 12
-                and nodes[cid].name not in req_set
-            ]
-            if len(tiny) < 2:
-                continue
-            # Prefer merging tiny micro-helpers into a larger non-exception sibling or together
-            non_tiny = [
-                cid
-                for cid in child_ids
-                if cid in nodes
-                and cid not in tiny
-                and not nodes[cid].sub_node_ids
-                and nodes[cid].kind != "exception"
-            ]
-            anchor_id = non_tiny[0] if non_tiny else tiny[0]
-            group = [anchor_id] + [cid for cid in tiny if cid != anchor_id]
-            if len(group) >= 2:
-                self._apply_merge_group(
-                    nodes,
-                    group,
-                    nodes[anchor_id].name,
-                    min(40, max(24, sum(nodes[g].estimated_lines for g in group))),
-                    req_set,
-                    stats,
-                )
+            by_stage: Dict[str, List[str]] = {}
+            for cid in sub_ids:
+                if cid in nodes:
+                    by_stage.setdefault(_classify_pipeline_stage(nodes[cid]), []).append(cid)
+
+            for stage_key, stage_ids in by_stage.items():
+                tiny = [
+                    cid
+                    for cid in stage_ids
+                    if cid in nodes
+                    and nodes[cid].estimated_lines < 12
+                    and nodes[cid].name not in req_set
+                ]
+                if len(tiny) < 2:
+                    continue
+                non_tiny = [
+                    cid
+                    for cid in stage_ids
+                    if cid in nodes
+                    and cid not in tiny
+                    and not nodes[cid].sub_node_ids
+                    and nodes[cid].kind != "exception"
+                ]
+                anchor_id = non_tiny[0] if non_tiny else tiny[0]
+                anchor = nodes[anchor_id]
+                group = [anchor_id] + [
+                    cid for cid in tiny
+                    if cid != anchor_id and _stages_compatible_for_merge(anchor, nodes[cid])
+                ]
+                if len(group) >= 2:
+                    self._apply_merge_group(
+                        nodes,
+                        group,
+                        nodes[anchor_id].name,
+                        min(40, max(24, sum(nodes[g].estimated_lines for g in group))),
+                        req_set,
+                        stats,
+                    )
 
     def _relink_tree(self, root_id: str, nodes: Dict[str, OntologyNodeSpec]) -> None:
         for n in nodes.values():
