@@ -74,10 +74,15 @@ Sub-Module 3A replaces external DFS tree expansion with a deterministic **Two-Pa
 
 Sub-Module 3B runs the exact same Pyramid architecture with `Way UP` and `Way DOWN` symmetry-matched to code synthesis of a single `20`–`40`-line target `node`:
 
-### 3.1 `Way UP` — Pairwise Relevance Filtering & Evidence Fusion Against Anchor `Section 0`
+### 3.1 `Way UP` — Pairwise Relevance Filtering & RCG Debug/Solver Evidence Fusion Against Anchor `Section 0`
 - **`Section 0` (Target Anchor):** Holds the target `node` contract plus its `1`-hop `co-node` interface signatures (`20`–`40` lines).
-- **`Sections 1..K` (Candidate Context Slots):** Populated on day 1 with `1`-hop `co-node` stubs, standard-library and repository idioms, `M4` worked examples, and `Rung 1` negative-constraint `co-node`s (`neg::*`). As solved tasks accumulate, the exact same slots scale seamlessly to retrieved RCG analogies and prior solved problems without requiring a large initial RCG.
-- **3D Pairwise Relevance Gating:** `block_3d` / `directed_3d` upward pairing evaluates whether each `Section j` applies to `Section 0`, damping irrelevant sections (`attention_gain -> 0` via `colab_kv_gain_hook.py`) and fusing pertinent constraints, edge cases, and idioms into the Apex control-flow state.
+- **`Sections 1..K` (First-Class Candidate Context, RCG Debug Telemetry & Solver Profile Slots):** Populated natively on day 1 with:
+  1. `1`-hop `co-node` stubs plus standard-library and repository idioms.
+  2. **`CallableProfile`s** (live behavioral I/O and domain/range signatures recorded on the active `node` and its `1`-hop `co-node`s by `M4` Laboratory or the 5-solver board) and **`PartialSubNode`** solver terms.
+  3. **`NegativeConstraint` `co-node`s (`neg::*`)** capturing falsified code hashes and refuted patterns, alongside **`M3A` root-cause and `co-node` contract diagnoses**.
+  4. **Failing and distinguishing witness traces** (`M4` worked examples, counterexamples, and boundary witnesses).
+  5. As solved tasks accumulate, the exact same `Sections 1..K` slots scale seamlessly to retrieved RCG analogies and prior solved problems without requiring a large initial RCG.
+- **3D Pairwise Relevance Gating:** `block_3d` / `directed_3d` upward pairing evaluates whether each `Section j` applies to `Section 0`, amplifying pertinent solver/debug facts into the Apex control-flow state while damping irrelevant sections (`attention_gain -> 0` via `colab_kv_gain_hook.py`).
 
 ### 3.2 `Way DOWN` — `1 -> 2 -> 4` `ToDo` Indentation-Depth Unfolding
 - **Apex (Depth-1):** Emits the outer control-flow skeleton populated with explicit Depth-2 `ToDo` slots.
@@ -86,20 +91,26 @@ Sub-Module 3B runs the exact same Pyramid architecture with `Way UP` and `Way DO
 
 ---
 
-## Phase 4 — Bottom-Up Per-Node Verification & Surgical Repair Across Every Tree Level
+## Phase 4 — Bottom-Up Per-Node Verification, Surgical Repair & `Focal-Line 3D Pyramid` Deep-Debug Mode
 
 ### 4.1 Level-by-Level Bottom-Up Verification
 Verification never waits for whole-file assembly. Every `node` is verified bottom-up—both `in_file: true` atomic leaves *and* intermediate non-leaf `super_node` composers/contracts—before advancing up the tree:
 - `M4 Laboratory` runs the `verification` sub-module, recursive `AutoDataSynthesizer`, and the 5-solver `SharedSolverBoard` inside Cloud Tower containers (`tower-submit`), reconciling observations with `StratifiedMaxSAT` over the smooth certainty continuum while keeping `Rung 0` observations (`obs::*`) sacred.
 - Intermediate `super_node` checks validate contract composition, `co-node` seam invariants, and exception propagation across already-verified `sub_nodes`.
 
-### 4.2 Localized Diagnosis & Surgical `20`–`40`-Line Repair
+### 4.2 First-Pass Localized Diagnosis & Surgical `20`–`40`-Line Repair
 On any test or contract failure at tree level `L`:
 1. Fault localization isolates strictly to the implicated `node` or `co-node` contract seam.
 2. `M3A` records root-cause and `co-node` contract diagnosis inside RCG 2 (`neg::*` / diagnostic handles) without corrupting verified `Rung 0` anchors.
-3. Either `M3B` surgically repairs **only that `20`–`40`-line `node`** via `splice_ast_planplan_node_replacements`, or `M3A` re-splits/collapses a flawed intermediate `node` contract and re-verifies only that sub-tree.
+3. Either `M3B` surgically repairs **only that `20`–`40`-line `node`** via `splice_ast_planplan_node_replacements` (with RCG debug telemetry and solver `CallableProfile`s loaded into `Sections 1..K`), or `M3A` re-splits/collapses a flawed intermediate `node` contract and re-verifies only that sub-tree.
 4. **Zero 400-Line Monolithic Debugging:** Whole-file concatenation prior to debugging is banned by construction.
-5. `M5 Final Delivery` executes only after root-level verification clears, packaging already-verified `node` implementations into the target artifact.
+
+### 4.3 Escalated Deep-Debug Mode — `Focal-Line 3D Pyramid` (`block_3d` / `directed_3d`)
+When a `20`–`40`-line `node` fails verification or exhibits repeat-defect autoregressive copy-inertia (where `14B` re-copies a subtle single-line operator/branch defect while shuffling harmless variable names), repair escalates from `ToDo`-branch granularity down to the **`Focal-Line 3D Pyramid`** (`Focal-Line x RCG-Evidence` pairwise grid):
+1. **Shared-Prefix KV Branching (`O(1)` Base Encode):** Encode the `20`–`40`-line `node` being debugged **once** into a shared base 48-layer `past_key_values` handle, then branch `N` cloned focal objective sections—one per executed statement/line recorded in `M4` Laboratory's coverage trace (or all `N` AST statements/lines when coverage is unavailable). Each focal branch `i` appends *only* its spotlighted copy-pasted focal line `L_i` delta on top of the shared 48-layer base KV handle at near-zero incremental GPU cost.
+2. **Pairwise `(Focal Line L_i, RCG Evidence E_j)` Micro-Evaluation (`z = 0` Grid):** Pair each cloned focal-line handle `i in 1..N` against each RCG evidence handle `j in 1..M` (counterexample execution trace, `M3A` contract diagnosis, solver `CallableProfile`, `PartialSubNode` term, and `NegativeConstraint` `co-node`) to answer one razor-sharp micro-question: does `E_j` leave `L_i` unchanged (`NO-OP`, damping `attention_gain -> 0`), or does `E_j` force a concrete statement/line delta on `L_i`?
+3. **Upward & Downward Coupled-Line Reconciliation + Exact Line/AST Splice:** The 3D Pyramid's upward/downward pass reconciles coupled multi-line edits across nearby statements (for example, aligning a producer tuple shape on `L_8` with its consumer unpack on `L_19`) while preserving `100%` of `NO-OP` innocent lines untouched, splicing *only* the verified statement delta(s) back into the isolated `20`–`40`-line `node`.
+4. `M5 Final Delivery` executes only after root-level verification clears, packaging already-verified `node` implementations into the target artifact.
 
 ---
 
@@ -110,8 +121,8 @@ Non-displacing upgrade package alongside `Research/proto_graph_model/` and `Rese
 - `lossless_trinity_pyramid.py` — 48-layer KV `Trinity` Pyramid (`2d` `Local Up`/`Global Up`/`Global Down`/`Local Down` + `block_3d`/`directed_3d` with ResNet `z=0` skip + invariant `UP`/`DOWN` prompt forms).
 - `two_rcg_bridge.py` — RCG 1 (PlanPlan disk archive) <-> RCG 2 (48-layer `Latent-ese` KV vault) synchronization and `M1`/`M2` liaison routing (`ChronologyInertGate` $g=0.0$).
 - `m3a_two_pass_ontology_pyramid.py` — Pass 1 downward seeding + dense-branch sub-pyramids; Pass 2 upward re-clustering + downward collapse and `co-node` alignment.
-- `m3b_todo_depth_pyramid.py` — `Way UP` `Section 0` relevance damping + `Way DOWN` `1 -> 2 -> 4` `ToDo` unfolding and `splice_isolated_todo_slot`.
-- `per_node_lab_verifier.py` — Bottom-up per-level `M4` Laboratory + 5-solver board + `StratifiedMaxSAT` + `splice_ast_planplan_node_replacements` surgical repair loop.
+- `m3b_todo_depth_pyramid.py` — `Way UP` `Section 0` relevance gating over RCG debug/solver profiles + `Way DOWN` `1 -> 2 -> 4` `ToDo` unfolding, `splice_isolated_todo_slot`, and `Focal-Line 3D Pyramid` shared-prefix focal-line branching.
+- `per_node_lab_verifier.py` — Bottom-up per-level `M4` Laboratory + 5-solver board + `StratifiedMaxSAT` + `splice_ast_planplan_node_replacements` + escalated `Focal-Line 3D Pyramid` statement-by-evidence surgical repair loop.
 - `five_module_pyramid_mind.py` — End-to-end `M1..M5` orchestrator linking `M2` cluster liaisons, `M3A`, `M3B`, `M4`, and `M5`.
 
 ### 5.2 Gate A — Colab Tensor & Unit Suite
@@ -119,8 +130,8 @@ Verify inside Cloud Tower + live Colab A100 `14B`:
 - **Tensor & Gain Invariance:** 48-layer KV lineage matches full-sequence logits within bfloat16 tolerance; neutral `gain=1.0` preserves logits and 4D `attention_gain_v1` steers slices cleanly.
 - **`M2` Topology Isolation:** Cluster liaisons execute strictly Global-Up/Global-Down hops and `ChronologyInertGate` holds $g=0.0$ across all attention masks.
 - **`M3A` Two-Pass Structural Tests:** Ontology collapse, dense-branch sub-pyramid spawning, and cross-branch `co-node` signature alignment pass with zero PlanPlan lexical violations.
-- **`M3B` Symmetry & Unfolding Tests:** Distractor sections damp toward `attention_gain -> 0`; multi-depth `ToDo` fan-out splices valid ASTs deterministically.
-- **`M4` Per-Level Fault Isolation:** Injected leaf and intermediate `super_node` bugs trigger localized `20`–`40`-line repair with `0` full-file 400-line debug prompts.
+- **`M3B` Symmetry, Solver-Profile Gating & Unfolding Tests:** Relevant RCG `CallableProfile` / counterexample sections amplify while distractor sections damp toward `attention_gain -> 0`; multi-depth `ToDo` fan-out splices valid ASTs deterministically.
+- **`M4` Per-Level Fault Isolation & `Focal-Line 3D Pyramid` Tests:** Shared-prefix KV branching reuses the base 48-layer KV handle across `N` focal lines; injected leaf and intermediate `super_node` single-line and coupled two-line bugs trigger localized statement deltas while preserving `100%` of `NO-OP` innocent lines untouched (`0` full-file 400-line debug prompts).
 
 ### 5.3 Gate B — Live Frozen-`14B` Scoreboard
 All live runs report the locked 6-column scoreboard (`Run | N | Pass % | Full | Part | Zero`) against frozen `Qwen/Qwen2.5-Coder-14B-Instruct`:
