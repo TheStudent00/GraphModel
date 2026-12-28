@@ -588,27 +588,40 @@ def build_rcg_line_relational_graph(
             )
 
     culprit_set: Set[int] = set()
+    high_conf_culprits: Set[int] = set()
     for sc in graph.shadow_conflicts:
-        culprit_set.add(int(sc["shadowing_lineno"]))
-        culprit_set.add(int(sc["shadowed_lineno"]))
-        culprit_set.update(int(x) for x in sc["exit_lines"])
-        culprit_set.update(int(x) for x in sc["clause_lines"])
+        high_conf_culprits.add(int(sc["shadowing_lineno"]))
+        high_conf_culprits.add(int(sc["shadowed_lineno"]))
+        high_conf_culprits.update(int(x) for x in sc["exit_lines"])
+        high_conf_culprits.update(int(x) for x in sc["clause_lines"])
 
     for ms in graph.missing_sub_nodes:
-        culprit_set.update(int(x) for x in ms["return_linenos"])
+        high_conf_culprits.update(int(x) for x in ms["return_linenos"])
 
     report_text = str(failure_report or "")
     report_excs = set(_EXC_NAME_RE.findall(report_text))
+    # Extract concrete quoted exception messages like `invalid_operator` so we don't seed unrelated raise lines (e.g. `empty_query`)
+    report_exc_msgs = {
+        m.group(1).strip()
+        for m in re.finditer(r"(?:Error|Exception)\s*:\s*([A-Za-z0-9_:-]{3,64})", report_text)
+        if m.group(1).strip()
+    }
     for m in _LINE_TB_RE.finditer(report_text):
         ln = int(m.group(1))
         if ln in graph.line_nodes:
-            culprit_set.add(ln)
+            high_conf_culprits.add(ln)
+
+    culprit_set.update(high_conf_culprits)
 
     terminal_seeds: Set[int] = set()
     for ln, info in graph.line_nodes.items():
-        if info.stmt_kind == "raise" and (not report_excs or any(ex in info.source for ex in report_excs)):
-            terminal_seeds.add(ln)
-        if ln in graph.trace_hits and info.is_terminal_exit:
+        if info.stmt_kind == "raise":
+            if report_exc_msgs:
+                if any(msg in info.source for msg in report_exc_msgs):
+                    terminal_seeds.add(ln)
+            elif not report_excs or any(ex in info.source for ex in report_excs):
+                terminal_seeds.add(ln)
+        if ln in graph.trace_hits and info.is_terminal_exit and info.stmt_kind in ("raise", "return"):
             terminal_seeds.add(ln)
 
     # Walk 1-2 hops backward from terminal seeds along guards/data_flow edges.
@@ -637,7 +650,16 @@ def build_rcg_line_relational_graph(
                     )
         frontier = next_frontier
 
-    graph.convergent_culprit_lines = sorted(ln for ln in culprit_set if ln in graph.line_nodes)
+    # Rank high-confidence structural conflicts (`DEAD_CODE_SHADOW_CONFLICT` / `UNCALLED_REQUIRED_SUBNODE` / traceback lines)
+    # and matched terminal raises ahead of generic backward-hop lines so top-K focal slicing never starves the real conflict.
+    valid_culprits = [ln for ln in culprit_set if ln in graph.line_nodes]
+    graph.convergent_culprit_lines = sorted(
+        valid_culprits,
+        key=lambda ln: (
+            0 if ln in high_conf_culprits else (1 if ln in terminal_seeds else 2),
+            ln,
+        ),
+    )
 
     if circuit is not None and node_id in circuit.headers:
         circuit.headers[node_id].metadata["line_relations"] = {

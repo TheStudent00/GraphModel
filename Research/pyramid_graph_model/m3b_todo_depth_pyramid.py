@@ -1725,6 +1725,12 @@ class M3BTodoDepthPyramid:
                 for eh, ecert in zip(ev_handles[:3], ev_certs[:3]):
                     gen_gains[_handle_id(eh)] = round(ecert.attention_gain, 6)
                 line_rcg_ctx = rel_graph.line_context_summary(ln)
+                win_lo = max(1, ln - 6)
+                win_hi = min(len(src_lines), ln + 6)
+                local_block = "\n".join(
+                    f"{'>> ' if k == ln else '   '}L{k}: {src_lines[k - 1]}"
+                    for k in range(win_lo, win_hi + 1)
+                )
                 gen = _call_generate(
                     backend,
                     system=(
@@ -1734,6 +1740,7 @@ class M3BTodoDepthPyramid:
                     latent_ids=gen_lids,
                     prompt=(
                         f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
+                        f"local_atomic_block_window:\n{local_block}\n"
                         f"rcg_line_neighborhood: {line_rcg_ctx or 'none'}\n"
                         f"defined_variables_in_scope: {scope_vars}\n"
                         f"CRITICAL: ONLY reference variables already defined in buggy_code ({scope_vars}); "
