@@ -581,6 +581,13 @@ class PerNodeLabVerifier:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         current_node_code = str(initial_code or "").strip() + "\n"
         if len(current_node_code.splitlines()) > self.max_isolated_lines:
+            try:
+                compact_ast = ast.unparse(ast.parse(current_node_code)).strip() + "\n"
+                if len(compact_ast.splitlines()) <= self.max_isolated_lines:
+                    current_node_code = compact_ast
+            except Exception:
+                pass
+        if len(current_node_code.splitlines()) > self.max_isolated_lines:
             raise ValueError(
                 f"Refusing monolithic verification for {node.name}: "
                 f"{len(current_node_code.splitlines())} > {self.max_isolated_lines} lines"

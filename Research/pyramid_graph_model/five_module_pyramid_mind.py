@@ -807,6 +807,24 @@ class FiveModulePyramidMind:
                 grounding_latent_ids=grounding_latent_ids,
                 extra_forbidden_symbols=all_other_syms,
             )
+            if (
+                len((syn_res.code or "").strip().splitlines()) > self.verifier.max_isolated_lines
+                and target_n.in_file
+                and target_n.kind != "exception"
+                and not target_n.name.endswith(("Error", "Exception"))
+                and len(target_n.sub_node_ids) == 0
+                and target_nid not in resplit_done_nids
+            ):
+                return NodeVerificationOutcome(
+                    node_id=target_nid,
+                    symbol_name=target_n.name,
+                    passed=False,
+                    code="\n".join((syn_res.code or "").strip().splitlines()[: self.verifier.max_isolated_lines]) + "\n",
+                    repair_rounds_used=0,
+                    resplit_requested=True,
+                    report=f"Oversized leaf synthesis ({len((syn_res.code or '').strip().splitlines())} > {self.verifier.max_isolated_lines} lines); requesting M3A sub-pyramid resplit.",
+                    certainty_u=0.25,
+                )
             check_fn = _resolve_check_fn(target_n, target_nid)
             out = self.verifier.verify_and_repair_node(
                 target_n,
