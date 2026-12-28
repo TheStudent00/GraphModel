@@ -1610,7 +1610,12 @@ class M3ATwoPassOntologyPyramid:
     ) -> Tuple[List[str], List[str]]:
         """Emit a strict PlanPlan tree (CORE_*.md, CHECK_*.md, PROGRESS.md) on disk."""
         plan_dir.mkdir(parents=True, exist_ok=True)
-        root_dir_name = plan_dir.name
+        resolved_plan = plan_dir.resolve()
+        git_root: Optional[Path] = None
+        for cand in [resolved_plan, *resolved_plan.parents]:
+            if (cand / ".git").exists():
+                git_root = cand
+                break
         core_files: List[str] = []
         check_files: List[str] = []
 
@@ -1640,7 +1645,11 @@ class M3ATwoPassOntologyPyramid:
             check_name = _check_filename(node)
             core_path = folder / core_name
             check_path = folder / check_name
-            rel_within_repo = core_path.relative_to(plan_dir).as_posix()
+            rel_within_repo = (
+                core_path.resolve().relative_to(git_root).as_posix()
+                if git_root is not None
+                else core_name
+            )
 
             # Build frontmatter
             fm_lines = [

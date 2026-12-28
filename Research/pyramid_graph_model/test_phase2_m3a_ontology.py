@@ -384,11 +384,16 @@ conode_contracts:
         health_url = "http://127.0.0.1:18771/health"
         try:
             with urllib.request.urlopen(health_url, timeout=2.0) as resp:
+                status_code = resp.status
                 data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            exc.close()
+            self.skipTest(f"Live Colab endpoint {health_url} offline: {exc}")
+            return
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             self.skipTest(f"Live Colab endpoint {health_url} offline: {exc}")
             return
-        if resp.status != 200 or data.get("status") != "ok":
+        if status_code != 200 or data.get("status") != "ok":
             self.skipTest(f"Live Colab endpoint unhealthy: {data}")
             return
 
