@@ -552,6 +552,8 @@ def normalize_to_atomic_lines(code_str: str) -> str:
     module_alloc = _ScopeNameAllocator(_collect_scope_names(tree))
     new_body = _normalize_suite(tree.body, module_alloc, allow_docstring=True)
     new_tree = ast.Module(body=new_body, type_ignores=list(getattr(tree, "type_ignores", [])))
+    if ast.dump(tree) == ast.dump(new_tree):
+        return raw if raw.endswith("\n") else (raw + "\n")
     ast.fix_missing_locations(new_tree)
     formatted = ast.unparse(new_tree).rstrip() + "\n"
     ast.parse(formatted)

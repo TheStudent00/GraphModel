@@ -60,14 +60,16 @@ class _MockBackend:
 
 
 class _MockM4Toolset:
-    def evaluate_and_enrich(self, **kwargs: Any) -> Dict[str, Any]:
-        return {
-            "passed": False,
-            "diagnostics": [{"note": "mock failure"}],
-            "callable_profiles": [],
-            "negative_constraints": [],
-            "belief_revision": {"status": "falsified"},
-        }
+    def evaluate_and_enrich(self, *args: Any, **kwargs: Any) -> tuple[bool, str, Dict[str, Any]]:
+        return (
+            False,
+            "mock failure",
+            {
+                "callable_profiles": [],
+                "negative_constraints": [],
+                "belief_revision": {"status": "falsified"},
+            },
+        )
 
 
 class AtomicLineNormalizerTests(unittest.TestCase):

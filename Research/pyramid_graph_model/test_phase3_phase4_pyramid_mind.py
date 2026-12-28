@@ -693,7 +693,8 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             )
             self.assertFalse(outcome.passed)
             self.assertFalse(is_unimplemented_stub_function(outcome.code, "tokenize_query"))
-            self.assertEqual(outcome.code.strip(), initial_ok_3_of_4.strip())
+            from Research.pyramid_graph_model import normalize_to_atomic_lines
+            self.assertEqual(outcome.code.strip(), normalize_to_atomic_lines(initial_ok_3_of_4).strip())
 
     def test_7_five_module_mind_in_run_resplit_execution(self) -> None:
         forms = {
