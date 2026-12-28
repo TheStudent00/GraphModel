@@ -165,7 +165,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
             spec = PlanPlanNodeSpec(
                 node_id="node::is_valid",
                 name="is_valid",
-                designation="node",
+                designation="code (function)",
                 level=1,
                 super_node_id="super::root",
                 contract_signature="def is_valid(x: int) -> bool:",
@@ -176,7 +176,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
             root = PlanPlanNodeSpec(
                 node_id="super::root",
                 name="root",
-                designation="super_node",
+                designation="grouping",
                 level=0,
                 super_node_id=None,
                 sub_node_ids=["node::is_valid"],
@@ -325,12 +325,13 @@ class RCGInputCertaintyTests(unittest.TestCase):
             out = verifier.verify_and_repair_node(
                 node,
                 "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else hi\n",
+                "",
                 _checks,
-                backend,
-                bridge,
-                _FakeM4LabToolset(),
-                _FakeM3A(),
-                _SpyM3B(),
+                backend=backend,
+                bridge=bridge,
+                m3a_engine=_FakeM3A(),
+                m3b_engine=_SpyM3B(),
+                m4_lab_toolset=_FakeM4LabToolset(),
                 max_repair_rounds=2,
             )
             self.assertTrue(out.passed)
