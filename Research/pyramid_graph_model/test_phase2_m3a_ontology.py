@@ -500,15 +500,16 @@ conode_contracts:
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
-            m1_mod = M1InputAnalysisModule(bridge=bridge, section_size=240, local_depth=1, recurrent_steps=2)
+            m1_mod = M1InputAnalysisModule(section_size=240, local_depth=1, recurrent_steps=2)
             be = _ScriptedMockLosslessBackend(_default_forms())
-            m1_out = m1_mod.analyze(TASK2_SPEC, be)
+            m1_out = m1_mod.analyze(TASK2_SPEC, be, bridge=bridge)
+            svc_pyr = m1_out["trinity"]["core_results"]["service"] if "trinity" in m1_out else m1_out.get("core_results", {}).get("service", m1_out)
             m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
             res = m3a.run(
                 task_name="mini_query_dsl",
                 spec_text=TASK2_SPEC,
                 required_symbols=["QuerySyntaxError", "QueryEvalError", "tokenize_query", "evaluate_query"],
-                m1_pyramid_input=m1_out["pyramid"],
+                m1_pyramid_input=svc_pyr,
                 planplan_dir=tpath / "PlanPlan",
             )
             self.assertEqual(res.stats.internal_prose_handoffs, 0)
