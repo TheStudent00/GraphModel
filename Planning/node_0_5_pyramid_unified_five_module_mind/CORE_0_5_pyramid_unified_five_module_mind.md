@@ -33,6 +33,12 @@ sub_nodes:
     - name: rcg_git_mindseye_telemetry
       designation: code (module)
       in_file: true
+    - name: atomic_line_normalizer
+      designation: code (module)
+      in_file: true
+    - name: rcg_line_relational_graph
+      designation: code (module)
+      in_file: true
     - name: five_module_pyramid_mind
       designation: code (module)
       in_file: true
@@ -62,6 +68,8 @@ sub_nodes:
 - per_node_lab_verifier — code (module) *(in_file: true)*
 - rcg_input_certainty — code (module) *(in_file: true)*
 - rcg_git_mindseye_telemetry — code (module) *(in_file: true)*
+- atomic_line_normalizer — code (module) *(in_file: true)*
+- rcg_line_relational_graph — code (module) *(in_file: true)*
 - five_module_pyramid_mind — code (module) *(in_file: true)*
 
 ## definition
@@ -77,4 +85,6 @@ Non-displacing Pyramid-Unified recovery and upgrade package under `Research/pyra
 5. **`per_node_lab_verifier.py`:** Bottom-up verification and localized `20`–`40`-line repair across every tree level (both `in_file: true` leaves and intermediate `super_node` composers) using `M4` Laboratory (`AutoDataSynthesizer` + 5-solver `SharedSolverBoard` + `StratifiedMaxSAT`), keeping sacred `Rung 0` raw Laboratory counterexamples (`DIRECT=1.00`) separate from additive `M3A` structural diagnoses (`DIRECT=0.30` advisory), `M3B` `splice_ast_planplan_node_replacements`, and escalated `Focal-Line 3D Pyramid` statement-by-evidence debugging (`(Focal Line L_i, RCG Evidence E_j)` `NO-OP` vs. delta grid with upward/downward coupled-line reconciliation, breaking small-LLM autoregressive copy-inertia while keeping `100%` of `NO-OP` innocent lines untouched and zero whole-file 400-line debugging).
 6. **`rcg_input_certainty.py`:** Deterministic zero-LLM 7-axis mechanical input-certainty engine (`direct_empirical_axis`, `directional_association_axis`, `external_axiom_axis`, `scope_applicability_axis` preventing out-of-scope attractor lock, `coverage_completeness_axis` separating sparse happy-path consistency from boundary exhaustion, `polarity_axis` separating constructive truth from hard vetoes, and `temporal_freshness_axis` checking git-commit / upstream `co-node` contract freshness) prepending explicit provenance & certainty directives onto incoming statements prior to 48-layer KV projection while coupling composite scores through the monotonic stepping-sine continuum into 4D `attention_gain_v1` weights (paired with 10-scenario `study_input_certainty_decision_shift.py`).
 7. **`rcg_git_mindseye_telemetry.py`:** Git-backed RCG 1 commit timeline (`RCGGitTimeAxis`), self-referential Mind-in-RCG organ & clone registry (`@rcg/self/mind/*` with SHA-256 code-version tracking), and deterministic `MindsEyeMetaLedger` decomposing budget misses into `ETA_MISCALIBRATION` vs. `EXECUTION_INEFFICIENCY` (`ON_TARGET`, `MIXED_DRIFT`) and attributing multi-commit structural upgrade deltas (`BASELINE_ESTABLISHED`, `IMPROVED`, `NON_REGRESSING`, `REGRESSED`).
-8. **`five_module_pyramid_mind.py`:** Top-level `M1..M5` runner with automatic every-major-step stage checkpointing, mid-flow resumption (`stages/stage_01_m1`..`stage_04_wave_*`), RCG git-timeline stage commits, and `MindsEye` meta-telemetry attribution coordinating `M2` liaisons, `M3A`, `M3B`, `M4`, and root-gated `M5` final delivery.
+8. **`atomic_line_normalizer.py`:** Hard-coded zero-LLM deterministic Python AST A-Normal Form (`ANF`) rewrite pass enforcing `1 Line = 1 Atomic Operation = 1 RCG Node` (`count_nested_calls_in_expressions == 0`, strict idempotence, and 100% behavioral equivalence) without LLM prompt friction—unfolding nested calls inside arguments/returns/expressions, chained inline ternaries, short-circuit compound boolean guards (`_cond_k` chains preserving index-guard safety), and compound `while` headers (`_wcond_k` + `break` guards).
+9. **`rcg_line_relational_graph.py`:** Explicit Line-Node & Debug-Fact Relational Graph (`@rcg/line/<node_id>/L<k>`) inside `ActiveRCGCircuit` linking every atomic line, the enclosing function `super_node`, required `1`-hop `sub_node` helpers, and Laboratory failure witnesses via `data_flow_to`, `guards_reachability_of`, `DEAD_CODE_SHADOW_CONFLICT` (`shadows_reachability_of`, `certainty=1.00`), `UNCALLED_REQUIRED_SUBNODE` (`missing_delegation_to`, `certainty=1.00`), execution-trace hits, and 1–2 hop backward `convergent_culprit_lines`.
+10. **`five_module_pyramid_mind.py`:** Top-level `M1..M5` runner with automatic every-major-step stage checkpointing, mid-flow resumption (`stages/stage_01_m1`..`stage_04_wave_*`), RCG git-timeline stage commits, and `MindsEye` meta-telemetry attribution coordinating `M2` liaisons, `M3A`, `M3B`, `M4`, and root-gated `M5` final delivery.
