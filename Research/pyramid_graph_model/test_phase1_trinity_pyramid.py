@@ -106,6 +106,14 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
         self.assertEqual(len(ares.leaf_handles), 3)
 
         # block_3d (N x M) grid mode
+        recorded_ops = []
+        orig_mix = backend.mix_batch
+
+        def _spy_mix(ops):
+            recorded_ops.extend(ops)
+            return orig_mix(ops)
+
+        backend.mix_batch = _spy_mix  # type: ignore[method-assign]
         block_pyr = LosslessMultiBasisPyramid(
             section_size=140,
             local_depth=0,
@@ -120,9 +128,12 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
         self.assertIn((0, 1), bres.pairwise_grid_handles)
         self.assertGreaterEqual(bres.relevance_gains["0<-0"], 1.0)
         self.assertLessEqual(bres.relevance_gains["0<-1"], 0.05)
-        # Verify ResNet z=0 skip keeps L0[0] in leaf lineage
-        leaf_id = bres.leaf_handles[0].latent_id
-        self.assertIn(bres.section_handles[0].latent_id, backend.latent_store[leaf_id]["inputs"])
+        # Verify ResNet z=0 skip keeps L0[0] as anchor and input in final local_down step
+        self.assertGreater(len(recorded_ops), 0)
+        final_op = recorded_ops[-1]
+        self.assertEqual(final_op["role"], "local_down")
+        self.assertEqual(final_op["anchor_id"], bres.section_handles[0].latent_id)
+        self.assertIn(bres.section_handles[0].latent_id, final_op["inputs"])
 
     def test_two_rcg_planplan_strict_and_rcg2_boundary(self) -> None:
         backend = lel.MockLosslessLatentBackend()

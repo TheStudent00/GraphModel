@@ -817,6 +817,9 @@ class M3ATwoPassOntologyPyramid:
             stats.levels_reached = max(stats.levels_reached, node.level)
             if node.in_file or node.level >= self.safety_max_depth:
                 continue
+            # Defer dense / oversized branches to Selective Dense-Branch Sub-Pyramid Zoom
+            if node.level >= 1 and (node.is_dense or node.estimated_lines > 40):
+                continue
             key = (node.name.lower(), node.kind.lower())
             if key in anc_keys:
                 stats.cycle_guard_hits += 1
@@ -1637,7 +1640,7 @@ class M3ATwoPassOntologyPyramid:
             check_name = _check_filename(node)
             core_path = folder / core_name
             check_path = folder / check_name
-            rel_from_parent_of_root = f"{root_dir_name}/{core_path.relative_to(plan_dir).as_posix()}"
+            rel_within_repo = core_path.relative_to(plan_dir).as_posix()
 
             # Build frontmatter
             fm_lines = [
@@ -1650,8 +1653,15 @@ class M3ATwoPassOntologyPyramid:
                 f"designation: {'code (package)' if node.level == 0 else 'code (module)'}",
                 "node:",
                 f"    name: {_slugify(node.name)}",
-                f"    path: {rel_from_parent_of_root}",
+                f"    path: {rel_within_repo}",
             ]
+            if node.level == 0:
+                fm_lines.extend(
+                    [
+                        f"    repo: {_slugify(node.name)}",
+                        f"    remote: https://example.invalid/{_slugify(node.name)}.git",
+                    ]
+                )
             if node.super_node_id is None:
                 fm_lines.append("super_node: null")
             else:
@@ -1758,6 +1768,14 @@ class M3ATwoPassOntologyPyramid:
             prog_path.write_text(
                 sanitize_planplan_text(
                     f"# PROGRESS — {node.node_id}\n\n- Settled in M3A Two-Pass Ontology Pyramid (`draft`).\n"
+                ),
+                encoding="utf-8",
+            )
+
+            dash_path = folder / "DASHBOARD.md"
+            dash_path.write_text(
+                sanitize_planplan_text(
+                    f"# DASHBOARD — {node.node_id}\n\n- Status: `draft`\n- Sub-nodes: {len(node.sub_node_ids)}\n"
                 ),
                 encoding="utf-8",
             )
