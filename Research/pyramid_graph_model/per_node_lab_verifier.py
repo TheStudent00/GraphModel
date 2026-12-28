@@ -23,7 +23,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-import z3
+try:
+    import z3  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - optional when z3-solver is absent
+    z3 = None
 
 _THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 _RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
@@ -40,7 +43,10 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
 
 from planplan_todo_submodules import splice_ast_planplan_node_replacements  # type: ignore[import-not-found]
 from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
-from Research.proto_graph_model.stratified_maxsat import BeliefAtom
+from Research.proto_graph_model.stratified_maxsat import (
+    BeliefAtom,
+    continuous_stiffness_weight,
+)
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
     NodeFailureDiagnosis,
@@ -87,8 +93,9 @@ def _make_belief_atoms(
     round_idx: int,
     report_snippet: str,
 ) -> List[BeliefAtom]:
-    """Build Z3 `BeliefAtom` constraints for `StratifiedMaxSAT` belief revision."""
-    sym_ok = z3.Bool(f"ok_{symbol_name}")
+    """Build `BeliefAtom` constraints for `StratifiedMaxSAT` belief revision."""
+    sym_ok = z3.Bool(f"ok_{symbol_name}") if z3 is not None else f"ok_{symbol_name}"
+    sym_not_ok = z3.Not(sym_ok) if z3 is not None else f"not(ok_{symbol_name})"
     if passed:
         return [
             BeliefAtom(
@@ -111,7 +118,7 @@ def _make_belief_atoms(
         ),
         BeliefAtom(
             belief_id=f"{node_id}::fault_r{round_idx}",
-            formula=z3.Not(sym_ok),
+            formula=sym_not_ok,
             certainty=max(0.85, 1.0 - float(certainty_u)),
             sacred=False,
             description=sanitize_planplan_text(report_snippet[:160]),
@@ -276,7 +283,27 @@ class PerNodeLabVerifier:
                 round_idx,
                 enriched_report,
             )
-            last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
+            if z3 is not None:
+                last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
+            else:
+                stiffness = {
+                    a.belief_id: continuous_stiffness_weight(
+                        a.certainty, alpha=bridge.alpha, num_rungs=bridge.num_rungs
+                    )
+                    for a in atoms
+                }
+                sorted_atoms = sorted(atoms, key=lambda a: stiffness[a.belief_id], reverse=True)
+                surviving = [sorted_atoms[0].belief_id] if sorted_atoms else []
+                retracted = [a.belief_id for a in sorted_atoms[1:]] if not ok else []
+                last_belief_rev = {
+                    "revision_result": {
+                        "hard_consistent": True,
+                        "surviving_belief_ids": surviving,
+                        "retracted_belief_ids": retracted,
+                        "stiffness_weights": stiffness,
+                    },
+                    "circuit_revision": {"mode": "host_continuum_fallback"},
+                }
 
             if ok:
                 if hasattr(node, "status"):
