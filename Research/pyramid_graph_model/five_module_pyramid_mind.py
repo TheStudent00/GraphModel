@@ -358,6 +358,7 @@ class FiveModulePyramidMind:
         m1_ckpt_path = (stages_dir / "stage_01_m1.json") if stages_dir is not None else None
         m1_kv_path = (stages_dir / "stage_01_m1_kv.json") if stages_dir is not None else None
         p2_ckpt_path = (stages_dir / "stage_03b_m3a_pass2.json") if stages_dir is not None else None
+        p2_kv_path = (stages_dir / "stage_03b_m3a_pass2_kv.json") if stages_dir is not None else None
         m1_res: Optional[Dict[str, Any]] = None
         svc_pyr: Any = None
         if (
@@ -552,6 +553,59 @@ class FiveModulePyramidMind:
                 _atomic_write_json(m2_ckpt_path, m2_dispatch)
         _emit("m2_done", {"chronology_gate_g": m2_dispatch.get("chronology_gate_g")})
 
+        def _extract_aligned_spec_excerpts(
+            target_n: OntologyNodeSpec,
+            nodes_map: Optional[Dict[str, OntologyNodeSpec]] = None,
+            max_sections: int = 2,
+        ) -> List[str]:
+            raw_spec = str(task_spec or "").strip()
+            if not raw_spec:
+                return []
+            chunks = [
+                c.strip()
+                for c in re.split(r"(?m)(?=^\s*(?:\d+\.\s+|Section\s+\d+|DEFINE\s+))", raw_spec)
+                if len(c.strip()) >= 32
+            ]
+            if not chunks:
+                chunks = [c.strip() for c in raw_spec.split("\n\n") if len(c.strip()) >= 32]
+            if not chunks:
+                return []
+            nodes_lookup = nodes_map or {}
+            sup_name = (
+                nodes_lookup[target_n.super_node_id].name
+                if target_n.super_node_id and target_n.super_node_id in nodes_lookup
+                else ""
+            )
+            query_terms = {
+                tok
+                for tok in re.findall(
+                    r"[a-z0-9_]+",
+                    f"{target_n.name} {sup_name} {target_n.summary} {target_n.signature}".lower(),
+                )
+                if len(tok) >= 3
+            }
+            aligned_idxs = set()
+            for sid in getattr(target_n, "aligned_section_ids", []) or []:
+                m_idx = re.search(r"(\d+)$", str(sid))
+                if m_idx:
+                    aligned_idxs.add(int(m_idx.group(1)))
+            scored: List[Tuple[int, int, str]] = []
+            for idx, ch in enumerate(chunks):
+                ch_l = ch.lower()
+                score = sum(3 if target_n.name.lower() in ch_l else 0 for _ in (0,))
+                score += sum(1 for tok in query_terms if tok in ch_l)
+                if idx in aligned_idxs:
+                    score += 2
+                scored.append((score, -idx, f"SpecSection {idx + 1}:\n{ch[:1200]}"))
+            scored.sort(reverse=True)
+            return [item[2] for item in scored[:max_sections]]
+
+        def _sync_bridge_node_lid(node_obj: OntologyNodeSpec) -> None:
+            for circ in (getattr(self.bridge, "circuit", None), getattr(self.m3a, "rcg_circuit", None)):
+                headers = getattr(circ, "headers", None)
+                if isinstance(headers, dict) and node_obj.node_id in headers:
+                    headers[node_obj.node_id].metadata["latent_id"] = node_obj.latent_id
+
         # 3. M3A Two-Pass Ontology Pyramid
         if (
             resume_from_stage in ("m3a_pass2", "waves")
@@ -559,39 +613,98 @@ class FiveModulePyramidMind:
             and p2_ckpt_path.is_file()
         ):
             ont_res = rehydrate_ontology_result(json.loads(p2_ckpt_path.read_text(encoding="utf-8")))
+            if (
+                p2_kv_path is not None
+                and p2_kv_path.is_file()
+                and hasattr(self.backend, "import_handles_snapshot")
+                and any(
+                    not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
+                    for n in ont_res.nodes.values()
+                )
+            ):
+                try:
+                    self.backend.import_handles_snapshot(json.loads(p2_kv_path.read_text(encoding="utf-8")))
+                    _register_handle_stubs(
+                        [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
+                        {
+                            str(n.latent_id): [float(x) for x in n.sig64]
+                            for n in ont_res.nodes.values()
+                            if getattr(n, "latent_id", "") and getattr(n, "sig64", None)
+                        },
+                    )
+                except Exception:
+                    pass
             stale_nodes = [
                 n
                 for n in ont_res.nodes.values()
                 if not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
             ]
             if stale_nodes:
-                rehydrate_node_items = [
-                    {
-                        "text": (
-                            f"PlanPlanNode {n.node_id} ({n.kind})\n"
-                            f"signature: {n.signature}\n"
-                            f"summary: {n.summary}\n"
-                            f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}"
-                        ),
-                        "tag": f"rehydrate:{n.node_id}",
-                    }
-                    for n in stale_nodes
-                ]
+                rehydrate_node_items = []
+                for n in stale_nodes:
+                    excerpts = _extract_aligned_spec_excerpts(n, ont_res.nodes, max_sections=1)
+                    excerpt_txt = excerpts[0][:800] if excerpts else ""
+                    rehydrate_node_items.append(
+                        {
+                            "text": (
+                                f"PlanPlanNode {n.node_id} ({n.kind})\n"
+                                f"signature: {n.signature}\n"
+                                f"inputs: {json.dumps(n.inputs)}\n"
+                                f"outputs: {json.dumps(n.outputs)}\n"
+                                f"summary: {n.summary}\n"
+                                f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}\n"
+                                f"spec_excerpt: {excerpt_txt}"
+                            ),
+                            "tag": f"rehydrate:{n.node_id}",
+                        }
+                    )
                 try:
                     rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items, max_vecs=0))
                 except TypeError:
                     rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items))
+                rehydrated_sigs: Dict[str, List[float]] = {}
+                rehydrated_node_lids: List[str] = []
                 for n, h in zip(stale_nodes, rehydrated_handles):
                     new_lid = _latent_id_of(h)
                     if new_lid:
                         n.latent_id = new_lid
                         verified_live_lids.add(new_lid)
+                        rehydrated_node_lids.append(new_lid)
                     new_sig = h.get("sig64") if isinstance(h, dict) else getattr(h, "sig64", None)
                     if new_sig:
                         n.sig64 = [float(x) for x in new_sig]
+                        if new_lid:
+                            rehydrated_sigs[new_lid] = list(n.sig64)
+                _register_handle_stubs(rehydrated_node_lids, rehydrated_sigs)
+                if p2_kv_path is not None and hasattr(self.backend, "export_handles_snapshot"):
+                    all_node_lids = [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")]
+                    if all_node_lids:
+                        try:
+                            _atomic_write_json(p2_kv_path, self.backend.export_handles_snapshot(all_node_lids))
+                        except Exception:
+                            pass
+            _register_handle_stubs(
+                [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
+                {
+                    str(n.latent_id): [float(x) for x in n.sig64]
+                    for n in ont_res.nodes.values()
+                    if getattr(n, "latent_id", "") and getattr(n, "sig64", None)
+                },
+            )
             self.m3a._nodes = dict(ont_res.nodes)
             self.m3a._last_root_id = ont_res.root_id
             self.m3a._register_rcg2(ont_res.nodes)
+            for n in ont_res.nodes.values():
+                _sync_bridge_node_lid(n)
+                assert getattr(n, "latent_id", ""), f"Node {n.node_id} missing latent_id after rehydration"
+                if hasattr(self.backend, "inspect"):
+                    assert _is_handle_live_on_backend(n.latent_id), (
+                        f"Node {n.node_id} latent_id {n.latent_id} not live on backend"
+                    )
+                elif isinstance(getattr(self.backend, "local_handles", None), dict):
+                    assert n.latent_id in self.backend.local_handles, (
+                        f"Node {n.node_id} latent_id {n.latent_id} missing from local_handles"
+                    )
             if planplan_out_dir is not None:
                 pp_dir = Path(planplan_out_dir)
                 if not pp_dir.exists() or not (pp_dir / "CORE_0.md").is_file():
@@ -609,6 +722,13 @@ class FiveModulePyramidMind:
                 stage_checkpoint_dir=stages_dir,
                 resume_from_pass1=(resume_from_stage == "m3a_pass1"),
             )
+            if p2_kv_path is not None and hasattr(self.backend, "export_handles_snapshot"):
+                node_lids = [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")]
+                if node_lids:
+                    try:
+                        _atomic_write_json(p2_kv_path, self.backend.export_handles_snapshot(node_lids))
+                    except Exception:
+                        pass
         _emit(
             "m3a_done",
             {
@@ -637,47 +757,15 @@ class FiveModulePyramidMind:
                         stubs.append(sig_line)
             return stubs
 
-        def _extract_aligned_spec_excerpts(target_n: OntologyNodeSpec, max_sections: int = 2) -> List[str]:
-            raw_spec = str(task_spec or "").strip()
-            if not raw_spec:
-                return []
-            chunks = [
-                c.strip()
-                for c in re.split(r"(?m)(?=^\s*(?:\d+\.\s+|Section\s+\d+|DEFINE\s+))", raw_spec)
-                if len(c.strip()) >= 32
-            ]
-            if not chunks:
-                chunks = [c.strip() for c in raw_spec.split("\n\n") if len(c.strip()) >= 32]
-            if not chunks:
-                return []
-            sup_name = (
-                ont_res.nodes[target_n.super_node_id].name
-                if target_n.super_node_id and target_n.super_node_id in ont_res.nodes
-                else ""
-            )
-            query_terms = {
-                tok
-                for tok in re.findall(
-                    r"[a-z0-9_]+",
-                    f"{target_n.name} {sup_name} {target_n.summary} {target_n.signature}".lower(),
+        def _resolve_check_fn(target_n: OntologyNodeSpec, target_nid: str) -> Optional[Callable[..., Tuple[bool, str]]]:
+            cfn = checks_map.get(target_n.name)
+            if cfn is None and (target_n.name == root_name or target_nid == ont_res.root_id):
+                cfn = root_checks_fn
+            if cfn is None:
+                cfn = synthesize_spec_driven_leaf_check(
+                    target_n, task_spec, run_probe_fn=leaf_probe_runner
                 )
-                if len(tok) >= 3
-            }
-            aligned_idxs = set()
-            for sid in getattr(target_n, "aligned_section_ids", []) or []:
-                m_idx = re.search(r"(\d+)$", str(sid))
-                if m_idx:
-                    aligned_idxs.add(int(m_idx.group(1)))
-            scored: List[Tuple[int, int, str]] = []
-            for idx, ch in enumerate(chunks):
-                ch_l = ch.lower()
-                score = sum(3 if target_n.name.lower() in ch_l else 0 for _ in (0,))
-                score += sum(1 for tok in query_terms if tok in ch_l)
-                if idx in aligned_idxs:
-                    score += 2
-                scored.append((score, -idx, f"SpecSection {idx + 1}:\n{ch[:1200]}"))
-            scored.sort(reverse=True)
-            return [item[2] for item in scored[:max_sections]]
+            return cfn
 
         def _run_node_synth_and_verify(target_nid: str) -> NodeVerificationOutcome:
             target_n: OntologyNodeSpec = ont_res.nodes[target_nid]
@@ -693,7 +781,7 @@ class FiveModulePyramidMind:
                     direct_subs.append(cnode)
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
-            spec_excerpts = _extract_aligned_spec_excerpts(target_n, max_sections=2)
+            spec_excerpts = _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
             all_other_syms = [
                 n.name for n in ont_res.nodes.values() if n.name != target_n.name
             ] + [str(s) for s in required_symbols if str(s) != target_n.name]
@@ -709,13 +797,7 @@ class FiveModulePyramidMind:
                 grounding_latent_ids=grounding_latent_ids,
                 extra_forbidden_symbols=all_other_syms,
             )
-            check_fn = checks_map.get(target_n.name)
-            if check_fn is None and (target_n.name == root_name or target_nid == ont_res.root_id):
-                check_fn = root_checks_fn
-            if check_fn is None:
-                check_fn = synthesize_spec_driven_leaf_check(
-                    target_n, task_spec, run_probe_fn=leaf_probe_runner
-                )
+            check_fn = _resolve_check_fn(target_n, target_nid)
             out = self.verifier.verify_and_repair_node(
                 target_n,
                 syn_res.code,
@@ -731,6 +813,7 @@ class FiveModulePyramidMind:
                 one_hop_stubs=one_hop_stubs,
                 extra_context_sections=spec_excerpts,
                 grounding_latent_ids=grounding_latent_ids,
+                extra_forbidden_symbols=all_other_syms,
             )
             node_outcomes[target_nid] = out
             verified_code_by_id[target_nid] = out.code
@@ -747,13 +830,18 @@ class FiveModulePyramidMind:
             return out
 
         resumed_wave_outcomes: Dict[str, NodeVerificationOutcome] = {}
+        resumed_wave_files: Dict[str, Path] = {}
         if resume_from_stage == "waves" and stages_dir is not None and stages_dir.is_dir():
             for w_file in sorted(stages_dir.glob("stage_04_wave_*.json")):
                 try:
                     w_data = json.loads(w_file.read_text(encoding="utf-8"))
                     od = dict(w_data.get("outcome_dict") or {})
-                    if od.get("passed") is True and od.get("node_id"):
-                        resumed_wave_outcomes[str(od["node_id"])] = NodeVerificationOutcome(**od)
+                    if od.get("passed") is not True:
+                        w_file.unlink(missing_ok=True)
+                    elif od.get("node_id"):
+                        nid_str = str(od["node_id"])
+                        resumed_wave_outcomes[nid_str] = NodeVerificationOutcome(**od)
+                        resumed_wave_files[nid_str] = w_file
                 except Exception:
                     continue
 
@@ -798,19 +886,36 @@ class FiveModulePyramidMind:
                 ordered_ids.append(nid)
                 if nid in resumed_wave_outcomes:
                     outcome = resumed_wave_outcomes[nid]
-                    node_outcomes[nid] = outcome
-                    verified_code_by_id[nid] = outcome.code
-                    _emit(
-                        f"node_verified:{node.name}",
-                        {
-                            "node_id": nid,
-                            "passed": outcome.passed,
-                            "repair_rounds_used": outcome.repair_rounds_used,
-                            "focal_3d_escalations": outcome.focal_3d_escalations,
-                            "lines": len(outcome.code.splitlines()),
-                            "resumed": True,
-                        },
-                    )
+                    check_fn = _resolve_check_fn(node, nid)
+                    recheck_ok = True
+                    if check_fn is not None:
+                        deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != nid], verified_code_by_id)
+                        eval_code = (
+                            f"{deps_code.rstrip()}\n\n{outcome.code}"
+                            if str(deps_code or "").strip()
+                            else outcome.code
+                        )
+                        recheck_ok, _ = _invoke_node_checks(check_fn, eval_code, outcome.code)
+                    if not recheck_ok:
+                        if nid in resumed_wave_files:
+                            resumed_wave_files[nid].unlink(missing_ok=True)
+                        resumed_wave_outcomes.pop(nid, None)
+                        outcome = _run_node_synth_and_verify(nid)
+                        _save_wave_checkpoint(w_idx, nid, outcome)
+                    else:
+                        node_outcomes[nid] = outcome
+                        verified_code_by_id[nid] = outcome.code
+                        _emit(
+                            f"node_verified:{node.name}",
+                            {
+                                "node_id": nid,
+                                "passed": outcome.passed,
+                                "repair_rounds_used": outcome.repair_rounds_used,
+                                "focal_3d_escalations": outcome.focal_3d_escalations,
+                                "lines": len(outcome.code.splitlines()),
+                                "resumed": True,
+                            },
+                        )
                 else:
                     outcome = _run_node_synth_and_verify(nid)
                     _save_wave_checkpoint(w_idx, nid, outcome)

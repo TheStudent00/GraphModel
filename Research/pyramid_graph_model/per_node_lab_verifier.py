@@ -210,12 +210,21 @@ def synthesize_spec_driven_leaf_check(
         any(k in node_name.lower() for k in ("compar", "relop"))
         or ("left" in node_sig.lower() and "right" in node_sig.lower() and "op" in node_sig.lower())
     )
+    p0_is_raw_str = "query: str" in node_sig.lower() or "query_str" in node_sig.lower()
+    is_expr_eval_node = (
+        has_cmp_semantics
+        and has_field_lookup
+        and ("eval" in node_name.lower() or "expr" in node_name.lower())
+        and not is_cmp_node
+        and not is_resolve_node
+        and not p0_is_raw_str
+    )
     is_exc_node = (
         getattr(node, "kind", "") == "exception"
         or node_name.endswith(("Error", "Exception"))
     ) and ("valueerror" in spec_l)
 
-    if not (is_lex_node or is_resolve_node or is_cmp_node or is_exc_node):
+    if not (is_lex_node or is_resolve_node or is_cmp_node or is_expr_eval_node or is_exc_node):
         return None
 
     spec_tags = set(re.findall(r'\("([A-Z_]+)",', spec))
@@ -254,6 +263,7 @@ def synthesize_spec_driven_leaf_check(
             "is_lex": is_lex_node,
             "is_resolve": is_resolve_node,
             "is_cmp": is_cmp_node,
+            "is_expr_eval": is_expr_eval_node,
             "is_exc": is_exc_node,
             "spec_tags": sorted(spec_tags),
             "has_dotted_ident": has_dotted_ident,
@@ -313,7 +323,7 @@ try:
                             fails.append(f"Expected STRING tokens 'gold'/'silver' in {{t1!r}}")
                 except Exception as exc:
                     fails.append(f"{{SYM}}(compound_query) raised {{type(exc).__name__}}: {{exc}}")
-                # 2. Paren & != & 0
+                # 2. Paren & != & 0 & bare < / > & NOT
                 checks += 1
                 try:
                     t2 = obj("(a != 0)")
@@ -322,6 +332,17 @@ try:
                         fails.append(f"(a != 0) expected {{exp2!r}}, got {{t2!r}}")
                 except Exception as exc:
                     fails.append(f"{{SYM}}('(a != 0)') raised {{type(exc).__name__}}: {{exc}}")
+                checks += 1
+                try:
+                    t_lt = obj("x < 10 AND y > 0")
+                    for req_tok in (("IDENT", "x"), ("OP", "<"), ("NUMBER", 10), ("AND", "AND"), ("IDENT", "y"), ("OP", ">"), ("NUMBER", 0)):
+                        if req_tok not in t_lt:
+                            fails.append(f"Missing {{req_tok!r}} in bare < / > tokenize {{t_lt!r}}")
+                    t_not = obj("NOT active")
+                    if ("NOT", "NOT") not in t_not or ("IDENT", "active") not in t_not:
+                        fails.append(f"Expected ('NOT', 'NOT') and ('IDENT', 'active') in {{t_not!r}}")
+                except Exception as exc:
+                    fails.append(f"{{SYM}}('x < 10 AND y > 0' / 'NOT active') raised {{type(exc).__name__}}: {{exc}}")
                 # 3. Malformed inputs must raise QuerySyntaxError (ValueError subclass)
                 if CFG["has_syntax_err"]:
                     err_cls = qse if isinstance(qse, type) else ValueError
@@ -401,6 +422,72 @@ try:
                         pass
                     except Exception as exc:
                         fails.append(f"True < 2 raised {{type(exc).__name__}} instead of QueryEvalError")
+        if CFG["is_expr_eval"]:
+            if not callable(obj):
+                fails.append(f"{{SYM}} is not callable")
+            else:
+                sig = inspect.signature(obj)
+                params = list(sig.parameters.values())
+                ann = str(params[0].annotation).lower() if params else ""
+                pname0 = params[0].name.lower() if params else ""
+                def _call_eval(expr_arg, rec_arg, strict_val=True):
+                    if len(params) >= 3:
+                        if params[2].kind == inspect.Parameter.KEYWORD_ONLY:
+                            return obj(expr_arg, rec_arg, strict=strict_val)
+                        return obj(expr_arg, rec_arg, strict_val)
+                    return obj(expr_arg, rec_arg)
+                if "list" in ann or "tokens" in pname0 or "expr" in pname0 or (ann in ("inspect._empty", "<class 'inspect._empty'>") and "str" not in ann and "query" not in pname0):
+                    checks += 4
+                    try:
+                        toks1 = [("NOT", "NOT"), ("BOOL", False), ("AND", "AND"), ("LPAREN", "("), ("IDENT", "user.age"), ("OP", ">="), ("NUMBER", 18), ("OR", "OR"), ("IDENT", "tier"), ("OP", "IN"), ("LBRACKET", "["), ("STRING", "gold"), ("RBRACKET", "]"), ("RPAREN", ")")]
+                        if _call_eval(toks1, {{"user": {{"age": 12}}, "tier": "gold"}}, True) is not True:
+                            fails.append("Expected NOT False AND (user.age >= 18 OR tier IN ['gold']) -> True")
+                    except Exception as exc:
+                        fails.append(f"Compound token-list eval raised {{type(exc).__name__}}: {{exc}}")
+                    try:
+                        toks2 = [("BOOL", True), ("OR", "OR"), ("BOOL", False), ("AND", "AND"), ("BOOL", False)]
+                        if _call_eval(toks2, {{}}, True) is not True:
+                            fails.append("Precedence failure: True OR False AND False must be True (AND > OR)")
+                        toks3 = [("LPAREN", "("), ("BOOL", True), ("OR", "OR"), ("BOOL", False), ("RPAREN", ")"), ("AND", "AND"), ("BOOL", False)]
+                        if _call_eval(toks3, {{}}, True) is not False:
+                            fails.append("Paren precedence failure: (True OR False) AND False must be False")
+                    except Exception as exc:
+                        fails.append(f"Precedence token-list eval raised {{type(exc).__name__}}: {{exc}}")
+                    try:
+                        toks4 = [("IDENT", "flag"), ("OP", "=="), ("NUMBER", 1)]
+                        if _call_eval(toks4, {{"flag": True}}, True) is not False:
+                            fails.append("bool vs int failure: flag == 1 on flag=True must be False")
+                    except Exception as exc:
+                        fails.append(f"bool vs int eval raised {{type(exc).__name__}}: {{exc}}")
+                    if CFG["has_eval_err"]:
+                        qee = ns.get("QueryEvalError", ValueError)
+                        checks += 2
+                        toks_miss = [("IDENT", "missing.x"), ("OP", "=="), ("NUMBER", 1)]
+                        try:
+                            _call_eval(toks_miss, {{}}, True)
+                            fails.append("Missing field missing.x with strict=True did not raise QueryEvalError")
+                        except qee:
+                            pass
+                        except Exception as exc:
+                            fails.append(f"Missing field strict=True raised {{type(exc).__name__}} instead of QueryEvalError")
+                        try:
+                            if _call_eval(toks_miss, {{}}, False) is not False:
+                                fails.append("Missing field missing.x with strict=False must return False")
+                        except Exception as exc:
+                            fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
+                elif "str" in ann:
+                    checks += 3
+                    try:
+                        if _call_eval("NOT false AND (user.age >= 18 OR tier IN ['gold'])", {{"user": {{"age": 12}}, "tier": "gold"}}, True) is not True:
+                            fails.append("Compound string eval failed")
+                        if _call_eval("true OR false AND false", {{}}, True) is not True:
+                            fails.append("String precedence true OR false AND false must be True")
+                        if _call_eval("(true OR false) AND false", {{}}, True) is not False:
+                            fails.append("String paren precedence (true OR false) AND false must be False")
+                    except Exception as exc:
+                        fails.append(f"String expr eval raised {{type(exc).__name__}}: {{exc}}")
+                else:
+                    checks += 1
         passed_cnt = max(0, checks - len(fails))
         ok = (len(fails) == 0 and checks > 0)
         rep = f"{{passed_cnt}}/{{checks}} PASS" if ok else f"{{passed_cnt}}/{{checks}} PASS: " + "; ".join(fails[:5])
@@ -484,6 +571,7 @@ class PerNodeLabVerifier:
         one_hop_stubs: Sequence[str] = (),
         extra_context_sections: Sequence[str] = (),
         grounding_latent_ids: Sequence[str] = (),
+        extra_forbidden_symbols: Sequence[str] = (),
         max_repair_rounds: int = 3,
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
@@ -653,6 +741,17 @@ class PerNodeLabVerifier:
                 if any(tok in ln for tok in ("expected_io(", "AssertionError", "Error", "PASS:", "FAIL", "Missing ", "Expected "))
             ][:8]
             ce_trace = "\n".join(ce_lines) or bounded_report[:300]
+            concrete_lab_evidence = f"ConcreteLabAssertionFailure ({node.name}): {ce_trace}"
+
+            def _record_failure_witness_on_header() -> None:
+                if node.node_id in bridge.circuit.headers:
+                    hdr_meta = bridge.circuit.headers[node.node_id].metadata
+                    fw_list = list(hdr_meta.get("failure_witnesses") or [])
+                    if ce_trace not in fw_list:
+                        fw_list.append(ce_trace)
+                    hdr_meta["failure_witnesses"] = fw_list[-4:]
+
+            _record_failure_witness_on_header()
 
             diag: Optional[NodeFailureDiagnosis] = None
             if node.node_id in m3a_engine._nodes:
@@ -684,7 +783,7 @@ class PerNodeLabVerifier:
                 negative_constraints.append(
                     {
                         "id": diag.negative_constraint_id,
-                        "constraint": f"{diag.root_cause} | {diag.co_node_contract_alignment}",
+                        "constraint": f"LabMismatch: {ce_trace} | {diag.root_cause} | {diag.co_node_contract_alignment}",
                         "certainty_u": 0.9,
                     }
                 )
@@ -700,6 +799,7 @@ class PerNodeLabVerifier:
                 diagnoses=diagnoses_list,
                 verdict_note=bounded_report[:200],
             )
+            _record_failure_witness_on_header()
 
             hit_copy_inertia = len(seen_shas) >= 2 and seen_shas[-1] == seen_shas[-2]
             if repair_rounds_used == 1 and not hit_copy_inertia:
@@ -714,6 +814,7 @@ class PerNodeLabVerifier:
                     extra_context_sections=extra_context_sections,
                     failure_witnesses=[ce_trace],
                     grounding_latent_ids=grounding_latent_ids,
+                    extra_forbidden_symbols=extra_forbidden_symbols,
                 )
                 cand_code = syn_res.code
                 spliced, _, _ = splice_ast_planplan_node_replacements(current_node_code, cand_code)
@@ -739,7 +840,10 @@ class PerNodeLabVerifier:
                     seen_shas.append(next_sha)
 
             if repair_rounds_used >= 2 or hit_copy_inertia:
-                ev_items: List[str] = [ce_trace]
+                ev_items: List[str] = [concrete_lab_evidence]
+                for sec_ctx in list(extra_context_sections)[:1]:
+                    if str(sec_ctx or "").strip():
+                        ev_items.append(str(sec_ctx).strip())
                 if diag is not None:
                     ev_items.append(f"M3ADiagnosis: {diag.root_cause}; {diag.co_node_contract_alignment}")
                 for cp in callable_profiles[:3]:
