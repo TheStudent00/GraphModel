@@ -907,6 +907,19 @@ class M3BTodoDepthPyramid:
                 if not st or st.startswith("#") or st.startswith(("def ", "async def ", "class ", "@", '"""', "'''")):
                     continue
                 target_linenos.append(idx)
+            if len(target_linenos) > 18:
+                def _line_priority(ln_num: int):
+                    st = src_lines[ln_num - 1].strip()
+                    score = 0
+                    if any(k in st for k in ("return", "raise", "if ", "elif ", "while ", "for ", "assert ")):
+                        score += 4
+                    if any(op in st for op in ("==", "!=", "<=", ">=", "+", "-", "*", "/", "%", "<", ">", "[", "(")):
+                        score += 3
+                    if "." in st or " and " in st or " or " in st or " not " in st:
+                        score += 1
+                    return (score, -ln_num)
+                top_lines = sorted(target_linenos, key=_line_priority, reverse=True)[:18]
+                target_linenos = sorted(top_lines)
 
         if not target_linenos:
             return FocalLineDebugResult(
