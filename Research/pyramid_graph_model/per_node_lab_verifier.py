@@ -291,7 +291,7 @@ try:
                 # 1. Edge-case compound expression with dotted ident, >=, negative int, IN list, quotes, bool
                 checks += 1
                 try:
-                    q1 = "user.age >= -5 AND active == true OR tier IN ['gold', \\"silver\\"]"
+                    q1 = 'user.age >= -5 AND active == true OR tier IN [' + chr(39) + 'gold' + chr(39) + ', "silver"]'
                     t1 = obj(q1)
                     if not isinstance(t1, list):
                         fails.append(f"Expected list from {{SYM}}, got {{type(t1).__name__}}")
