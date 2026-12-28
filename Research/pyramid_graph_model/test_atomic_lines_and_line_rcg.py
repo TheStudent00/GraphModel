@@ -71,6 +71,9 @@ class _MockM4Toolset:
             },
         )
 
+    def revise_beliefs(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+        return {"status": "falsified"}
+
 
 class AtomicLineNormalizerTests(unittest.TestCase):
     def test_nested_calls_unfolding_and_idempotence(self) -> None:
