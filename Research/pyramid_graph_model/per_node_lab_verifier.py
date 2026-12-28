@@ -213,6 +213,8 @@ class PerNodeLabVerifier:
         m4_lab_toolset: Any,
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         direct_sub_nodes: Sequence[Any] = (),
+        one_hop_stubs: Sequence[str] = (),
+        grounding_latent_ids: Sequence[str] = (),
         max_repair_rounds: int = 3,
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
@@ -400,7 +402,9 @@ class PerNodeLabVerifier:
                     m4_lab_toolset=m4_lab_toolset,
                     worked_examples=worked_examples,
                     direct_sub_nodes=direct_sub_nodes,
+                    one_hop_stubs=one_hop_stubs,
                     failure_witnesses=[ce_trace],
+                    grounding_latent_ids=grounding_latent_ids,
                 )
                 cand_code = syn_res.code
                 spliced, _, _ = splice_ast_planplan_node_replacements(current_node_code, cand_code)
@@ -427,6 +431,7 @@ class PerNodeLabVerifier:
                     ev_items,
                     backend,
                     bridge,
+                    grounding_latent_ids=grounding_latent_ids,
                 )
                 focal_3d_escalations += 1
                 current_node_code = focal_res.repaired_code

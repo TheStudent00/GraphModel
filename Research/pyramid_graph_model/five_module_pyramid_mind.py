@@ -43,7 +43,10 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     TwoPassOntologyResult,
     sanitize_planplan_text,
 )
-from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+    MAX_ISOLATED_NODE_LINES,
+    M3BTodoDepthPyramid,
+)
 from Research.pyramid_graph_model.per_node_lab_verifier import (
     NodeVerificationOutcome,
     PerNodeLabVerifier,
@@ -73,8 +76,34 @@ class FiveModuleMindResult:
     assembled_code: str
     root_verified: bool
     monolithic_debug_calls: int
-    m5_package: M5DeliveryPackage
+    m5_package: Optional[M5DeliveryPackage]
     m2_output_dispatch: Dict[str, Any] = field(default_factory=dict)
+
+
+def _extract_ast_signature_stubs(code_str: str) -> Dict[str, str]:
+    """Extract exact verified `def`/`class` signature headers from an AST-valid code block."""
+    stubs: Dict[str, str] = {}
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return stubs
+    for stmt in tree.body:
+        if isinstance(stmt, ast.FunctionDef):
+            ret = f" -> {ast.unparse(stmt.returns)}" if stmt.returns is not None else ""
+            stubs[stmt.name] = f"def {stmt.name}({ast.unparse(stmt.args)}){ret}:"
+        elif isinstance(stmt, ast.AsyncFunctionDef):
+            ret = f" -> {ast.unparse(stmt.returns)}" if stmt.returns is not None else ""
+            stubs[stmt.name] = f"async def {stmt.name}({ast.unparse(stmt.args)}){ret}:"
+        elif isinstance(stmt, ast.ClassDef):
+            bases = ", ".join(ast.unparse(b) for b in stmt.bases)
+            stubs[stmt.name] = f"class {stmt.name}({bases}): pass" if bases else f"class {stmt.name}: pass"
+    return stubs
+
+
+def _latent_id_of(handle: Any) -> str:
+    if isinstance(handle, dict):
+        return str(handle.get("latent_id") or handle.get("id") or "")
+    return str(getattr(handle, "latent_id", None) or getattr(handle, "id", None) or "")
 
 
 def _assemble_bottom_up_code(
@@ -216,19 +245,34 @@ class FiveModulePyramidMind:
         root_checks_fn: Optional[Callable[..., Any]] = None,
         worked_examples_by_symbol: Optional[Dict[str, Sequence[Dict[str, Any]]]] = None,
         planplan_out_dir: Optional[str | Path] = None,
+        progress_callback: Optional[Callable[[str, Dict[str, Any]], None]] = None,
+        allow_partial_delivery: bool = False,
     ) -> FiveModuleMindResult:
         """Execute full `M1 -> M2 -> M3A -> [M3B <-> M4 bottom-up waves] -> M5` pipeline."""
         checks_map = dict(node_checks_map or {})
         examples_map = dict(worked_examples_by_symbol or {})
 
+        def _emit(stage: str, payload: Dict[str, Any]) -> None:
+            if progress_callback is not None:
+                progress_callback(stage, payload)
+
         # 1. M1 Input Analysis
         m1_res = self.m1.analyze(task_spec, self.backend, self.bridge)
+        svc_pyr = m1_res["core_results"]["service"]
+        m1_apex_id = _latent_id_of(getattr(svc_pyr, "apex_handle", None))
+        m1_leaf_ids = [
+            _latent_id_of(lh)
+            for lh in (getattr(svc_pyr, "leaf_handles", None) or [])
+            if _latent_id_of(lh)
+        ]
+        grounding_latent_ids = [lid for lid in [m1_apex_id, *m1_leaf_ids[:2]] if lid]
+        _emit("m1_done", {"apex_latent_id": m1_apex_id, "leaf_count": len(m1_leaf_ids)})
 
         # 2. M2 Operations Coordinator (coder_liaison + lab_liaison, hidden ETA gated)
         m2_dispatch = self.m2.plan_and_dispatch(m1_res, ["coder_liaison", "lab_liaison"], self.backend)
+        _emit("m2_done", {"chronology_gate_g": m2_dispatch.get("chronology_gate_g")})
 
         # 3. M3A Two-Pass Ontology Pyramid
-        svc_pyr = m1_res["core_results"]["service"]
         ont_res = self.m3a.run(
             task_name=root_name,
             spec_text=task_spec,
@@ -236,12 +280,32 @@ class FiveModulePyramidMind:
             m1_pyramid_input=svc_pyr,
             planplan_dir=planplan_out_dir,
         )
+        _emit(
+            "m3a_done",
+            {
+                "final_total_nodes": ont_res.stats.final_total_nodes,
+                "final_leaf_nodes": ont_res.stats.final_leaf_nodes,
+                "waves": len(ont_res.waves_bottom_up),
+            },
+        )
 
         # 4. Bottom-Up Wave Synthesis (`M3B`) & Per-Node Verification (`PerNodeLabVerifier`)
         node_outcomes: Dict[str, NodeVerificationOutcome] = {}
         verified_code_by_id: Dict[str, str] = {}
         ordered_ids: List[str] = []
         monolithic_debug_calls = 0
+
+        def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
+            stubs: List[str] = []
+            seen_s: Set[str] = set()
+            for prior_id in ordered_ids:
+                if prior_id == exclude_nid:
+                    continue
+                for sig_line in _extract_ast_signature_stubs(verified_code_by_id.get(prior_id, "")).values():
+                    if sig_line not in seen_s:
+                        seen_s.add(sig_line)
+                        stubs.append(sig_line)
+            return stubs
 
         for wave in ont_res.waves_bottom_up:
             for nid in wave:
@@ -257,7 +321,16 @@ class FiveModulePyramidMind:
 
                 ordered_ids.append(nid)
                 deps_code = _assemble_bottom_up_code(ordered_ids[:-1], verified_code_by_id)
-                direct_subs = [ont_res.nodes[cid] for cid in node.sub_node_ids if cid in ont_res.nodes]
+                direct_subs: List[OntologyNodeSpec] = []
+                for cid in node.sub_node_ids:
+                    if cid in ont_res.nodes:
+                        cnode = ont_res.nodes[cid]
+                        if cid in verified_code_by_id:
+                            c_stubs = _extract_ast_signature_stubs(verified_code_by_id[cid])
+                            if cnode.name in c_stubs:
+                                cnode.signature = c_stubs[cnode.name]
+                        direct_subs.append(cnode)
+                one_hop_stubs = _collect_one_hop_stubs(nid)
                 node_examples = examples_map.get(node.name)
 
                 syn_res = self.m3b.synthesize_node(
@@ -267,6 +340,8 @@ class FiveModulePyramidMind:
                     m4_lab_toolset=self.m4_lab,
                     worked_examples=node_examples,
                     direct_sub_nodes=direct_subs,
+                    one_hop_stubs=one_hop_stubs,
+                    grounding_latent_ids=grounding_latent_ids,
                 )
 
                 check_fn = checks_map.get(node.name)
@@ -285,28 +360,124 @@ class FiveModulePyramidMind:
                     m4_lab_toolset=self.m4_lab,
                     worked_examples=node_examples,
                     direct_sub_nodes=direct_subs,
+                    one_hop_stubs=one_hop_stubs,
+                    grounding_latent_ids=grounding_latent_ids,
                 )
                 node_outcomes[nid] = outcome
                 verified_code_by_id[nid] = outcome.code
+                _emit(
+                    f"node_verified:{node.name}",
+                    {
+                        "node_id": nid,
+                        "passed": outcome.passed,
+                        "repair_rounds_used": outcome.repair_rounds_used,
+                        "focal_3d_escalations": outcome.focal_3d_escalations,
+                        "lines": len(outcome.code.splitlines()),
+                    },
+                )
 
         assembled_code = _assemble_bottom_up_code(ordered_ids, verified_code_by_id)
 
         root_verified = all(o.passed for o in node_outcomes.values())
-        if root_checks_fn is not None and root_verified:
-            r_ok, _ = root_checks_fn(assembled_code)
+        r_report = ""
+        if root_checks_fn is not None and (root_verified or allow_partial_delivery):
+            r_ok, r_report = root_checks_fn(assembled_code)
             root_verified = bool(r_ok)
+        _emit("root_check", {"root_verified": bool(root_verified), "round": 0, "report": str(r_report)[:400]})
+
+        # Localized surgical per-node repair loop (<= 3 rounds, strictly isolated 20-40 line nodes).
+        if root_checks_fn is not None and not root_verified and ordered_ids:
+            repaired_nids_seen: List[str] = []
+            for loc_round in range(1, 4):
+                cand_names = [ont_res.nodes[x].name for x in ordered_ids]
+                implicated = self.m4_lab.localize_failing_symbols(
+                    assembled_code,
+                    r_report,
+                    candidate_symbols=cand_names,
+                    worked_examples_map=examples_map or None,
+                )
+                target_nid = ""
+                for sym in implicated:
+                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == sym]
+                    if matched and matched[0] not in repaired_nids_seen:
+                        target_nid = matched[0]
+                        break
+                if not target_nid and implicated:
+                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == implicated[0]]
+                    if matched:
+                        target_nid = matched[0]
+                if not target_nid:
+                    target_nid = ordered_ids[-1]
+                repaired_nids_seen.append(target_nid)
+
+                target_node = ont_res.nodes[target_nid]
+                target_code = verified_code_by_id.get(target_nid, "")
+                assert len(target_code.splitlines()) <= MAX_ISOLATED_NODE_LINES, (
+                    f"Localized repair refused: {target_node.name} has {len(target_code.splitlines())} lines"
+                )
+                other_ids = [x for x in ordered_ids if x != target_nid]
+                other_deps_code = _assemble_bottom_up_code(other_ids, verified_code_by_id)
+                target_subs = [ont_res.nodes[cid] for cid in target_node.sub_node_ids if cid in ont_res.nodes]
+                target_stubs = _collect_one_hop_stubs(target_nid)
+
+                def _localized_node_check(_eval_code: str, cand_isolated_code: str) -> Any:
+                    patched = {**verified_code_by_id, target_nid: cand_isolated_code}
+                    spliced_full = _assemble_bottom_up_code(ordered_ids, patched)
+                    return root_checks_fn(spliced_full)
+
+                loc_outcome = self.verifier.verify_and_repair_node(
+                    target_node,
+                    target_code,
+                    other_deps_code,
+                    _localized_node_check,
+                    backend=self.backend,
+                    bridge=self.bridge,
+                    m3a_engine=self.m3a,
+                    m3b_engine=self.m3b,
+                    m4_lab_toolset=self.m4_lab,
+                    worked_examples=examples_map.get(target_node.name),
+                    direct_sub_nodes=target_subs,
+                    one_hop_stubs=target_stubs,
+                    grounding_latent_ids=grounding_latent_ids,
+                    max_repair_rounds=2,
+                )
+                prior = node_outcomes.get(target_nid)
+                if prior is not None:
+                    loc_outcome.repair_rounds_used += prior.repair_rounds_used
+                    loc_outcome.focal_3d_escalations += prior.focal_3d_escalations
+                    loc_outcome.copy_inertia_strikes += prior.copy_inertia_strikes
+                node_outcomes[target_nid] = loc_outcome
+                verified_code_by_id[target_nid] = loc_outcome.code
+                assembled_code = _assemble_bottom_up_code(ordered_ids, verified_code_by_id)
+                r_ok, r_report = root_checks_fn(assembled_code)
+                root_verified = bool(r_ok)
+                _emit(
+                    "root_check",
+                    {
+                        "root_verified": bool(root_verified),
+                        "round": loc_round,
+                        "repaired_node": target_node.name,
+                        "report": str(r_report)[:400],
+                    },
+                )
+                if root_verified:
+                    break
 
         # 5. Root-Gated M5 Final Delivery (plus M2 output_liaison wake)
         m2_out_dispatch = self.m2.plan_and_dispatch(m1_res, ["output_liaison"], self.backend) if root_verified else {}
-        m5_pkg = self.m5.deliver(
-            root_name=root_name,
-            assembled_code=assembled_code,
-            required_symbols=required_symbols,
-            root_verified=root_verified,
-            monolithic_debug_calls=monolithic_debug_calls,
-            backend=self.backend,
-            node_outcomes=node_outcomes,
-        )
+        if not root_verified and allow_partial_delivery:
+            m5_pkg = None
+        else:
+            m5_pkg = self.m5.deliver(
+                root_name=root_name,
+                assembled_code=assembled_code,
+                required_symbols=required_symbols,
+                root_verified=root_verified,
+                monolithic_debug_calls=monolithic_debug_calls,
+                backend=self.backend,
+                node_outcomes=node_outcomes,
+            )
+        _emit("m5_done", {"root_verified": bool(root_verified), "delivered": m5_pkg is not None})
 
         return FiveModuleMindResult(
             m1_result=m1_res,

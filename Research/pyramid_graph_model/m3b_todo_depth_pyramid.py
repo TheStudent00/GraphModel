@@ -299,6 +299,60 @@ def _extract_subnode_name_and_sig(item: Any) -> Tuple[str, str]:
     return txt, f"def {txt}(...):"
 
 
+def _extract_defined_names(code_str: str) -> Set[str]:
+    names: Set[str] = set()
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return names
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(stmt.name)
+    return names
+
+
+def _prune_redefined_dependencies(code_str: str, target_name: str, forbidden_defs: Set[str]) -> str:
+    """Strip duplicate top-level def/class blocks for already-verified dependencies, preserving imports and target."""
+    if not code_str.strip() or not forbidden_defs:
+        return code_str
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return code_str
+
+    drop_ranges: List[Tuple[int, int]] = []
+    for stmt in tree.body:
+        if (
+            isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and stmt.name in forbidden_defs
+            and stmt.name != target_name
+        ):
+            start_ln = int(stmt.lineno)
+            decs = getattr(stmt, "decorator_list", None) or []
+            if decs:
+                start_ln = min(start_ln, *(int(d.lineno) for d in decs))
+            end_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+            drop_ranges.append((start_ln, end_ln))
+
+    if not drop_ranges:
+        return code_str
+
+    lines = code_str.splitlines()
+    kept: List[str] = []
+    for idx, ln in enumerate(lines, start=1):
+        if any(s <= idx <= e for s, e in drop_ranges):
+            continue
+        kept.append(ln)
+    pruned = "\n".join(kept).strip()
+    if not pruned:
+        return code_str
+    try:
+        ast.parse(pruned)
+        return pruned + ("\n" if code_str.endswith("\n") else "")
+    except SyntaxError:
+        return code_str
+
+
 class M3BTodoDepthPyramid:
     """Symmetry-matched Pyramid code implementation & Focal-Line 3D debug engine."""
 
@@ -420,6 +474,7 @@ class M3BTodoDepthPyramid:
         one_hop_stubs: Sequence[str] = (),
         extra_context_sections: Sequence[str] = (),
         failure_witnesses: Sequence[str] = (),
+        grounding_latent_ids: Sequence[str] = (),
         max_todo_depth: int = 3,
         temperature: float = 0.0,
     ) -> M3BSynthesisResult:
@@ -475,13 +530,75 @@ class M3BTodoDepthPyramid:
                 damped_sections.append(sec_txt)
 
         # ---- Way DOWN (`1 -> 2 -> 4` ToDo Logical Indentation Depth) ----
-        cond_ids = [apex_id] + surviving_ev_ids
+        node_lid = str(getattr(node, "latent_id", "") or "").strip()
+        extra_grounding: List[str] = []
+        if node_lid:
+            latent_gains.setdefault(node_lid, 1.2)
+            extra_grounding.append(node_lid)
+        for glid in list(grounding_latent_ids)[:3]:
+            g_str = str(glid or "").strip()
+            if g_str:
+                latent_gains.setdefault(g_str, 1.0)
+                if g_str not in extra_grounding:
+                    extra_grounding.append(g_str)
+
+        cond_ids: List[str] = []
+        for cid in [apex_id] + extra_grounding + surviving_ev_ids:
+            if cid and cid not in cond_ids:
+                cond_ids.append(cid)
+
+        forbidden_defs: Set[str] = set()
+        for sub in direct_sub_nodes:
+            snm, _ = _extract_subnode_name_and_sig(sub)
+            if snm:
+                forbidden_defs.add(snm)
+        for stub in one_hop_stubs:
+            snm, _ = _extract_subnode_name_and_sig(stub)
+            if snm:
+                forbidden_defs.add(snm)
+            forbidden_defs.update(_extract_defined_names(str(stub)))
+        forbidden_defs.discard(node.name)
+
+        node_kind = str(getattr(node, "kind", "") or getattr(node, "designation", "function")).lower()
+        node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", ""))
+        node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", ""))
+        is_exc_node = (
+            node_kind == "exception"
+            or "valueerror" in node_sig.lower()
+            or "exception subclass" in node_sum.lower()
+            or "issubclass" in node_sum.lower()
+        )
+        if is_exc_node:
+            role_guidance = (
+                f"Target is an exception class. Emit ONLY `class {node.name}(ValueError): pass` "
+                "(<= 4 lines, zero ToDo needed)."
+            )
+        else:
+            role_guidance = (
+                f"Emit ONLY the single target `{node.name}` (15-45 lines max; include only needed stdlib "
+                "imports such as `from typing import Any, Dict, List, Optional, Tuple`; NEVER re-define "
+                "already-verified sub_nodes or co-node stubs — CALL them directly by their exact signatures!)."
+            )
+        stubs_block = ""
+        if one_hop_stubs:
+            stubs_block = "available_verified_signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
+        witness_block = ""
+        if failure_witnesses:
+            witness_block = "failure_witnesses_to_fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
+
+        eff_temp = float(temperature)
+        if failure_witnesses and eff_temp == 0.0:
+            eff_temp = 0.2
+
         step0_prompt = (
             f"node_name: {node.name}\n"
-            f"signature: {getattr(node, 'signature', '') or getattr(node, 'contract_signature', '')}\n"
-            f"summary: {getattr(node, 'summary', '') or getattr(node, 'definition', '')}\n"
+            f"signature: {node_sig}\n"
+            f"summary: {node_sum}\n"
+            f"{stubs_block}"
+            f"{witness_block}"
             f"section_0:\n{section_0}\n"
-            "Emit Depth-1 Python skeleton with triple-quoted `ToDo:` contracts for branches."
+            f"{role_guidance}\n"
+            "Emit AST-valid Depth-1 Python (using triple-quoted `ToDo:` contracts for complex branches if needed)."
         )
         if self.code_generator_hook is not None:
             raw_skel = self.code_generator_hook(
@@ -490,24 +607,28 @@ class M3BTodoDepthPyramid:
                 latent_ids=cond_ids,
                 latent_gains=latent_gains,
                 prompt=step0_prompt,
-                temperature=temperature,
+                temperature=eff_temp,
                 amplified_sections=amplified_sections,
             )
         else:
             gen0 = _call_generate(
                 backend,
-                system="M3B Depth-1 outer skeleton generator. Emit AST-valid Python with ToDo: branch slots.",
+                system=(
+                    "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports), "
+                    "never duplicate already-verified helper definitions."
+                ),
                 latent_ids=cond_ids,
                 prompt=step0_prompt,
                 max_tokens=1024,
                 latent_gains=latent_gains,
                 ast_grammar_mode=True,
                 required_symbols=[node.name],
-                temperature=temperature,
+                temperature=eff_temp,
             )
             raw_skel = str(gen0.get("text", ""))
 
-        current_code = sync_todo_return_placeholders(_strip_code_fences(raw_skel))
+        stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
+        current_code = sync_todo_return_placeholders(stripped_skel)
         downward_slot_lids: List[str] = []
         mechanical_solved_slots: List[str] = []
         rounds_used = 0
@@ -579,26 +700,26 @@ class M3BTodoDepthPyramid:
                             stage="todo_slot",
                             node=node,
                             slot=live_slot,
-                            latent_ids=[slot_lid] + surviving_ev_ids,
+                            latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
                             latent_gains=slot_gains,
                             prompt=slot_prompt,
-                            temperature=temperature,
+                            temperature=eff_temp,
                             amplified_sections=amplified_sections,
                         )
                     else:
                         gen_slot = _call_generate(
                             backend,
                             system="M3B isolated ToDo slot completion. Emit ONLY replacement statements for the slot.",
-                            latent_ids=[slot_lid] + surviving_ev_ids,
+                            latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
                             prompt=slot_prompt,
                             max_tokens=512,
                             latent_gains=slot_gains,
                             ast_grammar_mode=True,
-                            temperature=temperature,
+                            temperature=eff_temp,
                         )
                         slot_snippet = str(gen_slot.get("text", ""))
 
-                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, slot_snippet or "")
+                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, _strip_code_fences(slot_snippet or ""))
                 if spliced is not None:
                     current_code = sync_todo_return_placeholders(spliced)
 
@@ -625,22 +746,24 @@ class M3BTodoDepthPyramid:
                         latent_gains=latent_gains,
                         prompt=repair_prompt,
                         bypassed_sub_nodes=bypassed,
-                        temperature=temperature,
+                        temperature=eff_temp,
                     )
                 else:
                     gen_rep = _call_generate(
                         backend,
-                        system="M3B composer delegation repair. Call every direct sub_node signature.",
+                        system="M3B composer delegation repair. Call every direct sub_node signature without redefining them.",
                         latent_ids=cond_ids,
                         prompt=repair_prompt,
                         max_tokens=1024,
                         latent_gains=latent_gains,
                         ast_grammar_mode=True,
                         required_symbols=[node.name] + bypassed,
-                        temperature=temperature,
+                        temperature=eff_temp,
                     )
                     repaired = str(gen_rep.get("text", ""))
-                cand_rep = sync_todo_return_placeholders(_strip_code_fences(repaired))
+                cand_rep = sync_todo_return_placeholders(
+                    _prune_redefined_dependencies(_strip_code_fences(repaired), node.name, forbidden_defs)
+                )
                 try:
                     ast.parse(cand_rep)
                     current_code = cand_rep
@@ -685,6 +808,7 @@ class M3BTodoDepthPyramid:
         *,
         executed_lines: Optional[Sequence[int]] = None,
         line_delta_hook: Optional[Callable[..., str]] = None,
+        grounding_latent_ids: Sequence[str] = (),
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         del bridge  # available for extension; circuit telemetry enters via evidence_items
@@ -789,6 +913,11 @@ class M3BTodoDepthPyramid:
         row_handles = _call_mix_batch(backend, collapse_ops)
 
         # 5. Evaluate NO_OP vs REPLACE_LINE per focal line.
+        extra_grounding: List[str] = []
+        for nid in ([getattr(node, "latent_id", "")] + list(grounding_latent_ids)[:2]):
+            nid_s = str(nid or "").strip()
+            if nid_s and nid_s not in extra_grounding:
+                extra_grounding.append(nid_s)
         active_delta_hook = line_delta_hook if line_delta_hook is not None else self.line_delta_hook
         candidate_edits: Dict[int, Tuple[str, Any]] = {}
         noop_linenos: List[int] = []
@@ -807,16 +936,20 @@ class M3BTodoDepthPyramid:
                     )
                 ).strip()
             else:
+                gen_lids = [row_lid, base_id] + [nid for nid in extra_grounding if nid not in (row_lid, base_id)]
+                gen_gains: Dict[str, float] = {row_lid: 1.4, base_id: 0.8}
+                for nid in extra_grounding:
+                    gen_gains.setdefault(nid, 1.0)
                 gen = _call_generate(
                     backend,
                     system="Focal-Line 3D Inspector. Reply NO_OP if innocent, or REPLACE_LINE: <new_line> if guilty.",
-                    latent_ids=[row_lid, base_id],
+                    latent_ids=gen_lids,
                     prompt=(
                         f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
                         f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:6])
                     ),
                     max_tokens=160,
-                    latent_gains={row_lid: 1.4, base_id: 0.8},
+                    latent_gains=gen_gains,
                     ast_grammar_mode=False,
                     temperature=0.0,
                 )
@@ -825,8 +958,13 @@ class M3BTodoDepthPyramid:
             if not verdict or verdict.upper().startswith("NO_OP"):
                 noop_linenos.append(ln)
             else:
-                rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", verdict, flags=re.IGNORECASE).rstrip("\n")
-                candidate_edits[ln] = (rep_line, row_h)
+                cleaned_v = _strip_code_fences(verdict).strip()
+                rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", cleaned_v, flags=re.IGNORECASE)
+                rep_lines = rep_line.splitlines()
+                rep_first = rep_lines[0].rstrip("\r\n") if rep_lines else ""
+                if rep_first.startswith("`") and rep_first.endswith("`") and len(rep_first) >= 2:
+                    rep_first = rep_first[1:-1]
+                candidate_edits[ln] = (rep_first, row_h)
 
         # 6. Coupled-line upward + downward reconciliation across non-NO_OP handles.
         changed_linenos = sorted(candidate_edits.keys())
@@ -875,6 +1013,52 @@ class M3BTodoDepthPyramid:
             ast.parse(repaired_code)
         except SyntaxError:
             ast_valid = False
+            # Revert invalid single-line syntax edits cleanly if a multi-line header/block was mangled.
+            if changed_linenos:
+                try:
+                    ast.parse(buggy_code)
+                    orig_parseable = True
+                except SyntaxError:
+                    orig_parseable = False
+                if orig_parseable:
+                    fixed = False
+                    for drop_ln in changed_linenos:
+                        trial_lines = list(out_lines)
+                        trial_lines[drop_ln - 1] = src_lines[drop_ln - 1]
+                        trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                        try:
+                            ast.parse(trial_code)
+                            out_lines = trial_lines
+                            repaired_code = trial_code
+                            changed_linenos = [x for x in changed_linenos if x != drop_ln]
+                            noop_linenos = sorted(noop_linenos + [drop_ln])
+                            ast_valid = True
+                            fixed = True
+                            break
+                        except SyntaxError:
+                            continue
+                    if not fixed:
+                        safe_lines = list(src_lines)
+                        kept_changes: List[int] = []
+                        reverted_changes: List[int] = []
+                        for ln in changed_linenos:
+                            cand_lines = list(safe_lines)
+                            cand_lines[ln - 1] = out_lines[ln - 1]
+                            try:
+                                ast.parse("\n".join(cand_lines) + ("\n" if buggy_code.endswith("\n") else ""))
+                                safe_lines = cand_lines
+                                kept_changes.append(ln)
+                            except SyntaxError:
+                                reverted_changes.append(ln)
+                        out_lines = safe_lines
+                        changed_linenos = kept_changes
+                        noop_linenos = sorted(noop_linenos + reverted_changes)
+                        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                        try:
+                            ast.parse(repaired_code)
+                            ast_valid = True
+                        except SyntaxError:
+                            ast_valid = False
 
         return FocalLineDebugResult(
             repaired_code=repaired_code,
