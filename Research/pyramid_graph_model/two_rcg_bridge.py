@@ -695,7 +695,12 @@ class TwoRCGBridge:
                 continue
             vhdr = self.vault.headers[nid]
             chdr = self.circuit.headers.get(nid)
-            v_rung0 = bool(vhdr.verified_rung0 or (chdr is not None and chdr.is_sacred_rung0))
+            v_rung0 = bool(
+                getattr(vhdr, "verified_rung0", False)
+                or float(getattr(vhdr, "certainty_u", 0.0)) >= 0.95
+                or getattr(vhdr, "rung_band", 3) == 0
+                or (chdr is not None and chdr.is_sacred_rung0)
+            )
             ma_cert = evaluate_multi_axis_input_certainty(
                 "callable_profile" if v_rung0 else "partial_sub_node",
                 source_node_id=nid,

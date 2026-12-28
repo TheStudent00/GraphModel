@@ -246,7 +246,7 @@ def evaluate_multi_axis_input_certainty(
         directive = "Mandatory ground truth -- must satisfy; overrides lower-certainty hypotheses"
     elif direct_tier == "SOLVER_REFUTED":
         composite_u = max(0.90, direct_u)
-        directive = "Proven dead-end refutation -- do not repeat this pattern"
+        directive = "Proven invalidated refutation -- do not repeat this pattern"
     elif assoc_tier == "1-HOP_VERIFIED_PREMISE" and direct_tier != "UNVERIFIED_HYPOTHESIS":
         composite_u = round(0.55 * direct_u + 0.45 * assoc_u, 4)
         directive = "Verified neighbor contract -- align types and behavior"
