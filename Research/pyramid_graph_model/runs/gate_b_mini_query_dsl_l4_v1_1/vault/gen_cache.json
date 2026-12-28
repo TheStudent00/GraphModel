@@ -232,5 +232,21 @@
       ]
     ],
     "elapsed_ms": 31443.03
+  },
+  "ba10f8ad1e7359a74633b21df141996ef199a82279f9c2425c22bf8d4b5f5be5": {
+    "text": "```yaml\nroot_id: mini_query_dsl\nrequired_symbols:\n  - QuerySyntaxError\n  - QueryEvalError\n  - tokenize_query\n  - evaluate_query\ndraft_node_names:\n  - mini_query_dsl\n  - QuerySyntaxError\n  - QueryEvalError\n  - tokenize_query\n  - evaluate_query\n  - parse_tokens\n  - handle_special_cases\n  - validate_tokens\n  - finalize_tokens\n  - field_value_resolver\n  - recursive_expression_evaluator\n  - handle_comparison\n  - handle_logical_operation\nmerge_groups:\n  - nodes: ['parse_tokens', 'handle_special_cases', 'validate_tokens', 'finalize_tokens']\n    description: Token processing and validation\n  - nodes: ['field_value_resolver', 'recursive_expression_evaluator', 'handle_comparison', 'handle_logical_operation']\n    description: Expression evaluation\nconode_contracts:\n  - node: mini_query_dsl\n    inputs:\n      - query: str\n      - record: dict\n      - strict: bool\n    outputs:\n      - result: bool\n  - node: QuerySyntaxError\n    inputs:\n      - message: str\n    outputs:\n      - exception: QuerySyntaxError\n  - node: QueryEvalError\n    inputs:\n      - message: str\n    outputs:\n      - exception: QueryEvalError\n  - node: tokenize_query\n    inputs:\n      - query: str\n    outputs:\n      - tokens: list\n  - node: evaluate_query\n    inputs:\n      - tokens: list\n      - record: dict\n      - strict: bool\n    outputs:\n      - result: bool\n  - node: parse_tokens\n    inputs:\n      - tokens: list\n    outputs:\n      - parsed_tokens: list\n  - node: handle_special_cases\n    inputs:\n      - tokens: list\n    outputs:\n      - tokens: list\n  - node: validate_tokens\n    inputs:\n      - tokens: list\n    outputs:\n      - is_valid: bool\n  - node: finalize_tokens\n    inputs:\n      - tokens: list\n    outputs:\n      - final_tokens: list\n  - node: field_value_resolver\n    inputs:\n      - token: str\n      - record: dict\n    outputs:\n      - value: any\n  - node: recursive_expression_evaluator\n    inputs:\n      - tokens: list\n      - record: dict\n    outputs:\n      - result: bool\n  - node: handle_comparison\n    inputs:\n      - left: any\n      - operator: str\n      - right: any\n    outputs:\n      - result: bool\n  - node: handle_logical_operation\n    inputs:\n      - left: bool\n      - operator: str\n      - right: bool\n    outputs:\n      - result: bool\n```",
+    "latent_ids_used": [
+      "latent://L_02191",
+      "latent://L_02192"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 59117.57,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02191": 1.0,
+      "latent://L_02192": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
