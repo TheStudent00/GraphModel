@@ -99,6 +99,9 @@ LATENT_BOUNDARY_FORM_PROMPT = (
     "- node_addr: {node_addr}\n"
     "- level: {level}\n"
     "- required_symbols_in_scope: {required_symbols}\n\n"
+    "Guidelines:\n"
+    "- Decompose any multi-stage component or function (e.g., parser, tokenizer, evaluator, state machine, multi-step algorithm) into small single-responsibility `sub_nodes`; set `in_file: true` ONLY on atomic leaves (~15-30 lines with one clear job) and omit `in_file` on multi-stage components so recursive deep-dive drills down.\n"
+    "- Keep all `required_symbols_in_scope` explicitly represented as named nodes/sub_nodes with exact signatures.\n\n"
     "Emit ONLY YAML:\n"
     "name: {node_name}\n"
     "kind: {node_kind}\n"
@@ -843,6 +846,33 @@ class OntologyDeepDiver:
         )
 
 
+def _strip_shadowed_defs(code: str, protected_names: Sequence[str]) -> str:
+    """Remove any top-level `def`/`async def`/`class` in `code` whose name is already protected."""
+    if not code or not code.strip() or not protected_names:
+        return code
+    prot = {str(n) for n in protected_names if n}
+    if not prot:
+        return code
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+    kept_body: List[ast.stmt] = []
+    removed_any = False
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and stmt.name in prot:
+            removed_any = True
+            continue
+        kept_body.append(stmt)
+    if not removed_any:
+        return code
+    if not kept_body:
+        return ""
+    tree.body = kept_body
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree) + "\n"
+
+
 def _assemble_dedup_python(code_blocks: Sequence[str]) -> str:
     """Assemble bottom-up solved code blocks cleanly with hoisted `__future__` imports."""
     future_lines: List[str] = []
@@ -1012,6 +1042,7 @@ def execute_leaves_bottom_up(
     ex_map = dict(worked_examples_by_node or {})
     circuit: Optional[ActiveRCGCircuit] = getattr(m4_lab_toolset, "circuit", None)
     solved_blocks: List[str] = []
+    protected_def_names: Set[str] = set()
     node_outcomes: Dict[str, Dict[str, Any]] = {}
     m4_leaf_solves = 0
     m3_node_calls = 0
@@ -1071,12 +1102,17 @@ def execute_leaves_bottom_up(
                 }
             node_outcomes[nid] = res
             if res.get("code"):
-                # Validate syntax cleanly before adding to assembled context
-                try:
-                    ast.parse(res["code"])
-                    solved_blocks.append(res["code"])
-                except SyntaxError:
-                    pass
+                # Strip any duplicate/shadowed top-level defs before syntax check & assembly
+                cleaned_blk = _strip_shadowed_defs(str(res["code"]), sorted(protected_def_names))
+                if cleaned_blk.strip():
+                    try:
+                        parsed_blk = ast.parse(cleaned_blk)
+                        solved_blocks.append(cleaned_blk)
+                        for stmt in parsed_blk.body:
+                            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                                protected_def_names.add(stmt.name)
+                    except SyntaxError:
+                        pass
 
     assembled = _assemble_dedup_python(solved_blocks)
     return {
