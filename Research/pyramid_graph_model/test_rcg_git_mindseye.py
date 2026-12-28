@@ -26,7 +26,7 @@ from Research.pyramid_graph_model.rcg_git_mindseye_telemetry import (  # noqa: E
     list_git_timeline,
     register_self_mind_nodes_in_rcg,
 )
-from Research.pyramid_graph_model.test_phase1_trinity_pyramid import MockLosslessBackend  # noqa: E402
+from Research.pyramid_graph_model.test_phase3_phase4_pyramid_mind import _ScriptedPyramidBackend as MockLosslessBackend  # noqa: E402
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge  # noqa: E402
 
 
