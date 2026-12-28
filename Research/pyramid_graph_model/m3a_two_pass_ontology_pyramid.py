@@ -1,0 +1,1900 @@
+"""M3A Two-Pass Pyramid Ontology Engine in 48-layer native KV Latent-ese.
+
+Replaces blind external Python DFS node expansion with a two-pass pyramid
+ontology engine operating in continuous 48-layer KV latent space:
+  - Pass 1 (Coarse-to-Fine Downward Seeding + Selective Dense Sub-Pyramids):
+    Grounds level-by-level decomposition on aligned M1 pyramid section handles
+    and spawns isolated local sub-pyramids for dense multi-stage branches while
+    keeping atomic exceptions/constants at Level 1 (`debug_cycles_consumed == 0`,
+    `internal_prose_handoffs == 0`).
+  - Pass 2 (Upward Co-Level Re-Clustering + Downward Collapse & Contract Lock):
+    Sweeps bottom-up in pairs/windows via `mix_batch` so co-level nodes are seen
+    side-by-side, then sweeps downward to collapse redundant micro-nodes into
+    cohesive 20-40-line units, lock cross-branch `co-node` I/O contracts, settle
+    `in_file: true` strictly on atomic leaves, register RCG 2 `ActiveRCGCircuit`
+    headers/edges, and emit a strict PlanPlan tree on disk (RCG 1).
+  - Phase-4 Surgical Diagnosis Hook (`diagnose_node_failure_pyramid`):
+    Diagnoses failing 20-40-line nodes using strictly 1-hop `co-node` handles
+    and 4D KV attention gains, registering `neg::diag::...` falsifiers in RCG 2.
+"""
+
+from __future__ import annotations
+
+import inspect
+import math
+import re
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+_THIS_DIR = Path(__file__).resolve().parent
+_RESEARCH_DIR = _THIS_DIR.parent
+_REPO_ROOT = _RESEARCH_DIR.parent
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+try:
+    from Research.proto_graph_model.active_rcg_circuit import (
+        ActiveRCGCircuit,
+        WarmHeader,
+        compute_key_sig64,
+        compute_kv_attention_gains,
+        cosine_sim,
+    )
+except ImportError:
+    from active_rcg_circuit import (  # type: ignore[no-redef]
+        ActiveRCGCircuit,
+        WarmHeader,
+        compute_key_sig64,
+        compute_kv_attention_gains,
+        cosine_sim,
+    )
+
+try:
+    import yaml  # type: ignore
+except ImportError:  # pragma: no cover - stdlib fallback handles YAML parsing
+    yaml = None
+
+FORBIDDEN_LEXICON_RE = re.compile(
+    r"\b(parent|parents|child|children|sibling|siblings|cousin|cousins|"
+    r"ancestor|ancestors|descendant|descendants|orphan|orphans)\b",
+    re.I,
+)
+
+_LEXICON_REPLACEMENTS = {
+    "parent": "super_node",
+    "parents": "super_nodes",
+    "child": "sub_node",
+    "children": "sub_nodes",
+    "sibling": "co-node",
+    "siblings": "co-nodes",
+    "cousin": "co-node",
+    "cousins": "co-nodes",
+    "ancestor": "upstream_premise",
+    "ancestors": "upstream_premises",
+    "descendant": "downstream_dependent",
+    "descendants": "downstream_dependents",
+    "orphan": "unlinked_node",
+    "orphans": "unlinked_nodes",
+}
+
+_LEAF_DEFAULT_KINDS = {
+    "exception",
+    "constant",
+    "variable",
+    "attribute",
+    "field",
+    "helper",
+    "leaf",
+    "check",
+    "branch",
+}
+
+_NON_LEAF_KINDS = {
+    "package",
+    "module",
+    "subsystem",
+    "component",
+    "architecture",
+    "engine",
+    "pipeline",
+    "class",
+    "group",
+    "stage",
+}
+
+_PASS1_BOUNDARY_SYS = (
+    "You are the M3A Pass-1 PlanPlan ontology seeder conditioned on 48-layer KV "
+    "Latent-ese states. Emit ONLY compact YAML (no prose outside YAML, no <think>). "
+    "Use ONLY PlanPlan lexicon (super_node, node, sub_node, co-node). "
+    "Preserve every required_symbol. Mark atomic units with in_file: true and dense "
+    "multi-stage branches with is_dense: true."
+)
+
+_PASS2_SETTLE_SYS = (
+    "You are the M3A Pass-2 ontology cleanup and co-node contract aligner conditioned "
+    "on 48-layer Pass-2 upward+downward KV Latent-ese states. Emit ONLY compact YAML "
+    "(no prose outside YAML, no <think>). Identify redundant micro-nodes to collapse "
+    "into cohesive 20-40 line units and lock matching co-node I/O contract types."
+)
+
+_DIAG_SYS = (
+    "You are the M3A Phase-4 surgical node failure diagnoser conditioned on a failing "
+    "node's KV state and 1-hop co-node handles. Emit ONLY compact YAML with root_cause, "
+    "co_node_contract_alignment, implicated_nodes, and requires_structural_resplit."
+)
+
+
+def sanitize_planplan_text(text: str) -> str:
+    """Replace any socio-familial terms with canonical PlanPlan lexicon."""
+    def _sub(match: re.Match[str]) -> str:
+        word = match.group(0)
+        return _LEXICON_REPLACEMENTS.get(word.lower(), "node")
+
+    return FORBIDDEN_LEXICON_RE.sub(_sub, text or "")
+
+
+def validate_planplan_lexicon(text: str) -> List[str]:
+    """Return any forbidden socio-familial lexicon matches found in text."""
+    return [m.group(0) for m in FORBIDDEN_LEXICON_RE.finditer(text or "")]
+
+
+def _slugify(name: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9_]+", "_", str(name or "node").strip()).strip("_").lower()
+    return cleaned or "node"
+
+
+def _strip_yaml_fences(raw: str) -> str:
+    txt = str(raw or "").strip()
+    m = re.search(r"```(?:yaml|yml)?\s*\n(.*?)```", txt, re.S | re.I)
+    if m:
+        return m.group(1).strip()
+    return txt
+
+
+def _parse_scalar(val: str) -> Any:
+    s = val.strip()
+    if s in ("", "null", "None", "~"):
+        return None
+    if s == "true":
+        return True
+    if s == "false":
+        return False
+    if s == "[]":
+        return []
+    if s == "{}":
+        return {}
+    if (s.startswith('"') and s.endswith('"')) or (s.startswith("'") and s.endswith("'")):
+        return s[1:-1]
+    if s.startswith("[") and s.endswith("]"):
+        inner = s[1:-1].strip()
+        if not inner:
+            return []
+        return [_parse_scalar(part) for part in inner.split(",")]
+    if re.fullmatch(r"-?\d+", s):
+        return int(s)
+    if re.fullmatch(r"-?\d+\.\d+", s):
+        return float(s)
+    return s
+
+
+def _fallback_parse_yaml(text: str) -> Any:
+    """Minimal indentation-aware YAML parser for boundary forms when PyYAML is absent."""
+    lines = [
+        ln.rstrip()
+        for ln in text.splitlines()
+        if ln.strip() and not ln.lstrip().startswith("#")
+    ]
+    if not lines:
+        return {}
+
+    def _indent(ln: str) -> int:
+        return len(ln) - len(ln.lstrip(" "))
+
+    def _parse_block(idx: int, min_indent: int) -> Tuple[Any, int]:
+        if idx >= len(lines):
+            return {}, idx
+        first = lines[idx]
+        first_indent = _indent(first)
+        if first.lstrip().startswith("- "):
+            items: List[Any] = []
+            while idx < len(lines):
+                ln = lines[idx]
+                ind = _indent(ln)
+                stripped = ln.lstrip()
+                if ind < min_indent or not stripped.startswith("- "):
+                    break
+                rest = stripped[2:].strip()
+                idx += 1
+                if not rest:
+                    sub, idx = _parse_block(idx, ind + 2)
+                    items.append(sub)
+                elif ":" in rest and not rest.startswith(("{", "[")):
+                    k, _, v = rest.partition(":")
+                    obj: Dict[str, Any] = {}
+                    v_str = v.strip()
+                    if v_str:
+                        obj[k.strip()] = _parse_scalar(v_str)
+                    else:
+                        sub, idx = _parse_block(idx, ind + 4)
+                        obj[k.strip()] = sub
+                    if idx < len(lines) and _indent(lines[idx]) > ind and not lines[idx].lstrip().startswith("- "):
+                        extra, idx = _parse_block(idx, ind + 2)
+                        if isinstance(extra, dict):
+                            obj.update(extra)
+                    items.append(obj)
+                else:
+                    items.append(_parse_scalar(rest))
+            return items, idx
+
+        mapping: Dict[str, Any] = {}
+        while idx < len(lines):
+            ln = lines[idx]
+            ind = _indent(ln)
+            stripped = ln.lstrip()
+            if ind < min_indent or stripped.startswith("- "):
+                break
+            if ":" not in stripped:
+                idx += 1
+                continue
+            k, _, v = stripped.partition(":")
+            key = k.strip()
+            v_str = v.strip()
+            idx += 1
+            if v_str:
+                mapping[key] = _parse_scalar(v_str)
+            else:
+                if idx < len(lines) and _indent(lines[idx]) > first_indent:
+                    sub, idx = _parse_block(idx, _indent(lines[idx]))
+                    mapping[key] = sub
+                elif idx < len(lines) and _indent(lines[idx]) == ind and lines[idx].lstrip().startswith("- "):
+                    sub, idx = _parse_block(idx, ind)
+                    mapping[key] = sub
+                else:
+                    mapping[key] = None
+        return mapping, idx
+
+    parsed, _ = _parse_block(0, _indent(lines[0]))
+    return parsed
+
+
+def _parse_yaml_doc(raw: str) -> Dict[str, Any]:
+    cleaned = _strip_yaml_fences(raw)
+    if not cleaned:
+        return {}
+    if yaml is not None:
+        try:
+            loaded = yaml.safe_load(cleaned)
+            if isinstance(loaded, dict):
+                return loaded
+        except Exception:
+            pass
+    parsed = _fallback_parse_yaml(cleaned)
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _extract_handle_id(item: Any, fallback_prefix: str = "lat") -> str:
+    if isinstance(item, dict):
+        return str(item.get("latent_id") or item.get("handle_id") or item.get("id") or "")
+    if hasattr(item, "latent_id"):
+        return str(getattr(item, "latent_id"))
+    if isinstance(item, str):
+        return item
+    return f"{fallback_prefix}_0"
+
+
+def _extract_sig64(item: Any, fallback_text: str = "") -> List[float]:
+    if isinstance(item, dict) and isinstance(item.get("sig64"), (list, tuple)):
+        return [float(x) for x in item["sig64"]]
+    if hasattr(item, "sig64") and getattr(item, "sig64"):
+        return [float(x) for x in getattr(item, "sig64")]
+    return compute_key_sig64(fallback_text or _extract_handle_id(item))
+
+
+@dataclass
+class OntologyNodeSpec:
+    """Settled or draft ontology node in the two-pass pyramid."""
+
+    node_id: str
+    addr: str
+    name: str
+    kind: str
+    level: int
+    super_node_id: Optional[str] = None
+    in_file: bool = False
+    is_dense: bool = False
+    estimated_lines: int = 24
+    latent_id: str = ""
+    sig64: List[float] = field(default_factory=lambda: [0.0] * 64)
+    recurrent_steps: int = 4
+    summary: str = ""
+    signature: str = ""
+    inputs: List[Dict[str, Any]] = field(default_factory=list)
+    outputs: List[Dict[str, Any]] = field(default_factory=list)
+    sub_node_ids: List[str] = field(default_factory=list)
+    co_node_ids: List[str] = field(default_factory=list)
+    co_node_contracts: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    dependencies: List[str] = field(default_factory=list)
+    aligned_section_ids: List[str] = field(default_factory=list)
+    pass1_origin_ids: List[str] = field(default_factory=list)
+    status: str = "pending"
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class TwoPassExpansionStats:
+    """Telemetry tracking Pass 1, Pass 2, latent calls, and PlanPlan safety bounds."""
+
+    levels_reached: int = 0
+    pass1_draft_nodes: int = 0
+    pass1_dense_subpyramids_spawned: int = 0
+    pass2_collapsed_merges: int = 0
+    pass2_conode_links_aligned: int = 0
+    final_total_nodes: int = 0
+    final_leaf_nodes: int = 0
+    final_non_leaf_nodes: int = 0
+    latent_mix_calls: int = 0
+    external_boundary_decodes: int = 0
+    internal_prose_handoffs: int = 0
+    debug_cycles_consumed: int = 0
+    cycle_guard_hits: int = 0
+    stopped_reason: str = "converged"
+
+
+@dataclass
+class NodeFailureDiagnosis:
+    """Surgical Phase-4 diagnosis bound to one 20-40 line node and its 1-hop co-nodes."""
+
+    round_idx: int
+    target_node_id: str
+    target_symbol: str
+    root_cause: str
+    co_node_contract_alignment: str
+    implicated_nodes: List[str]
+    requires_structural_resplit: bool
+    diagnosis_latent_id: str
+    negative_constraint_id: str
+
+
+@dataclass
+class TwoPassOntologyResult:
+    """Complete output of M3ATwoPassOntologyPyramid."""
+
+    root_id: str
+    pass1_draft_nodes: Dict[str, OntologyNodeSpec]
+    nodes: Dict[str, OntologyNodeSpec]
+    stats: TwoPassExpansionStats
+    planplan_dir: Optional[str]
+    core_files: List[str]
+    check_files: List[str]
+    waves_bottom_up: List[List[str]]
+    conode_alignments: Dict[str, Dict[str, Any]]
+
+
+@dataclass
+class M1FallbackPyramid:
+    """Built-in multi-level 48-layer KV pyramid hierarchy used when M1 input is raw spec."""
+
+    apex_handle: str
+    overview_handle: str
+    global_up_tiers: List[List[str]]
+    global_down_tiers: List[List[str]]
+    section_handles: List[str]
+    sections: List[Dict[str, Any]]
+    handle_sigs: Dict[str, List[float]] = field(default_factory=dict)
+
+
+def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Invoke latent_backend.mix_batch and assert strict Coconut Latent-ese (`text == ''`)."""
+    res = latent_backend.mix_batch(ops)
+    for item in res:
+        text_val = item.get("text", "") if isinstance(item, dict) else getattr(item, "text", "")
+        if str(text_val or "") != "":
+            raise RuntimeError(
+                f"Coconut Latent-ese violation: internal mix_batch produced non-empty text {text_val!r}"
+            )
+    return res
+
+
+def _call_encode_batch(latent_backend: Any, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Invoke encode_batch when available, falling back to mix_batch for lightweight mocks."""
+    if hasattr(latent_backend, "encode_batch"):
+        return latent_backend.encode_batch(items)
+    ops = [
+        {
+            "role": "m1_fallback_encode",
+            "instruction": str(it.get("id", f"sec_{idx}")),
+            "prompt": str(it.get("text", "")),
+            "recurrent_steps": 2,
+        }
+        for idx, it in enumerate(items)
+    ]
+    return _call_mix_batch(latent_backend, ops)
+
+
+def _call_generate(
+    latent_backend: Any,
+    *,
+    system: str,
+    latent_ids: List[str],
+    prompt: str,
+    max_tokens: int = 512,
+    latent_gains: Optional[Dict[str, Dict[str, float]]] = None,
+    ast_grammar_mode: bool = False,
+) -> Dict[str, Any]:
+    """Duck-typed call to latent_backend.generate supporting optional gains/grammar kwargs."""
+    fn = latent_backend.generate
+    kwargs: Dict[str, Any] = {
+        "system": system,
+        "latent_ids": list(latent_ids),
+        "prompt": prompt,
+        "max_tokens": max_tokens,
+    }
+    try:
+        sig = inspect.signature(fn)
+        params = sig.parameters
+        accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+        if (accepts_var_kw or "latent_gains" in params) and latent_gains is not None:
+            kwargs["latent_gains"] = latent_gains
+        if accepts_var_kw or "ast_grammar_mode" in params:
+            kwargs["ast_grammar_mode"] = ast_grammar_mode
+    except (TypeError, ValueError):
+        pass
+    return fn(**kwargs)
+
+
+def _build_half_lapped_sections(spec_text: str, window_lines: int = 10) -> List[Dict[str, Any]]:
+    """Split specification text into line-aligned 50% half-lapped sections."""
+    lines = [ln for ln in (spec_text or "").splitlines() if ln.strip()]
+    if not lines:
+        return [{"section_id": "sec_0", "start_line": 1, "end_line": 1, "text": ""}]
+    win = max(4, min(window_lines, len(lines)))
+    stride = max(2, win // 2)
+    sections: List[Dict[str, Any]] = []
+    idx = 0
+    pos = 0
+    while pos < len(lines):
+        chunk = lines[pos : pos + win]
+        sections.append(
+            {
+                "section_id": f"sec_{idx}",
+                "start_line": pos + 1,
+                "end_line": pos + len(chunk),
+                "text": "\n".join(chunk),
+            }
+        )
+        idx += 1
+        if pos + win >= len(lines):
+            break
+        pos += stride
+    return sections
+
+
+def build_m1_fallback_pyramid(
+    latent_backend: Any,
+    spec_text: str,
+    sections: Optional[Sequence[Dict[str, Any]]] = None,
+    recurrent_steps: int = 4,
+) -> M1FallbackPyramid:
+    """Build a multi-level 48-layer KV Pyramid over half-lapped spec sections."""
+    sec_list = [dict(s) for s in sections] if sections else _build_half_lapped_sections(spec_text)
+    encode_items = []
+    for idx, sec in enumerate(sec_list):
+        sid = str(sec.get("section_id") or f"sec_{idx}")
+        sec["section_id"] = sid
+        txt = str(sec.get("text", ""))
+        encode_items.append(
+            {
+                "id": sid,
+                "text": (
+                    f"[ROLE:UP][BASIS:2d][TRINITY:state+context+service]\n"
+                    f"section_id={sid} lines={sec.get('start_line', 1)}-{sec.get('end_line', 1)}\n{txt}"
+                ),
+            }
+        )
+    encoded = _call_encode_batch(latent_backend, encode_items)
+    handle_sigs: Dict[str, List[float]] = {}
+    section_handles: List[str] = []
+    for idx, rec in enumerate(encoded):
+        hid = _extract_handle_id(rec, f"m1_sec_{idx}")
+        section_handles.append(hid)
+        handle_sigs[hid] = _extract_sig64(rec, sec_list[idx].get("text", hid))
+        sec_list[idx]["latent_id"] = hid
+
+    # Stride-1 Local Up
+    local_up_ops = [
+        {
+            "role": "m1_local_up",
+            "instruction": f"m1_local_up:{sec_list[idx]['section_id']}",
+            "prompt": "[ROLE:UP][BASIS:local_up][TRINITY:state+context+service]",
+            "anchor_id": hid,
+            "context_ids": [
+                section_handles[j]
+                for j in (idx - 1, idx + 1)
+                if 0 <= j < len(section_handles)
+            ],
+            "recurrent_steps": recurrent_steps,
+        }
+        for idx, hid in enumerate(section_handles)
+    ]
+    local_up_res = _call_mix_batch(latent_backend, local_up_ops)
+    tier_handles = []
+    for idx, rec in enumerate(local_up_res):
+        hid = _extract_handle_id(rec, f"m1_lup_{idx}")
+        tier_handles.append(hid)
+        handle_sigs[hid] = _extract_sig64(rec, f"lup:{sec_list[idx].get('text', '')}")
+
+    global_up_tiers: List[List[str]] = [list(tier_handles)]
+    cur = list(tier_handles)
+    tier_idx = 0
+    while len(cur) > 1:
+        tier_idx += 1
+        next_ops = []
+        for pos in range(0, len(cur), 2):
+            pair = cur[pos : pos + 2]
+            next_ops.append(
+                {
+                    "role": "m1_global_up",
+                    "instruction": f"m1_global_up:t{tier_idx}:g{pos // 2}",
+                    "prompt": "[ROLE:UP][BASIS:2d][TRINITY:state+context+service]",
+                    "anchor_id": pair[0],
+                    "context_ids": pair[1:],
+                    "recurrent_steps": recurrent_steps,
+                }
+            )
+        res = _call_mix_batch(latent_backend, next_ops)
+        nxt = []
+        for k, rec in enumerate(res):
+            hid = _extract_handle_id(rec, f"m1_gup_{tier_idx}_{k}")
+            nxt.append(hid)
+            handle_sigs[hid] = _extract_sig64(rec, f"gup_{tier_idx}_{k}")
+        global_up_tiers.append(nxt)
+        cur = nxt
+
+    apex_handle = cur[0]
+    # Multi-level Global Down -> Local Down
+    global_down_tiers: List[List[str]] = [[apex_handle]]
+    prev_down = [apex_handle]
+    for rev_tier in reversed(global_up_tiers[:-1]):
+        down_ops = []
+        for idx, target_up in enumerate(rev_tier):
+            parent_down = prev_down[min(idx // 2, len(prev_down) - 1)]
+            down_ops.append(
+                {
+                    "role": "m1_global_down",
+                    "instruction": f"m1_global_down:n{idx}",
+                    "prompt": "[ROLE:DOWN][ANCHOR:global][TRINITY:state+context+service]",
+                    "anchor_id": parent_down,
+                    "context_ids": [target_up],
+                    "recurrent_steps": recurrent_steps,
+                }
+            )
+        dres = _call_mix_batch(latent_backend, down_ops)
+        dlvl = []
+        for idx, rec in enumerate(dres):
+            hid = _extract_handle_id(rec, f"m1_gdown_{len(global_down_tiers)}_{idx}")
+            dlvl.append(hid)
+            handle_sigs[hid] = _extract_sig64(rec, f"gdown_{idx}")
+        global_down_tiers.append(dlvl)
+        prev_down = dlvl
+
+    return M1FallbackPyramid(
+        apex_handle=apex_handle,
+        overview_handle=apex_handle,
+        global_up_tiers=global_up_tiers,
+        global_down_tiers=global_down_tiers,
+        section_handles=section_handles,
+        sections=sec_list,
+        handle_sigs=handle_sigs,
+    )
+
+
+def _normalize_m1_view(
+    m1_pyramid_input: Any,
+    latent_backend: Any,
+    spec_text: str,
+    sections: Optional[Sequence[Dict[str, Any]]],
+    recurrent_steps: int,
+) -> M1FallbackPyramid:
+    """Adapt Phase-1 M1PyramidHierarchy / dict / fallback into unified M1FallbackPyramid."""
+    if m1_pyramid_input is None:
+        return build_m1_fallback_pyramid(
+            latent_backend, spec_text, sections=sections, recurrent_steps=recurrent_steps
+        )
+    if isinstance(m1_pyramid_input, M1FallbackPyramid):
+        return m1_pyramid_input
+
+    def _get(obj: Any, *names: str, default: Any = None) -> Any:
+        for nm in names:
+            if isinstance(obj, dict) and nm in obj and obj[nm] is not None:
+                return obj[nm]
+            if hasattr(obj, nm) and getattr(obj, nm) is not None:
+                return getattr(obj, nm)
+        return default
+
+    raw_apex = _get(m1_pyramid_input, "apex_handle", "overview_handle")
+    apex_handle = _extract_handle_id(raw_apex, "m1_apex") if raw_apex is not None else "m1_apex"
+    raw_secs = list(_get(m1_pyramid_input, "sections", default=[]) or [])
+    raw_sec_handles = list(_get(m1_pyramid_input, "section_handles", "leaf_handles", default=[]) or [])
+    raw_up = list(_get(m1_pyramid_input, "global_up_tiers", default=[]) or [])
+    raw_down = list(_get(m1_pyramid_input, "global_down_tiers", default=[]) or [])
+
+    handle_sigs: Dict[str, List[float]] = {}
+    if isinstance(m1_pyramid_input, dict) and isinstance(m1_pyramid_input.get("handle_sigs"), dict):
+        handle_sigs.update(m1_pyramid_input["handle_sigs"])
+    elif hasattr(m1_pyramid_input, "handle_sigs") and getattr(m1_pyramid_input, "handle_sigs"):
+        handle_sigs.update(getattr(m1_pyramid_input, "handle_sigs"))
+
+    sec_handles: List[str] = []
+    norm_secs: List[Dict[str, Any]] = []
+    for idx, sh in enumerate(raw_sec_handles):
+        hid = _extract_handle_id(sh, f"m1_sec_{idx}")
+        sec_handles.append(hid)
+        sec_rec = dict(raw_secs[idx]) if idx < len(raw_secs) and isinstance(raw_secs[idx], dict) else {}
+        sec_rec.setdefault("section_id", f"sec_{idx}")
+        sec_rec["latent_id"] = hid
+        norm_secs.append(sec_rec)
+        if hid not in handle_sigs:
+            handle_sigs[hid] = _extract_sig64(sh, str(sec_rec.get("text", hid)))
+
+    if not sec_handles and raw_secs:
+        for idx, s in enumerate(raw_secs):
+            sec_rec = dict(s) if isinstance(s, dict) else {"text": str(s)}
+            hid = str(sec_rec.get("latent_id") or f"m1_sec_{idx}")
+            sec_handles.append(hid)
+            norm_secs.append(sec_rec)
+            handle_sigs.setdefault(hid, compute_key_sig64(str(sec_rec.get("text", hid))))
+
+    up_tiers = [[_extract_handle_id(h, "up") for h in tier] for tier in raw_up]
+    down_tiers = [[_extract_handle_id(h, "down") for h in tier] for tier in raw_down]
+    if not down_tiers:
+        down_tiers = [[apex_handle]]
+
+    return M1FallbackPyramid(
+        apex_handle=apex_handle,
+        overview_handle=apex_handle,
+        global_up_tiers=up_tiers,
+        global_down_tiers=down_tiers,
+        section_handles=sec_handles,
+        sections=norm_secs,
+        handle_sigs=handle_sigs,
+    )
+
+
+def _norm_io_list(raw: Any) -> List[Dict[str, Any]]:
+    if not isinstance(raw, list):
+        return []
+    out: List[Dict[str, Any]] = []
+    for idx, item in enumerate(raw):
+        if isinstance(item, dict):
+            name = str(item.get("name") or f"arg_{idx}")
+            typ = str(item.get("type") or "Any")
+            out.append({"name": name, "type": typ})
+        elif isinstance(item, str):
+            if ":" in item:
+                nm, _, tp = item.partition(":")
+                out.append({"name": nm.strip(), "type": tp.strip() or "Any"})
+            else:
+                out.append({"name": item.strip(), "type": "Any"})
+    return out
+
+
+def _canonical_type(raw_type: str) -> str:
+    t = str(raw_type or "Any").strip()
+    t = re.sub(r"\blist\[", "List[", t)
+    t = re.sub(r"\bdict\[", "Dict[", t)
+    t = re.sub(r"\btuple\[", "Tuple[", t)
+    t = re.sub(r"\bobject\b", "Any", t)
+    return t
+
+
+def _types_compatible(t_prod: str, t_cons: str) -> bool:
+    a = _canonical_type(t_prod).lower()
+    b = _canonical_type(t_cons).lower()
+    return a == b
+
+
+class M3ATwoPassOntologyPyramid:
+    """Two-Pass Pyramid Ontology Engine replacing blind external DFS."""
+
+    def __init__(
+        self,
+        latent_backend: Any,
+        rcg_circuit: Optional[ActiveRCGCircuit] = None,
+        rcg_bridge: Optional[Any] = None,
+        safety_max_depth: int = 16,
+        safety_max_nodes: int = 128,
+        recurrent_steps: int = 4,
+    ) -> None:
+        self.latent_backend = latent_backend
+        self.rcg_circuit = rcg_circuit if rcg_circuit is not None else ActiveRCGCircuit()
+        self.rcg_bridge = rcg_bridge
+        self.safety_max_depth = max(3, int(safety_max_depth))
+        self.safety_max_nodes = max(16, int(safety_max_nodes))
+        self.recurrent_steps = max(1, int(recurrent_steps))
+        self._nodes: Dict[str, OntologyNodeSpec] = {}
+        self._last_root_id: Optional[str] = None
+
+    def expand(self, *args: Any, **kwargs: Any) -> TwoPassOntologyResult:
+        """Alias for run()."""
+        return self.run(*args, **kwargs)
+
+    def run(
+        self,
+        task_name: str,
+        spec_text: str,
+        required_symbols: Optional[Sequence[str]] = None,
+        m1_pyramid_input: Optional[Any] = None,
+        sections: Optional[Sequence[Dict[str, Any]]] = None,
+        planplan_dir: Optional[str | Path] = None,
+        m4_toolset: Optional[Any] = None,
+    ) -> TwoPassOntologyResult:
+        """Execute Pass 1 (seeding + dense sub-pyramids) and Pass 2 (cleanup + RCG/PlanPlan)."""
+        del m4_toolset  # M3A ontology runs purely in M3 without executing M4 solvers
+        req_syms = [str(s) for s in (required_symbols or []) if str(s).strip()]
+        stats = TwoPassExpansionStats(debug_cycles_consumed=0, internal_prose_handoffs=0)
+        m1 = _normalize_m1_view(
+            m1_pyramid_input,
+            self.latent_backend,
+            spec_text,
+            sections=sections,
+            recurrent_steps=self.recurrent_steps,
+        )
+
+        # ---- PASS 1: Apex Downward Step (Level 0 -> Level 1) ----
+        root_name = _slugify(task_name)
+        root_id = root_name
+        apex_mix = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_pass1_apex_down",
+                    "instruction": f"pass1_apex_down:{root_name}:package",
+                    "prompt": "[ROLE:DOWN][ANCHOR:apex][TARGET:level_1_seeding]",
+                    "anchor_id": m1.apex_handle,
+                    "context_ids": list(m1.global_down_tiers[0][:4]),
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        stats.latent_mix_calls += 1
+        root_latent_id = _extract_handle_id(apex_mix, "lat_p1_apex")
+        root_sig = _extract_sig64(apex_mix, f"{root_name}:{spec_text[:120]}")
+
+        stats.external_boundary_decodes += 1
+        root_gen = _call_generate(
+            self.latent_backend,
+            system=_PASS1_BOUNDARY_SYS,
+            latent_ids=[m1.apex_handle, root_latent_id],
+            prompt=(
+                f"node_name: {root_name}\nnode_addr: 0\nlevel: 0\n"
+                f"required_symbols: {req_syms}\n"
+                "Emit YAML with summary and sub_nodes (name, kind, in_file, is_dense, "
+                "estimated_lines, summary, signature, inputs, outputs, dependencies)."
+            ),
+            max_tokens=768,
+            ast_grammar_mode=False,
+        )
+        root_yaml = _parse_yaml_doc(str(root_gen.get("text", "")))
+        root_node = OntologyNodeSpec(
+            node_id=root_id,
+            addr="0",
+            name=root_name,
+            kind=str(root_yaml.get("kind") or "package"),
+            level=0,
+            super_node_id=None,
+            in_file=False,
+            is_dense=False,
+            estimated_lines=0,
+            latent_id=root_latent_id,
+            sig64=root_sig,
+            recurrent_steps=self.recurrent_steps,
+            summary=sanitize_planplan_text(str(root_yaml.get("summary") or f"Root package for {root_name}")),
+        )
+
+        draft_nodes: Dict[str, OntologyNodeSpec] = {root_id: root_node}
+        seed_entries = self._extract_seed_entries(root_yaml.get("sub_nodes"), req_syms, spec_text)
+        self._attach_draft_children(
+            parent_node=root_node,
+            entries=seed_entries,
+            draft_nodes=draft_nodes,
+            m1=m1,
+            stats=stats,
+            ancestor_keys={(root_node.name.lower(), root_node.kind.lower())},
+            allow_dense_zoom=False,
+        )
+
+        # ---- PASS 1: Multi-Level Global-Down Seeding ----
+        queue: List[Tuple[str, Set[Tuple[str, str]]]] = [
+            (cid, {(root_node.name.lower(), root_node.kind.lower())})
+            for cid in root_node.sub_node_ids
+        ]
+        while queue and len(draft_nodes) < self.safety_max_nodes:
+            nid, anc_keys = queue.pop(0)
+            node = draft_nodes[nid]
+            stats.levels_reached = max(stats.levels_reached, node.level)
+            if node.in_file or node.level >= self.safety_max_depth:
+                continue
+            key = (node.name.lower(), node.kind.lower())
+            if key in anc_keys:
+                stats.cycle_guard_hits += 1
+                node.in_file = True
+                node.is_dense = False
+                continue
+
+            sub_entries = self._expand_branch_pass1(node, draft_nodes, m1, stats, is_subpyramid=False)
+            if sub_entries:
+                new_anc = set(anc_keys) | {key}
+                added = self._attach_draft_children(
+                    parent_node=node,
+                    entries=sub_entries,
+                    draft_nodes=draft_nodes,
+                    m1=m1,
+                    stats=stats,
+                    ancestor_keys=new_anc,
+                    allow_dense_zoom=False,
+                )
+                for cid in added:
+                    queue.append((cid, new_anc))
+
+        if len(draft_nodes) >= self.safety_max_nodes:
+            stats.stopped_reason = "safety_max_nodes"
+
+        # ---- PASS 1: Selective Dense-Branch Sub-Pyramid Zoom ----
+        dense_candidates = [
+            n
+            for n in list(draft_nodes.values())
+            if n.level >= 1
+            and not n.sub_node_ids
+            and not n.in_file
+            and (n.is_dense or n.estimated_lines > 40 or n.kind.lower() in _NON_LEAF_KINDS)
+            and n.level < self.safety_max_depth
+        ]
+        for dense_node in dense_candidates:
+            if len(draft_nodes) >= self.safety_max_nodes:
+                stats.stopped_reason = "safety_max_nodes"
+                break
+            self._run_dense_subpyramid(dense_node, draft_nodes, m1, stats)
+
+        # Normalize Pass-1 leaf flag
+        for n in draft_nodes.values():
+            n.in_file = len(n.sub_node_ids) == 0
+            stats.levels_reached = max(stats.levels_reached, n.level)
+        stats.pass1_draft_nodes = len(draft_nodes)
+
+        # Snapshot Pass-1 draft nodes
+        pass1_snapshot = {
+            k: OntologyNodeSpec(**{**asdict(v), "sig64": list(v.sig64)})
+            for k, v in draft_nodes.items()
+        }
+
+        # ---- PASS 2: Way UP (Side-by-Side Co-Level Re-Clustering) ----
+        cleanup_apex = self._pass2_way_up(draft_nodes, m1, stats)
+
+        # ---- PASS 2: Way DOWN (Collapse Micro-Nodes & Align Co-Node Contracts) ----
+        settled_nodes, conode_alignments = self._pass2_way_down(
+            root_id=root_id,
+            draft_nodes=draft_nodes,
+            cleanup_apex=cleanup_apex,
+            req_syms=req_syms,
+            stats=stats,
+        )
+
+        # Settle in_file strictly on atomic leaves
+        for n in settled_nodes.values():
+            n.in_file = len(n.sub_node_ids) == 0
+            n.is_dense = False
+            n.summary = sanitize_planplan_text(n.summary)
+
+        # Register in RCG 2 (ActiveRCGCircuit) & optional two_rcg_bridge
+        self._register_rcg2(settled_nodes)
+
+        waves = self._compute_bottom_up_waves(settled_nodes)
+        stats.final_total_nodes = len(settled_nodes)
+        stats.final_leaf_nodes = sum(1 for n in settled_nodes.values() if n.in_file)
+        stats.final_non_leaf_nodes = stats.final_total_nodes - stats.final_leaf_nodes
+
+        core_files: List[str] = []
+        check_files: List[str] = []
+        plan_dir_str: Optional[str] = None
+        if planplan_dir is not None:
+            core_files, check_files = self._emit_planplan_tree(
+                Path(planplan_dir), root_id, settled_nodes
+            )
+            plan_dir_str = str(Path(planplan_dir))
+
+        self._nodes = settled_nodes
+        self._last_root_id = root_id
+        return TwoPassOntologyResult(
+            root_id=root_id,
+            pass1_draft_nodes=pass1_snapshot,
+            nodes=settled_nodes,
+            stats=stats,
+            planplan_dir=plan_dir_str,
+            core_files=core_files,
+            check_files=check_files,
+            waves_bottom_up=waves,
+            conode_alignments=conode_alignments,
+        )
+
+    def _extract_seed_entries(
+        self,
+        raw_subs: Any,
+        req_syms: Sequence[str],
+        spec_text: str,
+    ) -> List[Dict[str, Any]]:
+        entries: List[Dict[str, Any]] = []
+        seen_names: Set[str] = set()
+        if isinstance(raw_subs, list):
+            for item in raw_subs:
+                if not isinstance(item, dict) or not item.get("name"):
+                    continue
+                nm = str(item["name"]).strip()
+                seen_names.add(nm)
+                entries.append(dict(item))
+        for sym in req_syms:
+            if sym in seen_names:
+                continue
+            is_exc = sym.endswith("Error") or sym.endswith("Exception")
+            entries.append(
+                {
+                    "name": sym,
+                    "kind": "exception" if is_exc else "subsystem",
+                    "in_file": is_exc,
+                    "is_dense": (not is_exc) and ("eval" in sym.lower() or len(spec_text) > 120),
+                    "estimated_lines": 6 if is_exc else 36,
+                    "summary": f"Required specification symbol {sym}",
+                    "signature": f"class {sym}(ValueError)" if is_exc else f"def {sym}(...)",
+                }
+            )
+            seen_names.add(sym)
+        return entries
+
+    def _align_m1_sections(
+        self,
+        node: OntologyNodeSpec,
+        m1: M1FallbackPyramid,
+        top_k: int = 3,
+    ) -> Tuple[List[str], List[str]]:
+        if not m1.section_handles:
+            return [m1.apex_handle], ["apex"]
+        scored: List[Tuple[float, str, str]] = []
+        for idx, sh in enumerate(m1.section_handles):
+            sec_sig = m1.handle_sigs.get(sh, compute_key_sig64(sh))
+            sim = cosine_sim(node.sig64, sec_sig)
+            sec_id = str(m1.sections[idx].get("section_id", f"sec_{idx}")) if idx < len(m1.sections) else f"sec_{idx}"
+            scored.append((sim, sh, sec_id))
+        scored.sort(key=lambda t: (-t[0], t[2]))
+        chosen = scored[:top_k]
+        return [t[1] for t in chosen], [t[2] for t in chosen]
+
+    def _attach_draft_children(
+        self,
+        *,
+        parent_node: OntologyNodeSpec,
+        entries: Sequence[Dict[str, Any]],
+        draft_nodes: Dict[str, OntologyNodeSpec],
+        m1: M1FallbackPyramid,
+        stats: TwoPassExpansionStats,
+        ancestor_keys: Set[Tuple[str, str]],
+        allow_dense_zoom: bool,
+    ) -> List[str]:
+        del allow_dense_zoom
+        added_ids: List[str] = []
+        for idx, entry in enumerate(entries):
+            if len(draft_nodes) >= self.safety_max_nodes:
+                stats.stopped_reason = "safety_max_nodes"
+                break
+            raw_name = str(entry.get("name") or f"sub_{idx}").strip()
+            kind = str(entry.get("kind") or "function").strip().lower()
+            if (raw_name.lower(), kind) in ancestor_keys:
+                stats.cycle_guard_hits += 1
+                continue
+            addr = f"{parent_node.addr}_{len(parent_node.sub_node_ids)}"
+            nid = f"{parent_node.node_id}.{_slugify(raw_name)}"
+            if nid in draft_nodes:
+                nid = f"{nid}_{addr}"
+            in_file_flag = bool(entry.get("in_file", False))
+            est_lines = int(entry.get("estimated_lines") or (8 if in_file_flag else 28))
+            is_dense = bool(entry.get("is_dense", False))
+            if kind in _LEAF_DEFAULT_KINDS and not is_dense:
+                in_file_flag = True
+            sig = compute_key_sig64(f"{raw_name}:{kind}:{entry.get('summary', '')}")
+            child = OntologyNodeSpec(
+                node_id=nid,
+                addr=addr,
+                name=raw_name,
+                kind=kind,
+                level=parent_node.level + 1,
+                super_node_id=parent_node.node_id,
+                in_file=in_file_flag,
+                is_dense=is_dense,
+                estimated_lines=est_lines,
+                latent_id=str(entry.get("latent_id") or f"lat_seed_{addr}"),
+                sig64=sig,
+                recurrent_steps=self.recurrent_steps,
+                summary=sanitize_planplan_text(str(entry.get("summary") or f"Component {raw_name}")),
+                signature=str(entry.get("signature") or ""),
+                inputs=_norm_io_list(entry.get("inputs")),
+                outputs=_norm_io_list(entry.get("outputs")),
+                dependencies=[str(d) for d in (entry.get("dependencies") or []) if str(d).strip()],
+                pass1_origin_ids=[nid],
+            )
+            child_m1_handles, child_sec_ids = self._align_m1_sections(child, m1, top_k=2)
+            child.aligned_section_ids = child_sec_ids
+            if child.latent_id.startswith("lat_seed_"):
+                mix_res = _call_mix_batch(
+                    self.latent_backend,
+                    [
+                        {
+                            "role": "m3a_pass1_seed_bind",
+                            "instruction": f"seed_bind:{addr}:{raw_name}:{kind}",
+                            "prompt": "[ROLE:DOWN][BASIS:seed_bind][TRINITY:state+context+service]",
+                            "anchor_id": parent_node.latent_id,
+                            "context_ids": child_m1_handles,
+                            "recurrent_steps": self.recurrent_steps,
+                        }
+                    ],
+                )[0]
+                stats.latent_mix_calls += 1
+                child.latent_id = _extract_handle_id(mix_res, child.latent_id)
+                child.sig64 = _extract_sig64(mix_res, f"{raw_name}:{kind}")
+
+            draft_nodes[nid] = child
+            parent_node.sub_node_ids.append(nid)
+            added_ids.append(nid)
+        # Wire co_node_ids among siblings at this level
+        for cid in parent_node.sub_node_ids:
+            draft_nodes[cid].co_node_ids = [o for o in parent_node.sub_node_ids if o != cid]
+        return added_ids
+
+    def _expand_branch_pass1(
+        self,
+        node: OntologyNodeSpec,
+        draft_nodes: Dict[str, OntologyNodeSpec],
+        m1: M1FallbackPyramid,
+        stats: TwoPassExpansionStats,
+        *,
+        is_subpyramid: bool,
+    ) -> List[Dict[str, Any]]:
+        aligned_handles, aligned_sec_ids = self._align_m1_sections(node, m1, top_k=3)
+        node.aligned_section_ids = aligned_sec_ids
+        co_handles = [draft_nodes[cid].latent_id for cid in node.co_node_ids if cid in draft_nodes]
+
+        gain_headers: List[WarmHeader] = [
+            WarmHeader(
+                node_id=node.node_id,
+                designation="node",
+                key_sig64=node.sig64,
+                certainty=0.75,
+            )
+        ]
+        for cid in node.co_node_ids:
+            if cid in draft_nodes:
+                cn = draft_nodes[cid]
+                gain_headers.append(
+                    WarmHeader(node_id=cn.node_id, designation="node", key_sig64=cn.sig64, certainty=0.6)
+                )
+        for sh in aligned_handles:
+            gain_headers.append(
+                WarmHeader(
+                    node_id=sh,
+                    designation="node",
+                    key_sig64=m1.handle_sigs.get(sh, compute_key_sig64(sh)),
+                    certainty=0.85,
+                )
+            )
+        gains = compute_kv_attention_gains(gain_headers)
+
+        mix_res = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_pass1_subpyramid_down" if is_subpyramid else "m3a_pass1_global_down",
+                    "instruction": f"pass1_down:{node.addr}:{node.name}:{node.kind}",
+                    "prompt": "[ROLE:DOWN][BASIS:m1_grounded_seed][TRINITY:state+context+service]",
+                    "anchor_id": node.latent_id,
+                    "context_ids": co_handles + aligned_handles,
+                    "latent_gains": gains,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        stats.latent_mix_calls += 1
+        branch_lid = _extract_handle_id(mix_res, node.latent_id)
+        node.latent_id = branch_lid
+
+        stats.external_boundary_decodes += 1
+        gen = _call_generate(
+            self.latent_backend,
+            system=_PASS1_BOUNDARY_SYS,
+            latent_ids=[branch_lid] + aligned_handles[:2],
+            prompt=(
+                f"node_name: {node.name}\nnode_kind: {node.kind}\n"
+                f"node_addr: {node.addr}\nlevel: {node.level}\n"
+                "Emit YAML with in_file, summary, and sub_nodes."
+            ),
+            max_tokens=512,
+            latent_gains=gains,
+        )
+        doc = _parse_yaml_doc(str(gen.get("text", "")))
+        if doc.get("in_file") is True and not doc.get("sub_nodes"):
+            node.in_file = True
+            node.is_dense = False
+            return []
+        raw_subs = doc.get("sub_nodes")
+        if not isinstance(raw_subs, list):
+            return []
+        return [dict(s) for s in raw_subs if isinstance(s, dict) and s.get("name")]
+
+    def _run_dense_subpyramid(
+        self,
+        dense_node: OntologyNodeSpec,
+        draft_nodes: Dict[str, OntologyNodeSpec],
+        m1: M1FallbackPyramid,
+        stats: TwoPassExpansionStats,
+    ) -> None:
+        """Spawn an isolated local sub-pyramid (`local_up -> sub_apex -> sub_down`) for a dense branch."""
+        stats.pass1_dense_subpyramids_spawned += 1
+        aligned_handles, sec_ids = self._align_m1_sections(dense_node, m1, top_k=3)
+        dense_node.aligned_section_ids = sec_ids
+
+        # Local Up -> Sub-Apex
+        local_up_ops = [
+            {
+                "role": "m3a_dense_subpyramid_local_up",
+                "instruction": f"subpyr_up:{dense_node.addr}:{dense_node.name}:{idx}",
+                "prompt": "[ROLE:UP][BASIS:dense_subpyramid][TRINITY:state+context+service]",
+                "anchor_id": sh,
+                "context_ids": [dense_node.latent_id],
+                "recurrent_steps": self.recurrent_steps,
+            }
+            for idx, sh in enumerate(aligned_handles)
+        ]
+        lup_res = _call_mix_batch(self.latent_backend, local_up_ops)
+        stats.latent_mix_calls += len(local_up_ops)
+        lup_ids = [_extract_handle_id(r, f"subpyr_lup_{i}") for i, r in enumerate(lup_res)]
+
+        sub_apex = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_dense_subpyramid_apex",
+                    "instruction": f"subpyr_apex:{dense_node.addr}:{dense_node.name}",
+                    "prompt": "[ROLE:UP][ANCHOR:sub_apex][TRINITY:state+context+service]",
+                    "anchor_id": dense_node.latent_id,
+                    "context_ids": lup_ids,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        stats.latent_mix_calls += 1
+        dense_node.latent_id = _extract_handle_id(sub_apex, dense_node.latent_id)
+
+        # Sub-Down recursive expansion
+        sub_queue: List[Tuple[str, Set[Tuple[str, str]]]] = [
+            (dense_node.node_id, {(dense_node.name.lower(), dense_node.kind.lower())})
+        ]
+        while sub_queue and len(draft_nodes) < self.safety_max_nodes:
+            nid, anc_keys = sub_queue.pop(0)
+            cur = draft_nodes[nid]
+            if cur.level >= self.safety_max_depth or cur.in_file:
+                continue
+            entries = self._expand_branch_pass1(cur, draft_nodes, m1, stats, is_subpyramid=True)
+            if not entries:
+                continue
+            added = self._attach_draft_children(
+                parent_node=cur,
+                entries=entries,
+                draft_nodes=draft_nodes,
+                m1=m1,
+                stats=stats,
+                ancestor_keys=anc_keys,
+                allow_dense_zoom=True,
+            )
+            for cid in added:
+                cnode = draft_nodes[cid]
+                ckey = (cnode.name.lower(), cnode.kind.lower())
+                if not cnode.in_file and ckey not in anc_keys:
+                    sub_queue.append((cid, set(anc_keys) | {ckey}))
+
+    def _pass2_way_up(
+        self,
+        draft_nodes: Dict[str, OntologyNodeSpec],
+        m1: M1FallbackPyramid,
+        stats: TwoPassExpansionStats,
+    ) -> str:
+        """Group co-level draft nodes in pairs/windows and mix bottom-up to cleanup_apex."""
+        max_lvl = max((n.level for n in draft_nodes.values()), default=0)
+        level_handles: Dict[int, List[str]] = {}
+        for n in draft_nodes.values():
+            level_handles.setdefault(n.level, []).append(n.latent_id)
+
+        carry_handles: List[str] = []
+        for lvl in range(max_lvl, -1, -1):
+            by_super: Dict[str, List[OntologyNodeSpec]] = {}
+            for n in draft_nodes.values():
+                if n.level == lvl:
+                    by_super.setdefault(n.super_node_id or "__root__", []).append(n)
+            ops: List[Dict[str, Any]] = []
+            for skey, group in sorted(by_super.items()):
+                # Pairs/windows of size 2-3 so co-level nodes are seen side-by-side
+                for pos in range(0, len(group), 2):
+                    win = group[pos : pos + 2]
+                    ops.append(
+                        {
+                            "role": "m3a_pass2_recluster_up",
+                            "instruction": f"pass2_up:L{lvl}:{skey}:{pos // 2}",
+                            "prompt": "[ROLE:UP][BASIS:pass2_ontology_recluster][TRINITY:state+context+service]",
+                            "anchor_id": win[0].latent_id,
+                            "context_ids": [w.latent_id for w in win[1:]] + carry_handles[:2],
+                            "recurrent_steps": self.recurrent_steps,
+                        }
+                    )
+            if ops:
+                res = _call_mix_batch(self.latent_backend, ops)
+                stats.latent_mix_calls += len(ops)
+                carry_handles = [_extract_handle_id(r, f"p2up_{lvl}_{i}") for i, r in enumerate(res)]
+
+        apex_mix = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_pass2_cleanup_apex",
+                    "instruction": "pass2_cleanup_apex",
+                    "prompt": "[ROLE:UP][BASIS:pass2_ontology_recluster][ANCHOR:cleanup_apex]",
+                    "anchor_id": carry_handles[0] if carry_handles else m1.apex_handle,
+                    "context_ids": carry_handles[1:] + [m1.apex_handle],
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        stats.latent_mix_calls += 1
+        return _extract_handle_id(apex_mix, "lat_p2_cleanup_apex")
+
+    def _pass2_way_down(
+        self,
+        *,
+        root_id: str,
+        draft_nodes: Dict[str, OntologyNodeSpec],
+        cleanup_apex: str,
+        req_syms: Sequence[str],
+        stats: TwoPassExpansionStats,
+    ) -> Tuple[Dict[str, OntologyNodeSpec], Dict[str, Dict[str, Any]]]:
+        """Sweep downward to collapse redundant micro-nodes and align co-node contracts."""
+        settle_mix = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_pass2_settle_down",
+                    "instruction": "pass2_settle_down",
+                    "prompt": "[ROLE:DOWN][BASIS:pass2_settle][ANCHOR:cleanup_apex]",
+                    "anchor_id": cleanup_apex,
+                    "context_ids": [n.latent_id for n in list(draft_nodes.values())[:6]],
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        stats.latent_mix_calls += 1
+        settle_lid = _extract_handle_id(settle_mix, cleanup_apex)
+
+        stats.external_boundary_decodes += 1
+        gen = _call_generate(
+            self.latent_backend,
+            system=_PASS2_SETTLE_SYS,
+            latent_ids=[cleanup_apex, settle_lid],
+            prompt=(
+                f"root_id: {root_id}\nrequired_symbols: {list(req_syms)}\n"
+                f"draft_node_names: {[n.name for n in draft_nodes.values()]}\n"
+                "Emit YAML with merge_groups and conode_contracts."
+            ),
+            max_tokens=768,
+        )
+        settle_doc = _parse_yaml_doc(str(gen.get("text", "")))
+
+        nodes: Dict[str, OntologyNodeSpec] = {
+            k: OntologyNodeSpec(**{**asdict(v), "sig64": list(v.sig64)})
+            for k, v in draft_nodes.items()
+        }
+        req_set = set(req_syms)
+
+        # 1. Apply explicit Pass-2 YAML merge_groups (protecting required_symbols)
+        merge_groups = settle_doc.get("merge_groups")
+        if isinstance(merge_groups, list):
+            for mg in merge_groups:
+                if not isinstance(mg, dict):
+                    continue
+                target_name = str(mg.get("target_name") or "").strip()
+                sources = [str(s).strip() for s in (mg.get("sources") or []) if str(s).strip()]
+                merged_lines = int(mg.get("estimated_lines") or 28)
+                self._apply_merge_group(nodes, sources, target_name, merged_lines, req_set, stats)
+
+        # 2. Deterministic micro-helper collapse under the same super_node
+        self._deterministic_micro_collapse(nodes, req_set, stats)
+
+        # 3. Rebuild addresses & super_node/sub_node linkages cleanly
+        self._relink_tree(root_id, nodes)
+
+        # 4. Align cross-branch co-node I/O signatures & contract types
+        conode_alignments = self._align_conode_contracts(
+            nodes, settle_doc.get("conode_contracts"), stats
+        )
+        return nodes, conode_alignments
+
+    def _resolve_node_id(self, nodes: Dict[str, OntologyNodeSpec], ref: str) -> Optional[str]:
+        if ref in nodes:
+            return ref
+        for nid, n in nodes.items():
+            if n.name == ref:
+                return nid
+        return None
+
+    def _apply_merge_group(
+        self,
+        nodes: Dict[str, OntologyNodeSpec],
+        sources: Sequence[str],
+        target_name: str,
+        merged_lines: int,
+        req_set: Set[str],
+        stats: TwoPassExpansionStats,
+    ) -> None:
+        resolved = [self._resolve_node_id(nodes, s) for s in sources]
+        cand_ids = [nid for nid in resolved if nid and nid in nodes and not nodes[nid].sub_node_ids]
+        if len(cand_ids) < 2:
+            return
+        # Never collapse away or rename any required_symbol
+        protected = [nid for nid in cand_ids if nodes[nid].name in req_set]
+        if len(protected) >= 2:
+            return
+        keeper_id = protected[0] if protected else (
+            self._resolve_node_id(nodes, target_name) if target_name else None
+        )
+        if keeper_id not in cand_ids:
+            keeper_id = max(cand_ids, key=lambda nid: nodes[nid].estimated_lines)
+        keeper = nodes[keeper_id]
+        if target_name and keeper.name not in req_set:
+            keeper.name = target_name
+        total_lines = sum(nodes[nid].estimated_lines for nid in cand_ids)
+        keeper.estimated_lines = max(20, min(40, max(merged_lines, total_lines)))
+        keeper.in_file = True
+
+        for drop_id in cand_ids:
+            if drop_id == keeper_id:
+                continue
+            drop = nodes.pop(drop_id)
+            keeper.pass1_origin_ids.extend(drop.pass1_origin_ids)
+            for inp in drop.inputs:
+                if inp not in keeper.inputs:
+                    keeper.inputs.append(inp)
+            for outp in drop.outputs:
+                if outp not in keeper.outputs:
+                    keeper.outputs.append(outp)
+            for dep in drop.dependencies:
+                if dep != keeper_id and dep != keeper.name and dep not in keeper.dependencies:
+                    keeper.dependencies.append(dep)
+            if drop.super_node_id and drop.super_node_id in nodes:
+                sup = nodes[drop.super_node_id]
+                sup.sub_node_ids = [s for s in sup.sub_node_ids if s != drop_id]
+            for other in nodes.values():
+                other.dependencies = [
+                    keeper.name if d in (drop_id, drop.name) else d
+                    for d in other.dependencies
+                ]
+            stats.pass2_collapsed_merges += 1
+
+    def _deterministic_micro_collapse(
+        self,
+        nodes: Dict[str, OntologyNodeSpec],
+        req_set: Set[str],
+        stats: TwoPassExpansionStats,
+    ) -> None:
+        """Collapse tiny (<12 line) non-required overlapping micro-helpers under same super_node."""
+        by_super: Dict[str, List[str]] = {}
+        for nid, n in list(nodes.items()):
+            if n.super_node_id and not n.sub_node_ids and n.kind != "exception":
+                by_super.setdefault(n.super_node_id, []).append(nid)
+
+        for sup_id, child_ids in by_super.items():
+            if sup_id not in nodes:
+                continue
+            tiny = [
+                cid
+                for cid in child_ids
+                if cid in nodes
+                and nodes[cid].estimated_lines < 12
+                and nodes[cid].name not in req_set
+            ]
+            if len(tiny) < 2:
+                continue
+            # Prefer merging tiny micro-helpers into a larger non-exception sibling or together
+            non_tiny = [
+                cid
+                for cid in child_ids
+                if cid in nodes
+                and cid not in tiny
+                and not nodes[cid].sub_node_ids
+                and nodes[cid].kind != "exception"
+            ]
+            anchor_id = non_tiny[0] if non_tiny else tiny[0]
+            group = [anchor_id] + [cid for cid in tiny if cid != anchor_id]
+            if len(group) >= 2:
+                self._apply_merge_group(
+                    nodes,
+                    group,
+                    nodes[anchor_id].name,
+                    min(40, max(24, sum(nodes[g].estimated_lines for g in group))),
+                    req_set,
+                    stats,
+                )
+
+    def _relink_tree(self, root_id: str, nodes: Dict[str, OntologyNodeSpec]) -> None:
+        for n in nodes.values():
+            n.sub_node_ids = []
+        for nid, n in nodes.items():
+            if n.super_node_id and n.super_node_id in nodes:
+                nodes[n.super_node_id].sub_node_ids.append(nid)
+
+        def _walk(nid: str, addr: str, level: int) -> None:
+            node = nodes[nid]
+            node.addr = addr
+            node.level = level
+            for idx, cid in enumerate(node.sub_node_ids):
+                _walk(cid, f"{addr}_{idx}", level + 1)
+
+        _walk(root_id, "0", 0)
+        for n in nodes.values():
+            if n.super_node_id and n.super_node_id in nodes:
+                sibs = nodes[n.super_node_id].sub_node_ids
+                n.co_node_ids = [s for s in sibs if s != n.node_id]
+
+    def _align_conode_contracts(
+        self,
+        nodes: Dict[str, OntologyNodeSpec],
+        explicit_contracts: Any,
+        stats: TwoPassExpansionStats,
+    ) -> Dict[str, Dict[str, Any]]:
+        alignments: Dict[str, Dict[str, Any]] = {}
+
+        # Apply explicit Pass-2 YAML contract overrides if provided
+        if isinstance(explicit_contracts, list):
+            for item in explicit_contracts:
+                if not isinstance(item, dict):
+                    continue
+                p_ref = str(item.get("producer") or "")
+                c_ref = str(item.get("consumer") or "")
+                pid = self._resolve_node_id(nodes, p_ref)
+                cid = self._resolve_node_id(nodes, c_ref)
+                if not pid or not cid or pid == cid:
+                    continue
+                ctype = _canonical_type(str(item.get("shared_type") or "Any"))
+                p_node, c_node = nodes[pid], nodes[cid]
+                if p_node.outputs:
+                    p_node.outputs[0]["type"] = ctype
+                else:
+                    p_node.outputs.append({"name": "result", "type": ctype})
+                if c_node.inputs:
+                    c_node.inputs[0]["type"] = ctype
+                else:
+                    c_node.inputs.append({"name": "value", "type": ctype})
+                if pid not in c_node.dependencies and p_node.name not in c_node.dependencies:
+                    c_node.dependencies.append(pid)
+
+        # Reconcile producer -> consumer dependencies across all branches
+        for cid, c_node in nodes.items():
+            for dep_ref in list(c_node.dependencies):
+                pid = self._resolve_node_id(nodes, dep_ref)
+                if not pid or pid == cid:
+                    continue
+                p_node = nodes[pid]
+                if cid not in p_node.co_node_ids:
+                    p_node.co_node_ids.append(cid)
+                if pid not in c_node.co_node_ids:
+                    c_node.co_node_ids.append(pid)
+
+                # Match producer outputs against consumer inputs
+                p_out = p_node.outputs[0] if p_node.outputs else {"name": "result", "type": "Any"}
+                if not p_node.outputs:
+                    p_node.outputs.append(p_out)
+                matched_in = None
+                for inp in c_node.inputs:
+                    if inp["name"] == p_out["name"] or p_out["name"] in inp["name"] or inp["name"] in p_out["name"]:
+                        matched_in = inp
+                        break
+                if matched_in is None and c_node.inputs:
+                    matched_in = c_node.inputs[0]
+                if matched_in is None:
+                    matched_in = {"name": p_out["name"], "type": p_out["type"]}
+                    c_node.inputs.append(matched_in)
+
+                p_type = _canonical_type(p_out["type"])
+                c_type = _canonical_type(matched_in["type"])
+                canonical_type = p_type if p_type != "Any" else c_type
+                if not _types_compatible(p_type, c_type):
+                    # Lock producer's rich concrete type if consumer had weaker/mismatched type
+                    canonical_type = p_type if (p_type != "Any" and ("Tuple" in p_type or len(p_type) >= len(c_type))) else c_type
+                p_out["type"] = canonical_type
+                matched_in["type"] = canonical_type
+
+                contract_key = f"{p_node.name}->{c_node.name}"
+                contract_rec = {
+                    "producer_id": pid,
+                    "consumer_id": cid,
+                    "producer_name": p_node.name,
+                    "consumer_name": c_node.name,
+                    "port": p_out["name"],
+                    "aligned_type": canonical_type,
+                }
+                p_node.co_node_contracts[cid] = dict(contract_rec)
+                c_node.co_node_contracts[pid] = dict(contract_rec)
+                alignments[contract_key] = contract_rec
+                stats.pass2_conode_links_aligned += 1
+
+        return alignments
+
+    def _register_rcg2(self, nodes: Dict[str, OntologyNodeSpec]) -> None:
+        for nid, n in nodes.items():
+            self.rcg_circuit.register_node(
+                node_id=nid,
+                designation="node",
+                text_for_sig=f"{n.name}:{n.kind}:{n.summary}",
+                key_sig64=n.sig64,
+                certainty=0.8 if n.in_file else 0.65,
+                status="pending",
+                metadata={
+                    "addr": n.addr,
+                    "name": n.name,
+                    "kind": n.kind,
+                    "level": n.level,
+                    "in_file": n.in_file,
+                    "latent_id": n.latent_id,
+                    "co_node_contracts": n.co_node_contracts,
+                },
+                deep_payload={
+                    "summary": n.summary,
+                    "signature": n.signature,
+                    "inputs": n.inputs,
+                    "outputs": n.outputs,
+                    "latent_id": n.latent_id,
+                },
+            )
+            if self.rcg_bridge is not None:
+                for fn_name in ("register_rcg2_node", "register_node"):
+                    if hasattr(self.rcg_bridge, fn_name):
+                        try:
+                            getattr(self.rcg_bridge, fn_name)(nid, n)
+                        except TypeError:
+                            pass
+                        break
+
+        seen_edges: Set[Tuple[str, str, str]] = set()
+        for nid, n in nodes.items():
+            if n.super_node_id and n.super_node_id in nodes:
+                ek = (nid, n.super_node_id, "sub_node_of")
+                if ek not in seen_edges:
+                    self.rcg_circuit.add_edge(*ek)
+                    seen_edges.add(ek)
+            for dep_ref in n.dependencies:
+                pid = self._resolve_node_id(nodes, dep_ref)
+                if pid and pid != nid:
+                    ek = (nid, pid, "calls")
+                    if ek not in seen_edges:
+                        self.rcg_circuit.add_edge(*ek)
+                        seen_edges.add(ek)
+            for co_id in n.co_node_ids:
+                if co_id in nodes and co_id != nid:
+                    for a, b in ((nid, co_id), (co_id, nid)):
+                        ek = (a, b, "co_node_of")
+                        if ek not in seen_edges:
+                            self.rcg_circuit.add_edge(*ek)
+                            seen_edges.add(ek)
+
+    def _compute_bottom_up_waves(self, nodes: Dict[str, OntologyNodeSpec]) -> List[List[str]]:
+        max_lvl = max((n.level for n in nodes.values()), default=0)
+        waves: List[List[str]] = []
+        for lvl in range(max_lvl, -1, -1):
+            lvl_ids = [nid for nid, n in nodes.items() if n.level == lvl]
+            if lvl_ids:
+                waves.append(sorted(lvl_ids, key=lambda i: (0 if nodes[i].in_file else 1, nodes[i].addr)))
+        return waves
+
+    def _emit_planplan_tree(
+        self,
+        plan_dir: Path,
+        root_id: str,
+        nodes: Dict[str, OntologyNodeSpec],
+    ) -> Tuple[List[str], List[str]]:
+        """Emit a strict PlanPlan tree (CORE_*.md, CHECK_*.md, PROGRESS.md) on disk."""
+        plan_dir.mkdir(parents=True, exist_ok=True)
+        root_dir_name = plan_dir.name
+        core_files: List[str] = []
+        check_files: List[str] = []
+
+        def _folder_for(node: OntologyNodeSpec) -> Path:
+            if node.level == 0:
+                return plan_dir
+            assert node.super_node_id is not None
+            sup_folder = _folder_for(nodes[node.super_node_id])
+            return sup_folder / f"node_{node.addr}_{_slugify(node.name)}"
+
+        def _core_filename(node: OntologyNodeSpec) -> str:
+            if node.level == 0:
+                return "CORE_0.md"
+            return f"CORE_{node.addr}_{_slugify(node.name)}.md"
+
+        def _check_filename(node: OntologyNodeSpec) -> str:
+            if node.level == 0:
+                return "CHECK_0.md"
+            return f"CHECK_{node.addr}_{_slugify(node.name)}.md"
+
+        def _write_node(node: OntologyNodeSpec) -> None:
+            if node.in_file:
+                return  # Atomic leaves live inside their super_node's CORE frontmatter only
+            folder = _folder_for(node)
+            folder.mkdir(parents=True, exist_ok=True)
+            core_name = _core_filename(node)
+            check_name = _check_filename(node)
+            core_path = folder / core_name
+            check_path = folder / check_name
+            rel_from_parent_of_root = f"{root_dir_name}/{core_path.relative_to(plan_dir).as_posix()}"
+
+            # Build frontmatter
+            fm_lines = [
+                "---",
+                f"id: {node.node_id}",
+                f"level: {node.level}",
+                "status: draft",
+                "settled_by: m3a-two-pass-ontology",
+                "supersedes: null",
+                f"designation: {'code (package)' if node.level == 0 else 'code (module)'}",
+                "node:",
+                f"    name: {_slugify(node.name)}",
+                f"    path: {rel_from_parent_of_root}",
+            ]
+            if node.super_node_id is None:
+                fm_lines.append("super_node: null")
+            else:
+                sup = nodes[node.super_node_id]
+                fm_lines.extend(
+                    [
+                        "super_node:",
+                        f"    name: {_slugify(sup.name)}",
+                        f"    path: ../{_core_filename(sup)}",
+                    ]
+                )
+
+            sub_md_lines: List[str] = []
+            if node.sub_node_ids:
+                fm_lines.append("sub_nodes:")
+                for cid in node.sub_node_ids:
+                    cnode = nodes[cid]
+                    cslug = _slugify(cnode.name)
+                    if cnode.in_file:
+                        fm_lines.extend(
+                            [
+                                f"    - name: {cslug}",
+                                "      designation: code (module)",
+                                "      in_file: true",
+                            ]
+                        )
+                        sub_md_lines.append(
+                            f"- {cslug} *(in_file: true)* — {sanitize_planplan_text(cnode.summary)} (`{cnode.node_id}`)"
+                        )
+                    else:
+                        sub_rel = f"node_{cnode.addr}_{cslug}/CORE_{cnode.addr}_{cslug}.md"
+                        fm_lines.extend(
+                            [
+                                f"    - name: {cslug}",
+                                f"      path: {sub_rel}",
+                            ]
+                        )
+                        sub_md_lines.append(
+                            f"- [{cslug}]({sub_rel}) — {sanitize_planplan_text(cnode.summary)} (`{cnode.node_id}`)"
+                        )
+            else:
+                fm_lines.append("sub_nodes: []")
+            fm_lines.append("---")
+
+            if node.super_node_id is None:
+                super_md = "*(none — tree root)*"
+            else:
+                sup = nodes[node.super_node_id]
+                super_md = f"- [{_slugify(sup.name)}](../{_core_filename(sup)})"
+
+            sub_section_body = "\n".join(sub_md_lines) if sub_md_lines else "*(none)*"
+            title_tag = "0" if node.level == 0 else node.addr
+            core_body = "\n".join(
+                fm_lines
+                + [
+                    "",
+                    f"# CORE {title_tag} — {_slugify(node.name)}",
+                    "",
+                    "## metadata",
+                    "",
+                    f"- **id:** {node.node_id}",
+                    f"- **level:** {node.level}",
+                    "- **status:** draft",
+                    f"- **designation:** {'code (package)' if node.level == 0 else 'code (module)'}",
+                    "- **settled_by:** m3a-two-pass-ontology",
+                    "- **supersedes:** null",
+                    "",
+                    "## super_node",
+                    "",
+                    super_md,
+                    "",
+                    "## sub_nodes",
+                    "",
+                    sub_section_body,
+                    "",
+                    "## scope",
+                    "",
+                    f"Node `{node.node_id}` ({node.kind}): {sanitize_planplan_text(node.summary)}.",
+                    "",
+                ]
+            )
+            core_body = sanitize_planplan_text(core_body)
+            core_path.write_text(core_body, encoding="utf-8")
+            core_files.append(str(core_path))
+
+            check_body = sanitize_planplan_text(
+                "\n".join(
+                    [
+                        "---",
+                        f"id: {node.node_id}.check",
+                        "---",
+                        "",
+                        f"# CHECK — {node.node_id}",
+                        "",
+                        f"1. Confirm `{node.node_id}` settled structure, `sub_nodes`, and `co-node` contracts match specification.",
+                        "",
+                    ]
+                )
+            )
+            check_path.write_text(check_body, encoding="utf-8")
+            check_files.append(str(check_path))
+
+            prog_path = folder / "PROGRESS.md"
+            prog_path.write_text(
+                sanitize_planplan_text(
+                    f"# PROGRESS — {node.node_id}\n\n- Settled in M3A Two-Pass Ontology Pyramid (`draft`).\n"
+                ),
+                encoding="utf-8",
+            )
+
+            for cid in node.sub_node_ids:
+                _write_node(nodes[cid])
+
+        _write_node(nodes[root_id])
+        return core_files, check_files
+
+    def diagnose_node_failure_pyramid(
+        self,
+        failing_node_id: str,
+        failure_report: str,
+        counterexample_trace: str = "",
+        round_idx: int = 1,
+        raw_source_dump: Optional[str] = None,
+    ) -> NodeFailureDiagnosis:
+        """Surgical Phase-4 diagnosis scoped strictly to one failing node + its 1-hop co-nodes."""
+        if not failing_node_id or failing_node_id not in self._nodes:
+            raise ValueError(
+                f"diagnose_node_failure_pyramid requires a known failing_node_id; got {failing_node_id!r}"
+            )
+        if raw_source_dump is not None and len(raw_source_dump.splitlines()) > 60:
+            raise ValueError(
+                "Refusing monolithic whole-file dump in diagnose_node_failure_pyramid; "
+                "pass only a scoped 20-40 line failing_node_id and bounded trace."
+            )
+        if len((failure_report or "").splitlines()) > 80:
+            raise ValueError(
+                "Refusing oversized failure_report (>80 lines); scope evidence to the failing node."
+            )
+
+        target = self._nodes[failing_node_id]
+        one_hop_ids = list(
+            dict.fromkeys(list(target.co_node_ids) + list(target.co_node_contracts.keys()))
+        )
+        one_hop_handles = [
+            self._nodes[cid].latent_id for cid in one_hop_ids if cid in self._nodes
+        ]
+
+        enc = _call_encode_batch(
+            self.latent_backend,
+            [
+                {
+                    "id": f"diag_ev_{failing_node_id}_r{round_idx}",
+                    "text": f"node={target.name}\nfailure={failure_report}\ntrace={counterexample_trace}",
+                }
+            ],
+        )[0]
+        ev_lid = _extract_handle_id(enc, f"lat_diag_ev_{round_idx}")
+
+        hdrs: List[WarmHeader] = []
+        if failing_node_id in self.rcg_circuit.headers:
+            hdrs.append(self.rcg_circuit.headers[failing_node_id])
+        for cid in one_hop_ids:
+            if cid in self.rcg_circuit.headers:
+                hdrs.append(self.rcg_circuit.headers[cid])
+        gains = compute_kv_attention_gains(hdrs) if hdrs else {}
+
+        mix_res = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_phase4_surgical_diagnosis",
+                    "instruction": f"diag:{target.addr}:{target.name}:r{round_idx}",
+                    "prompt": "[ROLE:DIAG][SCOPE:1hop_conode]",
+                    "anchor_id": target.latent_id,
+                    "context_ids": [ev_lid] + one_hop_handles,
+                    "latent_gains": gains,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        diag_lid = _extract_handle_id(mix_res, f"lat_diag_{round_idx}")
+
+        gen = _call_generate(
+            self.latent_backend,
+            system=_DIAG_SYS,
+            latent_ids=[diag_lid, target.latent_id] + one_hop_handles[:2],
+            prompt=(
+                f"failing_node_id: {failing_node_id}\ntarget_symbol: {target.name}\n"
+                f"round_idx: {round_idx}\n"
+                f"co_nodes: {[self._nodes[c].name for c in one_hop_ids if c in self._nodes]}\n"
+                f"failure_report: {failure_report}\n"
+                f"counterexample_trace: {counterexample_trace}\n"
+            ),
+            max_tokens=384,
+            latent_gains=gains,
+        )
+        doc = _parse_yaml_doc(str(gen.get("text", "")))
+        root_cause = sanitize_planplan_text(
+            str(doc.get("root_cause") or f"Contract or logic defect inside {target.name}")
+        )
+        conode_align = sanitize_planplan_text(
+            str(
+                doc.get("co_node_contract_alignment")
+                or f"Verify {target.name} matches 1-hop co-node contracts: {list(target.co_node_contracts.keys())}"
+            )
+        )
+        raw_imp = doc.get("implicated_nodes")
+        implicated = (
+            [str(x) for x in raw_imp]
+            if isinstance(raw_imp, list) and raw_imp
+            else [failing_node_id] + one_hop_ids[:1]
+        )
+        resplit = bool(doc.get("requires_structural_resplit", False))
+
+        neg_id = f"neg::diag::{failing_node_id}::r{round_idx}"
+        self.rcg_circuit.register_node(
+            node_id=neg_id,
+            designation="node",
+            text_for_sig=f"{neg_id}:{root_cause}",
+            certainty=0.9,
+            mismatch_tension=0.85,
+            status="falsified",
+            metadata={
+                "round_idx": round_idx,
+                "target_node_id": failing_node_id,
+                "root_cause": root_cause,
+                "co_node_contract_alignment": conode_align,
+            },
+        )
+        self.rcg_circuit.add_edge(neg_id, failing_node_id, "falsifies")
+        if failing_node_id in self.rcg_circuit.headers:
+            hdr = self.rcg_circuit.headers[failing_node_id]
+            hdr.mismatch_tension = min(1.0, max(hdr.mismatch_tension, 0.85))
+            hdr.status = "falsified"
+
+        return NodeFailureDiagnosis(
+            round_idx=round_idx,
+            target_node_id=failing_node_id,
+            target_symbol=target.name,
+            root_cause=root_cause,
+            co_node_contract_alignment=conode_align,
+            implicated_nodes=implicated,
+            requires_structural_resplit=resplit,
+            diagnosis_latent_id=diag_lid,
+            negative_constraint_id=neg_id,
+        )

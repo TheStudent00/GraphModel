@@ -1,0 +1,754 @@
+"""Two-RCG Bridge: Permanent PlanPlan Disk Archive (RCG 1) <-> 48-Layer Latent-ese Graph (RCG 2)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+_THIS_DIR = Path(__file__).resolve().parent
+_RESEARCH_DIR = _THIS_DIR.parent
+_REPO_ROOT = _RESEARCH_DIR.parent
+_DEFAULT_DEPS = Path(
+    os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
+    or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR), str(_DEFAULT_DEPS)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import rcg_epistemic_engine as rcg_ee  # noqa: E402
+from Research.functional_v1.epistemic_rcg_adapter import (  # noqa: E402
+    EpistemicRCGAdapter,
+    stepping_certainty_continuum,
+    tri_coupled_certainty,
+)
+from Research.functional_v1.latent_vault import TwoTierLatentVault  # noqa: E402
+from Research.proto_graph_model.active_rcg_circuit import (  # noqa: E402
+    ActiveRCGCircuit,
+    compute_key_sig64,
+    cosine_sim,
+)
+
+_ID_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
+_RCG_REF_RE = re.compile(r"@rcg(?:/[A-Za-z0-9_.-]+)+")
+_VALID_PLANPLAN_DESIGNATIONS: Set[str] = {
+    "grouping",
+    "code (package)",
+    "code (module)",
+    "code (class)",
+    "code (function)",
+    "code (method)",
+    "code (instance)",
+    "co-node",
+}
+_PLANPLAN_TO_CIRCUIT_DESIG: Dict[str, str] = {
+    "grouping": "super_node",
+    "code (package)": "super_node",
+    "code (module)": "super_node",
+    "code (class)": "node",
+    "code (function)": "node",
+    "code (method)": "sub_node",
+    "code (instance)": "sub_node",
+    "co-node": "co_node",
+}
+
+
+@dataclass
+class PlanPlanNodeSpec:
+    """Model-agnostic PlanPlan node record persisted in RCG 1 and translated to RCG 2."""
+
+    node_id: str
+    name: str
+    level: int
+    designation: str = "grouping"
+    status: str = "draft"
+    settled_by: str = "project-lead"
+    in_file: bool = False
+    super_node_id: Optional[str] = None
+    sub_node_ids: List[str] = field(default_factory=list)
+    co_node_ids: List[str] = field(default_factory=list)
+    definition: str = ""
+    contract_signature: str = ""
+    certainty_u: float = 0.65
+    verified_rung0: bool = False
+    callable_profiles: List[Dict[str, Any]] = field(default_factory=list)
+    partial_sub_nodes: List[Dict[str, Any]] = field(default_factory=list)
+    negative_constraints: List[Dict[str, Any]] = field(default_factory=list)
+    diagnoses: List[Dict[str, Any]] = field(default_factory=list)
+    lab_verdicts: List[Dict[str, Any]] = field(default_factory=list)
+
+
+def _find_git_repo_info(start_dir: Path, explicit_remote: str = "") -> Tuple[Optional[Path], str, str]:
+    """Locate enclosing git root, repo name, and origin remote if present."""
+    cur = start_dir.resolve()
+    repo_root: Optional[Path] = None
+    for cand in (cur, *cur.parents):
+        if (cand / ".git").exists():
+            repo_root = cand
+            break
+    if repo_root is None:
+        return None, "", explicit_remote.strip()
+    remote = explicit_remote.strip()
+    if not remote:
+        try:
+            proc = subprocess.run(
+                ["git", "config", "--get", "remote.origin.url"],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+            if proc.returncode == 0:
+                remote = proc.stdout.strip()
+        except Exception:
+            remote = ""
+    return repo_root, repo_root.name, remote
+
+
+def _parse_simple_frontmatter(raw_text: str) -> Tuple[Dict[str, Any], str]:
+    """Parse minimal PlanPlan YAML frontmatter without external PyYAML dependency."""
+    lines = raw_text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, raw_text
+    end_idx = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            end_idx = i
+            break
+    if end_idx is None:
+        return {}, raw_text
+
+    fm_lines = lines[1:end_idx]
+    body = "\n".join(lines[end_idx + 1 :])
+    fields: Dict[str, Any] = {}
+    i = 0
+    while i < len(fm_lines):
+        line = fm_lines[i]
+        if not line.strip() or line.lstrip().startswith("#"):
+            i += 1
+            continue
+        if ":" not in line or line.startswith(" "):
+            i += 1
+            continue
+        key, _, rest = line.partition(":")
+        key = key.strip()
+        val = rest.strip()
+        if val == "[]":
+            fields[key] = []
+            i += 1
+        elif val == "null":
+            fields[key] = None
+            i += 1
+        elif val:
+            if val.isdigit():
+                fields[key] = int(val)
+            elif val in ("true", "false"):
+                fields[key] = val == "true"
+            else:
+                fields[key] = val.strip('"\"')
+            i += 1
+        else:
+            # Nested dict or list of dicts
+            sub_items: List[Dict[str, Any]] = []
+            sub_dict: Dict[str, Any] = {}
+            is_list = False
+            i += 1
+            while i < len(fm_lines) and (fm_lines[i].startswith("  ") or not fm_lines[i].strip()):
+                sl = fm_lines[i].strip()
+                if not sl:
+                    i += 1
+                    continue
+                if sl.startswith("- "):
+                    is_list = True
+                    sub_items.append({})
+                    sl = sl[2:].strip()
+                    if ":" in sl:
+                        sk, _, sv = sl.partition(":")
+                        sub_items[-1][sk.strip()] = True if sv.strip() == "true" else (False if sv.strip() == "false" else sv.strip())
+                elif ":" in sl:
+                    sk, _, sv = sl.partition(":")
+                    pv: Any = True if sv.strip() == "true" else (False if sv.strip() == "false" else sv.strip())
+                    if is_list and sub_items:
+                        sub_items[-1][sk.strip()] = pv
+                    else:
+                        sub_dict[sk.strip()] = pv
+                i += 1
+            fields[key] = sub_items if is_list else sub_dict
+    return fields, body
+
+
+class TwoRCGBridge:
+    """Bridges model-agnostic RCG 1 PlanPlan archives and model-native 48-layer RCG 2 graphs."""
+
+    def __init__(
+        self,
+        archive_root: Path | str,
+        vault_dir: Path | str,
+        model_id: str = "Qwen/Qwen2.5-Coder-14B-Instruct",
+        session_epoch: str = "s1",
+        alpha: float = 0.65,
+        num_rungs: int = 4,
+        remote_url: str = "",
+    ) -> None:
+        self.archive_root = Path(archive_root)
+        self.vault_dir = Path(vault_dir)
+        self.model_id = str(model_id)
+        self.session_epoch = str(session_epoch)
+        self.alpha = float(alpha)
+        self.num_rungs = int(num_rungs)
+        self.remote_url = str(remote_url or "")
+
+        self.archive_root.mkdir(parents=True, exist_ok=True)
+        self.vault = TwoTierLatentVault(self.vault_dir, model_id=self.model_id)
+        self.adapter = EpistemicRCGAdapter(alpha=self.alpha, num_rungs=self.num_rungs)
+        self.circuit = ActiveRCGCircuit(alpha=self.alpha, num_rungs=self.num_rungs)
+        self.epistemic = rcg_ee.RCGEpistemicEngine()
+        self._rcg2_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+        self._glossary_latents: Dict[str, Dict[str, Any]] = {}
+        self._node_latent_ids: Dict[str, str] = {}
+
+    @staticmethod
+    def _check_spec_purity(spec: PlanPlanNodeSpec) -> None:
+        chunks = [
+            spec.node_id,
+            spec.name,
+            spec.designation,
+            spec.definition,
+            spec.contract_signature,
+            json.dumps(spec.callable_profiles, sort_keys=True),
+            json.dumps(spec.negative_constraints, sort_keys=True),
+            json.dumps(spec.diagnoses, sort_keys=True),
+        ]
+        rcg_ee.assert_lexical_purity(" ".join(chunks), context_label=f"PlanPlanNodeSpec({spec.node_id})")
+
+    def _sidecar_path(self, plan_subdir: str) -> Path:
+        return self.archive_root / f".rcg1_{plan_subdir}_sidecar.json"
+
+    def write_rcg1_planplan_tree(
+        self,
+        nodes: Sequence[PlanPlanNodeSpec],
+        plan_subdir: str = "Planning",
+    ) -> Path:
+        """Persist a strict PlanPlan-compliant RCG 1 archive plus epistemic sidecar."""
+        by_id: Dict[str, PlanPlanNodeSpec] = {n.node_id: n for n in nodes}
+        roots = [n for n in nodes if n.level == 0 and n.super_node_id is None]
+        if len(roots) != 1:
+            raise ValueError(f"Expected exactly 1 root (level=0, super_node_id=None), got {len(roots)}")
+        root_spec = roots[0]
+
+        for n in nodes:
+            self._check_spec_purity(n)
+            if n.in_file and n.sub_node_ids:
+                raise ValueError(f"in_file=True only allowed on atomic leaves; {n.node_id} has sub_node_ids")
+            if n.designation not in _VALID_PLANPLAN_DESIGNATIONS:
+                raise ValueError(f"Invalid PlanPlan designation {n.designation!r} on {n.node_id}")
+
+        plan_dir = self.archive_root / plan_subdir
+        plan_dir.mkdir(parents=True, exist_ok=True)
+        repo_root, repo_name, remote = _find_git_repo_info(plan_dir, self.remote_url)
+
+        # Assign deterministic PlanPlan addresses ("0", "0_0", "0_1", ...).
+        addr_map: Dict[str, str] = {root_spec.node_id: "0"}
+        folder_map: Dict[str, Path] = {root_spec.node_id: plan_dir}
+        core_map: Dict[str, Path] = {root_spec.node_id: plan_dir / "CORE_0.md"}
+
+        def _assign(parent_id: str) -> None:
+            p_spec = by_id[parent_id]
+            p_addr = addr_map[parent_id]
+            p_dir = folder_map[parent_id]
+            for idx, sid in enumerate(p_spec.sub_node_ids):
+                s_spec = by_id[sid]
+                s_addr = f"{p_addr}_{idx}"
+                addr_map[sid] = s_addr
+                if not s_spec.in_file:
+                    s_dir = p_dir / f"node_{s_addr}_{s_spec.name}"
+                    folder_map[sid] = s_dir
+                    core_map[sid] = s_dir / f"CORE_{s_addr}_{s_spec.name}.md"
+                    _assign(sid)
+
+        _assign(root_spec.node_id)
+
+        def _rel_path(from_dir: Path, target_file: Path) -> str:
+            return os.path.relpath(str(target_file), str(from_dir)).replace("\\", "/")
+
+        for nid, spec in by_id.items():
+            if spec.in_file:
+                continue
+            ndir = folder_map[nid]
+            ndir.mkdir(parents=True, exist_ok=True)
+            cpath = core_map[nid]
+            addr = addr_map[nid]
+            node_rel = (
+                os.path.relpath(str(cpath.resolve()), str(repo_root.resolve())).replace("\\", "/")
+                if repo_root is not None
+                else cpath.name
+            )
+
+            fm: List[str] = [
+                "---",
+                f"id: {spec.node_id}",
+                f"level: {spec.level}",
+                f"status: {spec.status}",
+                f"settled_by: {spec.settled_by}",
+                f"designation: {spec.designation}",
+                "node:",
+                f"  name: {spec.name}",
+                f"  path: {node_rel}",
+            ]
+            if spec.level == 0 and repo_name:
+                fm.append(f"  repo: {repo_name}")
+                if remote:
+                    fm.append(f"  remote: {remote}")
+            if spec.super_node_id is None:
+                fm.append("super_node: null")
+            else:
+                sup = by_id[spec.super_node_id]
+                fm.append("super_node:")
+                fm.append(f"  name: {sup.name}")
+                fm.append(f"  path: {_rel_path(ndir, core_map[sup.node_id])}")
+
+            if not spec.sub_node_ids:
+                fm.append("sub_nodes: []")
+            else:
+                fm.append("sub_nodes:")
+                for sid in spec.sub_node_ids:
+                    sub = by_id[sid]
+                    fm.append(f"  - name: {sub.name}")
+                    if sub.in_file:
+                        fm.append(f"    designation: {sub.designation}")
+                        fm.append("    in_file: true")
+                    else:
+                        fm.append(f"    path: {_rel_path(ndir, core_map[sid])}")
+            fm.append("---")
+
+            proj_lines = ["## sub_nodes", ""]
+            if not spec.sub_node_ids:
+                proj_lines.append("*(none — leaf node)*")
+            else:
+                for sid in spec.sub_node_ids:
+                    sub = by_id[sid]
+                    if sub.in_file:
+                        proj_lines.append(f"- {sub.name} — {sub.designation} *(in_file: true)*")
+                    else:
+                        one_line = (sub.definition or sub.name).strip().splitlines()[0]
+                        proj_lines.append(f"- [{sub.name}]({_rel_path(ndir, core_map[sid])}) — {one_line}")
+
+            body_parts = [f"# CORE {addr} — {spec.name}", "", *proj_lines, ""]
+            if spec.super_node_id is not None:
+                sup = by_id[spec.super_node_id]
+                body_parts.extend([
+                    "## super_node",
+                    "",
+                    f"- [{sup.name}]({_rel_path(ndir, core_map[sup.node_id])})",
+                    "",
+                ])
+            body_parts.extend([
+                "## definition",
+                "",
+                spec.definition.strip() or f"{spec.name} ({spec.designation}).",
+                "",
+            ])
+            if spec.contract_signature.strip():
+                body_parts.extend(["## contract", "", f"`{spec.contract_signature.strip()}`", ""])
+
+            core_text = "\n".join(fm + [""] + body_parts)
+            rcg_ee.assert_lexical_purity(core_text, context_label=f"CORE({spec.node_id})")
+            cpath.write_text(core_text, encoding="utf-8")
+
+            chk_name = "CHECK_0.md" if addr == "0" else f"CHECK_{addr}_{spec.name}.md"
+            chk_text = "\n".join([
+                "---",
+                f"id: {spec.node_id}.check",
+                "---",
+                "",
+                f"# CHECK {addr} — {spec.name}",
+                "",
+                f"- Verify `{spec.node_id}` matches its definition and contract.",
+                "",
+            ])
+            rcg_ee.assert_lexical_purity(chk_text, context_label=f"CHECK({spec.node_id})")
+            (ndir / chk_name).write_text(chk_text, encoding="utf-8")
+
+            prog_text = "\n".join([
+                "---",
+                f"id: {spec.node_id}.progress",
+                "status: living",
+                "---",
+                "",
+                f"# PROGRESS — {spec.name}",
+                "",
+                f"- planned: Initialized `{spec.node_id}` in RCG 1 archive.",
+                "",
+            ])
+            rcg_ee.assert_lexical_purity(prog_text, context_label=f"PROGRESS({spec.node_id})")
+            (ndir / "PROGRESS.md").write_text(prog_text, encoding="utf-8")
+
+        # Generate deterministic DASHBOARD.md files using PlanPlan generator when available, else fallback.
+        dash_script = Path.home() / "VMs" / "vm_manager" / "mailbox" / "agent_memory_framework" / "framework" / "generate_dashboards.py"
+        if dash_script.exists():
+            subprocess.run([sys.executable, str(dash_script), str(plan_dir)], check=False, capture_output=True)
+        for nid, ndir in folder_map.items():
+            dpath = ndir / "DASHBOARD.md"
+            if not dpath.exists():
+                dpath.write_text(f"# DASHBOARD — {by_id[nid].name}\n\n- node_id: `{nid}`\n", encoding="utf-8")
+
+        sidecar = {
+            "plan_subdir": plan_subdir,
+            "nodes": {
+                n.node_id: {
+                    "in_file": n.in_file,
+                    "super_node_id": n.super_node_id,
+                    "sub_node_ids": list(n.sub_node_ids),
+                    "co_node_ids": list(n.co_node_ids),
+                    "definition": n.definition,
+                    "contract_signature": n.contract_signature,
+                    "certainty_u": n.certainty_u,
+                    "verified_rung0": n.verified_rung0,
+                    "callable_profiles": list(n.callable_profiles),
+                    "partial_sub_nodes": list(n.partial_sub_nodes),
+                    "negative_constraints": list(n.negative_constraints),
+                    "diagnoses": list(n.diagnoses),
+                    "lab_verdicts": list(n.lab_verdicts),
+                }
+                for n in nodes
+            },
+        }
+        self._sidecar_path(plan_subdir).write_text(json.dumps(sidecar, indent=2, sort_keys=True), encoding="utf-8")
+        return plan_dir
+
+    def load_rcg1_planplan_tree(self, plan_subdir: str = "Planning") -> Dict[str, PlanPlanNodeSpec]:
+        """Load PlanPlan CORE files and structured sidecar metadata back into PlanPlanNodeSpec objects."""
+        plan_dir = self.archive_root / plan_subdir
+        sidecar_raw = json.loads(self._sidecar_path(plan_subdir).read_text(encoding="utf-8")) if self._sidecar_path(plan_subdir).exists() else {}
+        sc_nodes: Dict[str, Dict[str, Any]] = dict(sidecar_raw.get("nodes") or {})
+
+        loaded: Dict[str, PlanPlanNodeSpec] = {}
+        in_file_entries: List[Tuple[str, Dict[str, Any]]] = []
+
+        for core_path in sorted(plan_dir.rglob("CORE_*.md")):
+            fields, body = _parse_simple_frontmatter(core_path.read_text(encoding="utf-8"))
+            nid = str(fields.get("id", "")).strip()
+            if not nid:
+                continue
+            sc = sc_nodes.get(nid, {})
+            defn_match = re.search(r"(?ms)^## definition\s+(.+?)(?:\n## |\Z)", body)
+            defn_txt = sc.get("definition") or (defn_match.group(1).strip() if defn_match else "")
+            node_meta = fields.get("node") if isinstance(fields.get("node"), dict) else {}
+            name = str(node_meta.get("name") or nid.split(".")[-1])
+            sub_entries = fields.get("sub_nodes") if isinstance(fields.get("sub_nodes"), list) else []
+            sub_ids: List[str] = list(sc.get("sub_node_ids") or [])
+            if not sub_ids:
+                for ent in sub_entries:
+                    sname = str(ent.get("name", "")).strip()
+                    if sname:
+                        cand_id = f"{nid}.{sname}"
+                        sub_ids.append(cand_id)
+                        if ent.get("in_file") is True:
+                            in_file_entries.append((cand_id, {"super_id": nid, "name": sname, "level": int(fields.get("level", 0)) + 1, "designation": str(ent.get("designation", "code (function)"))}))
+            else:
+                for sid in sub_ids:
+                    if sc_nodes.get(sid, {}).get("in_file"):
+                        in_file_entries.append((sid, {"super_id": nid, "name": sid.split(".")[-1], "level": int(fields.get("level", 0)) + 1, "designation": sc_nodes[sid].get("designation", "code (function)")}))
+
+            loaded[nid] = PlanPlanNodeSpec(
+                node_id=nid,
+                name=name,
+                level=int(fields.get("level", 0)),
+                designation=str(fields.get("designation", "grouping")),
+                status=str(fields.get("status", "draft")),
+                settled_by=str(fields.get("settled_by", "project-lead")),
+                in_file=False,
+                super_node_id=sc.get("super_node_id"),
+                sub_node_ids=sub_ids,
+                co_node_ids=list(sc.get("co_node_ids") or []),
+                definition=defn_txt,
+                contract_signature=str(sc.get("contract_signature") or ""),
+                certainty_u=float(sc.get("certainty_u", 0.65)),
+                verified_rung0=bool(sc.get("verified_rung0", False)),
+                callable_profiles=list(sc.get("callable_profiles") or []),
+                partial_sub_nodes=list(sc.get("partial_sub_nodes") or []),
+                negative_constraints=list(sc.get("negative_constraints") or []),
+                diagnoses=list(sc.get("diagnoses") or []),
+                lab_verdicts=list(sc.get("lab_verdicts") or []),
+            )
+
+        for sid, info in in_file_entries:
+            if sid in loaded:
+                continue
+            sc = sc_nodes.get(sid, {})
+            loaded[sid] = PlanPlanNodeSpec(
+                node_id=sid,
+                name=info["name"],
+                level=info["level"],
+                designation=info["designation"],
+                status=loaded[info["super_id"]].status if info["super_id"] in loaded else "draft",
+                settled_by="project-lead",
+                in_file=True,
+                super_node_id=sc.get("super_node_id", info["super_id"]),
+                sub_node_ids=[],
+                co_node_ids=list(sc.get("co_node_ids") or []),
+                definition=str(sc.get("definition") or ""),
+                contract_signature=str(sc.get("contract_signature") or ""),
+                certainty_u=float(sc.get("certainty_u", 0.65)),
+                verified_rung0=bool(sc.get("verified_rung0", False)),
+                callable_profiles=list(sc.get("callable_profiles") or []),
+                partial_sub_nodes=list(sc.get("partial_sub_nodes") or []),
+                negative_constraints=list(sc.get("negative_constraints") or []),
+                diagnoses=list(sc.get("diagnoses") or []),
+                lab_verdicts=list(sc.get("lab_verdicts") or []),
+            )
+        return loaded
+
+    def _is_handle_live(self, latent_id: str, backend: Any) -> bool:
+        if not latent_id or backend is None:
+            return False
+        local_h = getattr(backend, "local_handles", None) or {}
+        store = getattr(backend, "latent_store", None) or {}
+        return latent_id in local_h or latent_id in store
+
+    def translate_node_to_rcg2(
+        self,
+        spec: PlanPlanNodeSpec,
+        backend: Any,
+        force_reencode: bool = False,
+    ) -> Dict[str, Any]:
+        """Translate an RCG 1 node into a 48-layer RCG 2 latent handle + tri-coupled gain metadata."""
+        self._check_spec_purity(spec)
+        canonical_payload = {
+            "node_id": spec.node_id,
+            "name": spec.name,
+            "designation": spec.designation,
+            "contract_signature": spec.contract_signature,
+            "definition": spec.definition,
+            "callable_profiles": spec.callable_profiles,
+            "negative_constraints": spec.negative_constraints,
+            "diagnoses": spec.diagnoses,
+        }
+        canonical_text = json.dumps(canonical_payload, sort_keys=True)
+        content_sha = hashlib.sha256(canonical_text.encode("utf-8")).hexdigest()
+        cache_key = (self.model_id, self.session_epoch, content_sha)
+
+        cached = self._rcg2_cache.get(cache_key)
+        if not force_reencode and cached is not None and self._is_handle_live(cached["latent_id"], backend):
+            return {**cached, "cache_hit": True}
+
+        tri = tri_coupled_certainty(spec.certainty_u, alpha=self.alpha, num_rungs=self.num_rungs)
+        circuit_desig = _PLANPLAN_TO_CIRCUIT_DESIG.get(spec.designation, "node")
+        self.vault.register_node(
+            spec.node_id,
+            designation=circuit_desig,
+            super_node_id=spec.super_node_id,
+            anchor_summary=(spec.definition or spec.name)[:160],
+            certainty_u=tri.certainty_u,
+            certainty_f=tri.certainty_f,
+            rung_band=tri.rung_band,
+        )
+        entry, vault_hit = self.vault.encode_and_append(
+            spec.node_id,
+            "rcg2_contract",
+            canonical_text,
+            backend,
+            certainty_u=tri.certainty_u,
+            rung_band=tri.rung_band,
+            verified_rung0=spec.verified_rung0,
+            export_snapshot=True,
+            rollup_super_node=True,
+        )
+        latent_id = entry.latent_id
+        kv_layers = entry.kv_layers
+        sig64 = list(entry.sig64)
+
+        if (not vault_hit or not self._is_handle_live(latent_id, backend)) and hasattr(backend, "mix_batch"):
+            mixed = backend.mix_batch([{
+                "role": "rcg2_project",
+                "instruction": "Project node contract, signature, and constraints into 48-layer latent state.",
+                "inputs": [latent_id],
+                "anchor_id": latent_id,
+                "max_vecs": 0,
+                "recurrent_steps": 2,
+            }])[0]
+            latent_id = str(mixed.latent_id)
+            kv_layers = int(getattr(mixed, "kv_layers", kv_layers))
+            sig64 = list(getattr(mixed, "sig64", sig64))
+
+        self.circuit.register_node(
+            spec.node_id,
+            designation=circuit_desig if circuit_desig in ("super_node", "node", "sub_node", "co_node") else "node",
+            text_for_sig=canonical_text,
+            key_sig64=sig64,
+            certainty=tri.certainty_u,
+            status="solved" if spec.verified_rung0 else "pending",
+            metadata={
+                "verified_rung0": spec.verified_rung0,
+                "verified_signature": spec.contract_signature,
+                "callable_profiles": list(spec.callable_profiles),
+                "partial_sub_nodes": list(spec.partial_sub_nodes),
+                "latent_id": latent_id,
+            },
+        )
+        if spec.super_node_id and spec.super_node_id in self.circuit.headers:
+            self.circuit.add_edge(spec.node_id, spec.super_node_id, "sub_node_of")
+        for cid in spec.co_node_ids:
+            self.vault.link_nodes(spec.node_id, cid, link_kind="co_node")
+            if cid in self.circuit.headers:
+                self.circuit.add_edge(spec.node_id, cid, "co_node_of")
+
+        neg_ids: List[str] = []
+        for idx, neg in enumerate(spec.negative_constraints):
+            neg_nid = f"neg::{spec.node_id}::{idx}"
+            neg_txt = str(neg.get("constraint") or neg.get("text") or json.dumps(neg, sort_keys=True))
+            rcg_ee.assert_lexical_purity(neg_txt, context_label=f"NegativeConstraint({neg_nid})")
+            neg_res = self.adapter.record_negative_constraint_co_node(
+                self.vault,
+                spec.node_id,
+                spec.super_node_id or spec.node_id,
+                neg_nid,
+                neg_txt,
+                backend,
+                certainty_u=max(0.88, float(neg.get("certainty_u", 0.88))),
+            )
+            neg_ids.append(str(neg_res["latent_id"]))
+
+        self._node_latent_ids[spec.node_id] = latent_id
+        packet = {
+            "node_id": spec.node_id,
+            "latent_id": latent_id,
+            "kv_layers": kv_layers,
+            "sig64": sig64,
+            "attention_gain": round(tri.attention_gain, 6),
+            "inertia": round(tri.inertia, 6),
+            "plasticity_shield": round(tri.plasticity_shield, 6),
+            "neg_latent_ids": neg_ids,
+            "cache_hit": False,
+        }
+        self._rcg2_cache[cache_key] = packet
+        return dict(packet)
+
+    def build_active_rcg2_context(
+        self,
+        focal_node_ids: Sequence[str],
+        backend: Any,
+        query_sig64: Optional[Sequence[float]] = None,
+    ) -> Dict[str, Any]:
+        """Propagate RCG 2 circuit messages and emit strictly latent-only 4D gain context."""
+        if any(nid in self.circuit.headers for nid in focal_node_ids):
+            self.circuit.propagate_messages(rounds=2, active_seed_ids=[nid for nid in focal_node_ids if nid in self.circuit.headers])
+        plan = self.adapter.build_certainty_gated_kv_plan(
+            self.vault,
+            focal_node_ids,
+            native_server_gain_supported=True,
+        )
+        latent_gains: Dict[str, float] = dict(plan["per_handle_gains"])
+        latent_ids: List[str] = list(plan["ordered_latent_ids"])
+
+        for fid in focal_node_ids:
+            lid = self._node_latent_ids.get(fid)
+            if lid and lid not in latent_gains and self._is_handle_live(lid, backend):
+                hdr = self.vault.headers.get(fid)
+                u = hdr.certainty_u if hdr is not None else 0.65
+                latent_ids.append(lid)
+                latent_gains[lid] = round(tri_coupled_certainty(u, self.alpha, self.num_rungs).attention_gain, 6)
+
+        if query_sig64 is not None:
+            for fid in focal_node_ids:
+                hdr = self.vault.headers.get(fid)
+                if hdr is None:
+                    continue
+                sim = max(0.0, cosine_sim(query_sig64, hdr.key_sig64))
+                for h_hash in hdr.stack_entry_hashes:
+                    ent = self.vault.content_cache.get(h_hash)
+                    if ent and ent.latent_id in latent_gains:
+                        latent_gains[ent.latent_id] = round(latent_gains[ent.latent_id] * (1.0 + 0.35 * sim), 6)
+
+        headers_meta = [
+            {
+                "node_id": nid,
+                "designation": self.vault.headers[nid].designation,
+                "certainty_u": self.vault.headers[nid].certainty_u,
+                "rung_band": self.vault.headers[nid].rung_band,
+            }
+            for nid in focal_node_ids
+            if nid in self.vault.headers
+        ]
+        return {
+            "latent_ids": latent_ids,
+            "latent_gains": latent_gains,
+            "headers": headers_meta,
+            "prose_leaked": False,
+        }
+
+    def register_glossary_term(
+        self,
+        term: str,
+        definition: str,
+        backend: Any = None,
+    ) -> Dict[str, Any]:
+        """Store a scoped @rcg/glossary term and optionally encode its RCG 2 latent handle."""
+        rcg_ee.assert_lexical_purity(f"{term} {definition}", context_label="register_glossary_term")
+        self.epistemic.upsert_glossary_term(term, definition, scope="global", source="rcg_glossary")
+        rec: Dict[str, Any] = {"term": term.strip(), "definition": definition.strip(), "latent_id": None}
+        if backend is not None:
+            h = backend.encode_batch([{"text": f"Glossary Term {term}: {definition}", "tag": f"glossary.{term}"}], max_vecs=0)[0]
+            rec["latent_id"] = str(h.latent_id)
+            rec["sig64"] = list(getattr(h, "sig64", []))
+        self._glossary_latents[term.strip().lower()] = rec
+        return rec
+
+    def scan_input_glossary_and_rcg_matches(
+        self,
+        raw_text: str,
+        backend: Any = None,
+        top_k: int = 6,
+    ) -> Dict[str, Any]:
+        """Read-only M1 scanner matching @rcg/* refs, glossary terms, and WarmHeader nodes."""
+        rcg_refs = sorted(set(_RCG_REF_RE.findall(raw_text or "")))
+        glossary_matches = self.epistemic.match_glossary_terms(raw_text or "", max_terms=max(1, int(top_k)))
+        q_sig64 = compute_key_sig64(raw_text or "empty")
+        q_tokens = set(_ID_TOKEN_RE.findall(raw_text or ""))
+
+        scored_nodes: List[Tuple[float, str]] = []
+        for nid, hdr in self.vault.headers.items():
+            if hdr.falsified:
+                continue
+            sim = cosine_sim(q_sig64, hdr.key_sig64)
+            n_tokens = set(_ID_TOKEN_RE.findall(f"{nid} {hdr.anchor_summary}"))
+            overlap = len(q_tokens & n_tokens) / max(1, len(n_tokens)) if n_tokens else 0.0
+            ref_bonus = 0.5 if any(ref.endswith(nid) or nid in ref for ref in rcg_refs) else 0.0
+            score = 0.55 * sim + 0.45 * overlap + ref_bonus
+            if score > 0.12 or ref_bonus > 0.0:
+                scored_nodes.append((score, nid))
+        scored_nodes.sort(key=lambda x: (-x[0], x[1]))
+        matched_node_ids = [nid for _, nid in scored_nodes[: max(1, int(top_k))]]
+
+        latent_ids: List[str] = []
+        latent_gains: Dict[str, float] = {}
+        if backend is not None:
+            for term, _defn in glossary_matches:
+                grec = self._glossary_latents.get(term.strip().lower())
+                if grec and grec.get("latent_id") and self._is_handle_live(grec["latent_id"], backend):
+                    lid = str(grec["latent_id"])
+                    if lid not in latent_gains:
+                        latent_ids.append(lid)
+                        latent_gains[lid] = 1.25
+            if matched_node_ids:
+                ctx = self.build_active_rcg2_context(matched_node_ids, backend, query_sig64=q_sig64)
+                for lid in ctx["latent_ids"]:
+                    if lid not in latent_gains:
+                        latent_ids.append(lid)
+                        latent_gains[lid] = ctx["latent_gains"][lid]
+
+        return {
+            "rcg_refs": rcg_refs,
+            "glossary_matches": [{"term": t, "definition": d} for t, d in glossary_matches],
+            "matched_node_ids": matched_node_ids,
+            "latent_ids": latent_ids,
+            "latent_gains": latent_gains,
+        }
