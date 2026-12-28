@@ -28,7 +28,7 @@ Port the canonical multi-basis `Pyramid` (`graph_model_v2.py`) and 3-Core `Trini
 - **Stride-2 `Global Up`:** Binary halving from local windows up to the Pyramid Apex so global intent forms progressively without truncation.
 - **Multi-Level `Global Down` & `Local Down`:** Top-down refinement anchored directly to Level-0 section latent handles at the base so fine constraints never wash out at deeper layers.
 - **3D Pairwise Interaction Grids (`block_3d` / `directed_3d`):** Compute directional `T[i <- j]` coupling tensors across candidate section pairs with a ResNet `z=0` identity skip so uncoupled pairs leave base representations intact.
-- **Invariant `UP`/`DOWN` Prompt Template Forms:** Fix the syntactic framing and role slots of every upward compression and downward expansion step so learned KV adapters and attention-gain routing generalize stably across tree depths and tasks.
+- **Invariant `UP`/`DOWN` Prompt Template Forms:** Fix the syntactic framing, role headers, and KV-slice delimiters of every upward compression (`[ROLE:UP][BASIS:...][TRINITY:...]`) and downward expansion (`[ROLE:DOWN][ANCHOR:...][TARGET:...]`) step so learned adapters and attention-gain routing generalize stably across tree depths and tasks.
 
 ### 1.2 `M1 Input Analysis`
 `M1` processes every incoming task specification through a single deterministic pipeline:
@@ -39,11 +39,16 @@ Port the canonical multi-basis `Pyramid` (`graph_model_v2.py`) and 3-Core `Trini
 5. Registers both the Apex overview handle and contextualized section handles under `@rcg/input_analysis`.
 
 ### 1.3 Two-RCG Invariant
-- **RCG 1 (Permanent Archive):** Model-agnostic PlanPlan markdown archive on disk (`CORE_*.md`, typed `co-node` contracts, `CHECK_*.md`, and verification records). RCG 1 is durable, human-auditable, and strictly governed by PlanPlan lexical purity.
+- **RCG 1 (Permanent Archive):** Model-agnostic PlanPlan markdown archive on disk (`CORE_*.md`, typed `co-node` contracts, `CHECK_*.md`, and verification records). RCG 1 is durable, human-auditable, and strictly governed by PlanPlan lexical purity (`super_node`, `node`, `sub_node`, `co-node`, `upstream_premises`, `downstream_dependents`).
 - **RCG 2 (Active Model-Native Runtime):** 48-layer `Latent-ese` KV-backed RCG translated and cached on demand via `TwoTierLatentVault`. RCG 2 is the *only* RCG an active `14B` model sees during execution; RCG 1 is synchronized only at settled design and verification boundaries.
 
 ### 1.4 `M2 Operations Coordinating`
-`M2` owns task triage, module ownership, and hidden `(ETA_build, ETA_debug, buffer)` resource budgets guarded by `ChronologyInertGate` ($g = 0.0$), keeping scheduling numbers strictly inert and out of semantic attention. Work orders dispatch exclusively through three selective cluster liaisons (`Coder Liaison`, `Lab Liaison`, `Output Liaison`), each constrained strictly to **Global Up and Global Down** trajectories (at most one single local entry/exit layer) to keep coordination lean and conflict-free.
+`M2` owns task triage, module ownership, and hidden `(ETA_build, ETA_debug, buffer)` resource budgets guarded by `ChronologyInertGate` ($g = 0.0$), keeping scheduling numbers strictly inert and out of semantic attention. Work orders dispatch exclusively through three selective cluster liaisons:
+- **`Coder Liaison`:** Coordinates `M3A` ontology design and `M3B` surgical `node` implementation.
+- **`Lab Liaison`:** Coordinates `M4` Cloud Tower execution, 5-solver synthesis, and `StratifiedMaxSAT` belief updates.
+- **`Output Liaison`:** Coordinates root-verified packaging in `M5 Final Delivery`.
+
+Each liaison runs strictly **Global Up and Global Down** trajectories (at most one single local entry/exit layer) to keep coordination lean and conflict-free.
 
 ---
 
@@ -118,10 +123,14 @@ Verify inside Cloud Tower + live Colab A100 `14B`:
 - **`M4` Per-Level Fault Isolation:** Injected leaf and intermediate `super_node` bugs trigger localized `20`–`40`-line repair with `0` full-file 400-line debug prompts.
 
 ### 5.3 Gate B — Live Frozen-`14B` Scoreboard
-All live runs report the locked 6-column scoreboard (`Run | N | Pass % | Full | Part | Zero`):
-1. **`mini_query_dsl` (`N = 10` checks):** Apples-to-apples comparison against the `20.0%` Pre-Pyramid baseline.
-2. **3-Task Gradual-Depth Suite (`N = 30` checks):** Multi-tier `node` depth unfolding and bottom-up contract repair.
-3. **30-Task OSS Benchmark:** Parity and lift over the `Functional v1.5.2` `79.8%` evidence-sensitivity milestone across held-out open-source packages.
+All live runs report the locked 6-column scoreboard (`Run | N | Pass % | Full | Part | Zero`) against frozen `Qwen/Qwen2.5-Coder-14B-Instruct`:
+
+| Run | N | Pass % | Full | Part | Zero |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `mini_query_dsl` (Pre-Pyramid baseline) | 10 | 20.0% | - | - | - |
+| `mini_query_dsl` (Pyramid-Unified) | 10 | target > 20.0% | TBD | TBD | TBD |
+| 3-Task Gradual-Depth Suite | 30 | TBD | TBD | TBD | TBD |
+| 30-Task OSS Benchmark (vs `v1.5.2` `79.8%`) | 30 | target >= 79.8% | TBD | TBD | TBD |
 
 ### 5.4 Gate C — Permanent Literal-Fork Agent Continuity
 To preserve calibrated design context without drift, non-cloned role sessions are permanently retired, blank session rotation is disabled, and the aligned `#graph-model` specialist session is promoted strictly via literal `ForkConversation` trajectory cloning paired with a byte-for-byte `AgentMemory` copy.
