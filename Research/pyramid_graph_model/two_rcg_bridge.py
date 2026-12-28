@@ -268,7 +268,13 @@ class TwoRCGBridge:
             if n.designation not in _VALID_PLANPLAN_DESIGNATIONS:
                 raise ValueError(f"Invalid PlanPlan designation {n.designation!r} on {n.node_id}")
 
-        plan_dir = self.archive_root / plan_subdir
+        plan_dir = (self.archive_root / plan_subdir).resolve()
+        real_repo_planning = (_REPO_ROOT / "Planning").resolve()
+        if plan_dir == real_repo_planning and os.environ.get("GRAPHMODEL_ALLOW_REAL_PLANNING_WRITE") != "1":
+            raise PermissionError(
+                f"Refusing to overwrite repository root Planning directory {plan_dir}; "
+                "use an isolated RCG archive_root / plan_subdir."
+            )
         os.makedirs(plan_dir, exist_ok=True)
         repo_root, repo_name, remote = _find_git_repo_info(plan_dir, self.remote_url)
 
