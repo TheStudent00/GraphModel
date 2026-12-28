@@ -1,0 +1,74 @@
+{
+  "wave_index": 2,
+  "node_id": "mini_query_dsl.evaluate_query",
+  "symbol_name": "evaluate_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query",
+    "symbol_name": "evaluate_query",
+    "passed": false,
+    "code": "from typing import Any, Dict, List, Tuple\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        tokens = tokenize_query(query)\n        return True\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        raise QueryEvalError(f'Evaluation error: {e}')\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+        "constraint": "LabMismatch: STRUCTURAL_ERROR: SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+        "constraint": "LabMismatch: STRUCTURAL_ERROR: SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+        "constraint": "LabMismatch: STRUCTURAL_ERROR: SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "SyntaxError: expected ':' (<mini_query_dsl>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query::contract": 9121,
+          "mini_query_dsl.evaluate_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "0/10 PASS\nSTRUCTURAL_ERROR: SyntaxError: expected ':' (<mini_query_dsl>, line 94)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=38 pyramid_zoom=6/38 (savings=84.21%) rcg_msgs=8\nfault_targets=['evaluate_query'] maxsat_retracted=['rung2_cand_c4_evaluate_query'] kv_gains_nodes=1 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import Any, Dict, List, Tuple\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        tokens = tokenize_query(query)\n        return True\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        raise QueryEvalError(f'Evaluation error: {e}')\n"
+}
