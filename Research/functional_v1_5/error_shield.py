@@ -381,6 +381,10 @@ def _find_symbol_source(
             pass
 
     # 4. Dynamic stdlib symbol index (`calendar.timegm`, `email.utils.parsedate_tz`, `itertools.zip_longest`, etc.)
+    # Never shadow Python builtins (e.g. `str` must never resolve to `from locale import str`!)
+    import builtins as _builtins
+    if sym in dir(_builtins):
+        return None, ""
     idx = build_stdlib_symbol_index()
     for mod_nm in idx.get(sym, []):
         if mod_nm != wrong_module:
