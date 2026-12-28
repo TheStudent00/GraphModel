@@ -323,8 +323,8 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
 
             m3b = M3BTodoDepthPyramid(code_generator_hook=_inertia_hook, line_delta_hook=_focal_hook)
 
-            # Verify >80-line monolithic guard raises ValueError in Focal-Line 3D Pyramid.
-            monolith = "\n".join(f"x_{i} = {i}" for i in range(85))
+            # Verify >MAX_ISOLATED_NODE_LINES (160) monolithic guard raises ValueError in Focal-Line 3D Pyramid.
+            monolith = "\n".join(f"x_{i} = {i}" for i in range(165))
             with self.assertRaises(ValueError):
                 m3b.run_focal_line_3d_debug_pyramid(node, monolith, ["err"], backend, bridge)
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
@@ -178,28 +179,30 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
             "    return tokens\n"
         )
         atomic = normalize_to_atomic_lines(raw_buggy)
-        bridge = TwoRCGBridge()
-        bridge.circuit.register_node("@node/tokenize_query", designation="node", text_for_sig="tokenize_query")
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            bridge.circuit.register_node("@node/tokenize_query", designation="node", text_for_sig="tokenize_query")
 
-        rel = build_rcg_line_relational_graph(
-            node_id="@node/tokenize_query",
-            fn_name="tokenize_query",
-            atomic_code=atomic,
-            bridge=bridge,
-            failure_report="QuerySyntaxError: invalid_operator on 'a < 1'",
-            counterexample_call="tokenize_query('a < 1')",
-            deps_code="class QuerySyntaxError(Exception):\n    pass\n",
-        )
-        self.assertEqual(len(rel.shadow_conflicts), 1)
-        self.assertEqual(rel.shadow_conflicts[0]["certainty"], 1.0)
-        self.assertTrue(any("DEAD_CODE_SHADOW_CONFLICT" in f for f in rel.relational_findings))
+            rel = build_rcg_line_relational_graph(
+                node_id="@node/tokenize_query",
+                fn_name="tokenize_query",
+                atomic_code=atomic,
+                bridge=bridge,
+                failure_report="QuerySyntaxError: invalid_operator on 'a < 1'",
+                counterexample_call="tokenize_query('a < 1')",
+                deps_code="class QuerySyntaxError(Exception):\n    pass\n",
+            )
+            self.assertEqual(len(rel.shadow_conflicts), 1)
+            self.assertEqual(rel.shadow_conflicts[0]["certainty"], 1.0)
+            self.assertTrue(any("DEAD_CODE_SHADOW_CONFLICT" in f for f in rel.relational_findings))
 
-        culprit_sources = {rel.line_nodes[ln].source.strip() for ln in rel.convergent_culprit_lines}
-        self.assertTrue(any("query[i] != query[i + 1]" in s for s in culprit_sources))
-        self.assertTrue(any("raise QuerySyntaxError" in s for s in culprit_sources))
-        self.assertTrue(any("char in '<>!=':" in s for s in culprit_sources))
-        self.assertTrue(any("char in '<>':" in s for s in culprit_sources))
-        self.assertTrue(any(rel.line_nodes[ln].stmt_kind == "raise" for ln in rel.trace_hits))
+            culprit_sources = {rel.line_nodes[ln].source.strip() for ln in rel.convergent_culprit_lines}
+            self.assertTrue(any("query[i] != query[i + 1]" in s for s in culprit_sources))
+            self.assertTrue(any("raise QuerySyntaxError" in s for s in culprit_sources))
+            self.assertTrue(any("char in '<>!=':" in s for s in culprit_sources))
+            self.assertTrue(any("char in '<>':" in s for s in culprit_sources))
+            self.assertTrue(any(rel.line_nodes[ln].stmt_kind == "raise" for ln in rel.trace_hits))
 
     def test_v12_evaluate_query_missing_required_sub_node(self) -> None:
         raw_eval = (
@@ -208,22 +211,24 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
             "    return True\n"
         )
         atomic = normalize_to_atomic_lines(raw_eval)
-        bridge = TwoRCGBridge()
-        bridge.circuit.register_node("@node/evaluate_query", designation="node", text_for_sig="evaluate_query")
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            bridge.circuit.register_node("@node/evaluate_query", designation="node", text_for_sig="evaluate_query")
 
-        rel = build_rcg_line_relational_graph(
-            node_id="@node/evaluate_query",
-            fn_name="evaluate_query",
-            atomic_code=atomic,
-            bridge=bridge,
-            required_sub_nodes=["tokenize_query", "recursive_expression_evaluator"],
-            failure_report="evaluate_query returned True on mismatch",
-        )
-        self.assertEqual(len(rel.missing_sub_nodes), 1)
-        self.assertEqual(rel.missing_sub_nodes[0]["sub_node"], "recursive_expression_evaluator")
-        self.assertTrue(any("UNCALLED_REQUIRED_SUBNODE" in f for f in rel.relational_findings))
-        culprit_sources = {rel.line_nodes[ln].source.strip() for ln in rel.convergent_culprit_lines}
-        self.assertIn("return True", culprit_sources)
+            rel = build_rcg_line_relational_graph(
+                node_id="@node/evaluate_query",
+                fn_name="evaluate_query",
+                atomic_code=atomic,
+                bridge=bridge,
+                required_sub_nodes=["tokenize_query", "recursive_expression_evaluator"],
+                failure_report="evaluate_query returned True on mismatch",
+            )
+            self.assertEqual(len(rel.missing_sub_nodes), 1)
+            self.assertEqual(rel.missing_sub_nodes[0]["sub_node"], "recursive_expression_evaluator")
+            self.assertTrue(any("UNCALLED_REQUIRED_SUBNODE" in f for f in rel.relational_findings))
+            culprit_sources = {rel.line_nodes[ln].source.strip() for ln in rel.convergent_culprit_lines}
+            self.assertIn("return True", culprit_sources)
 
     def test_m3b_focal3d_and_per_node_verifier_integration(self) -> None:
         buggy_fn = (
@@ -249,64 +254,71 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
         )
         node = OntologyNodeSpec(
             node_id="@node/tokenize_op",
+            addr="0_0",
             name="tokenize_op",
-            definition="Tokenize single and two-char comparison operators.",
-            contract_signature="def tokenize_op(query: str) -> list",
+            kind="function",
+            level=1,
+            super_node_id="pkg",
+            in_file=True,
+            summary="Tokenize single and two-char comparison operators.",
+            signature="def tokenize_op(query: str) -> list:",
         )
-        bridge = TwoRCGBridge()
-        bridge.circuit.register_node(node.node_id, designation="node", text_for_sig=node.name)
-        backend = _MockBackend()
-        m3b = M3BTodoDepthPyramid()
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            bridge.circuit.register_node(node.node_id, designation="node", text_for_sig=node.name)
+            backend = _MockBackend()
+            m3b = M3BTodoDepthPyramid()
 
-        seen_evidence: List[str] = []
+            seen_evidence: List[str] = []
 
-        def _hook(**kwargs: Any) -> str:
-            nonlocal seen_evidence
-            if not seen_evidence:
-                seen_evidence = list(kwargs.get("evidence_items", []))
-            line_src = str(kwargs.get("line_src", "")).strip()
-            if "raise ValueError('invalid_operator')" in line_src:
-                return "REPLACE_LINE: pass"
-            return "NO_OP"
+            def _hook(**kwargs: Any) -> str:
+                nonlocal seen_evidence
+                if not seen_evidence:
+                    seen_evidence = list(kwargs.get("evidence_items", []))
+                line_src = str(kwargs.get("line_src", "")).strip()
+                if "raise ValueError('invalid_operator')" in line_src:
+                    return "REPLACE_LINE: pass"
+                return "NO_OP"
 
-        res = m3b.run_focal_line_3d_debug_pyramid(
-            node,
-            buggy_fn,
-            ["ValueError on '<'"],
-            backend,
-            bridge,
-            line_delta_hook=_hook,
-            failure_report="ValueError: invalid_operator",
-        )
-        self.assertTrue(res.ast_valid)
-        self.assertTrue(any("DEAD_CODE_SHADOW_CONFLICT" in ev for ev in seen_evidence))
-        ns: Dict[str, Any] = {}
-        exec(res.repaired_code, ns)
-        self.assertEqual(ns["tokenize_op"]("<"), [("OP", "<")])
+            res = m3b.run_focal_line_3d_debug_pyramid(
+                node,
+                buggy_fn,
+                ["ValueError on '<'"],
+                backend,
+                bridge,
+                line_delta_hook=_hook,
+                failure_report="ValueError: invalid_operator",
+            )
+            self.assertTrue(res.ast_valid)
+            self.assertTrue(any("DEAD_CODE_SHADOW_CONFLICT" in ev for ev in seen_evidence))
+            ns: Dict[str, Any] = {}
+            exec(res.repaired_code, ns)
+            self.assertEqual(ns["tokenize_op"]("<"), [("OP", "<")])
 
-        # Verify PerNodeLabVerifier runs cleanly with atomic normalization + Focal-3D escalation.
-        verifier = PerNodeLabVerifier()
-        m3a = M3ATwoPassOntologyPyramid()
-        m3b_plain = M3BTodoDepthPyramid()
+            # Verify PerNodeLabVerifier runs cleanly with atomic normalization + Focal-3D escalation.
+            verifier = PerNodeLabVerifier()
+            m3a = M3ATwoPassOntologyPyramid(backend, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            m3b_plain = M3BTodoDepthPyramid()
 
-        def _checks(eval_code: str, isolated_code: str):
-            return False, "mock check failed"
+            def _checks(eval_code: str, isolated_code: str):
+                return False, "mock check failed"
 
-        outcome = verifier.verify_and_repair_node(
-            node,
-            "def tokenize_op(query: str) -> list:\n    return tokenize_op_helper(query) if query else []\n",
-            "def tokenize_op_helper(q):\n    return []\n",
-            _checks,
-            backend=backend,
-            bridge=bridge,
-            m3a_engine=m3a,
-            m3b_engine=m3b_plain,
-            m4_lab_toolset=_MockM4Toolset(),
-            direct_sub_nodes=[{"name": "missing_sub"}],
-            max_repair_rounds=2,
-        )
-        self.assertGreaterEqual(outcome.focal_3d_escalations, 1)
-        self.assertTrue(any("UNCALLED_REQUIRED_SUBNODE" in p for p in backend.last_prompts))
+            outcome = verifier.verify_and_repair_node(
+                node,
+                "def tokenize_op(query: str) -> list:\n    return tokenize_op_helper(query) if query else []\n",
+                "def tokenize_op_helper(q):\n    return []\n",
+                _checks,
+                backend=backend,
+                bridge=bridge,
+                m3a_engine=m3a,
+                m3b_engine=m3b_plain,
+                m4_lab_toolset=_MockM4Toolset(),
+                direct_sub_nodes=[{"name": "missing_sub"}],
+                max_repair_rounds=2,
+            )
+            self.assertGreaterEqual(outcome.focal_3d_escalations, 1)
+            self.assertTrue(any("UNCALLED_REQUIRED_SUBNODE" in p for p in backend.last_prompts))
 
 
 if __name__ == "__main__":

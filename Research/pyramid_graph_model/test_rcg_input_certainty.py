@@ -301,7 +301,13 @@ class RCGInputCertaintyTests(unittest.TestCase):
                         ev_items,
                         *args,
                         line_delta_hook=lambda **kw: (
-                            "REPLACE_LINE: return x if x <= hi else hi" if "else 0" in kw["line_src"] else "NO_OP"
+                            "REPLACE_LINE: _step_1 = hi"
+                            if kw["line_src"].strip() == "_step_1 = 0"
+                            else (
+                                "REPLACE_LINE: return x if x <= hi else hi"
+                                if "else 0" in kw["line_src"]
+                                else "NO_OP"
+                            )
                         ),
                         **kwargs,
                     )

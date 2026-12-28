@@ -1533,6 +1533,7 @@ class M3BTodoDepthPyramid:
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
+        orig_buggy_code = buggy_code
         try:
             ast.parse(str(buggy_code or ""))
             buggy_code = normalize_to_atomic_lines(buggy_code)
@@ -1589,7 +1590,7 @@ class M3BTodoDepthPyramid:
 
         if not target_linenos:
             return FocalLineDebugResult(
-                repaired_code=buggy_code,
+                repaired_code=orig_buggy_code,
                 changed_line_numbers=[],
                 noop_line_numbers=[],
                 base_latent_id=base_id,
@@ -1885,8 +1886,10 @@ class M3BTodoDepthPyramid:
                 noop_linenos = sorted(noop_linenos + [drop_ln])
                 repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
 
-        if ast_valid:
+        if ast_valid and changed_linenos:
             repaired_code = normalize_to_atomic_lines(repaired_code)
+        elif not changed_linenos:
+            repaired_code = orig_buggy_code
 
         return FocalLineDebugResult(
             repaired_code=repaired_code,
