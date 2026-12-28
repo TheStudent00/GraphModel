@@ -183,8 +183,8 @@ class RCGInputCertaintyTests(unittest.TestCase):
                 in_file=False,
             )
             bridge.write_rcg1_planplan_tree([root, spec])
-            bridge.encode_node_to_rcg2(root, backend)
-            bridge.encode_node_to_rcg2(spec, backend)
+            bridge.translate_node_to_rcg2(root, backend)
+            bridge.translate_node_to_rcg2(spec, backend)
 
             ann, cert = bridge.annotate_rcg_statement("M3ADiagnosis: guess x >= 0", "node::is_valid")
             self.assertIn("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)", ann)
@@ -304,6 +304,8 @@ class RCGInputCertaintyTests(unittest.TestCase):
                     return res
 
             class _FakeM3A:
+                _nodes: Dict[str, Any] = {}
+
                 def diagnose_node_failure_pyramid(self, **kwargs: Any) -> Any:
                     class _Diag:
                         round_idx = kwargs["round_idx"]
