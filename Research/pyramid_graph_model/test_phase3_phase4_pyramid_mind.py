@@ -52,7 +52,10 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     OntologyNodeSpec,
     validate_planplan_lexicon,
 )
-from Research.pyramid_graph_model.m3b_todo_depth_pyramid import find_open_todo_slots
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+    find_open_todo_slots,
+    is_unimplemented_stub_function,
+)
 
 
 class _ScriptedPyramidBackend(lel.MockLosslessLatentBackend):
@@ -541,6 +544,240 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                 hyg = subprocess.run(["bash", str(plan_sh), "hygiene", str(plan_dir), "--strict"], capture_output=True, text=True)
                 self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
                 self.assertEqual(hyg.returncode, 0, hyg.stdout + hyg.stderr)
+
+    def test_5_sole_docstring_todo_slot_unfold_and_anti_stub_guard(self) -> None:
+        class _EmptyFenceThenSolveBackend(lel.MockLosslessLatentBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.slot_calls = 0
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                del latent_ids, max_tokens, required_symbols, temperature, kwargs
+                if "single-node generator" in system:
+                    return {"text": "def evaluate_query(query: str, record: dict) -> bool:\n    pass\n"}
+                if "ToDo slot completion" in system:
+                    self.slot_calls += 1
+                    if ast_grammar_mode:
+                        return {"text": "```"}
+                    return {
+                        "text": (
+                            "# INSTRUCTION: Module Identity: code_implementation.m3b_up\n"
+                            "def evaluate_query(query: str, record: dict) -> bool:\n"
+                            "    return bool(query) and isinstance(record, dict)\n"
+                        )
+                    }
+                return {"text": ""}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            be = _EmptyFenceThenSolveBackend()
+            node = OntologyNodeSpec(
+                node_id="pkg.eval",
+                addr="0_0",
+                name="evaluate_query",
+                kind="function",
+                level=1,
+                super_node_id="pkg",
+                in_file=True,
+                summary="Evaluate query on record",
+                signature="def evaluate_query(query: str, record: dict) -> bool:",
+            )
+            m3b = M3BTodoDepthPyramid(recurrent_steps=1)
+            syn = m3b.synthesize_node(node, be, bridge)
+            self.assertEqual(be.slot_calls, 2)
+            self.assertFalse(is_unimplemented_stub_function(syn.code, "evaluate_query"))
+            self.assertNotIn("# INSTRUCTION:", syn.code)
+            ns: Dict[str, Any] = {}
+            exec(syn.code, ns)
+            self.assertTrue(ns["evaluate_query"]("x == 1", {"x": 1}))
+
+    def test_6_focal3d_unbound_return_shape_and_monotonic_verifier(self) -> None:
+        class _BadFocalBackend(lel.MockLosslessLatentBackend):
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
+                if "Focal-Line 3D Inspector" in system:
+                    if "return tokens" in prompt:
+                        return {"text": "REPLACE_LINE: return tokens, errors"}
+                    return {"text": "NO_OP"}
+                if "Phase-4 surgical node failure diagnoser" in system:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "root_cause: Minor edge case\n"
+                            "co_node_contract_alignment: ok\n"
+                            "implicated_nodes: [tokenize_query]\n"
+                            "requires_structural_resplit: false\n"
+                            "```"
+                        )
+                    }
+                if "single-node generator" in system or "ToDo slot completion" in system:
+                    return {"text": 'def tokenize_query(query: str) -> list:\n    """ToDo: broken stub"""\n'}
+                return {"text": ""}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            be = _BadFocalBackend()
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            m3b = M3BTodoDepthPyramid(recurrent_steps=1)
+            m4_lab = M4LabToolset(use_z3=False)
+            verifier = PerNodeLabVerifier()
+
+            node = OntologyNodeSpec(
+                node_id="pkg.tok",
+                addr="0_0",
+                name="tokenize_query",
+                kind="function",
+                level=1,
+                super_node_id="pkg",
+                in_file=True,
+                summary="Tokenize query",
+                signature="def tokenize_query(query: str) -> list:",
+            )
+            initial_ok_3_of_4 = (
+                "def tokenize_query(query: str) -> list:\n"
+                "    tokens = [('IDENT', query.strip())]\n"
+                "    return tokens\n"
+            )
+            focal_res = m3b.run_focal_line_3d_debug_pyramid(
+                node,
+                initial_ok_3_of_4,
+                ["expected_io(tokenize_query): 3/4 PASS"],
+                be,
+                bridge,
+            )
+            self.assertEqual(focal_res.changed_line_numbers, [])
+            self.assertEqual(focal_res.repaired_code, initial_ok_3_of_4)
+
+            def _partial_check(eval_code: str) -> Tuple[bool, str]:
+                ns: Dict[str, Any] = {}
+                exec(eval_code, ns)
+                out = ns["tokenize_query"]("a")
+                if out == [("IDENT", "a")]:
+                    return False, "3/4 PASS: edge case pending"
+                return False, "0/4 PASS"
+
+            outcome = verifier.verify_and_repair_node(
+                node,
+                initial_ok_3_of_4,
+                "",
+                _partial_check,
+                backend=be,
+                bridge=bridge,
+                m3a_engine=m3a,
+                m3b_engine=m3b,
+                m4_lab_toolset=m4_lab,
+                max_repair_rounds=2,
+            )
+            self.assertFalse(outcome.passed)
+            self.assertFalse(is_unimplemented_stub_function(outcome.code, "tokenize_query"))
+            self.assertEqual(outcome.code.strip(), initial_ok_3_of_4.strip())
+
+    def test_7_five_module_mind_in_run_resplit_execution(self) -> None:
+        forms = {
+            "expr_pkg": (
+                "name: expr_pkg\nkind: package\nin_file: false\nestimated_lines: 0\n"
+                "summary: Simple expression evaluator.\nsub_nodes:\n"
+                "  - name: eval_expr\n    kind: function\n    in_file: true\n"
+                "    estimated_lines: 18\n    summary: Evaluate expression.\n"
+                "    signature: 'def eval_expr(x: int) -> int:'\n    sub_nodes: []\n"
+            ),
+            "eval_expr": (
+                "in_file: false\n"
+                "sub_nodes:\n"
+                "  - name: double_x\n    kind: function\n    in_file: true\n"
+                "    estimated_lines: 12\n    summary: Double input integer.\n"
+                "    signature: 'def double_x(x: int) -> int:'\n"
+                "  - name: add_one\n    kind: function\n    in_file: true\n"
+                "    estimated_lines: 12\n    summary: Add one to integer.\n"
+                "    signature: 'def add_one(v: int) -> int:'\n"
+            ),
+        }
+
+        class _ResplitMindBackend(_ScriptedPyramidBackend):
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                if "Phase-4 surgical node failure diagnoser" in system:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "root_cause: eval_expr should be split into helper sub_nodes.\n"
+                            "co_node_contract_alignment: double_x -> add_one -> eval_expr\n"
+                            "implicated_nodes: [eval_expr]\n"
+                            "requires_structural_resplit: true\n"
+                            "```"
+                        )
+                    }
+                return super().generate(
+                    system, latent_ids, prompt, max_tokens=max_tokens,
+                    ast_grammar_mode=ast_grammar_mode, required_symbols=required_symbols,
+                    temperature=temperature, **kwargs
+                )
+
+        backend = _ResplitMindBackend(boundary_forms=forms)
+
+        def _gen_hook(stage: str, node: Any, **kw: Any) -> str:
+            if stage == "depth_1_frame":
+                if node.name == "eval_expr":
+                    if getattr(node, "in_file", True):
+                        return "def eval_expr(x: int) -> int:\n    return x\n"
+                    return "def eval_expr(x: int) -> int:\n    \"\"\"ToDo: compose double_x and add_one\"\"\"\n"
+                if node.name == "double_x":
+                    return "def double_x(x: int) -> int:\n    return x * 2\n"
+                if node.name == "add_one":
+                    return "def add_one(v: int) -> int:\n    return v + 1\n"
+            if stage == "todo_slot":
+                return "return add_one(double_x(x))"
+            return ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3b = M3BTodoDepthPyramid(code_generator_hook=_gen_hook)
+            mind = FiveModulePyramidMind(backend=backend, bridge=bridge, m3b=m3b)
+            res = mind.run(
+                "Build expr_pkg with eval_expr(x) returning 2*x + 1.",
+                root_name="expr_pkg",
+                required_symbols=["eval_expr"],
+                node_checks_map={
+                    "eval_expr": lambda c: (exec(c, ns := {}) or ns["eval_expr"](3) == 7, "expected 7"),
+                },
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["eval_expr"](4) == 9, "expected 9"),
+                planplan_out_dir=tpath / "PlanPlan",
+            )
+            self.assertTrue(res.root_verified)
+            self.assertIn("double_x", res.assembled_code)
+            self.assertIn("add_one", res.assembled_code)
 
 
 if __name__ == "__main__":
