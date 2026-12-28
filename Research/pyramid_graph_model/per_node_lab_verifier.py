@@ -276,7 +276,21 @@ def synthesize_spec_driven_leaf_check(
             "has_syntax_err": has_syntax_err,
             "has_eval_err": has_eval_err,
         }
-        probe_script = f"""import ast, inspect, json
+        probe_script = f"""import ast, inspect, json, signal
+class _ProbeCallTimeout(Exception):
+    pass
+def _call_with_alarm(fn, *args, **kwargs):
+    if hasattr(signal, "SIGALRM"):
+        def _hdl(_s, _f):
+            raise _ProbeCallTimeout("call exceeded 2s (likely infinite loop / missing cursor advance)")
+        old_h = signal.signal(signal.SIGALRM, _hdl)
+        signal.setitimer(signal.ITIMER_REAL, 2.0)
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0.0)
+            signal.signal(signal.SIGALRM, old_h)
+    return fn(*args, **kwargs)
 CODE = json.loads({json.dumps(json.dumps(eval_code))})
 CFG = json.loads({json.dumps(json.dumps(cfg))})
 SYM = CFG["symbol"]
@@ -307,7 +321,7 @@ try:
                 checks += 1
                 try:
                     q1 = 'user.age >= -5 AND active == true OR tier IN [' + chr(39) + 'gold' + chr(39) + ', "silver"]'
-                    t1 = obj(q1)
+                    t1 = _call_with_alarm(obj, q1)
                     if not isinstance(t1, list):
                         fails.append(f"Expected list from {{SYM}}, got {{type(t1).__name__}}")
                     else:
@@ -331,7 +345,7 @@ try:
                 # 2. Paren & != & 0 & bare < / > & NOT
                 checks += 1
                 try:
-                    t2 = obj("(a != 0)")
+                    t2 = _call_with_alarm(obj, "(a != 0)")
                     exp2 = [("LPAREN", "("), ("IDENT", "a"), ("OP", "!="), ("NUMBER", 0), ("RPAREN", ")")]
                     if t2 != exp2 or type(t2[3][1]) is not int:
                         fails.append(f"(a != 0) expected {{exp2!r}}, got {{t2!r}}")
@@ -339,11 +353,11 @@ try:
                     fails.append(f"{{SYM}}('(a != 0)') raised {{type(exc).__name__}}: {{exc}}")
                 checks += 1
                 try:
-                    t_lt = obj("x < 10 AND y > 0")
+                    t_lt = _call_with_alarm(obj, "x < 10 AND y > 0")
                     for req_tok in (("IDENT", "x"), ("OP", "<"), ("NUMBER", 10), ("AND", "AND"), ("IDENT", "y"), ("OP", ">"), ("NUMBER", 0)):
                         if req_tok not in t_lt:
                             fails.append(f"Missing {{req_tok!r}} in bare < / > tokenize {{t_lt!r}}")
-                    t_not = obj("NOT active")
+                    t_not = _call_with_alarm(obj, "NOT active")
                     if ("NOT", "NOT") not in t_not or ("IDENT", "active") not in t_not:
                         fails.append(f"Expected ('NOT', 'NOT') and ('IDENT', 'active') in {{t_not!r}}")
                 except Exception as exc:
@@ -354,12 +368,12 @@ try:
                     for bad_inp in ("", "@bad", "a = 1", "'unclosed"):
                         checks += 1
                         try:
-                            res_bad = obj(bad_inp)
+                            res_bad = _call_with_alarm(obj, bad_inp)
                             fails.append(f"{{SYM}}({{bad_inp!r}}) returned {{res_bad!r}} instead of raising QuerySyntaxError")
                         except err_cls:
                             pass
                         except Exception as exc:
-                            fails.append(f"{{SYM}}({{bad_inp!r}}) raised {{type(exc).__name__}} instead of QuerySyntaxError")
+                            fails.append(f"{{SYM}}({{bad_inp!r}}) raised {{type(exc).__name__}}: {{exc}} instead of QuerySyntaxError")
         if CFG["is_resolve"]:
             if not callable(obj):
                 fails.append(f"{{SYM}} is not callable")
