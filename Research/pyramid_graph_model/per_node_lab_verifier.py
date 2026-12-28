@@ -1,0 +1,407 @@
+"""Phase 4 Per-Node Isolated Verification & Surgical Repair Loop (`PerNodeLabVerifier`).
+
+Verifies every tree level bottom-up (`in_file: true` leaves through intermediate
+`super_node` composers up to root) strictly on `20-40`-line isolated nodes:
+  - Enforces `MAX_ISOLATED_NODE_LINES = 80` (zero monolithic multi-hundred-line dumps)
+  - Runs `M4LabToolset` (`evaluate_and_enrich` + `StratifiedMaxSAT` belief revision over
+    stepping-sine certainty atoms + `CallableProfile` / `NegativeConstraint` persistence)
+  - Round 1 failure: `M3ATwoPassOntologyPyramid.diagnose_node_failure_pyramid` +
+    `M3BTodoDepthPyramid.synthesize_node` / `splice_ast_planplan_node_replacements`
+  - Round >= 2 OR copy-inertia strike (identical code SHA): automatic escalation to
+    `M3BTodoDepthPyramid.run_focal_line_3d_debug_pyramid`.
+
+Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-node`.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import inspect
+import os
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
+_DEPS_DIR = Path(
+    os.environ.get(
+        "GRAPHMODEL_DEPS_DIR",
+        str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs"),
+    )
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from planplan_todo_submodules import splice_ast_planplan_node_replacements  # type: ignore[import-not-found]
+from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
+from Research.proto_graph_model.stratified_maxsat import BeliefAtom
+from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
+    M3ATwoPassOntologyPyramid,
+    NodeFailureDiagnosis,
+    OntologyNodeSpec,
+    sanitize_planplan_text,
+)
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+    MAX_ISOLATED_NODE_LINES,
+    M3BTodoDepthPyramid,
+)
+from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
+
+
+@dataclass
+class NodeVerificationOutcome:
+    """Outcome of per-node bottom-up verification and surgical repair."""
+
+    node_id: str
+    symbol_name: str
+    passed: bool
+    code: str
+    repair_rounds_used: int
+    focal_3d_escalations: int = 0
+    copy_inertia_strikes: int = 0
+    resplit_requested: bool = False
+    callable_profiles: List[Dict[str, Any]] = field(default_factory=list)
+    negative_constraints: List[Dict[str, Any]] = field(default_factory=list)
+    diagnoses: List[Dict[str, Any]] = field(default_factory=list)
+    belief_revision: Dict[str, Any] = field(default_factory=dict)
+    report: str = ""
+    certainty_u: float = 0.65
+
+
+def _code_sha(code: str) -> str:
+    norm = "\n".join(ln.rstrip() for ln in str(code or "").strip().splitlines())
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()
+
+
+def _make_belief_atom(atom_id: str, text: str, certainty_u: float, rung: int = 1) -> BeliefAtom:
+    """Construct `BeliefAtom` robustly across minor field-name variants."""
+    fnames = {f.name for f in dataclasses.fields(BeliefAtom)}
+    kw: Dict[str, Any] = {}
+    for id_k in ("atom_id", "belief_id", "node_id", "name"):
+        if id_k in fnames:
+            kw[id_k] = atom_id
+            break
+    for txt_k in ("statement", "proposition", "description", "text", "label"):
+        if txt_k in fnames:
+            kw[txt_k] = text
+            break
+    for cert_k in ("certainty", "certainty_u", "confidence", "weight"):
+        if cert_k in fnames:
+            kw[cert_k] = float(certainty_u)
+            break
+    if "rung" in fnames:
+        kw["rung"] = int(rung)
+    if "stratum" in fnames:
+        kw["stratum"] = int(rung)
+    if "polarity" in fnames:
+        kw["polarity"] = True
+    return BeliefAtom(**kw)
+
+
+def _invoke_node_checks(
+    node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
+    eval_code: str,
+    isolated_code: str,
+) -> Tuple[bool, str]:
+    if node_checks_fn is None:
+        return True, "No custom node checks configured; AST compile passed."
+    sig = inspect.signature(node_checks_fn)
+    pos_params = [
+        p
+        for p in sig.parameters.values()
+        if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    ]
+    if len(pos_params) >= 2:
+        return node_checks_fn(eval_code, isolated_code)
+    return node_checks_fn(eval_code)
+
+
+def _persist_node_state(
+    node: OntologyNodeSpec | PlanPlanNodeSpec,
+    bridge: TwoRCGBridge,
+    backend: Any,
+    *,
+    certainty_u: float,
+    verified: bool,
+    callable_profiles: List[Dict[str, Any]],
+    negative_constraints: List[Dict[str, Any]],
+    diagnoses: List[Dict[str, Any]],
+    verdict_note: str,
+) -> None:
+    sig_str = getattr(node, "signature", "") or getattr(node, "contract_signature", "")
+    summary = getattr(node, "summary", "") or getattr(node, "definition", "")
+    spec = PlanPlanNodeSpec(
+        node_id=node.node_id,
+        name=node.name,
+        level=int(getattr(node, "level", 1)),
+        designation="code (module)" if getattr(node, "in_file", True) else "grouping",
+        status="verified" if verified else "draft",
+        in_file=bool(getattr(node, "in_file", True)),
+        super_node_id=getattr(node, "super_node_id", None),
+        sub_node_ids=list(getattr(node, "sub_node_ids", []) or []),
+        co_node_ids=list(getattr(node, "co_node_ids", []) or []),
+        definition=sanitize_planplan_text(summary or node.name),
+        contract_signature=sig_str,
+        certainty_u=float(certainty_u),
+        verified_rung0=bool(verified),
+        callable_profiles=list(callable_profiles),
+        negative_constraints=list(negative_constraints),
+        diagnoses=list(diagnoses),
+        lab_verdicts=[{"verified": bool(verified), "note": sanitize_planplan_text(verdict_note[:240])}],
+    )
+    bridge.translate_node_to_rcg2(spec, backend, force_reencode=True)
+    if node.node_id in bridge.circuit.headers:
+        hdr = bridge.circuit.headers[node.node_id]
+        hdr.certainty = float(certainty_u)
+        hdr.status = "solved" if verified else "falsified"
+        hdr.metadata.update(
+            {
+                "callable_profiles": list(callable_profiles),
+                "negative_constraints": list(negative_constraints),
+                "diagnoses": list(diagnoses),
+                "verified_rung0": bool(verified),
+            }
+        )
+
+
+class PerNodeLabVerifier:
+    """Bottom-up isolated node verifier and surgical M3A/M3B/Focal-3D repair loop."""
+
+    def __init__(self, max_isolated_lines: int = MAX_ISOLATED_NODE_LINES) -> None:
+        self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
+
+    def verify_and_repair_node(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        initial_code: str,
+        assembled_deps_code: str,
+        node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
+        *,
+        backend: Any,
+        bridge: TwoRCGBridge,
+        m3a_engine: M3ATwoPassOntologyPyramid,
+        m3b_engine: M3BTodoDepthPyramid,
+        m4_lab_toolset: Any,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        direct_sub_nodes: Sequence[Any] = (),
+        max_repair_rounds: int = 3,
+    ) -> NodeVerificationOutcome:
+        """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
+        current_node_code = str(initial_code or "").strip() + "\n"
+        if len(current_node_code.splitlines()) > self.max_isolated_lines:
+            raise ValueError(
+                f"Refusing monolithic verification for {node.name}: "
+                f"{len(current_node_code.splitlines())} > {self.max_isolated_lines} lines"
+            )
+
+        if node.node_id not in m3a_engine._nodes and isinstance(node, OntologyNodeSpec):
+            m3a_engine._nodes[node.node_id] = node
+
+        seen_shas: List[str] = [_code_sha(current_node_code)]
+        callable_profiles: List[Dict[str, Any]] = []
+        negative_constraints: List[Dict[str, Any]] = []
+        diagnoses_list: List[Dict[str, Any]] = []
+        last_belief_rev: Dict[str, Any] = {}
+        focal_3d_escalations = 0
+        copy_inertia_strikes = 0
+        resplit_requested = False
+        repair_rounds_used = 0
+        last_report = ""
+
+        for round_idx in range(max(0, int(max_repair_rounds)) + 1):
+            if len(current_node_code.splitlines()) > self.max_isolated_lines:
+                raise ValueError(
+                    f"Node {node.name} exceeded isolated line budget ({self.max_isolated_lines})"
+                )
+            eval_code = (
+                f"{assembled_deps_code.rstrip()}\n\n{current_node_code}"
+                if str(assembled_deps_code or "").strip()
+                else current_node_code
+            )
+
+            def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
+                return _invoke_node_checks(node_checks_fn, eval_code, current_node_code)
+
+            ok, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(
+                eval_code,
+                base_tool_hook=_hook,
+                required_symbols=[node.name],
+                cycle_idx=round_idx + 1,
+                target_symbols=[node.name],
+                worked_examples_by_symbol=(
+                    {node.name: list(worked_examples)} if worked_examples else None
+                ),
+            )
+            last_report = enriched_report
+
+            # Harvest CallableProfile / NegativeConstraint from mechanical runs & circuit headers.
+            for mrun in details.get("mechanical_runs") or []:
+                for cp in mrun.get("callable_profiles") or []:
+                    if cp not in callable_profiles:
+                        callable_profiles.append(cp)
+                for nc in mrun.get("negative_constraints") or []:
+                    if nc not in negative_constraints:
+                        negative_constraints.append(nc)
+
+            hdr = bridge.circuit.headers.get(node.node_id) or bridge.circuit.headers.get(f"node::{node.name}")
+            u_raw = float(getattr(hdr, "certainty", 0.92 if ok else 0.35))
+            u_cont = float(stepping_certainty_continuum(u_raw, alpha=bridge.alpha, num_rungs=bridge.num_rungs))
+            atoms = [
+                _make_belief_atom(
+                    f"{node.node_id}::contract",
+                    f"{node.name} satisfies isolated contract",
+                    0.95 if ok else u_cont,
+                    rung=0 if ok else 1,
+                )
+            ]
+            if not ok:
+                atoms.append(
+                    _make_belief_atom(
+                        f"{node.node_id}::fault_r{round_idx}",
+                        sanitize_planplan_text(enriched_report[:160]),
+                        max(0.82, 1.0 - u_cont),
+                        rung=1,
+                    )
+                )
+            last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
+
+            if ok:
+                if hasattr(node, "status"):
+                    node.status = "verified"
+                _persist_node_state(
+                    node,
+                    bridge,
+                    backend,
+                    certainty_u=max(0.92, u_cont),
+                    verified=True,
+                    callable_profiles=callable_profiles,
+                    negative_constraints=negative_constraints,
+                    diagnoses=diagnoses_list,
+                    verdict_note=f"Passed isolated verification in {repair_rounds_used} repairs.",
+                )
+                return NodeVerificationOutcome(
+                    node_id=node.node_id,
+                    symbol_name=node.name,
+                    passed=True,
+                    code=current_node_code,
+                    repair_rounds_used=repair_rounds_used,
+                    focal_3d_escalations=focal_3d_escalations,
+                    copy_inertia_strikes=copy_inertia_strikes,
+                    resplit_requested=resplit_requested,
+                    callable_profiles=callable_profiles,
+                    negative_constraints=negative_constraints,
+                    diagnoses=diagnoses_list,
+                    belief_revision=last_belief_rev,
+                    report=last_report,
+                    certainty_u=max(0.92, u_cont),
+                )
+
+            if round_idx >= int(max_repair_rounds):
+                break
+
+            repair_rounds_used += 1
+            bounded_report = "\n".join(enriched_report.splitlines()[:60])
+            ce_lines = [ln for ln in enriched_report.splitlines() if "expected_io(" in ln or "AssertionError" in ln or "Error" in ln][:8]
+            ce_trace = "\n".join(ce_lines) or bounded_report[:300]
+
+            diag: Optional[NodeFailureDiagnosis] = None
+            if node.node_id in m3a_engine._nodes:
+                bounded_src = "\n".join(current_node_code.splitlines()[:55])
+                diag = m3a_engine.diagnose_node_failure_pyramid(
+                    failing_node_id=node.node_id,
+                    failure_report=bounded_report,
+                    counterexample_trace=ce_trace,
+                    round_idx=repair_rounds_used,
+                    raw_source_dump=bounded_src,
+                )
+                if diag.requires_structural_resplit:
+                    resplit_requested = True
+                diag_rec = {
+                    "round_idx": diag.round_idx,
+                    "root_cause": diag.root_cause,
+                    "co_node_contract_alignment": diag.co_node_contract_alignment,
+                    "negative_constraint_id": diag.negative_constraint_id,
+                }
+                diagnoses_list.append(diag_rec)
+                negative_constraints.append(
+                    {
+                        "id": diag.negative_constraint_id,
+                        "constraint": f"{diag.root_cause} | {diag.co_node_contract_alignment}",
+                        "certainty_u": 0.9,
+                    }
+                )
+
+            _persist_node_state(
+                node,
+                bridge,
+                backend,
+                certainty_u=min(0.45, u_cont),
+                verified=False,
+                callable_profiles=callable_profiles,
+                negative_constraints=negative_constraints,
+                diagnoses=diagnoses_list,
+                verdict_note=bounded_report[:200],
+            )
+
+            hit_copy_inertia = len(seen_shas) >= 2 and seen_shas[-1] == seen_shas[-2]
+            if repair_rounds_used == 1 and not hit_copy_inertia:
+                syn_res = m3b_engine.synthesize_node(
+                    node,
+                    backend,
+                    bridge,
+                    m4_lab_toolset=m4_lab_toolset,
+                    worked_examples=worked_examples,
+                    direct_sub_nodes=direct_sub_nodes,
+                    failure_witnesses=[ce_trace],
+                )
+                cand_code = syn_res.code
+                spliced, _, _ = splice_ast_planplan_node_replacements(current_node_code, cand_code)
+                next_code = spliced if spliced is not None else cand_code
+                next_sha = _code_sha(next_code)
+                if next_sha == seen_shas[-1]:
+                    copy_inertia_strikes += 1
+                    hit_copy_inertia = True
+                else:
+                    current_node_code = next_code
+                    seen_shas.append(next_sha)
+
+            if repair_rounds_used >= 2 or hit_copy_inertia:
+                ev_items: List[str] = [ce_trace]
+                if diag is not None:
+                    ev_items.append(f"M3ADiagnosis: {diag.root_cause}; {diag.co_node_contract_alignment}")
+                for cp in callable_profiles[:3]:
+                    ev_items.append(f"CallableProfile: {cp}")
+                for nc in negative_constraints[:3]:
+                    ev_items.append(f"NegativeConstraint: {nc.get('constraint', nc)}")
+                focal_res = m3b_engine.run_focal_line_3d_debug_pyramid(
+                    node,
+                    current_node_code,
+                    ev_items,
+                    backend,
+                    bridge,
+                )
+                focal_3d_escalations += 1
+                current_node_code = focal_res.repaired_code
+                seen_shas.append(_code_sha(current_node_code))
+
+        return NodeVerificationOutcome(
+            node_id=node.node_id,
+            symbol_name=node.name,
+            passed=False,
+            code=current_node_code,
+            repair_rounds_used=repair_rounds_used,
+            focal_3d_escalations=focal_3d_escalations,
+            copy_inertia_strikes=copy_inertia_strikes,
+            resplit_requested=resplit_requested,
+            callable_profiles=callable_profiles,
+            negative_constraints=negative_constraints,
+            diagnoses=diagnoses_list,
+            belief_revision=last_belief_rev,
+            report=last_report,
+            certainty_u=0.25,
+        )

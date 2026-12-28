@@ -34,6 +34,34 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     unified_down_instruction = None  # type: ignore[assignment]
     unified_up_instruction = None  # type: ignore[assignment]
 
+try:
+    from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import M3ATwoPassOntologyPyramid
+except ImportError:  # pragma: no cover - optional during staged package loading
+    M3ATwoPassOntologyPyramid = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+        FocalLineDebugResult,
+        M3BTodoDepthPyramid,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    FocalLineDebugResult = None  # type: ignore[assignment,misc]
+    M3BTodoDepthPyramid = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.per_node_lab_verifier import PerNodeLabVerifier
+except ImportError:  # pragma: no cover - optional during staged package loading
+    PerNodeLabVerifier = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.five_module_pyramid_mind import (
+        FiveModulePyramidMind,
+        M5FinalDeliveryModule,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    FiveModulePyramidMind = None  # type: ignore[assignment,misc]
+    M5FinalDeliveryModule = None  # type: ignore[assignment,misc]
+
 __all__ = [
     "PlanPlanNodeSpec",
     "TwoRCGBridge",
@@ -46,4 +74,10 @@ __all__ = [
     "slice_half_lapped_sections",
     "unified_down_instruction",
     "unified_up_instruction",
+    "M3ATwoPassOntologyPyramid",
+    "M3BTodoDepthPyramid",
+    "FocalLineDebugResult",
+    "PerNodeLabVerifier",
+    "M5FinalDeliveryModule",
+    "FiveModulePyramidMind",
 ]

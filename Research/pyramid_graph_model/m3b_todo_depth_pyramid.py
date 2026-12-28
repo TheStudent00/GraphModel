@@ -1,0 +1,886 @@
+"""Phase 3 M3B ToDo-Depth Implementation Pyramid & Focal-Line 3D Debug Pyramid.
+
+Implements:
+  - AST `ToDo` slot discovery (`find_open_todo_slots`, `TodoSlotSpec`)
+  - `M3BTodoDepthPyramid`:
+      * `build_candidate_context_sections` harvesting 1-hop `co-node` contracts,
+        RCG `CallableProfile`, `PartialSubNode`, `NegativeConstraint`, `M3A`
+        diagnoses, and distinguishing failure witnesses into `Sections 1..K`
+      * `synthesize_node` (`Way UP` `anchor_3d` relevance gating + `Way DOWN`
+        level-by-level `ToDo` unfolding via `splice_isolated_todo_slot` and
+        `M4` mechanical solver leaf dispatch + composer `sub_node` delegation check)
+      * `run_focal_line_3d_debug_pyramid` (`O(1)` shared-prefix 48-layer KV base +
+        `N` focal-line clones + `(L_i, E_j)` `N x M` 3D grid with `NO_OP` byte-identical
+        preservation and upward/downward coupled-line reconciliation).
+
+Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-node`.
+"""
+
+from __future__ import annotations
+
+import ast
+import inspect
+import json
+import os
+import re
+import sys
+import textwrap
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
+_DEPS_DIR = Path(
+    os.environ.get(
+        "GRAPHMODEL_DEPS_DIR",
+        str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs"),
+    )
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from planplan_todo_submodules import (  # type: ignore[import-not-found]
+    rank_todo_slots_easy_first,
+    splice_isolated_todo_slot,
+    sync_todo_return_placeholders,
+)
+from Research.pyramid_graph_model.lossless_trinity_pyramid import (
+    LosslessMultiBasisPyramid,
+    unified_down_instruction,
+    unified_up_instruction,
+)
+from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
+    OntologyNodeSpec,
+    sanitize_planplan_text,
+)
+from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
+
+MAX_ISOLATED_NODE_LINES = 80
+_TODO_PREFIX_RE = re.compile(r"^\s*todo\s*:", re.IGNORECASE)
+_BRANCH_NODES = (
+    ast.If,
+    ast.For,
+    ast.AsyncFor,
+    ast.While,
+    ast.Try,
+    ast.With,
+    ast.AsyncWith,
+)
+if hasattr(ast, "TryStar"):
+    _BRANCH_NODES = _BRANCH_NODES + (ast.TryStar,)
+if hasattr(ast, "Match"):
+    _BRANCH_NODES = _BRANCH_NODES + (ast.Match,)
+
+
+@dataclass
+class TodoSlotSpec:
+    """AST specification for an isolated open `ToDo:` slot inside Python code."""
+
+    slot_id: str
+    lineno: int
+    end_lineno: int
+    col_offset: int
+    depth: int
+    contract: str
+    enclosing_fn: str
+    worked_examples: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class FocalLineDebugResult:
+    """Output of the Focal-Line 3D Statement-Delta Debug Pyramid."""
+
+    repaired_code: str
+    changed_line_numbers: List[int]
+    noop_line_numbers: List[int]
+    base_latent_id: str
+    focal_clone_count: int
+    grid_pair_count: int
+    ast_valid: bool
+
+
+@dataclass
+class M3BSynthesisResult:
+    """Result of `M3BTodoDepthPyramid.synthesize_node`."""
+
+    node_id: str
+    symbol_name: str
+    code: str
+    ast_valid: bool
+    open_slots_remaining: int
+    todo_rounds_used: int
+    amplified_sections: List[str] = field(default_factory=list)
+    damped_sections: List[str] = field(default_factory=list)
+    relevance_gains: Dict[str, float] = field(default_factory=dict)
+    latent_gains: Dict[str, float] = field(default_factory=dict)
+    downward_slot_latent_ids: List[str] = field(default_factory=list)
+    mechanical_solved_slots: List[str] = field(default_factory=list)
+    delegated_sub_nodes: List[str] = field(default_factory=list)
+    bypassed_sub_nodes: List[str] = field(default_factory=list)
+    apex_latent_id: str = ""
+
+
+def _handle_id(handle: Any, fallback: str = "lat_0") -> str:
+    if isinstance(handle, dict):
+        return str(handle.get("latent_id") or handle.get("id") or fallback)
+    return str(getattr(handle, "latent_id", None) or getattr(handle, "id", None) or fallback)
+
+
+def _strip_code_fences(raw_text: str) -> str:
+    txt = str(raw_text or "").strip()
+    fenced = re.findall(r"```(?:python|py)?\s*\n(.*?)```", txt, flags=re.S | re.I)
+    if fenced:
+        return max(fenced, key=len).strip()
+    return txt
+
+
+def _call_encode_batch(backend: Any, items: List[Dict[str, Any]]) -> List[Any]:
+    try:
+        return list(backend.encode_batch(items, max_vecs=0))
+    except TypeError:
+        return list(backend.encode_batch(items))
+
+
+def _call_mix_batch(backend: Any, ops: List[Dict[str, Any]]) -> List[Any]:
+    return list(backend.mix_batch(ops))
+
+
+def _call_generate(
+    backend: Any,
+    *,
+    system: str,
+    latent_ids: List[str],
+    prompt: str,
+    max_tokens: int = 1024,
+    latent_gains: Optional[Dict[str, float]] = None,
+    ast_grammar_mode: bool = True,
+    required_symbols: Optional[Sequence[str]] = None,
+    temperature: float = 0.0,
+) -> Dict[str, Any]:
+    sig = inspect.signature(backend.generate)
+    kwargs: Dict[str, Any] = {
+        "system": system,
+        "latent_ids": list(latent_ids),
+        "prompt": prompt,
+        "max_tokens": int(max_tokens),
+    }
+    params = sig.parameters
+    accepts_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    if "latent_gains" in params or accepts_kw:
+        kwargs["latent_gains"] = dict(latent_gains or {})
+    if "ast_grammar_mode" in params or accepts_kw:
+        kwargs["ast_grammar_mode"] = bool(ast_grammar_mode)
+    if ("required_symbols" in params or accepts_kw) and required_symbols is not None:
+        kwargs["required_symbols"] = list(required_symbols)
+    if "temperature" in params or accepts_kw:
+        kwargs["temperature"] = float(temperature)
+    return dict(backend.generate(**kwargs))
+
+
+def find_open_todo_slots(code_str: str) -> List[TodoSlotSpec]:
+    """Parse `code_str` with `ast.parse` and return all open `ToDo:` slots with nesting depth."""
+    if not str(code_str or "").strip():
+        return []
+    tree = ast.parse(code_str)
+    slots: List[TodoSlotSpec] = []
+    counter = 0
+
+    def _visit_suite(stmts: Sequence[ast.stmt], depth: int, enclosing_fn: str) -> None:
+        nonlocal counter
+        for stmt in stmts:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                qn = f"{enclosing_fn}.{stmt.name}" if enclosing_fn else stmt.name
+                _visit_suite(stmt.body, 1, qn)
+                continue
+            if isinstance(stmt, ast.ClassDef):
+                qn = f"{enclosing_fn}.{stmt.name}" if enclosing_fn else stmt.name
+                _visit_suite(stmt.body, depth, qn)
+                continue
+            if (
+                isinstance(stmt, ast.Expr)
+                and isinstance(stmt.value, ast.Constant)
+                and isinstance(stmt.value.value, str)
+                and _TODO_PREFIX_RE.match(stmt.value.value)
+            ):
+                counter += 1
+                raw = stmt.value.value.strip()
+                contract = re.sub(r"^\s*todo\s*:\s*", "", raw, flags=re.IGNORECASE).strip()
+                slots.append(
+                    TodoSlotSpec(
+                        slot_id=f"todo_d{max(1, depth)}_{counter}",
+                        lineno=int(stmt.lineno),
+                        end_lineno=int(getattr(stmt, "end_lineno", stmt.lineno)),
+                        col_offset=int(getattr(stmt, "col_offset", 0)),
+                        depth=max(1, depth),
+                        contract=contract,
+                        enclosing_fn=enclosing_fn or "<module>",
+                    )
+                )
+                continue
+            if isinstance(stmt, _BRANCH_NODES):
+                next_depth = max(1, depth) + 1
+                for attr in ("body", "orelse", "finalbody"):
+                    sub = getattr(stmt, attr, None)
+                    if isinstance(sub, list) and sub:
+                        _visit_suite(sub, next_depth, enclosing_fn)
+                for h in getattr(stmt, "handlers", []) or []:
+                    if getattr(h, "body", None):
+                        _visit_suite(h.body, next_depth, enclosing_fn)
+                for c in getattr(stmt, "cases", []) or []:
+                    if getattr(c, "body", None):
+                        _visit_suite(c.body, next_depth, enclosing_fn)
+
+    _visit_suite(tree.body, 0, "")
+    return slots
+
+
+def _extract_callable_body_for_slot(fn_code: str, fn_name: str) -> Optional[str]:
+    """Extract dedented body statements from a generated/mechanically-solved function."""
+    clean = _strip_code_fences(fn_code)
+    if not clean:
+        return None
+    try:
+        tree = ast.parse(clean)
+    except SyntaxError:
+        return None
+    target_fn: Optional[ast.AST] = None
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name == fn_name or target_fn is None:
+                target_fn = node
+    if target_fn is None or not getattr(target_fn, "body", None):
+        return None
+    lines = clean.splitlines()
+    body = list(target_fn.body)  # type: ignore[attr-defined]
+    if (
+        len(body) > 1
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
+        body = body[1:]
+    s1 = int(body[0].lineno)
+    e1 = int(getattr(body[-1], "end_lineno", body[-1].lineno))
+    return textwrap.dedent("\n".join(lines[s1 - 1 : e1])).strip()
+
+
+def _collect_called_or_referenced_names(code_str: str) -> Set[str]:
+    names: Set[str] = set()
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return names
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                names.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                names.add(node.func.attr)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            names.add(node.id)
+    return names
+
+
+def _extract_subnode_name_and_sig(item: Any) -> Tuple[str, str]:
+    if isinstance(item, (OntologyNodeSpec, PlanPlanNodeSpec)):
+        sig = getattr(item, "signature", "") or getattr(item, "contract_signature", "") or f"def {item.name}(...):"
+        return item.name, sig
+    if isinstance(item, dict):
+        nm = str(item.get("name", ""))
+        sig = str(item.get("signature") or item.get("contract_signature") or f"def {nm}(...):")
+        return nm, sig
+    txt = str(item).strip()
+    m = re.match(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", txt)
+    if m:
+        return m.group(1), txt
+    return txt, f"def {txt}(...):"
+
+
+class M3BTodoDepthPyramid:
+    """Symmetry-matched Pyramid code implementation & Focal-Line 3D debug engine."""
+
+    def __init__(
+        self,
+        *,
+        code_generator_hook: Optional[Callable[..., str]] = None,
+        line_delta_hook: Optional[Callable[..., str]] = None,
+        section_size: int = 480,
+        recurrent_steps: int = 3,
+        distractor_sim_threshold: float = 0.12,
+    ) -> None:
+        self.code_generator_hook = code_generator_hook
+        self.line_delta_hook = line_delta_hook
+        self.section_size = max(160, int(section_size))
+        self.recurrent_steps = max(1, int(recurrent_steps))
+        self.distractor_sim_threshold = float(distractor_sim_threshold)
+
+    def build_candidate_context_sections(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        bridge: TwoRCGBridge,
+        extra_context_sections: Sequence[str] = (),
+        direct_sub_nodes: Sequence[Any] = (),
+        one_hop_conode_stubs: Sequence[str] = (),
+        failure_witnesses: Sequence[str] = (),
+    ) -> Tuple[str, List[str]]:
+        """Build `Section 0` target anchor and `Sections 1..K` candidate RCG/solver slots."""
+        node_name = node.name
+        node_kind = getattr(node, "kind", None) or getattr(node, "designation", "function")
+        node_sig = getattr(node, "signature", "") or getattr(node, "contract_signature", "") or f"def {node_name}(...):"
+        node_sum = getattr(node, "summary", "") or getattr(node, "definition", "")
+        conode_contracts = getattr(node, "co_node_contracts", {}) or {}
+        conode_ids = list(dict.fromkeys(list(getattr(node, "co_node_ids", []) or []) + list(conode_contracts.keys())))
+
+        sec0_parts = [
+            f"TARGET_NODE {node_name} kind={node_kind}",
+            f"signature: {node_sig}",
+            f"summary: {sanitize_planplan_text(node_sum)}",
+        ]
+        if conode_contracts:
+            sec0_parts.append(f"co_node_contracts: {json.dumps(conode_contracts, sort_keys=True)}")
+        if not getattr(node, "in_file", True) and direct_sub_nodes:
+            sub_sigs = [_extract_subnode_name_and_sig(s)[1] for s in direct_sub_nodes]
+            sec0_parts.append("required_direct_sub_nodes: " + " | ".join(sub_sigs))
+        section_0 = sanitize_planplan_text("\n".join(sec0_parts))
+
+        sections: List[str] = []
+        for stub in one_hop_conode_stubs:
+            if str(stub).strip():
+                sections.append(sanitize_planplan_text(f"co_node_stub ({node_name}): {stub}"))
+        for extra in extra_context_sections:
+            if str(extra).strip():
+                sections.append(sanitize_planplan_text(str(extra)))
+
+        # Harvest RCG debugging & 5-solver telemetry from bridge & circuit headers.
+        candidate_ids = [node.node_id, f"node::{node_name}", f"super::{node_name}"] + conode_ids
+        seen_telemetry: Set[str] = set()
+        circuit = getattr(bridge, "circuit", None)
+        if circuit is not None:
+            for cid in candidate_ids:
+                hdr = circuit.headers.get(cid)
+                if hdr is None:
+                    continue
+                meta = dict(getattr(hdr, "metadata", {}) or {})
+                for key_lbl, tag in (
+                    ("callable_profiles", "CallableProfile"),
+                    ("partial_sub_nodes", "PartialSubNode"),
+                    ("negative_constraints", "NegativeConstraint"),
+                    ("diagnoses", "M3ADiagnosis"),
+                    ("failure_witnesses", "FailureWitness"),
+                ):
+                    vals = meta.get(key_lbl)
+                    if isinstance(vals, list):
+                        for item in vals:
+                            txt = sanitize_planplan_text(f"{tag} ({node_name}): {json.dumps(item, sort_keys=True)}")
+                            if txt not in seen_telemetry:
+                                seen_telemetry.add(txt)
+                                sections.append(txt)
+                if hasattr(circuit, "_load_deep_for_node"):
+                    for payload in circuit._load_deep_for_node(cid):
+                        p_txt = sanitize_planplan_text(f"RCGDeep ({node_name}): {json.dumps(payload, sort_keys=True)}")
+                        if p_txt not in seen_telemetry:
+                            seen_telemetry.add(p_txt)
+                            sections.append(p_txt)
+
+            # Collect neg::* falsifiers & neg::diag::* headers linked to node_id / node_name
+            for hid, hdr in circuit.headers.items():
+                if not hid.startswith("neg::"):
+                    continue
+                meta = dict(getattr(hdr, "metadata", {}) or {})
+                t_nid = str(meta.get("target_node_id") or "")
+                t_sym = str(meta.get("target_symbol") or "")
+                if t_nid in candidate_ids or t_sym == node_name or node.node_id in hid or node_name in hid:
+                    tag = "M3ADiagnosis" if hid.startswith("neg::diag::") else "NegativeConstraint"
+                    txt = sanitize_planplan_text(f"{tag} ({node_name}) {hid}: {json.dumps(meta, sort_keys=True)}")
+                    if txt not in seen_telemetry:
+                        seen_telemetry.add(txt)
+                        sections.append(txt)
+
+        for fw in failure_witnesses:
+            if str(fw).strip():
+                txt = sanitize_planplan_text(f"FailureWitness ({node_name}): {fw}")
+                if txt not in seen_telemetry:
+                    seen_telemetry.add(txt)
+                    sections.append(txt)
+
+        return section_0, sections
+
+    def synthesize_node(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        backend: Any,
+        bridge: TwoRCGBridge,
+        *,
+        m4_lab_toolset: Optional[Any] = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        direct_sub_nodes: Sequence[Any] = (),
+        one_hop_stubs: Sequence[str] = (),
+        extra_context_sections: Sequence[str] = (),
+        failure_witnesses: Sequence[str] = (),
+        max_todo_depth: int = 3,
+        temperature: float = 0.0,
+    ) -> M3BSynthesisResult:
+        """Synthesize an isolated `20-40`-line node via Way UP `anchor_3d` + Way DOWN `ToDo` slots."""
+        est_lines = int(getattr(node, "estimated_lines", 24) or 24)
+        if est_lines > MAX_ISOLATED_NODE_LINES:
+            raise ValueError(
+                f"Refusing monolithic synthesis for {node.name} ({est_lines} > {MAX_ISOLATED_NODE_LINES} lines)"
+            )
+
+        section_0, cand_sections = self.build_candidate_context_sections(
+            node,
+            bridge,
+            extra_context_sections=extra_context_sections,
+            direct_sub_nodes=direct_sub_nodes,
+            one_hop_conode_stubs=one_hop_stubs,
+            failure_witnesses=failure_witnesses,
+        )
+
+        # ---- Way UP (`anchor_3d` Relevance-Filtering Pyramid) ----
+        up_pyr = LosslessMultiBasisPyramid(
+            section_size=max(len(section_0) + 128, self.section_size),
+            local_depth=0,
+            overlap_ratio=0.0,
+            pyramid_basis="anchor_3d",
+            module_identity="code_implementation.m3b_up",
+            recurrent_steps=self.recurrent_steps,
+            distractor_sim_threshold=self.distractor_sim_threshold,
+        )
+        up_res = up_pyr.forward(
+            section_0,
+            backend,
+            evidence_sections=cand_sections if cand_sections else None,
+        )
+        apex_id = _handle_id(up_res.apex_handle, "lat_m3b_apex")
+        section0_id = _handle_id(up_res.section_handles[0], apex_id)
+
+        amplified_sections: List[str] = []
+        damped_sections: List[str] = []
+        surviving_ev_ids: List[str] = []
+        latent_gains: Dict[str, float] = {apex_id: 1.5}
+
+        for j, sec_txt in enumerate(cand_sections):
+            gain = float(up_res.relevance_gains.get(f"0<-{j}", 0.0))
+            pair_h = up_res.pairwise_grid_handles.get((0, j))
+            if pair_h is not None:
+                latent_gains[_handle_id(pair_h)] = gain
+            if gain >= 1.0:
+                amplified_sections.append(sec_txt)
+                if pair_h is not None:
+                    surviving_ev_ids.append(_handle_id(pair_h))
+            elif gain <= 0.05:
+                damped_sections.append(sec_txt)
+
+        # ---- Way DOWN (`1 -> 2 -> 4` ToDo Logical Indentation Depth) ----
+        cond_ids = [apex_id] + surviving_ev_ids
+        step0_prompt = (
+            f"node_name: {node.name}\n"
+            f"signature: {getattr(node, 'signature', '') or getattr(node, 'contract_signature', '')}\n"
+            f"summary: {getattr(node, 'summary', '') or getattr(node, 'definition', '')}\n"
+            f"section_0:\n{section_0}\n"
+            "Emit Depth-1 Python skeleton with triple-quoted `ToDo:` contracts for branches."
+        )
+        if self.code_generator_hook is not None:
+            raw_skel = self.code_generator_hook(
+                stage="depth_1_frame",
+                node=node,
+                latent_ids=cond_ids,
+                latent_gains=latent_gains,
+                prompt=step0_prompt,
+                temperature=temperature,
+                amplified_sections=amplified_sections,
+            )
+        else:
+            gen0 = _call_generate(
+                backend,
+                system="M3B Depth-1 outer skeleton generator. Emit AST-valid Python with ToDo: branch slots.",
+                latent_ids=cond_ids,
+                prompt=step0_prompt,
+                max_tokens=1024,
+                latent_gains=latent_gains,
+                ast_grammar_mode=True,
+                required_symbols=[node.name],
+                temperature=temperature,
+            )
+            raw_skel = str(gen0.get("text", ""))
+
+        current_code = sync_todo_return_placeholders(_strip_code_fences(raw_skel))
+        downward_slot_lids: List[str] = []
+        mechanical_solved_slots: List[str] = []
+        rounds_used = 0
+        examples_list = list(worked_examples or [])
+
+        for depth_round in range(1, max(1, int(max_todo_depth)) + 1):
+            open_slots = find_open_todo_slots(current_code)
+            if not open_slots:
+                break
+            rounds_used += 1
+            ranked_slots = rank_todo_slots_easy_first(current_code, open_slots)
+            mix_ops = [
+                {
+                    "role": f"m3b_down_d{depth_round}_slot{k}",
+                    "instruction": unified_down_instruction("code_implementation.m3b_down", f"d{depth_round}_slot{k}"),
+                    "inputs": [apex_id, section0_id] + surviving_ev_ids[:2],
+                    "anchor_id": apex_id,
+                    "max_vecs": 0,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+                for k, _ in enumerate(ranked_slots)
+            ]
+            slot_handles = _call_mix_batch(backend, mix_ops)
+
+            for slot, slot_h in zip(ranked_slots, slot_handles):
+                slot_lid = _handle_id(slot_h)
+                downward_slot_lids.append(slot_lid)
+                slot_gains = {**latent_gains, slot_lid: 1.25}
+
+                # Re-locate live span in `current_code` after prior splices in this round.
+                live_slots = find_open_todo_slots(current_code)
+                live_slot = next(
+                    (
+                        s
+                        for s in live_slots
+                        if s.enclosing_fn == slot.enclosing_fn and s.contract == slot.contract
+                    ),
+                    live_slots[0] if live_slots else None,
+                )
+                if live_slot is None:
+                    break
+
+                slot_snippet: Optional[str] = None
+                slot_examples = list(live_slot.worked_examples or []) or (
+                    examples_list if getattr(node, "in_file", False) and len(live_slots) == 1 else []
+                )
+                if m4_lab_toolset is not None and len(slot_examples) >= 2:
+                    sig_str = getattr(node, "signature", "") or getattr(node, "contract_signature", "") or f"def {node.name}():"
+                    mech_out = m4_lab_toolset.run_mechanical_solver_tool(
+                        fn_name=node.name,
+                        signature=sig_str,
+                        worked_examples=slot_examples,
+                        one_hop_context=section_0,
+                    )
+                    if mech_out.get("solved_full_pool") and mech_out.get("final_code"):
+                        extracted = _extract_callable_body_for_slot(str(mech_out["final_code"]), node.name)
+                        if extracted:
+                            slot_snippet = extracted
+                            mechanical_solved_slots.append(live_slot.slot_id)
+
+                if slot_snippet is None:
+                    slot_prompt = (
+                        f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\ndepth: {live_slot.depth}\n"
+                        f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
+                        f"current_frame:\n{current_code}\n"
+                    )
+                    if self.code_generator_hook is not None:
+                        slot_snippet = self.code_generator_hook(
+                            stage="todo_slot",
+                            node=node,
+                            slot=live_slot,
+                            latent_ids=[slot_lid] + surviving_ev_ids,
+                            latent_gains=slot_gains,
+                            prompt=slot_prompt,
+                            temperature=temperature,
+                            amplified_sections=amplified_sections,
+                        )
+                    else:
+                        gen_slot = _call_generate(
+                            backend,
+                            system="M3B isolated ToDo slot completion. Emit ONLY replacement statements for the slot.",
+                            latent_ids=[slot_lid] + surviving_ev_ids,
+                            prompt=slot_prompt,
+                            max_tokens=512,
+                            latent_gains=slot_gains,
+                            ast_grammar_mode=True,
+                            temperature=temperature,
+                        )
+                        slot_snippet = str(gen_slot.get("text", ""))
+
+                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, slot_snippet or "")
+                if spliced is not None:
+                    current_code = sync_todo_return_placeholders(spliced)
+
+        # ---- Composer `sub_node` Delegation Check ----
+        delegated: List[str] = []
+        bypassed: List[str] = []
+        if not getattr(node, "in_file", True) and direct_sub_nodes:
+            req_pairs = [_extract_subnode_name_and_sig(s) for s in direct_sub_nodes]
+            req_names = [nm for nm, _ in req_pairs if nm]
+            ref_names = _collect_called_or_referenced_names(current_code)
+            delegated = [nm for nm in req_names if nm in ref_names]
+            bypassed = [nm for nm in req_names if nm not in ref_names]
+            if bypassed:
+                repair_prompt = (
+                    f"node_name: {node.name}\nmissing_direct_sub_nodes: {bypassed}\n"
+                    f"required_signatures: {[sg for nm, sg in req_pairs if nm in bypassed]}\n"
+                    f"current_code:\n{current_code}\n"
+                )
+                if self.code_generator_hook is not None:
+                    repaired = self.code_generator_hook(
+                        stage="delegation_repair",
+                        node=node,
+                        latent_ids=cond_ids,
+                        latent_gains=latent_gains,
+                        prompt=repair_prompt,
+                        bypassed_sub_nodes=bypassed,
+                        temperature=temperature,
+                    )
+                else:
+                    gen_rep = _call_generate(
+                        backend,
+                        system="M3B composer delegation repair. Call every direct sub_node signature.",
+                        latent_ids=cond_ids,
+                        prompt=repair_prompt,
+                        max_tokens=1024,
+                        latent_gains=latent_gains,
+                        ast_grammar_mode=True,
+                        required_symbols=[node.name] + bypassed,
+                        temperature=temperature,
+                    )
+                    repaired = str(gen_rep.get("text", ""))
+                cand_rep = sync_todo_return_placeholders(_strip_code_fences(repaired))
+                try:
+                    ast.parse(cand_rep)
+                    current_code = cand_rep
+                    ref_names = _collect_called_or_referenced_names(current_code)
+                    delegated = [nm for nm in req_names if nm in ref_names]
+                    bypassed = [nm for nm in req_names if nm not in ref_names]
+                except SyntaxError:
+                    pass
+
+        ast_valid = True
+        try:
+            ast.parse(current_code)
+        except SyntaxError:
+            ast_valid = False
+
+        remaining_slots = len(find_open_todo_slots(current_code)) if ast_valid else 0
+        return M3BSynthesisResult(
+            node_id=node.node_id,
+            symbol_name=node.name,
+            code=current_code,
+            ast_valid=ast_valid,
+            open_slots_remaining=remaining_slots,
+            todo_rounds_used=rounds_used,
+            amplified_sections=amplified_sections,
+            damped_sections=damped_sections,
+            relevance_gains=dict(up_res.relevance_gains),
+            latent_gains=latent_gains,
+            downward_slot_latent_ids=downward_slot_lids,
+            mechanical_solved_slots=mechanical_solved_slots,
+            delegated_sub_nodes=delegated,
+            bypassed_sub_nodes=bypassed,
+            apex_latent_id=apex_id,
+        )
+
+    def run_focal_line_3d_debug_pyramid(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        buggy_code: str,
+        evidence_items: Sequence[str],
+        backend: Any,
+        bridge: TwoRCGBridge,
+        *,
+        executed_lines: Optional[Sequence[int]] = None,
+        line_delta_hook: Optional[Callable[..., str]] = None,
+    ) -> FocalLineDebugResult:
+        """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
+        del bridge  # available for extension; circuit telemetry enters via evidence_items
+        src_lines = buggy_code.splitlines()
+        if len(src_lines) > MAX_ISOLATED_NODE_LINES:
+            raise ValueError(
+                f"Refusing monolithic Focal-Line 3D debug ({len(src_lines)} > {MAX_ISOLATED_NODE_LINES} lines)"
+            )
+
+        # 1. Encode shared-prefix 48-layer KV base ONCE.
+        base_h = _call_encode_batch(
+            backend,
+            [{"text": buggy_code, "tag": f"focal3d.base.{node.name}"}],
+        )[0]
+        base_id = _handle_id(base_h, "lat_focal_base")
+
+        # 2. Identify target inspectable lines (1-based).
+        if executed_lines is not None:
+            target_linenos = [int(ln) for ln in executed_lines if 1 <= int(ln) <= len(src_lines)]
+        else:
+            target_linenos = []
+            for idx, ln in enumerate(src_lines, start=1):
+                st = ln.strip()
+                if not st or st.startswith("#") or st.startswith(("def ", "async def ", "class ", "@", '"""', "'''")):
+                    continue
+                target_linenos.append(idx)
+
+        if not target_linenos:
+            return FocalLineDebugResult(
+                repaired_code=buggy_code,
+                changed_line_numbers=[],
+                noop_line_numbers=[],
+                base_latent_id=base_id,
+                focal_clone_count=0,
+                grid_pair_count=0,
+                ast_valid=True,
+            )
+
+        # 3. Encode compact focal-line deltas & branch N shared-prefix clones via mix_batch.
+        delta_enc = _call_encode_batch(
+            backend,
+            [
+                {"text": f"FOCAL_LINE L{ln}: {src_lines[ln - 1].strip()}", "tag": f"focal3d.L{ln}"}
+                for ln in target_linenos
+            ],
+        )
+        clone_ops = [
+            {
+                "role": f"focal_line_clone_L{ln}",
+                "instruction": unified_up_instruction("code_debugging.focal_3d", f"L{ln}"),
+                "inputs": [base_id, _handle_id(dh)],
+                "anchor_id": base_id,
+                "max_vecs": 0,
+                "recurrent_steps": 2,
+            }
+            for ln, dh in zip(target_linenos, delta_enc)
+        ]
+        clone_handles = _call_mix_batch(backend, clone_ops)
+
+        # 4. Encode M RCG evidence handles and compute N x M pairwise z=0 grid.
+        ev_texts = [sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()] or [
+            f"Verify contract for {node.name}"
+        ]
+        ev_handles = _call_encode_batch(
+            backend,
+            [{"text": et, "tag": f"focal3d.ev{j}"} for j, et in enumerate(ev_texts)],
+        )
+        pair_ops: List[Dict[str, Any]] = []
+        pair_keys: List[Tuple[int, int]] = []
+        for i, (ln, ch) in enumerate(zip(target_linenos, clone_handles)):
+            ch_id = _handle_id(ch)
+            for j, eh in enumerate(ev_handles):
+                pair_keys.append((i, j))
+                pair_ops.append(
+                    {
+                        "role": f"focal3d_pair_L{ln}_E{j}",
+                        "instruction": unified_up_instruction("code_debugging.focal_3d_pair", f"L{ln}_E{j}"),
+                        "inputs": [ch_id, _handle_id(eh)],
+                        "anchor_id": ch_id,
+                        "max_vecs": 0,
+                        "recurrent_steps": 2,
+                    }
+                )
+        pair_handles = _call_mix_batch(backend, pair_ops)
+        grid_map: Dict[Tuple[int, int], Any] = dict(zip(pair_keys, pair_handles))
+
+        # Row collapse per focal line L_i.
+        collapse_ops = []
+        for i, (ln, ch) in enumerate(zip(target_linenos, clone_handles)):
+            ch_id = _handle_id(ch)
+            row_ids = [_handle_id(grid_map[(i, j)]) for j in range(len(ev_handles))]
+            collapse_ops.append(
+                {
+                    "role": f"focal3d_row_L{ln}",
+                    "instruction": unified_up_instruction("code_debugging.focal_3d_row", f"L{ln}"),
+                    "inputs": [ch_id] + row_ids,
+                    "anchor_id": ch_id,
+                    "max_vecs": 0,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            )
+        row_handles = _call_mix_batch(backend, collapse_ops)
+
+        # 5. Evaluate NO_OP vs REPLACE_LINE per focal line.
+        candidate_edits: Dict[int, Tuple[str, Any]] = {}
+        noop_linenos: List[int] = []
+        for ln, row_h in zip(target_linenos, row_handles):
+            row_lid = _handle_id(row_h)
+            line_src = src_lines[ln - 1]
+            if line_delta_hook is not None:
+                verdict = str(
+                    line_delta_hook(
+                        node=node,
+                        lineno=ln,
+                        line_src=line_src,
+                        buggy_code=buggy_code,
+                        evidence_items=ev_texts,
+                        latent_ids=[row_lid, base_id],
+                    )
+                ).strip()
+            else:
+                gen = _call_generate(
+                    backend,
+                    system="Focal-Line 3D Inspector. Reply NO_OP if innocent, or REPLACE_LINE: <new_line> if guilty.",
+                    latent_ids=[row_lid, base_id],
+                    prompt=(
+                        f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
+                        f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:6])
+                    ),
+                    max_tokens=160,
+                    latent_gains={row_lid: 1.4, base_id: 0.8},
+                    ast_grammar_mode=False,
+                    temperature=0.0,
+                )
+                verdict = str(gen.get("text", "")).strip()
+
+            if not verdict or verdict.upper().startswith("NO_OP"):
+                noop_linenos.append(ln)
+            else:
+                rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", verdict, flags=re.IGNORECASE).rstrip("\n")
+                candidate_edits[ln] = (rep_line, row_h)
+
+        # 6. Coupled-line upward + downward reconciliation across non-NO_OP handles.
+        changed_linenos = sorted(candidate_edits.keys())
+        out_lines = list(src_lines)
+        if changed_linenos:
+            guilty_ids = [_handle_id(candidate_edits[ln][1]) for ln in changed_linenos]
+            reconcile_up = _call_mix_batch(
+                backend,
+                [
+                    {
+                        "role": "focal3d_coupled_up",
+                        "instruction": unified_up_instruction("code_debugging.focal_3d_reconcile", "up"),
+                        "inputs": guilty_ids,
+                        "anchor_id": base_id,
+                        "max_vecs": 0,
+                        "recurrent_steps": self.recurrent_steps,
+                    }
+                ],
+            )[0]
+            reconcile_up_id = _handle_id(reconcile_up)
+            _ = _call_mix_batch(
+                backend,
+                [
+                    {
+                        "role": f"focal3d_coupled_down_L{ln}",
+                        "instruction": unified_down_instruction("code_debugging.focal_3d_reconcile", f"L{ln}"),
+                        "inputs": [reconcile_up_id, _handle_id(candidate_edits[ln][1])],
+                        "anchor_id": reconcile_up_id,
+                        "max_vecs": 0,
+                        "recurrent_steps": 2,
+                    }
+                    for ln in changed_linenos
+                ],
+            )
+            for ln in changed_linenos:
+                orig_line = src_lines[ln - 1]
+                orig_indent = orig_line[: len(orig_line) - len(orig_line.lstrip(" "))]
+                rep_text = candidate_edits[ln][0]
+                if rep_text and not rep_text.startswith(" "):
+                    rep_text = orig_indent + rep_text
+                out_lines[ln - 1] = rep_text
+
+        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+        ast_valid = True
+        try:
+            ast.parse(repaired_code)
+        except SyntaxError:
+            ast_valid = False
+
+        return FocalLineDebugResult(
+            repaired_code=repaired_code,
+            changed_line_numbers=changed_linenos,
+            noop_line_numbers=noop_linenos,
+            base_latent_id=base_id,
+            focal_clone_count=len(clone_handles),
+            grid_pair_count=len(pair_handles),
+            ast_valid=ast_valid,
+        )
