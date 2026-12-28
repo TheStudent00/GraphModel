@@ -265,6 +265,18 @@ class LosslessMultiBasisPyramid:
         counts[role] = counts.get(role, 0) + 1
         return res
 
+    @staticmethod
+    def _chunked_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 8) -> List[Any]:
+        if not ops:
+            return []
+        chunk = max(1, int(max_chunk_ops))
+        if len(ops) <= chunk:
+            return list(backend.mix_batch(ops))
+        out: List[Any] = []
+        for idx in range(0, len(ops), chunk):
+            out.extend(backend.mix_batch(ops[idx : idx + chunk]))
+        return out
+
     def _run_2d_stages(
         self,
         l0_handles: List[Any],
