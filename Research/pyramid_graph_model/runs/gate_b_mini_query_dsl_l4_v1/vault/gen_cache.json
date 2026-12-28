@@ -15669,5 +15669,343 @@
       ]
     ],
     "elapsed_ms": 11817.06
+  },
+  "fad25bd5fc4bd675f2b1cbb30fc6959b0aa6d362b6d08f47f491fbc2fa2e4ec4": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Dict\n\nclass Token:\n\n    def __init__(self, value: str, type: str):\n        self.value = value\n        self.type = type\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Token]:\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char.isalpha() or char == '_':\n            start = i\n            while i < n and (query[i].isalnum() or query[i] == '_'):\n                i += 1\n            tokens.append(Token(query[start:i], 'IDENTIFIER'))\n        elif char.isdigit():\n            start = i\n            while i < n and query[i].isdigit():\n                i += 1\n            tokens.append(Token(query[start:i], 'NUMBER'))\n        elif char in '(),;':\n            tokens.append(Token(char, 'PUNCTUATION'))\n        elif char in '+-*/%':\n            tokens.append(Token(char, 'OPERATOR'))\n        elif char in '<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(Token(query[i:i + 2], 'COMPARISON'))\n                i += 1\n            else:\n                tokens.append(Token(char, 'COMPARISON'))\n            i += 1\n        elif char == '=':\n            tokens.append(Token(char, 'ASSIGNMENT'))\n            i += 1\n        elif char == '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(Token(query[i:i + 2], 'NOT_EQUAL'))\n                i += 1\n            else:\n                raise QuerySyntaxError(f'invalid_character: {char} at position {i}')\n            i += 1\n        elif char == '\"':\n            start = i + 1\n            while i < n and query[i] != '\"':\n                i += 1\n            if i == n:\n                raise QuerySyntaxError('Unterminated string literal')\n            tokens.append(Token(query[start:i], 'STRING'))\n            i += 1\n        elif char == \"'\":\n            start = i + 1\n            while i < n and query[i] != \"'\":\n                i += 1\n            if i == n:\n                raise QuerySyntaxError('Unterminated string literal')\n            tokens.append(Token(query[start:i], 'STRING'))\n            i += 1\n        else:\n            raise QuerySyntaxError(f'invalid_character: {char} at position {i}')\n        i += 1\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01660",
+      "latent://L_00721",
+      "latent://L_00117",
+      "latent://L_00194",
+      "latent://L_00195",
+      "latent://L_01613",
+      "latent://L_01614",
+      "latent://L_01615",
+      "latent://L_01616",
+      "latent://L_01617",
+      "latent://L_01618",
+      "latent://L_01619",
+      "latent://L_01620",
+      "latent://L_01621",
+      "latent://L_01622",
+      "latent://L_01623",
+      "latent://L_01624",
+      "latent://L_01625",
+      "latent://L_01626",
+      "latent://L_01627",
+      "latent://L_01628",
+      "latent://L_01629",
+      "latent://L_01630",
+      "latent://L_01631",
+      "latent://L_01632",
+      "latent://L_01633",
+      "latent://L_01634",
+      "latent://L_01635",
+      "latent://L_01636"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01660": 1.5,
+      "latent://L_00721": 1.2,
+      "latent://L_00117": 1.0,
+      "latent://L_00194": 1.0,
+      "latent://L_00195": 1.0,
+      "latent://L_01613": 1.334334,
+      "latent://L_01614": 1.33964,
+      "latent://L_01615": 1.535371,
+      "latent://L_01616": 1.18804,
+      "latent://L_01617": 1.20361,
+      "latent://L_01618": 1.606681,
+      "latent://L_01619": 1.281768,
+      "latent://L_01620": 1.367815,
+      "latent://L_01621": 1.378804,
+      "latent://L_01622": 1.423615,
+      "latent://L_01623": 1.156228,
+      "latent://L_01624": 1.15,
+      "latent://L_01625": 1.307935,
+      "latent://L_01626": 1.305433,
+      "latent://L_01627": 1.314824,
+      "latent://L_01628": 1.31771,
+      "latent://L_01629": 1.405616,
+      "latent://L_01630": 1.236081,
+      "latent://L_01631": 1.312119,
+      "latent://L_01632": 1.305912,
+      "latent://L_01633": 1.322433,
+      "latent://L_01634": 1.323567,
+      "latent://L_01635": 1.319125,
+      "latent://L_01636": 1.261154
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        120,
+        0.288432
+      ],
+      [
+        120,
+        240,
+        0.292401
+      ],
+      [
+        240,
+        360,
+        0.428772
+      ],
+      [
+        360,
+        480,
+        0.172305
+      ],
+      [
+        480,
+        600,
+        0.185325
+      ],
+      [
+        600,
+        720,
+        0.474171
+      ],
+      [
+        720,
+        840,
+        0.24824
+      ],
+      [
+        840,
+        960,
+        0.313215
+      ],
+      [
+        960,
+        1080,
+        0.321216
+      ],
+      [
+        1080,
+        1200,
+        0.353199
+      ],
+      [
+        1200,
+        1320,
+        0.145163
+      ],
+      [
+        1320,
+        1440,
+        0.139762
+      ],
+      [
+        1440,
+        1560,
+        0.26845
+      ],
+      [
+        1560,
+        1680,
+        0.266535
+      ],
+      [
+        1680,
+        1800,
+        0.273703
+      ],
+      [
+        1800,
+        1920,
+        0.275895
+      ],
+      [
+        1920,
+        2040,
+        0.340476
+      ],
+      [
+        2040,
+        2160,
+        0.211946
+      ],
+      [
+        2160,
+        2280,
+        0.271643
+      ],
+      [
+        2280,
+        2400,
+        0.266902
+      ],
+      [
+        2400,
+        2520,
+        0.279473
+      ],
+      [
+        2520,
+        2640,
+        0.28033
+      ],
+      [
+        2640,
+        2760,
+        0.276969
+      ],
+      [
+        2760,
+        2880,
+        0.232027
+      ],
+      [
+        2880,
+        2994,
+        0.405465
+      ],
+      [
+        2994,
+        3090,
+        0.0
+      ],
+      [
+        3090,
+        3160,
+        0.182322
+      ],
+      [
+        3160,
+        3267,
+        0.0
+      ],
+      [
+        3267,
+        3376,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 62555.52,
+    "code": "from __future__ import annotations\nfrom typing import List, Dict\n\nclass Token:\n\n    def __init__(self, value: str, type: str):\n        self.value = value\n        self.type = type\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Token]:\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char.isalpha() or char == '_':\n            start = i\n            while i < n and (query[i].isalnum() or query[i] == '_'):\n                i += 1\n            tokens.append(Token(query[start:i], 'IDENTIFIER'))\n        elif char.isdigit():\n            start = i\n            while i < n and query[i].isdigit():\n                i += 1\n            tokens.append(Token(query[start:i], 'NUMBER'))\n        elif char in '(),;':\n            tokens.append(Token(char, 'PUNCTUATION'))\n        elif char in '+-*/%':\n            tokens.append(Token(char, 'OPERATOR'))\n        elif char in '<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(Token(query[i:i + 2], 'COMPARISON'))\n                i += 1\n            else:\n                tokens.append(Token(char, 'COMPARISON'))\n            i += 1\n        elif char == '=':\n            tokens.append(Token(char, 'ASSIGNMENT'))\n            i += 1\n        elif char == '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(Token(query[i:i + 2], 'NOT_EQUAL'))\n                i += 1\n            else:\n                raise QuerySyntaxError(f'invalid_character: {char} at position {i}')\n            i += 1\n        elif char == '\"':\n            start = i + 1\n            while i < n and query[i] != '\"':\n                i += 1\n            if i == n:\n                raise QuerySyntaxError('Unterminated string literal')\n            tokens.append(Token(query[start:i], 'STRING'))\n            i += 1\n        elif char == \"'\":\n            start = i + 1\n            while i < n and query[i] != \"'\":\n                i += 1\n            if i == n:\n                raise QuerySyntaxError('Unterminated string literal')\n            tokens.append(Token(query[start:i], 'STRING'))\n            i += 1\n        else:\n            raise QuerySyntaxError(f'invalid_character: {char} at position {i}')\n        i += 1\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    }
+  },
+  "7f7624a3ba3d0e2a0ea2eec47d46329611825808844a1a138ac31e2ba44a0cfd": {
+    "text": "```yaml\nroot_cause: \"QuerySyntaxError: invalid_character: [ at position 44\"\nco_node_contract_alignment: \n  - QuerySyntaxError: \"Tokenization error due to invalid character '['\"\n  - QueryEvalError: \"Evaluation error due to 'str' object has no attribute 'value'\"\n  - evaluate_query: \"Evaluation error due to unexpected keyword argument 'strict'\"\nimplicated_nodes: \n  - tokenize_query\n  - evaluate_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01663",
+      "latent://L_00721",
+      "latent://L_00313",
+      "latent://L_00314"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01663": 1.0,
+      "latent://L_00721": 1.080545,
+      "latent://L_00313": 1.900952,
+      "latent://L_00314": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        82,
+        0.642355
+      ],
+      [
+        82,
+        167,
+        0.642355
+      ],
+      [
+        167,
+        307,
+        0.642355
+      ],
+      [
+        307,
+        453,
+        0.642355
+      ],
+      [
+        453,
+        582,
+        0.642355
+      ],
+      [
+        582,
+        698,
+        0.642355
+      ],
+      [
+        698,
+        802,
+        0.642355
+      ],
+      [
+        802,
+        953,
+        0.642355
+      ],
+      [
+        953,
+        1067,
+        0.642355
+      ],
+      [
+        1067,
+        1144,
+        0.642355
+      ],
+      [
+        1144,
+        1221,
+        0.642355
+      ],
+      [
+        1221,
+        1291,
+        0.077466
+      ],
+      [
+        1291,
+        2356,
+        0.0
+      ],
+      [
+        2356,
+        2428,
+        0.0
+      ],
+      [
+        2428,
+        2500,
+        0.0
+      ],
+      [
+        2500,
+        2572,
+        0.0
+      ],
+      [
+        2572,
+        2641,
+        0.0
+      ],
+      [
+        2641,
+        2717,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 12859.73
   }
 }
