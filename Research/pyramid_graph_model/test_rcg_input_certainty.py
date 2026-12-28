@@ -304,11 +304,13 @@ class RCGInputCertaintyTests(unittest.TestCase):
                     return res
 
             class _FakeM3A:
-                _nodes: Dict[str, Any] = {}
+                _nodes: Dict[str, Any] = {"node::clamp_hi": True}
+                rcg_circuit: ActiveRCGCircuit = ActiveRCGCircuit()
 
                 def diagnose_node_failure_pyramid(self, **kwargs: Any) -> Any:
+                    del kwargs
                     class _Diag:
-                        round_idx = kwargs["round_idx"]
+                        round_idx = 1
                         root_cause = "guessed wrong operator"
                         co_node_contract_alignment = "aligned"
                         negative_constraint_id = "neg::diag::clamp_hi::1"
