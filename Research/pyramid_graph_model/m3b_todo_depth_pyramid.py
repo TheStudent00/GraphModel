@@ -789,14 +789,15 @@ class M3BTodoDepthPyramid:
         row_handles = _call_mix_batch(backend, collapse_ops)
 
         # 5. Evaluate NO_OP vs REPLACE_LINE per focal line.
+        active_delta_hook = line_delta_hook if line_delta_hook is not None else self.line_delta_hook
         candidate_edits: Dict[int, Tuple[str, Any]] = {}
         noop_linenos: List[int] = []
         for ln, row_h in zip(target_linenos, row_handles):
             row_lid = _handle_id(row_h)
             line_src = src_lines[ln - 1]
-            if line_delta_hook is not None:
+            if active_delta_hook is not None:
                 verdict = str(
-                    line_delta_hook(
+                    active_delta_hook(
                         node=node,
                         lineno=ln,
                         line_src=line_src,

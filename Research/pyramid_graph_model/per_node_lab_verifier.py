@@ -346,6 +346,14 @@ class PerNodeLabVerifier:
 
             diag: Optional[NodeFailureDiagnosis] = None
             if node.node_id in m3a_engine._nodes:
+                if node.node_id not in m3a_engine.rcg_circuit.headers:
+                    m3a_engine.rcg_circuit.register_node(
+                        node_id=node.node_id,
+                        designation="node" if getattr(node, "in_file", True) else "super_node",
+                        text_for_sig=f"{node.name} {getattr(node, 'signature', '')}",
+                        certainty=0.55,
+                        status="pending",
+                    )
                 bounded_src = "\n".join(current_node_code.splitlines()[:55])
                 diag = m3a_engine.diagnose_node_failure_pyramid(
                     failing_node_id=node.node_id,

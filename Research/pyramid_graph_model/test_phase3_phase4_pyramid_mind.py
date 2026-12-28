@@ -263,11 +263,11 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                     "        if not isinstance(item, tuple):",
                     "            raise TypeError('Expected tuple pair')",
                     "        tag = item[0]",
-                    "        val = item[1] + 1",  # BUG 1 (line 11): off-by-one coupled offset
-                    "        if val < cutoff:",
+                    "        val = item[1]",
+                    "        if val < cutoff:",  # BUG 1 (line 12): strict < misses exact cutoff boundary
                     "            low_sum += val",
                     "            low_tags.append(tag)",
-                    "        elif val > cutoff + 1:",  # BUG 2 (line 15): skips exact cutoff boundary
+                    "        elif val > cutoff + 1:",  # BUG 2 (line 15): skips cutoff + 1
                     "            high_sum += val",
                     "            high_tags.append(tag)",
                     "    low_count = len(low_tags)",
@@ -311,8 +311,8 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                 return buggy_22_lines
 
             def _focal_hook(*, lineno: int, line_src: str, **kw: Any) -> str:
-                if lineno == 11 and "item[1] + 1" in line_src:
-                    return "REPLACE_LINE: val = item[1]"
+                if lineno == 12 and "val < cutoff" in line_src:
+                    return "REPLACE_LINE: if val <= cutoff:"
                 if lineno == 15 and "elif val > cutoff + 1:" in line_src:
                     return "REPLACE_LINE: else:"
                 return "NO_OP"
@@ -350,9 +350,9 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             orig_ls = buggy_22_lines.splitlines()
             rep_ls = outcome.code.splitlines()
             changed = [i + 1 for i, (a, b) in enumerate(zip(orig_ls, rep_ls)) if a != b]
-            self.assertEqual(changed, [11, 15])
+            self.assertEqual(changed, [12, 15])
             innocent_preserved = sum(
-                1 for i, (a, b) in enumerate(zip(orig_ls, rep_ls), start=1) if i not in (11, 15) and a == b
+                1 for i, (a, b) in enumerate(zip(orig_ls, rep_ls), start=1) if i not in (12, 15) and a == b
             )
             self.assertEqual(innocent_preserved, 20)
 
