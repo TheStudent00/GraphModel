@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 _THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 _RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
@@ -18,15 +19,17 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR)):
 
 import rcg_epistemic_engine as rcg_ee  # noqa: E402
 from Research.pyramid_graph_model.five_module_pyramid_mind import FiveModulePyramidMind  # noqa: E402
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid  # noqa: E402
 from Research.pyramid_graph_model.rcg_git_mindseye_telemetry import (  # noqa: E402
     MindsEyeMetaLedger,
-    RCGGitTimeAxis,
     commit_stage_transition,
     ensure_git_repo,
     list_git_timeline,
     register_self_mind_nodes_in_rcg,
 )
-from Research.pyramid_graph_model.test_phase3_phase4_pyramid_mind import _ScriptedPyramidBackend as MockLosslessBackend  # noqa: E402
+from Research.pyramid_graph_model.test_phase3_phase4_pyramid_mind import (  # noqa: E402
+    _ScriptedPyramidBackend,
+)
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge  # noqa: E402
 
 
@@ -44,10 +47,10 @@ class TestRCGGitMindsEyeTelemetry(unittest.TestCase):
                 PlanPlanNodeSpec(
                     node_id="node::root",
                     name="calc_root",
-                    designation="super_node",
+                    designation="grouping",
                     level=0,
                     super_node_id=None,
-                    sub_node_ids=("node::leaf",),
+                    sub_node_ids=["node::leaf"],
                     definition="Root super_node delegating to leaf sub_node.",
                     contract_signature="def calc_root(x: int) -> int:",
                     in_file=False,
@@ -56,10 +59,10 @@ class TestRCGGitMindsEyeTelemetry(unittest.TestCase):
                 PlanPlanNodeSpec(
                     node_id="node::leaf",
                     name="leaf_helper",
-                    designation="sub_node",
+                    designation="code (function)",
                     level=1,
                     super_node_id="node::root",
-                    sub_node_ids=(),
+                    sub_node_ids=[],
                     definition="Atomic leaf sub_node helper.",
                     contract_signature="def leaf_helper(x: int) -> int:",
                     in_file=True,
@@ -101,6 +104,9 @@ class TestRCGGitMindsEyeTelemetry(unittest.TestCase):
             self.assertIn("@rcg/self/mind/variant/clone_alpha", reg1["node_ids"])
             self.assertEqual(reg1["component_versions"], reg2["component_versions"])
             self.assertIn("@rcg/self/mind/m4_per_node_verifier", bridge.circuit.headers)
+            # Also verify emitted PlanPlanNodeSpecs serialize cleanly to RCG 1
+            plan_dir = bridge.write_rcg1_planplan_tree(reg1["specs"], plan_subdir="SelfMind")
+            self.assertTrue((plan_dir / "CORE_0.md").exists())
 
     def test_03_mindseye_eta_attribution_and_upgrade_verdicts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,36 +159,52 @@ class TestRCGGitMindsEyeTelemetry(unittest.TestCase):
             self.assertEqual(r3["upgrade_verdict"], "REGRESSED")
 
     def test_04_end_to_end_five_module_mind_mindseye_telemetry(self) -> None:
+        forms = {
+            "double_suite": (
+                "name: double_suite\nkind: package\nin_file: false\nestimated_lines: 0\n"
+                "summary: Double increment suite.\nsub_nodes:\n"
+                "  - name: add_one\n    kind: function\n    in_file: true\n"
+                "    estimated_lines: 6\n    summary: Return x + 1.\n"
+                "    signature: 'def add_one(x: int) -> int:'\n"
+                "    sub_nodes: []\n"
+                "  - name: double_next\n    kind: function\n    in_file: false\n"
+                "    estimated_lines: 6\n    summary: Return add_one(x) * 2.\n"
+                "    signature: 'def double_next(x: int) -> int:'\n"
+                "    dependencies: [add_one]\n    sub_nodes: []\n"
+            ),
+        }
+        backend = _ScriptedPyramidBackend(boundary_forms=forms)
+
+        def _gen_hook(stage: str, node: Any, **kw: Any) -> str:
+            if stage == "depth_1_frame":
+                if node.name == "add_one":
+                    return 'def add_one(x: int) -> int:\n    """ToDo: return x + 1"""\n'
+                return 'def double_next(x: int) -> int:\n    """ToDo: return add_one(x) * 2"""\n'
+            if stage == "todo_slot":
+                c = kw["slot"].contract
+                if "x + 1" in c:
+                    return "return x + 1"
+                return "return add_one(x) * 2"
+            return ""
+
         with tempfile.TemporaryDirectory() as tmp:
-            backend = MockLosslessBackend()
-            bridge = TwoRCGBridge(Path(tmp) / "rcg", Path(tmp) / "vault")
-            mind = FiveModulePyramidMind(backend=backend, bridge=bridge)
-
-            task_spec = (
-                "Implement add_one(x: int) -> int returning x + 1, "
-                "and double_next(x: int) -> int returning add_one(x) * 2."
-            )
-
-            def _check_add_one(eval_code: str, _iso: str):
-                ns = {}
-                exec(eval_code, ns)
-                ok = ns["add_one"](4) == 5
-                return ok, "ok" if ok else "bad add_one"
-
-            def _check_double_next(eval_code: str, _iso: str):
-                ns = {}
-                exec(eval_code, ns)
-                ok = ns["double_next"](4) == 10
-                return ok, "ok" if ok else "bad double_next"
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(tpath / "rcg", tpath / "vault")
+            m3b = M3BTodoDepthPyramid(code_generator_hook=_gen_hook)
+            mind = FiveModulePyramidMind(backend=backend, bridge=bridge, m3b=m3b)
 
             res = mind.run(
-                task_spec,
-                root_name="double_next",
+                "Build double_suite with add_one(x) returning x + 1 and double_next(x) returning add_one(x) * 2.",
+                root_name="double_suite",
                 required_symbols=["add_one", "double_next"],
-                node_checks_map={"add_one": _check_add_one, "double_next": _check_double_next},
-                root_checks_fn=_check_double_next,
-                planplan_out_dir="Planning",
+                node_checks_map={
+                    "add_one": lambda c: (exec(c, ns := {}) or ns["add_one"](4) == 5, "ok"),
+                    "double_next": lambda c: (exec(c, ns := {}) or ns["double_next"](4) == 10, "ok"),
+                },
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["double_next"](4) == 10, "root ok"),
+                planplan_out_dir=tpath / "Planning",
             )
+            self.assertTrue(res.root_verified)
             self.assertTrue(res.mindseye_telemetry)
             self.assertEqual(res.mindseye_telemetry["upgrade_verdict"], "BASELINE_ESTABLISHED")
             self.assertIn("eta_eval", res.mindseye_telemetry)
