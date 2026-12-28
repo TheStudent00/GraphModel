@@ -100,7 +100,8 @@ LATENT_BOUNDARY_FORM_PROMPT = (
     "- level: {level}\n"
     "- required_symbols_in_scope: {required_symbols}\n\n"
     "Guidelines:\n"
-    "- Decompose any multi-stage component or function (e.g., parser, tokenizer, evaluator, state machine, multi-step algorithm) into small single-responsibility `sub_nodes`; set `in_file: true` ONLY on atomic leaves (~15-30 lines with one clear job) and omit `in_file` on multi-stage components so recursive deep-dive drills down.\n"
+    "- Stay strictly grounded to the active task's latent specification: ONLY list `sub_nodes` directly needed to implement `{node_name}` (never invent unrelated generic utilities or speculative sub-layers).\n"
+    "- Decompose a multi-stage component or function (e.g., parser, tokenizer, evaluator, state machine, multi-step algorithm) into 2-5 cohesive single-responsibility `sub_nodes`; for any single focused helper (~10-30 lines with one clear job), set `in_file: true` and `sub_nodes: []`.\n"
     "- Keep all `required_symbols_in_scope` explicitly represented as named nodes/sub_nodes with exact signatures.\n\n"
     "Emit ONLY YAML:\n"
     "name: {node_name}\n"
@@ -578,8 +579,9 @@ class OntologyDeepDiver:
         level: int,
         node_latent_id: str,
         required_symbols: Sequence[str],
+        grounding_latent_ids: Sequence[str] = (),
     ) -> Dict[str, Any]:
-        """Decode ONLY the compact structured 5-field PlanPlan boundary form from `node_latent_id`."""
+        """Decode ONLY the compact structured 5-field PlanPlan boundary form from `node_latent_id` + M1 Pyramid grounding latents."""
         prompt = LATENT_BOUNDARY_FORM_PROMPT.format(
             node_name=node_name,
             node_kind=node_kind,
@@ -587,9 +589,10 @@ class OntologyDeepDiver:
             level=level,
             required_symbols=", ".join(required_symbols) if required_symbols else "(derive from latent state)",
         )
+        eff_lids = [lid for lid in dict.fromkeys([*grounding_latent_ids, node_latent_id]) if lid]
         gen_kw: Dict[str, Any] = {
             "system": LATENT_BOUNDARY_FORM_SYS,
-            "latent_ids": [node_latent_id],
+            "latent_ids": eff_lids,
             "prompt": prompt,
             "max_tokens": 512,
         }
@@ -672,11 +675,13 @@ class OntologyDeepDiver:
             declared_summary: str,
         ) -> LatentBoundaryNode:
             # 1. Pure continuous Latent-ese internal zoom step (`text == ""`, zero prose passed down!)
+            # Always keep `root_latent_id` + `pyramid_context_ids` in context so deep levels stay grounded
+            # to the real M1 Pyramid KV cache without multi-hop semantic drift.
             node_lid, node_sig64, k_lat = self._run_latent_mix_zoom(
                 role=f"node_design_L{level}_{name}",
                 instruction=f"latent_zoom:{addr}:{name}:{kind}",
                 anchor_id=super_latent_id,
-                context_ids=[*co_node_latent_ids, *pyramid_context_ids],
+                context_ids=[root_latent_id, *co_node_latent_ids[-3:], *pyramid_context_ids[:2]],
             )
             stats.latent_mix_calls += 1
             stats.levels_reached = max(stats.levels_reached, level)
@@ -704,7 +709,7 @@ class OntologyDeepDiver:
                 self._register_on_circuit(leaf)
                 return leaf
 
-            # 2. External boundary decode ONLY (minimal 5-field YAML form, conditioned on `node_lid`)
+            # 2. External boundary decode ONLY (minimal 5-field YAML form, grounded on M1 Pyramid + `node_lid`)
             form = self._decode_boundary_form(
                 node_name=name,
                 node_kind=kind,
@@ -712,6 +717,7 @@ class OntologyDeepDiver:
                 level=level,
                 node_latent_id=node_lid,
                 required_symbols=required_symbols if level == 0 else (),
+                grounding_latent_ids=[root_latent_id, *pyramid_context_ids[:2]],
             )
             stats.external_boundary_decodes += 1
 
