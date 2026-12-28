@@ -25,7 +25,11 @@ import rcg_epistemic_engine as rcg_ee  # noqa: E402
 from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # noqa: E402
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid  # noqa: E402
 from Research.pyramid_graph_model.per_node_lab_verifier import PerNodeLabVerifier  # noqa: E402
-from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
+from Research.pyramid_graph_model.rcg_input_certainty import (
+    compute_coverage_completeness_axis,
+    compute_polarity_axis,
+    compute_scope_applicability_axis,
+    compute_temporal_freshness_axis,  # noqa: E402
     MultiAxisInputCertainty,
     compute_direct_empirical_axis,
     compute_directional_association_axis,
@@ -352,6 +356,105 @@ class RCGInputCertaintyTests(unittest.TestCase):
             self.assertTrue(lab_ncs)
             self.assertFalse(any("guessed wrong operator" in s for s in lab_ncs))
 
+
+    def test_08_scope_applicability_override_damps_stdlib_attractor(self) -> None:
+        s_u, s_tier = compute_scope_applicability_axis(
+            "stdlib_fact",
+            "isinstance(True, int) is True and True == 1",
+            active_contract_text="def count_ints(xs): # local contract: bool distinct from int; True == 1 -> False; exclude_bool",
+        )
+        self.assertEqual(s_tier, "LOCAL_CONTRACT_OVERRIDDEN")
+        self.assertAlmostEqual(s_u, 0.12)
+        ann, cert = infer_and_annotate_context_item(
+            "stdlib_fact: isinstance(True, int) is True and True == 1",
+            focal_node_id="node::count_ints",
+            default_source_kind="stdlib_fact",
+            active_contract_text="bool distinct from int; True == 1 -> False; exclude_bool",
+        )
+        self.assertEqual(cert.scope_tier, "LOCAL_CONTRACT_OVERRIDDEN")
+        self.assertLessEqual(cert.composite_u, 0.22)
+        self.assertLessEqual(cert.attention_gain, 0.32)
+        self.assertIn("SCOPE=0.12 (LOCAL_CONTRACT_OVERRIDDEN)", ann)
+
+    def test_09_coverage_completeness_collapsed_vs_consistent_sparse(self) -> None:
+        c_hi, t_hi = compute_coverage_completeness_axis(
+            "callable_profile",
+            passed_checks=500,
+            total_checks=500,
+            pool_size=500,
+            boundary_categories_covered=5,
+        )
+        c_lo, t_lo = compute_coverage_completeness_axis(
+            "partial_sub_node",
+            passed_checks=4,
+            total_checks=4,
+        )
+        self.assertEqual(t_hi, "VERSION_SPACE_COLLAPSED")
+        self.assertAlmostEqual(c_hi, 0.96)
+        self.assertEqual(t_lo, "CONSISTENT_SPARSE")
+        self.assertAlmostEqual(c_lo, 0.35)
+        _, cert_hi = infer_and_annotate_context_item(
+            'CallableProfile (f): {"pool_passed": 500, "pool_total": 500, "boundary_categories": 5}',
+            focal_node_id="node::f",
+        )
+        _, cert_lo = infer_and_annotate_context_item(
+            'PartialSubNode (f): {"passed": 4, "total": 4}',
+            focal_node_id="node::f",
+        )
+        self.assertGreaterEqual(cert_hi.attention_gain, 1.95)
+        self.assertLessEqual(cert_lo.attention_gain, 1.45)
+
+    def test_10_polarity_hard_veto_and_error_token_guidance(self) -> None:
+        p_veto, t_veto = compute_polarity_axis("solver_refutation", "SolverRefutation: bad x.upper()")
+        p_pos, t_pos = compute_polarity_axis("spec_axiom", "SPEC_AXIOM: x.lower()")
+        self.assertEqual(t_veto, "HARD_VETO_ONLY")
+        self.assertEqual(p_veto, -1.0)
+        self.assertEqual(t_pos, "CONSTRUCTIVE_PRESCRIPTION")
+        self.assertEqual(p_pos, 1.0)
+        ann, cert = infer_and_annotate_context_item(
+            "SolverRefutation: x.upper() fails boundary",
+            focal_node_id="node::norm",
+        )
+        self.assertEqual(cert.polarity_tier, "HARD_VETO_ONLY")
+        self.assertIn("do not copy error tokens", cert.action_directive.lower())
+        self.assertIn("POLARITY=-1.00 (HARD_VETO_ONLY)", ann)
+
+    def test_11_temporal_freshness_git_commit_and_stale_conode(self) -> None:
+        circ = ActiveRCGCircuit()
+        circ.register_node("node::render", designation="node", certainty=0.5, status="pending")
+        circ.register_node(
+            "co::stale_fmt",
+            designation="co_node",
+            certainty=0.95,
+            status="solved",
+            metadata={"verified_commit_sha": "sha1", "contract_mutated_since_verify": True},
+        )
+        f_stale, t_stale = compute_temporal_freshness_axis(
+            evidence_commit_sha="sha1",
+            current_commit_sha="sha2",
+            circuit=circ,
+            source_node_id="co::stale_fmt",
+        )
+        f_prior, t_prior = compute_temporal_freshness_axis(
+            evidence_commit_sha="sha1",
+            current_commit_sha="sha2",
+        )
+        f_fresh, t_fresh = compute_temporal_freshness_axis(
+            evidence_commit_sha="sha2",
+            current_commit_sha="sha2",
+        )
+        self.assertEqual((f_stale, t_stale), (0.32, "STALE_UPSTREAM_CONTRACT_CHANGED"))
+        self.assertEqual((f_prior, t_prior), (0.78, "PRIOR_COMMIT_UNMUTATED"))
+        self.assertEqual((f_fresh, t_fresh), (1.00, "FRESH_CURRENT_EPOCH"))
+        _, cert_stale = infer_and_annotate_context_item(
+            'co_node_stub (render): [STALE_UPSTREAM] {"source_node_id": "co::stale_fmt", "verified_commit_sha": "sha1"}',
+            focal_node_id="node::render",
+            circuit=circ,
+            current_commit_sha="sha2",
+        )
+        self.assertEqual(cert_stale.freshness_tier, "STALE_UPSTREAM_CONTRACT_CHANGED")
+        self.assertIn("needs_reevaluation", cert_stale.action_directive)
+        self.assertLessEqual(cert_stale.attention_gain, 0.55)
 
 if __name__ == "__main__":
     unittest.main()

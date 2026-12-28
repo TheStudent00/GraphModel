@@ -87,6 +87,7 @@ class FiveModuleMindResult:
     monolithic_debug_calls: int
     m5_package: Optional[M5DeliveryPackage]
     m2_output_dispatch: Dict[str, Any] = field(default_factory=dict)
+    mindseye_telemetry: Dict[str, Any] = field(default_factory=dict)
 
 
 def _extract_ast_signature_stubs(code_str: str) -> Dict[str, str]:
@@ -281,6 +282,10 @@ class FiveModulePyramidMind:
         from types import SimpleNamespace
         from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessPyramidResult
 
+        import time
+        run_t0 = time.monotonic()
+        if hasattr(self.bridge, "register_self_mind_subgraph"):
+            self.bridge.register_self_mind_subgraph(backend=self.backend)
         checks_map = dict(node_checks_map or {})
         examples_map = dict(worked_examples_by_symbol or {})
         spec_sha256 = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()
@@ -729,6 +734,11 @@ class FiveModulePyramidMind:
                         _atomic_write_json(p2_kv_path, self.backend.export_handles_snapshot(node_lids))
                     except Exception:
                         pass
+        if hasattr(self.bridge, "git_axis"):
+            self.bridge.current_commit_sha = self.bridge.git_axis.commit_stage_transition(
+                "m3a_done",
+                {"root_name": root_name, "final_total_nodes": ont_res.stats.final_total_nodes},
+            )
         _emit(
             "m3a_done",
             {
@@ -1090,6 +1100,31 @@ class FiveModulePyramidMind:
                 backend=self.backend,
                 node_outcomes=node_outcomes,
             )
+        if hasattr(self.bridge, "git_axis"):
+            self.bridge.current_commit_sha = self.bridge.git_axis.commit_stage_transition(
+                "m5_done",
+                {"root_name": root_name, "root_verified": bool(root_verified)},
+            )
+        mindseye_telemetry: Dict[str, Any] = {}
+        if hasattr(self.bridge, "record_mindseye_run_telemetry"):
+            n_outcomes = max(1, len(node_outcomes))
+            passed_nodes = sum(1 for o in node_outcomes.values() if o.passed)
+            repairs_total = sum(int(o.repair_rounds_used) for o in node_outcomes.values())
+            inertia_total = sum(int(o.copy_inertia_strikes) for o in node_outcomes.values())
+            repeat_fails = sum(1 for o in node_outcomes.values() if not o.passed and o.repair_rounds_used > 1)
+            pass_rate = (passed_nodes / len(node_outcomes)) if node_outcomes else (1.0 if root_verified else 0.0)
+            repair_eff = 1.0 / (1.0 + (repairs_total / n_outcomes))
+            mindseye_telemetry = self.bridge.record_mindseye_run_telemetry(
+                run_id=f"{root_name}:{spec_sha256[:10]}",
+                projected_ledger=dict(getattr(self.m2, "_hidden_budget_ledger", {})),
+                actual_nodes_built=len(node_outcomes),
+                actual_repair_rounds=repairs_total,
+                copy_inertia_strikes=inertia_total,
+                repeated_node_failures=repeat_fails,
+                wall_time_s=time.monotonic() - run_t0,
+                pass_rate=pass_rate,
+                repair_efficiency=repair_eff,
+            )
         _emit("m5_done", {"root_verified": bool(root_verified), "delivered": m5_pkg is not None})
 
         return FiveModuleMindResult(
@@ -1102,4 +1137,5 @@ class FiveModulePyramidMind:
             monolithic_debug_calls=monolithic_debug_calls,
             m5_package=m5_pkg,
             m2_output_dispatch=m2_out_dispatch,
+            mindseye_telemetry=mindseye_telemetry,
         )

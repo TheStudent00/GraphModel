@@ -40,6 +40,11 @@ from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
     evaluate_multi_axis_input_certainty,
     infer_and_annotate_context_item,
 )
+from Research.pyramid_graph_model.rcg_git_mindseye_telemetry import (  # noqa: E402
+    MindsEyeMetaLedger,
+    RCGGitTimeAxis,
+    register_self_mind_nodes_in_rcg,
+)
 
 _ID_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 _RCG_REF_RE = re.compile(r"@rcg(?:/[A-Za-z0-9_.-]+)+")
@@ -222,6 +227,10 @@ class TwoRCGBridge:
         self._rcg2_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
         self._glossary_latents: Dict[str, Dict[str, Any]] = {}
         self._node_latent_ids: Dict[str, str] = {}
+        self.git_axis = RCGGitTimeAxis(self.archive_root)
+        self.current_commit_sha: str = self.git_axis.ensure_git_repo()
+        self.meta_ledger = MindsEyeMetaLedger(self.archive_root)
+        self._self_mind_registry: Dict[str, Any] = {}
 
     @staticmethod
     def _check_spec_purity(spec: PlanPlanNodeSpec) -> None:
@@ -431,6 +440,10 @@ class TwoRCGBridge:
             },
         }
         self._sidecar_path(plan_subdir).write_text(json.dumps(sidecar, indent=2, sort_keys=True), encoding="utf-8")
+        self.current_commit_sha = self.git_axis.commit_stage_transition(
+            "rcg1_planplan_write",
+            {"plan_subdir": plan_subdir, "node_count": len(nodes)},
+        )
         return plan_dir
 
     def load_rcg1_planplan_tree(self, plan_subdir: str = "Planning") -> Dict[str, PlanPlanNodeSpec]:
@@ -641,16 +654,71 @@ class TwoRCGBridge:
         self._rcg2_cache[cache_key] = packet
         return dict(packet)
 
+    def register_self_mind_subgraph(
+        self,
+        backend: Any = None,
+        custom_variants: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """Register Mind organs under `@rcg/self/mind/*` with source hashes."""
+        reg = register_self_mind_nodes_in_rcg(
+            self,
+            backend=backend,
+            active_clones_or_variants=custom_variants,
+            current_commit_sha=self.current_commit_sha,
+        )
+        self._self_mind_registry = reg
+        return reg
+
+    def record_mindseye_run_telemetry(
+        self,
+        *,
+        run_id: str,
+        projected_ledger: Dict[str, Any],
+        actual_nodes_built: int,
+        actual_repair_rounds: int,
+        copy_inertia_strikes: int = 0,
+        false_pass_reworks: int = 0,
+        repeated_node_failures: int = 0,
+        wall_time_s: float = 0.0,
+        pass_rate: float = 1.0,
+        repair_efficiency: float = 1.0,
+        changed_components: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Evaluate ETA vs inefficiency and record upgrade comparison in `.mindseye/meta_runs.jsonl`."""
+        eta_eval = self.meta_ledger.evaluate_eta_and_efficiency(
+            projected_ledger,
+            actual_nodes_built=actual_nodes_built,
+            actual_repair_rounds=actual_repair_rounds,
+            copy_inertia_strikes=copy_inertia_strikes,
+            false_pass_reworks=false_pass_reworks,
+            repeated_node_failures=repeated_node_failures,
+            wall_time_s=wall_time_s,
+        )
+        comp_vers = dict(self._self_mind_registry.get("component_versions", {}))
+        return self.meta_ledger.record_run_and_compare_upgrades(
+            run_id=run_id,
+            rcg_commit_sha=self.current_commit_sha,
+            component_versions=comp_vers,
+            pass_rate=pass_rate,
+            repair_efficiency=repair_efficiency,
+            eta_eval=eta_eval,
+            changed_components=changed_components,
+        )
+
     def annotate_rcg_statement(
         self,
         raw_item: str,
         focal_node_id: str,
+        *,
+        active_contract_text: str = "",
     ) -> Tuple[str, MultiAxisInputCertainty]:
-        """Frame a raw RCG/solver statement with deterministic 3-axis input certainty."""
+        """Frame a raw RCG/solver statement with deterministic 7-axis input certainty."""
         return infer_and_annotate_context_item(
             raw_item,
             focal_node_id=focal_node_id,
             circuit=self.circuit,
+            active_contract_text=active_contract_text,
+            current_commit_sha=self.current_commit_sha,
         )
 
     def build_active_rcg2_context(

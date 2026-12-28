@@ -855,8 +855,16 @@ class PerNodeLabVerifier:
                 for nc in negative_constraints[:3]:
                     raw_ev_items.append(f"NegativeConstraint: {nc.get('constraint', nc)}")
                 circuit = getattr(bridge, "circuit", None)
+                contract_ctx = f"{getattr(node, 'contract_signature', '')}\n{getattr(node, 'definition', '')}"
+                cur_sha = str(getattr(bridge, "current_commit_sha", "") or "")
                 annotated_ev = [
-                    infer_and_annotate_context_item(item, focal_node_id=node.node_id, circuit=circuit)
+                    infer_and_annotate_context_item(
+                        item,
+                        focal_node_id=node.node_id,
+                        circuit=circuit,
+                        active_contract_text=contract_ctx,
+                        current_commit_sha=cur_sha,
+                    )
                     for item in raw_ev_items
                 ]
                 annotated_ev.sort(key=lambda pair: (-pair[1].composite_u, -pair[1].attention_gain))

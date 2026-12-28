@@ -65,15 +65,40 @@ except ImportError:  # pragma: no cover - optional during staged package loading
 try:
     from Research.pyramid_graph_model.rcg_input_certainty import (
         MultiAxisInputCertainty,
+        compute_coverage_completeness_axis,
+        compute_polarity_axis,
+        compute_scope_applicability_axis,
+        compute_temporal_freshness_axis,
         evaluate_multi_axis_input_certainty,
         format_certainty_annotated_statement,
         infer_and_annotate_context_item,
     )
 except ImportError:  # pragma: no cover - optional during staged package loading
     MultiAxisInputCertainty = None  # type: ignore[assignment,misc]
+    compute_coverage_completeness_axis = None  # type: ignore[assignment]
+    compute_polarity_axis = None  # type: ignore[assignment]
+    compute_scope_applicability_axis = None  # type: ignore[assignment]
+    compute_temporal_freshness_axis = None  # type: ignore[assignment]
     evaluate_multi_axis_input_certainty = None  # type: ignore[assignment]
     format_certainty_annotated_statement = None  # type: ignore[assignment]
     infer_and_annotate_context_item = None  # type: ignore[assignment]
+
+try:
+    from Research.pyramid_graph_model.rcg_git_mindseye_telemetry import (
+        MindsEyeMetaLedger,
+        RCGGitTimeAxis,
+        commit_stage_transition,
+        ensure_git_repo,
+        list_git_timeline,
+        register_self_mind_nodes_in_rcg,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    MindsEyeMetaLedger = None  # type: ignore[assignment,misc]
+    RCGGitTimeAxis = None  # type: ignore[assignment,misc]
+    commit_stage_transition = None  # type: ignore[assignment]
+    ensure_git_repo = None  # type: ignore[assignment]
+    list_git_timeline = None  # type: ignore[assignment]
+    register_self_mind_nodes_in_rcg = None  # type: ignore[assignment]
 
 __all__ = [
     "PlanPlanNodeSpec",
@@ -94,7 +119,17 @@ __all__ = [
     "M5FinalDeliveryModule",
     "FiveModulePyramidMind",
     "MultiAxisInputCertainty",
+    "compute_scope_applicability_axis",
+    "compute_coverage_completeness_axis",
+    "compute_polarity_axis",
+    "compute_temporal_freshness_axis",
     "evaluate_multi_axis_input_certainty",
     "format_certainty_annotated_statement",
     "infer_and_annotate_context_item",
+    "RCGGitTimeAxis",
+    "MindsEyeMetaLedger",
+    "ensure_git_repo",
+    "commit_stage_transition",
+    "list_git_timeline",
+    "register_self_mind_nodes_in_rcg",
 ]

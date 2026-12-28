@@ -896,6 +896,7 @@ class M3BTodoDepthPyramid:
                 focal_node_id=node.node_id,
                 circuit=circuit,
                 default_source_kind=def_kind,
+                active_contract_text=section_0,
             )
             sections.append(ann_txt)
             section_certs.append(cert)

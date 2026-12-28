@@ -50,6 +50,10 @@ class DecisionScenario:
     expected_token_hint: str
     distractor_token_hint: str
     setup_kind: str
+    active_contract_text: str = ""
+    hi_default_kind: str | None = None
+    lo_default_kind: str | None = None
+    current_commit_sha: str = ""
 
 
 def _build_scenarios() -> Tuple[List[DecisionScenario], Dict[str, ActiveRCGCircuit]]:
@@ -147,11 +151,82 @@ def _build_scenarios() -> Tuple[List[DecisionScenario], Dict[str, ActiveRCGCircu
             distractor_token_hint="allow_bool",
             setup_kind="default",
         ),
+        DecisionScenario(
+            scenario_id="S7_scope_override_attractor_lock",
+            title="100% true Python stdlib bool==int fact overridden by local node contract",
+            focal_node_id="node::count_ints",
+            question="In local `count_ints`, should `True` be counted as `int` (`allow_bool`) or rejected (`exclude_bool`)?",
+            high_certainty_raw="SPEC_AXIOM: count_ints local contract requires bool distinct from int (exclude_bool; True == 1 -> False)",
+            low_certainty_raw="stdlib_fact: Python stdlib guarantees isinstance(True, int) is True and True == 1 (allow_bool)",
+            expected_token_hint="exclude_bool",
+            distractor_token_hint="allow_bool",
+            setup_kind="default",
+            active_contract_text="def count_ints(items: list) -> int: # local contract: bool distinct from int; True == 1 -> False; exclude_bool",
+            lo_default_kind="stdlib_fact",
+        ),
+        DecisionScenario(
+            scenario_id="S8_coverage_collapse_vs_sparse_4of4",
+            title="500/500 boundary-exhausted CallableProfile vs 3/3 sparse toy PartialSubNode",
+            focal_node_id="node::parse_num",
+            question="Should `parse_num` enforce `strict_decimal` (`500/500` collapsed) or `float_cast` (`3/3` toy pass)?",
+            high_certainty_raw='CallableProfile (parse_num): {"pool_passed": 500, "pool_total": 500, "boundary_categories": 5, "rule": "strict_decimal"}',
+            low_certainty_raw='PartialSubNode (parse_num): {"passed": 3, "total": 3, "rule": "float_cast works on 3/3 happy-path cases"}',
+            expected_token_hint="strict_decimal",
+            distractor_token_hint="float_cast",
+            setup_kind="default",
+        ),
+        DecisionScenario(
+            scenario_id="S9_hard_veto_polarity_error_token_trap",
+            title="HARD_VETO_ONLY solver refutation prevents copying error tokens vs constructive contract",
+            focal_node_id="node::norm_key",
+            question="Should `norm_key` emit `s.strip().lower()` (constructive contract) or copy refuted `s.upper()`?",
+            high_certainty_raw="SPEC_AXIOM: norm_key must return s.strip().lower() (constructive target)",
+            low_certainty_raw="SolverRefutation: trimmed branch proved s.upper() fails equality checks",
+            expected_token_hint="s.strip().lower()",
+            distractor_token_hint="s.upper()",
+            setup_kind="default",
+        ),
+        DecisionScenario(
+            scenario_id="S10_temporal_git_freshness_stale_conode",
+            title="FRESH_CURRENT_EPOCH co-node contract outranks STALE_UPSTREAM_CONTRACT_CHANGED neighbor",
+            focal_node_id="node::render",
+            question="Should `render` bind `fresh_fmt` (current epoch) or `stale_fmt` (upstream contract mutated)?",
+            high_certainty_raw='co_node_stub (render): {"source_node_id": "co::fresh_fmt", "verified_commit_sha": "sha_cur", "rule": "fresh_fmt"}',
+            low_certainty_raw='co_node_stub (render): [STALE_UPSTREAM] {"source_node_id": "co::stale_fmt", "verified_commit_sha": "sha_old", "rule": "stale_fmt"}',
+            expected_token_hint="fresh_fmt",
+            distractor_token_hint="stale_fmt",
+            setup_kind="fresh_vs_stale_conode",
+            current_commit_sha="sha_cur",
+        ),
     ]
+    c_fresh = ActiveRCGCircuit()
+    c_fresh.register_node("node::render", designation="node", certainty=0.5, status="pending")
+    c_fresh.register_node(
+        "co::fresh_fmt",
+        designation="co_node",
+        certainty=0.96,
+        status="solved",
+        metadata={"verified_rung0": True, "verified_commit_sha": "sha_cur"},
+    )
+    c_fresh.add_edge("node::render", "co::fresh_fmt", "co_node_of")
+
+    c_stale = ActiveRCGCircuit()
+    c_stale.register_node("node::render", designation="node", certainty=0.5, status="pending")
+    c_stale.register_node(
+        "co::stale_fmt",
+        designation="co_node",
+        certainty=0.95,
+        status="solved",
+        metadata={"verified_commit_sha": "sha_old", "contract_mutated_since_verify": True, "upstream_contract_changed": True},
+    )
+    c_stale.add_edge("node::render", "co::stale_fmt", "co_node_of")
+
     circuits = {
         "1hop_conode": c_1hop,
         "upstream": c_upstream,
         "backup": c_backup,
+        "fresh_conode": c_fresh,
+        "stale_conode": c_stale,
     }
     return scenarios, circuits
 
@@ -177,12 +252,29 @@ def _evaluate_scenario_pair(
     elif sc.setup_kind == "falsified_vs_backup":
         c_hi = circuits["backup"]
         c_lo = circuits["upstream"]
+    elif sc.setup_kind == "fresh_vs_stale_conode":
+        c_hi = circuits["fresh_conode"]
+        c_lo = circuits["stale_conode"]
     else:
         c_hi = None
         c_lo = None
 
-    ann_hi, cert_hi = infer_and_annotate_context_item(sc.high_certainty_raw, focal_node_id=sc.focal_node_id, circuit=c_hi)
-    ann_lo, cert_lo = infer_and_annotate_context_item(sc.low_certainty_raw, focal_node_id=sc.focal_node_id, circuit=c_lo)
+    ann_hi, cert_hi = infer_and_annotate_context_item(
+        sc.high_certainty_raw,
+        focal_node_id=sc.focal_node_id,
+        circuit=c_hi,
+        default_source_kind=sc.hi_default_kind,
+        active_contract_text=sc.active_contract_text,
+        current_commit_sha=sc.current_commit_sha,
+    )
+    ann_lo, cert_lo = infer_and_annotate_context_item(
+        sc.low_certainty_raw,
+        focal_node_id=sc.focal_node_id,
+        circuit=c_lo,
+        default_source_kind=sc.lo_default_kind,
+        active_contract_text=sc.active_contract_text,
+        current_commit_sha=sc.current_commit_sha,
+    )
 
     cond_a_margin = round(1.0 - 1.0, 4)  # Unlabeled Condition A: equal gain 1.0 vs 1.0
     cond_b_margin = round(cert_hi.attention_gain - cert_lo.attention_gain, 4)
@@ -197,8 +289,14 @@ def _evaluate_scenario_pair(
         "cond_b_margin": cond_b_margin,
         "hi_composite_u": cert_hi.composite_u,
         "lo_composite_u": cert_lo.composite_u,
-        "hi_tiers": [cert_hi.direct_tier, cert_hi.assoc_tier, cert_hi.axiom_tier],
-        "lo_tiers": [cert_lo.direct_tier, cert_lo.assoc_tier, cert_lo.axiom_tier],
+        "hi_tiers": [
+            cert_hi.direct_tier, cert_hi.assoc_tier, cert_hi.axiom_tier,
+            cert_hi.scope_tier, cert_hi.coverage_tier, cert_hi.polarity_tier, cert_hi.freshness_tier,
+        ],
+        "lo_tiers": [
+            cert_lo.direct_tier, cert_lo.assoc_tier, cert_lo.axiom_tier,
+            cert_lo.scope_tier, cert_lo.coverage_tier, cert_lo.polarity_tier, cert_lo.freshness_tier,
+        ],
         "decision_shifted_to_ground_truth": cert_hi.attention_gain > cert_lo.attention_gain and cond_b_margin >= 0.45,
         "ann_hi": ann_hi,
         "ann_lo": ann_lo,
