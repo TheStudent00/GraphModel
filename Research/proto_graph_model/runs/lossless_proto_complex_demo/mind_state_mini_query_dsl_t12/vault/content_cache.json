@@ -540,7 +540,7 @@
       "not",
       "strict"
     ],
-    "created_at": 1798418774.7397726,
+    "created_at": 1798419047.0648775,
     "verified_rung0": false,
     "falsified": false
   },
@@ -631,7 +631,7 @@
       "not",
       "strict"
     ],
-    "created_at": 1798418774.7531776,
+    "created_at": 1798419047.0753431,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1268,7 +1268,7 @@
       "query",
       "language"
     ],
-    "created_at": 1798418897.686493,
+    "created_at": 1798419031.3790991,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1278,8 +1278,8 @@
     "entry_kind": "symbol_snapshot",
     "model_id": "Qwen/Qwen2.5-Coder-14B-Instruct",
     "canonical_text": "\"\"\"\nModule: proto_mini_query_dsl\n\nProvides a simple query language for evaluating expressions against a dictionary record.\n\"\"\"\nfrom __future__ import annotations\n\ndef placeholder_bool() -> bool:\n    return False\n\nclass QuerySyntaxError(ValueError):\n    \"\"\"Exception raised for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    pass\n\nclass QueryEvalError(ValueError):\n    \"\"\"Exception raised for missing required fields or incompatible comparison operand types.\"\"\"\n    pass\n\ndef tokenize_query(query: str) -> list[tuple[str, object]]:\n    \"\"\"\n    Converts a string query into a list of tokens.\n\n    :param query: The query string to tokenize.\n    :return: A list of (token_type, token_value) tuples.\n    :raises QuerySyntaxError: If the query is empty or contains syntax errors.\n    \"\"\"\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append(('LPAREN', '(') if char == '(' else ('RPAREN', ')') if char == ')' else ('LBRACKET', '[') if char == '[' else ('RBRACKET', ']'))\n            i += 1\n        elif char in ',;':\n            tokens.append(('COMMA', ','))\n            i += 1\n        elif char in '<>=':\n            if char == '<':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(('OP', '<='))\n                    i += 2\n                else:\n                    tokens.append(('OP', '<'))\n                    i += 1\n            elif char == '>':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(('OP', '>='))\n                    i += 2\n                else:\n                    tokens.append(('OP', '>'))\n                    i += 1\n            elif char == '=':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(",
-    "certainty_u": 0.5,
-    "rung_band": 2,
+    "certainty_u": 0.65,
+    "rung_band": 1,
     "latent_id": "",
     "kv_layers": 0,
     "kv_seq_len": 240,
@@ -1359,7 +1359,7 @@
       "query",
       "language"
     ],
-    "created_at": 1798418897.7067506,
+    "created_at": 1798419031.3895736,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1369,8 +1369,8 @@
     "entry_kind": "symbol_snapshot",
     "model_id": "Qwen/Qwen2.5-Coder-14B-Instruct",
     "canonical_text": "\"\"\"\nModule: proto_mini_query_dsl\n\nProvides a simple query language for evaluating expressions against a dictionary record.\n\"\"\"\nfrom __future__ import annotations\n\ndef placeholder_bool() -> bool:\n    return False\n\nclass QuerySyntaxError(ValueError):\n    \"\"\"Exception raised for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    pass\n\nclass QueryEvalError(ValueError):\n    \"\"\"Exception raised for missing required fields or incompatible comparison operand types.\"\"\"\n    pass\n\ndef tokenize_query(query: str) -> list[tuple[str, object]]:\n    \"\"\"\n    Converts a string query into a list of tokens.\n\n    :param query: The query string to tokenize.\n    :return: A list of (token_type, token_value) tuples.\n    :raises QuerySyntaxError: If the query is empty or contains syntax errors.\n    \"\"\"\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append(('LPAREN', '(') if char == '(' else ('RPAREN', ')') if char == ')' else ('LBRACKET', '[') if char == '[' else ('RBRACKET', ']'))\n            i += 1\n        elif char in ',;':\n            tokens.append(('COMMA', ','))\n            i += 1\n        elif char in '<>=':\n            if char == '<':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(('OP', '<='))\n                    i += 2\n                else:\n                    tokens.append(('OP', '<'))\n                    i += 1\n            elif char == '>':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(('OP', '>='))\n                    i += 2\n                else:\n                    tokens.append(('OP', '>'))\n                    i += 1\n            elif char == '=':\n                if i + 1 < n and query[i + 1] == '=':\n                    tokens.append(",
-    "certainty_u": 0.5,
-    "rung_band": 2,
+    "certainty_u": 0.65,
+    "rung_band": 1,
     "latent_id": "",
     "kv_layers": 0,
     "kv_seq_len": 240,
@@ -1450,7 +1450,7 @@
       "query",
       "language"
     ],
-    "created_at": 1798418897.713298,
+    "created_at": 1798419031.399447,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1541,7 +1541,7 @@
       "query",
       "language"
     ],
-    "created_at": 1798418897.7212167,
+    "created_at": 1798419031.4081807,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1632,7 +1632,7 @@
       "query",
       "language"
     ],
-    "created_at": 1798418897.7296166,
+    "created_at": 1798419031.4168339,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1723,7 +1723,7 @@
       "not",
       "not"
     ],
-    "created_at": 1798418774.7596202,
+    "created_at": 1798419047.08338,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1814,7 +1814,7 @@
       "not",
       "not"
     ],
-    "created_at": 1798418774.7662106,
+    "created_at": 1798419047.090491,
     "verified_rung0": false,
     "falsified": false
   },
@@ -1905,7 +1905,7 @@
       "bool",
       "="
     ],
-    "created_at": 1798418654.358581,
+    "created_at": 1798419047.0973697,
     "verified_rung0": false,
     "falsified": false
   }
