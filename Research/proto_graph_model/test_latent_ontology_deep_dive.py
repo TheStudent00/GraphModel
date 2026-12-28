@@ -285,10 +285,11 @@ sub_nodes:
         self.assertEqual(dd.stats.leaf_nodes, 1)
 
         # Concrete worked examples for the atomic leaf `format_cols` -> M4 LoopSynthesizer solves with ZERO LLM!
+        # Exact Python: (' ' * spacing).join(c.center(colwidth) for c in cols)
         worked_leaf = [
-            {"inputs": {"cols": ["a", "bb"], "colwidth": 4, "spacing": 2}, "output": " a    bb "},
-            {"inputs": {"cols": ["x", "yy", "z"], "colwidth": 3, "spacing": 1}, "output": " x   yy  z "},
-            {"inputs": {"cols": ["hi", "ok"], "colwidth": 5, "spacing": 3}, "output": "  hi      ok  "},
+            {"inputs": {"cols": ["a", "bb"], "colwidth": 4, "spacing": 2}, "output": (" " * 2).join(c.center(4) for c in ["a", "bb"])},
+            {"inputs": {"cols": ["x", "yy", "z"], "colwidth": 3, "spacing": 1}, "output": (" " * 1).join(c.center(3) for c in ["x", "yy", "z"])},
+            {"inputs": {"cols": ["hi", "ok"], "colwidth": 5, "spacing": 3}, "output": (" " * 3).join(c.center(5) for c in ["hi", "ok"])},
             {"inputs": {"cols": [], "colwidth": 4, "spacing": 2}, "output": ""},
         ]
 
@@ -334,8 +335,9 @@ sub_nodes:
         # Verify assembled bottom-up Python module executes end-to-end calling the M4-synthesized leaf!
         ns: Dict[str, Any] = {}
         exec(compile(exec_res["assembled_code"], "<assembled_ontology>", "exec"), ns)
-        self.assertEqual(ns["format_cols"](["a", "bb"], 4, 2), " a    bb ")
-        self.assertEqual(ns["render_banner"](["a", "bb"], 4, 2), "[ a    bb ]")
+        expected_ab = (" " * 2).join(c.center(4) for c in ["a", "bb"])
+        self.assertEqual(ns["format_cols"](["a", "bb"], 4, 2), expected_ab)
+        self.assertEqual(ns["render_banner"](["a", "bb"], 4, 2), f"[{expected_ab}]")
 
 
 if __name__ == "__main__":
