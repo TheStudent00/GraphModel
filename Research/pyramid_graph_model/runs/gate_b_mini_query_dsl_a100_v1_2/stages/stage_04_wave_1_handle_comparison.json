@@ -1,0 +1,74 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+  "symbol_name": "handle_comparison",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+    "symbol_name": "handle_comparison",
+    "passed": false,
+    "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left < right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left < right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left <= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left <= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left > right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left > right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('unknown_operator')\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r2",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r3",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "The function `handle_comparison` is expected to return a boolean value, but it seems to be raising a SyntaxError instead.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "The function `handle_comparison` is not aligned with the expected contract for handling comparisons in the query evaluation process.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "The function `handle_comparison` is expected to return a boolean value, but it seems to be raising a SyntaxError instead.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.handle_comparison::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.handle_comparison::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.handle_comparison::contract": 9121,
+          "mini_query_dsl.evaluate_query.handle_comparison::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "SyntaxError: expected ':' (<unknown>, line 94)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=30 pyramid_zoom=6/30 (savings=80.0%) rcg_msgs=6\nfault_targets=['handle_comparison'] maxsat_retracted=['rung2_cand_c4_handle_comparison'] kv_gains_nodes=1 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left < right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left < right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left <= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left <= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left > right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left > right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('unknown_operator')\n"
+}
