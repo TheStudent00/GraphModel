@@ -257,11 +257,11 @@ class LosslessMultiBasisPyramid:
                     ops.append(self._mix_op(role, instr, [cur[i], cur[i + 1]], anchor_handle))
                 else:
                     nxt_passthrough.append(cur[i])
-            mixed = backend.mix_batch(ops) if ops else []
+            mixed = self._chunked_mix_batch(backend, ops) if ops else []
             counts[role] = counts.get(role, 0) + len(mixed)
             cur = list(mixed) + nxt_passthrough
         # ResNet z=0 skip directly to anchor_handle.
-        res = backend.mix_batch([self._mix_op(role, instr, [cur[0], anchor_handle], anchor_handle)])[0]
+        res = self._chunked_mix_batch(backend, [self._mix_op(role, instr, [cur[0], anchor_handle], anchor_handle)])[0]
         counts[role] = counts.get(role, 0) + 1
         return res
 
@@ -295,7 +295,7 @@ class LosslessMultiBasisPyramid:
                 self._mix_op("local_up", up_instr, [cur[i], cur[i + 1]], cur[i])
                 for i in range(len(cur) - 1)
             ]
-            cur = backend.mix_batch(ops)
+            cur = self._chunked_mix_batch(backend, ops)
             counts["local_up"] += len(cur)
             local_up_layers.append(cur)
 
@@ -308,7 +308,7 @@ class LosslessMultiBasisPyramid:
                     ops.append(self._mix_op("global_up", up_instr, [cur[i], cur[i + 1]], cur[i]))
                 else:
                     carry.append(cur[i])
-            cur = backend.mix_batch(ops) + carry
+            cur = self._chunked_mix_batch(backend, ops) + carry
             counts["global_up"] += len(ops)
             global_up_layers.append(cur)
 
@@ -325,7 +325,7 @@ class LosslessMultiBasisPyramid:
                 if co_idx < len(target_up):
                     inputs.append(target_up[co_idx])
                 ops.append(self._mix_op("global_down", down_instr, inputs, uh))
-            cur_down = backend.mix_batch(ops)
+            cur_down = self._chunked_mix_batch(backend, ops)
             counts["global_down"] += len(cur_down)
             global_down_layers.append(cur_down)
 
@@ -347,7 +347,7 @@ class LosslessMultiBasisPyramid:
                 if lvl == 1 and l0_handles[idx].latent_id not in {h.latent_id for h in inputs}:
                     inputs.append(l0_handles[idx])
                 ops.append(self._mix_op("local_down", down_instr, inputs, l0_handles[idx] if lvl == 1 else uh))
-            cur_down = backend.mix_batch(ops)
+            cur_down = self._chunked_mix_batch(backend, ops)
             counts["local_down"] += len(cur_down)
             local_down_layers.append(cur_down)
 
@@ -390,7 +390,7 @@ class LosslessMultiBasisPyramid:
                 self._mix_op("local_up", up_instr, [h], h, recurrent_steps=self.project_recurrent_steps)
                 for h in l0_handles
             ]
-            l0_handles = backend.mix_batch(proj_ops)
+            l0_handles = self._chunked_mix_batch(backend, proj_ops)
             counts["local_up"] += len(l0_handles)
 
         if prior_latent_ids:
@@ -398,7 +398,7 @@ class LosslessMultiBasisPyramid:
             prior_handles = [live_map[lid] for lid in prior_latent_ids if lid in live_map]
             if prior_handles:
                 down_instr = unified_down_instruction(self.module_identity, "prior_rcg_attach")
-                l0_handles = backend.mix_batch([
+                l0_handles = self._chunked_mix_batch(backend, [
                     self._mix_op("local_up", down_instr, [h, *prior_handles[:2]], h) for h in l0_handles
                 ])
                 counts["local_up"] += len(l0_handles)
@@ -460,7 +460,7 @@ class LosslessMultiBasisPyramid:
                 pair_keys.append((i, j))
                 pair_ops.append(self._mix_op("pairwise_3d", up_instr, [l0_handles[i], ev_handles[j]], l0_handles[i]))
 
-        mixed_pairs = backend.mix_batch(pair_ops) if pair_ops else []
+        mixed_pairs = self._chunked_mix_batch(backend, pair_ops) if pair_ops else []
         counts["pairwise_3d"] += len(mixed_pairs)
         for pk, mh in zip(pair_keys, mixed_pairs):
             grid_handles[pk] = mh
@@ -485,7 +485,7 @@ class LosslessMultiBasisPyramid:
         local_up, global_up, global_down, local_down, apex = self._run_2d_stages(row_handles, backend, counts)
         # Final ResNet z=0 anchor skip onto leaf handles so L0 anchors remain preserved.
         down_instr = unified_down_instruction(self.module_identity, "resnet_z0_anchor_skip")
-        anchored_leaves = backend.mix_batch([
+        anchored_leaves = self._chunked_mix_batch(backend, [
             self._mix_op("local_down", down_instr, [lh, l0_handles[idx]], l0_handles[idx])
             for idx, lh in enumerate(local_down[-1])
         ])
