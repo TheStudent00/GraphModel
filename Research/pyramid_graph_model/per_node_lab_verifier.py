@@ -47,6 +47,7 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
 from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
     infer_and_annotate_context_item,
 )
+from Research.pyramid_graph_model.atomic_line_normalizer import normalize_to_atomic_lines
 
 from planplan_todo_submodules import splice_ast_planplan_node_replacements  # type: ignore[import-not-found]
 from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
@@ -580,6 +581,17 @@ class PerNodeLabVerifier:
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         current_node_code = str(initial_code or "").strip() + "\n"
+        try:
+            _parsed_init = ast.parse(current_node_code)
+            _is_exc_init = any(isinstance(n, ast.ClassDef) for n in _parsed_init.body) and not any(
+                isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in _parsed_init.body
+            )
+            if not _is_exc_init:
+                _norm_init = normalize_to_atomic_lines(current_node_code)
+                if len(_norm_init.splitlines()) <= self.max_isolated_lines:
+                    current_node_code = _norm_init
+        except SyntaxError:
+            pass
         if len(current_node_code.splitlines()) > self.max_isolated_lines:
             try:
                 compact_ast = ast.unparse(ast.parse(current_node_code)).strip() + "\n"
@@ -876,6 +888,10 @@ class PerNodeLabVerifier:
                 ]
                 annotated_ev.sort(key=lambda pair: (-pair[1].composite_u, -pair[1].attention_gain))
                 ev_items: List[str] = [pair[0] for pair in annotated_ev]
+                req_sub_names = [
+                    s.name if hasattr(s, "name") else (s.get("name", "") if isinstance(s, dict) else str(s))
+                    for s in direct_sub_nodes
+                ]
                 focal_res = m3b_engine.run_focal_line_3d_debug_pyramid(
                     node,
                     best_code,
@@ -884,6 +900,8 @@ class PerNodeLabVerifier:
                     bridge,
                     grounding_latent_ids=grounding_latent_ids,
                     extra_known_globals=extra_known_globals,
+                    required_sub_nodes=req_sub_names,
+                    failure_report=str(last_report or concrete_lab_evidence or ""),
                 )
                 focal_3d_escalations += 1
                 accepted_focal, cand_prog = _is_non_regressing_candidate(focal_res.repaired_code)
