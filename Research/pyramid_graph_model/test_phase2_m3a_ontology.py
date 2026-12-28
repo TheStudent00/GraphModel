@@ -23,6 +23,7 @@ for _p in (str(REPO_ROOT), str(RESEARCH_DIR), str(THIS_DIR)):
 from Research.proto_graph_model.active_rcg_circuit import compute_key_sig64
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
+    _infer_structural_density,
     validate_planplan_lexicon,
 )
 
@@ -516,6 +517,118 @@ conode_contracts:
             self.assertEqual(res.stats.debug_cycles_consumed, 0)
             self.assertGreaterEqual(res.stats.pass2_collapsed_merges, 2)
             self.assertIn("scan_query_tokens->parse_query", res.conode_alignments)
+
+    def test_infer_structural_density_and_in_place_resplit(self) -> None:
+        from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
+        from Research.pyramid_graph_model.m1_input_analysis import M1InputAnalysisModule
+
+        deps_dir = str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+        if deps_dir not in sys.path:
+            sys.path.insert(0, deps_dir)
+        import latent_engine_lossless as lel  # type: ignore
+
+        self.assertEqual(
+            _infer_structural_density("QuerySyntaxError", "exception", "err", "class QuerySyntaxError(ValueError)", TASK2_SPEC),
+            (False, 4),
+        )
+        dense_flag, est = _infer_structural_density(
+            "evaluate_query", "function", "Evaluate DSL query", "def evaluate_query(query: str, record: dict) -> bool:", TASK2_SPEC
+        )
+        self.assertTrue(dense_flag)
+        self.assertGreaterEqual(est, 48)
+
+        class _ResplitMockBackend(lel.MockLosslessLatentBackend):
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
+                if "Phase-4 surgical node failure diagnoser" in system:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "root_cause: evaluate_query combines field lookup and recursive boolean evaluation.\n"
+                            "co_node_contract_alignment: Keep tokenize_query -> evaluate_query\n"
+                            "implicated_nodes: [evaluate_query]\n"
+                            "requires_structural_resplit: true\n"
+                            "```"
+                        )
+                    }
+                if "Pass-2 ontology cleanup" in system:
+                    return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
+                if "level: 0" in prompt:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "name: mini_query_dsl\nkind: package\nin_file: false\n"
+                            "summary: Query DSL.\n"
+                            "sub_nodes:\n"
+                            "  - name: QuerySyntaxError\n    kind: exception\n    in_file: true\n    estimated_lines: 4\n"
+                            "  - name: process_expr\n    kind: function\n    in_file: true\n    is_dense: false\n    estimated_lines: 18\n"
+                            "```"
+                        )
+                    }
+                if "node_name: process_expr" in prompt:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "in_file: false\n"
+                            "sub_nodes:\n"
+                            "  - name: resolve_field\n    kind: function\n    in_file: true\n    estimated_lines: 22\n"
+                            "    signature: 'def resolve_field(ident: str, record: dict, strict: bool = True) -> Any:'\n"
+                            "  - name: eval_ast\n    kind: function\n    in_file: true\n    estimated_lines: 30\n"
+                            "    signature: 'def eval_ast(tokens: list, record: dict, strict: bool = True) -> bool:'\n"
+                            "```"
+                        )
+                    }
+                return {"text": "```yaml\nin_file: true\nsub_nodes: []\n```"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            be = _ResplitMockBackend()
+            m1_out = M1InputAnalysisModule(section_size=240, local_depth=1, recurrent_steps=2).analyze(TASK2_SPEC, be, bridge=bridge)
+            svc_pyr = m1_out["core_results"]["service"]
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
+            plan_dir = tpath / "PlanPlan"
+            res = m3a.run(
+                task_name="mini_query_dsl",
+                spec_text="Simple helper spec for process_expr.",
+                required_symbols=["QuerySyntaxError", "process_expr"],
+                m1_pyramid_input=svc_pyr,
+                planplan_dir=plan_dir,
+            )
+            target_nid = next(nid for nid, n in res.nodes.items() if n.name == "process_expr")
+            self.assertTrue(res.nodes[target_nid].in_file)
+
+            diag = m3a.diagnose_node_failure_pyramid(target_nid, "too complex for single leaf", "depth failure")
+            self.assertTrue(diag.requires_structural_resplit)
+
+            added = m3a.expand_node_subpyramid_in_place(
+                res,
+                target_nid,
+                diagnosis=diag,
+                m1_pyramid_input=svc_pyr,
+                spec_text=TASK2_SPEC,
+                required_symbols=["QuerySyntaxError", "process_expr"],
+            )
+            self.assertEqual(len(added), 2)
+            self.assertFalse(res.nodes[target_nid].in_file)
+            self.assertTrue(all(res.nodes[cid].in_file for cid in added))
+            self.assertEqual({res.nodes[cid].name for cid in added}, {"resolve_field", "eval_ast"})
+            for cf in res.core_files + res.check_files:
+                self.assertEqual(validate_planplan_lexicon(Path(cf).read_text(encoding="utf-8")), [])
+            plan_sh = Path.home() / "VMs" / "vm_manager" / "mailbox" / "agent_memory_framework" / "plan.sh"
+            if plan_sh.is_file():
+                chk = subprocess.run(["bash", str(plan_sh), "check", str(plan_dir), "--strict"], capture_output=True, text=True)
+                self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
 
 
 if __name__ == "__main__":

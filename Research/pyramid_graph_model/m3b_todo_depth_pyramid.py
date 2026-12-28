@@ -19,6 +19,7 @@ Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-
 from __future__ import annotations
 
 import ast
+import builtins
 import inspect
 import json
 import os
@@ -73,6 +74,290 @@ if hasattr(ast, "TryStar"):
     _BRANCH_NODES = _BRANCH_NODES + (ast.TryStar,)
 if hasattr(ast, "Match"):
     _BRANCH_NODES = _BRANCH_NODES + (ast.Match,)
+
+_BUILTIN_NAMES: Set[str] = set(dir(builtins))
+
+
+def _strip_instruction_echo_lines(text: str) -> str:
+    """Drop echoed `# INSTRUCTION: ...` comment spam emitted by latent generation."""
+    return "\n".join(
+        ln for ln in str(text or "").splitlines()
+        if not ln.lstrip().startswith("# INSTRUCTION:")
+    )
+
+
+def is_unimplemented_stub_function(code_str: str, fn_name: str) -> bool:
+    """Return True if `fn_name` is missing or its body has only docstrings/ToDo/pass/.../NotImplementedError/placeholders."""
+    if not str(code_str or "").strip():
+        return True
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return True
+    target_fn: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn_name:
+            target_fn = node
+            break
+    if target_fn is None:
+        return True
+
+    def _is_stub_stmt(stmt: ast.stmt) -> bool:
+        if isinstance(stmt, ast.Pass):
+            return True
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+            val = stmt.value.value
+            if isinstance(val, str) or val is Ellipsis:
+                return True
+        if isinstance(stmt, ast.Raise):
+            exc = stmt.exc
+            if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
+                return True
+            if isinstance(exc, ast.Call) and isinstance(exc.func, ast.Name) and exc.func.id == "NotImplementedError":
+                return True
+        if isinstance(stmt, ast.Return) and stmt.value is not None:
+            if isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Name):
+                if stmt.value.func.id.startswith("placeholder_"):
+                    return True
+        return False
+
+    return all(_is_stub_stmt(s) for s in target_fn.body)
+
+
+def _collect_unbound_names(code_str: str, extra_known_globals: Optional[Set[str]] = None) -> Set[str]:
+    """Collect identifier loads not bound in enclosing Python scopes, builtins, or `extra_known_globals`."""
+    tree = ast.parse(code_str)
+    known_extra = set(extra_known_globals or ())
+    unbound: Set[str] = set()
+
+    def _bind_target(target: ast.AST, bound: Set[str]) -> None:
+        if isinstance(target, ast.Name):
+            bound.add(target.id)
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for elt in target.elts:
+                _bind_target(elt, bound)
+        elif isinstance(target, ast.Starred):
+            _bind_target(target.value, bound)
+
+    def _scan_stmt_bindings(stmts: Sequence[ast.stmt], bound: Set[str]) -> None:
+        for st in stmts:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bound.add(st.name)
+            elif isinstance(st, ast.Import):
+                for alias in st.names:
+                    bound.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(st, ast.ImportFrom):
+                for alias in st.names:
+                    if alias.name != "*":
+                        bound.add(alias.asname or alias.name)
+            elif isinstance(st, ast.Assign):
+                for tgt in st.targets:
+                    _bind_target(tgt, bound)
+            elif isinstance(st, ast.AnnAssign):
+                _bind_target(st.target, bound)
+            elif isinstance(st, ast.AugAssign):
+                _bind_target(st.target, bound)
+            elif isinstance(st, (ast.For, ast.AsyncFor)):
+                _bind_target(st.target, bound)
+                _scan_stmt_bindings(st.body, bound)
+                _scan_stmt_bindings(st.orelse, bound)
+            elif isinstance(st, (ast.With, ast.AsyncWith)):
+                for item in st.items:
+                    if item.optional_vars is not None:
+                        _bind_target(item.optional_vars, bound)
+                _scan_stmt_bindings(st.body, bound)
+            elif isinstance(st, ast.If):
+                _scan_stmt_bindings(st.body, bound)
+                _scan_stmt_bindings(st.orelse, bound)
+            elif isinstance(st, ast.Try) or (hasattr(ast, "TryStar") and isinstance(st, ast.TryStar)):
+                _scan_stmt_bindings(st.body, bound)
+                for h in st.handlers:
+                    if h.name:
+                        bound.add(h.name)
+                    _scan_stmt_bindings(h.body, bound)
+                _scan_stmt_bindings(st.orelse, bound)
+                _scan_stmt_bindings(st.finalbody, bound)
+            elif isinstance(st, ast.While):
+                _scan_stmt_bindings(st.body, bound)
+                _scan_stmt_bindings(st.orelse, bound)
+            elif hasattr(ast, "Match") and isinstance(st, ast.Match):
+                for case in st.cases:
+                    _scan_stmt_bindings(case.body, bound)
+
+    def _visit_expr(expr: ast.AST, env: Set[str]) -> None:
+        if isinstance(expr, ast.Name):
+            if isinstance(expr.ctx, ast.Load) and expr.id not in env:
+                unbound.add(expr.id)
+            return
+        if isinstance(expr, ast.NamedExpr):
+            _visit_expr(expr.value, env)
+            env.add(expr.target.id)
+            return
+        if isinstance(expr, ast.Lambda):
+            lam_env = set(env)
+            for a in list(expr.args.posonlyargs) + list(expr.args.args) + list(expr.args.kwonlyargs):
+                lam_env.add(a.arg)
+            if expr.args.vararg:
+                lam_env.add(expr.args.vararg.arg)
+            if expr.args.kwarg:
+                lam_env.add(expr.args.kwarg.arg)
+            for d in list(expr.args.defaults) + [d for d in expr.args.kw_defaults if d is not None]:
+                _visit_expr(d, env)
+            _visit_expr(expr.body, lam_env)
+            return
+        if isinstance(expr, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+            comp_env = set(env)
+            for idx, gen in enumerate(expr.generators):
+                _visit_expr(gen.iter, env if idx == 0 else comp_env)
+                _bind_target(gen.target, comp_env)
+                for if_e in gen.ifs:
+                    _visit_expr(if_e, comp_env)
+            if isinstance(expr, ast.DictComp):
+                _visit_expr(expr.key, comp_env)
+                _visit_expr(expr.value, comp_env)
+            else:
+                _visit_expr(expr.elt, comp_env)
+            return
+        for ch in ast.iter_child_nodes(expr):
+            _visit_expr(ch, env)
+
+    def _visit_stmts(stmts: Sequence[ast.stmt], env: Set[str]) -> None:
+        local_env = set(env)
+        _scan_stmt_bindings(stmts, local_env)
+        for st in stmts:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for dec in st.decorator_list:
+                    _visit_expr(dec, local_env)
+                for d in list(st.args.defaults) + [d for d in st.args.kw_defaults if d is not None]:
+                    _visit_expr(d, local_env)
+                fn_env = set(local_env)
+                for a in list(st.args.posonlyargs) + list(st.args.args) + list(st.args.kwonlyargs):
+                    fn_env.add(a.arg)
+                if st.args.vararg:
+                    fn_env.add(st.args.vararg.arg)
+                if st.args.kwarg:
+                    fn_env.add(st.args.kwarg.arg)
+                _visit_stmts(st.body, fn_env)
+            elif isinstance(st, ast.ClassDef):
+                for dec in st.decorator_list:
+                    _visit_expr(dec, local_env)
+                for b in st.bases:
+                    _visit_expr(b, local_env)
+                _visit_stmts(st.body, set(local_env))
+            else:
+                for ch in ast.iter_child_nodes(st):
+                    if isinstance(ch, ast.expr):
+                        _visit_expr(ch, local_env)
+                    elif isinstance(ch, ast.stmt):
+                        _visit_stmts([ch], local_env)
+                    elif isinstance(ch, ast.excepthandler):
+                        if ch.type is not None:
+                            _visit_expr(ch.type, local_env)
+                        h_env = set(local_env)
+                        if ch.name:
+                            h_env.add(ch.name)
+                        _visit_stmts(ch.body, h_env)
+                    elif isinstance(ch, ast.withitem):
+                        _visit_expr(ch.context_expr, local_env)
+                    elif hasattr(ast, "match_case") and isinstance(ch, ast.match_case):
+                        if ch.guard is not None:
+                            _visit_expr(ch.guard, local_env)
+                        _visit_stmts(ch.body, local_env)
+
+    top_env = _BUILTIN_NAMES | known_extra
+    _visit_stmts(tree.body, top_env)
+    return unbound
+
+
+def _find_newly_introduced_unbound_names(
+    before_code: str,
+    after_code: str,
+    extra_known_globals: Optional[Set[str]] = None,
+) -> Set[str]:
+    """Return unbound identifiers introduced by `after_code` that were not already unbound in `before_code`."""
+    try:
+        after_unbound = _collect_unbound_names(after_code, extra_known_globals)
+    except SyntaxError:
+        return set()
+    try:
+        before_unbound = _collect_unbound_names(before_code, extra_known_globals)
+    except SyntaxError:
+        before_unbound = set()
+    return after_unbound - before_unbound
+
+
+def _violates_scalar_return_shape(signature: str, code_str: str, fn_name: str = "") -> bool:
+    """Reject multi-element tuple returns when `signature` specifies a non-tuple return type (e.g. bool, list)."""
+    sig_s = str(signature or "")
+    if "->" not in sig_s:
+        return False
+    ret_part = sig_s.split("->", 1)[1].split(":", 1)[0].strip()
+    ret_l = ret_part.lower()
+    if not ret_l or "tuple" in ret_l or "any" in ret_l:
+        return False
+    enforces_non_tuple = ret_l.startswith(("bool", "list", "dict", "set", "int", "float", "str", "none"))
+    if not enforces_non_tuple:
+        return False
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return False
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and (not fn_name or node.name == fn_name):
+            def _walk_returns(stmts: Sequence[ast.stmt]) -> bool:
+                for st in stmts:
+                    if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        continue
+                    if isinstance(st, ast.Return) and isinstance(st.value, ast.Tuple) and len(st.value.elts) >= 2:
+                        return True
+                    for attr in ("body", "orelse", "finalbody"):
+                        sub = getattr(st, attr, None)
+                        if isinstance(sub, list) and _walk_returns(sub):
+                            return True
+                    for h in getattr(st, "handlers", []) or []:
+                        if getattr(h, "body", None) and _walk_returns(h.body):
+                            return True
+                return False
+            if _walk_returns(node.body):
+                return True
+    return False
+
+
+def _extract_defined_scope_vars(code_str: str) -> List[str]:
+    """List parameter, import, and local variable identifiers defined in `code_str`."""
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return []
+    names: List[str] = []
+    seen: Set[str] = set()
+
+    def _add(nm: str) -> None:
+        if nm and nm not in seen:
+            seen.add(nm)
+            names.append(nm)
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            _add(node.name)
+            for a in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs):
+                _add(a.arg)
+            if node.args.vararg:
+                _add(node.args.vararg.arg)
+            if node.args.kwarg:
+                _add(node.args.kwarg.arg)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            _add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            _add(node.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                _add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name != "*":
+                    _add(alias.asname or alias.name)
+    return names
 
 
 @dataclass
@@ -674,15 +959,30 @@ class M3BTodoDepthPyramid:
                             s for s in _fn.body
                             if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
                         ]
+                        _is_not_impl = (
+                            len(_non_doc) == 1
+                            and isinstance(_non_doc[0], ast.Raise)
+                            and (
+                                (isinstance(_non_doc[0].exc, ast.Name) and _non_doc[0].exc.id == "NotImplementedError")
+                                or (
+                                    isinstance(_non_doc[0].exc, ast.Call)
+                                    and isinstance(_non_doc[0].exc.func, ast.Name)
+                                    and _non_doc[0].exc.func.id == "NotImplementedError"
+                                )
+                            )
+                        )
                         if len(_non_doc) == 1 and (
                             isinstance(_non_doc[0], ast.Pass)
                             or (isinstance(_non_doc[0], ast.Expr) and isinstance(_non_doc[0].value, ast.Constant) and _non_doc[0].value.value is Ellipsis)
+                            or _is_not_impl
                         ):
                             _lines = current_code.splitlines()
                             _ln = int(_non_doc[0].lineno)
                             _indent = " " * int(getattr(_non_doc[0], "col_offset", 4))
                             _lines[_ln - 1] = f'{_indent}"""ToDo: implement {node.name} completely per specification"""'
-                            current_code = "\n".join(_lines) + ("\n" if current_code.endswith("\n") else "")
+                            current_code = sync_todo_return_placeholders(
+                                "\n".join(_lines) + ("\n" if current_code.endswith("\n") else "")
+                            )
                         break
             except SyntaxError:
                 pass
@@ -776,8 +1076,40 @@ class M3BTodoDepthPyramid:
                         )
                         slot_snippet = str(gen_slot.get("text", ""))
 
-                cleaned_slot = _strip_code_fences(slot_snippet or "")
+                cleaned_slot = _strip_instruction_echo_lines(_strip_code_fences(slot_snippet or ""))
                 fn_leaf = live_slot.enclosing_fn.split(".")[-1]
+                probe_name = fn_leaf if (fn_leaf and fn_leaf != "<module>") else node.name
+                needs_retry = not cleaned_slot.strip()
+                if not needs_retry:
+                    wrapped_probe = (
+                        cleaned_slot
+                        if f"def {probe_name}" in cleaned_slot
+                        else f"def {probe_name}():\n" + textwrap.indent(textwrap.dedent(cleaned_slot), "    ")
+                    )
+                    if is_unimplemented_stub_function(wrapped_probe, probe_name):
+                        needs_retry = True
+                if needs_retry and self.code_generator_hook is None:
+                    retry_prompt = (
+                        f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\n"
+                        f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
+                        f"Emit complete executable Python statements implementing {node.name} "
+                        f"(either a full `def {node.name}(...): ...` or body statements; NO bare pass/ToDo stubs).\n"
+                        f"current_frame:\n{current_code}\n"
+                    )
+                    gen_slot_fb = _call_generate(
+                        backend,
+                        system=(
+                            "M3B isolated ToDo slot completion. Emit ONLY valid executable Python statements "
+                            f"implementing {node.name} without prose or `# INSTRUCTION:` comments."
+                        ),
+                        latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
+                        prompt=retry_prompt,
+                        max_tokens=1024,
+                        latent_gains=slot_gains,
+                        ast_grammar_mode=False,
+                        temperature=max(0.25, eff_temp),
+                    )
+                    cleaned_slot = _strip_instruction_echo_lines(_strip_code_fences(str(gen_slot_fb.get("text", ""))))
                 if fn_leaf and fn_leaf != "<module>":
                     try:
                         _st = ast.parse(cleaned_slot)
@@ -881,6 +1213,7 @@ class M3BTodoDepthPyramid:
         executed_lines: Optional[Sequence[int]] = None,
         line_delta_hook: Optional[Callable[..., str]] = None,
         grounding_latent_ids: Sequence[str] = (),
+        extra_known_globals: Optional[Set[str]] = None,
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         del bridge  # available for extension; circuit telemetry enters via evidence_items
@@ -1004,6 +1337,9 @@ class M3BTodoDepthPyramid:
             if nid_s and nid_s not in extra_grounding:
                 extra_grounding.append(nid_s)
         active_delta_hook = line_delta_hook if line_delta_hook is not None else self.line_delta_hook
+        scope_vars = _extract_defined_scope_vars(buggy_code)
+        known_globals = set(extra_known_globals or ())
+        node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or node.name)
         candidate_edits: Dict[int, Tuple[str, Any]] = {}
         noop_linenos: List[int] = []
         for ln, row_h in zip(target_linenos, row_handles):
@@ -1031,6 +1367,9 @@ class M3BTodoDepthPyramid:
                     latent_ids=gen_lids,
                     prompt=(
                         f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
+                        f"defined_variables_in_scope: {scope_vars}\n"
+                        f"CRITICAL: ONLY reference variables already defined in buggy_code ({scope_vars}); "
+                        f"NEVER invent undefined variables like errors, and preserve the exact return type of {node_sig}.\n"
                         f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:6])
                     ),
                     max_tokens=160,
@@ -1049,7 +1388,22 @@ class M3BTodoDepthPyramid:
                 rep_first = rep_lines[0].rstrip("\r\n") if rep_lines else ""
                 if rep_first.startswith("`") and rep_first.endswith("`") and len(rep_first) >= 2:
                     rep_first = rep_first[1:-1]
-                candidate_edits[ln] = (rep_first, row_h)
+                orig_indent = line_src[: len(line_src) - len(line_src.lstrip(" "))]
+                trial_rep = (orig_indent + rep_first) if (rep_first and not rep_first.startswith(" ")) else rep_first
+                trial_lines = list(src_lines)
+                trial_lines[ln - 1] = trial_rep
+                trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                reject_edit = False
+                if _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
+                    reject_edit = True
+                elif _violates_scalar_return_shape(node_sig, trial_code, node.name):
+                    reject_edit = True
+                elif not is_unimplemented_stub_function(buggy_code, node.name) and is_unimplemented_stub_function(trial_code, node.name):
+                    reject_edit = True
+                if reject_edit:
+                    noop_linenos.append(ln)
+                else:
+                    candidate_edits[ln] = (rep_first, row_h)
 
         # 6. Coupled-line upward + downward reconciliation across non-NO_OP handles.
         changed_linenos = sorted(candidate_edits.keys())
@@ -1138,6 +1492,23 @@ class M3BTodoDepthPyramid:
                         out_lines = safe_lines
                         changed_linenos = kept_changes
                         noop_linenos = sorted(noop_linenos + reverted_changes)
+                        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                        try:
+                            ast.parse(repaired_code)
+                            ast_valid = True
+                        except SyntaxError:
+                            ast_valid = False
+
+        if ast_valid and changed_linenos:
+            while changed_linenos and (
+                _find_newly_introduced_unbound_names(buggy_code, repaired_code, known_globals)
+                or _violates_scalar_return_shape(node_sig, repaired_code, node.name)
+                or (not is_unimplemented_stub_function(buggy_code, node.name) and is_unimplemented_stub_function(repaired_code, node.name))
+            ):
+                drop_ln = changed_linenos.pop()
+                out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
+                noop_linenos = sorted(noop_linenos + [drop_ln])
+                repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
                         repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
                         try:
                             ast.parse(repaired_code)
