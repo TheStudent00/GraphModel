@@ -262,8 +262,8 @@ def synthesize_spec_driven_leaf_check(
             "has_eval_err": has_eval_err,
         }
         probe_script = f"""import ast, inspect, json
-CODE = {json.dumps(eval_code)}
-CFG = {json.dumps(cfg)}
+CODE = json.loads({json.dumps(json.dumps(eval_code))})
+CFG = json.loads({json.dumps(json.dumps(cfg))})
 SYM = CFG["symbol"]
 try:
     ast.parse(CODE)
