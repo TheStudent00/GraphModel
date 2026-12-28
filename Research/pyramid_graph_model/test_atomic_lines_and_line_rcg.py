@@ -17,14 +17,16 @@ if str(_REPO_ROOT) not in sys.path:
 
 from Research.pyramid_graph_model import (
     M3BTodoDepthPyramid,
-    OntologyNodeSpec,
     PerNodeLabVerifier,
     TwoRCGBridge,
     build_rcg_line_relational_graph,
     count_nested_calls_in_expressions,
     normalize_to_atomic_lines,
 )
-from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import M3ATwoPassOntologyPyramid
+from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
+    M3ATwoPassOntologyPyramid,
+    OntologyNodeSpec,
+)
 
 
 class _DummyHandle:

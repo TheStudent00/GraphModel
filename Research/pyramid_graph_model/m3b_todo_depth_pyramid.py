@@ -1839,7 +1839,7 @@ class M3BTodoDepthPyramid:
                     for drop_ln in changed_linenos:
                         trial_lines = list(out_lines)
                         trial_lines[drop_ln - 1] = src_lines[drop_ln - 1]
-                        trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                        trial_code = "\n".join(x for x in trial_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
                         try:
                             ast.parse(trial_code)
                             out_lines = trial_lines
@@ -1859,7 +1859,7 @@ class M3BTodoDepthPyramid:
                             cand_lines = list(safe_lines)
                             cand_lines[ln - 1] = out_lines[ln - 1]
                             try:
-                                ast.parse("\n".join(cand_lines) + ("\n" if buggy_code.endswith("\n") else ""))
+                                ast.parse("\n".join(x for x in cand_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else ""))
                                 safe_lines = cand_lines
                                 kept_changes.append(ln)
                             except SyntaxError:
@@ -1867,7 +1867,7 @@ class M3BTodoDepthPyramid:
                         out_lines = safe_lines
                         changed_linenos = kept_changes
                         noop_linenos = sorted(noop_linenos + reverted_changes)
-                        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                        repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
                         try:
                             ast.parse(repaired_code)
                             ast_valid = True
