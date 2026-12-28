@@ -286,7 +286,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
             class _SpyM3B(M3BTodoDepthPyramid):
                 def synthesize_node(self, *args: Any, **kwargs: Any) -> Any:
                     res = super().synthesize_node(*args, **kwargs)
-                    res.code = "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else hi\n"
+                    res.code = "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else 0\n"
                     return res
 
                 def run_focal_line_3d_debug_pyramid(self, n: Any, buggy: str, ev_items: Any, *args: Any, **kwargs: Any) -> Any:
@@ -297,7 +297,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
                         ev_items,
                         *args,
                         line_delta_hook=lambda **kw: (
-                            "REPLACE_LINE: return x if x <= hi else hi" if "<" in kw["line_src"] else "NO_OP"
+                            "REPLACE_LINE: return x if x <= hi else hi" if "else 0" in kw["line_src"] else "NO_OP"
                         ),
                         **kwargs,
                     )
@@ -326,7 +326,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
             verifier = PerNodeLabVerifier()
             out = verifier.verify_and_repair_node(
                 node,
-                "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else hi\n",
+                "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else 0\n",
                 "",
                 _checks,
                 backend=backend,
