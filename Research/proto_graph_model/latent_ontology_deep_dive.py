@@ -587,13 +587,23 @@ class OntologyDeepDiver:
             level=level,
             required_symbols=", ".join(required_symbols) if required_symbols else "(derive from latent state)",
         )
-        gen = self.latent_be.generate(
-            system=LATENT_BOUNDARY_FORM_SYS,
-            latent_ids=[node_latent_id],
-            prompt=prompt,
-            max_tokens=512,
-            ast_grammar_mode=False,
-        )
+        gen_kw: Dict[str, Any] = {
+            "system": LATENT_BOUNDARY_FORM_SYS,
+            "latent_ids": [node_latent_id],
+            "prompt": prompt,
+            "max_tokens": 512,
+        }
+        try:
+            import inspect as _inspect
+
+            sig_params = _inspect.signature(self.latent_be.generate).parameters
+            if "ast_grammar_mode" in sig_params or any(
+                p.kind == _inspect.Parameter.VAR_KEYWORD for p in sig_params.values()
+            ):
+                gen_kw["ast_grammar_mode"] = False
+        except Exception:
+            pass
+        gen = self.latent_be.generate(**gen_kw)
         raw_text = str(gen.get("text", "") if isinstance(gen, dict) else gen)
         return parse_boundary_form(raw_text, default_name=node_name, default_kind=node_kind)
 
