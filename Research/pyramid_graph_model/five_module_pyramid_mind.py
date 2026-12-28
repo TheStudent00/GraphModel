@@ -346,6 +346,7 @@ class FiveModulePyramidMind:
         # 1. M1 Input Analysis (checkpoint + mid-flow resume)
         m1_ckpt_path = (stages_dir / "stage_01_m1.json") if stages_dir is not None else None
         m1_kv_path = (stages_dir / "stage_01_m1_kv.json") if stages_dir is not None else None
+        p2_ckpt_path = (stages_dir / "stage_03b_m3a_pass2.json") if stages_dir is not None else None
         m1_res: Optional[Dict[str, Any]] = None
         svc_pyr: Any = None
         if (
@@ -400,6 +401,68 @@ class FiveModulePyramidMind:
                         "leaf_handles": list(svc_pyr.leaf_handles),
                         "core_results": {"service": svc_pyr},
                     }
+                elif (
+                    resume_from_stage in ("m3a_pass2", "waves")
+                    and p2_ckpt_path is not None
+                    and p2_ckpt_path.is_file()
+                ):
+                    sections_saved = list(m1_saved.get("sections") or [])
+                    rehydrate_texts = [str(task_spec or "")[:1600]] + [
+                        str(sec.get("text", "") if isinstance(sec, dict) else sec)[:900]
+                        for sec in sections_saved[:2]
+                    ]
+                    rehydrate_items = [
+                        {
+                            "text": txt,
+                            "tag": "m1.rehydrate.apex" if idx == 0 else f"m1.rehydrate.leaf_{idx - 1}",
+                        }
+                        for idx, txt in enumerate(rehydrate_texts[:3])
+                    ]
+                    try:
+                        enc_handles = list(self.backend.encode_batch(rehydrate_items, max_vecs=0))
+                    except TypeError:
+                        enc_handles = list(self.backend.encode_batch(rehydrate_items))
+
+                    def _to_handle_obj(h: Any) -> Any:
+                        if not isinstance(h, dict):
+                            return h
+                        return SimpleNamespace(
+                            latent_id=str(h.get("latent_id") or h.get("id") or ""),
+                            sig64=[float(x) for x in (h.get("sig64") or [0.0] * 64)],
+                        )
+
+                    enc_objs = [_to_handle_obj(h) for h in enc_handles]
+                    apex_h = enc_objs[0]
+                    leaf_hs = enc_objs[1:3]
+                    svc_pyr = LosslessPyramidResult(
+                        sections=sections_saved,
+                        templated_sections=list(m1_saved.get("templated_sections") or sections_saved),
+                        basis=str(m1_saved.get("basis") or "2d"),
+                        local_depth_used=int(m1_saved.get("local_depth_used", 1)),
+                        global_depth_used=int(m1_saved.get("global_depth_used", 0)),
+                        section_handles=list(leaf_hs),
+                        local_up_layers=[],
+                        global_up_layers=[],
+                        global_down_layers=[],
+                        local_down_layers=[],
+                        apex_handle=apex_h,
+                        leaf_handles=list(leaf_hs),
+                    )
+                    m1_res = {
+                        "cache_hit": True,
+                        "rehydrated_grounding_only": True,
+                        "scan": dict(m1_saved.get("scan") or {}),
+                        "apex_handle": svc_pyr.apex_handle,
+                        "leaf_handles": list(svc_pyr.leaf_handles),
+                        "core_results": {"service": svc_pyr},
+                    }
+                    rehydrated_lids = [lid for lid in [_latent_id_of(apex_h), *[_latent_id_of(lh) for lh in leaf_hs]] if lid]
+                    if m1_kv_path is not None and rehydrated_lids and hasattr(self.backend, "export_handles_snapshot"):
+                        try:
+                            snap = self.backend.export_handles_snapshot(rehydrated_lids)
+                            _atomic_write_json(m1_kv_path, snap)
+                        except Exception:
+                            pass
 
         if m1_res is None:
             m1_res = self.m1.analyze(task_spec, self.backend, self.bridge)
@@ -469,16 +532,51 @@ class FiveModulePyramidMind:
         _emit("m2_done", {"chronology_gate_g": m2_dispatch.get("chronology_gate_g")})
 
         # 3. M3A Two-Pass Ontology Pyramid
-        p2_ckpt_path = (stages_dir / "stage_03b_m3a_pass2.json") if stages_dir is not None else None
         if (
             resume_from_stage in ("m3a_pass2", "waves")
             and p2_ckpt_path is not None
             and p2_ckpt_path.is_file()
         ):
             ont_res = rehydrate_ontology_result(json.loads(p2_ckpt_path.read_text(encoding="utf-8")))
+            stale_nodes = [
+                n
+                for n in ont_res.nodes.values()
+                if not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
+            ]
+            if stale_nodes:
+                rehydrate_node_items = [
+                    {
+                        "text": (
+                            f"PlanPlanNode {n.node_id} ({n.kind})\n"
+                            f"signature: {n.signature}\n"
+                            f"summary: {n.summary}\n"
+                            f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}"
+                        ),
+                        "tag": f"rehydrate:{n.node_id}",
+                    }
+                    for n in stale_nodes
+                ]
+                try:
+                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items, max_vecs=0))
+                except TypeError:
+                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items))
+                for n, h in zip(stale_nodes, rehydrated_handles):
+                    new_lid = _latent_id_of(h)
+                    if new_lid:
+                        n.latent_id = new_lid
+                    new_sig = h.get("sig64") if isinstance(h, dict) else getattr(h, "sig64", None)
+                    if new_sig:
+                        n.sig64 = [float(x) for x in new_sig]
             self.m3a._nodes = dict(ont_res.nodes)
             self.m3a._last_root_id = ont_res.root_id
             self.m3a._register_rcg2(ont_res.nodes)
+            if planplan_out_dir is not None:
+                pp_dir = Path(planplan_out_dir)
+                if not pp_dir.exists() or not (pp_dir / "CORE_0.md").is_file():
+                    core_files, check_files = self.m3a._emit_planplan_tree(pp_dir, ont_res.root_id, ont_res.nodes)
+                    ont_res.planplan_dir = str(pp_dir)
+                    ont_res.core_files = core_files
+                    ont_res.check_files = check_files
         else:
             ont_res = self.m3a.run(
                 task_name=root_name,

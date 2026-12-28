@@ -975,6 +975,135 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
         ok_bad, _ = leaf_chk(buggy_code, buggy_code)
         self.assertFalse(ok_bad)
 
+    def test_5_cross_session_waves_resume_rehydrates_stale_latent_ids(self) -> None:
+        class _StrictSessionRestartBackend(_ScriptedPyramidBackend):
+            def __init__(self, boundary_forms: Optional[Dict[str, str]] = None) -> None:
+                super().__init__(boundary_forms=boundary_forms)
+                self.encode_batch_calls: List[List[Dict[str, Any]]] = []
+                self.mix_batch_calls: List[List[Dict[str, Any]]] = []
+
+            def encode_batch(self, items: List[Dict[str, Any]], **kwargs: Any) -> Any:
+                self.encode_batch_calls.append(list(items))
+                return super().encode_batch(items)
+
+            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> Any:
+                for op in ops:
+                    for key in ("a", "b", "latent_id"):
+                        lid = str(op.get(key) or "")
+                        if lid and lid not in self.local_handles:
+                            raise KeyError(f"Unknown latent_id: {lid}")
+                    for seq_key in ("latent_ids", "inputs"):
+                        for lid in (op.get(seq_key) or []):
+                            lid_s = str(lid or "")
+                            if lid_s and lid_s not in self.local_handles:
+                                raise KeyError(f"Unknown latent_id: {lid_s}")
+                self.mix_batch_calls.append(list(ops))
+                return super().mix_batch(ops)
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 1024,
+                latent_gains: Any = None,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                for lid in latent_ids:
+                    if str(lid) not in self.local_handles:
+                        raise KeyError(f"Unknown latent_id: {lid}")
+                return super().generate(
+                    system=system,
+                    latent_ids=latent_ids,
+                    prompt=prompt,
+                    max_tokens=max_tokens,
+                    latent_gains=latent_gains,
+                    ast_grammar_mode=ast_grammar_mode,
+                    required_symbols=required_symbols,
+                    temperature=temperature,
+                    **kwargs,
+                )
+
+        forms = {
+            "demo_pkg": (
+                "name: demo_pkg\nkind: package\nin_file: false\nestimated_lines: 0\n"
+                "summary: Demo package.\nsub_nodes:\n"
+                "  - name: add_two\n    kind: function\n    in_file: true\n"
+                "    estimated_lines: 10\n    summary: Add two.\n"
+                "    signature: 'def add_two(x: int) -> int:'\n    sub_nodes: []\n"
+            ),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            stages_dir = tpath / "stages"
+            plan_dir = tpath / "PlanPlan"
+            bridge1 = TwoRCGBridge(archive_root=tpath / "rcg1_a", vault_dir=tpath / "vault_a")
+            b1 = _StrictSessionRestartBackend(boundary_forms=forms)
+            m3b1 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: "def add_two(x: int) -> int:\n    return x + 2\n"
+                if stage == "depth_1_frame"
+                else ""
+            )
+            mind1 = FiveModulePyramidMind(backend=b1, bridge=bridge1, m3b=m3b1)
+            res1 = mind1.run(
+                "Define add_two(x: int) -> int returning x + 2.",
+                root_name="demo_pkg",
+                required_symbols=["add_two"],
+                node_checks_map={"add_two": lambda c: (exec(c, ns := {}) or ns["add_two"](3) == 5, "ok")},
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["add_two"](4) == 6, "ok"),
+                planplan_out_dir=plan_dir,
+                stage_checkpoint_dir=stages_dir,
+            )
+            self.assertTrue(res1.root_verified)
+            self.assertTrue((stages_dir / "stage_01_m1.json").is_file())
+            self.assertTrue((stages_dir / "stage_02_m2.json").is_file())
+            self.assertTrue((stages_dir / "stage_03b_m3a_pass2.json").is_file())
+
+            # Simulate a restarted server mid-flow before waves: no M1 KV snapshot, no wave ckpts, empty backend.
+            m1_kv_file = stages_dir / "stage_01_m1_kv.json"
+            if m1_kv_file.is_file():
+                m1_kv_file.unlink()
+            for wf in stages_dir.glob("stage_04_wave_*.json"):
+                wf.unlink()
+            if plan_dir.exists():
+                import shutil
+                shutil.rmtree(plan_dir)
+
+            b2 = _StrictSessionRestartBackend(boundary_forms=forms)
+            self.assertEqual(len(b2.local_handles), 0)
+            bridge2 = TwoRCGBridge(archive_root=tpath / "rcg1_b", vault_dir=tpath / "vault_b")
+            m3b2 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: "def add_two(x: int) -> int:\n    return x + 2\n"
+                if stage == "depth_1_frame"
+                else ""
+            )
+            mind2 = FiveModulePyramidMind(backend=b2, bridge=bridge2, m3b=m3b2)
+            mix_at_m3a_done: List[int] = []
+
+            def _progress(stage: str, payload: Dict[str, Any]) -> None:
+                if stage == "m3a_done":
+                    mix_at_m3a_done.append(len(b2.mix_batch_calls))
+
+            res2 = mind2.run(
+                "Define add_two(x: int) -> int returning x + 2.",
+                root_name="demo_pkg",
+                required_symbols=["add_two"],
+                node_checks_map={"add_two": lambda c: (exec(c, ns := {}) or ns["add_two"](3) == 5, "ok")},
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["add_two"](4) == 6, "ok"),
+                planplan_out_dir=plan_dir,
+                progress_callback=_progress,
+                stage_checkpoint_dir=stages_dir,
+                resume_from_stage="waves",
+            )
+            self.assertTrue(res2.root_verified)
+            self.assertEqual(mix_at_m3a_done, [0])
+            self.assertTrue(bool(res2.m1_result.get("cache_hit")))
+            self.assertTrue(bool(res2.m1_result.get("rehydrated_grounding_only")))
+            self.assertTrue((plan_dir / "CORE_0.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
