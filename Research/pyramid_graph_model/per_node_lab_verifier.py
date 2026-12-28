@@ -237,6 +237,7 @@ class PerNodeLabVerifier:
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         direct_sub_nodes: Sequence[Any] = (),
         one_hop_stubs: Sequence[str] = (),
+        extra_context_sections: Sequence[str] = (),
         grounding_latent_ids: Sequence[str] = (),
         max_repair_rounds: int = 3,
     ) -> NodeVerificationOutcome:
@@ -461,6 +462,7 @@ class PerNodeLabVerifier:
                     worked_examples=worked_examples,
                     direct_sub_nodes=direct_sub_nodes,
                     one_hop_stubs=one_hop_stubs,
+                    extra_context_sections=extra_context_sections,
                     failure_witnesses=[ce_trace],
                     grounding_latent_ids=grounding_latent_ids,
                 )

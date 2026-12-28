@@ -747,6 +747,98 @@ def _norm_io_list(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
+def _normalize_subnode_entries(doc_or_list: Any) -> List[Dict[str, Any]]:
+    """Normalize YAML `sub_nodes`/`sub_node` lists and `node_name`/`node_kind`/`def_signature` aliases."""
+    raw_list: Any = None
+    if isinstance(doc_or_list, list):
+        raw_list = doc_or_list
+    elif isinstance(doc_or_list, dict):
+        for key in ("sub_nodes", "sub_node", "subnodes", "nodes"):
+            val = doc_or_list.get(key)
+            if isinstance(val, list):
+                raw_list = val
+                break
+    if not isinstance(raw_list, list):
+        return []
+    normalized: List[Dict[str, Any]] = []
+    for item in raw_list:
+        if not isinstance(item, dict):
+            continue
+        nm = str(
+            item.get("name")
+            or item.get("node_name")
+            or item.get("symbol")
+            or item.get("id")
+            or ""
+        ).strip()
+        if not nm:
+            continue
+        cp = dict(item)
+        cp["name"] = nm
+        cp["kind"] = str(
+            item.get("kind")
+            or item.get("node_kind")
+            or item.get("type")
+            or "function"
+        ).strip().lower()
+        cp["signature"] = str(
+            item.get("signature")
+            or item.get("def_signature")
+            or item.get("contract_signature")
+            or ""
+        ).strip()
+        cp["summary"] = str(
+            item.get("summary")
+            or item.get("description")
+            or item.get("definition")
+            or ""
+        ).strip()
+        normalized.append(cp)
+    return normalized
+
+
+def _extract_verbatim_spec_signatures(spec_text: str, req_syms: Sequence[str]) -> Dict[str, str]:
+    """Extract exact `def sym(...) -> ...` or `class sym(ValueError)` signatures from `spec_text`."""
+    text = str(spec_text or "")
+    out: Dict[str, str] = {}
+    if not text:
+        return out
+    for raw_sym in req_syms:
+        sym = str(raw_sym or "").strip()
+        if not sym:
+            continue
+        esc = re.escape(sym)
+        if sym.endswith(("Error", "Exception")):
+            m_exc = re.search(rf"DEFINE\s+{esc}\s*:[^\n]*ValueError", text)
+            if m_exc:
+                out[sym] = f"class {sym}(ValueError)"
+            continue
+        m_def = re.search(
+            rf"DEFINE\s+{esc}\s*:[^\n]*?({esc}\([^)\n]*\)(?:\s*->\s*[^.\n`]+)?)",
+            text,
+        )
+        cand = m_def.group(1).strip() if m_def else ""
+        if not cand:
+            m_any = re.search(
+                rf"(?<![A-Za-z0-9_])({esc}\([^)\n]*\)\s*->\s*[^:\n`]+)",
+                text,
+            )
+            if m_any:
+                cand = m_any.group(1).strip()
+            else:
+                m_plain = re.search(rf"(?<![A-Za-z0-9_])({esc}\([^)\n]*\))", text)
+                if m_plain:
+                    cand = m_plain.group(1).strip()
+        if cand:
+            cand = cand.rstrip(" .:`")
+            if not cand.startswith("def "):
+                cand = f"def {cand}"
+            if not cand.endswith(":"):
+                cand = f"{cand}:"
+            out[sym] = cand
+    return out
+
+
 def _canonical_type(raw_type: str) -> str:
     t = str(raw_type or "Any").strip()
     t = re.sub(r"\blist\[", "List[", t)
@@ -862,7 +954,7 @@ class M3ATwoPassOntologyPyramid:
         )
 
         draft_nodes: Dict[str, OntologyNodeSpec] = {root_id: root_node}
-        seed_entries = self._extract_seed_entries(root_yaml.get("sub_nodes"), req_syms, spec_text)
+        seed_entries = self._extract_seed_entries(_normalize_subnode_entries(root_yaml), req_syms, spec_text)
         self._attach_draft_children(
             parent_node=root_node,
             entries=seed_entries,
@@ -952,11 +1044,14 @@ class M3ATwoPassOntologyPyramid:
             stats=stats,
         )
 
-        # Settle in_file strictly on atomic leaves
+        # Settle in_file strictly on atomic leaves and lock verbatim spec signatures
+        spec_sigs = _extract_verbatim_spec_signatures(spec_text, req_syms)
         for n in settled_nodes.values():
             n.in_file = len(n.sub_node_ids) == 0
             n.is_dense = False
             n.summary = sanitize_planplan_text(n.summary)
+            if n.name in spec_sigs:
+                n.signature = spec_sigs[n.name]
 
         # Register in RCG 2 (ActiveRCGCircuit) & optional two_rcg_bridge
         self._register_rcg2(settled_nodes)
@@ -997,17 +1092,19 @@ class M3ATwoPassOntologyPyramid:
     ) -> List[Dict[str, Any]]:
         entries: List[Dict[str, Any]] = []
         seen_names: Set[str] = set()
-        if isinstance(raw_subs, list):
-            for item in raw_subs:
-                if not isinstance(item, dict) or not item.get("name"):
-                    continue
-                nm = str(item["name"]).strip()
-                seen_names.add(nm)
-                entries.append(dict(item))
+        spec_sigs = _extract_verbatim_spec_signatures(spec_text, req_syms)
+        for item in _normalize_subnode_entries(raw_subs):
+            nm = str(item["name"]).strip()
+            seen_names.add(nm)
+            cp = dict(item)
+            if nm in spec_sigs:
+                cp["signature"] = spec_sigs[nm]
+            entries.append(cp)
         for sym in req_syms:
             if sym in seen_names:
                 continue
             is_exc = sym.endswith("Error") or sym.endswith("Exception")
+            default_sig = f"class {sym}(ValueError)" if is_exc else f"def {sym}(...)"
             entries.append(
                 {
                     "name": sym,
@@ -1016,7 +1113,7 @@ class M3ATwoPassOntologyPyramid:
                     "is_dense": (not is_exc) and ("eval" in sym.lower() or len(spec_text) > 120),
                     "estimated_lines": 6 if is_exc else 36,
                     "summary": f"Required specification symbol {sym}",
-                    "signature": f"class {sym}(ValueError)" if is_exc else f"def {sym}(...)",
+                    "signature": spec_sigs.get(sym, default_sig),
                 }
             )
             seen_names.add(sym)
@@ -1217,20 +1314,18 @@ class M3ATwoPassOntologyPyramid:
             latent_gains=gains,
         )
         doc = _parse_yaml_doc(str(gen.get("text", "")))
-        if doc.get("in_file") is True and not doc.get("sub_nodes") and not (is_subpyramid and node.level == 1):
+        raw_subs = _normalize_subnode_entries(doc)
+        if doc.get("in_file") is True and not raw_subs and not (is_subpyramid and node.level == 1):
             node.in_file = True
             node.is_dense = False
             return []
-        raw_subs = doc.get("sub_nodes")
-        if not isinstance(raw_subs, list):
+        if not raw_subs:
             return []
         node_name_l = node.name.strip().lower()
         return [
             dict(s)
             for s in raw_subs
-            if isinstance(s, dict)
-            and s.get("name")
-            and str(s.get("name")).strip().lower() != node_name_l
+            if str(s.get("name", "")).strip().lower() != node_name_l
         ]
 
     def _run_dense_subpyramid(
@@ -2109,8 +2204,8 @@ class M3ATwoPassOntologyPyramid:
             ast_grammar_mode=False,
         )
         doc = _parse_yaml_doc(str(gen.get("text", "")))
-        raw_subs = doc.get("sub_nodes")
-        if not isinstance(raw_subs, list) or not raw_subs:
+        raw_subs = _normalize_subnode_entries(doc)
+        if not raw_subs:
             target.in_file = len(target.sub_node_ids) == 0
             target.is_dense = False
             return []
@@ -2119,8 +2214,6 @@ class M3ATwoPassOntologyPyramid:
         existing_names = {n.name.strip().lower() for n in nodes.values()}
         filtered_entries: List[Dict[str, Any]] = []
         for item in raw_subs:
-            if not isinstance(item, dict) or not item.get("name"):
-                continue
             cname = str(item["name"]).strip()
             cname_l = cname.lower()
             if cname_l in forbidden_names or cname_l in existing_names:

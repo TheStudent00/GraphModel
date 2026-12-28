@@ -360,6 +360,74 @@ def _extract_defined_scope_vars(code_str: str) -> List[str]:
     return names
 
 
+def _parse_locked_def_header(locked_sig: str, fn_name: str) -> Optional[ast.FunctionDef]:
+    """Parse a concrete `def <fn_name>(...)` signature into an AST FunctionDef, skipping `(...)` placeholders."""
+    sig_s = str(locked_sig or "").strip()
+    if not sig_s or "..." in sig_s:
+        return None
+    if not sig_s.startswith(("def ", "async def ")):
+        return None
+    if not sig_s.endswith(":"):
+        sig_s = f"{sig_s}:"
+    try:
+        tree = ast.parse(f"{sig_s}\n    pass\n")
+    except SyntaxError:
+        return None
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name:
+            return n  # type: ignore[return-value]
+    return None
+
+
+def _signature_matches_locked(code_str: str, fn_name: str, locked_sig: str) -> Tuple[bool, str]:
+    """Verify synthesized `fn_name` preserves parameter names/defaults from `locked_sig` without invented Token types."""
+    locked_fn = _parse_locked_def_header(locked_sig, fn_name)
+    if locked_fn is None:
+        return True, ""
+    norm_header = str(locked_sig or "").strip()
+    if not norm_header.endswith(":"):
+        norm_header = f"{norm_header}:"
+    if "tuple" in norm_header.lower() and "Token" not in norm_header and re.search(r"\bToken\b", code_str):
+        return False, norm_header
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return False, norm_header
+    impl_fn: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name:
+            impl_fn = n
+            break
+    if impl_fn is None:
+        return False, norm_header
+    l_args = [a.arg for a in locked_fn.args.posonlyargs + locked_fn.args.args]
+    i_args = [a.arg for a in impl_fn.args.posonlyargs + impl_fn.args.args]
+    l_kw = [a.arg for a in locked_fn.args.kwonlyargs]
+    i_kw = [a.arg for a in impl_fn.args.kwonlyargs]
+    if l_args != i_args or l_kw != i_kw:
+        return False, norm_header
+    if len(locked_fn.args.defaults) != len(impl_fn.args.defaults):
+        return False, norm_header
+    return True, norm_header
+
+
+def _restore_locked_def_header(code_str: str, fn_name: str, locked_header: str) -> str:
+    """Replace the `def <fn_name>(...):` header line with `locked_header` when parameter layout diverged."""
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return code_str
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name and n.body:
+            lines = code_str.splitlines()
+            body_start = int(n.body[0].lineno) - 1
+            def_start = int(n.lineno) - 1
+            prefix = lines[:def_start]
+            suffix = lines[body_start:]
+            return "\n".join(prefix + [locked_header] + suffix) + ("\n" if code_str.endswith("\n") else "")
+    return code_str
+
+
 @dataclass
 class TodoSlotSpec:
     """AST specification for an isolated open `ToDo:` slot inside Python code."""
@@ -1182,6 +1250,48 @@ class M3BTodoDepthPyramid:
             ast.parse(current_code)
         except SyntaxError:
             ast_valid = False
+
+        if ast_valid and not is_exc_node:
+            sig_ok, locked_hdr = _signature_matches_locked(current_code, node.name, node_sig)
+            if not sig_ok and locked_hdr:
+                if self.code_generator_hook is None:
+                    sig_retry_prompt = (
+                        f"node_name: {node.name}\nrequired_exact_signature: {locked_hdr}\n"
+                        f"CRITICAL: Use the EXACT signature `{locked_hdr}` (preserve all parameters and defaults; "
+                        f"do NOT invent `class Token` or replace `tuple` with `Token`).\n"
+                        f"current_code:\n{current_code}\n"
+                    )
+                    gen_sig = _call_generate(
+                        backend,
+                        system=(
+                            "M3B isolated single-node generator. Emit ONLY valid Python implementing the exact "
+                            "required signature without inventing undefined helper classes."
+                        ),
+                        latent_ids=cond_ids,
+                        prompt=sig_retry_prompt,
+                        max_tokens=1024,
+                        latent_gains=latent_gains,
+                        ast_grammar_mode=False,
+                        required_symbols=[node.name],
+                        temperature=max(0.2, eff_temp),
+                    )
+                    cand_sig_code = sync_todo_return_placeholders(
+                        _prune_redefined_dependencies(
+                            _strip_instruction_echo_lines(_strip_code_fences(str(gen_sig.get("text", "")))),
+                            node.name,
+                            forbidden_defs,
+                        )
+                    )
+                    if cand_sig_code.strip():
+                        try:
+                            ast.parse(cand_sig_code)
+                            if node.name in _extract_defined_names(cand_sig_code) and not is_unimplemented_stub_function(cand_sig_code, node.name):
+                                current_code = cand_sig_code
+                        except SyntaxError:
+                            pass
+                still_ok, locked_hdr = _signature_matches_locked(current_code, node.name, node_sig)
+                if not still_ok and locked_hdr:
+                    current_code = _restore_locked_def_header(current_code, node.name, locked_hdr)
 
         remaining_slots = len(find_open_todo_slots(current_code)) if ast_valid else 0
         return M3BSynthesisResult(

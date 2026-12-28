@@ -322,6 +322,48 @@ class FiveModulePyramidMind:
                         stubs.append(sig_line)
             return stubs
 
+        def _extract_aligned_spec_excerpts(target_n: OntologyNodeSpec, max_sections: int = 2) -> List[str]:
+            raw_spec = str(task_spec or "").strip()
+            if not raw_spec:
+                return []
+            chunks = [
+                c.strip()
+                for c in re.split(r"(?m)(?=^\s*(?:\d+\.\s+|Section\s+\d+|DEFINE\s+))", raw_spec)
+                if len(c.strip()) >= 32
+            ]
+            if not chunks:
+                chunks = [c.strip() for c in raw_spec.split("\n\n") if len(c.strip()) >= 32]
+            if not chunks:
+                return []
+            sup_name = (
+                ont_res.nodes[target_n.super_node_id].name
+                if target_n.super_node_id and target_n.super_node_id in ont_res.nodes
+                else ""
+            )
+            query_terms = {
+                tok
+                for tok in re.findall(
+                    r"[a-z0-9_]+",
+                    f"{target_n.name} {sup_name} {target_n.summary} {target_n.signature}".lower(),
+                )
+                if len(tok) >= 3
+            }
+            aligned_idxs = set()
+            for sid in getattr(target_n, "aligned_section_ids", []) or []:
+                m_idx = re.search(r"(\d+)$", str(sid))
+                if m_idx:
+                    aligned_idxs.add(int(m_idx.group(1)))
+            scored: List[Tuple[int, int, str]] = []
+            for idx, ch in enumerate(chunks):
+                ch_l = ch.lower()
+                score = sum(3 if target_n.name.lower() in ch_l else 0 for _ in (0,))
+                score += sum(1 for tok in query_terms if tok in ch_l)
+                if idx in aligned_idxs:
+                    score += 2
+                scored.append((score, -idx, f"SpecSection {idx + 1}:\n{ch[:1200]}"))
+            scored.sort(reverse=True)
+            return [item[2] for item in scored[:max_sections]]
+
         def _run_node_synth_and_verify(target_nid: str) -> NodeVerificationOutcome:
             target_n: OntologyNodeSpec = ont_res.nodes[target_nid]
             deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != target_nid], verified_code_by_id)
@@ -336,6 +378,7 @@ class FiveModulePyramidMind:
                     direct_subs.append(cnode)
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
+            spec_excerpts = _extract_aligned_spec_excerpts(target_n, max_sections=2)
             syn_res = self.m3b.synthesize_node(
                 target_n,
                 self.backend,
@@ -344,6 +387,7 @@ class FiveModulePyramidMind:
                 worked_examples=node_examples,
                 direct_sub_nodes=direct_subs,
                 one_hop_stubs=one_hop_stubs,
+                extra_context_sections=spec_excerpts,
                 grounding_latent_ids=grounding_latent_ids,
             )
             check_fn = checks_map.get(target_n.name)
@@ -362,6 +406,7 @@ class FiveModulePyramidMind:
                 worked_examples=node_examples,
                 direct_sub_nodes=direct_subs,
                 one_hop_stubs=one_hop_stubs,
+                extra_context_sections=spec_excerpts,
                 grounding_latent_ids=grounding_latent_ids,
             )
             node_outcomes[target_nid] = out

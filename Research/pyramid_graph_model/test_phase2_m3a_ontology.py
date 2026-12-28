@@ -23,7 +23,9 @@ for _p in (str(REPO_ROOT), str(RESEARCH_DIR), str(THIS_DIR)):
 from Research.proto_graph_model.active_rcg_circuit import compute_key_sig64
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
+    _extract_verbatim_spec_signatures,
     _infer_structural_density,
+    _normalize_subnode_entries,
     validate_planplan_lexicon,
 )
 
@@ -629,6 +631,105 @@ conode_contracts:
             if plan_sh.is_file():
                 chk = subprocess.run(["bash", str(plan_sh), "check", str(plan_dir), "--strict"], capture_output=True, text=True)
                 self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+
+    def test_yaml_alias_normalization_and_verbatim_spec_signatures(self) -> None:
+        from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import M1InputAnalysisModule
+
+        deps_dir = str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+        if deps_dir not in sys.path:
+            sys.path.insert(0, deps_dir)
+        import latent_engine_lossless as lel  # type: ignore
+
+        norm = _normalize_subnode_entries(
+            {
+                "sub_node": [
+                    {
+                        "node_name": "field_value_resolver",
+                        "node_kind": "helper",
+                        "def_signature": "def field_value_resolver(record: dict, field_path: str) -> Any",
+                        "description": "Resolve dotted fields.",
+                    }
+                ]
+            }
+        )
+        self.assertEqual(len(norm), 1)
+        self.assertEqual(norm[0]["name"], "field_value_resolver")
+        self.assertEqual(norm[0]["kind"], "helper")
+        self.assertEqual(norm[0]["signature"], "def field_value_resolver(record: dict, field_path: str) -> Any")
+
+        dsl_spec = (
+            "DEFINE QuerySyntaxError: Exception subclass of ValueError raised for bad tokens.\n"
+            "DEFINE tokenize_query: Pure-stdlib function tokenize_query(query: str) -> list[tuple[str, object]].\n"
+            "DEFINE evaluate_query: Pure-stdlib function evaluate_query(query: str, record: dict, strict: bool = True) -> bool.\n\n"
+            "1. Lexical Grammar: tokens use LPAREN, OP, BOOL, NULL, IDENT.\n"
+            "2. Expression Grammar: OR, AND, NOT precedence and short-circuit evaluation.\n"
+        )
+        sigs = _extract_verbatim_spec_signatures(dsl_spec, ["QuerySyntaxError", "tokenize_query", "evaluate_query"])
+        self.assertEqual(sigs["QuerySyntaxError"], "class QuerySyntaxError(ValueError)")
+        self.assertEqual(sigs["tokenize_query"], "def tokenize_query(query: str) -> list[tuple[str, object]]:")
+        self.assertEqual(sigs["evaluate_query"], "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:")
+
+        class _AliasSubnodeBackend(lel.MockLosslessLatentBackend):
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
+                if "Pass-2 ontology cleanup" in system:
+                    return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
+                if "level: 0" in prompt:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "name: mini_query_dsl\nkind: package\nin_file: false\n"
+                            "sub_node:\n"
+                            "  - node_name: QuerySyntaxError\n    node_kind: exception\n    in_file: true\n"
+                            "  - node_name: tokenize_query\n    node_kind: function\n    def_signature: 'def tokenize_query(q: str) -> List[Token]'\n"
+                            "  - node_name: evaluate_query\n    node_kind: function\n    def_signature: 'def evaluate_query(tokens: list, record: dict) -> bool'\n"
+                            "```"
+                        )
+                    }
+                if "node_name: evaluate_query" in prompt:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "sub_node:\n"
+                            "  - node_name: field_value_resolver\n    node_kind: helper\n"
+                            "    def_signature: 'def field_value_resolver(record: dict, field_path: str) -> Any:'\n"
+                            "  - node_name: recursive_expression_evaluator\n    node_kind: helper\n"
+                            "    def_signature: 'def recursive_expression_evaluator(tokens: list, record: dict, strict: bool = True) -> bool:'\n"
+                            "```"
+                        )
+                    }
+                return {"text": "```yaml\nin_file: true\nsub_nodes: []\n```"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            be = _AliasSubnodeBackend()
+            m1_out = M1InputAnalysisModule(section_size=240, local_depth=1, recurrent_steps=2).analyze(dsl_spec, be, bridge=bridge)
+            svc_pyr = m1_out["core_results"]["service"]
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
+            res = m3a.run(
+                task_name="mini_query_dsl",
+                spec_text=dsl_spec,
+                required_symbols=["QuerySyntaxError", "tokenize_query", "evaluate_query"],
+                m1_pyramid_input=svc_pyr,
+                planplan_dir=tpath / "PlanPlan",
+            )
+            by_name = {n.name: n for n in res.nodes.values()}
+            self.assertEqual(by_name["tokenize_query"].signature, "def tokenize_query(query: str) -> list[tuple[str, object]]:")
+            self.assertEqual(by_name["evaluate_query"].signature, "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:")
+            self.assertIn("field_value_resolver", by_name)
+            self.assertIn("recursive_expression_evaluator", by_name)
 
 
 if __name__ == "__main__":
