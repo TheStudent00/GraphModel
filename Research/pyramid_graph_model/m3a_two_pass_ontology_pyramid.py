@@ -932,7 +932,10 @@ def rehydrate_ontology_result(data: Dict[str, Any]) -> TwoPassOntologyResult:
     )
 
 
-def _classify_pipeline_stage(node: OntologyNodeSpec) -> str:
+def _classify_pipeline_stage(
+    node: OntologyNodeSpec,
+    super_node: Optional[OntologyNodeSpec] = None,
+) -> str:
     """Classify a helper sub_node into its semantic pipeline stage (`lex`, `parse`, `resolve`, `compare`, `eval`, or `other`)."""
     name_l = str(node.name or "").lower()
     text = f"{node.name} {node.summary} {node.signature}".lower()
@@ -957,13 +960,21 @@ def _classify_pipeline_stage(node: OntologyNodeSpec) -> str:
         return "eval"
     if any(k in text for k in ("evaluat", "short-circuit", "short circuit", "logical", "boolean")):
         return "eval"
+    if super_node is not None:
+        sup_text = f"{super_node.name} {super_node.summary}".lower()
+        if any(k in sup_text for k in ("token", "lex")):
+            return "lex"
     return "other"
 
 
-def _stages_compatible_for_merge(n1: OntologyNodeSpec, n2: OntologyNodeSpec) -> bool:
+def _stages_compatible_for_merge(
+    n1: OntologyNodeSpec,
+    n2: OntologyNodeSpec,
+    super_node: Optional[OntologyNodeSpec] = None,
+) -> bool:
     """Return True only when two sub_nodes share the same pipeline stage (and compatible I/O when `other`)."""
-    s1 = _classify_pipeline_stage(n1)
-    s2 = _classify_pipeline_stage(n2)
+    s1 = _classify_pipeline_stage(n1, super_node=super_node)
+    s2 = _classify_pipeline_stage(n2, super_node=super_node)
     if s1 != s2:
         return False
     if s1 == "other":
@@ -1727,24 +1738,26 @@ class M3ATwoPassOntologyPyramid:
         buckets: Dict[Tuple[str, str], List[str]] = {}
         for nid in cand_ids:
             sup_key = str(nodes[nid].super_node_id or "")
-            stage_key = _classify_pipeline_stage(nodes[nid])
+            sup_obj = nodes.get(sup_key) if sup_key else None
+            stage_key = _classify_pipeline_stage(nodes[nid], super_node=sup_obj)
             buckets.setdefault((sup_key, stage_key), []).append(nid)
 
         for (sup_key, stage_key), bucket in buckets.items():
             if len(bucket) < 2:
                 continue
+            sup_obj = nodes.get(sup_key) if sup_key else None
             # Filter compatible pairs when stage is `other`.
             anchor = nodes[bucket[0]]
             compat_ids = [
                 nid for nid in bucket
-                if nid == bucket[0] or _stages_compatible_for_merge(anchor, nodes[nid])
+                if nid == bucket[0] or _stages_compatible_for_merge(anchor, nodes[nid], super_node=sup_obj)
             ]
             if len(compat_ids) < 2:
                 continue
             # Never collapse a multi-stage super_node down to < 2 sub_nodes.
-            if sup_key and sup_key in nodes:
-                sup_subs = [cid for cid in nodes[sup_key].sub_node_ids if cid in nodes]
-                distinct_stages = {_classify_pipeline_stage(nodes[cid]) for cid in sup_subs}
+            if sup_obj is not None:
+                sup_subs = [cid for cid in sup_obj.sub_node_ids if cid in nodes]
+                distinct_stages = {_classify_pipeline_stage(nodes[cid], super_node=sup_obj) for cid in sup_subs}
                 if len(distinct_stages) >= 2 and (len(sup_subs) - (len(compat_ids) - 1)) < 2:
                     continue
             # Never collapse away or rename any required_symbol
@@ -1802,10 +1815,11 @@ class M3ATwoPassOntologyPyramid:
         for sup_id, sub_ids in by_super.items():
             if sup_id not in nodes:
                 continue
+            sup_obj = nodes[sup_id]
             by_stage: Dict[str, List[str]] = {}
             for cid in sub_ids:
                 if cid in nodes:
-                    by_stage.setdefault(_classify_pipeline_stage(nodes[cid]), []).append(cid)
+                    by_stage.setdefault(_classify_pipeline_stage(nodes[cid], super_node=sup_obj), []).append(cid)
 
             for stage_key, stage_ids in by_stage.items():
                 tiny = [
@@ -1829,7 +1843,7 @@ class M3ATwoPassOntologyPyramid:
                 anchor = nodes[anchor_id]
                 group = [anchor_id] + [
                     cid for cid in tiny
-                    if cid != anchor_id and _stages_compatible_for_merge(anchor, nodes[cid])
+                    if cid != anchor_id and _stages_compatible_for_merge(anchor, nodes[cid], super_node=sup_obj)
                 ]
                 if len(group) >= 2:
                     self._apply_merge_group(
