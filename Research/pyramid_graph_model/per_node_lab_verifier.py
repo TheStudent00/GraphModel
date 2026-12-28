@@ -647,7 +647,11 @@ class PerNodeLabVerifier:
 
             repair_rounds_used += 1
             bounded_report = "\n".join(enriched_report.splitlines()[:60])
-            ce_lines = [ln for ln in enriched_report.splitlines() if "expected_io(" in ln or "AssertionError" in ln or "Error" in ln][:8]
+            ce_lines = [
+                ln
+                for ln in enriched_report.splitlines()
+                if any(tok in ln for tok in ("expected_io(", "AssertionError", "Error", "PASS:", "FAIL", "Missing ", "Expected "))
+            ][:8]
             ce_trace = "\n".join(ce_lines) or bounded_report[:300]
 
             diag: Optional[NodeFailureDiagnosis] = None

@@ -1011,6 +1011,15 @@ class M3BTodoDepthPyramid:
         stubs_block = ""
         if one_hop_stubs:
             stubs_block = "available_verified_signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
+        spec_ctx_items = [
+            s for s in amplified_sections
+            if not s.startswith(("co_node_stub", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep"))
+        ]
+        if not spec_ctx_items and extra_context_sections:
+            spec_ctx_items = [str(s).strip() for s in extra_context_sections if str(s).strip()]
+        spec_ctx_block = ""
+        if spec_ctx_items:
+            spec_ctx_block = "amplified_spec_context:\n" + "\n".join(s[:1400] for s in spec_ctx_items[:2]) + "\n"
         witness_block = ""
         if failure_witnesses:
             witness_block = "failure_witnesses_to_fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
@@ -1024,6 +1033,7 @@ class M3BTodoDepthPyramid:
             f"signature: {node_sig}\n"
             f"summary: {node_sum}\n"
             f"{stubs_block}"
+            f"{spec_ctx_block}"
             f"{witness_block}"
             f"section_0:\n{section_0}\n"
             f"{role_guidance}\n"
