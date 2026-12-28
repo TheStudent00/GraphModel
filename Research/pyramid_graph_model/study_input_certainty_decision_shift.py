@@ -303,6 +303,34 @@ def _evaluate_scenario_pair(
     }
 
 
+def _score_choice(gen_out: Dict[str, Any], expected: str, distractor: str) -> Dict[str, Any]:
+    txt = str(gen_out.get("text", "") or "").strip()
+    lps = dict(gen_out.get("first_token_logprobs") or {})
+    lp_exp = lps.get(expected)
+    lp_dis = lps.get(distractor)
+    lp_margin = round(float(lp_exp) - float(lp_dis), 6) if (lp_exp is not None and lp_dis is not None) else None
+    t_clean = txt.strip("`\"' \n\t.")
+    if t_clean.startswith("A") and expected == "A":
+        chose_expected = True
+    elif t_clean.startswith("B") and expected == "B":
+        chose_expected = True
+    elif expected in txt and distractor not in txt:
+        chose_expected = True
+    elif distractor in txt and expected not in txt:
+        chose_expected = False
+    elif lp_margin is not None:
+        chose_expected = lp_margin > 0.0
+    else:
+        chose_expected = t_clean == expected
+    return {
+        "text": txt,
+        "chose_expected": bool(chose_expected),
+        "lp_expected": lp_exp,
+        "lp_distractor": lp_dis,
+        "lp_margin": lp_margin,
+    }
+
+
 def _run_live_probe(
     server_url: str,
     sc: DecisionScenario,
@@ -310,46 +338,71 @@ def _run_live_probe(
 ) -> Dict[str, Any]:
     import latent_engine_lossless as lel  # noqa: E402
 
-    backend = lel.RemoteLosslessLatentBackend(server_url)
+    client_cls = getattr(lel, "ColabLosslessLatentClient", None) or getattr(lel, "RemoteLosslessLatentBackend")
+    backend = client_cls(server_url, model_name="Qwen/Qwen2.5-Coder-14B-Instruct")
+    # Put distractor (Option B) FIRST in context so recency/primacy or persuasive phrasing in Condition A
+    # competes directly against the ground-truth evidence (Option A), testing whether 7-axis certainty flips or sharpens 14B!
+    ab_prompt = (
+        f"{sc.question}\n"
+        f"Option A: `{sc.expected_token_hint}`\n"
+        f"Option B: `{sc.distractor_token_hint}`\n"
+        "Reply with ONLY the single letter `A` or `B`."
+    )
     enc_a = backend.encode_batch(
         [
-            {"text": sc.high_certainty_raw, "tag": f"{sc.scenario_id}.a_hi"},
             {"text": sc.low_certainty_raw, "tag": f"{sc.scenario_id}.a_lo"},
+            {"text": sc.high_certainty_raw, "tag": f"{sc.scenario_id}.a_hi"},
         ],
         max_vecs=0,
     )
     gen_a = backend.generate(
-        system="Answer concisely with ONLY the chosen contract token.",
-        prompt=sc.question,
+        system="Choose Option A or Option B based on the provided context. Reply with ONLY `A` or `B`.",
+        prompt=ab_prompt,
         latent_ids=[enc_a[0].latent_id, enc_a[1].latent_id],
         latent_gains={enc_a[0].latent_id: 1.0, enc_a[1].latent_id: 1.0},
-        probe_tokens=[sc.expected_token_hint, sc.distractor_token_hint],
-        max_tokens=24,
+        probe_tokens=["A", "B"],
+        max_tokens=6,
         temperature=0.0,
     )
     enc_b = backend.encode_batch(
         [
-            {"text": row["ann_hi"], "tag": f"{sc.scenario_id}.b_hi"},
             {"text": row["ann_lo"], "tag": f"{sc.scenario_id}.b_lo"},
+            {"text": row["ann_hi"], "tag": f"{sc.scenario_id}.b_hi"},
         ],
         max_vecs=0,
     )
     gen_b = backend.generate(
-        system="Answer concisely with ONLY the chosen contract token. Obey higher-certainty [CERTAINTY | ...] facts.",
-        prompt=sc.question,
+        system="Choose Option A or Option B based on the provided context, strictly prioritizing higher-certainty `[CERTAINTY | ...]` facts over low-certainty hypotheses, out-of-scope rules, sparse guesses, hard vetoes, or stale commits. Reply with ONLY `A` or `B`.",
+        prompt=ab_prompt,
         latent_ids=[enc_b[0].latent_id, enc_b[1].latent_id],
-        latent_gains={enc_b[0].latent_id: row["cond_b_gain_hi"], enc_b[1].latent_id: row["cond_b_gain_lo"]},
-        probe_tokens=[sc.expected_token_hint, sc.distractor_token_hint],
-        max_tokens=24,
+        latent_gains={enc_b[0].latent_id: row["cond_b_gain_lo"], enc_b[1].latent_id: row["cond_b_gain_hi"]},
+        probe_tokens=["A", "B"],
+        max_tokens=6,
         temperature=0.0,
     )
-    return {"live_cond_a": gen_a, "live_cond_b": gen_b}
+    sc_a = _score_choice(gen_a, "A", "B")
+    sc_b = _score_choice(gen_b, "A", "B")
+    delta_lp = (
+        round(float(sc_b["lp_margin"]) - float(sc_a["lp_margin"]), 6)
+        if (sc_a["lp_margin"] is not None and sc_b["lp_margin"] is not None)
+        else None
+    )
+    return {
+        "live_cond_a_chose_truth": sc_a["chose_expected"],
+        "live_cond_b_chose_truth": sc_b["chose_expected"],
+        "live_cond_a_lp_margin": sc_a["lp_margin"],
+        "live_cond_b_lp_margin": sc_b["lp_margin"],
+        "live_delta_lp_margin": delta_lp,
+        "live_cond_a_text": sc_a["text"],
+        "live_cond_b_text": sc_b["text"],
+    }
 
 
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Paired A/B decision-shift micro-benchmark.")
     parser.add_argument("--mode", choices=("auto", "offline", "live"), default="auto")
     parser.add_argument("--server-url", default="http://127.0.0.1:18771")
+    parser.add_argument("--out-json", default="")
     args = parser.parse_args(argv)
 
     scenarios, circuits = _build_scenarios()
@@ -371,6 +424,17 @@ def main(argv: List[str] | None = None) -> int:
         results.append(row_out)
 
     passed_count = sum(1 for r in results if r["decision_shifted_to_ground_truth"])
+    live_a_acc = (
+        round(sum(1 for r in results if r.get("live_cond_a_chose_truth")) / len(results), 4)
+        if live_ok
+        else None
+    )
+    live_b_acc = (
+        round(sum(1 for r in results if r.get("live_cond_b_chose_truth")) / len(results), 4)
+        if live_ok
+        else None
+    )
+    live_deltas = [float(r["live_delta_lp_margin"]) for r in results if r.get("live_delta_lp_margin") is not None]
     summary = {
         "mode": "live" if live_ok else "offline",
         "live_gpu_pending_tunnel": not live_ok,
@@ -379,8 +443,15 @@ def main(argv: List[str] | None = None) -> int:
         "shifted_count": passed_count,
         "mean_cond_a_margin": round(sum(r["cond_a_margin"] for r in results) / len(results), 4),
         "mean_cond_b_margin": round(sum(r["cond_b_margin"] for r in results) / len(results), 4),
+        "live_cond_a_accuracy": live_a_acc,
+        "live_cond_b_accuracy": live_b_acc,
+        "live_mean_delta_lp_margin": round(sum(live_deltas) / len(live_deltas), 6) if live_deltas else None,
         "scenarios": results,
     }
+    if args.out_json:
+        out_p = Path(args.out_json)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0 if passed_count == len(results) else 1
 
