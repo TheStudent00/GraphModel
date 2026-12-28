@@ -100,6 +100,24 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     list_git_timeline = None  # type: ignore[assignment]
     register_self_mind_nodes_in_rcg = None  # type: ignore[assignment]
 
+try:
+    from Research.pyramid_graph_model.atomic_line_normalizer import (
+        count_nested_calls_in_expressions,
+        normalize_to_atomic_lines,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    count_nested_calls_in_expressions = None  # type: ignore[assignment]
+    normalize_to_atomic_lines = None  # type: ignore[assignment]
+
+try:
+    from Research.pyramid_graph_model.rcg_line_relational_graph import (
+        RCGLineRelationalGraph,
+        build_rcg_line_relational_graph,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    RCGLineRelationalGraph = None  # type: ignore[assignment,misc]
+    build_rcg_line_relational_graph = None  # type: ignore[assignment]
+
 __all__ = [
     "PlanPlanNodeSpec",
     "TwoRCGBridge",
@@ -132,4 +150,8 @@ __all__ = [
     "commit_stage_transition",
     "list_git_timeline",
     "register_self_mind_nodes_in_rcg",
+    "normalize_to_atomic_lines",
+    "count_nested_calls_in_expressions",
+    "build_rcg_line_relational_graph",
+    "RCGLineRelationalGraph",
 ]

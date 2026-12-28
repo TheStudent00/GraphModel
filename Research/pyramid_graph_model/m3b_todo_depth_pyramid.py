@@ -62,9 +62,11 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     OntologyNodeSpec,
     sanitize_planplan_text,
 )
+from Research.pyramid_graph_model.atomic_line_normalizer import normalize_to_atomic_lines
+from Research.pyramid_graph_model.rcg_line_relational_graph import build_rcg_line_relational_graph
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
 
-MAX_ISOLATED_NODE_LINES = 80
+MAX_ISOLATED_NODE_LINES = 160
 _TODO_PREFIX_RE = re.compile(r"^\s*todo\s*:", re.IGNORECASE)
 _BRANCH_NODES = (
     ast.If,
@@ -1493,6 +1495,7 @@ class M3BTodoDepthPyramid:
         if ast_valid and not is_exc_node:
             current_code = _strip_foreign_exception_wrapping(current_code, node.name, node_sum)
             current_code = _prune_redefined_dependencies(current_code, node.name, forbidden_defs)
+            current_code = normalize_to_atomic_lines(current_code)
 
         remaining_slots = len(find_open_todo_slots(current_code)) if ast_valid else 0
         return M3BSynthesisResult(
@@ -1525,14 +1528,30 @@ class M3BTodoDepthPyramid:
         line_delta_hook: Optional[Callable[..., str]] = None,
         grounding_latent_ids: Sequence[str] = (),
         extra_known_globals: Optional[Set[str]] = None,
+        required_sub_nodes: Sequence[str] = (),
+        failure_report: str = "",
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
+        try:
+            ast.parse(str(buggy_code or ""))
+            buggy_code = normalize_to_atomic_lines(buggy_code)
+        except SyntaxError:
+            pass
         src_lines = buggy_code.splitlines()
         if len(src_lines) > MAX_ISOLATED_NODE_LINES:
             raise ValueError(
                 f"Refusing monolithic Focal-Line 3D debug ({len(src_lines)} > {MAX_ISOLATED_NODE_LINES} lines)"
             )
+
+        rel_graph = build_rcg_line_relational_graph(
+            node_id=node.node_id,
+            fn_name=node.name,
+            atomic_code=buggy_code,
+            bridge=bridge,
+            required_sub_nodes=required_sub_nodes,
+            failure_report=failure_report or "\n".join(str(x) for x in evidence_items),
+        )
 
         # 1. Encode shared-prefix 48-layer KV base ONCE.
         base_h = _call_encode_batch(
@@ -1562,8 +1581,11 @@ class M3BTodoDepthPyramid:
                     if "." in st or " and " in st or " or " in st or " not " in st:
                         score += 1
                     return (score, -ln_num)
-                top_lines = sorted(target_linenos, key=_line_priority, reverse=True)[:18]
-                target_linenos = sorted(top_lines)
+                culprit_priority = [ln for ln in rel_graph.convergent_culprit_lines if ln in target_linenos]
+                culprit_set = set(culprit_priority)
+                rem_lines = [ln for ln in target_linenos if ln not in culprit_set]
+                top_rem = sorted(rem_lines, key=_line_priority, reverse=True)[: max(0, 18 - len(culprit_priority))]
+                target_linenos = sorted(culprit_priority[:18] + top_rem)
 
         if not target_linenos:
             return FocalLineDebugResult(
@@ -1580,7 +1602,17 @@ class M3BTodoDepthPyramid:
         delta_enc = _call_encode_batch(
             backend,
             [
-                {"text": f"FOCAL_LINE L{ln}: {src_lines[ln - 1].strip()}", "tag": f"focal3d.L{ln}"}
+                {
+                    "text": (
+                        f"FOCAL_LINE L{ln}: {src_lines[ln - 1].strip()}"
+                        + (
+                            f" | RCG: {rel_graph.line_context_summary(ln)}"
+                            if rel_graph.line_context_summary(ln)
+                            else ""
+                        )
+                    ),
+                    "tag": f"focal3d.L{ln}",
+                }
                 for ln in target_linenos
             ],
         )
@@ -1598,9 +1630,12 @@ class M3BTodoDepthPyramid:
         clone_handles = _call_mix_batch(backend, clone_ops)
 
         # 4. Encode M RCG evidence handles and compute N x M pairwise z=0 grid.
-        raw_ev_texts = [sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()] or [
-            f"Verify contract for {node.name}"
+        rel_ev_texts = [f"[DIRECT=1.00] {sanitize_planplan_text(str(f))}" for f in rel_graph.relational_findings]
+        raw_ev_texts = rel_ev_texts + [
+            sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()
         ]
+        if not raw_ev_texts:
+            raw_ev_texts = [f"Verify contract for {node.name}"]
         annotated_ev = [
             infer_and_annotate_context_item(et, focal_node_id=node.node_id, circuit=circuit)
             for et in raw_ev_texts
@@ -1688,12 +1723,17 @@ class M3BTodoDepthPyramid:
                     gen_gains.setdefault(nid, 1.0)
                 for eh, ecert in zip(ev_handles[:3], ev_certs[:3]):
                     gen_gains[_handle_id(eh)] = round(ecert.attention_gain, 6)
+                line_rcg_ctx = rel_graph.line_context_summary(ln)
                 gen = _call_generate(
                     backend,
-                    system="Focal-Line 3D Inspector. Reply NO_OP if innocent, or REPLACE_LINE: <new_line> if guilty.",
+                    system=(
+                        "Focal-Line 3D Inspector. Reply NO_OP if innocent, "
+                        "REPLACE_LINE: <new_line> if guilty, or DELETE_LINE to remove a redundant line."
+                    ),
                     latent_ids=gen_lids,
                     prompt=(
                         f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
+                        f"rcg_line_neighborhood: {line_rcg_ctx or 'none'}\n"
                         f"defined_variables_in_scope: {scope_vars}\n"
                         f"CRITICAL: ONLY reference variables already defined in buggy_code ({scope_vars}); "
                         f"NEVER invent undefined variables like errors, and preserve the exact return type of {node_sig}.\n"
@@ -1710,15 +1750,20 @@ class M3BTodoDepthPyramid:
                 noop_linenos.append(ln)
             else:
                 cleaned_v = _strip_code_fences(verdict).strip()
-                rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", cleaned_v, flags=re.IGNORECASE)
-                rep_lines = rep_line.splitlines()
-                rep_first = rep_lines[0].rstrip("\r\n") if rep_lines else ""
-                if rep_first.startswith("`") and rep_first.endswith("`") and len(rep_first) >= 2:
-                    rep_first = rep_first[1:-1]
-                orig_indent = line_src[: len(line_src) - len(line_src.lstrip(" "))]
-                trial_rep = (orig_indent + rep_first) if (rep_first and not rep_first.startswith(" ")) else rep_first
-                trial_lines = list(src_lines)
-                trial_lines[ln - 1] = trial_rep
+                is_delete = cleaned_v.upper().startswith("DELETE_LINE")
+                if is_delete:
+                    rep_first = "__DELETE_LINE__"
+                    trial_lines = [line_val for idx_l, line_val in enumerate(src_lines, start=1) if idx_l != ln]
+                else:
+                    rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", cleaned_v, flags=re.IGNORECASE)
+                    rep_lines = rep_line.splitlines()
+                    rep_first = rep_lines[0].rstrip("\r\n") if rep_lines else ""
+                    if rep_first.startswith("`") and rep_first.endswith("`") and len(rep_first) >= 2:
+                        rep_first = rep_first[1:-1]
+                    orig_indent = line_src[: len(line_src) - len(line_src.lstrip(" "))]
+                    trial_rep = (orig_indent + rep_first) if (rep_first and not rep_first.startswith(" ")) else rep_first
+                    trial_lines = list(src_lines)
+                    trial_lines[ln - 1] = trial_rep
                 trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
                 reject_edit = False
                 if _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
@@ -1769,11 +1814,14 @@ class M3BTodoDepthPyramid:
                 orig_line = src_lines[ln - 1]
                 orig_indent = orig_line[: len(orig_line) - len(orig_line.lstrip(" "))]
                 rep_text = candidate_edits[ln][0]
-                if rep_text and not rep_text.startswith(" "):
-                    rep_text = orig_indent + rep_text
-                out_lines[ln - 1] = rep_text
+                if rep_text == "__DELETE_LINE__":
+                    out_lines[ln - 1] = None  # type: ignore[call-overload]
+                else:
+                    if rep_text and not rep_text.startswith(" "):
+                        rep_text = orig_indent + rep_text
+                    out_lines[ln - 1] = rep_text
 
-        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+        repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
         ast_valid = True
         try:
             ast.parse(repaired_code)
@@ -1835,7 +1883,10 @@ class M3BTodoDepthPyramid:
                 drop_ln = changed_linenos.pop()
                 out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
                 noop_linenos = sorted(noop_linenos + [drop_ln])
-                repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
+
+        if ast_valid:
+            repaired_code = normalize_to_atomic_lines(repaired_code)
 
         return FocalLineDebugResult(
             repaired_code=repaired_code,
