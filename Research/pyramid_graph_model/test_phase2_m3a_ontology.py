@@ -520,7 +520,7 @@ conode_contracts:
 
     def test_infer_structural_density_and_in_place_resplit(self) -> None:
         from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
-        from Research.pyramid_graph_model.m1_input_analysis import M1InputAnalysisModule
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import M1InputAnalysisModule
 
         deps_dir = str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
         if deps_dir not in sys.path:

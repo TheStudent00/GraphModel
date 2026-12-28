@@ -2054,6 +2054,7 @@ class M3ATwoPassOntologyPyramid:
             m1_pyramid_input,
             self.latent_backend,
             spec_text or target.summary,
+            sections=None,
             recurrent_steps=self.recurrent_steps,
         )
         aligned_handles, sec_ids = self._align_m1_sections(target, m1, top_k=3)

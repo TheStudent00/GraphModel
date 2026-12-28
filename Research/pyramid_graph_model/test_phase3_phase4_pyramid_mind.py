@@ -641,7 +641,7 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             be = _BadFocalBackend()
             m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
             m3b = M3BTodoDepthPyramid(recurrent_steps=1)
-            m4_lab = M4LabToolset(use_z3=False)
+            m4_lab = M4LabToolset()
             verifier = PerNodeLabVerifier()
 
             node = OntologyNodeSpec(
