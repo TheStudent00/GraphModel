@@ -1,0 +1,185 @@
+{
+  "task_id": "mini_query_dsl",
+  "task_spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "wall_time_s": 2090.73,
+  "root_verified": false,
+  "final_tower_passed": false,
+  "pass_count": 1,
+  "total_count": 10,
+  "passed_tests": [
+    "t01_exports_and_exceptions"
+  ],
+  "failed_tests": [
+    "t02_tokenize_literals_and_errors",
+    "t03_atomic_bool_and_missing_field_modes",
+    "t04_dotted_path_resolution",
+    "t05_equality_and_bool_int_separation",
+    "t06_ordering_and_in_operator_type_checks",
+    "t07_boolean_precedence_not_and_or",
+    "t08_short_circuit_guards_missing_and_bad_types",
+    "t09_nested_parentheses_evaluation",
+    "t10_syntax_errors_unmatched_and_trailing"
+  ],
+  "depth_tier_breakdown": {
+    "Depth 0 (Exports & Lexer)": {
+      "passed": [
+        "t01_exports_and_exceptions"
+      ],
+      "failed": [
+        "t02_tokenize_literals_and_errors"
+      ]
+    },
+    "Depth 1 (Atoms & Dotted Lookup)": {
+      "passed": [],
+      "failed": [
+        "t03_atomic_bool_and_missing_field_modes",
+        "t04_dotted_path_resolution"
+      ]
+    },
+    "Depth 2 (Comparisons & Type Safety)": {
+      "passed": [],
+      "failed": [
+        "t05_equality_and_bool_int_separation",
+        "t06_ordering_and_in_operator_type_checks"
+      ]
+    },
+    "Depth 3 (Precedence & Short-Circuit)": {
+      "passed": [],
+      "failed": [
+        "t07_boolean_precedence_not_and_or",
+        "t08_short_circuit_guards_missing_and_bad_types"
+      ]
+    },
+    "Depth 4 (Nested Parens & Syntax Errors)": {
+      "passed": [],
+      "failed": [
+        "t09_nested_parentheses_evaluation",
+        "t10_syntax_errors_unmatched_and_trailing"
+      ]
+    }
+  },
+  "final_report": "1/10 PASS\nPASSED: t01_exports_and_exceptions\nFAILED:\nFAIL t02_tokenize_literals_and_errors: QuerySyntaxError: invalid_character:. [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 36]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 52]\nFAIL t04_dotted_path_resolution: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 52]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 52]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 52]\nFAIL t07_boolean_precedence_not_and_or: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 52]\nFAIL t08_short_circuit_guards_missing_and_bad_types: TypeError: evaluate_query() got an unexpected keyword argument 'strict' [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False`]\nFAIL t09_nested_parentheses_evaluation: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `assert ev(q, rec) is True` -> in evaluate_query line 52]\nFAIL t10_syntax_errors_unmatched_and_trailing: QueryEvalError: Unexpected error: 'str' object has no attribute 'value' [at test `ev(bad_q, {\"a\": 1, \"b\": 2})` -> in evaluate_query line 52]",
+  "monolithic_debug_calls": 0,
+  "m5_delivered": false,
+  "ontology_stats": {
+    "levels_reached": 1,
+    "pass1_draft_nodes": 5,
+    "pass1_dense_subpyramids_spawned": 2,
+    "pass2_collapsed_merges": 0,
+    "pass2_conode_links_aligned": 2,
+    "final_total_nodes": 5,
+    "final_leaf_nodes": 4,
+    "final_non_leaf_nodes": 1,
+    "nodes": [
+      {
+        "node_id": "mini_query_dsl",
+        "name": "mini_query_dsl",
+        "kind": "package",
+        "level": 0,
+        "in_file": false,
+        "signature": "",
+        "sub_node_ids": [
+          "mini_query_dsl.querysyntaxerror",
+          "mini_query_dsl.queryevalerror",
+          "mini_query_dsl.tokenize_query",
+          "mini_query_dsl.evaluate_query"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.querysyntaxerror",
+        "name": "QuerySyntaxError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "QuerySyntaxError(message: str)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.queryevalerror",
+        "name": "QueryEvalError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "QueryEvalError(message: str)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.tokenize_query",
+        "name": "tokenize_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": true,
+        "signature": "tokenize_query(query: str) -> List[Token]",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query",
+        "name": "evaluate_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": true,
+        "signature": "evaluate_query(tokens: List[Token], record: dict) -> bool",
+        "sub_node_ids": []
+      }
+    ]
+  },
+  "node_outcomes": {
+    "mini_query_dsl.querysyntaxerror": {
+      "symbol_name": "QuerySyntaxError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 2,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.queryevalerror": {
+      "symbol_name": "QueryEvalError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 2,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.tokenize_query": {
+      "symbol_name": "tokenize_query",
+      "passed": false,
+      "repair_rounds_used": 3,
+      "focal_3d_escalations": 2,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 31,
+      "certainty_u": 0.25
+    },
+    "mini_query_dsl.evaluate_query": {
+      "symbol_name": "evaluate_query",
+      "passed": false,
+      "repair_rounds_used": 5,
+      "focal_3d_escalations": 5,
+      "copy_inertia_strikes": 2,
+      "resplit_requested": true,
+      "lines": 14,
+      "certainty_u": 0.25
+    }
+  },
+  "llm_call_breakdown": {
+    "encode_batch_calls": 121,
+    "encode_batch_items": 435,
+    "mix_batch_calls": 308,
+    "mix_batch_ops": 1358,
+    "generate_calls": 161,
+    "generate_tokens_out": 2368
+  },
+  "plan_check_strict": {
+    "available": true,
+    "check_rc": 0,
+    "hygiene_rc": 0,
+    "output": "[INFO] completeness: complete = settled AND all sub-nodes complete\n    - /tmp/gate_b_mini_query_dsl_PlanPlan: 0 of 1 complete (1 leaves)\n\nsummary: 0 error(s), 0 warning(s)\n\nconformance: every CORE carries its register, its `super_node`/`sub_nodes` edges and a `## sub_nodes` section in first position, and every CHECK carries its id.\n\n\nhygiene summary: 0 error(s), 0 warning(s), 0 open question(s)"
+  },
+  "scoreboard_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Gate B Step 1 (Frozen 14B + FiveModuleMind) | 1 | 10.0% | 0 | 1 | 0 |",
+  "assembled_code": "class QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nfrom typing import List\n\nclass Token:\n\n    def __init__(self, type: str, value: str):\n        self.type = type\n        self.value = value\n\ndef tokenize_query(query: str) -> List[Token]:\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isalpha():\n            start = i\n            while i < len(query) and query[i].isalnum():\n                i += 1\n            tokens.append(Token('IDENTIFIER', query[start:i]))\n        elif char.isdigit():\n            start = i\n            while i < len(query) and query[i].isdigit():\n                i += 1\n            tokens.append(Token('NUMBER', query[start:i]))\n        elif char in '+-*/()':\n            tokens.append(Token('OPERATOR', char))\n            i += 1\n        elif char.isspace():\n            i += 1\n        else:\n            raise QuerySyntaxError(f'invalid_character:{char}')\n    return tokens\n\nfrom typing import List, Dict\n\ndef evaluate_query(tokens: List[Token], record: Dict[str, str]) -> bool:\n    try:\n        for token in tokens:\n            if token.value not in record:\n                raise QueryEvalError(f\"Token '{token.value}' not found in record.\")\n        return True\n    except QuerySyntaxError as e:\n        raise e\n    except QueryEvalError as e:\n        raise e\n    except Exception as e:\n        raise QueryEvalError(f'Unexpected error: {str(e)}')\n"
+}
