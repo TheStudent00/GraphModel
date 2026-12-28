@@ -1051,6 +1051,43 @@ def solve_leaf_with_m3_and_m4(
     }
 
 
+def _extract_callable_sigs(code: str) -> Dict[str, str]:
+    """Return `{name: 'def name(...):'}` for top-level functions/classes in `code`."""
+    sigs: Dict[str, str] = {}
+    if not code or not code.strip():
+        return sigs
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return sigs
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            sigs[stmt.name] = f"def {stmt.name}({ast.unparse(stmt.args)}):"
+        elif isinstance(stmt, ast.ClassDef):
+            bases = ", ".join(ast.unparse(b) for b in stmt.bases)
+            sigs[stmt.name] = f"class {stmt.name}({bases}):" if bases else f"class {stmt.name}:"
+    return sigs
+
+
+def _find_called_sub_nodes(code: str, direct_sub_names: Sequence[str]) -> List[str]:
+    """Inspect `code` AST and return which direct `sub_node` names are actually called/referenced."""
+    wanted = {str(n) for n in direct_sub_names if n}
+    if not wanted or not code or not code.strip():
+        return []
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    called: List[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in wanted and node.func.id not in called:
+                called.append(node.func.id)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in wanted and node.id not in called:
+            called.append(node.id)
+    return called
+
+
 def execute_leaves_bottom_up(
     deep_dive_result: OntologyDeepDiveResult,
     *,
@@ -1065,9 +1102,11 @@ def execute_leaves_bottom_up(
     circuit: Optional[ActiveRCGCircuit] = getattr(m4_lab_toolset, "circuit", None)
     solved_blocks: List[str] = []
     protected_def_names: Set[str] = set()
+    solved_sigs_by_name: Dict[str, str] = {}
     node_outcomes: Dict[str, Dict[str, Any]] = {}
     m4_leaf_solves = 0
     m3_node_calls = 0
+    delegation_checks: List[Dict[str, Any]] = []
 
     for wave in deep_dive_result.waves_bottom_up:
         for nid in wave:
@@ -1088,40 +1127,141 @@ def execute_leaves_bottom_up(
                     m4_leaf_solves += 1
                 m3_node_calls += int(res.get("m3_calls", 0))
             else:
-                # Non-leaf composer node: receive propagated RCG profiles from solved sub_nodes
-                rcg_ctx = {}
+                # Non-leaf composer node: surface exact direct solved sub_node signatures & enforce delegation
+                direct_subs: List[Dict[str, str]] = []
+                for sid in nd.sub_node_ids:
+                    sn = deep_dive_result.nodes.get(sid)
+                    if sn is None or not sn.solved_code:
+                        continue
+                    sn_sig = solved_sigs_by_name.get(sn.name) or sn.signature or f"def {sn.name}(...):"
+                    direct_subs.append(
+                        {
+                            "name": sn.name,
+                            "kind": sn.kind,
+                            "signature": sn_sig,
+                            "summary": sn.summary,
+                        }
+                    )
+                rcg_ctx: Dict[str, Any] = {}
                 if circuit is not None:
                     circuit.propagate_messages(rounds=2, active_seed_ids=[nid])
                     rcg_ctx = dict(circuit.received_context.get(nid, {}))
-                code = str(
-                    m3_coder_fn(
-                        nd,
-                        latent_id=nd.latent_id,
-                        rcg_context=rcg_ctx,
-                        one_hop_context=one_hop_ctx,
-                    )
-                    or ""
-                ).strip()
-                nd.solved_code = code
-                nd.solved_by = "m3_neural_todo" if code else ""
-                nd.status = "solved" if code else "partial"
-                if code:
-                    m3_node_calls += 1
-                    if circuit is not None and nid in circuit.headers:
-                        circuit.headers[nid].status = "solved"
-                        circuit.headers[nid].certainty = max(circuit.headers[nid].certainty, 0.82)
-                        circuit.propagate_messages(rounds=2, active_seed_ids=[nid])
-                res = {
-                    "node_id": nid,
-                    "name": nd.name,
-                    "solved": bool(code),
-                    "solved_by": nd.solved_by,
-                    "winning_solver": "",
-                    "m3_calls": 1 if code else 0,
-                    "m4_mechanical_invoked": False,
-                    "code": code,
-                    "m4_result": None,
-                }
+                rcg_ctx["direct_sub_nodes"] = direct_subs
+
+                # If M4 Lab has concrete worked examples for this non-leaf callable, let M4 mechanical tool assist too
+                m4_nonleaf_out: Optional[Dict[str, Any]] = None
+                if (
+                    worked
+                    and len(worked) >= 2
+                    and nd.level > 0
+                    and m4_lab_toolset is not None
+                    and hasattr(m4_lab_toolset, "run_mechanical_solver_tool")
+                ):
+                    sig_nl = nd.signature or f"def {nd.name}(x):"
+                    try:
+                        m4_nonleaf_out = m4_lab_toolset.run_mechanical_solver_tool(
+                            fn_name=nd.name,
+                            signature=sig_nl,
+                            worked_examples=list(worked),
+                            one_hop_context=one_hop_ctx[:3500],
+                            use_tower=use_tower,
+                            total_timeout_s=total_timeout_s,
+                            max_cycles=1,
+                        )
+                        if circuit is not None:
+                            circuit.propagate_messages(rounds=1, active_seed_ids=[nid])
+                            rcg_ctx = dict(circuit.received_context.get(nid, {}))
+                            rcg_ctx["direct_sub_nodes"] = direct_subs
+                    except Exception:
+                        m4_nonleaf_out = None
+
+                if m4_nonleaf_out and m4_nonleaf_out.get("solved_full_pool") and str(m4_nonleaf_out.get("final_code") or "").strip():
+                    code = str(m4_nonleaf_out["final_code"]).strip()
+                    nd.solved_code = code
+                    nd.solved_by = "m4_mechanical_solver"
+                    nd.status = "solved"
+                    m4_leaf_solves += 1
+                    res = {
+                        "node_id": nid,
+                        "name": nd.name,
+                        "solved": True,
+                        "solved_by": "m4_mechanical_solver",
+                        "winning_solver": str(m4_nonleaf_out.get("winning_solver") or ""),
+                        "m3_calls": 0,
+                        "m4_mechanical_invoked": True,
+                        "code": code,
+                        "m4_result": m4_nonleaf_out,
+                    }
+                else:
+                    code = str(
+                        m3_coder_fn(
+                            nd,
+                            latent_id=nd.latent_id,
+                            rcg_context=rcg_ctx,
+                            one_hop_context=one_hop_ctx,
+                        )
+                        or ""
+                    ).strip()
+                    calls_used = 1 if code else 0
+                    direct_fn_names = [
+                        d["name"]
+                        for d in direct_subs
+                        if d["name"] in protected_def_names and d.get("kind") != "exception"
+                    ]
+                    delegated = _find_called_sub_nodes(code, direct_fn_names)
+                    # Enforce delegation: if a non-root callable composer bypassed ALL solved direct sub_nodes, retry once!
+                    if code and nd.level > 0 and direct_fn_names and not delegated:
+                        retry_ctx = dict(rcg_ctx)
+                        retry_ctx["delegation_retry_required"] = True
+                        retry_ctx["missing_direct_sub_nodes"] = list(direct_fn_names)
+                        retry_code = str(
+                            m3_coder_fn(
+                                nd,
+                                latent_id=nd.latent_id,
+                                rcg_context=retry_ctx,
+                                one_hop_context=one_hop_ctx,
+                            )
+                            or ""
+                        ).strip()
+                        if retry_code:
+                            calls_used += 1
+                            retry_delegated = _find_called_sub_nodes(retry_code, direct_fn_names)
+                            if retry_delegated:
+                                code = retry_code
+                                delegated = retry_delegated
+
+                    if nd.level > 0 and direct_fn_names:
+                        delegation_checks.append(
+                            {
+                                "node_id": nid,
+                                "name": nd.name,
+                                "direct_sub_nodes": direct_fn_names,
+                                "delegated_sub_nodes": delegated,
+                                "delegated_any": bool(delegated),
+                            }
+                        )
+
+                    nd.solved_code = code
+                    nd.solved_by = "m3_neural_todo" if code else ""
+                    nd.status = "solved" if code else "partial"
+                    if code:
+                        m3_node_calls += calls_used
+                        if circuit is not None and nid in circuit.headers:
+                            circuit.headers[nid].status = "solved"
+                            circuit.headers[nid].certainty = max(circuit.headers[nid].certainty, 0.82)
+                            circuit.propagate_messages(rounds=2, active_seed_ids=[nid])
+                    res = {
+                        "node_id": nid,
+                        "name": nd.name,
+                        "solved": bool(code),
+                        "solved_by": nd.solved_by,
+                        "winning_solver": "",
+                        "m3_calls": calls_used,
+                        "m4_mechanical_invoked": m4_nonleaf_out is not None,
+                        "delegated_sub_nodes": delegated,
+                        "code": code,
+                        "m4_result": m4_nonleaf_out,
+                    }
             node_outcomes[nid] = res
             if res.get("code"):
                 # Strip any duplicate/shadowed top-level defs before syntax check & assembly
@@ -1130,6 +1270,7 @@ def execute_leaves_bottom_up(
                     try:
                         parsed_blk = ast.parse(cleaned_blk)
                         solved_blocks.append(cleaned_blk)
+                        solved_sigs_by_name.update(_extract_callable_sigs(cleaned_blk))
                         for stmt in parsed_blk.body:
                             if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                                 protected_def_names.add(stmt.name)
@@ -1142,6 +1283,7 @@ def execute_leaves_bottom_up(
         "waves_executed": len(deep_dive_result.waves_bottom_up),
         "m4_leaf_solves": m4_leaf_solves,
         "m3_node_calls": m3_node_calls,
+        "caller_delegation_checks": delegation_checks,
         "node_outcomes": node_outcomes,
         "assembled_code": assembled,
     }
