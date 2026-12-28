@@ -327,17 +327,28 @@ class FiveModulePyramidMind:
                     },
                 )
 
+        verified_live_lids: Set[str] = set()
+        _is_remote_backend = any(
+            hasattr(obj, "api_url") or hasattr(obj, "_client")
+            for obj in (self.backend, getattr(self.backend, "_inner", None))
+            if obj is not None
+        )
+
         def _is_handle_live_on_backend(lid: str) -> bool:
             if not lid:
                 return False
-            local_h = getattr(self.backend, "local_handles", None)
-            store = getattr(self.backend, "latent_store", None)
-            if (isinstance(local_h, dict) and lid in local_h) or (isinstance(store, dict) and lid in store):
+            if lid in verified_live_lids:
                 return True
+            if not _is_remote_backend:
+                local_h = getattr(self.backend, "local_handles", None)
+                store = getattr(self.backend, "latent_store", None)
+                if (isinstance(local_h, dict) and lid in local_h) or (isinstance(store, dict) and lid in store):
+                    return True
             if hasattr(self.backend, "inspect"):
                 try:
                     info = self.backend.inspect(lid, max_tokens=16)
                     if isinstance(info, dict) and info.get("latent_id") == lid:
+                        verified_live_lids.add(lid)
                         return True
                 except Exception:
                     return False
@@ -362,13 +373,19 @@ class FiveModulePyramidMind:
                     all_saved_lids.extend(tier)
                 for tier in (m1_saved.get("global_down_latent_ids") or []):
                     all_saved_lids.extend(tier)
+                sec_saved_lids = list(m1_saved.get("section_latent_ids") or [])
                 live_ok = _is_handle_live_on_backend(apex_lid)
                 if not live_ok and m1_kv_path is not None and m1_kv_path.is_file() and hasattr(self.backend, "import_handles_snapshot"):
                     try:
                         imp = self.backend.import_handles_snapshot(json.loads(m1_kv_path.read_text(encoding="utf-8")))
-                        live_ok = bool(imp)
+                        if imp and not _is_remote_backend:
+                            live_ok = True
+                        elif imp:
+                            live_ok = _is_handle_live_on_backend(apex_lid)
                     except Exception:
                         live_ok = False
+                if live_ok and sec_saved_lids and resume_from_stage in ("m3a_pass2", "waves"):
+                    live_ok = all(_is_handle_live_on_backend(slid) for slid in sec_saved_lids[:3])
                 if live_ok:
                     saved_sigs = {
                         str(k): [float(v) for v in vs]
@@ -432,6 +449,10 @@ class FiveModulePyramidMind:
                         )
 
                     enc_objs = [_to_handle_obj(h) for h in enc_handles]
+                    for _eo in enc_objs:
+                        _elid = _latent_id_of(_eo)
+                        if _elid:
+                            verified_live_lids.add(_elid)
                     apex_h = enc_objs[0]
                     leaf_hs = enc_objs[1:3]
                     svc_pyr = LosslessPyramidResult(
@@ -564,6 +585,7 @@ class FiveModulePyramidMind:
                     new_lid = _latent_id_of(h)
                     if new_lid:
                         n.latent_id = new_lid
+                        verified_live_lids.add(new_lid)
                     new_sig = h.get("sig64") if isinstance(h, dict) else getattr(h, "sig64", None)
                     if new_sig:
                         n.sig64 = [float(x) for x in new_sig]
@@ -796,6 +818,8 @@ class FiveModulePyramidMind:
                     not outcome.passed
                     and outcome.resplit_requested
                     and node.in_file
+                    and node.kind != "exception"
+                    and not node.name.endswith(("Error", "Exception"))
                     and len(node.sub_node_ids) == 0
                     and nid not in resplit_done_nids
                 ):

@@ -1084,6 +1084,22 @@ class M3BTodoDepthPyramid:
 
         stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
         current_code = sync_todo_return_placeholders(stripped_skel)
+        if is_exc_node and self.code_generator_hook is None:
+            exc_valid = False
+            try:
+                _exc_tree = ast.parse(current_code)
+                for _cls in _exc_tree.body:
+                    if isinstance(_cls, ast.ClassDef) and _cls.name == node.name:
+                        exc_valid = True
+                        break
+            except SyntaxError:
+                exc_valid = False
+            if not exc_valid:
+                exc_base = "ValueError"
+                m_base = re.search(rf"class\s+{re.escape(node.name)}\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)", node_sig)
+                if m_base:
+                    exc_base = m_base.group(1)
+                current_code = f"class {node.name}({exc_base}):\n    pass\n"
         if not is_exc_node and self.code_generator_hook is None and node.name not in _extract_defined_names(current_code):
             sig_header = node_sig.strip() if node_sig.strip().startswith("def ") else f"def {node.name}():"
             if not sig_header.endswith(":"):
@@ -1190,6 +1206,8 @@ class M3BTodoDepthPyramid:
                 if slot_snippet is None:
                     slot_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\ndepth: {live_slot.depth}\n"
+                        f"signature: {node_sig}\nsummary: {node_sum}\n"
+                        f"{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
                         f"current_frame:\n{current_code}\n"
                     )
@@ -1217,31 +1235,42 @@ class M3BTodoDepthPyramid:
                         )
                         slot_snippet = str(gen_slot.get("text", ""))
 
+                def _slot_needs_retry(cand_txt: str, p_name: str) -> bool:
+                    if not cand_txt.strip():
+                        return True
+                    if any(mk in cand_txt for mk in ("placeholder_", "Pending ToDo skeleton", "return_placeholder")):
+                        return True
+                    wrapped_probe = (
+                        cand_txt
+                        if f"def {p_name}" in cand_txt
+                        else f"def {p_name}():\n" + textwrap.indent(textwrap.dedent(cand_txt), "    ")
+                    )
+                    try:
+                        ast.parse(wrapped_probe)
+                    except SyntaxError:
+                        return True
+                    if find_open_todo_slots(wrapped_probe):
+                        return True
+                    return is_unimplemented_stub_function(wrapped_probe, p_name)
+
                 cleaned_slot = _strip_instruction_echo_lines(_strip_code_fences(slot_snippet or ""))
                 fn_leaf = live_slot.enclosing_fn.split(".")[-1]
                 probe_name = fn_leaf if (fn_leaf and fn_leaf != "<module>") else node.name
-                needs_retry = not cleaned_slot.strip()
-                if not needs_retry:
-                    wrapped_probe = (
-                        cleaned_slot
-                        if f"def {probe_name}" in cleaned_slot
-                        else f"def {probe_name}():\n" + textwrap.indent(textwrap.dedent(cleaned_slot), "    ")
-                    )
-                    if is_unimplemented_stub_function(wrapped_probe, probe_name):
-                        needs_retry = True
-                if needs_retry and self.code_generator_hook is None:
+                if _slot_needs_retry(cleaned_slot, probe_name) and self.code_generator_hook is None:
                     retry_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\n"
+                        f"signature: {node_sig}\nsummary: {node_sum}\n"
+                        f"{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
-                        f"Emit complete executable Python statements implementing {node.name} "
-                        f"(either a full `def {node.name}(...): ...` or body statements; NO bare pass/ToDo stubs).\n"
+                        f"Emit complete executable Python implementing {node.name} "
+                        f"(either a full `def {node.name}(...): ...` or body statements; NEVER bare pass, ToDo, or placeholder_*).\n"
                         f"current_frame:\n{current_code}\n"
                     )
                     gen_slot_fb = _call_generate(
                         backend,
                         system=(
                             "M3B isolated ToDo slot completion. Emit ONLY valid executable Python statements "
-                            f"implementing {node.name} without prose or `# INSTRUCTION:` comments."
+                            f"implementing {node.name} without prose, ToDo, placeholder_*, or `# INSTRUCTION:` comments."
                         ),
                         latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
                         prompt=retry_prompt,
@@ -1251,6 +1280,7 @@ class M3BTodoDepthPyramid:
                         temperature=max(0.25, eff_temp),
                     )
                     cleaned_slot = _strip_instruction_echo_lines(_strip_code_fences(str(gen_slot_fb.get("text", ""))))
+                full_cand_accepted = False
                 if fn_leaf and fn_leaf != "<module>":
                     try:
                         _st = ast.parse(cleaned_slot)
@@ -1258,14 +1288,78 @@ class M3BTodoDepthPyramid:
                             isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef)) and _n.name == fn_leaf
                             for _n in _st.body
                         ):
-                            _ext_body = _extract_callable_body_for_slot(cleaned_slot, fn_leaf)
-                            if _ext_body:
-                                cleaned_slot = _ext_body
+                            _pruned_full = _prune_redefined_dependencies(cleaned_slot, node.name, forbidden_defs)
+                            if (
+                                fn_leaf == node.name
+                                and node.name in _extract_defined_names(_pruned_full)
+                                and not find_open_todo_slots(_pruned_full)
+                                and "placeholder_" not in _pruned_full
+                                and not is_unimplemented_stub_function(_pruned_full, node.name)
+                            ):
+                                current_code = sync_todo_return_placeholders(_pruned_full)
+                                full_cand_accepted = True
+                            else:
+                                _ext_body = _extract_callable_body_for_slot(cleaned_slot, fn_leaf)
+                                if _ext_body:
+                                    cleaned_slot = _ext_body
                     except SyntaxError:
                         pass
-                spliced, _ = splice_isolated_todo_slot(current_code, live_slot, cleaned_slot)
-                if spliced is not None:
-                    current_code = sync_todo_return_placeholders(spliced)
+                if not full_cand_accepted:
+                    spliced, _ = splice_isolated_todo_slot(current_code, live_slot, cleaned_slot)
+                    if spliced is not None:
+                        current_code = sync_todo_return_placeholders(spliced)
+
+        # ---- Anti-Placeholder Crystallization Guard ----
+        if (
+            not is_exc_node
+            and self.code_generator_hook is None
+            and (
+                find_open_todo_slots(current_code)
+                or "placeholder_" in current_code
+                or "Pending ToDo skeleton" in current_code
+                or is_unimplemented_stub_function(current_code, node.name)
+            )
+        ):
+            for cryst_temp in (max(0.2, eff_temp), 0.35):
+                cryst_prompt = (
+                    f"{step0_prompt}\n"
+                    f"CRITICAL: Provide a complete, self-contained Python implementation of `{node.name}` "
+                    "with real working logic. NEVER emit `pass`, `...`, `ToDo`, `Pending ToDo skeleton`, or `placeholder_*`."
+                )
+                gen_cryst = _call_generate(
+                    backend,
+                    system=(
+                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{node.name}` "
+                        "(plus needed stdlib imports, never `from __future__` and never ToDo/placeholder stubs)."
+                    ),
+                    latent_ids=cond_ids,
+                    prompt=cryst_prompt,
+                    max_tokens=1024,
+                    latent_gains=latent_gains,
+                    ast_grammar_mode=False,
+                    required_symbols=[node.name],
+                    temperature=cryst_temp,
+                )
+                cand_cryst = sync_todo_return_placeholders(
+                    _prune_redefined_dependencies(
+                        _strip_instruction_echo_lines(_strip_code_fences(str(gen_cryst.get("text", "")))),
+                        node.name,
+                        forbidden_defs,
+                    )
+                )
+                try:
+                    ast.parse(cand_cryst)
+                except SyntaxError:
+                    continue
+                if (
+                    node.name in _extract_defined_names(cand_cryst)
+                    and not find_open_todo_slots(cand_cryst)
+                    and "placeholder_" not in cand_cryst
+                    and "Pending ToDo skeleton" not in cand_cryst
+                    and not is_unimplemented_stub_function(cand_cryst, node.name)
+                ):
+                    current_code = cand_cryst
+                    break
 
         # ---- Composer `sub_node` Delegation Check ----
         delegated: List[str] = []

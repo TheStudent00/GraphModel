@@ -2395,7 +2395,46 @@ class M3ATwoPassOntologyPyramid:
             }
             for idx, sh in enumerate(aligned_handles)
         ]
-        lup_res = _call_mix_batch(self.latent_backend, local_up_ops)
+        try:
+            lup_res = _call_mix_batch(self.latent_backend, local_up_ops)
+        except Exception as exc:
+            err_msg = str(exc)
+            if "404" not in err_msg and "Unknown latent_id" not in err_msg and not isinstance(exc, KeyError):
+                raise
+            # Session rotated or handle missing on backend: re-encode target & section anchors on demand.
+            re_target = _call_encode_batch(
+                self.latent_backend,
+                [
+                    {
+                        "text": f"PlanPlanNode {target.node_id} ({target.kind})\nsignature: {target.signature}\nsummary: {target.summary}",
+                        "tag": f"resplit.rehydrate.{target.name}",
+                    }
+                ],
+            )[0]
+            target.latent_id = _extract_handle_id(re_target, target.latent_id)
+            sec_texts = [
+                str(m1.sections[i].get("text", "") if isinstance(m1.sections[i], dict) else m1.sections[i])[:900]
+                for i in range(min(len(m1.sections), max(1, len(aligned_handles))))
+            ] or [str(spec_text or target.summary)[:900]]
+            re_secs = _call_encode_batch(
+                self.latent_backend,
+                [{"text": txt, "tag": f"resplit.sec.{idx}"} for idx, txt in enumerate(sec_texts[:3])],
+            )
+            aligned_handles = [_extract_handle_id(h, f"resplit_sec_{i}") for i, h in enumerate(re_secs)]
+            extra_ctx = [target.latent_id]
+            local_up_ops = [
+                {
+                    "role": "m3a_resplit_subpyramid_local_up",
+                    "instruction": f"resplit_up:{target.addr}:{target.name}:{idx}",
+                    "prompt": "[ROLE:UP][BASIS:resplit_subpyramid][TRINITY:state+context+service]",
+                    "anchor_id": sh,
+                    "context_ids": extra_ctx,
+                    "recurrent_steps": self.recurrent_steps,
+                }
+                for idx, sh in enumerate(aligned_handles)
+            ]
+            lup_res = _call_mix_batch(self.latent_backend, local_up_ops)
+            diag_lid = ""
         ontology_result.stats.latent_mix_calls += len(local_up_ops)
         lup_ids = [_extract_handle_id(r, f"resplit_lup_{i}") for i, r in enumerate(lup_res)]
 
