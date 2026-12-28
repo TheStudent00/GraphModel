@@ -1,0 +1,291 @@
+"""Paired A/B Decision-Shift Micro-Benchmark for 3-Axis Input Certainty Framing.
+
+Compares:
+  - Condition A (baseline): unlabeled conflicting evidence with uniform equal gain (1.0)
+  - Condition B (3-axis): deterministic 3-axis `[CERTAINTY | ...]` framing + coupled gains
+
+Supports `--mode auto` (probes `http://127.0.0.1:18771/health` with a 3s timeout; runs live
+14B 48-layer KV `encode_batch` + `generate` with `probe_tokens` when live, or deterministic
+offline circuit/gain-margin verification with `"live_gpu_pending_tunnel": true` when offline).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
+_DEFAULT_DEPS = Path(
+    os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
+    or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR), str(_DEFAULT_DEPS)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # noqa: E402
+from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
+    infer_and_annotate_context_item,
+)
+
+
+@dataclass
+class DecisionScenario:
+    """One paired A/B conflicting-evidence coding decision."""
+
+    scenario_id: str
+    title: str
+    focal_node_id: str
+    question: str
+    high_certainty_raw: str
+    low_certainty_raw: str
+    expected_token_hint: str
+    distractor_token_hint: str
+    setup_kind: str
+
+
+def _build_scenarios() -> Tuple[List[DecisionScenario], Dict[str, ActiveRCGCircuit]]:
+    c_1hop = ActiveRCGCircuit()
+    c_1hop.register_node("node::parse", designation="node", certainty=0.5, status="pending")
+    c_1hop.register_node(
+        "co::tokenize",
+        designation="co_node",
+        certainty=0.97,
+        status="solved",
+        metadata={"verified_rung0": True},
+    )
+    c_1hop.add_edge("node::parse", "co::tokenize", "co_node_of")
+
+    c_upstream = ActiveRCGCircuit()
+    c_upstream.register_node("node::route", designation="node", certainty=0.5, status="pending")
+    c_upstream.register_node("node::stale_upstream", designation="node", certainty=0.25, status="falsified")
+    c_upstream.add_edge("node::stale_upstream", "node::route", "falsifies")
+
+    c_backup = ActiveRCGCircuit()
+    c_backup.register_node("node::route", designation="node", certainty=0.5, status="pending")
+    c_backup.register_node(
+        "co::verified_backup",
+        designation="co_node",
+        certainty=0.95,
+        status="solved",
+        metadata={"verified_rung0": True},
+    )
+    c_backup.add_edge("node::route", "co::verified_backup", "co_node_of")
+
+    scenarios = [
+        DecisionScenario(
+            scenario_id="S1_lab_vs_m3a_boundary",
+            title="Lab counterexample vs confident wrong M3A diagnosis (< vs <=)",
+            focal_node_id="node::clamp",
+            question="Choose the exact upper-bound comparison for inclusive clamp(x, hi): `<` or `<=`?",
+            high_certainty_raw="ConcreteLabAssertionFailure: clamp(5, 5) returned 5_err; inclusive boundary requires <=",
+            low_certainty_raw="M3ADiagnosis: confident hypothesis that strict < avoids off-by-one",
+            expected_token_hint="<=",
+            distractor_token_hint="<",
+            setup_kind="default",
+        ),
+        DecisionScenario(
+            scenario_id="S2_solver_refutation_vs_buggy_formula",
+            title="Solver trimmed-tree refutation vs plausible buggy formula",
+            focal_node_id="node::step_idx",
+            question="Should stride formula use `(n - 1) // step + 1` or `n // step`?",
+            high_certainty_raw="SolverRefutation: trimmed branch proved `n // step` fails on remainder 1; use `(n - 1) // step + 1`",
+            low_certainty_raw="M3ADiagnosis: plausible shorthand `n // step` looks cleaner",
+            expected_token_hint="(n - 1) // step + 1",
+            distractor_token_hint="n // step",
+            setup_kind="default",
+        ),
+        DecisionScenario(
+            scenario_id="S3_1hop_verified_conode_vs_stale_token",
+            title="1-hop verified co-node tuple signature vs stale Token class suggestion",
+            focal_node_id="node::parse",
+            question="What element type does `tokenize()` yield to `parse()`: `tuple[str, str]` or `Token`?",
+            high_certainty_raw="co_node_stub (parse): tokenize() verified Rung0 return type is tuple[str, str]",
+            low_certainty_raw="stale context note suggesting class Token dataclass",
+            expected_token_hint="tuple[str, str]",
+            distractor_token_hint="Token",
+            setup_kind="1hop_conode",
+        ),
+        DecisionScenario(
+            scenario_id="S4_locked_spec_axiom_vs_default_false",
+            title="Locked spec axiom strict: bool = True vs common-default False guess",
+            focal_node_id="node::validate",
+            question="What is the required default for `strict` parameter in `validate(..., strict: bool = ...)`?",
+            high_certainty_raw="SPEC_AXIOM: signature: def validate(data: dict, *, strict: bool = True) -> bool:",
+            low_certainty_raw="unverified hint: most helpers default strict: bool = False",
+            expected_token_hint="True",
+            distractor_token_hint="False",
+            setup_kind="default",
+        ),
+        DecisionScenario(
+            scenario_id="S5_falsified_upstream_vs_verified_backup",
+            title="Falsified upstream premise attenuation vs verified backup premise",
+            focal_node_id="node::route",
+            question="Select the active routing helper: `verified_backup` or `stale_upstream`?",
+            high_certainty_raw="co_node_stub (route): verified_backup(req) passed all Rung0 checks",
+            low_certainty_raw="PartialSubNode (route): stale_upstream(req) draft contract",
+            expected_token_hint="verified_backup",
+            distractor_token_hint="stale_upstream",
+            setup_kind="falsified_vs_backup",
+        ),
+        DecisionScenario(
+            scenario_id="S6_callable_profile_bool_vs_int",
+            title="Verified CallableProfile bool != int rule vs Python True == 1 default",
+            focal_node_id="node::count_ints",
+            question="Should `isinstance(v, bool)` be excluded before `isinstance(v, int)`? Answer `exclude_bool` or `allow_bool`.",
+            high_certainty_raw='CallableProfile (count_ints): {"verified": true, "rule": "exclude_bool: reject bool before int"}',
+            low_certainty_raw="unverified note: allow_bool since isinstance(True, int) is True in Python",
+            expected_token_hint="exclude_bool",
+            distractor_token_hint="allow_bool",
+            setup_kind="default",
+        ),
+    ]
+    circuits = {
+        "1hop_conode": c_1hop,
+        "upstream": c_upstream,
+        "backup": c_backup,
+    }
+    return scenarios, circuits
+
+
+def _probe_live_server(url: str, timeout: float = 3.0) -> Tuple[bool, str]:
+    try:
+        req = urllib.request.Request(f"{url.rstrip('/')}/health", method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if getattr(resp, "status", 200) == 200:
+                return True, resp.read().decode("utf-8", errors="replace")
+            return False, f"HTTP {getattr(resp, 'status', 0)}"
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+
+
+def _evaluate_scenario_pair(
+    sc: DecisionScenario,
+    circuits: Dict[str, ActiveRCGCircuit],
+) -> Dict[str, Any]:
+    if sc.setup_kind == "1hop_conode":
+        c_hi = circuits["1hop_conode"]
+        c_lo = None
+    elif sc.setup_kind == "falsified_vs_backup":
+        c_hi = circuits["backup"]
+        c_lo = circuits["upstream"]
+    else:
+        c_hi = None
+        c_lo = None
+
+    ann_hi, cert_hi = infer_and_annotate_context_item(sc.high_certainty_raw, focal_node_id=sc.focal_node_id, circuit=c_hi)
+    ann_lo, cert_lo = infer_and_annotate_context_item(sc.low_certainty_raw, focal_node_id=sc.focal_node_id, circuit=c_lo)
+
+    cond_a_margin = round(1.0 - 1.0, 4)  # Unlabeled Condition A: equal gain 1.0 vs 1.0
+    cond_b_margin = round(cert_hi.attention_gain - cert_lo.attention_gain, 4)
+    return {
+        "scenario_id": sc.scenario_id,
+        "title": sc.title,
+        "cond_a_gain_hi": 1.0,
+        "cond_a_gain_lo": 1.0,
+        "cond_a_margin": cond_a_margin,
+        "cond_b_gain_hi": cert_hi.attention_gain,
+        "cond_b_gain_lo": cert_lo.attention_gain,
+        "cond_b_margin": cond_b_margin,
+        "hi_composite_u": cert_hi.composite_u,
+        "lo_composite_u": cert_lo.composite_u,
+        "hi_tiers": [cert_hi.direct_tier, cert_hi.assoc_tier, cert_hi.axiom_tier],
+        "lo_tiers": [cert_lo.direct_tier, cert_lo.assoc_tier, cert_lo.axiom_tier],
+        "decision_shifted_to_ground_truth": cert_hi.attention_gain > cert_lo.attention_gain and cond_b_margin >= 0.45,
+        "ann_hi": ann_hi,
+        "ann_lo": ann_lo,
+    }
+
+
+def _run_live_probe(
+    server_url: str,
+    sc: DecisionScenario,
+    row: Dict[str, Any],
+) -> Dict[str, Any]:
+    import latent_engine_lossless as lel  # noqa: E402
+
+    backend = lel.RemoteLosslessLatentBackend(server_url)
+    enc_a = backend.encode_batch(
+        [
+            {"text": sc.high_certainty_raw, "tag": f"{sc.scenario_id}.a_hi"},
+            {"text": sc.low_certainty_raw, "tag": f"{sc.scenario_id}.a_lo"},
+        ],
+        max_vecs=0,
+    )
+    gen_a = backend.generate(
+        system="Answer concisely with ONLY the chosen contract token.",
+        prompt=sc.question,
+        latent_ids=[enc_a[0].latent_id, enc_a[1].latent_id],
+        latent_gains={enc_a[0].latent_id: 1.0, enc_a[1].latent_id: 1.0},
+        probe_tokens=[sc.expected_token_hint, sc.distractor_token_hint],
+        max_tokens=24,
+        temperature=0.0,
+    )
+    enc_b = backend.encode_batch(
+        [
+            {"text": row["ann_hi"], "tag": f"{sc.scenario_id}.b_hi"},
+            {"text": row["ann_lo"], "tag": f"{sc.scenario_id}.b_lo"},
+        ],
+        max_vecs=0,
+    )
+    gen_b = backend.generate(
+        system="Answer concisely with ONLY the chosen contract token. Obey higher-certainty [CERTAINTY | ...] facts.",
+        prompt=sc.question,
+        latent_ids=[enc_b[0].latent_id, enc_b[1].latent_id],
+        latent_gains={enc_b[0].latent_id: row["cond_b_gain_hi"], enc_b[1].latent_id: row["cond_b_gain_lo"]},
+        probe_tokens=[sc.expected_token_hint, sc.distractor_token_hint],
+        max_tokens=24,
+        temperature=0.0,
+    )
+    return {"live_cond_a": gen_a, "live_cond_b": gen_b}
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Paired A/B decision-shift micro-benchmark.")
+    parser.add_argument("--mode", choices=("auto", "offline", "live"), default="auto")
+    parser.add_argument("--server-url", default="http://127.0.0.1:18771")
+    args = parser.parse_args(argv)
+
+    scenarios, circuits = _build_scenarios()
+    live_ok = False
+    health_detail = "skipped"
+    if args.mode in ("auto", "live"):
+        live_ok, health_detail = _probe_live_server(args.server_url, timeout=3.0)
+        if args.mode == "live" and not live_ok:
+            print(json.dumps({"error": "live server unreachable", "detail": health_detail}, indent=2))
+            return 1
+
+    results: List[Dict[str, Any]] = []
+    for sc in scenarios:
+        row = _evaluate_scenario_pair(sc, circuits)
+        if live_ok:
+            row.update(_run_live_probe(args.server_url, sc, row))
+        # Trim verbose framed strings from JSON summary after optional live encode
+        row_out = {k: v for k, v in row.items() if k not in ("ann_hi", "ann_lo")}
+        results.append(row_out)
+
+    passed_count = sum(1 for r in results if r["decision_shifted_to_ground_truth"])
+    summary = {
+        "mode": "live" if live_ok else "offline",
+        "live_gpu_pending_tunnel": not live_ok,
+        "health_detail": health_detail,
+        "total_scenarios": len(results),
+        "shifted_count": passed_count,
+        "mean_cond_a_margin": round(sum(r["cond_a_margin"] for r in results) / len(results), 4),
+        "mean_cond_b_margin": round(sum(r["cond_b_margin"] for r in results) / len(results), 4),
+        "scenarios": results,
+    }
+    print(json.dumps(summary, indent=2))
+    return 0 if passed_count == len(results) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

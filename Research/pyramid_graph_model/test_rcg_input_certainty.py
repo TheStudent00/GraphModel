@@ -1,0 +1,352 @@
+"""Unit and integration test suite for 3-Axis Mechanical Input Certainty (`rcg_input_certainty.py`)."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any, Dict, List
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
+_DEFAULT_DEPS = Path(
+    os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
+    or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR), str(_DEFAULT_DEPS)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import latent_engine_lossless as lel  # noqa: E402
+import rcg_epistemic_engine as rcg_ee  # noqa: E402
+from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # noqa: E402
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid  # noqa: E402
+from Research.pyramid_graph_model.per_node_lab_verifier import PerNodeLabVerifier  # noqa: E402
+from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
+    MultiAxisInputCertainty,
+    compute_direct_empirical_axis,
+    compute_directional_association_axis,
+    compute_external_axiom_axis,
+    evaluate_multi_axis_input_certainty,
+    format_certainty_annotated_statement,
+    infer_and_annotate_context_item,
+    strip_certainty_header,
+)
+from Research.pyramid_graph_model.two_rcg_bridge import (  # noqa: E402
+    PlanPlanNodeSpec,
+    TwoRCGBridge,
+)
+
+
+class _FakeM4LabToolset:
+    """Minimal deterministic M4 lab toolset for PerNodeLabVerifier integration tests."""
+
+    def evaluate_and_enrich(
+        self,
+        code: str,
+        *,
+        base_tool_hook: Any,
+        required_symbols: List[str],
+        cycle_idx: int,
+        target_symbols: List[str],
+        worked_examples_by_symbol: Any = None,
+    ) -> tuple[bool, str, Dict[str, Any]]:
+        del required_symbols, target_symbols, worked_examples_by_symbol
+        ok, report = base_tool_hook(code, [])
+        return ok, report, {"mechanical_runs": [{"cycle": cycle_idx, "callable_profiles": [], "negative_constraints": []}]}
+
+    def revise_beliefs(self, atoms: List[Any]) -> Dict[str, Any]:
+        return {"selected": [getattr(a, "belief_id", "") for a in atoms]}
+
+
+class RCGInputCertaintyTests(unittest.TestCase):
+    """Verify deterministic 3-axis input certainty computation and pipeline wiring."""
+
+    def test_01_direct_empirical_axis_tiers(self) -> None:
+        self.assertEqual(compute_direct_empirical_axis("lab_counterexample"), (1.00, "PROVEN_OBSERVATION"))
+        self.assertEqual(compute_direct_empirical_axis("failure_witness"), (1.00, "PROVEN_OBSERVATION"))
+        self.assertEqual(compute_direct_empirical_axis("solver_refutation"), (1.00, "SOLVER_REFUTED"))
+        self.assertEqual(compute_direct_empirical_axis("trimmed_tree_refutation"), (1.00, "SOLVER_REFUTED"))
+        self.assertEqual(compute_direct_empirical_axis("solver_proven_solution"), (1.00, "PROVEN_OBSERVATION"))
+        self.assertEqual(
+            compute_direct_empirical_axis("callable_profile", passed_checks=4, total_checks=4),
+            (0.96, "PROVEN_OBSERVATION"),
+        )
+        partial_u, partial_tier = compute_direct_empirical_axis("callable_profile", passed_checks=2, total_checks=4)
+        self.assertEqual(partial_tier, "TESTED_PARTIAL")
+        self.assertAlmostEqual(partial_u, 0.5, places=4)
+        self.assertEqual(compute_direct_empirical_axis("negative_constraint"), (0.92, "SOLVER_REFUTED"))
+        self.assertEqual(compute_direct_empirical_axis("m3a_diagnosis"), (0.30, "UNVERIFIED_HYPOTHESIS"))
+        self.assertEqual(compute_direct_empirical_axis("unverified_context"), (0.28, "UNVERIFIED_HYPOTHESIS"))
+
+    def test_02_directional_association_axis_1hop_2hop_and_falsified(self) -> None:
+        circuit = ActiveRCGCircuit()
+        circuit.register_node("focal", designation="node", certainty=0.5, status="pending")
+        circuit.register_node("co_solved", designation="co_node", certainty=0.96, status="solved", metadata={"verified_rung0": True})
+        circuit.register_node("mid", designation="node", certainty=0.55, status="pending")
+        circuit.register_node("two_hop_solved", designation="node", certainty=0.95, status="solved")
+
+        circuit.add_edge("focal", "co_solved", "co_node_of")
+        u1, t1 = compute_directional_association_axis(circuit, "focal")
+        self.assertEqual(t1, "1-HOP_VERIFIED_PREMISE")
+        self.assertGreaterEqual(u1, 0.85)
+
+        # 2-hop test without 1-hop solved neighbor
+        circuit2 = ActiveRCGCircuit()
+        circuit2.register_node("focal", designation="node", certainty=0.5, status="pending")
+        circuit2.register_node("mid", designation="node", certainty=0.55, status="pending")
+        circuit2.register_node("two_hop_solved", designation="node", certainty=0.95, status="solved")
+        circuit2.add_edge("focal", "mid", "calls")
+        circuit2.add_edge("mid", "two_hop_solved", "sub_node_of")
+        u2, t2 = compute_directional_association_axis(circuit2, "focal")
+        self.assertEqual(t2, "2-HOP_ANCHORED")
+        self.assertLess(u2, u1)
+        self.assertAlmostEqual(u2, round(0.95 * (0.82 ** 2), 4), places=4)
+
+        # Falsified upstream drops sharply
+        circuit2.register_node("bad_upstream", designation="node", certainty=0.2, status="falsified")
+        circuit2.add_edge("bad_upstream", "focal", "falsifies")
+        uf, tf = compute_directional_association_axis(circuit2, "focal")
+        self.assertEqual(tf, "FALSIFIED_UPSTREAM")
+        self.assertLessEqual(uf, 0.20)
+
+        # Isolated unanchored
+        u_iso, t_iso = compute_directional_association_axis(None, "focal")
+        self.assertEqual((u_iso, t_iso), (0.20, "ISOLATED_UNANCHORED"))
+
+    def test_03_external_axiom_axis_and_gain_separation(self) -> None:
+        self.assertEqual(compute_external_axiom_axis("spec_axiom"), (1.00, "LOCKED_SPEC_AXIOM"))
+        self.assertEqual(compute_external_axiom_axis("solver_proven_solution"), (1.00, "PROVABLE_SOLVER_SOLUTION"))
+        self.assertEqual(compute_external_axiom_axis("stdlib_fact"), (0.98, "VERIFIED_STDLIB_FACT"))
+        self.assertEqual(compute_external_axiom_axis("m3a_diagnosis"), (0.00, "NONE"))
+
+        circuit = ActiveRCGCircuit()
+        circuit.register_node("focal", designation="node", certainty=0.5, status="pending")
+        circuit.register_node("co_ok", designation="co_node", certainty=0.96, status="solved", metadata={"verified_rung0": True})
+        circuit.add_edge("focal", "co_ok", "co_node_of")
+
+        c_lab = evaluate_multi_axis_input_certainty("lab_counterexample", focal_node_id="focal", circuit=circuit)
+        c_ref = evaluate_multi_axis_input_certainty("solver_refutation", focal_node_id="focal", circuit=circuit)
+        c_ax = evaluate_multi_axis_input_certainty("spec_axiom", focal_node_id="focal", circuit=circuit)
+        c_co = evaluate_multi_axis_input_certainty("conode_contract", focal_node_id="focal", circuit=circuit)
+        c_diag = evaluate_multi_axis_input_certainty("m3a_diagnosis", focal_node_id="focal", circuit=circuit)
+
+        self.assertGreaterEqual(c_lab.attention_gain, 1.95)
+        self.assertGreaterEqual(c_ref.attention_gain, 1.95)
+        self.assertGreaterEqual(c_ax.attention_gain, 1.95)
+        self.assertGreaterEqual(c_co.attention_gain, 1.35)
+        self.assertLessEqual(c_co.attention_gain, 1.75)
+        self.assertLessEqual(c_diag.attention_gain, 0.48)
+        self.assertGreater(c_lab.attention_gain, c_co.attention_gain)
+        self.assertGreater(c_co.attention_gain, c_diag.attention_gain)
+
+    def test_04_zero_double_wrapping_strip_roundtrip_and_lexical_purity(self) -> None:
+        raw = "ConcreteLabAssertionFailure: clamp(5, 0, 5) returned 0, expected 5"
+        ann1, cert1 = infer_and_annotate_context_item(raw, focal_node_id="node::clamp")
+        ann2, cert2 = infer_and_annotate_context_item(ann1, focal_node_id="node::clamp")
+        self.assertEqual(ann1, ann2)
+        self.assertEqual(ann1.count("[CERTAINTY |"), 1)
+        self.assertEqual(strip_certainty_header(ann1), raw)
+        self.assertEqual(cert1.direct_tier, "PROVEN_OBSERVATION")
+        self.assertEqual(cert2.direct_u, cert1.direct_u)
+        rcg_ee.assert_lexical_purity(ann1, context_label="test_04_header")
+
+        # Also verify format_certainty_annotated_statement strips prior header
+        re_wrapped = format_certainty_annotated_statement(ann1, cert1)
+        self.assertEqual(re_wrapped, ann1)
+
+    def test_05_two_rcg_bridge_annotation_and_context_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bridge = TwoRCGBridge(Path(tmpdir) / "arch", Path(tmpdir) / "vault")
+            backend = lel.MockLosslessLatentBackend()
+            spec = PlanPlanNodeSpec(
+                node_id="node::is_valid",
+                name="is_valid",
+                designation="node",
+                level=1,
+                super_node_id="super::root",
+                contract_signature="def is_valid(x: int) -> bool:",
+                definition="Return True iff x > 0.",
+                verified_rung0=True,
+                certainty_u=0.98,
+            )
+            root = PlanPlanNodeSpec(
+                node_id="super::root",
+                name="root",
+                designation="super_node",
+                level=0,
+                super_node_id=None,
+                sub_node_ids=["node::is_valid"],
+                in_file=False,
+            )
+            bridge.write_rcg1_planplan_tree([root, spec])
+            bridge.encode_node_to_rcg2(root, backend)
+            bridge.encode_node_to_rcg2(spec, backend)
+
+            ann, cert = bridge.annotate_rcg_statement("M3ADiagnosis: guess x >= 0", "node::is_valid")
+            self.assertIn("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)", ann)
+            self.assertLessEqual(cert.attention_gain, 0.48)
+
+            ctx = bridge.build_active_rcg2_context(["node::is_valid"], backend)
+            self.assertFalse(ctx["prose_leaked"])
+            self.assertEqual(len(ctx["headers"]), 1)
+            self.assertIn("multi_axis_certainty", ctx["headers"][0])
+            self.assertEqual(ctx["headers"][0]["multi_axis_certainty"]["direct_tier"], "PROVEN_OBSERVATION")
+
+    def test_06_m3b_sections_synthesize_and_focal_3d_integration(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bridge = TwoRCGBridge(Path(tmpdir) / "arch", Path(tmpdir) / "vault")
+            backend = lel.MockLosslessLatentBackend()
+            node = PlanPlanNodeSpec(
+                node_id="node::in_range",
+                name="in_range",
+                designation="node",
+                level=1,
+                super_node_id=None,
+                contract_signature="def in_range(val: int, lo: int, hi: int) -> bool:",
+                definition="Return True iff lo <= val <= hi.",
+                certainty_u=0.65,
+            )
+            bridge.circuit.register_node("node::in_range", designation="node", certainty=0.5)
+            bridge.circuit.register_node(
+                "node::helper", designation="co_node", certainty=0.96, status="solved", metadata={"verified_rung0": True}
+            )
+            bridge.circuit.add_edge("node::in_range", "node::helper", "co_node_of")
+
+            m3b = M3BTodoDepthPyramid()
+            _, sections = m3b.build_candidate_context_sections(
+                node,
+                bridge,
+                extra_context_sections=["SPEC_AXIOM: bounds are inclusive (lo <= val <= hi)"],
+                one_hop_conode_stubs=["def helper(x: int) -> int: ..."],
+                failure_witnesses=["in_range(5, 0, 5) returned False, expected True"],
+            )
+            self.assertTrue(any("DIRECT=1.00 (PROVEN_OBSERVATION)" in s and "FailureWitness" in s for s in sections))
+            self.assertTrue(any("AXIOM=1.00 (LOCKED_SPEC_AXIOM)" in s for s in sections))
+            self.assertTrue(any("ASSOC=0.85 (1-HOP_VERIFIED_PREMISE)" in s or "1-HOP_VERIFIED_PREMISE" in s for s in sections))
+
+            # Verify synthesize_node respects strip_certainty_header for spec_ctx_items
+            syn = m3b.synthesize_node(
+                node,
+                backend,
+                bridge,
+                extra_context_sections=["SPEC_AXIOM: bounds are inclusive (lo <= val <= hi)"],
+                failure_witnesses=["in_range(5, 0, 5) returned False, expected True"],
+            )
+            self.assertIsNotNone(syn.code)
+
+            # Verify run_focal_line_3d_debug_pyramid orders DIRECT=1.00 before DIRECT=0.30 M3ADiagnosis
+            observed_evidence: List[List[str]] = []
+
+            def _hook(**kwargs: Any) -> str:
+                observed_evidence.append(list(kwargs["evidence_items"]))
+                if "<" in kwargs["line_src"] and "lo" in kwargs["line_src"]:
+                    return "REPLACE_LINE: return lo <= val <= hi"
+                return "NO_OP"
+
+            buggy = "def in_range(val: int, lo: int, hi: int) -> bool:\n    return lo < val < hi\n"
+            res = m3b.run_focal_line_3d_debug_pyramid(
+                node,
+                buggy,
+                [
+                    "M3ADiagnosis: maybe check hi - 1",
+                    "ConcreteLabAssertionFailure: in_range(5, 0, 5) returned False expected True",
+                ],
+                backend,
+                bridge,
+                line_delta_hook=_hook,
+            )
+            self.assertTrue(observed_evidence)
+            first_ev = observed_evidence[0]
+            self.assertIn("DIRECT=1.00 (PROVEN_OBSERVATION)", first_ev[0])
+            self.assertIn("ConcreteLabAssertionFailure", first_ev[0])
+            self.assertIn("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)", first_ev[-1])
+            self.assertIn("M3ADiagnosis", first_ev[-1])
+            self.assertIn("lo <= val <= hi", res.repaired_code)
+
+    def test_07_per_node_lab_verifier_separates_lab_mismatch_and_m3a_diagnosis(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bridge = TwoRCGBridge(Path(tmpdir) / "arch", Path(tmpdir) / "vault")
+            backend = lel.MockLosslessLatentBackend()
+            node = PlanPlanNodeSpec(
+                node_id="node::clamp_hi",
+                name="clamp_hi",
+                designation="node",
+                level=1,
+                super_node_id=None,
+                contract_signature="def clamp_hi(x: int, hi: int) -> int:",
+                definition="Return x if x <= hi else hi.",
+                certainty_u=0.5,
+            )
+            captured_ev: List[List[str]] = []
+
+            class _SpyM3B(M3BTodoDepthPyramid):
+                def synthesize_node(self, *args: Any, **kwargs: Any) -> Any:
+                    res = super().synthesize_node(*args, **kwargs)
+                    res.code = "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else hi\n"
+                    return res
+
+                def run_focal_line_3d_debug_pyramid(self, n: Any, buggy: str, ev_items: Any, *args: Any, **kwargs: Any) -> Any:
+                    captured_ev.append(list(ev_items))
+                    res = super().run_focal_line_3d_debug_pyramid(
+                        n,
+                        buggy,
+                        ev_items,
+                        *args,
+                        line_delta_hook=lambda **kw: (
+                            "REPLACE_LINE: return x if x <= hi else hi" if "<" in kw["line_src"] else "NO_OP"
+                        ),
+                        **kwargs,
+                    )
+                    return res
+
+            class _FakeM3A:
+                def diagnose_node_failure_pyramid(self, **kwargs: Any) -> Any:
+                    class _Diag:
+                        round_idx = kwargs["round_idx"]
+                        root_cause = "guessed wrong operator"
+                        co_node_contract_alignment = "aligned"
+                        negative_constraint_id = "neg::diag::clamp_hi::1"
+                        requires_structural_resplit = False
+                    return _Diag()
+
+            def _checks(code_str: str) -> tuple[bool, str]:
+                ns: Dict[str, Any] = {}
+                exec(code_str, ns, ns)
+                fn = ns["clamp_hi"]
+                if fn(5, 5) != 5:
+                    return False, "AssertionError: clamp_hi(5, 5) != 5"
+                return True, "PASS 1/1"
+
+            verifier = PerNodeLabVerifier()
+            out = verifier.verify_and_repair_node(
+                node,
+                "def clamp_hi(x: int, hi: int) -> int:\n    return x if x < hi else hi\n",
+                _checks,
+                backend,
+                bridge,
+                _FakeM4LabToolset(),
+                _FakeM3A(),
+                _SpyM3B(),
+                max_repair_rounds=2,
+            )
+            self.assertTrue(out.passed)
+            self.assertTrue(captured_ev)
+            ev = captured_ev[0]
+            # ConcreteLabAssertionFailure must carry DIRECT=1.00 and precede M3ADiagnosis DIRECT=0.30
+            self.assertIn("DIRECT=1.00 (PROVEN_OBSERVATION)", ev[0])
+            self.assertIn("ConcreteLabAssertionFailure", ev[0])
+            diag_items = [s for s in ev if "M3ADiagnosis" in s]
+            self.assertTrue(diag_items)
+            self.assertTrue(all("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)" in s for s in diag_items))
+            # LabMismatch NegativeConstraint should NOT contain M3ADiagnosis text
+            lab_ncs = [s for s in ev if "NegativeConstraint: LabMismatch:" in s]
+            self.assertTrue(lab_ncs)
+            self.assertFalse(any("guessed wrong operator" in s for s in lab_ncs))
+
+
+if __name__ == "__main__":
+    unittest.main()
