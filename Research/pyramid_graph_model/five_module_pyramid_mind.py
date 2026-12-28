@@ -807,28 +807,45 @@ class FiveModulePyramidMind:
                 grounding_latent_ids=grounding_latent_ids,
                 extra_forbidden_symbols=all_other_syms,
             )
-            if (
-                len((syn_res.code or "").strip().splitlines()) > self.verifier.max_isolated_lines
-                and target_n.in_file
-                and target_n.kind != "exception"
-                and not target_n.name.endswith(("Error", "Exception"))
-                and len(target_n.sub_node_ids) == 0
-                and target_nid not in resplit_done_nids
-            ):
-                return NodeVerificationOutcome(
-                    node_id=target_nid,
-                    symbol_name=target_n.name,
-                    passed=False,
-                    code="\n".join((syn_res.code or "").strip().splitlines()[: self.verifier.max_isolated_lines]) + "\n",
-                    repair_rounds_used=0,
-                    resplit_requested=True,
-                    report=f"Oversized leaf synthesis ({len((syn_res.code or '').strip().splitlines())} > {self.verifier.max_isolated_lines} lines); requesting M3A sub-pyramid resplit.",
-                    certainty_u=0.25,
+            syn_code_clean = (syn_res.code or "").strip()
+            if len(syn_code_clean.splitlines()) > self.verifier.max_isolated_lines:
+                try:
+                    compact_syn = ast.unparse(ast.parse(syn_code_clean)).strip()
+                    if len(compact_syn.splitlines()) <= self.verifier.max_isolated_lines:
+                        syn_code_clean = compact_syn
+                except Exception:
+                    pass
+            if len(syn_code_clean.splitlines()) > self.verifier.max_isolated_lines:
+                can_resplit = (
+                    target_n.in_file
+                    and target_n.kind != "exception"
+                    and not target_n.name.endswith(("Error", "Exception"))
+                    and len(target_n.sub_node_ids) == 0
+                    and target_nid not in resplit_done_nids
                 )
+                stub_fallback = (
+                    f"{target_n.signature or f'def {target_n.name}(*args, **kwargs):'}\n"
+                    f"    \"\"\"ToDo: keep {target_n.name} concise (<={self.verifier.max_isolated_lines} lines) delegating to sub_nodes\"\"\"\n"
+                )
+                if can_resplit:
+                    out_over = NodeVerificationOutcome(
+                        node_id=target_nid,
+                        symbol_name=target_n.name,
+                        passed=False,
+                        code=stub_fallback,
+                        repair_rounds_used=0,
+                        resplit_requested=True,
+                        report=f"Oversized leaf synthesis ({len(syn_code_clean.splitlines())} > {self.verifier.max_isolated_lines} lines); requesting M3A sub-pyramid resplit.",
+                        certainty_u=0.25,
+                    )
+                    node_outcomes[target_nid] = out_over
+                    verified_code_by_id[target_nid] = out_over.code
+                    return out_over
+                syn_code_clean = stub_fallback.strip()
             check_fn = _resolve_check_fn(target_n, target_nid)
             out = self.verifier.verify_and_repair_node(
                 target_n,
-                syn_res.code,
+                syn_code_clean,
                 deps_code,
                 check_fn,
                 backend=self.backend,
