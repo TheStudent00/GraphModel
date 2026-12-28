@@ -130,7 +130,19 @@ def _assemble_bottom_up_code(
             continue
         seen_defs.update(blk_defs)
         kept_blocks.append(blk)
-    return ("\n\n".join(kept_blocks).strip() + "\n") if kept_blocks else ""
+    if not kept_blocks:
+        return ""
+    joined = "\n\n".join(kept_blocks).strip()
+    future_lines: List[str] = []
+    body_lines: List[str] = []
+    for ln in joined.splitlines():
+        st = ln.strip()
+        if st.startswith("from __future__ import "):
+            if st not in future_lines:
+                future_lines.append(st)
+        else:
+            body_lines.append(ln)
+    return "\n".join(future_lines + body_lines).strip() + "\n"
 
 
 class M5FinalDeliveryModule:

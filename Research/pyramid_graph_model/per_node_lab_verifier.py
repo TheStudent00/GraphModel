@@ -244,11 +244,22 @@ class PerNodeLabVerifier:
                 raise ValueError(
                     f"Node {node.name} exceeded isolated line budget ({self.max_isolated_lines})"
                 )
-            eval_code = (
+            raw_eval = (
                 f"{assembled_deps_code.rstrip()}\n\n{current_node_code}"
                 if str(assembled_deps_code or "").strip()
                 else current_node_code
             )
+            # Hoist any `from __future__ import ...` lines to the top so block concatenation never triggers SyntaxError.
+            eval_lines = raw_eval.splitlines()
+            future_lines: List[str] = []
+            body_lines: List[str] = []
+            for _ln in eval_lines:
+                if _ln.strip().startswith("from __future__ import "):
+                    if _ln.strip() not in future_lines:
+                        future_lines.append(_ln.strip())
+                else:
+                    body_lines.append(_ln)
+            eval_code = ("\n".join(future_lines + body_lines).strip() + "\n") if (future_lines or body_lines) else ""
 
             def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
                 return _invoke_node_checks(node_checks_fn, eval_code, current_node_code)

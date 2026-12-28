@@ -312,8 +312,8 @@ def _extract_defined_names(code_str: str) -> Set[str]:
 
 
 def _prune_redefined_dependencies(code_str: str, target_name: str, forbidden_defs: Set[str]) -> str:
-    """Strip duplicate top-level def/class blocks for already-verified dependencies, preserving imports and target."""
-    if not code_str.strip() or not forbidden_defs:
+    """Strip `from __future__` imports and duplicate top-level def/class blocks for verified dependencies."""
+    if not code_str.strip():
         return code_str
     try:
         tree = ast.parse(code_str)
@@ -322,8 +322,12 @@ def _prune_redefined_dependencies(code_str: str, target_name: str, forbidden_def
 
     drop_ranges: List[Tuple[int, int]] = []
     for stmt in tree.body:
+        if isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+            drop_ranges.append((int(stmt.lineno), int(getattr(stmt, "end_lineno", stmt.lineno))))
+            continue
         if (
-            isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            forbidden_defs
+            and isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
             and stmt.name in forbidden_defs
             and stmt.name != target_name
         ):
@@ -571,13 +575,14 @@ class M3BTodoDepthPyramid:
         if is_exc_node:
             role_guidance = (
                 f"Target is an exception class. Emit ONLY `class {node.name}(ValueError): pass` "
-                "(<= 4 lines, zero ToDo needed)."
+                "(<= 3 lines, no `from __future__` imports, zero ToDo needed)."
             )
         else:
             role_guidance = (
                 f"Emit ONLY the single target `{node.name}` (15-45 lines max; include only needed stdlib "
-                "imports such as `from typing import Any, Dict, List, Optional, Tuple`; NEVER re-define "
-                "already-verified sub_nodes or co-node stubs — CALL them directly by their exact signatures!)."
+                "typing imports, NEVER `from __future__ import ...`; implement full working logic directly "
+                "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` contracts for branches — NEVER leave bare `pass` "
+                "or `...` stub bodies, and NEVER re-define already-verified sub_nodes or co-node stubs!)."
             )
         stubs_block = ""
         if one_hop_stubs:
@@ -598,7 +603,7 @@ class M3BTodoDepthPyramid:
             f"{witness_block}"
             f"section_0:\n{section_0}\n"
             f"{role_guidance}\n"
-            "Emit AST-valid Depth-1 Python (using triple-quoted `ToDo:` contracts for complex branches if needed)."
+            "Emit AST-valid Python implementing the target completely (or with `\"\"\"ToDo: ...\"\"\"` branch slots, never bare `pass`)."
         )
         if self.code_generator_hook is not None:
             raw_skel = self.code_generator_hook(
@@ -614,8 +619,8 @@ class M3BTodoDepthPyramid:
             gen0 = _call_generate(
                 backend,
                 system=(
-                    "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports), "
-                    "never duplicate already-verified helper definitions."
+                    "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
+                    "never `from __future__` imports and never bare `pass` stubs for functions)."
                 ),
                 latent_ids=cond_ids,
                 prompt=step0_prompt,
@@ -629,6 +634,27 @@ class M3BTodoDepthPyramid:
 
         stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
         current_code = sync_todo_return_placeholders(stripped_skel)
+        if not is_exc_node and self.code_generator_hook is None and not find_open_todo_slots(current_code):
+            try:
+                _t = ast.parse(current_code)
+                for _fn in _t.body:
+                    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and _fn.name == node.name:
+                        _non_doc = [
+                            s for s in _fn.body
+                            if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
+                        ]
+                        if len(_non_doc) == 1 and (
+                            isinstance(_non_doc[0], ast.Pass)
+                            or (isinstance(_non_doc[0], ast.Expr) and isinstance(_non_doc[0].value, ast.Constant) and _non_doc[0].value.value is Ellipsis)
+                        ):
+                            _lines = current_code.splitlines()
+                            _ln = int(_non_doc[0].lineno)
+                            _indent = " " * int(getattr(_non_doc[0], "col_offset", 4))
+                            _lines[_ln - 1] = f'{_indent}"""ToDo: implement {node.name} completely per specification"""'
+                            current_code = "\n".join(_lines) + ("\n" if current_code.endswith("\n") else "")
+                        break
+            except SyntaxError:
+                pass
         downward_slot_lids: List[str] = []
         mechanical_solved_slots: List[str] = []
         rounds_used = 0
