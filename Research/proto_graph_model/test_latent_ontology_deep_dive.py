@@ -87,7 +87,7 @@ class _FakeContinuousLatentBackend:
         assert latent_ids, "Boundary decode must condition on a live latent_id!"
         # Verify ZERO downward prose summaries were passed into the boundary prompt
         assert "concept_description" not in prompt.lower()
-        lid = latent_ids[0]
+        lid = latent_ids[-1]
         node_name = self.store[lid]["node_name"]
         yaml_txt = self.boundary_forms.get(
             node_name,
