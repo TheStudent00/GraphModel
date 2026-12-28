@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- add_one *(in_file: true)* — Required specification symbol add_one (`double_next.add_one`)
-- double_next *(in_file: true)* — Required specification symbol double_next (`double_next.double_next`)
+- add_one — code (module) *(in_file: true)*
+- double_next — code (module) *(in_file: true)*
 
 ## scope
 

@@ -39,7 +39,7 @@ sub_nodes:
 
 - [sparse_subgraph_online_plasticity](node_0_2_0_sparse_subgraph_online_plasticity/CORE_0_2_0_sparse_subgraph_online_plasticity.md) — Localized continuous-learning optimizer ensuring that online updates touch only the `0.1%–2%` of `RCG` nodes and connectors active on the current task, scaling plasticity inversely with verified certainty inertia.
 - [rcg_guided_llm_detangling](node_0_2_1_rcg_guided_llm_detangling/CORE_0_2_1_rcg_guided_llm_detangling.md) — Sequences `RCG`-guided LLM detangling into read-only activation tracing, SVD subspace X-ray decomposition, and shadow-cloned structure alpha blending (`(1 - \alpha) f_orig(x) + \alpha f_detangled(x)`) so dense upper-layer latents factorize cleanly without jumping or invalidating `RCG` translators.
-- [mindseye_consolidation_custodian](node_0_2_2_mindseye_consolidation_custodian/CORE_0_2_2_mindseye_consolidation_custodian.md) — Implements `MindsEye`'s periodic out-of-hot-loop custodianship over continuous weight plasticity and cloned-structure detangling alpha schedules ($\alpha: 0 \to 1$), guaranteeing monotonic retention of settled capabilities and `RCG` translator compatibility.
+- [mindseye_consolidation_custodian](node_0_2_2_mindseye_consolidation_custodian/CORE_0_2_2_mindseye_consolidation_custodian.md) — Implements `MindsEye`'s periodic out-of-hot-loop custodianship and meta-learning over the git-backed self-referential `RCG` (`@rcg/self/mind/*`), evaluating objective `ETA` calibration vs.
 
 ## definition
 
