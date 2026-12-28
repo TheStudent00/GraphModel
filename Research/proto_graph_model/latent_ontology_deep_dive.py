@@ -773,6 +773,12 @@ class OntologyDeepDiver:
                     sn_in_file = True
                 if sn_kind in _NON_LEAF_KINDS and not sn.get("in_file_explicit"):
                     sn_in_file = False
+                # At Level 0, always let non-trivial callable/class/component nodes run their own
+                # zoomed continuous Latent-ese boundary check at Level 1 so complex functions
+                # (parsers, tokenizers, evaluators) decompose into atomic Level-2+ sub_nodes
+                # instead of being prematurely flattened by the root.
+                if level == 0 and sn_kind not in _LEAF_DEFAULT_KINDS:
+                    sn_in_file = False
 
                 child_nd = _visit(
                     node_id=sn_id,
