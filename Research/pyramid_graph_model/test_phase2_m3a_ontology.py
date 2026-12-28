@@ -405,19 +405,22 @@ conode_contracts:
                     data=json.dumps(payload).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(req, timeout=60.0) as r:
+                with urllib.request.urlopen(req, timeout=90.0) as r:
                     return json.loads(r.read().decode("utf-8"))
 
             def encode_batch(self, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-                return self._post("/latent/encode_batch", {"items": items})["results"]
+                res = self._post("/v1/latent/encode_batch", {"items": items})
+                return list(res.get("latents") or res.get("results") or [])
 
             def mix_batch(self, ops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-                return self._post("/latent/mix_batch", {"ops": ops})["results"]
+                res = self._post("/v1/latent/mix_batch", {"ops": ops})
+                return list(res.get("latents") or res.get("results") or [])
 
             def generate(self, **kwargs: Any) -> Dict[str, Any]:
-                return self._post("/latent/generate", kwargs)
+                return self._post("/v1/latent/generate", kwargs)
 
         engine = M3ATwoPassOntologyPyramid(_HttpLatentBackend())
+        plan_sh = Path.home() / "VMs" / "vm_manager" / "mailbox" / "agent_memory_framework" / "plan.sh"
         with tempfile.TemporaryDirectory() as tmp:
             plan_dir = Path(tmp) / "PlanPlan"
             res = engine.run(
@@ -432,6 +435,86 @@ conode_contracts:
             joined = " ".join(names).lower()
             self.assertNotIn("stop_words", joined)
             self.assertNotIn("stemming", joined)
+            if plan_sh.is_file():
+                chk = subprocess.run(
+                    ["bash", str(plan_sh), "check", str(plan_dir), "--strict"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(chk.returncode, 0, f"Live plan.sh check failed:\n{chk.stdout}\n{chk.stderr}")
+
+    def test_6_phase1_lossless_trinity_pyramid_and_two_rcg_interop(self) -> None:
+        """Verify seamless end-to-end interop with Phase 1 LosslessMultiBasisPyramid + TwoRCGBridge."""
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import M1InputAnalysisModule
+        from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
+
+        deps_dir = str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
+        if deps_dir not in sys.path:
+            sys.path.insert(0, deps_dir)
+        import latent_engine_lossless as lel  # type: ignore
+
+        class _ScriptedMockLosslessBackend(lel.MockLosslessLatentBackend):
+            def __init__(self, forms: Dict[str, str]) -> None:
+                super().__init__()
+                self._forms = forms
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
+                if "Pass-2 ontology cleanup" in system:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "merge_groups:\n"
+                            "  - target_name: scan_query_tokens\n"
+                            "    sources: [validate_query_str, trim_query_whitespace, scan_query_tokens]\n"
+                            "    estimated_lines: 32\n"
+                            "conode_contracts:\n"
+                            "  - producer: scan_query_tokens\n"
+                            "    consumer: parse_query\n"
+                            "    shared_type: List[Tuple[str, Any]]\n"
+                            "```"
+                        )
+                    }
+                node_name = "mini_query_dsl"
+                for ln in prompt.splitlines():
+                    if ln.startswith("node_name:"):
+                        node_name = ln.split(":", 1)[1].strip()
+                        break
+                txt = self._forms.get(
+                    node_name,
+                    f"name: {node_name}\nkind: function\nin_file: true\nestimated_lines: 24\nsummary: Leaf {node_name}\nsub_nodes: []\n",
+                )
+                return {"text": f"```yaml\n{txt}\n```"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m1_mod = M1InputAnalysisModule(bridge=bridge, section_size=240, local_depth=1, recurrent_steps=2)
+            be = _ScriptedMockLosslessBackend(_default_forms())
+            m1_out = m1_mod.analyze(TASK2_SPEC, be)
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
+            res = m3a.run(
+                task_name="mini_query_dsl",
+                spec_text=TASK2_SPEC,
+                required_symbols=["QuerySyntaxError", "QueryEvalError", "tokenize_query", "evaluate_query"],
+                m1_pyramid_input=m1_out["pyramid"],
+                planplan_dir=tpath / "PlanPlan",
+            )
+            self.assertEqual(res.stats.internal_prose_handoffs, 0)
+            self.assertEqual(res.stats.debug_cycles_consumed, 0)
+            self.assertGreaterEqual(res.stats.pass2_collapsed_merges, 2)
+            self.assertIn("scan_query_tokens->parse_query", res.conode_alignments)
 
 
 if __name__ == "__main__":

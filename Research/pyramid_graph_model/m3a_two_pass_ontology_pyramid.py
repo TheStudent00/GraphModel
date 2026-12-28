@@ -386,9 +386,24 @@ class M1FallbackPyramid:
     handle_sigs: Dict[str, List[float]] = field(default_factory=dict)
 
 
-def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Invoke latent_backend.mix_batch and assert strict Coconut Latent-ese (`text == ''`)."""
-    res = latent_backend.mix_batch(ops)
+def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]]) -> List[Any]:
+    """Invoke latent_backend.mix_batch (normalizing `inputs` for Colab/Lossless clients) and assert strict Coconut Latent-ese (`text == ''`)."""
+    norm_ops: List[Dict[str, Any]] = []
+    for op in ops:
+        cp = dict(op)
+        if "inputs" not in cp:
+            ordered: List[str] = []
+            anc = str(cp.get("anchor_id") or "").strip()
+            if anc:
+                ordered.append(anc)
+            for cid in (cp.get("context_ids") or []):
+                cs = str(cid or "").strip()
+                if cs and cs not in ordered:
+                    ordered.append(cs)
+            cp["inputs"] = ordered
+        cp.setdefault("max_vecs", 0)
+        norm_ops.append(cp)
+    res = latent_backend.mix_batch(norm_ops)
     for item in res:
         text_val = item.get("text", "") if isinstance(item, dict) else getattr(item, "text", "")
         if str(text_val or "") != "":
@@ -618,8 +633,8 @@ def _normalize_m1_view(
     apex_handle = _extract_handle_id(raw_apex, "m1_apex") if raw_apex is not None else "m1_apex"
     raw_secs = list(_get(m1_pyramid_input, "sections", default=[]) or [])
     raw_sec_handles = list(_get(m1_pyramid_input, "section_handles", "leaf_handles", default=[]) or [])
-    raw_up = list(_get(m1_pyramid_input, "global_up_tiers", default=[]) or [])
-    raw_down = list(_get(m1_pyramid_input, "global_down_tiers", default=[]) or [])
+    raw_up = list(_get(m1_pyramid_input, "global_up_tiers", "global_up_layers", default=[]) or [])
+    raw_down = list(_get(m1_pyramid_input, "global_down_tiers", "global_down_layers", default=[]) or [])
 
     handle_sigs: Dict[str, List[float]] = {}
     if isinstance(m1_pyramid_input, dict) and isinstance(m1_pyramid_input.get("handle_sigs"), dict):
@@ -1089,7 +1104,16 @@ class M3ATwoPassOntologyPyramid:
                     certainty=0.85,
                 )
             )
-        gains = compute_kv_attention_gains(gain_headers)
+        raw_gains = compute_kv_attention_gains(gain_headers)
+        gains: Dict[str, float] = {
+            node.latent_id: float(raw_gains.get(node.node_id, {}).get("gain", 1.0))
+        }
+        for cid in node.co_node_ids:
+            if cid in draft_nodes:
+                cn = draft_nodes[cid]
+                gains[cn.latent_id] = float(raw_gains.get(cn.node_id, {}).get("gain", 1.0))
+        for sh in aligned_handles:
+            gains[sh] = float(raw_gains.get(sh, {}).get("gain", 1.0))
 
         mix_res = _call_mix_batch(
             self.latent_backend,
@@ -1843,7 +1867,13 @@ class M3ATwoPassOntologyPyramid:
         for cid in one_hop_ids:
             if cid in self.rcg_circuit.headers:
                 hdrs.append(self.rcg_circuit.headers[cid])
-        gains = compute_kv_attention_gains(hdrs) if hdrs else {}
+        raw_diag_gains = compute_kv_attention_gains(hdrs) if hdrs else {}
+        gains: Dict[str, float] = {}
+        if failing_node_id in raw_diag_gains and target.latent_id:
+            gains[target.latent_id] = float(raw_diag_gains[failing_node_id].get("gain", 1.0))
+        for cid in one_hop_ids:
+            if cid in raw_diag_gains and cid in self._nodes and self._nodes[cid].latent_id:
+                gains[self._nodes[cid].latent_id] = float(raw_diag_gains[cid].get("gain", 1.0))
 
         mix_res = _call_mix_batch(
             self.latent_backend,
