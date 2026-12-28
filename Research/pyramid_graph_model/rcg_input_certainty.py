@@ -503,8 +503,13 @@ def evaluate_multi_axis_input_certainty(
     if polarity_tier == "HARD_VETO_ONLY" and scope_tier != "LOCAL_CONTRACT_OVERRIDDEN":
         if "do not copy error tokens" not in directive.lower():
             directive = "Mandatory falsification veto -- forbid broken behavior; do not copy error tokens as target structure"
-        if source_kind in ("solver_refutation", "trimmed_tree_refutation", "negative_constraint"):
-            gain = min(gain, 1.45)
+    elif (
+        polarity_tier == "CONSTRUCTIVE_PRESCRIPTION"
+        and axiom_u >= 0.98
+        and scope_tier == "VERIFIED_LOCAL_SCOPE"
+        and coverage_tier in ("EXHAUSTIVE_PROVEN", "VERSION_SPACE_COLLAPSED")
+    ):
+        gain = max(2.45, gain)
     elif polarity_tier == "FALSIFYING_COUNTEREXAMPLE_VETO" and scope_tier != "LOCAL_CONTRACT_OVERRIDDEN":
         if "do not copy error tokens" not in directive.lower():
             directive = f"{directive}; do not copy error tokens as target structure"
