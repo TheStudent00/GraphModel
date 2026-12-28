@@ -1509,12 +1509,6 @@ class M3BTodoDepthPyramid:
                 out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
                 noop_linenos = sorted(noop_linenos + [drop_ln])
                 repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
-                        repaired_code = "\n".join(out_lines) + ("\n" if buggy_code.endswith("\n") else "")
-                        try:
-                            ast.parse(repaired_code)
-                            ast_valid = True
-                        except SyntaxError:
-                            ast_valid = False
 
         return FocalLineDebugResult(
             repaired_code=repaired_code,
