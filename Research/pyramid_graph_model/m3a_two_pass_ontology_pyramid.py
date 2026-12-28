@@ -105,6 +105,57 @@ _NON_LEAF_KINDS = {
     "stage",
 }
 
+_PRIMARY_ENTRYPOINT_PREFIXES = ("evaluate_", "parse_", "compile_", "execute_", "run_", "solve_")
+
+
+def _infer_structural_density(
+    raw_name: str,
+    kind: str,
+    summary: str,
+    signature: str,
+    spec_text: str,
+) -> Tuple[bool, int]:
+    """Infer whether a Level-1 node warrants a dense sub-pyramid from spec complexity cues."""
+    kind_l = str(kind or "").strip().lower()
+    name_s = str(raw_name or "").strip()
+    if kind_l in _LEAF_DEFAULT_KINDS or name_s.endswith(("Error", "Exception")):
+        return False, 4
+    if kind_l in ("exception", "constant", "variable"):
+        return False, 4
+    spec_str = str(spec_text or "")
+    spec_l = spec_str.lower()
+    numbered_rules = len(re.findall(r"(?m)^\s*\d+\.\s+", spec_str))
+    has_tier_cues = (
+        any(
+            kw in spec_l
+            for kw in (
+                "precedence",
+                "short-circuit",
+                "short circuit",
+                "parenthes",
+                "recursive",
+                "state-machine",
+                "state machine",
+                "scheduler",
+                "ast",
+                "parser",
+                "evaluator",
+                "compiler",
+            )
+        )
+        or all(tok in spec_str for tok in ("OR", "AND", "NOT"))
+    )
+    is_primary_entrypoint = name_s.lower().startswith(_PRIMARY_ENTRYPOINT_PREFIXES)
+    is_mentioned = (name_s.lower() in spec_l) or is_primary_entrypoint or (
+        any(tok in f"{summary} {signature}".lower() for tok in ("evaluat", "pars", "compil", "schedul"))
+    )
+    if is_mentioned and (
+        (numbered_rules >= 2 and (is_primary_entrypoint or has_tier_cues))
+        or (has_tier_cues and is_primary_entrypoint)
+    ):
+        return True, 48
+    return False, 24
+
 _PASS1_BOUNDARY_SYS = (
     "You are the M3A Pass-1 PlanPlan ontology seeder conditioned on 48-layer KV "
     "Latent-ese states. Emit ONLY compact YAML (no prose outside YAML, no <think>). "
@@ -749,6 +800,7 @@ class M3ATwoPassOntologyPyramid:
         """Execute Pass 1 (seeding + dense sub-pyramids) and Pass 2 (cleanup + RCG/PlanPlan)."""
         del m4_toolset  # M3A ontology runs purely in M3 without executing M4 solvers
         req_syms = [str(s) for s in (required_symbols or []) if str(s).strip()]
+        self._active_spec_text = str(spec_text or "")
         stats = TwoPassExpansionStats(debug_cycles_consumed=0, internal_prose_handoffs=0)
         m1 = _normalize_m1_view(
             m1_pyramid_input,
@@ -1017,6 +1069,17 @@ class M3ATwoPassOntologyPyramid:
             in_file_flag = bool(entry.get("in_file", False))
             est_lines = int(entry.get("estimated_lines") or (8 if in_file_flag else 28))
             is_dense = bool(entry.get("is_dense", False))
+            inferred_dense, inferred_lines = _infer_structural_density(
+                raw_name,
+                kind,
+                str(entry.get("summary") or ""),
+                str(entry.get("signature") or ""),
+                getattr(self, "_active_spec_text", ""),
+            )
+            if parent_node.level == 0 and inferred_dense and kind not in ("exception", "constant", "variable"):
+                is_dense = True
+                in_file_flag = False
+                est_lines = max(est_lines, inferred_lines, 48)
             if kind in _LEAF_DEFAULT_KINDS and not is_dense:
                 in_file_flag = True
             sig = compute_key_sig64(f"{raw_name}:{kind}:{entry.get('summary', '')}")
@@ -1134,6 +1197,13 @@ class M3ATwoPassOntologyPyramid:
         node.latent_id = branch_lid
 
         stats.external_boundary_decodes += 1
+        sub_prompt_instruction = (
+            f"Decompose {node.name} into 2-4 cohesive in_file: true helper sub_nodes "
+            f"(20-35 lines each, e.g. field/value resolver and recursive expression evaluator helpers) "
+            f"with exact Python def signatures; do NOT set in_file: true on {node.name} itself when is_subpyramid is true!"
+            if is_subpyramid
+            else "Emit YAML with in_file, summary, and sub_nodes."
+        )
         gen = _call_generate(
             self.latent_backend,
             system=_PASS1_BOUNDARY_SYS,
@@ -1141,20 +1211,27 @@ class M3ATwoPassOntologyPyramid:
             prompt=(
                 f"node_name: {node.name}\nnode_kind: {node.kind}\n"
                 f"node_addr: {node.addr}\nlevel: {node.level}\n"
-                "Emit YAML with in_file, summary, and sub_nodes."
+                f"{sub_prompt_instruction}\n"
             ),
             max_tokens=512,
             latent_gains=gains,
         )
         doc = _parse_yaml_doc(str(gen.get("text", "")))
-        if doc.get("in_file") is True and not doc.get("sub_nodes"):
+        if doc.get("in_file") is True and not doc.get("sub_nodes") and not (is_subpyramid and node.level == 1):
             node.in_file = True
             node.is_dense = False
             return []
         raw_subs = doc.get("sub_nodes")
         if not isinstance(raw_subs, list):
             return []
-        return [dict(s) for s in raw_subs if isinstance(s, dict) and s.get("name")]
+        node_name_l = node.name.strip().lower()
+        return [
+            dict(s)
+            for s in raw_subs
+            if isinstance(s, dict)
+            and s.get("name")
+            and str(s.get("name")).strip().lower() != node_name_l
+        ]
 
     def _run_dense_subpyramid(
         self,
@@ -1955,3 +2032,160 @@ class M3ATwoPassOntologyPyramid:
             diagnosis_latent_id=diag_lid,
             negative_constraint_id=neg_id,
         )
+
+    def expand_node_subpyramid_in_place(
+        self,
+        ontology_result: TwoPassOntologyResult,
+        target_node_id: str,
+        diagnosis: Optional[NodeFailureDiagnosis] = None,
+        m1_pyramid_input: Optional[Any] = None,
+        spec_text: str = "",
+        required_symbols: Sequence[str] = (),
+    ) -> List[str]:
+        """Decompose an overloaded leaf `node` in-place via a focused local sub-pyramid."""
+        nodes = ontology_result.nodes
+        target = nodes.get(target_node_id)
+        if target is None or target.kind == "exception" or target.name.endswith(("Error", "Exception")):
+            return []
+
+        target.in_file = False
+        target.is_dense = True
+        m1 = _normalize_m1_view(
+            m1_pyramid_input,
+            self.latent_backend,
+            spec_text or target.summary,
+            recurrent_steps=self.recurrent_steps,
+        )
+        aligned_handles, sec_ids = self._align_m1_sections(target, m1, top_k=3)
+        target.aligned_section_ids = sec_ids
+
+        diag_lid = str(getattr(diagnosis, "diagnosis_latent_id", "") or "").strip()
+        extra_ctx = [target.latent_id] + ([diag_lid] if diag_lid else [])
+        local_up_ops = [
+            {
+                "role": "m3a_resplit_subpyramid_local_up",
+                "instruction": f"resplit_up:{target.addr}:{target.name}:{idx}",
+                "prompt": "[ROLE:UP][BASIS:resplit_subpyramid][TRINITY:state+context+service]",
+                "anchor_id": sh,
+                "context_ids": extra_ctx,
+                "recurrent_steps": self.recurrent_steps,
+            }
+            for idx, sh in enumerate(aligned_handles)
+        ]
+        lup_res = _call_mix_batch(self.latent_backend, local_up_ops)
+        ontology_result.stats.latent_mix_calls += len(local_up_ops)
+        lup_ids = [_extract_handle_id(r, f"resplit_lup_{i}") for i, r in enumerate(lup_res)]
+
+        sub_apex = _call_mix_batch(
+            self.latent_backend,
+            [
+                {
+                    "role": "m3a_resplit_subpyramid_apex",
+                    "instruction": f"resplit_apex:{target.addr}:{target.name}",
+                    "prompt": "[ROLE:UP][ANCHOR:resplit_sub_apex][TRINITY:state+context+service]",
+                    "anchor_id": target.latent_id,
+                    "context_ids": lup_ids + ([diag_lid] if diag_lid else []),
+                    "recurrent_steps": self.recurrent_steps,
+                }
+            ],
+        )[0]
+        ontology_result.stats.latent_mix_calls += 1
+        target.latent_id = _extract_handle_id(sub_apex, target.latent_id)
+
+        ontology_result.stats.external_boundary_decodes += 1
+        gen = _call_generate(
+            self.latent_backend,
+            system=_PASS1_BOUNDARY_SYS,
+            latent_ids=[target.latent_id] + ([diag_lid] if diag_lid else []) + aligned_handles[:2],
+            prompt=(
+                f"node_name: {target.name}\nnode_kind: {target.kind}\n"
+                f"node_addr: {target.addr}\nlevel: {target.level}\n"
+                f"Decompose {target.name} into 2-4 cohesive in_file: true helper sub_nodes "
+                f"(20-35 lines each, e.g. field/value resolver and recursive expression evaluator helpers) "
+                f"with exact Python def signatures; do NOT set in_file: true on {target.name} itself.\n"
+            ),
+            max_tokens=512,
+            ast_grammar_mode=False,
+        )
+        doc = _parse_yaml_doc(str(gen.get("text", "")))
+        raw_subs = doc.get("sub_nodes")
+        if not isinstance(raw_subs, list) or not raw_subs:
+            target.in_file = len(target.sub_node_ids) == 0
+            target.is_dense = False
+            return []
+
+        forbidden_names = {target.name.strip().lower()} | {str(s).strip().lower() for s in required_symbols if str(s).strip()}
+        existing_names = {n.name.strip().lower() for n in nodes.values()}
+        filtered_entries: List[Dict[str, Any]] = []
+        for item in raw_subs:
+            if not isinstance(item, dict) or not item.get("name"):
+                continue
+            cname = str(item["name"]).strip()
+            cname_l = cname.lower()
+            if cname_l in forbidden_names or cname_l in existing_names:
+                continue
+            existing_names.add(cname_l)
+            cp = dict(item)
+            cp["in_file"] = True
+            cp["is_dense"] = False
+            cp["kind"] = str(cp.get("kind") or "function").strip().lower()
+            if cp["kind"] in _NON_LEAF_KINDS:
+                cp["kind"] = "function"
+            filtered_entries.append(cp)
+            if len(filtered_entries) >= 4:
+                break
+
+        if not filtered_entries:
+            target.in_file = len(target.sub_node_ids) == 0
+            target.is_dense = False
+            return []
+
+        prev_spec = getattr(self, "_active_spec_text", "")
+        self._active_spec_text = ""
+        try:
+            added_ids = self._attach_draft_children(
+                parent_node=target,
+                entries=filtered_entries,
+                draft_nodes=nodes,
+                m1=m1,
+                stats=ontology_result.stats,
+                ancestor_keys={(target.name.lower(), target.kind.lower())},
+                allow_dense_zoom=False,
+            )
+        finally:
+            self._active_spec_text = prev_spec
+
+        for cid in added_ids:
+            cnode = nodes[cid]
+            cnode.in_file = True
+            cnode.is_dense = False
+            if cnode.name not in target.dependencies and cid not in target.dependencies:
+                target.dependencies.append(cnode.name)
+
+        self._relink_tree(ontology_result.root_id, nodes)
+        for n in nodes.values():
+            n.in_file = len(n.sub_node_ids) == 0
+            n.is_dense = False
+            n.summary = sanitize_planplan_text(n.summary)
+
+        new_aligns = self._align_conode_contracts(nodes, [], ontology_result.stats)
+        ontology_result.conode_alignments.update(new_aligns)
+        self._register_rcg2(nodes)
+        ontology_result.waves_bottom_up = self._compute_bottom_up_waves(nodes)
+        ontology_result.stats.pass1_dense_subpyramids_spawned += 1
+        ontology_result.stats.final_total_nodes = len(nodes)
+        ontology_result.stats.final_leaf_nodes = sum(1 for n in nodes.values() if n.in_file)
+        ontology_result.stats.final_non_leaf_nodes = (
+            ontology_result.stats.final_total_nodes - ontology_result.stats.final_leaf_nodes
+        )
+        ontology_result.stats.levels_reached = max((n.level for n in nodes.values()), default=0)
+
+        if ontology_result.planplan_dir:
+            core_files, check_files = self._emit_planplan_tree(
+                Path(ontology_result.planplan_dir), ontology_result.root_id, nodes
+            )
+            ontology_result.core_files = core_files
+            ontology_result.check_files = check_files
+
+        self._nodes = nodes
+        return sorted(added_ids, key=lambda cid: (-nodes[cid].level, nodes[cid].addr))

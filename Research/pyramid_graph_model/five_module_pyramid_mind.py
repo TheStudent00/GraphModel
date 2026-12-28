@@ -50,6 +50,8 @@ from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
 from Research.pyramid_graph_model.per_node_lab_verifier import (
     NodeVerificationOutcome,
     PerNodeLabVerifier,
+    _invoke_node_checks,
+    _parse_check_progress,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
 
@@ -305,6 +307,7 @@ class FiveModulePyramidMind:
         node_outcomes: Dict[str, NodeVerificationOutcome] = {}
         verified_code_by_id: Dict[str, str] = {}
         ordered_ids: List[str] = []
+        resplit_done_nids: Set[str] = set()
         monolithic_debug_calls = 0
 
         def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
@@ -319,6 +322,62 @@ class FiveModulePyramidMind:
                         stubs.append(sig_line)
             return stubs
 
+        def _run_node_synth_and_verify(target_nid: str) -> NodeVerificationOutcome:
+            target_n: OntologyNodeSpec = ont_res.nodes[target_nid]
+            deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != target_nid], verified_code_by_id)
+            direct_subs: List[OntologyNodeSpec] = []
+            for cid in target_n.sub_node_ids:
+                if cid in ont_res.nodes:
+                    cnode = ont_res.nodes[cid]
+                    if cid in verified_code_by_id:
+                        c_stubs = _extract_ast_signature_stubs(verified_code_by_id[cid])
+                        if cnode.name in c_stubs:
+                            cnode.signature = c_stubs[cnode.name]
+                    direct_subs.append(cnode)
+            one_hop_stubs = _collect_one_hop_stubs(target_nid)
+            node_examples = examples_map.get(target_n.name)
+            syn_res = self.m3b.synthesize_node(
+                target_n,
+                self.backend,
+                self.bridge,
+                m4_lab_toolset=self.m4_lab,
+                worked_examples=node_examples,
+                direct_sub_nodes=direct_subs,
+                one_hop_stubs=one_hop_stubs,
+                grounding_latent_ids=grounding_latent_ids,
+            )
+            check_fn = checks_map.get(target_n.name)
+            if check_fn is None and (target_n.name == root_name or target_nid == ont_res.root_id):
+                check_fn = root_checks_fn
+            out = self.verifier.verify_and_repair_node(
+                target_n,
+                syn_res.code,
+                deps_code,
+                check_fn,
+                backend=self.backend,
+                bridge=self.bridge,
+                m3a_engine=self.m3a,
+                m3b_engine=self.m3b,
+                m4_lab_toolset=self.m4_lab,
+                worked_examples=node_examples,
+                direct_sub_nodes=direct_subs,
+                one_hop_stubs=one_hop_stubs,
+                grounding_latent_ids=grounding_latent_ids,
+            )
+            node_outcomes[target_nid] = out
+            verified_code_by_id[target_nid] = out.code
+            _emit(
+                f"node_verified:{target_n.name}",
+                {
+                    "node_id": target_nid,
+                    "passed": out.passed,
+                    "repair_rounds_used": out.repair_rounds_used,
+                    "focal_3d_escalations": out.focal_3d_escalations,
+                    "lines": len(out.code.splitlines()),
+                },
+            )
+            return out
+
         for wave in ont_res.waves_bottom_up:
             for nid in wave:
                 node: OntologyNodeSpec = ont_res.nodes[nid]
@@ -332,61 +391,34 @@ class FiveModulePyramidMind:
                     continue
 
                 ordered_ids.append(nid)
-                deps_code = _assemble_bottom_up_code(ordered_ids[:-1], verified_code_by_id)
-                direct_subs: List[OntologyNodeSpec] = []
-                for cid in node.sub_node_ids:
-                    if cid in ont_res.nodes:
-                        cnode = ont_res.nodes[cid]
-                        if cid in verified_code_by_id:
-                            c_stubs = _extract_ast_signature_stubs(verified_code_by_id[cid])
-                            if cnode.name in c_stubs:
-                                cnode.signature = c_stubs[cnode.name]
-                        direct_subs.append(cnode)
-                one_hop_stubs = _collect_one_hop_stubs(nid)
-                node_examples = examples_map.get(node.name)
-
-                syn_res = self.m3b.synthesize_node(
-                    node,
-                    self.backend,
-                    self.bridge,
-                    m4_lab_toolset=self.m4_lab,
-                    worked_examples=node_examples,
-                    direct_sub_nodes=direct_subs,
-                    one_hop_stubs=one_hop_stubs,
-                    grounding_latent_ids=grounding_latent_ids,
-                )
-
-                check_fn = checks_map.get(node.name)
-                if check_fn is None and (node.name == root_name or nid == ont_res.root_id):
-                    check_fn = root_checks_fn
-
-                outcome = self.verifier.verify_and_repair_node(
-                    node,
-                    syn_res.code,
-                    deps_code,
-                    check_fn,
-                    backend=self.backend,
-                    bridge=self.bridge,
-                    m3a_engine=self.m3a,
-                    m3b_engine=self.m3b,
-                    m4_lab_toolset=self.m4_lab,
-                    worked_examples=node_examples,
-                    direct_sub_nodes=direct_subs,
-                    one_hop_stubs=one_hop_stubs,
-                    grounding_latent_ids=grounding_latent_ids,
-                )
-                node_outcomes[nid] = outcome
-                verified_code_by_id[nid] = outcome.code
-                _emit(
-                    f"node_verified:{node.name}",
-                    {
-                        "node_id": nid,
-                        "passed": outcome.passed,
-                        "repair_rounds_used": outcome.repair_rounds_used,
-                        "focal_3d_escalations": outcome.focal_3d_escalations,
-                        "lines": len(outcome.code.splitlines()),
-                    },
-                )
+                outcome = _run_node_synth_and_verify(nid)
+                if (
+                    not outcome.passed
+                    and outcome.resplit_requested
+                    and node.in_file
+                    and len(node.sub_node_ids) == 0
+                    and nid not in resplit_done_nids
+                ):
+                    resplit_done_nids.add(nid)
+                    new_sub_ids = self.m3a.expand_node_subpyramid_in_place(
+                        ont_res,
+                        nid,
+                        m1_pyramid_input=svc_pyr,
+                        spec_text=task_spec,
+                        required_symbols=required_symbols,
+                    )
+                    if new_sub_ids:
+                        ordered_ids.remove(nid)
+                        for sub_id in new_sub_ids:
+                            if sub_id not in ordered_ids:
+                                ordered_ids.append(sub_id)
+                            _run_node_synth_and_verify(sub_id)
+                        ordered_ids.append(nid)
+                        outcome = _run_node_synth_and_verify(nid)
+                        _emit(
+                            f"node_resplit:{node.name}",
+                            {"node_id": nid, "sub_node_ids": list(new_sub_ids), "passed": outcome.passed},
+                        )
 
         assembled_code = _assemble_bottom_up_code(ordered_ids, verified_code_by_id)
 
@@ -400,6 +432,7 @@ class FiveModulePyramidMind:
         # Localized surgical per-node repair loop (<= 3 rounds, strictly isolated 20-40 line nodes).
         if root_checks_fn is not None and not root_verified and ordered_ids:
             repaired_nids_seen: List[str] = []
+            prev_root_progress = _parse_check_progress(root_verified, r_report)
             for loc_round in range(1, 4):
                 cand_names = [ont_res.nodes[x].name for x in ordered_ids]
                 implicated = localize_failing_symbols(
@@ -408,18 +441,38 @@ class FiveModulePyramidMind:
                     candidate_symbols=cand_names,
                     worked_examples_map=examples_map or None,
                 )
+
+                def _traced_exception_frame(sym_name: str, report_txt: str) -> bool:
+                    return (
+                        f"in {sym_name}" in report_txt
+                        or f"{sym_name}(" in report_txt
+                    )
+
+                def _is_eligible_target(cand_nid: str, sym_name: str) -> bool:
+                    prior_out = node_outcomes.get(cand_nid)
+                    if prior_out is not None and prior_out.passed:
+                        return _traced_exception_frame(sym_name, str(r_report or ""))
+                    return True
+
                 target_nid = ""
                 for sym in implicated:
-                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == sym]
+                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == sym and _is_eligible_target(x, sym)]
                     if matched and matched[0] not in repaired_nids_seen:
                         target_nid = matched[0]
                         break
                 if not target_nid and implicated:
-                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == implicated[0]]
+                    matched = [
+                        x for x in ordered_ids
+                        if ont_res.nodes[x].name == implicated[0] and _is_eligible_target(x, implicated[0])
+                    ]
                     if matched:
                         target_nid = matched[0]
                 if not target_nid:
-                    target_nid = ordered_ids[-1]
+                    failing_ids = [
+                        x for x in reversed(ordered_ids)
+                        if node_outcomes.get(x) is not None and not node_outcomes[x].passed
+                    ]
+                    target_nid = failing_ids[0] if failing_ids else ordered_ids[-1]
                 repaired_nids_seen.append(target_nid)
 
                 target_node = ont_res.nodes[target_nid]
@@ -458,11 +511,27 @@ class FiveModulePyramidMind:
                     loc_outcome.repair_rounds_used += prior.repair_rounds_used
                     loc_outcome.focal_3d_escalations += prior.focal_3d_escalations
                     loc_outcome.copy_inertia_strikes += prior.copy_inertia_strikes
-                node_outcomes[target_nid] = loc_outcome
-                verified_code_by_id[target_nid] = loc_outcome.code
-                assembled_code = _assemble_bottom_up_code(ordered_ids, verified_code_by_id)
-                r_ok, r_report = root_checks_fn(assembled_code)
-                root_verified = bool(r_ok)
+
+                own_check = checks_map.get(target_node.name)
+                own_ok = True
+                if own_check is not None and own_check is not root_checks_fn:
+                    prior_ids = ordered_ids[: ordered_ids.index(target_nid)]
+                    prior_deps = _assemble_bottom_up_code(prior_ids, verified_code_by_id)
+                    own_eval = f"{prior_deps.rstrip()}\n\n{loc_outcome.code}" if prior_deps.strip() else loc_outcome.code
+                    own_ok, _ = _invoke_node_checks(own_check, own_eval, loc_outcome.code)
+
+                cand_assembled = _assemble_bottom_up_code(
+                    ordered_ids, {**verified_code_by_id, target_nid: loc_outcome.code}
+                )
+                cand_r_ok, cand_r_report = root_checks_fn(cand_assembled)
+                cand_root_progress = _parse_check_progress(bool(cand_r_ok), cand_r_report)
+                if own_ok and (cand_r_ok or cand_root_progress >= prev_root_progress):
+                    node_outcomes[target_nid] = loc_outcome
+                    verified_code_by_id[target_nid] = loc_outcome.code
+                    assembled_code = cand_assembled
+                    r_report = cand_r_report
+                    root_verified = bool(cand_r_ok)
+                    prev_root_progress = cand_root_progress
                 _emit(
                     "root_check",
                     {

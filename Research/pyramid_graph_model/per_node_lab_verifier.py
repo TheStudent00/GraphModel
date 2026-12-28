@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,6 +58,8 @@ from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
     MAX_ISOLATED_NODE_LINES,
     M3BTodoDepthPyramid,
     _extract_defined_names,
+    _find_newly_introduced_unbound_names,
+    is_unimplemented_stub_function,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
 
@@ -84,6 +87,25 @@ class NodeVerificationOutcome:
 def _code_sha(code: str) -> str:
     norm = "\n".join(ln.rstrip() for ln in str(code or "").strip().splitlines())
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
+
+
+def _parse_check_progress(
+    ok: bool,
+    report: str,
+    code_str: str = "",
+    symbol_name: str = "",
+) -> Tuple[int, int, int]:
+    """Rank verification progress `(ok_bit, pass_count, -crash_or_stub_penalty)` monotonically."""
+    rep = str(report or "")
+    m = re.search(r"(\d+)\s*/\s*(\d+)\s*PASS", rep)
+    pass_count = int(m.group(1)) if m else (1 if ok else 0)
+    penalty = 0
+    if any(err in rep for err in ("SyntaxError", "NameError", "TypeError", "IndentationError")):
+        penalty += 1
+    if code_str and symbol_name and not symbol_name.endswith(("Error", "Exception")):
+        if is_unimplemented_stub_function(code_str, symbol_name):
+            penalty += 2
+    return (1 if ok else 0, pass_count, -penalty)
 
 
 def _make_belief_atoms(
@@ -239,28 +261,48 @@ class PerNodeLabVerifier:
         resplit_requested = False
         repair_rounds_used = 0
         last_report = ""
+        extra_known_globals = _extract_defined_names(assembled_deps_code)
+        best_code = current_node_code
+        best_progress: Optional[Tuple[int, int, int]] = None
+
+        def _build_eval_code(isolated: str) -> str:
+            raw_eval = (
+                f"{assembled_deps_code.rstrip()}\n\n{isolated}"
+                if str(assembled_deps_code or "").strip()
+                else isolated
+            )
+            future_lines: List[str] = []
+            body_lines: List[str] = []
+            for _ln in raw_eval.splitlines():
+                if _ln.strip().startswith("from __future__ import "):
+                    if _ln.strip() not in future_lines:
+                        future_lines.append(_ln.strip())
+                else:
+                    body_lines.append(_ln)
+            return ("\n".join(future_lines + body_lines).strip() + "\n") if (future_lines or body_lines) else ""
+
+        def _is_non_regressing_candidate(cand_isolated: str) -> Tuple[bool, Optional[Tuple[int, int, int]]]:
+            if not str(cand_isolated or "").strip():
+                return False, None
+            if len(cand_isolated.splitlines()) > self.max_isolated_lines:
+                return False, None
+            if not is_unimplemented_stub_function(best_code, node.name) and is_unimplemented_stub_function(cand_isolated, node.name):
+                return False, None
+            if _find_newly_introduced_unbound_names(best_code, cand_isolated, extra_known_globals):
+                return False, None
+            cand_eval = _build_eval_code(cand_isolated)
+            cand_ok, cand_rep = _invoke_node_checks(node_checks_fn, cand_eval, cand_isolated)
+            cand_prog = _parse_check_progress(cand_ok, cand_rep, cand_isolated, node.name)
+            if cand_ok or best_progress is None or cand_prog >= best_progress:
+                return True, cand_prog
+            return False, cand_prog
 
         for round_idx in range(max(0, int(max_repair_rounds)) + 1):
             if len(current_node_code.splitlines()) > self.max_isolated_lines:
                 raise ValueError(
                     f"Node {node.name} exceeded isolated line budget ({self.max_isolated_lines})"
                 )
-            raw_eval = (
-                f"{assembled_deps_code.rstrip()}\n\n{current_node_code}"
-                if str(assembled_deps_code or "").strip()
-                else current_node_code
-            )
-            # Hoist any `from __future__ import ...` lines to the top so block concatenation never triggers SyntaxError.
-            eval_lines = raw_eval.splitlines()
-            future_lines: List[str] = []
-            body_lines: List[str] = []
-            for _ln in eval_lines:
-                if _ln.strip().startswith("from __future__ import "):
-                    if _ln.strip() not in future_lines:
-                        future_lines.append(_ln.strip())
-                else:
-                    body_lines.append(_ln)
-            eval_code = ("\n".join(future_lines + body_lines).strip() + "\n") if (future_lines or body_lines) else ""
+            eval_code = _build_eval_code(current_node_code)
 
             def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
                 return _invoke_node_checks(node_checks_fn, eval_code, current_node_code)
@@ -276,6 +318,10 @@ class PerNodeLabVerifier:
                 ),
             )
             last_report = enriched_report
+            cur_prog = _parse_check_progress(ok, enriched_report, current_node_code, node.name)
+            if best_progress is None or ok or cur_prog >= best_progress:
+                best_code = current_node_code
+                best_progress = cur_prog
 
             # Harvest CallableProfile / NegativeConstraint from mechanical runs & circuit headers.
             for mrun in details.get("mechanical_runs") or []:
@@ -426,6 +472,13 @@ class PerNodeLabVerifier:
                     and node.name not in _extract_defined_names(next_code)
                 ):
                     next_code = current_node_code
+                accepted, cand_prog = _is_non_regressing_candidate(next_code)
+                if not accepted:
+                    next_code = best_code
+                else:
+                    best_code = next_code
+                    if cand_prog is not None:
+                        best_progress = cand_prog
                 next_sha = _code_sha(next_code)
                 if next_sha == seen_shas[-1]:
                     copy_inertia_strikes += 1
@@ -444,21 +497,27 @@ class PerNodeLabVerifier:
                     ev_items.append(f"NegativeConstraint: {nc.get('constraint', nc)}")
                 focal_res = m3b_engine.run_focal_line_3d_debug_pyramid(
                     node,
-                    current_node_code,
+                    best_code,
                     ev_items,
                     backend,
                     bridge,
                     grounding_latent_ids=grounding_latent_ids,
+                    extra_known_globals=extra_known_globals,
                 )
                 focal_3d_escalations += 1
-                current_node_code = focal_res.repaired_code
+                accepted_focal, cand_prog = _is_non_regressing_candidate(focal_res.repaired_code)
+                if accepted_focal:
+                    best_code = focal_res.repaired_code
+                    if cand_prog is not None:
+                        best_progress = cand_prog
+                current_node_code = best_code
                 seen_shas.append(_code_sha(current_node_code))
 
         return NodeVerificationOutcome(
             node_id=node.node_id,
             symbol_name=node.name,
             passed=False,
-            code=current_node_code,
+            code=best_code,
             repair_rounds_used=repair_rounds_used,
             focal_3d_escalations=focal_3d_escalations,
             copy_inertia_strikes=copy_inertia_strikes,
