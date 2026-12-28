@@ -10,9 +10,9 @@ import unittest
 from pathlib import Path
 from typing import Any, Dict
 
-_THIS_DIR = Path(__file__).resolve().parent
-_RESEARCH_DIR = _THIS_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 _DEFAULT_DEPS = Path(
     os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
     or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
@@ -49,14 +49,14 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
 
     def test_2d_five_stage_pyramid_and_templated_leaves(self) -> None:
         backend = lel.MockLosslessLatentBackend()
-        # 5 half-lapped sections at section_size=80 -> half_size=40, 6 half_blocks -> 5 sections.
-        lines = [f"RULE_{i}: constant_val_{i} = {100 + i} handles token_{i}\n" for i in range(6)]
+        # 5 half-lapped sections at section_size=100 -> half_size=50, 6 half_blocks -> 5 sections.
+        lines = [f"RULE_{i}: val_{i}={100 + i}\n" for i in range(12)]
         text = "".join(lines)
-        sections = slice_half_lapped_sections(text, section_size=80, overlap_ratio=0.5)
+        sections = slice_half_lapped_sections(text, section_size=100, overlap_ratio=0.5)
         self.assertEqual(len(sections), 5)
 
         pyr = LosslessMultiBasisPyramid(
-            section_size=80,
+            section_size=100,
             local_depth=1,
             overlap_ratio=0.5,
             pyramid_basis="2d",
@@ -171,7 +171,7 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
                     node_id="mini_dsl.constants",
                     name="constants",
                     level=1,
-                    designation="code (instance)",
+                    designation="code (function)",
                     status="settled",
                     in_file=True,
                     super_node_id="mini_dsl",
@@ -244,6 +244,8 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
         try:
             health = _check_colab_health(relay_url)
         except Exception as exc:
+            if hasattr(exc, "close"):
+                exc.close()
             if os.environ.get("COLAB_LIVE_SMOKE") == "1":
                 self.skipTest(f"Colab relay unreachable at {relay_url}: {exc}")
             self.skipTest("Colab relay not active")

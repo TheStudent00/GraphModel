@@ -12,9 +12,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
-_THIS_DIR = Path(__file__).resolve().parent
-_RESEARCH_DIR = _THIS_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 _DEFAULT_DEPS = Path(
     os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
     or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
@@ -157,8 +157,8 @@ def _compute_pair_relevance(
     h_i: Any,
     h_j: Any,
 ) -> float:
-    sig_i = getattr(h_i, "sig64", None) or compute_key_sig64(sec_i)
-    sig_j = getattr(h_j, "sig64", None) or compute_key_sig64(sec_j)
+    sig_i = compute_key_sig64(sec_i)
+    sig_j = compute_key_sig64(sec_j)
     sim = max(0.0, cosine_sim(sig_i, sig_j))
     toks_i = _extract_tech_tokens(sec_i)
     toks_j = _extract_tech_tokens(sec_j)

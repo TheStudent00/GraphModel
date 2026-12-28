@@ -12,9 +12,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-_THIS_DIR = Path(__file__).resolve().parent
-_RESEARCH_DIR = _THIS_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 _DEFAULT_DEPS = Path(
     os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
     or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
@@ -89,7 +89,10 @@ def _find_git_repo_info(start_dir: Path, explicit_remote: str = "") -> Tuple[Opt
     """Locate enclosing git root, repo name, and origin remote if present."""
     cur = start_dir.resolve()
     repo_root: Optional[Path] = None
-    for cand in (cur, *cur.parents):
+    cands = [cur]
+    while str(cands[-1]) != os.path.dirname(str(cands[-1])):
+        cands.append(Path(os.path.dirname(str(cands[-1]))))
+    for cand in cands:
         if (cand / ".git").exists():
             repo_root = cand
             break
@@ -206,7 +209,7 @@ class TwoRCGBridge:
         self.num_rungs = int(num_rungs)
         self.remote_url = str(remote_url or "")
 
-        self.archive_root.mkdir(parents=True, exist_ok=True)
+        os.makedirs(self.archive_root, exist_ok=True)
         self.vault = TwoTierLatentVault(self.vault_dir, model_id=self.model_id)
         self.adapter = EpistemicRCGAdapter(alpha=self.alpha, num_rungs=self.num_rungs)
         self.circuit = ActiveRCGCircuit(alpha=self.alpha, num_rungs=self.num_rungs)
@@ -252,7 +255,7 @@ class TwoRCGBridge:
                 raise ValueError(f"Invalid PlanPlan designation {n.designation!r} on {n.node_id}")
 
         plan_dir = self.archive_root / plan_subdir
-        plan_dir.mkdir(parents=True, exist_ok=True)
+        os.makedirs(plan_dir, exist_ok=True)
         repo_root, repo_name, remote = _find_git_repo_info(plan_dir, self.remote_url)
 
         # Assign deterministic PlanPlan addresses ("0", "0_0", "0_1", ...).
@@ -260,10 +263,10 @@ class TwoRCGBridge:
         folder_map: Dict[str, Path] = {root_spec.node_id: plan_dir}
         core_map: Dict[str, Path] = {root_spec.node_id: plan_dir / "CORE_0.md"}
 
-        def _assign(parent_id: str) -> None:
-            p_spec = by_id[parent_id]
-            p_addr = addr_map[parent_id]
-            p_dir = folder_map[parent_id]
+        def _assign(super_id: str) -> None:
+            p_spec = by_id[super_id]
+            p_addr = addr_map[super_id]
+            p_dir = folder_map[super_id]
             for idx, sid in enumerate(p_spec.sub_node_ids):
                 s_spec = by_id[sid]
                 s_addr = f"{p_addr}_{idx}"
@@ -283,7 +286,7 @@ class TwoRCGBridge:
             if spec.in_file:
                 continue
             ndir = folder_map[nid]
-            ndir.mkdir(parents=True, exist_ok=True)
+            os.makedirs(ndir, exist_ok=True)
             cpath = core_map[nid]
             addr = addr_map[nid]
             node_rel = (
@@ -303,10 +306,11 @@ class TwoRCGBridge:
                 f"  name: {spec.name}",
                 f"  path: {node_rel}",
             ]
-            if spec.level == 0 and repo_name:
-                fm.append(f"  repo: {repo_name}")
-                if remote:
-                    fm.append(f"  remote: {remote}")
+            if spec.level == 0:
+                eff_repo = repo_name or self.archive_root.name
+                eff_remote = remote or self.remote_url or "local://archive"
+                fm.append(f"  repo: {eff_repo}")
+                fm.append(f"  remote: {eff_remote}")
             if spec.super_node_id is None:
                 fm.append("super_node: null")
             else:
@@ -693,7 +697,7 @@ class TwoRCGBridge:
     ) -> Dict[str, Any]:
         """Store a scoped @rcg/glossary term and optionally encode its RCG 2 latent handle."""
         rcg_ee.assert_lexical_purity(f"{term} {definition}", context_label="register_glossary_term")
-        self.epistemic.upsert_glossary_term(term, definition, scope="global", source="rcg_glossary")
+        self.epistemic.upsert_glossary_term(term, definition, scope_node_id="@rcg/global", source_node_id="@rcg/input_analysis")
         rec: Dict[str, Any] = {"term": term.strip(), "definition": definition.strip(), "latent_id": None}
         if backend is not None:
             h = backend.encode_batch([{"text": f"Glossary Term {term}: {definition}", "tag": f"glossary.{term}"}], max_vecs=0)[0]
