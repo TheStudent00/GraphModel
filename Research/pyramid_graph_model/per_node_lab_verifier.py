@@ -56,6 +56,7 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
     MAX_ISOLATED_NODE_LINES,
     M3BTodoDepthPyramid,
+    _extract_defined_names,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
 
@@ -420,6 +421,11 @@ class PerNodeLabVerifier:
                 cand_code = syn_res.code
                 spliced, _, _ = splice_ast_planplan_node_replacements(current_node_code, cand_code)
                 next_code = spliced if spliced is not None else cand_code
+                if not str(next_code or "").strip() or (
+                    node.name in _extract_defined_names(current_node_code)
+                    and node.name not in _extract_defined_names(next_code)
+                ):
+                    next_code = current_node_code
                 next_sha = _code_sha(next_code)
                 if next_sha == seen_shas[-1]:
                     copy_inertia_strikes += 1

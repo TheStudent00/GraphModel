@@ -31,7 +31,7 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
+from Research.proto_graph_model.m4_lab_toolset import M4LabToolset, localize_failing_symbols
 from Research.pyramid_graph_model.lossless_trinity_pyramid import (
     LosslessTrinity,
     M1InputAnalysisModule,
@@ -402,7 +402,7 @@ class FiveModulePyramidMind:
             repaired_nids_seen: List[str] = []
             for loc_round in range(1, 4):
                 cand_names = [ont_res.nodes[x].name for x in ordered_ids]
-                implicated = self.m4_lab.localize_failing_symbols(
+                implicated = localize_failing_symbols(
                     assembled_code,
                     r_report,
                     candidate_symbols=cand_names,
