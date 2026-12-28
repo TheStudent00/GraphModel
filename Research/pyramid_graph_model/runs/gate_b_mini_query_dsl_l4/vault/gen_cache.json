@@ -17978,5 +17978,21 @@
       ]
     ],
     "elapsed_ms": 7012.1
+  },
+  "4be3121cffab3123e8cfff3da206cd9eb2f5a345ef86128e16556fd852777310": {
+    "text": "```yaml\nsuper_node:\n  name: input_analysis.service\n  kind: service\n  in_file: true\n  is_dense: true\n  estimated_lines: 10\n  summary: \"Input analysis service for query evaluation\"\n  signature: \"input_analysis.service\"\n  inputs:\n    - name: query\n      type: str\n    - name: record\n      type: dict\n    - name: strict\n      type: bool\n      default: true\n  outputs:\n    - name: result\n      type: bool\n  dependencies:\n    - name: QuerySyntaxError\n      type: Exception\n    - name: QueryEvalError\n      type: Exception\n    - name: tokenize_query\n      type: function\n      signature: \"tokenize_query(query: str) -> list[tuple[str, object]]\"\n    - name: evaluate_query\n      type: function\n      signature: \"evaluate_query(query: str, record: dict, strict: bool = True) -> bool\"\n  sub_nodes:\n    - name: sub_node_1\n      kind: rule\n      in_file: true\n      is_dense: false\n      estimated_lines: 2\n      summary: \"Tokenization rules\"\n      signature: \"tokenize_query(query: str) -> list[tuple[str, object]]\"\n      inputs:\n        - name: query\n          type: str\n      outputs:\n        - name: tokens\n          type: list[tuple[str, object]]\n      dependencies:\n        - name: QuerySyntaxError\n          type: Exception\n    - name: sub_node_2\n      kind: rule\n      in_file: true\n      is_dense: false\n      estimated_lines: 2\n      summary: \"Evaluation rules\"\n      signature: \"evaluate_query(query: str, record: dict, strict: bool = True) -> bool\"\n      inputs:\n        - name: query\n          type: str\n        - name: record\n          type: dict\n        - name: strict\n          type: bool\n          default: true\n      outputs:\n        - name: result\n          type: bool\n      dependencies:\n        - name: QueryEvalError\n          type: Exception\n```",
+    "latent_ids_used": [
+      "latent://L_01038",
+      "latent://L_01155"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 48727.72,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01038": 1.0,
+      "latent://L_01155": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
