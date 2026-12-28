@@ -15,7 +15,6 @@ Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-
 
 from __future__ import annotations
 
-import dataclasses
 import hashlib
 import inspect
 import os
@@ -23,6 +22,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+import z3
 
 _THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 _RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
@@ -78,29 +79,45 @@ def _code_sha(code: str) -> str:
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
-def _make_belief_atom(atom_id: str, text: str, certainty_u: float, rung: int = 1) -> BeliefAtom:
-    """Construct `BeliefAtom` robustly across minor field-name variants."""
-    fnames = {f.name for f in dataclasses.fields(BeliefAtom)}
-    kw: Dict[str, Any] = {}
-    for id_k in ("atom_id", "belief_id", "node_id", "name"):
-        if id_k in fnames:
-            kw[id_k] = atom_id
-            break
-    for txt_k in ("statement", "proposition", "description", "text", "label"):
-        if txt_k in fnames:
-            kw[txt_k] = text
-            break
-    for cert_k in ("certainty", "certainty_u", "confidence", "weight"):
-        if cert_k in fnames:
-            kw[cert_k] = float(certainty_u)
-            break
-    if "rung" in fnames:
-        kw["rung"] = int(rung)
-    if "stratum" in fnames:
-        kw["stratum"] = int(rung)
-    if "polarity" in fnames:
-        kw["polarity"] = True
-    return BeliefAtom(**kw)
+def _make_belief_atoms(
+    node_id: str,
+    symbol_name: str,
+    passed: bool,
+    certainty_u: float,
+    round_idx: int,
+    report_snippet: str,
+) -> List[BeliefAtom]:
+    """Build Z3 `BeliefAtom` constraints for `StratifiedMaxSAT` belief revision."""
+    sym_ok = z3.Bool(f"ok_{symbol_name}")
+    if passed:
+        return [
+            BeliefAtom(
+                belief_id=f"{node_id}::contract",
+                formula=sym_ok,
+                certainty=max(0.95, float(certainty_u)),
+                sacred=True,
+                description=f"{symbol_name} satisfies isolated contract",
+                node_id=node_id,
+            )
+        ]
+    return [
+        BeliefAtom(
+            belief_id=f"{node_id}::contract",
+            formula=sym_ok,
+            certainty=min(0.60, float(certainty_u)),
+            sacred=False,
+            description=f"{symbol_name} prior contract hypothesis",
+            node_id=node_id,
+        ),
+        BeliefAtom(
+            belief_id=f"{node_id}::fault_r{round_idx}",
+            formula=z3.Not(sym_ok),
+            certainty=max(0.85, 1.0 - float(certainty_u)),
+            sacred=False,
+            description=sanitize_planplan_text(report_snippet[:160]),
+            node_id=node_id,
+        ),
+    ]
 
 
 def _invoke_node_checks(
@@ -251,23 +268,14 @@ class PerNodeLabVerifier:
             hdr = bridge.circuit.headers.get(node.node_id) or bridge.circuit.headers.get(f"node::{node.name}")
             u_raw = float(getattr(hdr, "certainty", 0.92 if ok else 0.35))
             u_cont = float(stepping_certainty_continuum(u_raw, alpha=bridge.alpha, num_rungs=bridge.num_rungs))
-            atoms = [
-                _make_belief_atom(
-                    f"{node.node_id}::contract",
-                    f"{node.name} satisfies isolated contract",
-                    0.95 if ok else u_cont,
-                    rung=0 if ok else 1,
-                )
-            ]
-            if not ok:
-                atoms.append(
-                    _make_belief_atom(
-                        f"{node.node_id}::fault_r{round_idx}",
-                        sanitize_planplan_text(enriched_report[:160]),
-                        max(0.82, 1.0 - u_cont),
-                        rung=1,
-                    )
-                )
+            atoms = _make_belief_atoms(
+                node.node_id,
+                node.name,
+                ok,
+                u_cont,
+                round_idx,
+                enriched_report,
+            )
             last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
 
             if ok:
