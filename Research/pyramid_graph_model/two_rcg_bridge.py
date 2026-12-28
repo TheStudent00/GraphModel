@@ -35,6 +35,11 @@ from Research.proto_graph_model.active_rcg_circuit import (  # noqa: E402
     compute_key_sig64,
     cosine_sim,
 )
+from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
+    MultiAxisInputCertainty,
+    evaluate_multi_axis_input_certainty,
+    infer_and_annotate_context_item,
+)
 
 _ID_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 _RCG_REF_RE = re.compile(r"@rcg(?:/[A-Za-z0-9_.-]+)+")
@@ -636,6 +641,18 @@ class TwoRCGBridge:
         self._rcg2_cache[cache_key] = packet
         return dict(packet)
 
+    def annotate_rcg_statement(
+        self,
+        raw_item: str,
+        focal_node_id: str,
+    ) -> Tuple[str, MultiAxisInputCertainty]:
+        """Frame a raw RCG/solver statement with deterministic 3-axis input certainty."""
+        return infer_and_annotate_context_item(
+            raw_item,
+            focal_node_id=focal_node_id,
+            circuit=self.circuit,
+        )
+
     def build_active_rcg2_context(
         self,
         focal_node_ids: Sequence[str],
@@ -672,16 +689,29 @@ class TwoRCGBridge:
                     if ent and ent.latent_id in latent_gains:
                         latent_gains[ent.latent_id] = round(latent_gains[ent.latent_id] * (1.0 + 0.35 * sim), 6)
 
-        headers_meta = [
-            {
-                "node_id": nid,
-                "designation": self.vault.headers[nid].designation,
-                "certainty_u": self.vault.headers[nid].certainty_u,
-                "rung_band": self.vault.headers[nid].rung_band,
-            }
-            for nid in focal_node_ids
-            if nid in self.vault.headers
-        ]
+        headers_meta = []
+        for nid in focal_node_ids:
+            if nid not in self.vault.headers:
+                continue
+            vhdr = self.vault.headers[nid]
+            chdr = self.circuit.headers.get(nid)
+            v_rung0 = bool(vhdr.verified_rung0 or (chdr is not None and chdr.is_sacred_rung0))
+            ma_cert = evaluate_multi_axis_input_certainty(
+                "callable_profile" if v_rung0 else "partial_sub_node",
+                source_node_id=nid,
+                focal_node_id=nid,
+                circuit=self.circuit,
+                verified_rung0=v_rung0,
+            )
+            headers_meta.append(
+                {
+                    "node_id": nid,
+                    "designation": vhdr.designation,
+                    "certainty_u": vhdr.certainty_u,
+                    "rung_band": vhdr.rung_band,
+                    "multi_axis_certainty": asdict(ma_cert),
+                }
+            )
         return {
             "latent_ids": latent_ids,
             "latent_gains": latent_gains,

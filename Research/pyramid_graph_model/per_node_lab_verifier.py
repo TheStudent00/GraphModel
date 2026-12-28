@@ -44,6 +44,10 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
+    infer_and_annotate_context_item,
+)
+
 from planplan_todo_submodules import splice_ast_planplan_node_replacements  # type: ignore[import-not-found]
 from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
 from Research.proto_graph_model.stratified_maxsat import (
@@ -783,8 +787,8 @@ class PerNodeLabVerifier:
                 negative_constraints.append(
                     {
                         "id": diag.negative_constraint_id,
-                        "constraint": f"LabMismatch: {ce_trace} | {diag.root_cause} | {diag.co_node_contract_alignment}",
-                        "certainty_u": 0.9,
+                        "constraint": f"LabMismatch: {ce_trace}",
+                        "certainty_u": 1.0,
                     }
                 )
 
@@ -840,16 +844,23 @@ class PerNodeLabVerifier:
                     seen_shas.append(next_sha)
 
             if repair_rounds_used >= 2 or hit_copy_inertia:
-                ev_items: List[str] = [concrete_lab_evidence]
+                raw_ev_items: List[str] = [concrete_lab_evidence]
                 for sec_ctx in list(extra_context_sections)[:1]:
                     if str(sec_ctx or "").strip():
-                        ev_items.append(str(sec_ctx).strip())
+                        raw_ev_items.append(str(sec_ctx).strip())
                 if diag is not None:
-                    ev_items.append(f"M3ADiagnosis: {diag.root_cause}; {diag.co_node_contract_alignment}")
+                    raw_ev_items.append(f"M3ADiagnosis: {diag.root_cause}; {diag.co_node_contract_alignment}")
                 for cp in callable_profiles[:3]:
-                    ev_items.append(f"CallableProfile: {cp}")
+                    raw_ev_items.append(f"CallableProfile: {cp}")
                 for nc in negative_constraints[:3]:
-                    ev_items.append(f"NegativeConstraint: {nc.get('constraint', nc)}")
+                    raw_ev_items.append(f"NegativeConstraint: {nc.get('constraint', nc)}")
+                circuit = getattr(bridge, "circuit", None)
+                annotated_ev = [
+                    infer_and_annotate_context_item(item, focal_node_id=node.node_id, circuit=circuit)
+                    for item in raw_ev_items
+                ]
+                annotated_ev.sort(key=lambda pair: (-pair[1].composite_u, -pair[1].attention_gain))
+                ev_items: List[str] = [pair[0] for pair in annotated_ev]
                 focal_res = m3b_engine.run_focal_line_3d_debug_pyramid(
                     node,
                     best_code,

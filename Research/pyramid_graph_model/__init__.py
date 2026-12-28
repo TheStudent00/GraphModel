@@ -62,6 +62,19 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     FiveModulePyramidMind = None  # type: ignore[assignment,misc]
     M5FinalDeliveryModule = None  # type: ignore[assignment,misc]
 
+try:
+    from Research.pyramid_graph_model.rcg_input_certainty import (
+        MultiAxisInputCertainty,
+        evaluate_multi_axis_input_certainty,
+        format_certainty_annotated_statement,
+        infer_and_annotate_context_item,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    MultiAxisInputCertainty = None  # type: ignore[assignment,misc]
+    evaluate_multi_axis_input_certainty = None  # type: ignore[assignment]
+    format_certainty_annotated_statement = None  # type: ignore[assignment]
+    infer_and_annotate_context_item = None  # type: ignore[assignment]
+
 __all__ = [
     "PlanPlanNodeSpec",
     "TwoRCGBridge",
@@ -80,4 +93,8 @@ __all__ = [
     "PerNodeLabVerifier",
     "M5FinalDeliveryModule",
     "FiveModulePyramidMind",
+    "MultiAxisInputCertainty",
+    "evaluate_multi_axis_input_certainty",
+    "format_certainty_annotated_statement",
+    "infer_and_annotate_context_item",
 ]

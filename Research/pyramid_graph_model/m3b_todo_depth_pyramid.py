@@ -53,6 +53,11 @@ from Research.pyramid_graph_model.lossless_trinity_pyramid import (
     unified_down_instruction,
     unified_up_instruction,
 )
+from Research.pyramid_graph_model.rcg_input_certainty import (
+    MultiAxisInputCertainty,
+    infer_and_annotate_context_item,
+    strip_certainty_header,
+)
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     OntologyNodeSpec,
     sanitize_planplan_text,
@@ -823,13 +828,13 @@ class M3BTodoDepthPyramid:
             sec0_parts.append("required_direct_sub_nodes: " + " | ".join(sub_sigs))
         section_0 = sanitize_planplan_text("\n".join(sec0_parts))
 
-        sections: List[str] = []
+        raw_sections: List[Tuple[str, Optional[str]]] = []
         for stub in one_hop_conode_stubs:
             if str(stub).strip():
-                sections.append(sanitize_planplan_text(f"co_node_stub ({node_name}): {stub}"))
+                raw_sections.append((sanitize_planplan_text(f"co_node_stub ({node_name}): {stub}"), "conode_contract"))
         for extra in extra_context_sections:
             if str(extra).strip():
-                sections.append(sanitize_planplan_text(str(extra)))
+                raw_sections.append((sanitize_planplan_text(str(extra)), "spec_axiom"))
 
         # Harvest RCG debugging & 5-solver telemetry from bridge & circuit headers.
         candidate_ids = [node.node_id, f"node::{node_name}", f"super::{node_name}"] + conode_ids
@@ -854,13 +859,13 @@ class M3BTodoDepthPyramid:
                             txt = sanitize_planplan_text(f"{tag} ({node_name}): {json.dumps(item, sort_keys=True)}")
                             if txt not in seen_telemetry:
                                 seen_telemetry.add(txt)
-                                sections.append(txt)
+                                raw_sections.append((txt, None))
                 if hasattr(circuit, "_load_deep_for_node"):
                     for payload in circuit._load_deep_for_node(cid):
                         p_txt = sanitize_planplan_text(f"RCGDeep ({node_name}): {json.dumps(payload, sort_keys=True)}")
                         if p_txt not in seen_telemetry:
                             seen_telemetry.add(p_txt)
-                            sections.append(p_txt)
+                            raw_sections.append((p_txt, None))
 
             # Collect neg::* falsifiers & neg::diag::* headers linked to node_id / node_name
             for hid, hdr in circuit.headers.items():
@@ -874,14 +879,27 @@ class M3BTodoDepthPyramid:
                     txt = sanitize_planplan_text(f"{tag} ({node_name}) {hid}: {json.dumps(meta, sort_keys=True)}")
                     if txt not in seen_telemetry:
                         seen_telemetry.add(txt)
-                        sections.append(txt)
+                        raw_sections.append((txt, None))
 
         for fw in failure_witnesses:
             if str(fw).strip():
                 txt = sanitize_planplan_text(f"FailureWitness ({node_name}): {fw}")
                 if txt not in seen_telemetry:
                     seen_telemetry.add(txt)
-                    sections.append(txt)
+                    raw_sections.append((txt, "lab_counterexample"))
+
+        sections: List[str] = []
+        section_certs: List[MultiAxisInputCertainty] = []
+        for raw_txt, def_kind in raw_sections:
+            ann_txt, cert = infer_and_annotate_context_item(
+                raw_txt,
+                focal_node_id=node.node_id,
+                circuit=circuit,
+                default_source_kind=def_kind,
+            )
+            sections.append(ann_txt)
+            section_certs.append(cert)
+        self._last_section_certainties = section_certs
 
         return section_0, sections
 
@@ -941,8 +959,17 @@ class M3BTodoDepthPyramid:
         surviving_ev_ids: List[str] = []
         latent_gains: Dict[str, float] = {apex_id: 1.5}
 
+        section_certs = list(getattr(self, "_last_section_certainties", []) or [])
         for j, sec_txt in enumerate(cand_sections):
-            gain = float(up_res.relevance_gains.get(f"0<-{j}", 0.0))
+            raw_gain = float(up_res.relevance_gains.get(f"0<-{j}", 0.0))
+            cert_j = section_certs[j] if j < len(section_certs) else None
+            if cert_j is not None and raw_gain > 0.05:
+                gain = round(raw_gain * cert_j.attention_gain, 6)
+                if cert_j.composite_u >= 0.90:
+                    gain = max(gain, round(cert_j.attention_gain, 6))
+            else:
+                gain = raw_gain
+            up_res.relevance_gains[f"0<-{j}"] = gain
             pair_h = up_res.pairwise_grid_handles.get((0, j))
             if pair_h is not None:
                 latent_gains[_handle_id(pair_h)] = gain
@@ -1013,7 +1040,9 @@ class M3BTodoDepthPyramid:
             stubs_block = "available_verified_signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
         spec_ctx_items = [
             s for s in amplified_sections
-            if not s.startswith(("co_node_stub", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep"))
+            if not strip_certainty_header(s).startswith(
+                ("co_node_stub", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep")
+            )
         ]
         if not spec_ctx_items and extra_context_sections:
             spec_ctx_items = [str(s).strip() for s in extra_context_sections if str(s).strip()]
@@ -1497,7 +1526,7 @@ class M3BTodoDepthPyramid:
         extra_known_globals: Optional[Set[str]] = None,
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
-        del bridge  # available for extension; circuit telemetry enters via evidence_items
+        circuit = getattr(bridge, "circuit", None) if bridge is not None else None
         src_lines = buggy_code.splitlines()
         if len(src_lines) > MAX_ISOLATED_NODE_LINES:
             raise ValueError(
@@ -1568,9 +1597,19 @@ class M3BTodoDepthPyramid:
         clone_handles = _call_mix_batch(backend, clone_ops)
 
         # 4. Encode M RCG evidence handles and compute N x M pairwise z=0 grid.
-        ev_texts = [sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()] or [
+        raw_ev_texts = [sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()] or [
             f"Verify contract for {node.name}"
         ]
+        annotated_ev = [
+            infer_and_annotate_context_item(et, focal_node_id=node.node_id, circuit=circuit)
+            for et in raw_ev_texts
+        ]
+        indexed_ev = sorted(
+            enumerate(annotated_ev),
+            key=lambda item: (-item[1][1].composite_u, -item[1][1].attention_gain, item[0]),
+        )
+        ev_texts = [pair[0] for _, pair in indexed_ev]
+        ev_certs = [pair[1] for _, pair in indexed_ev]
         ev_handles = _call_encode_batch(
             backend,
             [{"text": et, "tag": f"focal3d.ev{j}"} for j, et in enumerate(ev_texts)],
@@ -1587,6 +1626,7 @@ class M3BTodoDepthPyramid:
                         "instruction": unified_up_instruction("code_debugging.focal_3d_pair", f"L{ln}_E{j}"),
                         "inputs": [ch_id, _handle_id(eh)],
                         "anchor_id": ch_id,
+                        "gain": round(ev_certs[j].attention_gain, 4),
                         "max_vecs": 0,
                         "recurrent_steps": 2,
                     }
@@ -1638,10 +1678,15 @@ class M3BTodoDepthPyramid:
                     )
                 ).strip()
             else:
-                gen_lids = [row_lid, base_id] + [nid for nid in extra_grounding if nid not in (row_lid, base_id)]
+                top_ev_ids = [_handle_id(eh) for eh in ev_handles[:3]]
+                gen_lids = [row_lid, base_id] + [
+                    nid for nid in (extra_grounding + top_ev_ids) if nid not in (row_lid, base_id)
+                ]
                 gen_gains: Dict[str, float] = {row_lid: 1.4, base_id: 0.8}
                 for nid in extra_grounding:
                     gen_gains.setdefault(nid, 1.0)
+                for eh, ecert in zip(ev_handles[:3], ev_certs[:3]):
+                    gen_gains[_handle_id(eh)] = round(ecert.attention_gain, 6)
                 gen = _call_generate(
                     backend,
                     system="Focal-Line 3D Inspector. Reply NO_OP if innocent, or REPLACE_LINE: <new_line> if guilty.",
