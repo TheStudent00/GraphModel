@@ -14753,5 +14753,278 @@
       "syntax_error": ""
     },
     "elapsed_ms": 6521.83
+  },
+  "c1349929acbd6911e53523dc1431d0905e7dfb9c3c1be17b5dbc912259c31618": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    pass\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n\n    def evaluate_expression(expr: list) -> bool:\n        if not expr:\n            raise QuerySyntaxError('empty_expression')\n        token_type, token_value = expr[0]\n        if token_type == 'LPAREN':\n            if len(expr) < 3 or expr[1][0] != 'RPAREN':\n                raise QuerySyntaxError('unmatched_paren')\n            return evaluate_expression(expr[1:-1])\n        if token_type == 'STRING':\n            return token_value\n        if token_type == 'NUMBER':\n            return token_value\n        if token_type == 'BOOL':\n            return token_value\n        if token_type == 'IDENT':\n            value = field_value_resolver(record, token_value)\n            if value is None and (not strict):\n                return False\n            return value\n        if token_type == 'OP':\n            if len(expr) < 3:\n                raise QuerySyntaxError('incomplete_comparison')\n            left_value = evaluate_expression([expr[0]])\n            right_value = evaluate_expression([expr[2]])\n            return handle_comparison(left_value, token_value, right_value, strict)\n        if token_type == 'NOT':\n            if len(expr) < 2:\n                raise QuerySyntaxError('incomplete_not')\n            return not evaluate_expression([expr[1]])\n        if token_type == 'OR':\n            for sub_expr in expr:\n                if evaluate_expression([sub_expr]):\n                    return True\n            return False\n        if token_type == 'AND':\n            for sub_expr in expr:\n                if not evaluate_expression([sub_expr]):\n                    return False\n            return True\n        raise QuerySyntaxError('unknown_token')\n    result = evaluate_expression(expr)\n    if len(expr) > 1:\n        raise QuerySyntaxError('trailing_tokens')\n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_01876",
+      "latent://L_01817",
+      "latent://L_01818",
+      "latent://L_01819",
+      "latent://L_01820",
+      "latent://L_01821",
+      "latent://L_01822",
+      "latent://L_01823",
+      "latent://L_01825",
+      "latent://L_01826",
+      "latent://L_01827",
+      "latent://L_01831",
+      "latent://L_01833",
+      "latent://L_01834",
+      "latent://L_01835",
+      "latent://L_00011",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01876": 1.25,
+      "latent://L_01817": 1.263315,
+      "latent://L_01818": 1.268524,
+      "latent://L_01819": 1.25081,
+      "latent://L_01820": 1.29953,
+      "latent://L_01821": 1.302104,
+      "latent://L_01822": 3.221383,
+      "latent://L_01823": 3.055446,
+      "latent://L_01825": 2.465652,
+      "latent://L_01826": 2.46469,
+      "latent://L_01827": 2.46469,
+      "latent://L_01831": 2.493008,
+      "latent://L_01833": 2.460254,
+      "latent://L_01834": 2.462998,
+      "latent://L_01835": 2.463014,
+      "latent://L_00011": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.169811
+      ],
+      [
+        83,
+        203,
+        0.233739
+      ],
+      [
+        203,
+        323,
+        0.237854
+      ],
+      [
+        323,
+        443,
+        0.223791
+      ],
+      [
+        443,
+        563,
+        0.262003
+      ],
+      [
+        563,
+        683,
+        0.263981
+      ],
+      [
+        683,
+        803,
+        1.169811
+      ],
+      [
+        803,
+        923,
+        1.116926
+      ],
+      [
+        923,
+        1173,
+        0.223144
+      ],
+      [
+        1173,
+        1293,
+        0.902456
+      ],
+      [
+        1293,
+        1413,
+        0.902066
+      ],
+      [
+        1413,
+        1533,
+        0.902066
+      ],
+      [
+        1533,
+        1653,
+        0.91349
+      ],
+      [
+        1653,
+        1899,
+        0.223144
+      ],
+      [
+        1899,
+        2019,
+        0.900265
+      ],
+      [
+        2019,
+        2139,
+        0.901379
+      ],
+      [
+        2139,
+        2259,
+        0.901386
+      ],
+      [
+        2259,
+        2572,
+        0.223144
+      ],
+      [
+        2572,
+        2688,
+        0.223144
+      ],
+      [
+        2688,
+        2802,
+        0.223144
+      ],
+      [
+        2802,
+        2926,
+        0.223144
+      ],
+      [
+        2926,
+        3197,
+        0.182322
+      ],
+      [
+        3197,
+        3619,
+        0.0
+      ],
+      [
+        3619,
+        3815,
+        0.0
+      ],
+      [
+        3815,
+        4095,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    pass\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n\n    def evaluate_expression(expr: list) -> bool:\n        if not expr:\n            raise QuerySyntaxError('empty_expression')\n        token_type, token_value = expr[0]\n        if token_type == 'LPAREN':\n            if len(expr) < 3 or expr[1][0] != 'RPAREN':\n                raise QuerySyntaxError('unmatched_paren')\n            return evaluate_expression(expr[1:-1])\n        if token_type == 'STRING':\n            return token_value\n        if token_type == 'NUMBER':\n            return token_value\n        if token_type == 'BOOL':\n            return token_value\n        if token_type == 'IDENT':\n            value = field_value_resolver(record, token_value)\n            if value is None and (not strict):\n                return False\n            return value\n        if token_type == 'OP':\n            if len(expr) < 3:\n                raise QuerySyntaxError('incomplete_comparison')\n            left_value = evaluate_expression([expr[0]])\n            right_value = evaluate_expression([expr[2]])\n            return handle_comparison(left_value, token_value, right_value, strict)\n        if token_type == 'NOT':\n            if len(expr) < 2:\n                raise QuerySyntaxError('incomplete_not')\n            return not evaluate_expression([expr[1]])\n        if token_type == 'OR':\n            for sub_expr in expr:\n                if evaluate_expression([sub_expr]):\n                    return True\n            return False\n        if token_type == 'AND':\n            for sub_expr in expr:\n                if not evaluate_expression([sub_expr]):\n                    return False\n            return True\n        raise QuerySyntaxError('unknown_token')\n    result = evaluate_expression(expr)\n    if len(expr) > 1:\n        raise QuerySyntaxError('trailing_tokens')\n    return result",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 21119.0
+  },
+  "65a96d2619065c5374ce94a025565f8abe9b37cb4a83be404534d8f3a6d30fd5": {
+    "text": "```yaml\nroot_cause: \"The function `recursive_expression_evaluator` is trying to access an unbound identifier `query`, which is not defined within its scope.\"\nco_node_contract_alignment: \n  - field_value_resolver: \"The function `field_value_resolver` is not directly involved in the error, but it is a co-node that might be related to query evaluation.\"\n  - handle_comparison: \"The function `handle_comparison` is not directly involved in the error, but it is a co-node that might be related to query evaluation.\"\nimplicated_nodes: \n  - recursive_expression_evaluator\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01878",
+      "latent://L_00011",
+      "latent://L_01295",
+      "latent://L_01786"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01878": 1.0,
+      "latent://L_00011": 1.606955,
+      "latent://L_01295": 1.080545,
+      "latent://L_01786": 1.080545
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        271,
+        0.474341
+      ],
+      [
+        271,
+        398,
+        0.0
+      ],
+      [
+        398,
+        675,
+        0.077466
+      ],
+      [
+        675,
+        871,
+        0.077466
+      ],
+      [
+        871,
+        952,
+        0.077466
+      ],
+      [
+        952,
+        1232,
+        0.077466
+      ],
+      [
+        1232,
+        1313,
+        0.077466
+      ],
+      [
+        1313,
+        1389,
+        0.077466
+      ],
+      [
+        1389,
+        1657,
+        0.077466
+      ],
+      [
+        1657,
+        1737,
+        0.077466
+      ],
+      [
+        1737,
+        1817,
+        0.077466
+      ],
+      [
+        1817,
+        1892,
+        0.077466
+      ],
+      [
+        1892,
+        1975,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 4070.4
   }
 }
