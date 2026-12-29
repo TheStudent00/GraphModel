@@ -1245,15 +1245,19 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 )
         guard_stmts = ast.parse(op_guard_code).body
 
+        isspace_temp_vars: set = set()
         dead_temp_vars: set = set()
         for st in ast.walk(outer_while):
             if (
                 isinstance(st, ast.Assign)
                 and len(st.targets) == 1
                 and isinstance(st.targets[0], ast.Name)
-                and any(m in ast.unparse(st.value) for m in (".isspace()", ".isdigit()", "== '-'", '== "-"'))
             ):
-                dead_temp_vars.add(st.targets[0].id)
+                val_txt = ast.unparse(st.value)
+                if ".isspace()" in val_txt:
+                    isspace_temp_vars.add(st.targets[0].id)
+                if any(m in val_txt for m in (".isspace()", ".isdigit()", "== '-'", '== "-"')):
+                    dead_temp_vars.add(st.targets[0].id)
         changed_dead = True
         while changed_dead:
             changed_dead = False
@@ -1278,6 +1282,16 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     continue
                 if isinstance(st, ast.If):
                     test_txt = ast.unparse(st.test).strip()
+                    is_isspace_check = ".isspace()" in test_txt or any(
+                        isinstance(nm, ast.Name) and nm.id in isspace_temp_vars for nm in ast.walk(st.test)
+                    )
+                    if is_isspace_check:
+                        # Whitespace was already skipped via `continue` at top of loop:
+                        # keep ONLY the non-whitespace branch!
+                        is_negated = isinstance(st.test, ast.UnaryOp) and isinstance(st.test.op, ast.Not)
+                        kept_branch = st.body if is_negated else st.orelse
+                        out_s.extend(_strip_old_punct_op_and_fix_else(kept_branch))
+                        continue
                     refs_dead_temp = any(
                         isinstance(nm, ast.Name) and nm.id in dead_temp_vars for nm in ast.walk(st.test)
                     )
