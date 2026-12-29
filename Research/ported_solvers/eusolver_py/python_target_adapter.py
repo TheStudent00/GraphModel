@@ -358,7 +358,7 @@ class PythonCallableFunction(semantics_types.InterpretedFunctionBase):
 
         def _safe_eval(*args: Any) -> Any:
             try:
-                return py_callable(*args)
+                return py_callable(*(_unwrap_arg(a) for a in args))
             except Exception as exc:
                 raise basetypes.PartialFunctionError() from exc
 

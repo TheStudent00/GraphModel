@@ -45,6 +45,12 @@ from Research.pyramid_graph_model.rcg_git_mindseye_telemetry import (  # noqa: E
     RCGGitTimeAxis,
     register_self_mind_nodes_in_rcg,
 )
+from Research.pyramid_graph_model.rcg_connectors import (  # noqa: E402
+    ConnectorBinding,
+    ConnectorOperatorHook,
+    RCGConnector,
+    RCGConnectorRegistry,
+)
 
 _ID_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 _RCG_REF_RE = re.compile(r"@rcg(?:/[A-Za-z0-9_.-]+)+")
@@ -231,6 +237,15 @@ class TwoRCGBridge:
         self.current_commit_sha: str = self.git_axis.ensure_git_repo()
         self.meta_ledger = MindsEyeMetaLedger(self.archive_root)
         self._self_mind_registry: Dict[str, Any] = {}
+        conn_path = self.archive_root / ".rcg_connectors.json"
+        if conn_path.exists():
+            self.connector_registry = RCGConnectorRegistry.load_connectors(conn_path)
+        else:
+            self.connector_registry = RCGConnectorRegistry.with_default_archetypes()
+
+    @property
+    def plan_root(self) -> Path:
+        return self.archive_root
 
     @staticmethod
     def _check_spec_purity(spec: PlanPlanNodeSpec) -> None:
@@ -624,10 +639,22 @@ class TwoRCGBridge:
         )
         if spec.super_node_id and spec.super_node_id in self.circuit.headers:
             self.circuit.add_edge(spec.node_id, spec.super_node_id, "sub_node_of")
+            self.connector_registry.bind(
+                "sub_node_of",
+                spec.node_id,
+                spec.super_node_id,
+                commit_epoch=self.current_commit_sha,
+            )
         for cid in spec.co_node_ids:
             self.vault.link_nodes(spec.node_id, cid, link_kind="co_node")
             if cid in self.circuit.headers:
                 self.circuit.add_edge(spec.node_id, cid, "co_node_of")
+            self.connector_registry.bind(
+                "produces_input_for_conode",
+                spec.node_id,
+                cid,
+                commit_epoch=self.current_commit_sha,
+            )
 
         neg_ids: List[str] = []
         for idx, neg in enumerate(spec.negative_constraints):
@@ -644,6 +671,13 @@ class TwoRCGBridge:
                 certainty_u=max(0.88, float(neg.get("certainty_u", 0.88))),
             )
             neg_ids.append(str(neg_res["latent_id"]))
+            self.connector_registry.bind(
+                "falsifies_candidate",
+                neg_nid,
+                spec.node_id,
+                commit_epoch=self.current_commit_sha,
+                instance_payload_ref=neg_txt[:120],
+            )
 
         self._node_latent_ids[spec.node_id] = latent_id
         packet = {
@@ -659,6 +693,25 @@ class TwoRCGBridge:
         }
         self._rcg2_cache[cache_key] = packet
         return dict(packet)
+
+    def persist_connector_registry(self) -> Path:
+        """Persist shared RCGConnector archetypes and bindings to `.rcg_connectors.json`."""
+        return self.connector_registry.save_connectors(self.archive_root / ".rcg_connectors.json")
+
+    def save_connectors_to_rcg1(self) -> Path:
+        """Alias for `persist_connector_registry`."""
+        return self.persist_connector_registry()
+
+    def ingest_line_graph_connectors(self, line_graph: Any) -> int:
+        """Ingest line-level relational bindings from *line_graph* into `connector_registry`."""
+        return self.connector_registry.ingest_line_relational_graph(
+            line_graph,
+            commit_epoch=self.current_commit_sha,
+        )
+
+    def project_connectors_to_circuit(self) -> int:
+        """Project `connector_registry` bindings onto `self.circuit`."""
+        return self.connector_registry.project_to_active_circuit(self.circuit)
 
     def register_self_mind_subgraph(
         self,

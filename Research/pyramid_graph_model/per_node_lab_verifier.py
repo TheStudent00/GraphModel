@@ -69,6 +69,14 @@ from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
     is_unimplemented_stub_function,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
+from Research.pyramid_graph_model.atomic_line_normalizer import count_nested_calls_in_expressions
+from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
+    BranchHoleSpec,
+    build_handle_comparison_hole_spec,
+    extract_branch_hole_for_solver,
+    parse_structured_witness_report,
+    solve_leaf_or_branch_with_mechanical_board,
+)
 
 
 @dataclass
@@ -433,27 +441,37 @@ try:
                         return obj(l_v, op_v, r_v, True)
                     return obj(l_v, op_v, r_v)
                 checks += 3
+                cmp_io_lines = []
                 try:
                     got_eq = _call_cmp(True, "==", 1)
                     if got_eq is not False or _call_cmp(False, "==", 0) is not False:
                         fails.append(f"{{SYM}}(True, '==', 1, True) returned {{got_eq!r}}, expected False (for '=='/'!=', bool vs int/float returns False/True rather than raising QueryEvalError)")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '==', 'right': 1}}}} -> expected=False")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': False, 'operator': '==', 'right': 0}}}} -> expected=False")
                     got_neq = _call_cmp(1, "!=", True)
                     if got_neq is not True:
                         fails.append(f"{{SYM}}(1, '!=', True, True) returned {{got_neq!r}}, expected True (for '!=', bool vs int/float returns True rather than raising QueryEvalError)")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': 1, 'operator': '!=', 'right': True}}}} -> expected=True")
                     if _call_cmp("gold", "IN", ["gold"]) is not True:
                         fails.append("Expected 'gold' IN ['gold'] -> True")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': 'gold', 'operator': 'IN', 'right': ['gold']}}}} -> expected=True")
                 except Exception as exc:
                     fails.append(f"Comparison probe on == / != / IN raised {{type(exc).__name__}}: {{exc}} (note: '==' and '!=' between bool and int/float MUST return False / True without raising QueryEvalError; ONLY '<', '<=', '>', '>=' raise QueryEvalError on bool!)")
+                    cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '==', 'right': 1}}}} -> expected=False")
                 if CFG["has_eval_err"]:
                     qee = ns.get("QueryEvalError", ValueError)
                     checks += 1
                     try:
                         _call_cmp(True, "<", 2)
                         fails.append(f"{{SYM}}(True, '<', 2, True) must raise QueryEvalError('incompatible_types') (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!)")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '<', 'right': 2}}}} -> expected='__RCG_RAISE__:QueryEvalError:incompatible_types'")
                     except qee:
                         pass
                     except Exception as exc:
                         fails.append(f"True < 2 raised {{type(exc).__name__}} instead of QueryEvalError")
+                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '<', 'right': 2}}}} -> expected='__RCG_RAISE__:QueryEvalError:incompatible_types'")
+                if cmp_io_lines:
+                    fails.extend(cmp_io_lines)
         if CFG["is_expr_eval"]:
             if not callable(obj):
                 fails.append(f"{{SYM}} is not callable")
@@ -722,8 +740,126 @@ def _check_composer_ast_delegation(
 class PerNodeLabVerifier:
     """Bottom-up isolated node verifier and surgical M3A/M3B/Focal-3D repair loop."""
 
-    def __init__(self, max_isolated_lines: int = MAX_ISOLATED_NODE_LINES) -> None:
+    def __init__(
+        self,
+        max_isolated_lines: int = MAX_ISOLATED_NODE_LINES,
+        *,
+        enable_mechanical_leaf_solver: bool = True,
+    ) -> None:
         self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
+        self.enable_mechanical_leaf_solver = bool(enable_mechanical_leaf_solver)
+
+    def _try_mechanical_5solver_leaf_or_hole(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        current_node_code: str,
+        assembled_deps_code: str,
+        node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
+        bridge: TwoRCGBridge,
+        failure_report: str,
+    ) -> Dict[str, Any]:
+        """Try zero-LLM 5-solver mechanical synthesis for leaf/comparison or operator-prefix sub-holes."""
+        node_name = str(getattr(node, "name", "") or "")
+        sig_str = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
+        rep_str = str(failure_report or "")
+        defined_globals = _extract_defined_names(assembled_deps_code)
+
+        # Parse signature parameter names if available
+        sig_params: List[str] = []
+        try:
+            parsed_cur = ast.parse(current_node_code)
+            for stmt in parsed_cur.body:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == node_name:
+                    sig_params = [a.arg for a in stmt.args.args]
+                    break
+        except SyntaxError:
+            pass
+
+        is_cmp_leaf = (
+            node_name == "handle_comparison"
+            or (
+                ("compar" in node_name.lower() or "relop" in node_name.lower())
+                and len(sig_params) == 3
+            )
+            or ("WITNESS_TABLE_JSON:" in rep_str and len(sig_params) == 3)
+        )
+        if is_cmp_leaf:
+            base_hole = build_handle_comparison_hole_spec()
+            parsed_w = parse_structured_witness_report(rep_str) if "WITNESS_TABLE_JSON:" in rep_str else []
+            merged_seeds = list(base_hole.seed_witnesses)
+            merged_pool = list(base_hole.abundant_pool)
+            for pw in parsed_w:
+                if pw not in merged_seeds:
+                    merged_seeds.append(pw)
+                if pw not in merged_pool:
+                    merged_pool.append(pw)
+            hole_spec = BranchHoleSpec(
+                hole_id=f"{node.node_id}::leaf",
+                super_node_id=getattr(node, "super_node_id", None) or node.node_id,
+                fn_name=node_name or base_hole.fn_name,
+                param_names=tuple(sig_params) if len(sig_params) == 3 else base_hole.param_names,
+                signature=sig_str or base_hole.signature,
+                seed_witnesses=merged_seeds,
+                abundant_pool=merged_pool,
+                one_hop_context=base_hole.one_hop_context,
+                preamble_code=base_hole.preamble_code,
+                board_predicates=list(base_hole.board_predicates),
+                board_partial_terms=list(base_hole.board_partial_terms),
+                extra_constants=list(base_hole.extra_constants),
+                boundary_categories=base_hole.boundary_categories,
+            )
+            res = solve_leaf_or_branch_with_mechanical_board(
+                hole_spec,
+                circuit=getattr(bridge, "circuit", None),
+                node_id=node.node_id,
+                timeout_s=25.0,
+            )
+            if res.solved and res.normalized_atomic_code.strip():
+                try:
+                    mod = ast.parse(res.normalized_atomic_code)
+                    kept_chunks: List[str] = []
+                    for stmt in mod.body:
+                        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                            if stmt.name in defined_globals and stmt.name != node_name:
+                                continue
+                            kept_chunks.append(ast.unparse(stmt))
+                    cand_code = "\n\n".join(kept_chunks).strip() + "\n"
+                    if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
+                        raw_eval = (
+                            f"{assembled_deps_code.rstrip()}\n\n{cand_code}"
+                            if str(assembled_deps_code or "").strip()
+                            else cand_code
+                        )
+                        if node_checks_fn is None:
+                            return {"solved": True, "code": cand_code, "res": res}
+                        chk_ok, chk_rep = _invoke_node_checks(node_checks_fn, raw_eval, cand_code)
+                        if chk_ok:
+                            return {"solved": True, "code": cand_code, "res": res, "report": chk_rep}
+                except Exception:
+                    pass
+
+        is_tok_op_hole = (
+            ("token" in node_name.lower() or "lex" in node_name.lower())
+            and (
+                any(tok in rep_str for tok in ("<=", ">=", "!=", "==", "@bad", "DEAD_CODE_SHADOW_CONFLICT"))
+                or any(op in rep_str for op in ("'<'", "'>'", "'='"))
+            )
+        )
+        if is_tok_op_hole:
+            hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
+            res = solve_leaf_or_branch_with_mechanical_board(
+                hole_spec,
+                circuit=getattr(bridge, "circuit", None),
+                node_id=f"{node.node_id}::operator_prefix",
+                timeout_s=20.0,
+            )
+            if res.solved and res.certainty_annotated_code.strip():
+                return {
+                    "solved": False,
+                    "solver_proven_context": res.certainty_annotated_code,
+                    "res": res,
+                }
+        return {"solved": False}
 
     def verify_and_repair_node(
         self,
@@ -744,6 +880,7 @@ class PerNodeLabVerifier:
         grounding_latent_ids: Sequence[str] = (),
         extra_forbidden_symbols: Sequence[str] = (),
         max_repair_rounds: int = 3,
+        enable_mechanical_leaf_solver: Optional[bool] = None,
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         current_node_code = str(initial_code or "").strip() + "\n"
@@ -785,6 +922,12 @@ class PerNodeLabVerifier:
         repair_rounds_used = 0
         last_report = ""
         extra_known_globals = _extract_defined_names(assembled_deps_code)
+        eff_enable_mech = (
+            self.enable_mechanical_leaf_solver
+            if enable_mechanical_leaf_solver is None
+            else bool(enable_mechanical_leaf_solver)
+        )
+        local_extra_context_sections: List[str] = list(extra_context_sections)
         best_code = current_node_code
         best_progress: Optional[Tuple[int, int, int]] = None
 
@@ -934,6 +1077,47 @@ class PerNodeLabVerifier:
             if round_idx >= int(max_repair_rounds):
                 break
 
+            if round_idx == 0 and eff_enable_mech:
+                mech_res = self._try_mechanical_5solver_leaf_or_hole(
+                    node,
+                    current_node_code,
+                    assembled_deps_code,
+                    node_checks_fn,
+                    bridge,
+                    enriched_report,
+                )
+                if mech_res.get("solved") and str(mech_res.get("code") or "").strip():
+                    mech_code = str(mech_res["code"])
+                    _persist_node_state(
+                        node,
+                        bridge,
+                        backend,
+                        certainty_u=1.0,
+                        verified=True,
+                        callable_profiles=callable_profiles,
+                        negative_constraints=negative_constraints,
+                        diagnoses=diagnoses_list,
+                        verdict_note="Solved mechanically via 5-solver board (0 M3 calls).",
+                    )
+                    return NodeVerificationOutcome(
+                        node_id=node.node_id,
+                        symbol_name=node.name,
+                        passed=True,
+                        code=mech_code,
+                        repair_rounds_used=0,
+                        focal_3d_escalations=focal_3d_escalations,
+                        copy_inertia_strikes=copy_inertia_strikes,
+                        resplit_requested=resplit_requested,
+                        callable_profiles=callable_profiles,
+                        negative_constraints=negative_constraints,
+                        diagnoses=diagnoses_list,
+                        belief_revision=last_belief_rev,
+                        report=str(mech_res.get("report") or last_report),
+                        certainty_u=1.0,
+                    )
+                if mech_res.get("solver_proven_context"):
+                    local_extra_context_sections.insert(0, str(mech_res["solver_proven_context"]))
+
             repair_rounds_used += 1
             bounded_report = "\n".join(enriched_report.splitlines()[:60])
             ce_lines = [
@@ -1012,7 +1196,7 @@ class PerNodeLabVerifier:
                     worked_examples=worked_examples,
                     direct_sub_nodes=direct_sub_nodes,
                     one_hop_stubs=one_hop_stubs,
-                    extra_context_sections=extra_context_sections,
+                    extra_context_sections=local_extra_context_sections,
                     failure_witnesses=[ce_trace],
                     grounding_latent_ids=grounding_latent_ids,
                     extra_forbidden_symbols=extra_forbidden_symbols,
@@ -1042,7 +1226,7 @@ class PerNodeLabVerifier:
 
             if repair_rounds_used >= 2 or hit_copy_inertia:
                 raw_ev_items: List[str] = [concrete_lab_evidence]
-                for sec_ctx in list(extra_context_sections)[:1]:
+                for sec_ctx in list(local_extra_context_sections)[:2]:
                     if str(sec_ctx or "").strip():
                         raw_ev_items.append(str(sec_ctx).strip())
                 if diag is not None:

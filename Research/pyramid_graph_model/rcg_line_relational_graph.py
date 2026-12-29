@@ -89,6 +89,16 @@ class RCGLineRelationalGraph:
                 parts.append(f"out:{edge.relation}->{dst_lbl} ({edge.reason})" if edge.reason else f"out:{edge.relation}->{dst_lbl}")
         return "; ".join(parts[:6])
 
+    def to_connector_registry(self, commit_epoch: str = "") -> Any:
+        """Build a default RCGConnectorRegistry and ingest this line relational graph."""
+        try:
+            from Research.pyramid_graph_model.rcg_connectors import RCGConnectorRegistry
+        except ImportError:  # pragma: no cover - local fallback
+            from rcg_connectors import RCGConnectorRegistry  # type: ignore[import-not-found]
+        registry = RCGConnectorRegistry.with_default_archetypes()
+        registry.ingest_line_relational_graph(self, commit_epoch=commit_epoch)
+        return registry
+
 
 def _line_node_id(node_id: str, lineno: int) -> str:
     return f"@rcg/line/{node_id}/L{lineno}"
@@ -262,6 +272,9 @@ def build_rcg_line_relational_graph(
     counterexample_call: Optional[str] = None,
     deps_code: str = "",
     run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+    *,
+    connector_registry: Optional[Any] = None,
+    commit_epoch: str = "",
 ) -> RCGLineRelationalGraph:
     """Build line-level RCG graph, detect structural conflicts, and converge on culprit lines."""
     graph = RCGLineRelationalGraph(node_id=node_id, fn_name=fn_name, atomic_code=atomic_code)
@@ -668,6 +681,9 @@ def build_rcg_line_relational_graph(
             "missing_sub_nodes": [m["sub_node"] for m in graph.missing_sub_nodes],
             "convergent_culprit_lines": graph.convergent_culprit_lines,
         }
+
+    if connector_registry is not None:
+        connector_registry.ingest_line_relational_graph(graph, commit_epoch=commit_epoch)
 
     return graph
 

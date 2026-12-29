@@ -118,6 +118,42 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     RCGLineRelationalGraph = None  # type: ignore[assignment,misc]
     build_rcg_line_relational_graph = None  # type: ignore[assignment]
 
+try:
+    from Research.pyramid_graph_model.rcg_connectors import (
+        ConnectorBinding,
+        ConnectorOperatorHook,
+        RCGConnector,
+        RCGConnectorRegistry,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    ConnectorBinding = None  # type: ignore[assignment,misc]
+    ConnectorOperatorHook = None  # type: ignore[assignment,misc]
+    RCGConnector = None  # type: ignore[assignment,misc]
+    RCGConnectorRegistry = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
+        BranchHoleSpec,
+        LeafWitness,
+        MechanicalLeafSolveResult,
+        build_handle_comparison_hole_spec,
+        extract_branch_hole_for_solver,
+        format_structured_witness_report,
+        lower_exception_sentinels_to_raises,
+        parse_structured_witness_report,
+        solve_leaf_or_branch_with_mechanical_board,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    BranchHoleSpec = None  # type: ignore[assignment,misc]
+    LeafWitness = None  # type: ignore[assignment,misc]
+    MechanicalLeafSolveResult = None  # type: ignore[assignment,misc]
+    build_handle_comparison_hole_spec = None  # type: ignore[assignment]
+    extract_branch_hole_for_solver = None  # type: ignore[assignment]
+    format_structured_witness_report = None  # type: ignore[assignment]
+    lower_exception_sentinels_to_raises = None  # type: ignore[assignment]
+    parse_structured_witness_report = None  # type: ignore[assignment]
+    solve_leaf_or_branch_with_mechanical_board = None  # type: ignore[assignment]
+
 __all__ = [
     "PlanPlanNodeSpec",
     "TwoRCGBridge",
@@ -154,4 +190,17 @@ __all__ = [
     "count_nested_calls_in_expressions",
     "build_rcg_line_relational_graph",
     "RCGLineRelationalGraph",
+    "RCGConnector",
+    "ConnectorBinding",
+    "ConnectorOperatorHook",
+    "RCGConnectorRegistry",
+    "LeafWitness",
+    "BranchHoleSpec",
+    "MechanicalLeafSolveResult",
+    "build_handle_comparison_hole_spec",
+    "extract_branch_hole_for_solver",
+    "format_structured_witness_report",
+    "parse_structured_witness_report",
+    "lower_exception_sentinels_to_raises",
+    "solve_leaf_or_branch_with_mechanical_board",
 ]

@@ -21,7 +21,10 @@ from rcg_input_certainty import (
     evaluate_multi_axis_input_certainty,
 )
 from rcg_line_relational_graph import RCGLineRelationalGraph
-from two_rcg_bridge import ActiveRCGCircuit
+try:
+    from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit
+except ImportError:  # pragma: no cover - local fallback
+    from active_rcg_circuit import ActiveRCGCircuit  # type: ignore[import-not-found]
 
 VALID_EDGE_TYPES: Tuple[str, ...] = (
     "calls",
