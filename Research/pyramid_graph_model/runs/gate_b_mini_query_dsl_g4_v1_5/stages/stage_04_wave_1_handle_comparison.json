@@ -1,0 +1,49 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+  "symbol_name": "handle_comparison",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+    "symbol_name": "handle_comparison",
+    "passed": true,
+    "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    if operator == '==':\n        _step_1 = isinstance(left, bool)\n        _cond_1 = bool(_step_1)\n        if _cond_1:\n            _step_2 = isinstance(right, (int, float))\n            _cond_1 = bool(_step_2)\n        if _cond_1:\n            return False\n        _step_3 = isinstance(left, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right, bool)\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return False\n        return left == right\n    elif operator == '!=':\n        _step_5 = isinstance(left, bool)\n        _cond_3 = bool(_step_5)\n        if _cond_3:\n            _step_6 = isinstance(right, (int, float))\n            _cond_3 = bool(_step_6)\n        if _cond_3:\n            return True\n        _step_7 = isinstance(left, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right, bool)\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return True\n        return left != right\n    elif operator in ('<', '<=', '>', '>='):\n        _step_9 = isinstance(left, bool)\n        _cond_5 = bool(_step_9)\n        if not _cond_5:\n            _step_10 = isinstance(right, bool)\n            _cond_5 = bool(_step_10)\n        if _cond_5:\n            raise QueryEvalError('incompatible_types')\n        _step_11 = isinstance(left, (int, float, str))\n        _cond_6 = bool(not _step_11)\n        if not _cond_6:\n            _step_12 = isinstance(right, (int, float, str))\n            _cond_6 = bool(not _step_12)\n        if _cond_6:\n            raise QueryEvalError('incompatible_types')\n        _step_13 = isinstance(left, str)\n        _cond_7 = bool(_step_13)\n        if _cond_7:\n            _step_14 = isinstance(right, str)\n            _cond_7 = bool(_step_14)\n        if _cond_7:\n            return eval(f\"'{left}' {operator} '{right}'\")\n        _step_15 = isinstance(left, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return eval(f'{left} {operator} {right}')\n        raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right, (list, tuple))\n        if not _step_17:\n            raise QueryEvalError('invalid_in_target')\n        return left in right\n    else:\n        raise QuerySyntaxError('unknown_operator')\n",
+    "repair_rounds_used": 1,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1",
+        "constraint": "LabMismatch: 0/4 PASS: handle_comparison(True, '==', 1, True) returned True, expected False (for '=='/'!=', bool vs int/float returns False/True rather than raising QueryEvalError); handle_comparison(1, '!=', True, True) returned False, expected True (for '!=', bool vs int/float returns True rather than raising QueryEvalError); handle_comparison(True, '<', 2, True) must raise QueryEvalError('incompatible_types') (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!); expected_io(handle_comparison): inputs={'left': True, 'operator': '==', 'right': 1} -> expected=False; expected_io(handle_comparison): inputs={'left': False, 'operator': '==', 'right': 0} -> expected=False",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The function handle_comparison does not correctly handle comparisons between boolean and numeric types, returning unexpected results instead of raising QueryEvalError.",
+        "co_node_contract_alignment": "The function does not align with the expected behavior for handling comparisons between boolean and numeric types.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.handle_comparison::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.handle_comparison::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "4/4 PASS\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=True rcg_headers=138 pyramid_zoom=6/138 (savings=95.65%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92
+  },
+  "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    if operator == '==':\n        _step_1 = isinstance(left, bool)\n        _cond_1 = bool(_step_1)\n        if _cond_1:\n            _step_2 = isinstance(right, (int, float))\n            _cond_1 = bool(_step_2)\n        if _cond_1:\n            return False\n        _step_3 = isinstance(left, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right, bool)\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return False\n        return left == right\n    elif operator == '!=':\n        _step_5 = isinstance(left, bool)\n        _cond_3 = bool(_step_5)\n        if _cond_3:\n            _step_6 = isinstance(right, (int, float))\n            _cond_3 = bool(_step_6)\n        if _cond_3:\n            return True\n        _step_7 = isinstance(left, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right, bool)\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return True\n        return left != right\n    elif operator in ('<', '<=', '>', '>='):\n        _step_9 = isinstance(left, bool)\n        _cond_5 = bool(_step_9)\n        if not _cond_5:\n            _step_10 = isinstance(right, bool)\n            _cond_5 = bool(_step_10)\n        if _cond_5:\n            raise QueryEvalError('incompatible_types')\n        _step_11 = isinstance(left, (int, float, str))\n        _cond_6 = bool(not _step_11)\n        if not _cond_6:\n            _step_12 = isinstance(right, (int, float, str))\n            _cond_6 = bool(not _step_12)\n        if _cond_6:\n            raise QueryEvalError('incompatible_types')\n        _step_13 = isinstance(left, str)\n        _cond_7 = bool(_step_13)\n        if _cond_7:\n            _step_14 = isinstance(right, str)\n            _cond_7 = bool(_step_14)\n        if _cond_7:\n            return eval(f\"'{left}' {operator} '{right}'\")\n        _step_15 = isinstance(left, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return eval(f'{left} {operator} {right}')\n        raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right, (list, tuple))\n        if not _step_17:\n            raise QueryEvalError('invalid_in_target')\n        return left in right\n    else:\n        raise QuerySyntaxError('unknown_operator')\n"
+}
