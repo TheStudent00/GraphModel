@@ -63,14 +63,19 @@ class _MockBackend:
 
 
 class _MockM4Toolset:
-    def evaluate_and_enrich(self, *args: Any, **kwargs: Any) -> tuple[bool, str, Dict[str, Any]]:
+    def evaluate_and_enrich(self, eval_code: str, base_tool_hook: Any = None, **kwargs: Any) -> tuple[bool, str, Dict[str, Any]]:
+        ok, rep = (
+            base_tool_hook(eval_code, [])
+            if callable(base_tool_hook)
+            else (False, "mock failure")
+        )
         return (
-            False,
-            "mock failure",
+            ok,
+            rep,
             {
                 "callable_profiles": [],
                 "negative_constraints": [],
-                "belief_revision": {"status": "falsified"},
+                "belief_revision": {"status": "solved" if ok else "falsified"},
             },
         )
 
