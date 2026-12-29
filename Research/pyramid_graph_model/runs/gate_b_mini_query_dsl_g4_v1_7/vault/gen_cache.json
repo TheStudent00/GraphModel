@@ -27228,5 +27228,245 @@
       ]
     ],
     "elapsed_ms": 7817.1
+  },
+  "3bbe4691079e93142eb9c5a265662eaefd76d23ec6f5026f0a23e69f53233abd": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, Dict, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append(('LPAREN', char) if char == '(' else ('RPAREN', char) if char == ')' else ('LBRACKET', char) if char == '[' else ('RBRACKET', char) if char == ']' else ('COMMA', char))\n            i += 1\n        elif char in '<>!=':\n            if i + 1 < len(query) and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n        elif char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < len(query) and query[j] != quote:\n                j += 1\n            if j == len(query):\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i + 1\n            while j < len(query) and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif word.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif word.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif word.upper() == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif word.upper() == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif word.upper() == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif word.upper() == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left < right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left < right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left <= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left <= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left > right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left > right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_03642",
+      "latent://L_01786",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_03586",
+      "latent://L_03587",
+      "latent://L_03588",
+      "latent://L_03589",
+      "latent://L_03590"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03642": 1.5,
+      "latent://L_01786": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_03586": 1.038726,
+      "latent://L_03587": 1.097434,
+      "latent://L_03588": 1.051176,
+      "latent://L_03589": 1.087656,
+      "latent://L_03590": 2.8175
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        81,
+        1.03585
+      ],
+      [
+        81,
+        201,
+        0.037995
+      ],
+      [
+        201,
+        405,
+        0.405465
+      ],
+      [
+        405,
+        525,
+        0.092975
+      ],
+      [
+        525,
+        645,
+        0.04991
+      ],
+      [
+        645,
+        844,
+        0.405465
+      ],
+      [
+        844,
+        964,
+        0.084025
+      ],
+      [
+        964,
+        1084,
+        1.03585
+      ],
+      [
+        1084,
+        1450,
+        0.405465
+      ],
+      [
+        1450,
+        1762,
+        0.405465
+      ],
+      [
+        1762,
+        2006,
+        0.405465
+      ],
+      [
+        2006,
+        2396,
+        0.405465
+      ],
+      [
+        2396,
+        2645,
+        0.405465
+      ],
+      [
+        2645,
+        2967,
+        0.405465
+      ],
+      [
+        2967,
+        3081,
+        0.405465
+      ],
+      [
+        3081,
+        3277,
+        0.0
+      ],
+      [
+        3277,
+        3557,
+        0.0
+      ],
+      [
+        3557,
+        3632,
+        0.182322
+      ],
+      [
+        3632,
+        4054,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import Any, Dict, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append(('LPAREN', char) if char == '(' else ('RPAREN', char) if char == ')' else ('LBRACKET', char) if char == '[' else ('RBRACKET', char) if char == ']' else ('COMMA', char))\n            i += 1\n        elif char in '<>!=':\n            if i + 1 < len(query) and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n        elif char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < len(query) and query[j] != quote:\n                j += 1\n            if j == len(query):\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i + 1\n            while j < len(query) and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif word.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif word.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif word.upper() == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif word.upper() == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif word.upper() == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif word.upper() == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left < right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left < right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left <= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left <= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left > right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left > right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 43792.84
+  },
+  "2965bd4ca9b5ed5919bd55f25f8a0f766b69c52ce16da30cda70fb88c1aaf1ef": {
+    "text": "```yaml\nroot_cause: \"The function `handle_comparison` is failing due to a 404 error when attempting to make an HTTP POST request to the `/v1/tower/submit` endpoint. This indicates that the endpoint is not found, which could be due to a misconfiguration or the endpoint not being available.\"\n\nco_node_contract_alignment: \n  - field_value_resolver: \"The `field_value_resolver` function is not directly involved in the HTTP request, so it is not aligned with the root cause.\"\n  - recursive_expression_evaluator: \"The `recursive_expression_evaluator` function is also not directly involved in the HTTP request, so it is not aligned with the root cause.\"\n\nimplicated_nodes: \n  - handle_comparison: \"This function is directly responsible for the HTTP request that is failing.\"\n  - run_podman_spec_on_colab: \"This function is responsible for executing the query and making the HTTP request, which is where the error originates.\"\n  - _colab_http_json: \"This helper function is responsible for handling the HTTP request and response, and it is where the 404 error is raised.\"\n\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_03645",
+      "latent://L_01786",
+      "latent://L_01295",
+      "latent://L_02359"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03645": 1.0,
+      "latent://L_01786": 1.080545,
+      "latent://L_01295": 1.080545,
+      "latent://L_02359": 1.080545
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        268,
+        0.077466
+      ],
+      [
+        268,
+        464,
+        0.077466
+      ],
+      [
+        464,
+        544,
+        0.077466
+      ],
+      [
+        544,
+        824,
+        0.077466
+      ],
+      [
+        824,
+        904,
+        0.077466
+      ],
+      [
+        904,
+        979,
+        0.077466
+      ],
+      [
+        979,
+        1312,
+        0.0
+      ],
+      [
+        1312,
+        1589,
+        0.077466
+      ],
+      [
+        1589,
+        1670,
+        0.077466
+      ],
+      [
+        1670,
+        1751,
+        0.077466
+      ],
+      [
+        1751,
+        1827,
+        0.077466
+      ],
+      [
+        1827,
+        2098,
+        0.077466
+      ],
+      [
+        2098,
+        2180,
+        0.077466
+      ],
+      [
+        2180,
+        2262,
+        0.077466
+      ],
+      [
+        2262,
+        2339,
+        0.077466
+      ],
+      [
+        2339,
+        2414,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 7876.6
   }
 }
