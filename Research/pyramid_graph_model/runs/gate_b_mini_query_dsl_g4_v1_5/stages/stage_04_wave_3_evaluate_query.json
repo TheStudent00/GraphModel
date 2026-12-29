@@ -1,0 +1,74 @@
+{
+  "wave_index": 3,
+  "node_id": "mini_query_dsl.evaluate_query",
+  "symbol_name": "evaluate_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query",
+    "symbol_name": "evaluate_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Dict, Any\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        _step_2 = tokenize_query(query)\n        _step_1 = recursive_expression_evaluator(_step_2)\n        tokens = recursive_expression_evaluator(_step_1, record, strict)\n        return recursive_expression_evaluator(tokens, record, strict)\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        return recursive_expression_evaluator(tokens, record, strict)\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+        "constraint": "LabMismatch: ConcreteLabAssertionFailure (evaluate_query): Composer evaluate_query MUST call verified sub_node field_value_resolver(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=148 pyramid_zoom=6/148 (savings=95.95%) r",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+        "constraint": "LabMismatch: ConcreteLabAssertionFailure (evaluate_query): Composer evaluate_query MUST call verified sub_node field_value_resolver(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=149 pyramid_zoom=6/149 (savings=95.97%) r",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+        "constraint": "LabMismatch: ConcreteLabAssertionFailure (evaluate_query): Composer evaluate_query MUST call verified sub_node recursive_expression_evaluator(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=157 pyramid_zoom=6/157 (savings",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "evaluate_query does not call verified sub_node field_value_resolver(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "evaluate_query does not call verified sub_node field_value_resolver(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "evaluate_query does not call verified sub_node recursive_expression_evaluator on tokens = tokenize_query(query) as required.",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query::contract": 9121,
+          "mini_query_dsl.evaluate_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "ConcreteLabAssertionFailure (evaluate_query): Composer evaluate_query MUST call verified sub_node field_value_resolver(...) on tokens = tokenize_query(query) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=162 pyramid_zoom=6/162 (savings=96.3%) rcg_msgs=20\nfault_targets=['evaluate_query', 'tokenize_query', 'field_value_resolver', 'handle_comparison'] maxsat_retracted=['rung2_cand_c4_evaluate_query'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Dict, Any\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        _step_2 = tokenize_query(query)\n        _step_1 = recursive_expression_evaluator(_step_2)\n        tokens = recursive_expression_evaluator(_step_1, record, strict)\n        return recursive_expression_evaluator(tokens, record, strict)\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        return recursive_expression_evaluator(tokens, record, strict)\n"
+}
