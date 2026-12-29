@@ -1278,7 +1278,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     continue
                 if isinstance(st, ast.If):
                     test_txt = ast.unparse(st.test).strip()
-                    if test_txt in dead_temp_vars or any(
+                    refs_dead_temp = any(
+                        isinstance(nm, ast.Name) and nm.id in dead_temp_vars for nm in ast.walk(st.test)
+                    )
+                    if refs_dead_temp or test_txt in dead_temp_vars or any(
                         pat in test_txt
                         for pat in (
                             ".isspace()",
@@ -1300,7 +1303,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                         st_else = _strip_old_punct_op_and_fix_else(st.orelse)
                         out_s.extend(st_else)
                         continue
-                    st.body = _strip_old_punct_op_and_fix_else(st.body)
+                    st.body = _strip_old_punct_op_and_fix_else(st.body) or [ast.Pass()]
                     if (
                         len(st.orelse) == 1
                         and isinstance(st.orelse[0], ast.AugAssign)
