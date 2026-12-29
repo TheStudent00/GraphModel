@@ -72,8 +72,8 @@ from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCG
 from Research.pyramid_graph_model.atomic_line_normalizer import count_nested_calls_in_expressions
 from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
     BranchHoleSpec,
-    build_handle_comparison_hole_spec,
-    extract_branch_hole_for_solver,
+    build_hole_spec_from_witnesses,
+    format_structured_witness_report,
     parse_structured_witness_report,
     solve_leaf_or_branch_with_mechanical_board,
 )
@@ -311,63 +311,12 @@ def synthesize_spec_driven_leaf_check(
     task_spec: str,
     run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
 ) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
-    """Synthesize a Wave-1 spec-driven edge-case leaf probe from public `task_spec` text only."""
-    spec = str(task_spec or "")
-    if not spec.strip():
-        return None
-
+    """Synthesize a general structural smoke-check callable for an isolated node."""
+    del task_spec
     node_name = str(getattr(node, "name", "") or "").strip()
-    node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
-    node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", "") or "")
-    text_blob = f"{node_name} {node_sig} {node_sum}".lower()
-    spec_l = spec.lower()
-
-    has_lex_grammar = (
-        ("list[tuple[str, object]]" in spec or "list[tuple" in spec_l)
-        and bool(re.findall(r'\("([A-Z_]+)",\s*([^)]+)\)', spec))
-    )
-    has_field_lookup = ("record" in spec_l and ('"."' in spec or "dotted" in spec_l) and "strict" in spec_l)
-    has_cmp_semantics = (
-        "bool" in spec_l
-        and ("true == 1" in spec_l or "distinct from `int`" in spec_l or "incompatible_types" in spec_l)
-    )
-
-    is_lex_node = has_lex_grammar and (
-        any(k in node_name.lower() for k in ("token", "lex"))
-        or "-> list[tuple" in node_sig.lower()
-        or "tokenizer" in text_blob
-        or "lexer" in text_blob
-    )
-    is_resolve_node = has_field_lookup and (
-        any(k in node_name.lower() for k in ("resolv", "lookup", "field_val", "field_path", "get_field"))
-        or ("record" in node_sig.lower() and "field" in node_sig.lower())
-    )
-    is_cmp_node = has_cmp_semantics and (
-        any(k in node_name.lower() for k in ("compar", "relop"))
-        or ("left" in node_sig.lower() and "right" in node_sig.lower() and "op" in node_sig.lower())
-    )
-    p0_is_raw_str = "query: str" in node_sig.lower() or "query_str" in node_sig.lower()
-    is_expr_eval_node = (
-        has_cmp_semantics
-        and has_field_lookup
-        and ("eval" in node_name.lower() or "expr" in node_name.lower())
-        and not is_cmp_node
-        and not is_resolve_node
-        and not p0_is_raw_str
-    )
-    is_exc_node = (
-        getattr(node, "kind", "") == "exception"
-        or node_name.endswith(("Error", "Exception"))
-    ) and ("valueerror" in spec_l)
-
-    if not (is_lex_node or is_resolve_node or is_cmp_node or is_expr_eval_node or is_exc_node):
+    if not node_name:
         return None
-
-    spec_tags = set(re.findall(r'\("([A-Z_]+)",', spec))
-    has_dotted_ident = "[A-Za-z_][A-Za-z0-9_.]*" in spec or "dotted" in spec_l
-    has_int_num = "int(text)" in spec or "integer literals" in spec_l
-    has_syntax_err = "QuerySyntaxError" in spec
-    has_eval_err = "QueryEvalError" in spec
+    is_exc_node = getattr(node, "kind", "") == "exception" or node_name.endswith(("Error", "Exception"))
 
     def _exec_probe(probe_script: str, job_name: str) -> Tuple[bool, str]:
         if run_probe_fn is not None:
@@ -381,6 +330,7 @@ def synthesize_spec_driven_leaf_check(
 
         import io
         from contextlib import redirect_stdout
+
         buf = io.StringIO()
         try:
             with redirect_stdout(buf):
@@ -394,34 +344,8 @@ def synthesize_spec_driven_leaf_check(
         return False, f"Leaf probe produced no JSON: {buf.getvalue()[-300:]}"
 
     def _check(eval_code: str, _isolated_code: Optional[str] = None) -> Tuple[bool, str]:
-        cfg = {
-            "symbol": node_name,
-            "is_lex": is_lex_node,
-            "is_resolve": is_resolve_node,
-            "is_cmp": is_cmp_node,
-            "is_expr_eval": is_expr_eval_node,
-            "is_exc": is_exc_node,
-            "spec_tags": sorted(spec_tags),
-            "has_dotted_ident": has_dotted_ident,
-            "has_int_num": has_int_num,
-            "has_syntax_err": has_syntax_err,
-            "has_eval_err": has_eval_err,
-        }
-        probe_script = f"""import ast, inspect, json, signal
-class _ProbeCallTimeout(Exception):
-    pass
-def _call_with_alarm(fn, *args, **kwargs):
-    if hasattr(signal, "SIGALRM"):
-        def _hdl(_s, _f):
-            raise _ProbeCallTimeout("call exceeded 2s (likely infinite loop / missing cursor advance)")
-        old_h = signal.signal(signal.SIGALRM, _hdl)
-        signal.setitimer(signal.ITIMER_REAL, 2.0)
-        try:
-            return fn(*args, **kwargs)
-        finally:
-            signal.setitimer(signal.ITIMER_REAL, 0.0)
-            signal.signal(signal.SIGALRM, old_h)
-    return fn(*args, **kwargs)
+        cfg = {"symbol": node_name, "is_exc": is_exc_node}
+        probe_script = f"""import ast, json
 CODE = json.loads({json.dumps(json.dumps(eval_code))})
 CFG = json.loads({json.dumps(json.dumps(cfg))})
 SYM = CFG["symbol"]
@@ -433,282 +357,12 @@ try:
         print("LEAF_PROBE_JSON:" + json.dumps({{"ok": False, "report": f"Missing symbol {{SYM}}"}}))
     else:
         obj = ns[SYM]
-        fails = []
-        checks = 0
         if CFG["is_exc"]:
-            checks += 1
-            if not (isinstance(obj, type) and issubclass(obj, ValueError)):
-                fails.append(f"{{SYM}} must subclass ValueError")
-        if CFG["is_lex"]:
-            if not callable(obj):
-                fails.append(f"{{SYM}} is not callable")
-            else:
-                qse = ns.get("QuerySyntaxError")
-                if qse is not None:
-                    checks += 1
-                    if not (isinstance(qse, type) and issubclass(qse, ValueError)):
-                        fails.append("QuerySyntaxError must subclass ValueError (not bare Exception)")
-                # 1. Edge-case compound expression with dotted ident, >=, negative int, IN list, quotes, bool
-                checks += 1
-                try:
-                    q1 = 'user.age >= -5 AND active == true OR tier IN [' + chr(39) + 'gold' + chr(39) + ', "silver"]'
-                    t1 = _call_with_alarm(obj, q1)
-                    if not isinstance(t1, list):
-                        fails.append(f"Expected list from {{SYM}}, got {{type(t1).__name__}}")
-                    else:
-                        if CFG["has_dotted_ident"] and ("IDENT", "user.age") not in t1:
-                            fails.append(f"Missing ('IDENT', 'user.age') in {{t1!r}}")
-                        if ("OP", ">=") not in t1:
-                            fails.append(f"Missing ('OP', '>=') in {{t1!r}}")
-                        if CFG["has_int_num"] and not any(
-                            isinstance(tk, tuple) and len(tk) == 2 and tk[0] == "NUMBER" and tk[1] == -5 and type(tk[1]) is int
-                            for tk in t1
-                        ):
-                            fails.append(f"Expected exact int -5 ('NUMBER', -5) in {{t1!r}}")
-                        if ("BOOL", True) not in t1:
-                            fails.append(f"Expected ('BOOL', True) in {{t1!r}}")
-                        if ("OP", "IN") not in t1:
-                            fails.append(f"Expected ('OP', 'IN') in {{t1!r}}")
-                        if ("STRING", "gold") not in t1 or ("STRING", "silver") not in t1:
-                            fails.append(f"Expected STRING tokens 'gold'/'silver' in {{t1!r}}")
-                except Exception as exc:
-                    fails.append(f"{{SYM}}(compound_query) raised {{type(exc).__name__}}: {{exc}}")
-                # 2. Paren & != & 0 & bare < / > & NOT
-                checks += 1
-                try:
-                    t2 = _call_with_alarm(obj, "(a != 0)")
-                    exp2 = [("LPAREN", "("), ("IDENT", "a"), ("OP", "!="), ("NUMBER", 0), ("RPAREN", ")")]
-                    if t2 != exp2 or type(t2[3][1]) is not int:
-                        fails.append(f"(a != 0) expected {{exp2!r}}, got {{t2!r}}")
-                except Exception as exc:
-                    fails.append(f"{{SYM}}('(a != 0)') raised {{type(exc).__name__}}: {{exc}}")
-                checks += 1
-                try:
-                    t_lt = _call_with_alarm(obj, "score < 80")
-                    exp_lt = [("IDENT", "score"), ("OP", "<"), ("NUMBER", 80)]
-                    if t_lt != exp_lt:
-                        fails.append(f"{{SYM}}('score < 80') returned {{t_lt!r}}, expected {{exp_lt!r}}")
-                    t_gt = _call_with_alarm(obj, "score > 10")
-                    exp_gt = [("IDENT", "score"), ("OP", ">"), ("NUMBER", 10)]
-                    if t_gt != exp_gt:
-                        fails.append(f"{{SYM}}('score > 10') returned {{t_gt!r}}, expected {{exp_gt!r}}")
-                    t_le = _call_with_alarm(obj, "a <= 5 AND b == 1")
-                    for req_tok in (("IDENT", "a"), ("OP", "<="), ("NUMBER", 5), ("AND", "AND"), ("IDENT", "b"), ("OP", "=="), ("NUMBER", 1)):
-                        if req_tok not in t_le:
-                            fails.append(f"{{SYM}}('a <= 5 AND b == 1') missing {{req_tok!r}} in {{t_le!r}}")
-                    t_not = _call_with_alarm(obj, "NOT false AND (score < 80 OR status != 'idle')")
-                    for req_tok in (("NOT", "NOT"), ("BOOL", False), ("AND", "AND"), ("LPAREN", "("), ("OP", "<"), ("OR", "OR"), ("OP", "!="), ("STRING", "idle"), ("RPAREN", ")")):
-                        if req_tok not in t_not:
-                            fails.append(f"{{SYM}}('NOT false AND (score < 80 OR status != ...)') missing {{req_tok!r}} in {{t_not!r}}")
-                except Exception as exc:
-                    fails.append(f"{{SYM}}('score < 80' / 'score > 10' / 'NOT false ...') raised {{type(exc).__name__}}: {{exc}}")
-                # 3. Malformed inputs must raise QuerySyntaxError (ValueError subclass)
-                if CFG["has_syntax_err"]:
-                    err_cls = qse if isinstance(qse, type) else ValueError
-                    for bad_inp in ("", "@bad", "a = 1", "'unclosed"):
-                        checks += 1
-                        try:
-                            res_bad = _call_with_alarm(obj, bad_inp)
-                            fails.append(f"{{SYM}}({{bad_inp!r}}) returned {{res_bad!r}} instead of raising QuerySyntaxError")
-                        except err_cls:
-                            pass
-                        except Exception as exc:
-                            fails.append(f"{{SYM}}({{bad_inp!r}}) raised {{type(exc).__name__}}: {{exc}} instead of QuerySyntaxError")
-        if CFG["is_resolve"]:
-            if not callable(obj):
-                fails.append(f"{{SYM}} is not callable")
-            else:
-                sig = inspect.signature(obj)
-                pnames = [p.name.lower() for p in sig.parameters.values()]
-                rec = {{"user": {{"tier": "gold"}}}}
-                def _call_resolve(r_val, fp_val, strict_val=None):
-                    if len(pnames) >= 2 and ("field" in pnames[0] or "path" in pnames[0] or "ident" in pnames[0]):
-                        args = [fp_val, r_val]
-                    else:
-                        args = [r_val, fp_val]
-                    if "strict" in pnames and strict_val is not None:
-                        return obj(*args, strict=strict_val)
-                    return obj(*args)
-                checks += 1
-                try:
-                    got = _call_resolve(rec, "user.tier", True)
-                    if got != "gold":
-                        fails.append(f"Expected 'gold' for user.tier, got {{got!r}}")
-                except Exception as exc:
-                    fails.append(f"Dotted lookup 'user.tier' raised {{type(exc).__name__}}: {{exc}}")
-                if CFG["has_eval_err"]:
-                    qee = ns.get("QueryEvalError", ValueError)
-                    checks += 1
-                    try:
-                        _call_resolve(rec, "user.missing", True)
-                        fails.append("Missing field with strict=True did not raise QueryEvalError")
-                    except qee:
-                        pass
-                    except Exception as exc:
-                        fails.append(f"Missing field strict=True raised {{type(exc).__name__}}: {{exc}} instead of QueryEvalError")
-                    if "strict" in pnames:
-                        checks += 1
-                        try:
-                            got_ns = _call_resolve(rec, "user.missing", False)
-                            if got_ns is not None:
-                                fails.append(f"Missing field with strict=False expected None, got {{got_ns!r}}")
-                        except Exception as exc:
-                            fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
-        if CFG["is_cmp"]:
-            if not callable(obj):
-                fails.append(f"{{SYM}} is not callable")
-            else:
-                sig = inspect.signature(obj)
-                pnames = [p.name.lower() for p in sig.parameters.values()]
-                def _call_cmp(l_v, op_v, r_v):
-                    if len(pnames) >= 4:
-                        return obj(l_v, op_v, r_v, True)
-                    return obj(l_v, op_v, r_v)
-                checks += 3
-                cmp_io_lines = []
-                try:
-                    got_eq = _call_cmp(True, "==", 1)
-                    if got_eq is not False or _call_cmp(False, "==", 0) is not False:
-                        fails.append(f"{{SYM}}(True, '==', 1, True) returned {{got_eq!r}}, expected False (for '=='/'!=', bool vs int/float returns False/True rather than raising QueryEvalError)")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '==', 'right': 1}}}} -> expected=False")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': False, 'operator': '==', 'right': 0}}}} -> expected=False")
-                    got_neq = _call_cmp(1, "!=", True)
-                    if got_neq is not True:
-                        fails.append(f"{{SYM}}(1, '!=', True, True) returned {{got_neq!r}}, expected True (for '!=', bool vs int/float returns True rather than raising QueryEvalError)")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': 1, 'operator': '!=', 'right': True}}}} -> expected=True")
-                    if _call_cmp("gold", "IN", ["gold"]) is not True:
-                        fails.append("Expected 'gold' IN ['gold'] -> True")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': 'gold', 'operator': 'IN', 'right': ['gold']}}}} -> expected=True")
-                except Exception as exc:
-                    fails.append(f"Comparison probe on == / != / IN raised {{type(exc).__name__}}: {{exc}} (note: '==' and '!=' between bool and int/float MUST return False / True without raising QueryEvalError; ONLY '<', '<=', '>', '>=' raise QueryEvalError on bool!)")
-                    cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '==', 'right': 1}}}} -> expected=False")
-                if CFG["has_eval_err"]:
-                    qee = ns.get("QueryEvalError", ValueError)
-                    checks += 1
-                    try:
-                        _call_cmp(True, "<", 2)
-                        fails.append(f"{{SYM}}(True, '<', 2, True) must raise QueryEvalError('incompatible_types') (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!)")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '<', 'right': 2}}}} -> expected='__RCG_RAISE__:QueryEvalError:incompatible_types'")
-                    except qee:
-                        pass
-                    except Exception as exc:
-                        fails.append(f"True < 2 raised {{type(exc).__name__}} instead of QueryEvalError")
-                        cmp_io_lines.append(f"expected_io({{SYM}}): inputs={{{{'left': True, 'operator': '<', 'right': 2}}}} -> expected='__RCG_RAISE__:QueryEvalError:incompatible_types'")
-                if cmp_io_lines:
-                    fails.extend(cmp_io_lines)
-        if CFG["is_expr_eval"]:
-            if not callable(obj):
-                fails.append(f"{{SYM}} is not callable")
-            else:
-                sig = inspect.signature(obj)
-                params = list(sig.parameters.values())
-                ann = str(params[0].annotation).lower() if params else ""
-                pname0 = params[0].name.lower() if params else ""
-                def _call_eval(expr_arg, rec_arg, strict_val=True):
-                    if len(params) >= 3:
-                        if params[2].kind == inspect.Parameter.KEYWORD_ONLY:
-                            return obj(expr_arg, rec_arg, strict=strict_val)
-                        return obj(expr_arg, rec_arg, strict_val)
-                    return obj(expr_arg, rec_arg)
-                if "list" in ann or "tokens" in pname0 or "expr" in pname0 or (ann in ("inspect._empty", "<class 'inspect._empty'>") and "str" not in ann and "query" not in pname0):
-                    tok_fn = None
-                    tok_name = ""
-                    for cand_nm in ("tokenize_query",):
-                        if callable(ns.get(cand_nm)):
-                            tok_fn = ns[cand_nm]
-                            tok_name = cand_nm
-                            break
-                    if tok_fn is None:
-                        for cand_nm, cand_obj in ns.items():
-                            if callable(cand_obj) and cand_nm != SYM and ("token" in cand_nm.lower() or "lex" in cand_nm.lower()):
-                                tok_fn = cand_obj
-                                tok_name = cand_nm
-                                break
-                    if tok_fn is not None:
-                        qee = ns.get("QueryEvalError", ValueError)
-                        handoff_cases = [
-                            ("true", {{}}, True, True),
-                            ("false", {{}}, True, False),
-                            ("NOT false AND false", {{}}, True, False),
-                            ("(a == 1 OR b == 2) AND c == 3", {{"a": 1, "b": 9, "c": 3}}, True, True),
-                            ("(a == 1 OR b == 2) AND c == 3", {{"a": 1, "b": 9, "c": 0}}, True, False),
-                            ('status == "ready" AND missing.field > 10', {{"status": "pending"}}, True, False),
-                            ("missing_flag", {{}}, False, False),
-                        ]
-                        for h_q, h_rec, h_strict, h_exp in handoff_cases:
-                            checks += 1
-                            actual_toks = None
-                            try:
-                                actual_toks = _call_with_alarm(tok_fn, h_q)
-                                got_h = _call_with_alarm(_call_eval, actual_toks, h_rec, h_strict)
-                                if got_h is not h_exp:
-                                    fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks!r}}, record={{h_rec!r}}, strict={{h_strict}} returned {{got_h!r}}, expected {{h_exp!r}}")
-                            except Exception as exc:
-                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): query={{h_q!r}}, input_tokens={{actual_toks!r}}, record={{h_rec!r}}, strict={{h_strict}} raised {{type(exc).__name__}}: {{exc}}")
-                        if CFG["has_eval_err"]:
-                            checks += 1
-                            try:
-                                actual_toks_err = _call_with_alarm(tok_fn, "missing_flag")
-                                got_err = _call_with_alarm(_call_eval, actual_toks_err, {{}}, True)
-                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks_err!r}}, record=dict(), strict=True returned {{got_err!r}}, expected QueryEvalError")
-                            except qee:
-                                pass
-                            except Exception as exc:
-                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): strict=True raised {{type(exc).__name__}}: {{exc}} instead of QueryEvalError")
-                    checks += 4
-                    try:
-                        toks1 = [("NOT", "NOT"), ("BOOL", False), ("AND", "AND"), ("LPAREN", "("), ("IDENT", "user.age"), ("OP", ">="), ("NUMBER", 18), ("OR", "OR"), ("IDENT", "tier"), ("OP", "IN"), ("LBRACKET", "["), ("STRING", "gold"), ("RBRACKET", "]"), ("RPAREN", ")")]
-                        if _call_eval(toks1, {{"user": {{"age": 12}}, "tier": "gold"}}, True) is not True:
-                            fails.append("Expected NOT False AND (user.age >= 18 OR tier IN ['gold']) -> True")
-                    except Exception as exc:
-                        fails.append(f"Compound token-list eval raised {{type(exc).__name__}}: {{exc}}")
-                    try:
-                        toks2 = [("BOOL", True), ("OR", "OR"), ("BOOL", False), ("AND", "AND"), ("BOOL", False)]
-                        if _call_eval(toks2, {{}}, True) is not True:
-                            fails.append("Precedence failure: True OR False AND False must be True (AND > OR)")
-                        toks3 = [("LPAREN", "("), ("BOOL", True), ("OR", "OR"), ("BOOL", False), ("RPAREN", ")"), ("AND", "AND"), ("BOOL", False)]
-                        if _call_eval(toks3, {{}}, True) is not False:
-                            fails.append("Paren precedence failure: (True OR False) AND False must be False")
-                    except Exception as exc:
-                        fails.append(f"Precedence token-list eval raised {{type(exc).__name__}}: {{exc}}")
-                    try:
-                        toks4 = [("IDENT", "flag"), ("OP", "=="), ("NUMBER", 1)]
-                        if _call_eval(toks4, {{"flag": True}}, True) is not False:
-                            fails.append("bool vs int failure: flag == 1 on flag=True must be False")
-                    except Exception as exc:
-                        fails.append(f"bool vs int eval raised {{type(exc).__name__}}: {{exc}}")
-                    if CFG["has_eval_err"]:
-                        qee = ns.get("QueryEvalError", ValueError)
-                        checks += 2
-                        toks_miss = [("IDENT", "missing.x"), ("OP", "=="), ("NUMBER", 1)]
-                        try:
-                            _call_eval(toks_miss, {{}}, True)
-                            fails.append("Missing field missing.x with strict=True did not raise QueryEvalError")
-                        except qee:
-                            pass
-                        except Exception as exc:
-                            fails.append(f"Missing field strict=True raised {{type(exc).__name__}} instead of QueryEvalError")
-                        try:
-                            if _call_eval(toks_miss, {{}}, False) is not False:
-                                fails.append("Missing field missing.x with strict=False must return False")
-                        except Exception as exc:
-                            fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
-                elif "str" in ann:
-                    checks += 3
-                    try:
-                        if _call_eval("NOT false AND (user.age >= 18 OR tier IN ['gold'])", {{"user": {{"age": 12}}, "tier": "gold"}}, True) is not True:
-                            fails.append("Compound string eval failed")
-                        if _call_eval("true OR false AND false", {{}}, True) is not True:
-                            fails.append("String precedence true OR false AND false must be True")
-                        if _call_eval("(true OR false) AND false", {{}}, True) is not False:
-                            fails.append("String paren precedence (true OR false) AND false must be False")
-                    except Exception as exc:
-                        fails.append(f"String expr eval raised {{type(exc).__name__}}: {{exc}}")
-                else:
-                    checks += 1
-        passed_cnt = max(0, checks - len(fails))
-        ok = (len(fails) == 0 and checks > 0)
-        rep = f"{{passed_cnt}}/{{checks}} PASS" if ok else f"{{passed_cnt}}/{{checks}} PASS: " + "; ".join(fails[:5])
+            ok = isinstance(obj, type) and issubclass(obj, BaseException)
+            rep = "1/1 PASS" if ok else f"0/1 PASS: {{SYM}} must subclass BaseException"
+        else:
+            ok = callable(obj)
+            rep = "1/1 PASS" if ok else f"0/1 PASS: {{SYM}} is not callable"
         print("LEAF_PROBE_JSON:" + json.dumps({{"ok": ok, "report": rep}}))
 except Exception as exc:
     print("LEAF_PROBE_JSON:" + json.dumps({{"ok": False, "report": f"{{type(exc).__name__}}: {{exc}}"}}))
@@ -853,47 +507,12 @@ def _check_composer_ast_delegation(
     )
 
     missing_workers = [nm for nm, _ in required_workers if nm not in called_set]
-    dep_defined = _extract_defined_names(assembled_deps_code)
-    tok_candidates = [nm for nm in dep_defined if "token" in nm.lower() or "lex" in nm.lower()]
-    fn_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
-    fn_takes_str = bool(fn_node.args.args) and ("str" in fn_sig.lower() or fn_node.args.args[0].arg in ("query", "text", "s"))
-    first_param_name = fn_node.args.args[0].arg if fn_node.args.args else ""
-
-    if fn_takes_str and tok_candidates:
-        has_loop = any(isinstance(sub, (ast.While, ast.For, ast.AsyncFor)) for sub in ast.walk(fn_node))
-        if has_loop or len(body_stmts) > 25:
-            return (
-                f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST stay a pure delegator "
-                f"calling {tok_candidates[0]}({first_param_name or 'query'}) and {required_workers[0][0]}(tokens, ...) "
-                "without inlining while/for character-scanning loops!"
-            )
-
     if returns_only_const or missing_workers:
         primary_nm = missing_workers[0] if missing_workers else required_workers[0][0]
-        tok_hint = f" on tokens = {tok_candidates[0]}({first_param_name or 'query'})" if (fn_takes_str and tok_candidates) else ""
         return (
             f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
-            f"{primary_nm}(...){tok_hint} instead of inlining or returning a constant!"
+            f"{primary_nm}(...) instead of inlining or returning a constant!"
         )
-
-    for nm, sig in required_workers:
-        expects_list_or_expr = any(k in sig.lower() for k in ("list", "expr", "tokens"))
-        if fn_takes_str and expects_list_or_expr and tok_candidates:
-            if not any(tk in called_set for tk in tok_candidates):
-                return (
-                    f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
-                    f"{nm}(tokens, ...) on tokens = {tok_candidates[0]}({first_param_name or 'query'}) "
-                    "instead of bypassing tokenization!"
-                )
-            for c_node in called_nodes:
-                if isinstance(c_node.func, ast.Name) and c_node.func.id == nm and c_node.args:
-                    arg0 = c_node.args[0]
-                    if isinstance(arg0, ast.Name) and arg0.id == first_param_name:
-                        return (
-                            f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
-                            f"{nm}(tokens, ...) on tokens = {tok_candidates[0]}({first_param_name}) "
-                            f"instead of passing raw {first_param_name}: str directly!"
-                        )
     return None
 
 
@@ -911,45 +530,15 @@ class PerNodeLabVerifier:
 
     def _run_mechanical_hole_via_probe(
         self,
-        hole_kind: str,
+        hole_spec: BranchHoleSpec,
+        *,
         node_id: str,
-        fn_name: str,
-        param_names: Sequence[str],
-        signature: str,
-        extra_witness_report: str,
         timeout_s: float,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]],
         circuit: Any,
     ) -> Any:
-        """Dispatch 5-solver mechanical board synthesis to Colab `tower-submit` when `leaf_probe_runner` is set."""
+        """Dispatch general 5-solver mechanical board synthesis locally or via `leaf_probe_runner`."""
         if leaf_probe_runner is None:
-            if hole_kind == "handle_comparison":
-                base_hole = build_handle_comparison_hole_spec()
-                parsed_w = parse_structured_witness_report(extra_witness_report) if "WITNESS_TABLE_JSON:" in extra_witness_report else []
-                merged_seeds = list(base_hole.seed_witnesses)
-                merged_pool = list(base_hole.abundant_pool)
-                for pw in parsed_w:
-                    if pw not in merged_seeds:
-                        merged_seeds.append(pw)
-                    if pw not in merged_pool:
-                        merged_pool.append(pw)
-                hole_spec = BranchHoleSpec(
-                    hole_id=f"{node_id}::leaf",
-                    super_node_id=node_id,
-                    fn_name=fn_name or base_hole.fn_name,
-                    param_names=tuple(param_names[:3]) if len(param_names) >= 3 else base_hole.param_names,
-                    signature=f"def {fn_name or base_hole.fn_name}({', '.join(param_names[:3])}):" if len(param_names) >= 3 else (signature or base_hole.signature),
-                    seed_witnesses=merged_seeds,
-                    abundant_pool=merged_pool,
-                    one_hop_context=base_hole.one_hop_context,
-                    preamble_code=base_hole.preamble_code,
-                    board_predicates=list(base_hole.board_predicates),
-                    board_partial_terms=list(base_hole.board_partial_terms),
-                    extra_constants=list(base_hole.extra_constants),
-                    boundary_categories=base_hole.boundary_categories,
-                )
-            else:
-                hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
             return solve_leaf_or_branch_with_mechanical_board(
                 hole_spec,
                 circuit=circuit,
@@ -966,12 +555,20 @@ class PerNodeLabVerifier:
             "host_repo_root": str(_REPO_ROOT),
             "host_research_dir": str(_RESEARCH_DIR),
             "host_deps_dir": str(_DEPS_DIR),
-            "hole_kind": hole_kind,
+            "hole_id": hole_spec.hole_id,
+            "super_node_id": hole_spec.super_node_id,
             "node_id": node_id,
-            "fn_name": fn_name,
-            "param_names": list(param_names),
-            "signature": signature,
-            "extra_witness_report": extra_witness_report if "WITNESS_TABLE_JSON:" in extra_witness_report else "",
+            "fn_name": hole_spec.fn_name,
+            "param_names": list(hole_spec.param_names),
+            "signature": hole_spec.signature,
+            "seed_report": format_structured_witness_report(hole_spec.fn_name, hole_spec.seed_witnesses),
+            "pool_report": format_structured_witness_report(hole_spec.fn_name, hole_spec.abundant_pool),
+            "one_hop_context": hole_spec.one_hop_context,
+            "preamble_code": hole_spec.preamble_code,
+            "board_predicates": list(hole_spec.board_predicates),
+            "board_partial_terms": list(hole_spec.board_partial_terms),
+            "extra_constants": list(hole_spec.extra_constants),
+            "boundary_categories": int(hole_spec.boundary_categories),
             "timeout_s": float(timeout_s),
         }
         remote_script = f"""import json, os, sys
@@ -981,41 +578,27 @@ for _p in (os.getcwd(), os.path.join(os.getcwd(), "Research"), CFG["repo_root"],
     if _p and os.path.exists(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
-    BranchHoleSpec,
-    build_handle_comparison_hole_spec,
-    extract_branch_hole_for_solver,
+    build_hole_spec_from_witnesses,
     parse_structured_witness_report,
     solve_leaf_or_branch_with_mechanical_board,
 )
-if CFG["hole_kind"] == "handle_comparison":
-    base_hole = build_handle_comparison_hole_spec()
-    parsed_w = parse_structured_witness_report(CFG["extra_witness_report"]) if CFG["extra_witness_report"] else []
-    merged_seeds = list(base_hole.seed_witnesses)
-    merged_pool = list(base_hole.abundant_pool)
-    for pw in parsed_w:
-        if pw not in merged_seeds:
-            merged_seeds.append(pw)
-        if pw not in merged_pool:
-            merged_pool.append(pw)
-    pnames = tuple(CFG["param_names"][:3]) if len(CFG["param_names"]) >= 3 else base_hole.param_names
-    hole_spec = BranchHoleSpec(
-        hole_id=CFG["node_id"] + "::leaf",
-        super_node_id=CFG["node_id"],
-        fn_name=CFG["fn_name"] or base_hole.fn_name,
-        param_names=pnames,
-        signature=(f"def {{CFG['fn_name'] or base_hole.fn_name}}({{', '.join(pnames)}}):" if len(CFG["param_names"]) >= 3 else (CFG["signature"] or base_hole.signature)),
-        seed_witnesses=merged_seeds,
-        abundant_pool=merged_pool,
-        one_hop_context=base_hole.one_hop_context,
-        preamble_code=base_hole.preamble_code,
-        board_predicates=list(base_hole.board_predicates),
-        board_partial_terms=list(base_hole.board_partial_terms),
-        extra_constants=list(base_hole.extra_constants),
-        boundary_categories=base_hole.boundary_categories,
-    )
-else:
-    hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
-
+seeds = parse_structured_witness_report(CFG["seed_report"])
+pool = parse_structured_witness_report(CFG["pool_report"])
+hole_spec = build_hole_spec_from_witnesses(
+    hole_id=CFG["hole_id"],
+    super_node_id=CFG["super_node_id"],
+    fn_name=CFG["fn_name"],
+    param_names=CFG["param_names"],
+    signature=CFG["signature"],
+    witnesses=seeds,
+    abundant_pool=pool,
+    one_hop_context=CFG["one_hop_context"],
+    preamble_code=CFG["preamble_code"],
+    board_predicates=CFG["board_predicates"],
+    board_partial_terms=CFG["board_partial_terms"],
+    extra_constants=CFG["extra_constants"],
+    boundary_categories=CFG["boundary_categories"],
+)
 res = solve_leaf_or_branch_with_mechanical_board(
     hole_spec,
     node_id=CFG["node_id"],
@@ -1038,7 +621,7 @@ out = {{
 }}
 print("MECH_5SOLVER_JSON:" + json.dumps(out))
 """
-        rc, out_s, err_s = leaf_probe_runner(remote_script, f"mech5-{hole_kind}")
+        rc, out_s, err_s = leaf_probe_runner(remote_script, f"mech5-{hole_spec.fn_name}")
         combined = f"{out_s}\n{err_s}"
         parsed_dict: Dict[str, Any] = {"solved": False, "normalized_atomic_code": "", "certainty_annotated_code": ""}
         for ln in reversed(combined.splitlines()):
@@ -1057,372 +640,6 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 hdr.metadata["pool_total"] = int(parsed_dict.get("pool_total") or 0)
         return SimpleNamespace(**parsed_dict)
 
-    @staticmethod
-    def _splice_proven_operator_subhole_into_lexer(
-        lexer_code: str,
-        fn_name: str,
-        proven_op_code: str,
-        task_spec: str = "",
-    ) -> str:
-        """Deterministically splice solver-proven `classify_operator_prefix` and spec punctuation/keyword tags into `lexer_code`."""
-        try:
-            op_mod = ast.parse(proven_op_code)
-            lex_mod = ast.parse(lexer_code)
-        except SyntaxError:
-            return ""
-        op_fn_stmts = [
-            st for st in op_mod.body
-            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)) and st.name == "classify_operator_prefix"
-        ]
-        if not op_fn_stmts:
-            return ""
-
-        spec_txt = str(task_spec or "")
-        # Extract public spec punctuation tags (`("LPAREN", "(")`, `("COMMA", ",")`, etc.) mechanically from task_spec.
-        punct_pairs = re.findall(r'\("([A-Z_]+)",\s*"([()\[\],])"\)', spec_txt)
-        punct_map: Dict[str, str] = {ch: tag for tag, ch in punct_pairs}
-        if not punct_map:
-            punct_map = {"(": "LPAREN", ")": "RPAREN", "[": "LBRACKET", "]": "RBRACKET", ",": "COMMA"}
-
-        has_ident_tag = '("IDENT",' in spec_txt or "('IDENT'," in spec_txt
-        has_null_tag = '("NULL", None)' in spec_txt
-        has_in_op = '("OP", "IN")' in spec_txt
-        has_logic_kw = all(f'("{kw}", "{kw}")' in spec_txt for kw in ("AND", "OR", "NOT"))
-        spec_l = spec_txt.lower()
-        has_int_or_float_num = any(k in spec_l for k in ("int(", "integer literal", "float(", "decimal", "number"))
-        allows_float_num = "float(" in spec_l or "float literal" in spec_l or "decimal" in spec_l
-
-        class _LexerSubholeSplicer(ast.NodeTransformer):
-            def visit_Constant(self, node_c: ast.Constant) -> Any:
-                if has_ident_tag and node_c.value == "IDENTIFIER":
-                    return ast.Constant(value="IDENT")
-                return node_c
-
-            def visit_Call(self, node_call: ast.Call) -> Any:
-                self.generic_visit(node_call)
-                return node_call
-
-        lex_mod = _LexerSubholeSplicer().visit(lex_mod)
-        ast.fix_missing_locations(lex_mod)
-
-        # Locate target lexer FunctionDef and patch its main `while i < n:` character dispatch loop.
-        target_fn = next(
-            (st for st in lex_mod.body if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)) and st.name == fn_name),
-            None,
-        )
-        if target_fn is None or not target_fn.args.args:
-            return ""
-        q_var = target_fn.args.args[0].arg
-
-        # Find outer `while <idx> < <len_var>:` loop and token accumulator list name.
-        outer_while: Optional[ast.While] = None
-        toks_var = "tokens"
-        idx_var = "i"
-        len_var = "n"
-        for st in target_fn.body:
-            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
-                if isinstance(st.value, ast.List) and not st.value.elts:
-                    toks_var = st.targets[0].id
-            if isinstance(st, ast.While) and outer_while is None:
-                outer_while = st
-                if (
-                    isinstance(st.test, ast.Compare)
-                    and isinstance(st.test.left, ast.Name)
-                    and len(st.test.comparators) == 1
-                    and isinstance(st.test.comparators[0], ast.Name)
-                ):
-                    idx_var = st.test.left.id
-                    len_var = st.test.comparators[0].id
-                else:
-                    # Also recognize atomic-normalized `while True: _wcond = bool(i < n)` headers!
-                    for sub_st in st.body[:4]:
-                        for sub_n in ast.walk(sub_st):
-                            if (
-                                isinstance(sub_n, ast.Compare)
-                                and isinstance(sub_n.left, ast.Name)
-                                and len(sub_n.ops) == 1
-                                and isinstance(sub_n.ops[0], ast.Lt)
-                                and len(sub_n.comparators) == 1
-                                and isinstance(sub_n.comparators[0], ast.Name)
-                            ):
-                                idx_var = sub_n.left.id
-                                len_var = sub_n.comparators[0].id
-                                break
-
-        if outer_while is None:
-            return ""
-
-        char_var = "char"
-        char_assign_idx = -1
-        for _b_i, st in enumerate(outer_while.body):
-            if (
-                isinstance(st, ast.Assign)
-                and len(st.targets) == 1
-                and isinstance(st.targets[0], ast.Name)
-                and isinstance(st.value, ast.Subscript)
-            ):
-                char_var = st.targets[0].id
-                char_assign_idx = _b_i
-                break
-
-        punct_dict_src = repr(punct_map)
-        kw_post_lines = []
-        if has_null_tag:
-            kw_post_lines.append("    if _kw_v in ('null', 'None'):")
-            kw_post_lines.append(f"        {toks_var}[-1] = ('NULL', None)")
-        if has_in_op:
-            kw_post_lines.append("    elif _kw_v == 'IN':")
-            kw_post_lines.append(f"        {toks_var}[-1] = ('OP', 'IN')")
-        if has_logic_kw:
-            kw_post_lines.append("    elif _kw_v in ('AND', 'OR', 'NOT'):")
-            kw_post_lines.append(f"        {toks_var}[-1] = (_kw_v, _kw_v)")
-        kw_fix_src = ""
-        if kw_post_lines:
-            kw_fix_src = (
-                f"for _k_idx in range(len({toks_var})):\n"
-                f"    _tk_t, _kw_v = {toks_var}[_k_idx]\n"
-                f"    if _tk_t == 'IDENT':\n"
-                + "\n".join(
-                    "    " + ln.replace(f"{toks_var}[-1]", f"{toks_var}[_k_idx]")
-                    for ln in kw_post_lines
-                )
-            )
-
-        # Replace broken punctuation/operator/number branches and bare unrecognized-character skip inside outer_while.
-        op_guard_code = (
-            f"if {char_var} in ' \\t\\r\\n':\n"
-            f"    {idx_var} += 1\n"
-            f"    continue\n"
-            f"_punct_tags = {punct_dict_src}\n"
-            f"if {char_var} in _punct_tags:\n"
-            f"    {toks_var}.append((_punct_tags[{char_var}], {char_var}))\n"
-            f"    {idx_var} += 1\n"
-            f"    continue\n"
-            f"if {char_var} in '=!<>\':\n"
-            f"    _ch1 = ''\n"
-            f"    if {idx_var} + 1 < {len_var}:\n"
-            f"        _ch1 = {q_var}[{idx_var} + 1]\n"
-            f"    _op_step, _op_str = classify_operator_prefix({char_var}, _ch1)\n"
-            f"    {toks_var}.append(('OP', _op_str))\n"
-            f"    {idx_var} += _op_step\n"
-            f"    continue\n"
-        )
-        if has_int_or_float_num:
-            if allows_float_num:
-                op_guard_code += (
-                    f"_is_num_start = {char_var} in '0123456789'\n"
-                    f"if not _is_num_start and {char_var} in '+-' and {idx_var} + 1 < {len_var}:\n"
-                    f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
-                    f"if _is_num_start:\n"
-                    f"    _nj = {idx_var} + 1\n"
-                    f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
-                    f"        _nj += 1\n"
-                    f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1] in '0123456789':\n"
-                    f"        _nj += 1\n"
-                    f"        while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
-                    f"            _nj += 1\n"
-                    f"        _fval = float({q_var}[{idx_var}:_nj])\n"
-                    f"        {toks_var}.append(('NUMBER', _fval))\n"
-                    f"    else:\n"
-                    f"        _ival = int({q_var}[{idx_var}:_nj])\n"
-                    f"        {toks_var}.append(('NUMBER', _ival))\n"
-                    f"    {idx_var} = _nj\n"
-                    f"    continue\n"
-                )
-            else:
-                op_guard_code += (
-                    f"_is_num_start = {char_var} in '0123456789'\n"
-                    f"if not _is_num_start and {char_var} == '-' and {idx_var} + 1 < {len_var}:\n"
-                    f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
-                    f"if _is_num_start:\n"
-                    f"    _nj = {idx_var} + 1\n"
-                    f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
-                    f"        _nj += 1\n"
-                    f"    _ival = int({q_var}[{idx_var}:_nj])\n"
-                    f"    {toks_var}.append(('NUMBER', _ival))\n"
-                    f"    {idx_var} = _nj\n"
-                    f"    continue\n"
-                )
-        guard_stmts = ast.parse(op_guard_code).body
-
-        isspace_temp_vars: set = set()
-        dead_temp_vars: set = set()
-        for st in ast.walk(outer_while):
-            if (
-                isinstance(st, ast.Assign)
-                and len(st.targets) == 1
-                and isinstance(st.targets[0], ast.Name)
-            ):
-                val_txt = ast.unparse(st.value)
-                if ".isspace()" in val_txt:
-                    isspace_temp_vars.add(st.targets[0].id)
-                if any(m in val_txt for m in (".isspace()", ".isdigit()", "== '-'", '== "-"')):
-                    dead_temp_vars.add(st.targets[0].id)
-        changed_dead = True
-        while changed_dead:
-            changed_dead = False
-            for st in ast.walk(outer_while):
-                if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
-                    tid = st.targets[0].id
-                    if tid not in dead_temp_vars and any(
-                        isinstance(nm, ast.Name) and nm.id in dead_temp_vars for nm in ast.walk(st.value)
-                    ):
-                        dead_temp_vars.add(tid)
-                        changed_dead = True
-
-        def _strip_old_punct_op_and_fix_else(stmts: List[ast.stmt]) -> List[ast.stmt]:
-            out_s: List[ast.stmt] = []
-            for st in stmts:
-                if (
-                    isinstance(st, ast.Assign)
-                    and len(st.targets) == 1
-                    and isinstance(st.targets[0], ast.Name)
-                    and st.targets[0].id in dead_temp_vars
-                ):
-                    continue
-                if isinstance(st, ast.If):
-                    test_txt = ast.unparse(st.test).strip()
-                    is_isspace_check = ".isspace()" in test_txt or any(
-                        isinstance(nm, ast.Name) and nm.id in isspace_temp_vars for nm in ast.walk(st.test)
-                    )
-                    if is_isspace_check:
-                        # Whitespace was already skipped via `continue` at top of loop:
-                        # keep ONLY the non-whitespace branch!
-                        is_negated = isinstance(st.test, ast.UnaryOp) and isinstance(st.test.op, ast.Not)
-                        kept_branch = st.body if is_negated else st.orelse
-                        out_s.extend(_strip_old_punct_op_and_fix_else(kept_branch))
-                        continue
-                    refs_dead_temp = any(
-                        isinstance(nm, ast.Name) and nm.id in dead_temp_vars for nm in ast.walk(st.test)
-                    )
-                    if refs_dead_temp or test_txt in dead_temp_vars or any(
-                        pat in test_txt
-                        for pat in (
-                            ".isspace()",
-                            "([{)]",
-                            "(),[]",
-                            "()[](),",
-                            ",<>=!",
-                            "<>!=",
-                            "<>=",
-                            "<>!",
-                            "in '<>'",
-                            'in "<>"',
-                            "in '()'",
-                            "in '+-'",
-                            'in "+-"',
-                            ".isdigit()",
-                        )
-                    ):
-                        st_else = _strip_old_punct_op_and_fix_else(st.orelse)
-                        out_s.extend(st_else)
-                        continue
-                    st.body = _strip_old_punct_op_and_fix_else(st.body) or [ast.Pass()]
-                    if (
-                        len(st.orelse) == 1
-                        and isinstance(st.orelse[0], ast.AugAssign)
-                        and isinstance(st.orelse[0].target, ast.Name)
-                        and st.orelse[0].target.id == idx_var
-                    ):
-                        # Unrecognized character (e.g. `@`, `$`) must dispatch through solver-proven `classify_operator_prefix`!
-                        st.orelse = ast.parse(
-                            f"_bad_ch1 = {q_var}[{idx_var} + 1] if {idx_var} + 1 < {len_var} else ''\n"
-                            f"_bad_step, _bad_op = classify_operator_prefix({char_var}, _bad_ch1)\n"
-                            f"{toks_var}.append(('OP', _bad_op))\n"
-                            f"{idx_var} += _bad_step\n"
-                        ).body
-                    elif (
-                        any("isspace" in ast.unparse(sub) for sub in ast.walk(st.test))
-                        and any(isinstance(sub, ast.Raise) for sub in ast.walk(st))
-                    ):
-                        # Ensure unrecognized character raises QuerySyntaxError('bad_char') via solver-proven classifier
-                        for sub_st in ast.walk(st):
-                            if isinstance(sub_st, ast.Raise):
-                                sub_st.exc = ast.parse("QuerySyntaxError('bad_char')").body[0].value  # type: ignore[attr-defined]
-                    else:
-                        st.orelse = _strip_old_punct_op_and_fix_else(st.orelse)
-                out_s.append(st)
-            return out_s
-
-        cleaned_while_body = _strip_old_punct_op_and_fix_else(list(outer_while.body))
-        insert_pos = 0
-        for _c_i, _c_st in enumerate(cleaned_while_body):
-            if (
-                isinstance(_c_st, ast.Assign)
-                and any(isinstance(t, ast.Name) and t.id == char_var for t in _c_st.targets)
-            ):
-                insert_pos = _c_i + 1
-                break
-        progress_guard_stmts = ast.parse(
-            f"if {idx_var} == _iter_start_idx:\n"
-            f"    raise QuerySyntaxError('bad_char')\n"
-        ).body
-        idx_snap_stmts = ast.parse(f"_iter_start_idx = {idx_var}\n").body
-        outer_while.body = (
-            cleaned_while_body[:insert_pos]
-            + idx_snap_stmts
-            + guard_stmts
-            + cleaned_while_body[insert_pos:]
-            + progress_guard_stmts
-        )
-
-        if kw_fix_src:
-            kw_stmts = ast.parse(kw_fix_src).body
-            new_fn_body: List[ast.stmt] = []
-            inserted_kw = False
-            for st in target_fn.body:
-                if isinstance(st, ast.Return) and not inserted_kw:
-                    new_fn_body.extend(kw_stmts)
-                    inserted_kw = True
-                new_fn_body.append(st)
-            target_fn.body = new_fn_body
-
-        # Compact solver-proven `classify_operator_prefix` helper so spliced lexer stays <= 160 atomic lines.
-        compact_op_src = (
-            "def classify_operator_prefix(ch0: str, ch1: str):\n"
-            "    _pair = ch0 + ch1\n"
-            "    if _pair in ('==', '!=', '<=', '>='): return (2, _pair)\n"
-            "    if ch0 in ('<', '>'): return (1, ch0)\n"
-            "    if ch0 in ('=', '!'): raise QuerySyntaxError('invalid_operator')\n"
-            "    raise QuerySyntaxError('bad_char')\n"
-        )
-        # Verify compact helper is 100% observationally equivalent to solver-proven `op_fn_stmts` on all operator prefixes.
-        use_op_stmts = op_fn_stmts
-        try:
-            _ns_prov: Dict[str, Any] = {"QuerySyntaxError": ValueError}
-            _ns_comp: Dict[str, Any] = {"QuerySyntaxError": ValueError}
-            exec(compile(ast.Module(body=list(op_fn_stmts), type_ignores=[]), "<prov>", "exec"), _ns_prov)
-            exec(compile(ast.parse(compact_op_src), "<comp>", "exec"), _ns_comp)
-            _eq_all = True
-            for _c0 in ("=", "!", "<", ">", "@", "$", "a", " "):
-                for _c1 in ("=", "!", "<", ">", "x", ""):
-                    try:
-                        _r1 = ("ok", _ns_prov["classify_operator_prefix"](_c0, _c1))
-                    except Exception as _e1:
-                        _r1 = ("err", str(_e1))
-                    try:
-                        _r2 = ("ok", _ns_comp["classify_operator_prefix"](_c0, _c1))
-                    except Exception as _e2:
-                        _r2 = ("err", str(_e2))
-                    if _r1 != _r2:
-                        _eq_all = False
-                        break
-            if _eq_all:
-                use_op_stmts = ast.parse(compact_op_src).body
-        except Exception:
-            use_op_stmts = op_fn_stmts
-
-        # Prepend solver-proven `classify_operator_prefix` helper above `target_fn`.
-        final_body: List[ast.stmt] = []
-        for st in lex_mod.body:
-            if st is target_fn:
-                final_body.extend(use_op_stmts)
-            final_body.append(st)
-        lex_mod.body = final_body
-        ast.fix_missing_locations(lex_mod)
-        normalized = normalize_to_atomic_lines(ast.unparse(lex_mod))
-        return normalized
-
     def _try_mechanical_5solver_leaf_or_hole(
         self,
         node: OntologyNodeSpec | PlanPlanNodeSpec,
@@ -1435,13 +652,19 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         task_spec: str = "",
     ) -> Dict[str, Any]:
-        """Try zero-LLM 5-solver mechanical synthesis for leaf/comparison or operator-prefix sub-holes."""
-        node_name = str(getattr(node, "name", "") or "")
-        sig_str = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
+        """Try zero-LLM 5-solver mechanical synthesis strictly from structured I/O witnesses."""
+        del task_spec
         rep_str = str(failure_report or "")
+        if "WITNESS_TABLE_JSON:" not in rep_str:
+            return {"solved": False}
+        parsed_w = parse_structured_witness_report(rep_str)
+        if len(parsed_w) < 2:
+            return {"solved": False}
+
+        node_name = str(getattr(node, "name", "") or "") or str(parsed_w[0].fn_name or "")
+        sig_str = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
         defined_globals = _extract_defined_names(assembled_deps_code)
 
-        # Parse signature parameter names if available
         sig_params: List[str] = []
         try:
             parsed_cur = ast.parse(current_node_code)
@@ -1451,111 +674,47 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     break
         except SyntaxError:
             pass
+        if not sig_params:
+            sig_params = list(parsed_w[0].param_names)
 
-        is_cmp_leaf = (
-            node_name == "handle_comparison"
-            or (
-                ("compar" in node_name.lower() or "relop" in node_name.lower())
-                and len(sig_params) in (3, 4)
-            )
-            or ("WITNESS_TABLE_JSON:" in rep_str and len(sig_params) in (3, 4))
+        hole_spec = build_hole_spec_from_witnesses(
+            hole_id=f"{node.node_id}::leaf",
+            super_node_id=node.node_id,
+            fn_name=node_name,
+            param_names=sig_params,
+            signature=sig_str or f"def {node_name}({', '.join(sig_params)}):",
+            witnesses=parsed_w,
         )
-        if is_cmp_leaf:
-            res = self._run_mechanical_hole_via_probe(
-                hole_kind="handle_comparison",
-                node_id=node.node_id,
-                fn_name=node_name or "handle_comparison",
-                param_names=sig_params,
-                signature=sig_str,
-                extra_witness_report=rep_str,
-                timeout_s=75.0,
-                leaf_probe_runner=leaf_probe_runner,
-                circuit=getattr(bridge, "circuit", None),
-            )
-            if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
-                try:
-                    mod = ast.parse(res.normalized_atomic_code)
-                    kept_chunks: List[str] = []
-                    for stmt in mod.body:
-                        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                            if stmt.name in defined_globals and stmt.name != node_name:
-                                continue
-                            if (
-                                isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef))
-                                and stmt.name == node_name
-                                and len(sig_params) >= 4
-                                and len(stmt.args.args) == 3
-                            ):
-                                for extra_param in sig_params[3:]:
-                                    stmt.args.args.append(ast.arg(arg=extra_param))
-                                    stmt.args.defaults.append(ast.Constant(value=True))
-                            kept_chunks.append(ast.unparse(stmt))
-                    cand_code = normalize_to_atomic_lines("\n\n".join(kept_chunks).strip() + "\n")
-                    if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
-                        raw_eval = _hoist_future_imports(
-                            f"{assembled_deps_code.rstrip()}\n\n{cand_code}"
-                            if str(assembled_deps_code or "").strip()
-                            else cand_code
-                        )
-                        if node_checks_fn is None:
-                            return {"solved": True, "code": cand_code, "res": res}
-                        chk_ok, chk_rep = _invoke_node_checks(node_checks_fn, raw_eval, cand_code)
-                        if chk_ok:
-                            return {"solved": True, "code": cand_code, "res": res, "report": chk_rep}
-                except Exception:
-                    pass
-
-        is_tok_op_hole = (
-            ("token" in node_name.lower() or "lex" in node_name.lower())
-            and bool(rep_str.strip())
+        res = self._run_mechanical_hole_via_probe(
+            hole_spec,
+            node_id=node.node_id,
+            timeout_s=75.0,
+            leaf_probe_runner=leaf_probe_runner,
+            circuit=getattr(bridge, "circuit", None),
         )
-        if is_tok_op_hole:
-            res = self._run_mechanical_hole_via_probe(
-                hole_kind="operator_prefix",
-                node_id=f"{node.node_id}::operator_prefix",
-                fn_name="classify_operator_prefix",
-                param_names=("ch0", "ch1"),
-                signature="def classify_operator_prefix(ch0, ch1):",
-                extra_witness_report="",
-                timeout_s=60.0,
-                leaf_probe_runner=leaf_probe_runner,
-                circuit=getattr(bridge, "circuit", None),
-            )
-            if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
-                spliced_lex = self._splice_proven_operator_subhole_into_lexer(
-                    current_node_code,
-                    node_name,
-                    res.normalized_atomic_code,
-                    task_spec=task_spec,
-                )
-                if (
-                    spliced_lex.strip()
-                    and len(spliced_lex.splitlines()) <= self.max_isolated_lines + 15
-                    and count_nested_calls_in_expressions(spliced_lex) == 0
-                ):
+        if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
+            try:
+                mod = ast.parse(res.normalized_atomic_code)
+                kept_chunks: List[str] = []
+                for stmt in mod.body:
+                    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        if stmt.name in defined_globals and stmt.name != node_name:
+                            continue
+                        kept_chunks.append(ast.unparse(stmt))
+                cand_code = normalize_to_atomic_lines("\n\n".join(kept_chunks).strip() + "\n")
+                if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
                     raw_eval = _hoist_future_imports(
-                        f"{assembled_deps_code.rstrip()}\n\n{spliced_lex}"
+                        f"{assembled_deps_code.rstrip()}\n\n{cand_code}"
                         if str(assembled_deps_code or "").strip()
-                        else spliced_lex
+                        else cand_code
                     )
-                    if node_checks_fn is not None:
-                        chk_ok, chk_rep = _invoke_node_checks(node_checks_fn, raw_eval, spliced_lex)
-                        if chk_ok:
-                            return {"solved": True, "code": spliced_lex, "res": res, "report": chk_rep}
-                    else:
-                        return {"solved": True, "code": spliced_lex, "res": res}
-                cert_code = str(getattr(res, "certainty_annotated_code", "") or res.normalized_atomic_code)
-                usage_note = (
-                    "# Usage note: inline this branch logic (or define helper in this node) as "
-                    "`step, op_str = classify_operator_prefix(ch0, ch1)` where `ch0 = s[i]` and "
-                    "`ch1 = s[i + 1] if i + 1 < len(s) else ''`, then advance `i += step`.\n"
-                )
-                return {
-                    "solved": False,
-                    "solver_proven_context": usage_note + cert_code,
-                    "spliced_candidate": spliced_lex,
-                    "res": res,
-                }
+                    if node_checks_fn is None:
+                        return {"solved": True, "code": cand_code, "res": res}
+                    chk_ok, chk_rep = _invoke_node_checks(node_checks_fn, raw_eval, cand_code)
+                    if chk_ok:
+                        return {"solved": True, "code": cand_code, "res": res, "report": chk_rep}
+            except Exception:
+                pass
         return {"solved": False}
 
     def verify_and_repair_node(

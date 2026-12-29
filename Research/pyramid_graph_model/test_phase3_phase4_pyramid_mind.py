@@ -790,10 +790,7 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             _classify_pipeline_stage,
             rehydrate_ontology_result,
         )
-        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
-            _signature_matches_locked,
-            _strip_foreign_exception_wrapping,
-        )
+        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import _signature_matches_locked
         from Research.pyramid_graph_model.per_node_lab_verifier import synthesize_spec_driven_leaf_check
 
         # 1. Default-value AST signature lock check (strict: bool = True vs False)
@@ -811,54 +808,41 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
         )
         self.assertTrue(ok_true)
 
-        # 2. Lexer foreign exception wrapping cleanup
-        wrapped_tok = (
-            "def tokenize_query(query: str) -> list:\n"
-            "    try:\n"
-            "        return parse_tokens(query)\n"
-            "    except QuerySyntaxError:\n"
-            "        raise\n"
-            "    except Exception as exc:\n"
-            "        raise QueryEvalError(str(exc))\n"
-        )
-        cleaned_tok = _strip_foreign_exception_wrapping(wrapped_tok, "tokenize_query", "Tokenize query")
-        self.assertNotIn("QueryEvalError", cleaned_tok)
-
-        # 3. Pass-2 pipeline stage preservation across distinct stages
-        resolve_n = OntologyNodeSpec(
-            node_id="dsl.evaluate_query.field_value_resolver",
+        # 2. Pass-2 pipeline stage preservation across distinct stages
+        lookup_n = OntologyNodeSpec(
+            node_id="pkg.process_item.lookup_entry",
             addr="0_3_0",
-            name="field_value_resolver",
+            name="lookup_entry",
             kind="helper",
             level=2,
-            super_node_id="dsl.evaluate_query",
+            super_node_id="pkg.process_item",
             in_file=True,
             estimated_lines=10,
-            signature="def field_value_resolver(record: dict, field_path: str) -> object:",
+            signature="def lookup_entry(store: dict, key: str) -> object:",
         )
         eval_n = OntologyNodeSpec(
-            node_id="dsl.evaluate_query.recursive_expression_evaluator",
+            node_id="pkg.process_item.evaluate_score",
             addr="0_3_1",
-            name="recursive_expression_evaluator",
+            name="evaluate_score",
             kind="helper",
             level=2,
-            super_node_id="dsl.evaluate_query",
+            super_node_id="pkg.process_item",
             in_file=True,
             estimated_lines=10,
-            signature="def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
+            signature="def evaluate_score(items: list, weights: dict) -> float:",
         )
         cmp_n = OntologyNodeSpec(
-            node_id="dsl.evaluate_query.handle_comparison",
+            node_id="pkg.process_item.compare_values",
             addr="0_3_2",
-            name="handle_comparison",
+            name="compare_values",
             kind="helper",
             level=2,
-            super_node_id="dsl.evaluate_query",
+            super_node_id="pkg.process_item",
             in_file=True,
             estimated_lines=10,
-            signature="def handle_comparison(left: object, op: str, right: object) -> bool:",
+            signature="def compare_values(left: object, op: str, right: object) -> bool:",
         )
-        self.assertEqual(_classify_pipeline_stage(resolve_n), "resolve")
+        self.assertEqual(_classify_pipeline_stage(lookup_n), "lookup")
         self.assertEqual(_classify_pipeline_stage(eval_n), "eval")
         self.assertEqual(_classify_pipeline_stage(cmp_n), "compare")
 
@@ -868,31 +852,31 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
             m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
             root_n = OntologyNodeSpec(
-                node_id="dsl", addr="0", name="dsl", kind="package", level=0,
-                sub_node_ids=["dsl.evaluate_query"],
+                node_id="pkg", addr="0", name="pkg", kind="package", level=0,
+                sub_node_ids=["pkg.process_item"],
             )
             sup_eval = OntologyNodeSpec(
-                node_id="dsl.evaluate_query", addr="0_3", name="evaluate_query", kind="function", level=1,
-                super_node_id="dsl",
-                sub_node_ids=[resolve_n.node_id, eval_n.node_id, cmp_n.node_id],
+                node_id="pkg.process_item", addr="0_3", name="process_item", kind="function", level=1,
+                super_node_id="pkg",
+                sub_node_ids=[lookup_n.node_id, eval_n.node_id, cmp_n.node_id],
             )
             test_nodes = {
-                "dsl": root_n,
-                "dsl.evaluate_query": sup_eval,
-                resolve_n.node_id: resolve_n,
+                "pkg": root_n,
+                "pkg.process_item": sup_eval,
+                lookup_n.node_id: lookup_n,
                 eval_n.node_id: eval_n,
                 cmp_n.node_id: cmp_n,
             }
-            stats = m3a.run("dsl", "spec", required_symbols=["evaluate_query"]).stats
+            stats = m3a.run("pkg", "spec", required_symbols=["process_item"]).stats
             m3a._apply_merge_group(
                 test_nodes,
-                ["field_value_resolver", "recursive_expression_evaluator", "handle_comparison"],
+                ["lookup_entry", "evaluate_score", "compare_values"],
                 "",
                 28,
-                {"evaluate_query"},
+                {"process_item"},
                 stats,
             )
-            self.assertIn(resolve_n.node_id, test_nodes)
+            self.assertIn(lookup_n.node_id, test_nodes)
             self.assertIn(eval_n.node_id, test_nodes)
             self.assertIn(cmp_n.node_id, test_nodes)
 
@@ -952,32 +936,40 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
             self.assertTrue(res2.root_verified)
             self.assertEqual(len(b2.generate_calls), 0)
 
-        # 5. Spec-driven Wave-1 leaf probe catches dotted ident / float bug
-        dsl_spec = (
-            "DEFINE QuerySyntaxError: Exception subclass of ValueError.\n"
-            "Lexical Grammar (`tokenize_query(query: str) -> list[tuple[str, object]]`):\n"
-            '- ("LPAREN", "("), ("OP", ">="), ("OP", "!="), ("OP", "IN"), ("BOOL", True), ("STRING", ...)\n'
-            "- integer literals: `(\"NUMBER\", int(text))`\n"
-            "- `[A-Za-z_][A-Za-z0-9_.]*` dotted field paths -> `(\"IDENT\", word)`\n"
-        )
-        tok_leaf = OntologyNodeSpec(
-            node_id="dsl.tok.parse_tokens",
+        # 4. General structural smoke check catches missing / non-callable symbol and passes valid callable
+        gen_spec = "Define parse_items(text: str) -> list and CustomParseError(ValueError)."
+        fn_leaf = OntologyNodeSpec(
+            node_id="pkg.parse_items",
             addr="0_0_0",
-            name="parse_tokens",
-            kind="helper",
+            name="parse_items",
+            kind="function",
             level=2,
             in_file=True,
-            signature="def parse_tokens(query: str) -> list[tuple[str, object]]:",
+            signature="def parse_items(text: str) -> list:",
         )
-        leaf_chk = synthesize_spec_driven_leaf_check(tok_leaf, dsl_spec)
+        leaf_chk = synthesize_spec_driven_leaf_check(fn_leaf, gen_spec)
         self.assertIsNotNone(leaf_chk)
-        buggy_code = (
-            "class QuerySyntaxError(Exception): pass\n"
-            "def parse_tokens(query: str):\n"
-            "    return [('NUMBER', float(''))]\n"
-        )
-        ok_bad, _ = leaf_chk(buggy_code, buggy_code)
+        assert leaf_chk is not None
+        ok_bad, _ = leaf_chk("parse_items = 123\n", "parse_items = 123\n")
         self.assertFalse(ok_bad)
+        ok_good, _ = leaf_chk("def parse_items(text: str):\n    return [text]\n", None)
+        self.assertTrue(ok_good)
+
+        exc_leaf = OntologyNodeSpec(
+            node_id="pkg.CustomParseError",
+            addr="0_0_1",
+            name="CustomParseError",
+            kind="exception",
+            level=1,
+            in_file=True,
+        )
+        exc_chk = synthesize_spec_driven_leaf_check(exc_leaf, gen_spec)
+        self.assertIsNotNone(exc_chk)
+        assert exc_chk is not None
+        ok_exc_bad, _ = exc_chk("class CustomParseError:\n    pass\n", None)
+        self.assertFalse(ok_exc_bad)
+        ok_exc_good, _ = exc_chk("class CustomParseError(ValueError):\n    pass\n", None)
+        self.assertTrue(ok_exc_good)
 
     def test_5_cross_session_waves_resume_rehydrates_stale_latent_ids(self) -> None:
         class _StrictSessionRestartBackend(_ScriptedPyramidBackend):

@@ -446,55 +446,44 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
 
     def test_live_producer_consumer_handoff_and_composer_ast_gate(self) -> None:
         spec_text = (
-            "DEFINE QuerySyntaxError: ValueError.\n"
-            "DEFINE QueryEvalError: ValueError.\n"
-            "DEFINE tokenize_query(query: str) -> list[tuple[str, object]]: "
-            'emit ("IDENT", name), ("BOOL", val), ("NUMBER", int(text)), ("STRING", s), ("OP", op), ("AND", "AND"), ("OR", "OR"), ("NOT", "NOT"), ("LPAREN", "("), ("RPAREN", ")").\n'
-            "Dotted lookup on record with strict bool. bool must be distinct from int (true == 1 -> False, incompatible_types).\n"
+            "DEFINE ParseError: ValueError.\n"
+            "DEFINE transform_items(items: list) -> list.\n"
+            "DEFINE run_pipeline(items: list) -> list.\n"
         )
-        eval_node = OntologyNodeSpec(
-            node_id="mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+        worker_node = OntologyNodeSpec(
+            node_id="pkg.run_pipeline.transform_items",
             addr="0_2_0",
-            name="recursive_expression_evaluator",
+            name="transform_items",
             kind="function",
             level=2,
             in_file=True,
-            signature="def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
-            summary="Evaluate token list against record.",
+            signature="def transform_items(items: list) -> list:",
+            summary="Transform input items.",
         )
-        check_fn = synthesize_spec_driven_leaf_check(eval_node, spec_text)
+        check_fn = synthesize_spec_driven_leaf_check(worker_node, spec_text)
         self.assertIsNotNone(check_fn)
         assert check_fn is not None
 
-        tok_producer = (
-            "class QuerySyntaxError(ValueError): pass\n"
-            "class QueryEvalError(ValueError): pass\n"
-            "def tokenize_query(query: str) -> list:\n"
-            "    if query.strip() == 'true': return [('BOOL', True)]\n"
-            "    if query.strip() == 'false': return [('BOOL', False)]\n"
-            "    return [('IDENT', query.strip())]\n"
-        )
-        bad_raw_consumer = (
-            "def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n"
-            "    if isinstance(expr[0], bool):\n"
-            "        return expr[0]\n"
-            "    raise QueryEvalError('non_boolean_atom')\n"
-        )
-        ok, rep = check_fn(f"{tok_producer}\n{bad_raw_consumer}", bad_raw_consumer)
-        self.assertFalse(ok)
-        self.assertIn("LiveProducerHandoff", rep)
-        self.assertIn("('BOOL', True)", rep)
+        ok_missing, rep_missing = check_fn("def other_fn():\n    return 1\n", "def other_fn():\n    return 1\n")
+        self.assertFalse(ok_missing)
+        self.assertIn("Missing symbol transform_items", rep_missing)
 
-        # Verify composer AST delegation gate rejects constant stub and un-tokenized raw pass-through
+        ok_valid, rep_valid = check_fn(
+            "def transform_items(items: list) -> list:\n    return list(items)\n",
+            None,
+        )
+        self.assertTrue(ok_valid, rep_valid)
+
+        # Verify general composer AST delegation gate rejects constant stub that fails to call verified sub_node
         comp_node = OntologyNodeSpec(
-            node_id="mini_query_dsl.evaluate_query",
+            node_id="pkg.run_pipeline",
             addr="0_2",
-            name="evaluate_query",
+            name="run_pipeline",
             kind="function",
             level=1,
             in_file=False,
-            sub_node_ids=["mini_query_dsl.evaluate_query.recursive_expression_evaluator"],
-            signature="def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+            sub_node_ids=["pkg.run_pipeline.transform_items"],
+            signature="def run_pipeline(items: list) -> list:",
         )
         verifier = PerNodeLabVerifier()
         backend = _MockBackend()
@@ -505,19 +494,19 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
             m3b = M3BTodoDepthPyramid()
             out = verifier.verify_and_repair_node(
                 comp_node,
-                "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\n    return True\n",
-                tok_producer + "\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    return True\n",
+                "def run_pipeline(items: list) -> list:\n    return []\n",
+                "def transform_items(items: list) -> list:\n    return list(items)\n",
                 lambda _e, _i: (True, "naive_check_passed"),
                 backend=backend,
                 bridge=bridge,
                 m3a_engine=m3a,
                 m3b_engine=m3b,
                 m4_lab_toolset=_MockM4Toolset(),
-                direct_sub_nodes=[eval_node],
+                direct_sub_nodes=[worker_node],
                 max_repair_rounds=0,
             )
             self.assertFalse(out.passed)
-            self.assertIn("MUST call verified sub_node recursive_expression_evaluator", out.report)
+            self.assertIn("MUST call verified sub_node transform_items", out.report)
 
 
 if __name__ == "__main__":
