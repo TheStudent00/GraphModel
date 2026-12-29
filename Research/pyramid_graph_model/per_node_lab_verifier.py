@@ -947,9 +947,12 @@ class PerNodeLabVerifier:
         from types import SimpleNamespace
 
         cfg = {
-            "repo_root": str(_REPO_ROOT),
-            "research_dir": str(_RESEARCH_DIR),
-            "deps_dir": str(_DEPS_DIR),
+            "repo_root": "/repo_research",
+            "research_dir": "/repo_research/Research",
+            "deps_dir": "/repo_deps",
+            "host_repo_root": str(_REPO_ROOT),
+            "host_research_dir": str(_RESEARCH_DIR),
+            "host_deps_dir": str(_DEPS_DIR),
             "hole_kind": hole_kind,
             "node_id": node_id,
             "fn_name": fn_name,
@@ -958,10 +961,10 @@ class PerNodeLabVerifier:
             "extra_witness_report": extra_witness_report if "WITNESS_TABLE_JSON:" in extra_witness_report else "",
             "timeout_s": float(timeout_s),
         }
-        remote_script = f"""import json, sys
+        remote_script = f"""import json, os, sys
 CFG = json.loads({json.dumps(json.dumps(cfg))})
-for _p in (CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"]):
-    if _p and _p not in sys.path:
+for _p in (CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"], CFG["host_repo_root"], CFG["host_research_dir"], CFG["host_deps_dir"]):
+    if _p and os.path.exists(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
     BranchHoleSpec,
