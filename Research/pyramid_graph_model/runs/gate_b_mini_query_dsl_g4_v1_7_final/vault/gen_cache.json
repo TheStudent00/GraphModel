@@ -6004,5 +6004,247 @@
       "syntax_error": ""
     },
     "elapsed_ms": 13273.73
+  },
+  "7dd58112668b219c42e8a0358cb1520f001e3cbcb041081b74a875674048e7d3": {
+    "text": "```python\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    # Placeholder for tokenize_query implementation\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool = True) -> Any:\n    # Placeholder for field_value_resolver implementation\n    pass\n\ndef _is_num_no_bool(v):\n    return isinstance(v, (int, float)) and not isinstance(v, bool)\n\ndef _both_num_no_bool(left, right):\n    return _is_num_no_bool(left) and _is_num_no_bool(right)\n\ndef _both_str(left, right):\n    return isinstance(left, str) and isinstance(right, str)\n\ndef _can_order(left, right):\n    return _both_num_no_bool(left, right) or _both_str(left, right)\n\ndef _is_seq_target(right):\n    return isinstance(right, (list, tuple))\n\ndef _strict_eq(left, right):\n    return left == right\n\ndef _strict_ne(left, right):\n    return left != right\n\ndef _ord_lt(left, right):\n    return left < right\n\ndef _ord_le(left, right):\n    return left <= right\n\ndef _ord_gt(left, right):\n    return left > right\n\ndef _ord_ge(left, right):\n    return left >= right\n\ndef _strict_in(left, right):\n    return left in right\n\ndef handle_comparison(left, operator, right, strict=True):\n    if operator == \"==\":\n        return _strict_eq(left, right)\n    elif operator == \"!=\":\n        return _strict_ne(left, right)\n    elif operator == \"<\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_lt(left, right)\n    elif operator == \"<=\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_le(left, right)\n    elif operator == \">\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_gt(left, right)\n    elif operator == \">=\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_ge(left, right)\n    elif operator == \"IN\":\n        if not _is_seq_target(right):\n            raise QueryEvalError(\"invalid_in_target\")\n        return _strict_in(left, right)\n    else:\n        raise QuerySyntaxError(\"unknown_operator\")\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool = True) -> bool:\n    if not isinstance(expr, list) or not expr:\n        raise QuerySyntaxError(\"empty_query\")\n    \n    def eval_expr(expr):\n        if isinstance(expr, str):\n            return field_value_resolver(record, expr, strict)\n        elif isinstance(expr, (int, float, bool)):\n            return expr\n        elif isinstance(expr, list):\n            if not expr:\n                raise QuerySyntaxError(\"empty_expression\")\n            if expr[0] == \"NOT\":\n                if len(expr) != 2:\n                    raise QuerySyntaxError(\"invalid_not_expression\")\n                return not eval_expr(expr[1])\n            elif expr[0] == \"OR\":\n                for sub_expr in expr[1:]:\n                    if eval_expr(sub_expr):\n                        return True\n                return False\n            elif expr[0] == \"AND\":\n                for sub_expr in expr[1:]:\n                    if not eval_expr(sub_expr):\n                        return False\n                return True\n            elif len(expr) == 3:\n                left, operator, right = expr\n                left_val = eval_expr(left)\n                right_val = eval_expr(right)\n                return handle_comparison(left_val, operator, right_val, strict)\n            else:\n                raise QuerySyntaxError(\"invalid_expression\")\n        else:\n            raise QuerySyntaxError(\"unknown_token\")\n    \n    result = eval_expr(expr)\n    if not isinstance(result, bool):\n        raise QueryEvalError(\"non_boolean_result\")\n    \n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_00680",
+      "latent://L_00635",
+      "latent://L_00636",
+      "latent://L_00637",
+      "latent://L_00638",
+      "latent://L_00639",
+      "latent://L_00640",
+      "latent://L_00641",
+      "latent://L_00642",
+      "latent://L_00643",
+      "latent://L_00644",
+      "latent://L_00645",
+      "latent://L_00646",
+      "latent://L_00647",
+      "latent://L_00648",
+      "latent://L_00649",
+      "latent://L_00650",
+      "latent://L_00651",
+      "latent://L_00652",
+      "latent://L_00653",
+      "latent://L_00011",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00680": 1.25,
+      "latent://L_00635": 1.33399,
+      "latent://L_00636": 1.339049,
+      "latent://L_00637": 1.320927,
+      "latent://L_00638": 1.455552,
+      "latent://L_00639": 1.315758,
+      "latent://L_00640": 1.320542,
+      "latent://L_00641": 1.333363,
+      "latent://L_00642": 1.334663,
+      "latent://L_00643": 1.32588,
+      "latent://L_00644": 1.330691,
+      "latent://L_00645": 1.328623,
+      "latent://L_00646": 1.33838,
+      "latent://L_00647": 1.337262,
+      "latent://L_00648": 1.33145,
+      "latent://L_00649": 1.334166,
+      "latent://L_00650": 1.322594,
+      "latent://L_00651": 1.382803,
+      "latent://L_00652": 3.239586,
+      "latent://L_00653": 3.061856,
+      "latent://L_00011": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.175446
+      ],
+      [
+        83,
+        203,
+        0.288174
+      ],
+      [
+        203,
+        323,
+        0.29196
+      ],
+      [
+        323,
+        443,
+        0.278334
+      ],
+      [
+        443,
+        563,
+        0.375385
+      ],
+      [
+        563,
+        683,
+        0.274413
+      ],
+      [
+        683,
+        803,
+        0.278042
+      ],
+      [
+        803,
+        923,
+        0.287704
+      ],
+      [
+        923,
+        1043,
+        0.288679
+      ],
+      [
+        1043,
+        1233,
+        0.282076
+      ],
+      [
+        1233,
+        1353,
+        0.282076
+      ],
+      [
+        1353,
+        1473,
+        0.285698
+      ],
+      [
+        1473,
+        1593,
+        0.284143
+      ],
+      [
+        1593,
+        1713,
+        0.29146
+      ],
+      [
+        1713,
+        1833,
+        0.290624
+      ],
+      [
+        1833,
+        1953,
+        0.286269
+      ],
+      [
+        1953,
+        2073,
+        0.288306
+      ],
+      [
+        2073,
+        2193,
+        0.279595
+      ],
+      [
+        2193,
+        2389,
+        0.324113
+      ],
+      [
+        2389,
+        2509,
+        0.324113
+      ],
+      [
+        2509,
+        2629,
+        1.175446
+      ],
+      [
+        2629,
+        2749,
+        1.119021
+      ],
+      [
+        2749,
+        2873,
+        0.223144
+      ],
+      [
+        2873,
+        3144,
+        0.182322
+      ],
+      [
+        3144,
+        3566,
+        0.0
+      ],
+      [
+        3566,
+        3762,
+        0.0
+      ],
+      [
+        3762,
+        4042,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 34754.24
+  },
+  "f334184151f2cfda40bff6c6958b2293e6e324162122cb3df8a03bcbb14511f2": {
+    "text": "```yaml\nroot_cause: The `recursive_expression_evaluator` function is raising `QuerySyntaxError` for valid boolean expressions and queries with valid syntax.\nco_node_contract_alignment: \n  - `field_value_resolver`: The function is not being used in the provided counterexamples, so its contract alignment is not directly relevant.\n  - `handle_comparison`: This function is not being used in the provided counterexamples, so its contract alignment is not directly relevant.\nimplicated_nodes:\n  - `recursive_expression_evaluator`\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00682",
+      "latent://L_00011",
+      "latent://L_00010",
+      "latent://L_00012"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00682": 1.0,
+      "latent://L_00011": 1.606955,
+      "latent://L_00010": 1.606955,
+      "latent://L_00012": 1.606955
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        271,
+        0.474341
+      ],
+      [
+        271,
+        925,
+        0.0
+      ],
+      [
+        925,
+        1202,
+        0.474341
+      ],
+      [
+        1202,
+        1470,
+        0.474341
+      ],
+      [
+        1470,
+        1565,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 3571.7
   }
 }
