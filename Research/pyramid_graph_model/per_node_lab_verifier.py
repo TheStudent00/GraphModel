@@ -117,10 +117,120 @@ def _parse_check_progress(
     penalty = 0
     if any(err in rep for err in ("SyntaxError", "NameError", "TypeError", "IndentationError")):
         penalty += 1
+    if "ConcreteLabAssertionFailure" in rep:
+        penalty += 3
     if code_str and symbol_name and not symbol_name.endswith(("Error", "Exception")):
         if is_unimplemented_stub_function(code_str, symbol_name):
             penalty += 2
     return (1 if ok else 0, pass_count, -penalty)
+
+
+def _collect_unbound_names(
+    code_str: str,
+    extra_known_globals: Sequence[str] | Set[str] = (),
+) -> List[str]:
+    """Return sorted unbound identifier names referenced inside function bodies of `code_str`."""
+    import builtins
+
+    try:
+        tree = ast.parse(str(code_str or ""))
+    except SyntaxError:
+        return []
+    known_top: Set[str] = set(dir(builtins)) | {"True", "False", "None"} | set(extra_known_globals or ())
+    known_top |= _extract_defined_names(code_str)
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                known_top.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name != "*":
+                    known_top.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                for sub in ast.walk(tgt):
+                    if isinstance(sub, ast.Name):
+                        known_top.add(sub.id)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            known_top.add(node.target.id)
+
+    unbound: Set[str] = set()
+
+    def _visit_fn(fn_node: ast.FunctionDef | ast.AsyncFunctionDef, outer_bound: Set[str]) -> None:
+        local_bound = set(outer_bound)
+        for arg_list in (fn_node.args.posonlyargs, fn_node.args.args, fn_node.args.kwonlyargs):
+            for a in arg_list:
+                local_bound.add(a.arg)
+        if fn_node.args.vararg:
+            local_bound.add(fn_node.args.vararg.arg)
+        if fn_node.args.kwarg:
+            local_bound.add(fn_node.args.kwarg.arg)
+        nested_fns: List[ast.FunctionDef | ast.AsyncFunctionDef] = []
+
+        def _collect_scope_bindings(node_obj: ast.AST) -> None:
+            if isinstance(node_obj, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                local_bound.add(node_obj.name)
+                nested_fns.append(node_obj)
+                return
+            if isinstance(node_obj, ast.Lambda):
+                return
+            if isinstance(node_obj, ast.ClassDef):
+                local_bound.add(node_obj.name)
+            elif isinstance(node_obj, ast.Name) and isinstance(node_obj.ctx, (ast.Store, ast.Del)):
+                local_bound.add(node_obj.id)
+            elif isinstance(node_obj, ast.Import):
+                for alias in node_obj.names:
+                    local_bound.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node_obj, ast.ImportFrom):
+                for alias in node_obj.names:
+                    if alias.name != "*":
+                        local_bound.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node_obj, ast.ExceptHandler) and node_obj.name:
+                local_bound.add(node_obj.name)
+            elif isinstance(node_obj, (ast.Global, ast.Nonlocal)):
+                local_bound.update(node_obj.names)
+            for child in ast.iter_child_nodes(node_obj):
+                _collect_scope_bindings(child)
+
+        for st in fn_node.body:
+            _collect_scope_bindings(st)
+
+        def _scan_loads(node_obj: ast.AST, scope_bound: Set[str]) -> None:
+            if isinstance(node_obj, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                return
+            if isinstance(node_obj, ast.Lambda):
+                lam_bound = set(scope_bound)
+                for arg_list in (node_obj.args.posonlyargs, node_obj.args.args, node_obj.args.kwonlyargs):
+                    for a in arg_list:
+                        lam_bound.add(a.arg)
+                if node_obj.args.vararg:
+                    lam_bound.add(node_obj.args.vararg.arg)
+                if node_obj.args.kwarg:
+                    lam_bound.add(node_obj.args.kwarg.arg)
+                for d in node_obj.args.defaults + [x for x in node_obj.args.kw_defaults if x is not None]:
+                    _scan_loads(d, scope_bound)
+                _scan_loads(node_obj.body, lam_bound)
+                return
+            if isinstance(node_obj, ast.AnnAssign):
+                if node_obj.value is not None:
+                    _scan_loads(node_obj.value, scope_bound)
+                return
+            if isinstance(node_obj, ast.Name) and isinstance(node_obj.ctx, ast.Load):
+                if node_obj.id not in scope_bound:
+                    unbound.add(node_obj.id)
+                return
+            for child in ast.iter_child_nodes(node_obj):
+                _scan_loads(child, scope_bound)
+
+        for st in fn_node.body:
+            _scan_loads(st, local_bound)
+        for nf in nested_fns:
+            _visit_fn(nf, local_bound)
+
+    for top_stmt in tree.body:
+        if isinstance(top_stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            _visit_fn(top_stmt, known_top)
+    return sorted(unbound)
 
 
 def _make_belief_atoms(
@@ -413,7 +523,7 @@ try:
                         fails.append(f"Expected 'gold' for user.tier, got {{got!r}}")
                 except Exception as exc:
                     fails.append(f"Dotted lookup 'user.tier' raised {{type(exc).__name__}}: {{exc}}")
-                if "strict" in pnames and CFG["has_eval_err"]:
+                if CFG["has_eval_err"]:
                     qee = ns.get("QueryEvalError", ValueError)
                     checks += 1
                     try:
@@ -422,14 +532,15 @@ try:
                     except qee:
                         pass
                     except Exception as exc:
-                        fails.append(f"Missing field strict=True raised {{type(exc).__name__}} instead of QueryEvalError")
-                    checks += 1
-                    try:
-                        got_ns = _call_resolve(rec, "user.missing", False)
-                        if got_ns is not None:
-                            fails.append(f"Missing field with strict=False expected None, got {{got_ns!r}}")
-                    except Exception as exc:
-                        fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
+                        fails.append(f"Missing field strict=True raised {{type(exc).__name__}}: {{exc}} instead of QueryEvalError")
+                    if "strict" in pnames:
+                        checks += 1
+                        try:
+                            got_ns = _call_resolve(rec, "user.missing", False)
+                            if got_ns is not None:
+                                fails.append(f"Missing field with strict=False expected None, got {{got_ns!r}}")
+                        except Exception as exc:
+                            fails.append(f"Missing field strict=False raised {{type(exc).__name__}}: {{exc}}")
         if CFG["is_cmp"]:
             if not callable(obj):
                 fails.append(f"{{SYM}} is not callable")
@@ -708,6 +819,15 @@ def _check_composer_ast_delegation(
     fn_takes_str = bool(fn_node.args.args) and ("str" in fn_sig.lower() or fn_node.args.args[0].arg in ("query", "text", "s"))
     first_param_name = fn_node.args.args[0].arg if fn_node.args.args else ""
 
+    if fn_takes_str and tok_candidates:
+        has_loop = any(isinstance(sub, (ast.While, ast.For, ast.AsyncFor)) for sub in ast.walk(fn_node))
+        if has_loop or len(body_stmts) > 25:
+            return (
+                f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST stay a pure delegator "
+                f"calling {tok_candidates[0]}({first_param_name or 'query'}) and {required_workers[0][0]}(tokens, ...) "
+                "without inlining while/for character-scanning loops!"
+            )
+
     if returns_only_const or missing_workers:
         primary_nm = missing_workers[0] if missing_workers else required_workers[0][0]
         tok_hint = f" on tokens = {tok_candidates[0]}({first_param_name or 'query'})" if (fn_takes_str and tok_candidates) else ""
@@ -779,9 +899,9 @@ class PerNodeLabVerifier:
             node_name == "handle_comparison"
             or (
                 ("compar" in node_name.lower() or "relop" in node_name.lower())
-                and len(sig_params) == 3
+                and len(sig_params) in (3, 4)
             )
-            or ("WITNESS_TABLE_JSON:" in rep_str and len(sig_params) == 3)
+            or ("WITNESS_TABLE_JSON:" in rep_str and len(sig_params) in (3, 4))
         )
         if is_cmp_leaf:
             base_hole = build_handle_comparison_hole_spec()
@@ -822,6 +942,15 @@ class PerNodeLabVerifier:
                         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                             if stmt.name in defined_globals and stmt.name != node_name:
                                 continue
+                            if (
+                                isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef))
+                                and stmt.name == node_name
+                                and len(sig_params) >= 4
+                                and len(stmt.args.args) == 3
+                            ):
+                                for extra_param in sig_params[3:]:
+                                    stmt.args.args.append(ast.arg(arg=extra_param))
+                                    stmt.args.defaults.append(ast.Constant(value=True))
                             kept_chunks.append(ast.unparse(stmt))
                     cand_code = "\n\n".join(kept_chunks).strip() + "\n"
                     if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
@@ -840,10 +969,7 @@ class PerNodeLabVerifier:
 
         is_tok_op_hole = (
             ("token" in node_name.lower() or "lex" in node_name.lower())
-            and (
-                any(tok in rep_str for tok in ("<=", ">=", "!=", "==", "@bad", "DEAD_CODE_SHADOW_CONFLICT"))
-                or any(op in rep_str for op in ("'<'", "'>'", "'='"))
-            )
+            and bool(rep_str.strip())
         )
         if is_tok_op_hole:
             hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
@@ -854,9 +980,14 @@ class PerNodeLabVerifier:
                 timeout_s=20.0,
             )
             if res.solved and res.certainty_annotated_code.strip():
+                usage_note = (
+                    "# Usage note: inline this branch logic (or define helper in this node) as "
+                    "`step, op_str = classify_operator_prefix(ch0, ch1)` where `ch0 = s[i]` and "
+                    "`ch1 = s[i + 1] if i + 1 < len(s) else ''`, then advance `i += step`.\n"
+                )
                 return {
                     "solved": False,
-                    "solver_proven_context": res.certainty_annotated_code,
+                    "solver_proven_context": usage_note + res.certainty_annotated_code,
                     "res": res,
                 }
         return {"solved": False}
@@ -962,7 +1093,11 @@ class PerNodeLabVerifier:
                 return False, None
             cand_eval = _build_eval_code(cand_isolated)
             cand_ok, cand_rep = _invoke_node_checks(node_checks_fn, cand_eval, cand_isolated)
-            if cand_deleg_err is not None:
+            cand_unbound = _collect_unbound_names(cand_isolated, extra_known_globals)
+            if cand_unbound:
+                cand_ok = False
+                cand_rep = f"NameError: unbound identifier(s) {', '.join(cand_unbound)} in {node.name}"
+            elif cand_deleg_err is not None:
                 cand_ok = False
                 cand_rep = cand_deleg_err
             cand_prog = _parse_check_progress(cand_ok, cand_rep, cand_isolated, node.name)
@@ -978,6 +1113,9 @@ class PerNodeLabVerifier:
             eval_code = _build_eval_code(current_node_code)
 
             def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
+                unbound_errs = _collect_unbound_names(current_node_code, extra_known_globals)
+                if unbound_errs:
+                    return False, f"NameError: unbound identifier(s) {', '.join(unbound_errs)} in {node.name}"
                 deleg_err = _check_composer_ast_delegation(
                     current_node_code, node, direct_sub_nodes, assembled_deps_code
                 )

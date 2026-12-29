@@ -1169,23 +1169,64 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                         return _traced_exception_frame(sym_name, str(r_report or ""))
                     return True
 
+                def _is_non_exception_node(cand_nid: str) -> bool:
+                    cn = ont_res.nodes[cand_nid]
+                    return cn.kind != "exception" and not cn.name.endswith(("Error", "Exception"))
+
+                def _is_clean_delegating_composer(cand_nid: str) -> bool:
+                    cn = ont_res.nodes[cand_nid]
+                    if cn.in_file or len(cn.sub_node_ids) < 2:
+                        return False
+                    cn_subs = [ont_res.nodes[cid] for cid in cn.sub_node_ids if cid in ont_res.nodes]
+                    cn_deps = _assemble_bottom_up_code([x for x in ordered_ids if x != cand_nid], verified_code_by_id)
+                    try:
+                        from .per_node_lab_verifier import _check_composer_ast_delegation
+                    except ImportError:
+                        from per_node_lab_verifier import _check_composer_ast_delegation
+                    return (
+                        _check_composer_ast_delegation(verified_code_by_id.get(cand_nid, ""), cn, cn_subs, cn_deps)
+                        is None
+                    )
+
+                untried_workers = [
+                    x for x in reversed(ordered_ids)
+                    if x not in repaired_nids_seen
+                    and _is_non_exception_node(x)
+                    and not _is_clean_delegating_composer(x)
+                ]
                 target_nid = ""
                 for sym in implicated:
-                    matched = [x for x in ordered_ids if ont_res.nodes[x].name == sym and _is_eligible_target(x, sym)]
-                    if matched and matched[0] not in repaired_nids_seen:
+                    matched = [
+                        x for x in ordered_ids
+                        if ont_res.nodes[x].name == sym
+                        and _is_eligible_target(x, sym)
+                        and not _is_clean_delegating_composer(x)
+                        and x not in repaired_nids_seen
+                    ]
+                    if matched:
                         target_nid = matched[0]
                         break
+                if not target_nid and untried_workers:
+                    failing_untried = [
+                        x for x in untried_workers
+                        if node_outcomes.get(x) is not None and not node_outcomes[x].passed
+                    ]
+                    target_nid = failing_untried[0] if failing_untried else untried_workers[0]
                 if not target_nid and implicated:
                     matched = [
                         x for x in ordered_ids
-                        if ont_res.nodes[x].name == implicated[0] and _is_eligible_target(x, implicated[0])
+                        if ont_res.nodes[x].name == implicated[0]
+                        and _is_eligible_target(x, implicated[0])
+                        and (not _is_clean_delegating_composer(x) or not untried_workers)
                     ]
                     if matched:
                         target_nid = matched[0]
                 if not target_nid:
                     failing_ids = [
                         x for x in reversed(ordered_ids)
-                        if node_outcomes.get(x) is not None and not node_outcomes[x].passed
+                        if node_outcomes.get(x) is not None
+                        and not node_outcomes[x].passed
+                        and (not _is_clean_delegating_composer(x) or not untried_workers)
                     ]
                     target_nid = failing_ids[0] if failing_ids else ordered_ids[-1]
                 repaired_nids_seen.append(target_nid)
