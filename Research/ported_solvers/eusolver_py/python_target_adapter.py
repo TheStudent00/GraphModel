@@ -383,7 +383,7 @@ class PythonPBESpec(specifications.SpecInterface):
             wrapped_vals = [
                 exprs.Value(
                     _UnhashableBox(v)
-                    if (isinstance(dt, exprtypes.PythonObjectType) and type(v) in (bool, int, float))
+                    if (_is_py_obj_type(dt) and type(v) in (bool, int, float))
                     else _wrap_hashable(v),
                     dt,
                 )
