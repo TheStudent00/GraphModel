@@ -1,0 +1,247 @@
+{
+  "task_id": "mini_query_dsl",
+  "task_spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "resume_from_stage": "waves",
+  "wall_time_s": 1416.15,
+  "root_verified": false,
+  "final_tower_passed": false,
+  "pass_count": 1,
+  "total_count": 10,
+  "passed_tests": [
+    "t01_exports_and_exceptions"
+  ],
+  "failed_tests": [
+    "t02_tokenize_literals_and_errors",
+    "t03_atomic_bool_and_missing_field_modes",
+    "t04_dotted_path_resolution",
+    "t05_equality_and_bool_int_separation",
+    "t06_ordering_and_in_operator_type_checks",
+    "t07_boolean_precedence_not_and_or",
+    "t08_short_circuit_guards_missing_and_bad_types",
+    "t09_nested_parentheses_evaluation",
+    "t10_syntax_errors_unmatched_and_trailing"
+  ],
+  "depth_tier_breakdown": {
+    "Depth 0 (Exports & Lexer)": {
+      "passed": [
+        "t01_exports_and_exceptions"
+      ],
+      "failed": [
+        "t02_tokenize_literals_and_errors"
+      ]
+    },
+    "Depth 1 (Atoms & Dotted Lookup)": {
+      "passed": [],
+      "failed": [
+        "t03_atomic_bool_and_missing_field_modes",
+        "t04_dotted_path_resolution"
+      ]
+    },
+    "Depth 2 (Comparisons & Type Safety)": {
+      "passed": [],
+      "failed": [
+        "t05_equality_and_bool_int_separation",
+        "t06_ordering_and_in_operator_type_checks"
+      ]
+    },
+    "Depth 3 (Precedence & Short-Circuit)": {
+      "passed": [],
+      "failed": [
+        "t07_boolean_precedence_not_and_or",
+        "t08_short_circuit_guards_missing_and_bad_types"
+      ]
+    },
+    "Depth 4 (Nested Parens & Syntax Errors)": {
+      "passed": [],
+      "failed": [
+        "t09_nested_parentheses_evaluation",
+        "t10_syntax_errors_unmatched_and_trailing"
+      ]
+    }
+  },
+  "final_report": "1/10 PASS\nPASSED: t01_exports_and_exceptions\nFAILED:\nFAIL t02_tokenize_literals_and_errors: TimeoutError: infinite loop or >1.5s hang inside test [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 23]\nFAIL t03_atomic_bool_and_missing_field_modes: AssertionError:  [at test `assert ev(\"true\", {}) is True`]\nFAIL t04_dotted_path_resolution: QuerySyntaxError: bad_char [at test `assert ev('user.profile.tier == \"gold\"', rec) is True` -> in tokenize_query line 123]\nFAIL t05_equality_and_bool_int_separation: QuerySyntaxError: bad_char [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in tokenize_query line 123]\nFAIL t06_ordering_and_in_operator_type_checks: TimeoutError: infinite loop or >1.5s hang inside test [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in tokenize_query line 76]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: trailing_tokens [at test `assert ev(\"true OR false AND false\", {}) is True` -> in recursive_expression_evaluator line 371]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QuerySyntaxError: bad_char [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in tokenize_query line 123]\nFAIL t09_nested_parentheses_evaluation: QuerySyntaxError: bad_char [at test `assert ev(q, rec) is True` -> in tokenize_query line 123]\nFAIL t10_syntax_errors_unmatched_and_trailing: TimeoutError: infinite loop or >1.5s hang inside test [at test `ev(bad_q, {\"a\": 1, \"b\": 2})` -> in tokenize_query line 74]",
+  "monolithic_debug_calls": 0,
+  "m5_delivered": false,
+  "ontology_stats": {
+    "levels_reached": 2,
+    "pass1_draft_nodes": 13,
+    "pass1_dense_subpyramids_spawned": 2,
+    "pass2_collapsed_merges": 5,
+    "pass2_conode_links_aligned": 2,
+    "final_total_nodes": 8,
+    "final_leaf_nodes": 6,
+    "final_non_leaf_nodes": 2,
+    "nodes": [
+      {
+        "node_id": "mini_query_dsl",
+        "name": "mini_query_dsl",
+        "kind": "package",
+        "level": 0,
+        "in_file": false,
+        "signature": "",
+        "sub_node_ids": [
+          "mini_query_dsl.querysyntaxerror",
+          "mini_query_dsl.queryevalerror",
+          "mini_query_dsl.tokenize_query",
+          "mini_query_dsl.evaluate_query"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.querysyntaxerror",
+        "name": "QuerySyntaxError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "class QuerySyntaxError(ValueError)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.queryevalerror",
+        "name": "QueryEvalError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "class QueryEvalError(ValueError)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.tokenize_query",
+        "name": "tokenize_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": true,
+        "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query",
+        "name": "evaluate_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": false,
+        "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+        "sub_node_ids": [
+          "mini_query_dsl.evaluate_query.field_value_resolver",
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+          "mini_query_dsl.evaluate_query.handle_comparison"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query.field_value_resolver",
+        "name": "field_value_resolver",
+        "kind": "helper",
+        "level": 2,
+        "in_file": true,
+        "signature": "def field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+        "name": "recursive_expression_evaluator",
+        "kind": "helper",
+        "level": 2,
+        "in_file": true,
+        "signature": "def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+        "name": "handle_comparison",
+        "kind": "helper",
+        "level": 2,
+        "in_file": true,
+        "signature": "def handle_comparison(left, operator, right, strict=True):",
+        "sub_node_ids": []
+      }
+    ]
+  },
+  "node_outcomes": {
+    "mini_query_dsl.querysyntaxerror": {
+      "symbol_name": "QuerySyntaxError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 3,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.queryevalerror": {
+      "symbol_name": "QueryEvalError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 2,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.tokenize_query": {
+      "symbol_name": "tokenize_query",
+      "passed": false,
+      "repair_rounds_used": 3,
+      "focal_3d_escalations": 3,
+      "copy_inertia_strikes": 1,
+      "resplit_requested": true,
+      "lines": 117,
+      "certainty_u": 0.25
+    },
+    "mini_query_dsl.evaluate_query.field_value_resolver": {
+      "symbol_name": "field_value_resolver",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 21,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.evaluate_query.handle_comparison": {
+      "symbol_name": "handle_comparison",
+      "passed": false,
+      "repair_rounds_used": 2,
+      "focal_3d_escalations": 1,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 175,
+      "certainty_u": 0.25
+    },
+    "mini_query_dsl.evaluate_query.recursive_expression_evaluator": {
+      "symbol_name": "recursive_expression_evaluator",
+      "passed": false,
+      "repair_rounds_used": 5,
+      "focal_3d_escalations": 3,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 49,
+      "certainty_u": 0.25
+    },
+    "mini_query_dsl.evaluate_query": {
+      "symbol_name": "evaluate_query",
+      "passed": false,
+      "repair_rounds_used": 3,
+      "focal_3d_escalations": 2,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 12,
+      "certainty_u": 0.25
+    }
+  },
+  "llm_call_breakdown": {
+    "encode_batch_calls": 121,
+    "encode_batch_items": 559,
+    "mix_batch_calls": 345,
+    "mix_batch_ops": 1934,
+    "generate_calls": 198,
+    "generate_tokens_out": 5245
+  },
+  "plan_check_strict": {
+    "available": true,
+    "check_rc": 0,
+    "hygiene_rc": 0,
+    "output": "[INFO] completeness: complete = settled AND all sub-nodes complete\n    - /tmp/gate_b_mini_query_dsl_PlanPlan: 0 of 2 complete (1 leaves)\n\nsummary: 0 error(s), 0 warning(s)\n\nconformance: every CORE carries its register, its `super_node`/`sub_nodes` edges and a `## sub_nodes` section in first position, and every CHECK carries its id.\n\n\nhygiene summary: 0 error(s), 0 warning(s), 0 open question(s)"
+  },
+  "scoreboard_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Gate B Step 1 (Frozen 14B + FiveModuleMind) | 1 | 10.0% | 0 | 1 | 0 |",
+  "assembled_code": "class QuerySyntaxError(ValueError):\n    \"\"\"Exception raised for syntax errors in queries.\"\"\"\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nfrom typing import List, Tuple, Union\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        _step_3 = char.isspace()\n        if _step_3:\n            i += 1\n            continue\n        if char in '()[](),':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in '<>!':\n            _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _cond_2 = bool(query[i + 1] in '=<>')\n            if _cond_2:\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '+-':\n            _cond_3 = bool(i + 1 < n)\n            if _cond_3:\n                _step_6 = query[i + 1].isdigit()\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                num = char + query[i + 1]\n                while True:\n                    _wcond_1 = bool(i + 1 < n)\n                    if _wcond_1:\n                        _step_4 = query[i + 1].isdigit()\n                        _wcond_1 = bool(_step_4)\n                    if not _wcond_1:\n                        break\n                    num += query[i + 1]\n                    i += 1\n                _step_5 = int(num)\n                tokens.append(('NUMBER', _step_5))\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        _step_9 = char.isdigit()\n        if _step_9:\n            num = char\n            while True:\n                _wcond_2 = bool(i + 1 < n)\n                if _wcond_2:\n                    _step_7 = query[i + 1].isdigit()\n                    _wcond_2 = bool(_step_7)\n                if not _wcond_2:\n                    break\n                num += query[i + 1]\n                i += 1\n            _step_8 = int(num)\n            tokens.append(('NUMBER', _step_8))\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while True:\n                _wcond_3 = bool(j < n)\n                if _wcond_3:\n                    _wcond_3 = bool(query[j] != quote)\n                if not _wcond_3:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        _step_14 = char.isalpha()\n        _cond_4 = bool(_step_14)\n        if not _cond_4:\n            _cond_4 = bool(char == '_')\n        if _cond_4:\n            j = i + 1\n            while True:\n                _wcond_4 = bool(j < n)\n                if _wcond_4:\n                    _step_10 = query[j].isalnum()\n                    _wcond_4 = bool(_step_10)\n                    if not _wcond_4:\n                        _wcond_4 = bool(query[j] in '_.')\n                if not _wcond_4:\n                    break\n                j += 1\n            word = query[i:j]\n            _step_13 = word.lower()\n            if _step_13 in ('true', 'false'):\n                _step_11 = word.lower()\n                tokens.append(('BOOL', _step_11 == 'true'))\n            else:\n                _step_12 = word.lower()\n                if _step_12 in ('null', 'none'):\n                    tokens.append(('NULL', None))\n                elif word in ('AND', 'OR', 'NOT', 'IN'):\n                    tokens.append((word, word))\n                else:\n                    tokens.append(('IDENT', word))\n            i = j\n            continue\n        raise QuerySyntaxError('bad_char')\n    return tokens\n\nfrom dataclasses import field\nfrom typing import Any, Dict, List, Tuple\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:\n    _step_1 = isinstance(record, dict)\n    if not _step_1:\n        raise QueryEvalError('invalid_record')\n    fields = field_path.split('.')\n    current_value = record\n    for field in fields:\n        _step_2 = isinstance(current_value, dict)\n        _cond_1 = bool(_step_2)\n        if _cond_1:\n            _cond_1 = bool(field in current_value)\n        if _cond_1:\n            current_value = current_value[field]\n        elif strict:\n            raise QueryEvalError(f'missing_field:{field_path}')\n        else:\n            return None\n    return current_value\n\ndef _is_num_no_bool(v):\n    _step_2 = type(v)\n    _step_1 = _step_2 is int\n    if not _step_1:\n        _step_3 = type(v)\n        _step_1 = _step_3 is float\n    return _step_1\n\ndef _both_num_no_bool(left, right):\n    _step_1 = _is_num_no_bool(left)\n    if _step_1:\n        _step_1 = _is_num_no_bool(right)\n    return _step_1\n\ndef _both_str(left, right):\n    _step_1 = isinstance(left, str)\n    if _step_1:\n        _step_1 = isinstance(right, str)\n    return _step_1\n\ndef _can_order(left, right):\n    _step_1 = _both_num_no_bool(left, right)\n    if not _step_1:\n        _step_1 = _both_str(left, right)\n    return _step_1\n\ndef _is_seq_target(right):\n    return isinstance(right, (list, tuple))\n\ndef _strict_eq(left, right):\n    _step_4 = isinstance(left, bool)\n    _cond_1 = bool(_step_4)\n    if not _cond_1:\n        _step_5 = isinstance(right, bool)\n        _cond_1 = bool(_step_5)\n    if _cond_1:\n        _step_2 = type(left)\n        _step_3 = type(right)\n        _step_1 = _step_2 is _step_3\n        if _step_1:\n            _step_1 = left == right\n        return _step_1\n    _step_6 = _both_num_no_bool(left, right)\n    if _step_6:\n        return left == right\n    _step_8 = type(left)\n    _step_9 = type(right)\n    _step_7 = _step_8 is _step_9\n    if _step_7:\n        _step_7 = left == right\n    return _step_7\n\ndef _strict_ne(left, right):\n    _step_1 = _strict_eq(left, right)\n    return not _step_1\n\ndef _ord_lt(left, right):\n    _step_1 = _can_order(left, right)\n    if _step_1:\n        return bool(left < right)\n    return False\n\ndef _ord_le(left, right):\n    _step_1 = _can_order(left, right)\n    if _step_1:\n        return bool(left <= right)\n    return False\n\ndef _ord_gt(left, right):\n    _step_1 = _can_order(left, right)\n    if _step_1:\n        return bool(left > right)\n    return False\n\ndef _ord_ge(left, right):\n    _step_1 = _can_order(left, right)\n    if _step_1:\n        return bool(left >= right)\n    return False\n\ndef _strict_in(left, right):\n    _step_1 = isinstance(right, (list, tuple))\n    if not _step_1:\n        return False\n    for item in right:\n        _step_2 = _strict_eq(left, item)\n        if _step_2:\n            return True\n    return False\n\ndef handle_comparison(left, operator, right, strict=True):\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        _step_3 = isinstance(left, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left < right\n        else:\n            _step_1 = isinstance(left, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left < right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left <= right\n        else:\n            _step_5 = isinstance(left, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left <= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        _step_11 = isinstance(left, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left > right\n        else:\n            _step_9 = isinstance(left, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left > right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left >= right\n        else:\n            _step_13 = isinstance(left, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left >= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right, (list, tuple))\n        if _step_17:\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('bad_char')\n\nfrom typing import List, Tuple, Any, Dict\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n\n    def evaluate(expr):\n        if not expr:\n            raise QuerySyntaxError('empty_query')\n        token_type, token_value = expr[0]\n        if token_type == 'LPAREN':\n            _step_1 = len(expr)\n            _cond_1 = bool(_step_1 < 3)\n            if not _cond_1:\n                _cond_1 = bool(expr[1][0] != 'RPAREN')\n            if _cond_1:\n                raise QuerySyntaxError('unmatched_paren')\n            return evaluate(expr[1:-1])\n        if token_type == 'IDENT':\n            value = field_value_resolver(record, token_value, strict)\n            if value is None:\n                if strict:\n                    raise QueryEvalError(f'missing_field:{token_value}')\n                return False\n            return value\n        if token_type == 'NUMBER':\n            return int(token_value)\n        if token_type == 'STRING':\n            return token_value\n        if token_type == 'BOOL':\n            return token_value == 'true'\n        if token_type == 'NOT':\n            _step_2 = len(expr)\n            if _step_2 < 2:\n                raise QuerySyntaxError('unmatched_paren')\n            _step_3 = evaluate(expr[1:])\n            return not _step_3\n        if token_type == 'OP':\n            _step_4 = len(expr)\n            if _step_4 < 3:\n                raise QuerySyntaxError('unmatched_paren')\n            left = evaluate([expr[0]])\n            operator = expr[1][1]\n            right = evaluate(expr[2:])\n            return handle_comparison(left, operator, right, strict)\n        raise QuerySyntaxError('bad_char')\n    result = evaluate(expr)\n    _step_1 = len(expr)\n    if _step_1 > 1:\n        raise QuerySyntaxError('trailing_tokens')\n    return result\n\nfrom typing import List, Tuple, Any, Dict\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = tokenize_query(query)\n    return recursive_expression_evaluator(tokens, record, strict)\n"
+}
