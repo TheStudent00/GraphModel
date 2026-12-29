@@ -369,6 +369,8 @@ def _expand_return_expr_to_stmts(expr: ast.expr, allowed_set: Set[str]) -> List[
         decoded = decode_exception_sentinel(expr.value)
         if decoded is not None:
             exc_type, exc_tag = decoded
+            if not exc_type.isidentifier():
+                raise ValueError(f"Invalid exception sentinel type: {exc_type}")
             if allowed_set and exc_type not in allowed_set:
                 raise ValueError(f"Disallowed exception sentinel type: {exc_type}")
             args: List[ast.expr] = [ast.Constant(value=exc_tag)] if exc_tag else []
@@ -414,7 +416,7 @@ def _rewrite_stmt_list(stmts: List[ast.stmt], allowed_set: Set[str]) -> List[ast
 
 def lower_exception_sentinels_to_raises(
     code_str: str,
-    allowed_exceptions: Sequence[str] = ("QueryEvalError", "QuerySyntaxError", "ValueError"),
+    allowed_exceptions: Sequence[str] = (),
 ) -> str:
     """Lower sentinel `return '__RCG_RAISE__:Exc:tag'` (including `IfExp` branches) into `raise`."""
     tree = ast.parse(code_str)
@@ -495,398 +497,42 @@ class BranchHoleSpec:
     boundary_categories: int = 5
 
 
-_COMPARISON_PREAMBLE = """
-class QuerySyntaxError(ValueError):
-    pass
-
-class QueryEvalError(ValueError):
-    pass
-
-def _is_num_no_bool(v):
-    return type(v) is int or type(v) is float
-
-def _both_num_no_bool(left, right):
-    return _is_num_no_bool(left) and _is_num_no_bool(right)
-
-def _both_str(left, right):
-    return isinstance(left, str) and isinstance(right, str)
-
-def _can_order(left, right):
-    return _both_num_no_bool(left, right) or _both_str(left, right)
-
-def _is_seq_target(right):
-    return isinstance(right, (list, tuple))
-
-def _strict_eq(left, right):
-    if isinstance(left, bool) or isinstance(right, bool):
-        return type(left) is type(right) and left == right
-    if _both_num_no_bool(left, right):
-        return left == right
-    return type(left) is type(right) and left == right
-
-def _strict_ne(left, right):
-    return not _strict_eq(left, right)
-
-def _ord_lt(left, right):
-    if _can_order(left, right):
-        return bool(left < right)
-    return False
-
-def _ord_le(left, right):
-    if _can_order(left, right):
-        return bool(left <= right)
-    return False
-
-def _ord_gt(left, right):
-    if _can_order(left, right):
-        return bool(left > right)
-    return False
-
-def _ord_ge(left, right):
-    if _can_order(left, right):
-        return bool(left >= right)
-    return False
-
-def _strict_in(left, right):
-    if not isinstance(right, (list, tuple)):
-        return False
-    for item in right:
-        if _strict_eq(left, item):
-            return True
-    return False
-""".strip()
-
-_TOKENIZER_PREFIX_PREAMBLE = """
-class QuerySyntaxError(ValueError):
-    pass
-
-class QueryEvalError(ValueError):
-    pass
-""".strip()
-
-
-def _ref_handle_comparison(left: Any, operator: Any, right: Any) -> Any:
-    """Reference oracle used solely to label abundant boundary test points."""
-    if operator not in ("==", "!=", "<", "<=", ">", ">=", "IN"):
-        return ("__EXC__", "QuerySyntaxError", "unknown_operator")
-    if operator == "==":
-        if isinstance(left, bool) or isinstance(right, bool):
-            return type(left) is type(right) and left == right
-        if (type(left) is int or type(left) is float) and (type(right) is int or type(right) is float):
-            return left == right
-        return type(left) is type(right) and left == right
-    if operator == "!=":
-        return not _ref_handle_comparison(left, "==", right)
-    if operator == "IN":
-        if not isinstance(right, (list, tuple)):
-            return ("__EXC__", "QueryEvalError", "invalid_in_target")
-        return any(_ref_handle_comparison(left, "==", item) for item in right)
-    can_num = (type(left) is int or type(left) is float) and (type(right) is int or type(right) is float)
-    can_str = isinstance(left, str) and isinstance(right, str)
-    if not (can_num or can_str):
-        return ("__EXC__", "QueryEvalError", "incompatible_types")
-    if operator == "<":
-        return bool(left < right)
-    if operator == "<=":
-        return bool(left <= right)
-    if operator == ">":
-        return bool(left > right)
-    return bool(left >= right)
-
-
-def build_handle_comparison_hole_spec() -> BranchHoleSpec:
-    """Build the domain-clean `BranchHoleSpec` + >=130-case boundary pool for `handle_comparison`."""
-    pnames = ("left", "operator", "right")
-    seed_raw: List[Tuple[Any, Any, Any]] = [
-        (True, "==", 1),
-        (False, "==", 0),
-        (1, "==", 1),
-        (True, "==", True),
-        (None, "==", None),
-        ("a", "==", "b"),
-        (1, "==", "1"),
-        (1, "!=", True),
-        (True, "!=", True),
-        (5, "!=", 6),
-        (10, "<", 20),
-        (20, "<", 10),
-        (True, "<", 2),
-        ("50", "<", 80),
-        (5, "<", None),
-        (10, "<=", 10),
-        (15, "<=", 10),
-        (False, "<=", 0),
-        ("1.9", ">", "1.2"),
-        ("1.2", ">", "1.9"),
-        (None, ">", 1),
-        (20.5, ">=", 20),
-        (19, ">=", 20),
-        (False, ">=", 0),
-        ("gold", "IN", ["gold", "silver"]),
-        (True, "IN", [1, 2, 3]),
-        (1, "IN", 123),
-        (1, "===", 1),
-        (1, "LIKE", 1),
-    ]
-
-    def _to_witness(l_val: Any, op_val: Any, r_val: Any, origin: str) -> LeafWitness:
-        out = _ref_handle_comparison(l_val, op_val, r_val)
-        if isinstance(out, tuple) and len(out) == 3 and out[0] == "__EXC__":
-            return LeafWitness(
-                fn_name="handle_comparison",
-                param_names=pnames,
-                args=(l_val, op_val, r_val),
-                expected_exc=out[1],
-                exc_tag=out[2],
-                origin=origin,
-            )
-        return LeafWitness(
-            fn_name="handle_comparison",
-            param_names=pnames,
-            args=(l_val, op_val, r_val),
-            expected=out,
-            origin=origin,
-        )
-
-    seeds = [_to_witness(l_v, op_v, r_v, "spec_seed") for l_v, op_v, r_v in seed_raw]
-
-    pool: List[LeafWitness] = []
-    seen_keys: Set[str] = set()
-
-    def _add_pool(l_v: Any, op_v: Any, r_v: Any) -> None:
-        key = repr((type(l_v).__name__, l_v, op_v, type(r_v).__name__, r_v))
-        if key in seen_keys:
-            return
-        seen_keys.add(key)
-        pool.append(_to_witness(l_v, op_v, r_v, "abundant_boundary"))
-
-    for l_v, op_v, r_v in seed_raw:
-        _add_pool(l_v, op_v, r_v)
-
-    eq_pairs: List[Tuple[Any, Any]] = [
-        (0, 0),
-        (0, False),
-        (False, False),
-        (1, 1.0),
-        (2.5, 2.5),
-        (-5, -5),
-        ("ops", "ops"),
-        ("ops", "dev"),
-        (None, False),
-        (None, 0),
-        ([1, 2], [1, 2]),
-        ([1], (1,)),
-        ("", 0),
-    ]
-    for op_v in ("==", "!="):
-        for l_v, r_v in eq_pairs:
-            _add_pool(l_v, op_v, r_v)
-
-    ord_pairs: List[Tuple[Any, Any]] = [
-        (-10, -5),
-        (-5, -5),
-        (0, 0.0),
-        (3.14, 3.15),
-        (100, 99),
-        ("alpha", "beta"),
-        ("beta", "alpha"),
-        ("same", "same"),
-        ("", "a"),
-        (True, 1),
-        (1, True),
-        (False, 0.0),
-        (True, False),
-        ("10", 10),
-        (10, "10"),
-        (None, 0),
-        (0, None),
-        (None, None),
-        ([1], [2]),
-        ({"a": 1}, {"a": 2}),
-    ]
-    for op_v in ("<", "<=", ">", ">="):
-        for l_v, r_v in ord_pairs:
-            _add_pool(l_v, op_v, r_v)
-
-    in_pairs: List[Tuple[Any, Any]] = [
-        ("admin", ["admin", "ops"]),
-        ("guest", ["admin", "ops"]),
-        (1, [True, 2, 3]),
-        (1, [1.0, 2]),
-        (False, [0, 1]),
-        (False, [False, True]),
-        (None, [None, 1]),
-        (None, [1, 2]),
-        ("x", ("x", "y")),
-        ("z", ("x", "y")),
-        (1, []),
-        ("a", "abc"),
-        (1, None),
-        ("k", {"k": 1}),
-        (42, 42),
-    ]
-    for l_v, r_v in in_pairs:
-        _add_pool(l_v, "IN", r_v)
-
-    for bad_op in ("===", "LIKE", "&&", "||", "=", "~=", "", None, 123):
-        for l_v, r_v in ((1, 1), ("a", "a"), (True, False)):
-            _add_pool(l_v, bad_op, r_v)
-
+def build_hole_spec_from_witnesses(
+    hole_id: str,
+    super_node_id: str,
+    fn_name: str,
+    param_names: Sequence[str],
+    signature: str,
+    witnesses: Sequence[LeafWitness],
+    *,
+    abundant_pool: Optional[Sequence[LeafWitness]] = None,
+    one_hop_context: str = "",
+    preamble_code: str = "",
+    board_predicates: Sequence[str] = (),
+    board_partial_terms: Sequence[str] = (),
+    extra_constants: Sequence[Any] = (),
+    boundary_categories: int = 3,
+) -> BranchHoleSpec:
+    """Construct a general `BranchHoleSpec` strictly from caller-supplied `LeafWitness` rows."""
+    pnames = tuple(str(p) for p in param_names)
+    seeds = list(witnesses)
+    pool = list(abundant_pool) if abundant_pool is not None else list(witnesses)
+    sig = str(signature or "").strip() or f"def {fn_name}({', '.join(pnames)}):"
     return BranchHoleSpec(
-        hole_id="handle_comparison_leaf",
-        super_node_id="evaluate_query",
-        fn_name="handle_comparison",
+        hole_id=str(hole_id),
+        super_node_id=str(super_node_id),
+        fn_name=str(fn_name),
         param_names=pnames,
-        signature="def handle_comparison(left, operator, right):",
+        signature=sig,
         seed_witnesses=seeds,
         abundant_pool=pool,
-        one_hop_context=(
-            "mini_query_dsl comparison evaluator: strict bool-vs-int separation, "
-            "QueryEvalError on incompatible ordering or non-sequence IN target, "
-            "QuerySyntaxError on unknown operator."
-        ),
-        preamble_code=_COMPARISON_PREAMBLE,
-        board_predicates=[
-            "operator == '=='",
-            "operator == '!='",
-            "operator == '<'",
-            "operator == '<='",
-            "operator == '>'",
-            "operator == '>='",
-            "operator == 'IN'",
-            "_can_order(left, right)",
-            "_is_seq_target(right)",
-        ],
-        board_partial_terms=[
-            "_strict_eq(left, right)",
-            "_strict_ne(left, right)",
-            "_ord_lt(left, right)",
-            "_ord_le(left, right)",
-            "_ord_gt(left, right)",
-            "_ord_ge(left, right)",
-            "_strict_in(left, right)",
-            "'__RCG_RAISE__:QueryEvalError:incompatible_types'",
-            "'__RCG_RAISE__:QueryEvalError:invalid_in_target'",
-            "'__RCG_RAISE__:QuerySyntaxError:unknown_operator'",
-        ],
-        boundary_categories=5,
+        one_hop_context=str(one_hop_context or ""),
+        preamble_code=str(preamble_code or ""),
+        board_predicates=list(board_predicates),
+        board_partial_terms=list(board_partial_terms),
+        extra_constants=list(extra_constants),
+        boundary_categories=int(boundary_categories),
     )
-
-
-def _ref_classify_operator_prefix(ch0: str, ch1: str) -> Any:
-    if ch0 == "=":
-        if ch1 == "=":
-            return (2, "==")
-        return ("__EXC__", "QuerySyntaxError", "bad_char")
-    if ch0 == "!":
-        if ch1 == "=":
-            return (2, "!=")
-        return ("__EXC__", "QuerySyntaxError", "bad_char")
-    if ch0 == "<":
-        if ch1 == "=":
-            return (2, "<=")
-        return (1, "<")
-    if ch0 == ">":
-        if ch1 == "=":
-            return (2, ">=")
-        return (1, ">")
-    return ("__EXC__", "QuerySyntaxError", "bad_char")
-
-
-def extract_branch_hole_for_solver(
-    super_node_name: str,
-    *,
-    hole_kind: str = "operator_prefix",
-) -> BranchHoleSpec:
-    """Slice a pure decision sub-hole (`BranchHoleSpec`) out of a larger node."""
-    if super_node_name == "evaluate_query" or hole_kind == "handle_comparison":
-        return build_handle_comparison_hole_spec()
-    if super_node_name == "tokenize_query" and hole_kind == "operator_prefix":
-        pnames = ("ch0", "ch1")
-        seed_pairs: List[Tuple[str, str]] = [
-            ("=", "="),
-            ("=", " "),
-            ("=", ""),
-            ("!", "="),
-            ("!", "x"),
-            ("!", ""),
-            ("<", "="),
-            ("<", "5"),
-            ("<", ""),
-            (">", "="),
-            (">", " "),
-            (">", "-"),
-            ("@", "="),
-            ("$", "1"),
-        ]
-
-        def _to_w(c0: str, c1: str, origin: str) -> LeafWitness:
-            out = _ref_classify_operator_prefix(c0, c1)
-            if isinstance(out, tuple) and len(out) == 3 and out[0] == "__EXC__":
-                return LeafWitness(
-                    fn_name="classify_operator_prefix",
-                    param_names=pnames,
-                    args=(c0, c1),
-                    expected_exc=out[1],
-                    exc_tag=out[2],
-                    origin=origin,
-                )
-            return LeafWitness(
-                fn_name="classify_operator_prefix",
-                param_names=pnames,
-                args=(c0, c1),
-                expected=out,
-                origin=origin,
-            )
-
-        seeds = [_to_w(c0, c1, "spec_seed") for c0, c1 in seed_pairs]
-        pool: List[LeafWitness] = []
-        seen: Set[Tuple[str, str]] = set()
-        ch0_grid = ["=", "!", "<", ">", "@", "$", "&", "|", "~"]
-        ch1_grid = ["=", " ", "", "1", "a", "-", "<", ">", "!"]
-        for c0 in ch0_grid:
-            for c1 in ch1_grid:
-                if (c0, c1) not in seen:
-                    seen.add((c0, c1))
-                    pool.append(_to_w(c0, c1, "abundant_cartesian"))
-        for c0 in ("=", "!", "<", ">"):
-            for c1 in ("_", ".", '"', "'", "(", ")"):
-                if (c0, c1) not in seen:
-                    seen.add((c0, c1))
-                    pool.append(_to_w(c0, c1, "abundant_extra_boundary"))
-
-        return BranchHoleSpec(
-            hole_id="tokenize_query::operator_prefix",
-            super_node_id="tokenize_query",
-            fn_name="classify_operator_prefix",
-            param_names=pnames,
-            signature="def classify_operator_prefix(ch0, ch1):",
-            seed_witnesses=seeds,
-            abundant_pool=pool,
-            one_hop_context=(
-                "mini_query_dsl lexer operator prefix classifier: 1- or 2-char lookahead "
-                "for ==, !=, <=, >=, <, > and QuerySyntaxError('bad_char') otherwise."
-            ),
-            preamble_code=_TOKENIZER_PREFIX_PREAMBLE,
-            board_predicates=[
-                "ch0 == '='",
-                "ch0 == '!'",
-                "ch0 == '<'",
-                "ch0 == '>'",
-                "ch1 == '='",
-            ],
-            board_partial_terms=[
-                "(2, '==')",
-                "(2, '!=')",
-                "(2, '<=')",
-                "(2, '>=')",
-                "(1, '<')",
-                "(1, '>')",
-                "'__RCG_RAISE__:QuerySyntaxError:bad_char'",
-            ],
-            boundary_categories=5,
-        )
-    raise ValueError(f"Unsupported branch hole extraction target: {super_node_name!r} / {hole_kind!r}")
 
 
 @dataclass
@@ -1069,10 +715,9 @@ __all__ = [
     "EXCEPTION_SENTINEL_PREFIX",
     "LeafWitness",
     "MechanicalLeafSolveResult",
-    "build_handle_comparison_hole_spec",
+    "build_hole_spec_from_witnesses",
     "decode_exception_sentinel",
     "encode_exception_sentinel",
-    "extract_branch_hole_for_solver",
     "format_structured_witness_report",
     "lower_exception_sentinels_to_raises",
     "parse_structured_witness_report",

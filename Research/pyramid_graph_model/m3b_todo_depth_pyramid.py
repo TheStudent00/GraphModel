@@ -842,58 +842,6 @@ def _prune_redefined_dependencies(code_str: str, target_name: str, forbidden_def
         return code_str
 
 
-def _strip_foreign_exception_wrapping(code_str: str, node_name: str, node_summary: str = "") -> str:
-    """Prevent tokenizer/lexer functions from wrapping syntax or internal errors into `*EvalError`."""
-    if not str(code_str or "").strip():
-        return code_str
-    nl = str(node_name or "").lower()
-    sl = str(node_summary or "").lower()
-    if not any(tok in nl for tok in ("tokenize", "lex")) and not any(tok in sl for tok in ("tokenizer", "lexer")):
-        return code_str
-    try:
-        tree = ast.parse(code_str)
-    except SyntaxError:
-        return code_str
-
-    changed = False
-
-    class _RewriteEvalWrap(ast.NodeTransformer):
-        def visit_ExceptHandler(self, handler: ast.ExceptHandler) -> ast.AST:
-            nonlocal changed
-            self.generic_visit(handler)
-            catches_broad = handler.type is None or (
-                isinstance(handler.type, ast.Name) and handler.type.id in ("Exception", "BaseException")
-            )
-            if not catches_broad:
-                return handler
-            new_body: List[ast.stmt] = []
-            for st in handler.body:
-                if isinstance(st, ast.Raise) and st.exc is not None:
-                    exc_name = ""
-                    if isinstance(st.exc, ast.Name):
-                        exc_name = st.exc.id
-                    elif isinstance(st.exc, ast.Call) and isinstance(st.exc.func, ast.Name):
-                        exc_name = st.exc.func.id
-                    if exc_name.endswith("EvalError"):
-                        changed = True
-                        new_body.append(ast.Raise(exc=None, cause=None))
-                        continue
-                new_body.append(st)
-            handler.body = new_body or [ast.Raise(exc=None, cause=None)]
-            return handler
-
-    new_tree = _RewriteEvalWrap().visit(tree)
-    if not changed:
-        return code_str
-    ast.fix_missing_locations(new_tree)
-    try:
-        out = ast.unparse(new_tree)
-        ast.parse(out)
-        return out + ("\n" if code_str.endswith("\n") else "")
-    except Exception:
-        return code_str
-
-
 class M3BTodoDepthPyramid:
     """Symmetry-matched Pyramid code implementation & Focal-Line 3D debug engine."""
 
@@ -1649,7 +1597,6 @@ class M3BTodoDepthPyramid:
                 )
 
         if ast_valid and not is_exc_node:
-            current_code = _strip_foreign_exception_wrapping(current_code, node.name, node_sum)
             current_code = _prune_redefined_dependencies(current_code, node.name, forbidden_defs)
             current_code = normalize_to_atomic_lines(current_code)
 

@@ -136,8 +136,7 @@ try:
         BranchHoleSpec,
         LeafWitness,
         MechanicalLeafSolveResult,
-        build_handle_comparison_hole_spec,
-        extract_branch_hole_for_solver,
+        build_hole_spec_from_witnesses,
         format_structured_witness_report,
         lower_exception_sentinels_to_raises,
         parse_structured_witness_report,
@@ -147,8 +146,7 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     BranchHoleSpec = None  # type: ignore[assignment,misc]
     LeafWitness = None  # type: ignore[assignment,misc]
     MechanicalLeafSolveResult = None  # type: ignore[assignment,misc]
-    build_handle_comparison_hole_spec = None  # type: ignore[assignment]
-    extract_branch_hole_for_solver = None  # type: ignore[assignment]
+    build_hole_spec_from_witnesses = None  # type: ignore[assignment]
     format_structured_witness_report = None  # type: ignore[assignment]
     lower_exception_sentinels_to_raises = None  # type: ignore[assignment]
     parse_structured_witness_report = None  # type: ignore[assignment]
@@ -197,8 +195,7 @@ __all__ = [
     "LeafWitness",
     "BranchHoleSpec",
     "MechanicalLeafSolveResult",
-    "build_handle_comparison_hole_spec",
-    "extract_branch_hole_for_solver",
+    "build_hole_spec_from_witnesses",
     "format_structured_witness_report",
     "parse_structured_witness_report",
     "lower_exception_sentinels_to_raises",

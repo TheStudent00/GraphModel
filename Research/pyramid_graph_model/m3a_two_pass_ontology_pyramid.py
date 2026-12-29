@@ -171,8 +171,8 @@ _PASS2_SETTLE_SYS = (
     "(no prose outside YAML, no <think>). Identify redundant micro-nodes to collapse "
     "into cohesive 20-40 line units and lock matching co-node I/O contract types. "
     "Only merge duplicate micro-helpers within the SAME pipeline stage and I/O "
-    "representation; NEVER merge across distinct stages (e.g. lexer vs. parser vs. "
-    "field-resolver vs. comparison/boolean evaluator)."
+    "representation; NEVER merge across distinct stages (e.g. input parsing vs. "
+    "data transformation vs. validation vs. aggregation)."
 )
 
 _DIAG_SYS = (
@@ -1060,12 +1060,12 @@ def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str
         for nid in nodes
     }
     producer_leaf_ids = [
-        nid for nid in non_exc_leaves if stage_of[nid] in ("lex", "resolve", "compare")
+        nid for nid in non_exc_leaves if stage_of[nid] in ("parse", "lookup", "compare", "transform")
     ]
     for nid in non_exc_leaves:
         for eid in exc_ids:
             preds[nid].add(eid)
-        if stage_of[nid] in ("eval", "parse") and producer_leaf_ids:
+        if stage_of[nid] == "eval" and producer_leaf_ids:
             for pid in producer_leaf_ids:
                 if pid != nid:
                     preds[nid].add(pid)
@@ -1093,7 +1093,7 @@ def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str
                     w_ids,
                     key=lambda i: (
                         0 if nodes[i].in_file else 1,
-                        0 if stage_of.get(i) == "lex" else 1,
+                        0 if stage_of.get(i) == "parse" else 1,
                         nodes[i].addr,
                     ),
                 )
@@ -1135,34 +1135,34 @@ def _classify_pipeline_stage(
     node: OntologyNodeSpec,
     super_node: Optional[OntologyNodeSpec] = None,
 ) -> str:
-    """Classify a helper sub_node into its semantic pipeline stage (`lex`, `parse`, `resolve`, `compare`, `eval`, or `other`)."""
+    """Classify a helper sub_node into its general pipeline stage (`parse`, `lookup`, `compare`, `transform`, `eval`, or `other`)."""
     name_l = str(node.name or "").lower()
     text = f"{node.name} {node.summary} {node.signature}".lower()
-    in_desc = " ".join(f"{i.get('name', '')} {i.get('type', '')}" for i in (node.inputs or [])).lower()
-    out_desc = " ".join(f"{o.get('name', '')} {o.get('type', '')}" for o in (node.outputs or [])).lower()
 
-    if any(k in name_l for k in ("token", "lex")) or "tokenize" in text or "lexer" in text:
-        return "lex"
-    if any(k in name_l for k in ("resolv", "lookup", "field_val", "field_path", "get_field")):
-        return "resolve"
-    if any(k in text for k in ("field_path", "field_value", "dot_path", "dotted field", "lookup")):
-        return "resolve"
-    if "record" in in_desc and any(k in in_desc for k in ("field", "path", "ident", "key")) and "expr" not in in_desc and "tokens" not in in_desc:
-        return "resolve"
-    if any(k in name_l for k in ("compar", "relop")) or any(k in text for k in ("comparison", "in_operator", "relational")):
-        return "compare"
-    if ("left" in in_desc and "right" in in_desc and ("operator" in in_desc or "op" in in_desc)) and "bool" not in in_desc.split("left", 1)[1].split("right", 1)[0]:
-        return "compare"
-    if any(k in text for k in ("ast", "syntax_tree", "parse_expr", "precedence")) and "list[tuple" not in out_desc:
+    if any(k in name_l for k in ("parse", "token", "lex", "scan", "decode")) or any(
+        k in text for k in ("tokenize", "lexer", "parser", "syntax_tree", "decode")
+    ):
         return "parse"
-    if any(k in name_l for k in ("evaluat", "eval_", "logical", "boolean", "short_circuit", "not_expr", "and_expr", "or_expr")):
-        return "eval"
-    if any(k in text for k in ("evaluat", "short-circuit", "short circuit", "logical", "boolean")):
+    if any(k in name_l for k in ("resolv", "lookup", "get_", "fetch", "find_")):
+        return "lookup"
+    if any(k in text for k in ("lookup", "resolve", "fetch")):
+        return "lookup"
+    if any(k in name_l for k in ("compar", "match", "check", "validat")) or any(
+        k in text for k in ("comparison", "validate", "predicate", "matcher")
+    ):
+        return "compare"
+    if any(k in name_l for k in ("transform", "normaliz", "format", "convert", "encode", "map_")) or any(
+        k in text for k in ("transform", "normalize", "format", "convert", "encode")
+    ):
+        return "transform"
+    if any(k in name_l for k in ("evaluat", "eval_", "aggregat", "comput", "reduc")) or any(
+        k in text for k in ("evaluate", "aggregate", "compute", "reducer")
+    ):
         return "eval"
     if super_node is not None:
         sup_text = f"{super_node.name} {super_node.summary}".lower()
-        if any(k in sup_text for k in ("token", "lex")):
-            return "lex"
+        if any(k in sup_text for k in ("parse", "token", "lex")):
+            return "parse"
     return "other"
 
 
@@ -1677,7 +1677,7 @@ class M3ATwoPassOntologyPyramid:
         stats.external_boundary_decodes += 1
         sub_prompt_instruction = (
             f"Decompose {node.name} into 2-4 cohesive in_file: true helper sub_nodes "
-            f"(20-35 lines each, e.g. field/value resolver and recursive expression evaluator helpers) "
+            f"(20-35 lines each, each owning one cohesive responsibility) "
             f"with exact Python def signatures; do NOT set in_file: true on {node.name} itself when is_subpyramid is true!"
             if is_subpyramid
             else "Emit YAML with in_file, summary, and sub_nodes."
@@ -2658,7 +2658,7 @@ class M3ATwoPassOntologyPyramid:
                 f"node_name: {target.name}\nnode_kind: {target.kind}\n"
                 f"node_addr: {target.addr}\nlevel: {target.level}\n"
                 f"Decompose {target.name} into 2-4 cohesive in_file: true helper sub_nodes "
-                f"(20-35 lines each, e.g. field/value resolver and recursive expression evaluator helpers) "
+                f"(20-35 lines each, each owning one cohesive responsibility) "
                 f"with exact Python def signatures; do NOT set in_file: true on {target.name} itself.\n"
             ),
             max_tokens=512,
