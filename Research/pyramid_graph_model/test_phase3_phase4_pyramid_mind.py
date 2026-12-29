@@ -54,6 +54,7 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     validate_planplan_lexicon,
 )
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
+    MAX_ISOLATED_NODE_LINES,
     find_open_todo_slots,
     is_unimplemented_stub_function,
 )
@@ -323,8 +324,8 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
 
             m3b = M3BTodoDepthPyramid(code_generator_hook=_inertia_hook, line_delta_hook=_focal_hook)
 
-            # Verify >MAX_ISOLATED_NODE_LINES (160) monolithic guard raises ValueError in Focal-Line 3D Pyramid.
-            monolith = "\n".join(f"x_{i} = {i}" for i in range(165))
+            # Verify >MAX_ISOLATED_NODE_LINES monolithic guard raises ValueError in Focal-Line 3D Pyramid.
+            monolith = "\n".join(f"x_{i} = {i}" for i in range(MAX_ISOLATED_NODE_LINES + 5))
             with self.assertRaises(ValueError):
                 m3b.run_focal_line_3d_debug_pyramid(node, monolith, ["err"], backend, bridge)
 

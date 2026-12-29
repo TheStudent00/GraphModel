@@ -1147,8 +1147,8 @@ def _classify_pipeline_stage(
         return "lookup"
     if any(k in text for k in ("lookup", "resolve", "fetch")):
         return "lookup"
-    if any(k in name_l for k in ("compar", "match", "check", "validat")) or any(
-        k in text for k in ("comparison", "validate", "predicate", "matcher")
+    if any(k in name_l for k in ("compar", "relop", "match", "diff")) or any(
+        k in text for k in ("comparison", "predicate", "matcher")
     ):
         return "compare"
     if any(k in name_l for k in ("transform", "normaliz", "format", "convert", "encode", "map_")) or any(

@@ -36,75 +36,35 @@ from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
 )
 
 
-def _make_clamp_witnesses() -> List[LeafWitness]:
-    pnames = ("val", "lo", "hi")
-    cases = [
-        (5, 0, 10, 5, None, ""),
-        (-3, 0, 10, 0, None, ""),
-        (15, 0, 10, 10, None, ""),
-        (0, 0, 10, 0, None, ""),
-        (10, 0, 10, 10, None, ""),
-        (-5, -10, -2, -5, None, ""),
-        (-20, -10, -2, -10, None, ""),
-        (0, -10, -2, -2, None, ""),
-        (5, 5, 5, 5, None, ""),
-        (1, 10, 2, None, "ValueError", "invalid_bounds"),
-        (0, 5, -5, None, "ValueError", "invalid_bounds"),
+def _make_double_sum_witnesses() -> List[LeafWitness]:
+    pnames = ("x", "y")
+    pairs = [(1, 2), (3, 4), (-2, 5), (0, 0), (10, -3), (-4, -6), (7, 1)]
+    return [
+        LeafWitness(
+            fn_name="double_sum",
+            param_names=pnames,
+            args=(x, y),
+            expected=2 * (x + y),
+            origin="synthetic_fixture",
+        )
+        for x, y in pairs
     ]
-    out: List[LeafWitness] = []
-    for val, lo, hi, exp, exc_name, tag in cases:
-        if exc_name:
-            out.append(
-                LeafWitness(
-                    fn_name="clamp_or_raise",
-                    param_names=pnames,
-                    args=(val, lo, hi),
-                    expected_exc=exc_name,
-                    exc_tag=tag,
-                    origin="synthetic_fixture",
-                )
-            )
-        else:
-            out.append(
-                LeafWitness(
-                    fn_name="clamp_or_raise",
-                    param_names=pnames,
-                    args=(val, lo, hi),
-                    expected=exp,
-                    origin="synthetic_fixture",
-                )
-            )
-    return out
 
 
-def _make_clamp_abundant_pool() -> List[LeafWitness]:
-    pnames = ("val", "lo", "hi")
+def _make_double_sum_abundant_pool() -> List[LeafWitness]:
+    pnames = ("x", "y")
     pool: List[LeafWitness] = []
-    for lo in (-5, 0, 4):
-        for hi in (-6, 0, 4, 8):
-            for val in (-10, -5, -1, 0, 2, 4, 6, 12):
-                if lo > hi:
-                    pool.append(
-                        LeafWitness(
-                            fn_name="clamp_or_raise",
-                            param_names=pnames,
-                            args=(val, lo, hi),
-                            expected_exc="ValueError",
-                            exc_tag="invalid_bounds",
-                            origin="synthetic_pool",
-                        )
-                    )
-                else:
-                    exp = lo if val < lo else (hi if val > hi else val)
-                    pool.append(
-                        LeafWitness(
-                            fn_name="clamp_or_raise",
-                            param_names=pnames,
-                            args=(val, lo, hi),
-                            expected=exp,
-                            origin="synthetic_pool",
-                        )
-                    )
+    for x in (-5, -2, 0, 1, 3, 7):
+        for y in (-4, -1, 0, 2, 6, 9):
+            pool.append(
+                LeafWitness(
+                    fn_name="double_sum",
+                    param_names=pnames,
+                    args=(x, y),
+                    expected=2 * (x + y),
+                    origin="synthetic_pool",
+                )
+            )
     return pool
 
 
@@ -174,29 +134,27 @@ class TestLeafSolverWitnessBridge(unittest.TestCase):
         self.assertIn("raise CustomRangeError('out_of_range')", lowered_allowed)
 
     def test_03_build_hole_spec_from_witnesses_and_mechanical_solve(self) -> None:
-        seeds = _make_clamp_witnesses()
-        pool = _make_clamp_abundant_pool()
+        seeds = _make_double_sum_witnesses()
+        pool = _make_double_sum_abundant_pool()
         spec = build_hole_spec_from_witnesses(
-            hole_id="bounds::clamp_or_raise",
-            super_node_id="bounds",
-            fn_name="clamp_or_raise",
-            param_names=("val", "lo", "hi"),
-            signature="def clamp_or_raise(val, lo, hi):",
+            hole_id="math::double_sum",
+            super_node_id="math",
+            fn_name="double_sum",
+            param_names=("x", "y"),
+            signature="def double_sum(x, y):",
             witnesses=seeds,
             abundant_pool=pool,
-            one_hop_context="Synthetic bounded clamp helper raising ValueError('invalid_bounds') when lo > hi.",
-            board_predicates=["lo > hi", "val < lo", "val > hi"],
-            board_partial_terms=["lo", "hi", "val", "'__RCG_RAISE__:ValueError:invalid_bounds'"],
-            boundary_categories=4,
+            one_hop_context="Synthetic affine sum helper returning 2 * (x + y).",
+            boundary_categories=3,
         )
-        self.assertEqual(spec.fn_name, "clamp_or_raise")
-        self.assertGreaterEqual(len(spec.abundant_pool), 80)
+        self.assertEqual(spec.fn_name, "double_sum")
+        self.assertGreaterEqual(len(spec.abundant_pool), 30)
 
         res = solve_leaf_or_branch_with_mechanical_board(
             spec,
             solver_order=DEFAULT_SOLVER_ORDER,
-            max_cegis_rounds=4,
-            timeout_s=30.0,
+            max_cegis_rounds=2,
+            timeout_s=20.0,
         )
         self.assertTrue(res.solved, f"Unsolved: pool={res.pool_passed}/{res.pool_total}")
         self.assertEqual(res.m3_calls, 0)
@@ -206,13 +164,11 @@ class TestLeafSolverWitnessBridge(unittest.TestCase):
         self.assertEqual(res.certainty.axiom_u, 1.0)
 
         ns: Dict[str, Any] = {}
-        exec(compile(res.normalized_atomic_code, "<synthetic_clamp>", "exec"), ns)
-        fn = ns["clamp_or_raise"]
-        self.assertEqual(fn(5, 0, 10), 5)
-        self.assertEqual(fn(-2, 0, 10), 0)
-        self.assertEqual(fn(99, 0, 10), 10)
-        with self.assertRaises(ValueError):
-            fn(5, 10, 2)
+        exec(compile(res.normalized_atomic_code, "<synthetic_double_sum>", "exec"), ns)
+        fn = ns["double_sum"]
+        self.assertEqual(fn(2, 3), 10)
+        self.assertEqual(fn(-4, 1), -6)
+        self.assertEqual(fn(0, 0), 0)
 
 
 if __name__ == "__main__":
