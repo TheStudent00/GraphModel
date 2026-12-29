@@ -495,13 +495,14 @@ try:
                         ]
                         for h_q, h_rec, h_strict, h_exp in handoff_cases:
                             checks += 1
+                            actual_toks = None
                             try:
                                 actual_toks = _call_with_alarm(tok_fn, h_q)
                                 got_h = _call_with_alarm(_call_eval, actual_toks, h_rec, h_strict)
                                 if got_h is not h_exp:
                                     fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks!r}}, record={{h_rec!r}}, strict={{h_strict}} returned {{got_h!r}}, expected {{h_exp!r}}")
                             except Exception as exc:
-                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): query={{h_q!r}} raised {{type(exc).__name__}}: {{exc}}")
+                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): query={{h_q!r}}, input_tokens={{actual_toks!r}}, record={{h_rec!r}}, strict={{h_strict}} raised {{type(exc).__name__}}: {{exc}}")
                         if CFG["has_eval_err"]:
                             checks += 1
                             try:
