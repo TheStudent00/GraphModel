@@ -507,7 +507,7 @@ try:
                             try:
                                 actual_toks_err = _call_with_alarm(tok_fn, "missing_flag")
                                 got_err = _call_with_alarm(_call_eval, actual_toks_err, {{}}, True)
-                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks_err!r}}, record={{}}, strict=True returned {{got_err!r}}, expected QueryEvalError")
+                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks_err!r}}, record=dict(), strict=True returned {{got_err!r}}, expected QueryEvalError")
                             except qee:
                                 pass
                             except Exception as exc:

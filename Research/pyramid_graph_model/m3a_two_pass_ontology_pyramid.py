@@ -942,8 +942,10 @@ def collapse_single_subnode_wrappers(
     root_id: str,
     nodes: Dict[str, OntologyNodeSpec],
     stats: Optional[TwoPassExpansionStats] = None,
+    protected_subnode_names: Optional[Set[str]] = None,
 ) -> int:
     """Collapse non-root 1-sub_node wrapper nodes `P -> [C]` where `C` is a leaf into `P`."""
+    protected = set(protected_subnode_names or ())
     collapsed_count = 0
     changed = True
     while changed:
@@ -959,6 +961,8 @@ def collapse_single_subnode_wrappers(
                 continue
             cid = live_subs[0]
             c_node = nodes[cid]
+            if c_node.name in protected:
+                continue
             c_live_subs = [gc for gc in c_node.sub_node_ids if gc in nodes]
             if c_live_subs or not (c_node.in_file or len(c_node.sub_node_ids) == 0):
                 continue
@@ -1896,7 +1900,25 @@ class M3ATwoPassOntologyPyramid:
 
         # 3. Rebuild addresses & super_node/sub_node linkages, then collapse 1-sub_node wrappers
         self._relink_tree(root_id, nodes)
-        collapse_single_subnode_wrappers(root_id, nodes, stats=stats)
+        explicit_contract_names: Set[str] = set()
+        if isinstance(settle_doc.get("conode_contracts"), list):
+            for item in settle_doc["conode_contracts"]:
+                if isinstance(item, dict):
+                    for key in ("producer", "consumer"):
+                        val = str(item.get(key) or "").strip()
+                        if val:
+                            explicit_contract_names.add(val)
+        merge_target_names: Set[str] = {
+            str(mg.get("target_name") or "").strip()
+            for mg in (merge_groups if isinstance(merge_groups, list) else [])
+            if isinstance(mg, dict) and str(mg.get("target_name") or "").strip()
+        }
+        collapse_single_subnode_wrappers(
+            root_id,
+            nodes,
+            stats=stats,
+            protected_subnode_names=(explicit_contract_names & merge_target_names),
+        )
 
         # 4. Align cross-branch co-node I/O signatures & contract types
         conode_alignments = self._align_conode_contracts(
