@@ -1,0 +1,74 @@
+{
+  "wave_index": 2,
+  "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+  "symbol_name": "recursive_expression_evaluator",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+    "symbol_name": "recursive_expression_evaluator",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any, Dict\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    _step_1 = isinstance(record, dict)\n    if not _step_1:\n        raise QueryEvalError('invalid_record')\n\n    def evaluate(expr):\n        _step_5 = isinstance(expr, list)\n        if _step_5:\n            _step_3 = len(expr)\n            if _step_3 == 1:\n                return evaluate(expr[0])\n            else:\n                _step_2 = len(expr)\n                if _step_2 == 3:\n                    left, operator, right = expr\n                    left_val = evaluate(left)\n                    right_val = evaluate(right)\n                    return handle_comparison(left_val, operator, right_val, strict)\n                else:\n                    raise QuerySyntaxError('invalid_expression')\n        else:\n            _step_4 = isinstance(expr, str)\n            if _step_4:\n                if expr in ('OR', 'AND', 'NOT'):\n                    raise QuerySyntaxError('invalid_expression')\n                return field_value_resolver(record, expr, strict)\n            else:\n                return expr\n    result = evaluate(expr)\n    _step_2 = isinstance(result, bool)\n    if not _step_2:\n        raise QueryEvalError('non_boolean_result')\n    return result\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r1",
+        "constraint": "LabMismatch: 3/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='true', input_tokens=[('BOOL', True)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='false', input_tokens=[('BOOL', False)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('NOT', 'NOT'), ('BOOL', False), ('AND', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 3}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance); LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 0}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r2",
+        "constraint": "LabMismatch: 3/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='true', input_tokens=[('BOOL', True)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='false', input_tokens=[('BOOL', False)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('NOT', 'NOT'), ('BOOL', False), ('AND', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 3}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance); LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 0}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r3",
+        "constraint": "LabMismatch: 3/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='true', input_tokens=[('BOOL', True)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='false', input_tokens=[('BOOL', False)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('NOT', 'NOT'), ('BOOL', False), ('AND', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 3}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance); LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 0}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "recursive_expression_evaluator is not correctly handling boolean values and complex expressions, leading to QueryEvalError and QuerySyntaxError.",
+        "co_node_contract_alignment": "The contract between tokenize_query and recursive_expression_evaluator is not being met, as recursive_expression_evaluator is not processing the input tokens correctly.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "recursive_expression_evaluator is not correctly handling boolean values and complex expressions, leading to QueryEvalError and QuerySyntaxError.",
+        "co_node_contract_alignment": "The contract between tokenize_query and recursive_expression_evaluator is not being met, as recursive_expression_evaluator is not processing the input tokens correctly.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "recursive_expression_evaluator is not correctly handling boolean values and complex expressions, leading to QueryEvalError and QuerySyntaxError.",
+        "co_node_contract_alignment": "The contract between tokenize_query and recursive_expression_evaluator is not being met, as recursive_expression_evaluator is not processing the input tokens correctly.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::contract": 9121,
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "3/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='true', input_tokens=[('BOOL', True)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='false', input_tokens=[('BOOL', False)], record={}, strict=True raised QueryEvalError: non_boolean_result; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('NOT', 'NOT'), ('BOOL', False), ('AND', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 3}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance); LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=None, record={'a': 1, 'b': 9, 'c': 0}, strict=True raised _ProbeCallTimeout: call exceeded 2s (likely infinite loop / missing cursor advance)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=177 pyramid_zoom=6/177 (savings=96.61%) rcg_msgs=45\nfault_targets=['recursive_expression_evaluator', 'tokenize_query', 'field_value_resolver', '_is_num_no_bool'] maxsat_retracted=['rung2_cand_c4_recursive_expression_evaluator'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any, Dict\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    _step_1 = isinstance(record, dict)\n    if not _step_1:\n        raise QueryEvalError('invalid_record')\n\n    def evaluate(expr):\n        _step_5 = isinstance(expr, list)\n        if _step_5:\n            _step_3 = len(expr)\n            if _step_3 == 1:\n                return evaluate(expr[0])\n            else:\n                _step_2 = len(expr)\n                if _step_2 == 3:\n                    left, operator, right = expr\n                    left_val = evaluate(left)\n                    right_val = evaluate(right)\n                    return handle_comparison(left_val, operator, right_val, strict)\n                else:\n                    raise QuerySyntaxError('invalid_expression')\n        else:\n            _step_4 = isinstance(expr, str)\n            if _step_4:\n                if expr in ('OR', 'AND', 'NOT'):\n                    raise QuerySyntaxError('invalid_expression')\n                return field_value_resolver(record, expr, strict)\n            else:\n                return expr\n    result = evaluate(expr)\n    _step_2 = isinstance(result, bool)\n    if not _step_2:\n        raise QueryEvalError('non_boolean_result')\n    return result\n"
+}

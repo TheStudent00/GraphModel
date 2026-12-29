@@ -13112,5 +13112,23 @@
       ]
     ],
     "elapsed_ms": 678.61
+  },
+  "ff7c9d9882704f38421edf8dd39f2f77a61a96c4a9f11e8e312d672cf220a4bb": {
+    "text": "```yaml\nsuper_node: code_implementation.m3b_up.evidence\nnode: recursive_expression_evaluator\nnode_kind: helper\nnode_addr: 0_3_1\nlevel: 2\n\nsub_node:\n  name: field_value_resolver\n  kind: helper\n  addr: 0_3_1_1\n  in_file: true\n  signature: \"def field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\"\n  content: |\n    def field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n        keys = field_path.split(\".\")\n        current_value = record\n        for key in keys:\n            if isinstance(current_value, dict) and key in current_value:\n                current_value = current_value[key]\n            else:\n                return None\n        return current_value\n\nsub_node:\n  name: handle_comparison\n  kind: helper\n  addr: 0_3_1_2\n  in_file: true\n  signature: \"def handle_comparison(left: Any, operator: str, right: Any) -> bool:\"\n  content: |\n    def handle_comparison(left: Any, operator: str, right: Any) -> bool:\n        if operator == \"==\":\n            return left == right\n        elif operator == \"!=\":\n            return left != right\n        elif operator == \"<\":\n            return left < right\n        elif operator == \">\":\n            return left > right\n        elif operator == \"<=\":\n            return left <= right\n        elif operator == \">=\":\n            return left >= right\n        else:\n            raise ValueError(f\"Unsupported operator: {operator}\")\n\nsub_node:\n  name: evaluate_expression\n  kind: helper\n  addr: 0_3_1_3\n  in_file: true\n  signature: \"def evaluate_expression(expression: Dict[str, Any], record: Dict[str, Any]) -> Any:\"\n  content: |\n    def evaluate_expression(expression: Dict[str, Any], record: Dict[str, Any]) -> Any:\n        if \"field\" in expression:\n            return field_value_resolver(record, expression[\"field\"])\n        elif \"value\" in expression:\n            return expression[\"value\"]\n        elif \"comparison\" in expression:\n            left = evaluate_expression(expression[\"comparison\"][\"left\"], record)\n            right = evaluate_expression(expression[\"comparison\"][\"right\"], record)\n            operator = expression[\"comparison\"][\"operator\"]\n            return handle_comparison(left, operator, right)\n        else",
+    "latent_ids_used": [
+      "latent://L_05113",
+      "latent://L_01864",
+      "latent://L_01874"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 13348.16,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_05113": 1.0,
+      "latent://L_01864": 1.0,
+      "latent://L_01874": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
