@@ -962,6 +962,7 @@ class PerNodeLabVerifier:
             "timeout_s": float(timeout_s),
         }
         remote_script = f"""import json, os, sys
+print("[TOWER_STEP 1/2] Starting 5-solver mechanical board synthesis", flush=True)
 CFG = json.loads({json.dumps(json.dumps(cfg))})
 for _p in (os.getcwd(), os.path.join(os.getcwd(), "Research"), CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"], CFG["host_repo_root"], CFG["host_research_dir"], CFG["host_deps_dir"]):
     if _p and os.path.exists(_p) and _p not in sys.path:
@@ -1007,6 +1008,8 @@ res = solve_leaf_or_branch_with_mechanical_board(
     node_id=CFG["node_id"],
     timeout_s=float(CFG["timeout_s"]),
 )
+print(f"[TOWER_PROGRESS 1/1 hole] solved={{res.solved}} elapsed={{res.elapsed_s}}s", flush=True)
+print("[TOWER_STEP 2/2] Emitting MECH_5SOLVER_JSON", flush=True)
 out = {{
     "solved": bool(res.solved),
     "fn_name": res.fn_name,
