@@ -1353,7 +1353,18 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             ):
                 insert_pos = _c_i + 1
                 break
-        outer_while.body = cleaned_while_body[:insert_pos] + guard_stmts + cleaned_while_body[insert_pos:]
+        progress_guard_stmts = ast.parse(
+            f"if {idx_var} == _iter_start_idx:\n"
+            f"    raise QuerySyntaxError('bad_char')\n"
+        ).body
+        idx_snap_stmts = ast.parse(f"_iter_start_idx = {idx_var}\n").body
+        outer_while.body = (
+            cleaned_while_body[:insert_pos]
+            + idx_snap_stmts
+            + guard_stmts
+            + cleaned_while_body[insert_pos:]
+            + progress_guard_stmts
+        )
 
         if kw_fix_src:
             kw_stmts = ast.parse(kw_fix_src).body
