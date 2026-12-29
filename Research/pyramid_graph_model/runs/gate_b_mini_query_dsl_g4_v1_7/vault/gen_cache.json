@@ -6689,5 +6689,272 @@
       "syntax_error": ""
     },
     "elapsed_ms": 15937.08
+  },
+  "48de02aeb9088d52860234323f34574ee72e804c1b8ae3d6e2ef54b2c15c633d": {
+    "text": "```python\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    # Placeholder for tokenizer function\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool = True) -> Any:\n    # Placeholder for field value resolver function\n    pass\n\ndef _is_num_no_bool(v):\n    return isinstance(v, (int, float)) and not isinstance(v, bool)\n\ndef _both_num_no_bool(left, right):\n    return _is_num_no_bool(left) and _is_num_no_bool(right)\n\ndef _both_str(left, right):\n    return isinstance(left, str) and isinstance(right, str)\n\ndef _can_order(left, right):\n    return _both_num_no_bool(left, right) or _both_str(left, right)\n\ndef _is_seq_target(right):\n    return isinstance(right, (list, tuple))\n\ndef _strict_eq(left, right):\n    return left == right\n\ndef _strict_ne(left, right):\n    return left != right\n\ndef _ord_lt(left, right):\n    return left < right\n\ndef _ord_le(left, right):\n    return left <= right\n\ndef _ord_gt(left, right):\n    return left > right\n\ndef _ord_ge(left, right):\n    return left >= right\n\ndef _strict_in(left, right):\n    return left in right\n\ndef handle_comparison(left, operator, right, strict=True):\n    if operator == \"==\":\n        return _strict_eq(left, right)\n    elif operator == \"!=\":\n        return _strict_ne(left, right)\n    elif operator == \"<\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_lt(left, right)\n    elif operator == \"<=\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_le(left, right)\n    elif operator == \">\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_gt(left, right)\n    elif operator == \">=\":\n        if not _can_order(left, right):\n            raise QueryEvalError(\"incompatible_types\")\n        return _ord_ge(left, right)\n    elif operator == \"IN\":\n        if not _is_seq_target(right):\n            raise QueryEvalError(\"invalid_in_target\")\n        return _strict_in(left, right)\n    else:\n        raise QuerySyntaxError(\"unknown_operator\")\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    if not isinstance(record, dict):\n        raise QueryEvalError(\"invalid_record\")\n    \n    def evaluate(expr):\n        if isinstance(expr, list):\n            if len(expr) == 1:\n                return evaluate(expr[0])\n            elif len(expr) == 3:\n                left, operator, right = expr\n                left_val = evaluate(left)\n                right_val = evaluate(right)\n                return handle_comparison(left_val, operator, right_val, strict)\n            else:\n                raise QuerySyntaxError(\"invalid_expression\")\n        elif isinstance(expr, str):\n            if expr in (\"OR\", \"AND\", \"NOT\"):\n                raise QuerySyntaxError(\"invalid_expression\")\n            return field_value_resolver(record, expr, strict)\n        else:\n            return expr\n    \n    result = evaluate(expr)\n    \n    if not isinstance(result, bool):\n        raise QueryEvalError(\"non_boolean_result\")\n    \n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_04484",
+      "latent://L_04439",
+      "latent://L_04440",
+      "latent://L_04441",
+      "latent://L_04442",
+      "latent://L_04443",
+      "latent://L_04444",
+      "latent://L_04445",
+      "latent://L_04446",
+      "latent://L_04447",
+      "latent://L_04448",
+      "latent://L_04449",
+      "latent://L_04450",
+      "latent://L_04451",
+      "latent://L_04452",
+      "latent://L_04453",
+      "latent://L_04454",
+      "latent://L_04455",
+      "latent://L_04456",
+      "latent://L_04457",
+      "latent://L_02181",
+      "latent://L_01966",
+      "latent://L_02043",
+      "latent://L_02044"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04484": 1.25,
+      "latent://L_04439": 1.33399,
+      "latent://L_04440": 1.339049,
+      "latent://L_04441": 1.320927,
+      "latent://L_04442": 1.455552,
+      "latent://L_04443": 1.315758,
+      "latent://L_04444": 1.320542,
+      "latent://L_04445": 1.333363,
+      "latent://L_04446": 1.334663,
+      "latent://L_04447": 1.32588,
+      "latent://L_04448": 1.330691,
+      "latent://L_04449": 1.328623,
+      "latent://L_04450": 1.33838,
+      "latent://L_04451": 1.337262,
+      "latent://L_04452": 1.33145,
+      "latent://L_04453": 1.334166,
+      "latent://L_04454": 1.322594,
+      "latent://L_04455": 1.382803,
+      "latent://L_04456": 3.239586,
+      "latent://L_04457": 3.061856,
+      "latent://L_02181": 1.2,
+      "latent://L_01966": 1.0,
+      "latent://L_02043": 1.0,
+      "latent://L_02044": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.175446
+      ],
+      [
+        83,
+        203,
+        0.288174
+      ],
+      [
+        203,
+        323,
+        0.29196
+      ],
+      [
+        323,
+        443,
+        0.278334
+      ],
+      [
+        443,
+        563,
+        0.375385
+      ],
+      [
+        563,
+        683,
+        0.274413
+      ],
+      [
+        683,
+        803,
+        0.278042
+      ],
+      [
+        803,
+        923,
+        0.287704
+      ],
+      [
+        923,
+        1043,
+        0.288679
+      ],
+      [
+        1043,
+        1163,
+        0.282076
+      ],
+      [
+        1163,
+        1355,
+        0.285698
+      ],
+      [
+        1355,
+        1475,
+        0.285698
+      ],
+      [
+        1475,
+        1595,
+        0.284143
+      ],
+      [
+        1595,
+        1715,
+        0.29146
+      ],
+      [
+        1715,
+        1835,
+        0.290624
+      ],
+      [
+        1835,
+        1955,
+        0.286269
+      ],
+      [
+        1955,
+        2075,
+        0.288306
+      ],
+      [
+        2075,
+        2195,
+        0.279595
+      ],
+      [
+        2195,
+        2315,
+        0.324113
+      ],
+      [
+        2315,
+        2435,
+        1.175446
+      ],
+      [
+        2435,
+        2555,
+        1.119021
+      ],
+      [
+        2555,
+        2802,
+        0.223144
+      ],
+      [
+        2802,
+        2926,
+        0.223144
+      ],
+      [
+        2926,
+        2947,
+        0.182322
+      ],
+      [
+        2947,
+        3067,
+        0.0
+      ],
+      [
+        3067,
+        3187,
+        0.0
+      ],
+      [
+        3187,
+        3303,
+        0.0
+      ],
+      [
+        3303,
+        3421,
+        0.0
+      ],
+      [
+        3421,
+        3539,
+        0.0
+      ],
+      [
+        3539,
+        3659,
+        0.0
+      ],
+      [
+        3659,
+        3867,
+        0.0
+      ],
+      [
+        3867,
+        3987,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 29854.99
+  },
+  "d7319410bb9e76ef3680ae4184bf851a473a761743c5998bc729fedb8b745e49": {
+    "text": "```yaml\nroot_cause: \"recursive_expression_evaluator is not correctly handling boolean values and complex expressions, leading to QueryEvalError and QuerySyntaxError.\"\nco_node_contract_alignment: \"The contract between tokenize_query and recursive_expression_evaluator is not being met, as recursive_expression_evaluator is not processing the input tokens correctly.\"\nimplicated_nodes: \n  - \"recursive_expression_evaluator\"\n  - \"tokenize_query\"\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_04486",
+      "latent://L_02181",
+      "latent://L_02180",
+      "latent://L_02182"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04486": 1.0,
+      "latent://L_02181": 1.606955,
+      "latent://L_02180": 1.606955,
+      "latent://L_02182": 1.606955
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        21,
+        0.474341
+      ],
+      [
+        21,
+        728,
+        0.0
+      ],
+      [
+        728,
+        744,
+        0.474341
+      ],
+      [
+        744,
+        758,
+        0.474341
+      ],
+      [
+        758,
+        853,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 2847.53
   }
 }
