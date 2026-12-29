@@ -1,0 +1,74 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query",
+  "symbol_name": "tokenize_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query",
+    "symbol_name": "tokenize_query",
+    "passed": false,
+    "code": "from typing import List, Tuple\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char in '(),[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in '<>!=':\n            _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _cond_2 = bool(query[i + 1] in '=<>')\n            if _cond_2:\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('invalid_operator')\n        elif char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n        elif char in '\"\\'':\n            quote = char\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _wcond_1 = bool(query[j] != quote)\n                if not _wcond_1:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        else:\n            _step_10 = char.isdigit()\n            _cond_4 = bool(_step_10)\n            if not _cond_4:\n                _cond_4 = bool(char == '-')\n                if _cond_4:\n                    _cond_4 = bool(i + 1 < n)\n                if _cond_4:\n                    _step_11 = query[i + 1].isdigit()\n                    _cond_4 = bool(_step_11)\n            if _cond_4:\n                j = i + 1\n                while True:\n                    _wcond_2 = bool(j < n)\n                    if _wcond_2:\n                        _step_3 = query[j].isdigit()\n                        _wcond_2 = bool(_step_3)\n                        if not _wcond_2:\n                            _wcond_2 = bool(query[j] == '.')\n                    if not _wcond_2:\n                        break\n                    j += 1\n                _step_4 = int(query[i:j])\n                tokens.append(('NUMBER', _step_4))\n                i = j\n            else:\n                _step_9 = char.isalnum()\n                _cond_3 = bool(_step_9)\n                if not _cond_3:\n                    _cond_3 = bool(char == '_')\n                if _cond_3:\n                    j = i + 1\n                    while True:\n                        _wcond_3 = bool(j < n)\n                        if _wcond_3:\n                            _step_5 = query[j].isalnum()\n                            _wcond_3 = bool(_step_5)\n                            if not _wcond_3:\n                                _wcond_3 = bool(query[j] == '.')\n                            if not _wcond_3:\n                                _wcond_3 = bool(query[j] == '_')\n                        if not _wcond_3:\n                            break\n                        j += 1\n                    token = query[i:j]\n                    _step_7 = token.lower()\n                    if _step_7 in ('true', 'false'):\n                        _step_6 = token.lower()\n                        tokens.append(('BOOL', _step_6 == 'true'))\n                    else:\n                        tokens.append(('IDENTIFIER', token))\n                    i = j\n                else:\n                    _step_8 = char.isspace()\n                    if not _step_8:\n                        raise QuerySyntaxError(f'Unexpected character: {char}')\n                    else:\n                        i += 1\n    return tokens\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r1",
+        "constraint": "LabMismatch: QuerySyntaxError: invalid_operator",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r2",
+        "constraint": "LabMismatch: QuerySyntaxError: invalid_operator",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r3",
+        "constraint": "LabMismatch: QuerySyntaxError: invalid_operator",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The query contains an invalid operator.",
+        "co_node_contract_alignment": "The co-node contract for 'mini_query_dsl.evaluate_query' is aligned with 'mini_query_dsl.queryevalerror'.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "The 'tokenize_query' function encountered an invalid operator in the query string, raising a QuerySyntaxError.",
+        "co_node_contract_alignment": "The 'mini_query_dsl.evaluate_query' node is aligned with 'mini_query_dsl.queryevalerror' through the 'result' port, indicating a potential issue with query evaluation.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "The query contains an invalid operator.",
+        "co_node_contract_alignment": "The co-node contract for 'mini_query_dsl.evaluate_query' is aligned with 'mini_query_dsl.queryevalerror'.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query::contract": 9121,
+          "mini_query_dsl.tokenize_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "QuerySyntaxError: invalid_operator\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=118 pyramid_zoom=6/118 (savings=94.92%) rcg_msgs=4\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c4_tokenize_query'] kv_gains_nodes=3 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char in '(),[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in '<>!=':\n            _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _cond_2 = bool(query[i + 1] in '=<>')\n            if _cond_2:\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('invalid_operator')\n        elif char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n        elif char in '\"\\'':\n            quote = char\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _wcond_1 = bool(query[j] != quote)\n                if not _wcond_1:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        else:\n            _step_10 = char.isdigit()\n            _cond_4 = bool(_step_10)\n            if not _cond_4:\n                _cond_4 = bool(char == '-')\n                if _cond_4:\n                    _cond_4 = bool(i + 1 < n)\n                if _cond_4:\n                    _step_11 = query[i + 1].isdigit()\n                    _cond_4 = bool(_step_11)\n            if _cond_4:\n                j = i + 1\n                while True:\n                    _wcond_2 = bool(j < n)\n                    if _wcond_2:\n                        _step_3 = query[j].isdigit()\n                        _wcond_2 = bool(_step_3)\n                        if not _wcond_2:\n                            _wcond_2 = bool(query[j] == '.')\n                    if not _wcond_2:\n                        break\n                    j += 1\n                _step_4 = int(query[i:j])\n                tokens.append(('NUMBER', _step_4))\n                i = j\n            else:\n                _step_9 = char.isalnum()\n                _cond_3 = bool(_step_9)\n                if not _cond_3:\n                    _cond_3 = bool(char == '_')\n                if _cond_3:\n                    j = i + 1\n                    while True:\n                        _wcond_3 = bool(j < n)\n                        if _wcond_3:\n                            _step_5 = query[j].isalnum()\n                            _wcond_3 = bool(_step_5)\n                            if not _wcond_3:\n                                _wcond_3 = bool(query[j] == '.')\n                            if not _wcond_3:\n                                _wcond_3 = bool(query[j] == '_')\n                        if not _wcond_3:\n                            break\n                        j += 1\n                    token = query[i:j]\n                    _step_7 = token.lower()\n                    if _step_7 in ('true', 'false'):\n                        _step_6 = token.lower()\n                        tokens.append(('BOOL', _step_6 == 'true'))\n                    else:\n                        tokens.append(('IDENTIFIER', token))\n                    i = j\n                else:\n                    _step_8 = char.isspace()\n                    if not _step_8:\n                        raise QuerySyntaxError(f'Unexpected character: {char}')\n                    else:\n                        i += 1\n    return tokens\n"
+}

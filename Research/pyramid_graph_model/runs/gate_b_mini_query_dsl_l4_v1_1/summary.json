@@ -1,0 +1,225 @@
+{
+  "task_id": "mini_query_dsl",
+  "task_spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "wall_time_s": 2012.64,
+  "root_verified": false,
+  "final_tower_passed": false,
+  "pass_count": 0,
+  "total_count": 10,
+  "passed_tests": [],
+  "failed_tests": [
+    "t01_exports_and_exceptions",
+    "t02_tokenize_literals_and_errors",
+    "t03_atomic_bool_and_missing_field_modes",
+    "t04_dotted_path_resolution",
+    "t05_equality_and_bool_int_separation",
+    "t06_ordering_and_in_operator_type_checks",
+    "t07_boolean_precedence_not_and_or",
+    "t08_short_circuit_guards_missing_and_bad_types",
+    "t09_nested_parentheses_evaluation",
+    "t10_syntax_errors_unmatched_and_trailing"
+  ],
+  "depth_tier_breakdown": {
+    "Depth 0 (Exports & Lexer)": {
+      "passed": [],
+      "failed": [
+        "t01_exports_and_exceptions",
+        "t02_tokenize_literals_and_errors"
+      ]
+    },
+    "Depth 1 (Atoms & Dotted Lookup)": {
+      "passed": [],
+      "failed": [
+        "t03_atomic_bool_and_missing_field_modes",
+        "t04_dotted_path_resolution"
+      ]
+    },
+    "Depth 2 (Comparisons & Type Safety)": {
+      "passed": [],
+      "failed": [
+        "t05_equality_and_bool_int_separation",
+        "t06_ordering_and_in_operator_type_checks"
+      ]
+    },
+    "Depth 3 (Precedence & Short-Circuit)": {
+      "passed": [],
+      "failed": [
+        "t07_boolean_precedence_not_and_or",
+        "t08_short_circuit_guards_missing_and_bad_types"
+      ]
+    },
+    "Depth 4 (Nested Parens & Syntax Errors)": {
+      "passed": [],
+      "failed": [
+        "t09_nested_parentheses_evaluation",
+        "t10_syntax_errors_unmatched_and_trailing"
+      ]
+    }
+  },
+  "final_report": "0/10 PASS\nPASSED: none\nFAILED:\nFAIL t01_exports_and_exceptions: AssertionError:  [at test `assert isinstance(qse, type) and issubclass(qse, ValueError)`]\nFAIL t02_tokenize_literals_and_errors: QueryEvalError: Error evaluating query: could not convert string to float: '' [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 81]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Error evaluating query: Unknown operator: BOOL [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 126]\nFAIL t04_dotted_path_resolution: QueryEvalError: Error evaluating query: Unknown operator: IDENTIFIER [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 126]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Error evaluating query: Unknown operator: IDENTIFIER [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 126]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Error evaluating query: Unknown operator: IDENTIFIER [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 126]\nFAIL t07_boolean_precedence_not_and_or: QueryEvalError: Error evaluating query: Unknown operator: BOOL [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 126]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QueryEvalError: Error evaluating query: Unknown operator: IDENTIFIER [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in evaluate_query line 126]\nFAIL t09_nested_parentheses_evaluation: QueryEvalError: Error evaluating query: Unknown operator: OPERATOR [at test `assert ev(q, rec) is True` -> in evaluate_query line 126]\nFAIL t10_syntax_errors_unmatched_and_trailing: QueryEvalError: Error evaluating query: Unknown operator: OPERATOR [at test `ev(bad_q, {\"a\": 1, \"b\": 2})` -> in evaluate_query line 126]",
+  "monolithic_debug_calls": 0,
+  "m5_delivered": false,
+  "ontology_stats": {
+    "levels_reached": 2,
+    "pass1_draft_nodes": 13,
+    "pass1_dense_subpyramids_spawned": 2,
+    "pass2_collapsed_merges": 6,
+    "pass2_conode_links_aligned": 2,
+    "final_total_nodes": 7,
+    "final_leaf_nodes": 4,
+    "final_non_leaf_nodes": 3,
+    "nodes": [
+      {
+        "node_id": "mini_query_dsl",
+        "name": "mini_query_dsl",
+        "kind": "package",
+        "level": 0,
+        "in_file": false,
+        "signature": "",
+        "sub_node_ids": [
+          "mini_query_dsl.querysyntaxerror",
+          "mini_query_dsl.queryevalerror",
+          "mini_query_dsl.tokenize_query",
+          "mini_query_dsl.evaluate_query"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.querysyntaxerror",
+        "name": "QuerySyntaxError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "class QuerySyntaxError(ValueError)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.queryevalerror",
+        "name": "QueryEvalError",
+        "kind": "exception",
+        "level": 1,
+        "in_file": true,
+        "signature": "class QueryEvalError(ValueError)",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.tokenize_query",
+        "name": "tokenize_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": false,
+        "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+        "sub_node_ids": [
+          "mini_query_dsl.tokenize_query.parse_tokens"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query",
+        "name": "evaluate_query",
+        "kind": "function",
+        "level": 1,
+        "in_file": false,
+        "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+        "sub_node_ids": [
+          "mini_query_dsl.evaluate_query.field_value_resolver"
+        ]
+      },
+      {
+        "node_id": "mini_query_dsl.tokenize_query.parse_tokens",
+        "name": "parse_tokens",
+        "kind": "helper",
+        "level": 2,
+        "in_file": true,
+        "signature": "def parse_tokens(query: str) -> List[Tuple[str, object]]:",
+        "sub_node_ids": []
+      },
+      {
+        "node_id": "mini_query_dsl.evaluate_query.field_value_resolver",
+        "name": "field_value_resolver",
+        "kind": "helper",
+        "level": 2,
+        "in_file": true,
+        "signature": "def field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:",
+        "sub_node_ids": []
+      }
+    ]
+  },
+  "node_outcomes": {
+    "mini_query_dsl.tokenize_query.parse_tokens": {
+      "symbol_name": "parse_tokens",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 45,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.evaluate_query.field_value_resolver": {
+      "symbol_name": "field_value_resolver",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 21,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.querysyntaxerror": {
+      "symbol_name": "QuerySyntaxError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 2,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.queryevalerror": {
+      "symbol_name": "QueryEvalError",
+      "passed": true,
+      "repair_rounds_used": 0,
+      "focal_3d_escalations": 0,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": false,
+      "lines": 2,
+      "certainty_u": 0.92
+    },
+    "mini_query_dsl.tokenize_query": {
+      "symbol_name": "tokenize_query",
+      "passed": false,
+      "repair_rounds_used": 3,
+      "focal_3d_escalations": 2,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 10,
+      "certainty_u": 0.25
+    },
+    "mini_query_dsl.evaluate_query": {
+      "symbol_name": "evaluate_query",
+      "passed": false,
+      "repair_rounds_used": 5,
+      "focal_3d_escalations": 3,
+      "copy_inertia_strikes": 0,
+      "resplit_requested": true,
+      "lines": 44,
+      "certainty_u": 0.25
+    }
+  },
+  "llm_call_breakdown": {
+    "encode_batch_calls": 130,
+    "encode_batch_items": 410,
+    "mix_batch_calls": 280,
+    "mix_batch_ops": 1019,
+    "generate_calls": 99,
+    "generate_tokens_out": 2375
+  },
+  "plan_check_strict": {
+    "available": true,
+    "check_rc": 0,
+    "hygiene_rc": 0,
+    "output": "[INFO] completeness: complete = settled AND all sub-nodes complete\n    - /tmp/gate_b_mini_query_dsl_PlanPlan: 0 of 3 complete (2 leaves)\n\nsummary: 0 error(s), 0 warning(s)\n\nconformance: every CORE carries its register, its `super_node`/`sub_nodes` edges and a `## sub_nodes` section in first position, and every CHECK carries its id.\n\n\nhygiene summary: 0 error(s), 0 warning(s), 0 open question(s)"
+  },
+  "scoreboard_markdown": "| [[Run::Experiment version or baseline name]] | [[N::Total tasks evaluated in this run, or completed of total while running]] | [[Pass %::Percentage of all locked unseen test cases passed across all tasks]] | [[Full::Number of tasks passing every locked unseen test]] | [[Part::Number of tasks passing some, but not all, locked unseen tests]] | [[Zero::Number of tasks passing zero locked unseen tests]] |\n| --- | --- | --- | --- | --- | --- |\n| Gate B Step 1 (Frozen 14B + FiveModuleMind) | 1 | 0.0% | 0 | 0 | 1 |",
+  "assembled_code": "from typing import List, Tuple, Union\n\nclass QuerySyntaxError(Exception):\n    pass\n\ndef parse_tokens(query: str) -> List[Tuple[str, object]]:\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char in ('\"', \"'\"):\n            quote = char\n            j = i + 1\n            while j < len(query) and query[j] != quote:\n                j += 1\n            if j == len(query):\n                raise QuerySyntaxError('unmatched_quote')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i\n            while j < len(query) and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i\n            while j < len(query) and (query[j].isalnum() or query[j] == '_'):\n                j += 1\n            token = query[i:j]\n            if token in ('true', 'True'):\n                tokens.append(('BOOL', True))\n            elif token in ('false', 'False'):\n                tokens.append(('BOOL', False))\n            elif token in ('null', 'None'):\n                tokens.append(('NULL', None))\n            else:\n                tokens.append(('IDENTIFIER', token))\n            i = j\n        elif char in (' ', '\\t', '\\n'):\n            i += 1\n        else:\n            tokens.append(('OPERATOR', char))\n            i += 1\n    return tokens\n\nfrom typing import Any, Dict, List, Tuple\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    tokens = parse_tokens(field_path)\n    current_value = record\n    for token, value in tokens:\n        if token == 'LBRACKET':\n            if not isinstance(current_value, dict):\n                raise QuerySyntaxError('Invalid field path')\n            current_value = current_value.get(value, None)\n            if current_value is None:\n                raise QuerySyntaxError('Field not found')\n        elif token == 'DOT':\n            if not isinstance(current_value, dict):\n                raise QuerySyntaxError('Invalid field path')\n            current_value = current_value.get(value, None)\n            if current_value is None:\n                raise QuerySyntaxError('Field not found')\n        else:\n            raise QuerySyntaxError('Invalid token')\n    return current_value\n\nclass QueryEvalError(ValueError):\n    pass\n\nfrom typing import List, Tuple, Dict, Any\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    try:\n        tokens = parse_tokens(query)\n        return tokens\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except Exception as e:\n        raise QueryEvalError(f'Error evaluating query: {e}')\n\nfrom typing import List, Dict, Any, Tuple\n\ndef placeholder_bool() -> bool:\n    return False\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        tokens = tokenize_query(query)\n        for token in tokens:\n            operator, value = token\n            if operator == '==':\n                field_path, expected_value = value\n                actual_value = field_value_resolver(record, field_path)\n                if actual_value != expected_value:\n                    return False\n            elif operator == '>=':\n                field_path, threshold = value\n                actual_value = field_value_resolver(record, field_path)\n                if actual_value < threshold:\n                    return False\n            elif operator == '<':\n                field_path, threshold = value\n                actual_value = field_value_resolver(record, field_path)\n                if actual_value >= threshold:\n                    return False\n            elif operator == 'IN':\n                field_path, options = value\n                actual_value = field_value_resolver(record, field_path)\n                if actual_value not in options:\n                    return False\n            elif operator == 'AND':\n                if not evaluate_query(value, record, strict):\n                    return False\n            elif operator == 'OR':\n                if evaluate_query(value, record, strict):\n                    return True\n            elif operator == 'NOT':\n                if evaluate_query(value, record, strict):\n                    return False\n            else:\n                raise QuerySyntaxError(f'Unknown operator: {operator}')\n        return True\n    except Exception as e:\n        raise QueryEvalError(f'Error evaluating query: {str(e)}')\n"
+}

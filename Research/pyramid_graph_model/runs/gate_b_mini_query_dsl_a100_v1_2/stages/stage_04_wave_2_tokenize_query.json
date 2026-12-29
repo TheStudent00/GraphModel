@@ -1,0 +1,74 @@
+{
+  "wave_index": 2,
+  "node_id": "mini_query_dsl.tokenize_query",
+  "symbol_name": "tokenize_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query",
+    "symbol_name": "tokenize_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()' or char in '[]':\n            tokens.append(('LPAREN', char) if char == '(' else ('RPAREN', char) if char == ')' else ('LBRACKET', char) if char == '[' else ('RBRACKET', char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] in '=<>' and (query[i] in '=<>') and (query[i] != query[i + 1]):\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('invalid_operator')\n            continue\n        if char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        token = query[i:j]\n        if token.lower() == 'true':\n            tokens.append(('BOOL', True))\n        elif token.lower() == 'false':\n            tokens.append(('BOOL', False))\n        else:\n            tokens.append(('IDENT', token))\n        i = j\n    return tokens\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r1",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r2",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r3",
+        "constraint": "LabMismatch: SyntaxError: expected ':' (<unknown>, line 94)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "SyntaxError: expected ':' (<unknown>, line 94)",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query::contract": 9121,
+          "mini_query_dsl.tokenize_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "SyntaxError: expected ':' (<unknown>, line 94)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=34 pyramid_zoom=6/34 (savings=82.35%) rcg_msgs=7\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c4_tokenize_query'] kv_gains_nodes=1 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()' or char in '[]':\n            tokens.append(('LPAREN', char) if char == '(' else ('RPAREN', char) if char == ')' else ('LBRACKET', char) if char == '[' else ('RBRACKET', char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] in '=<>' and (query[i] in '=<>') and (query[i] != query[i + 1]):\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('invalid_operator')\n            continue\n        if char in '<>':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        token = query[i:j]\n        if token.lower() == 'true':\n            tokens.append(('BOOL', True))\n        elif token.lower() == 'false':\n            tokens.append(('BOOL', False))\n        else:\n            tokens.append(('IDENT', token))\n        i = j\n    return tokens\n"
+}
