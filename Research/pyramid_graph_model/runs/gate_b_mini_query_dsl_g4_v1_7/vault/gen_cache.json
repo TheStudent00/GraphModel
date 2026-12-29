@@ -1718,5 +1718,652 @@
       ]
     ],
     "elapsed_ms": 3352.25
+  },
+  "c86bb89d68ea4fc89e642f95cc12fe6a92b8bb76dfffb1b0161d29a0013f3ae8": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[](),':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00500",
+      "latent://L_00008",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00437",
+      "latent://L_00438",
+      "latent://L_00439",
+      "latent://L_00440",
+      "latent://L_00441",
+      "latent://L_00443",
+      "latent://L_00446",
+      "latent://L_00447",
+      "latent://L_00448",
+      "latent://L_00453",
+      "latent://L_00454",
+      "latent://L_00455",
+      "latent://L_00468"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00500": 1.5,
+      "latent://L_00008": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00437": 1.091277,
+      "latent://L_00438": 1.094582,
+      "latent://L_00439": 3.358908,
+      "latent://L_00440": 3.053092,
+      "latent://L_00441": 2.320776,
+      "latent://L_00443": 2.348184,
+      "latent://L_00446": 2.323884,
+      "latent://L_00447": 2.32311,
+      "latent://L_00448": 2.321216,
+      "latent://L_00453": 2.32539,
+      "latent://L_00454": 2.324918,
+      "latent://L_00455": 2.32539,
+      "latent://L_00468": 2.375574
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        84,
+        1.211616
+      ],
+      [
+        84,
+        204,
+        0.087349
+      ],
+      [
+        204,
+        324,
+        0.090373
+      ],
+      [
+        324,
+        444,
+        1.211616
+      ],
+      [
+        444,
+        564,
+        1.116155
+      ],
+      [
+        564,
+        684,
+        0.841902
+      ],
+      [
+        684,
+        940,
+        0.853642
+      ],
+      [
+        940,
+        1060,
+        0.853642
+      ],
+      [
+        1060,
+        1180,
+        0.84324
+      ],
+      [
+        1180,
+        1300,
+        0.842907
+      ],
+      [
+        1300,
+        1420,
+        0.842091
+      ],
+      [
+        1420,
+        1715,
+        0.405465
+      ],
+      [
+        1715,
+        1835,
+        0.843888
+      ],
+      [
+        1835,
+        1955,
+        0.843685
+      ],
+      [
+        1955,
+        2075,
+        0.843888
+      ],
+      [
+        2075,
+        2383,
+        0.405465
+      ],
+      [
+        2383,
+        2503,
+        0.865239
+      ],
+      [
+        2503,
+        2619,
+        0.405465
+      ],
+      [
+        2619,
+        2735,
+        0.405465
+      ],
+      [
+        2735,
+        2849,
+        0.405465
+      ],
+      [
+        2849,
+        3159,
+        0.182322
+      ],
+      [
+        3159,
+        3581,
+        0.0
+      ],
+      [
+        3581,
+        3777,
+        0.0
+      ],
+      [
+        3777,
+        4057,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[](),':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 20916.13
+  },
+  "96132834b5887778e117b0b6b9586ff45ddbec619c2512319f5677eecf437308": {
+    "text": "```yaml\nroot_cause: \"The query evaluation endpoint /v1/tower/submit returned a 404 error, indicating that the endpoint is not found.\"\nco_node_contract_alignment: \"The co-node contracts indicate that QuerySyntaxError and QueryEvalError are aligned with the tokenize_query node, but the failure is due to an HTTP 404 error, not a syntax or evaluation error.\"\nimplicated_nodes: \n  - \"mini_query_dsl.tokenize_query\"\n  - \"mini_query_dsl.evaluate_query\"\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00503",
+      "latent://L_00008",
+      "latent://L_00006",
+      "latent://L_00007"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00503": 1.0,
+      "latent://L_00008": 1.080545,
+      "latent://L_00006": 1.080545,
+      "latent://L_00007": 1.080545
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        310,
+        0.077466
+      ],
+      [
+        310,
+        590,
+        0.0
+      ],
+      [
+        590,
+        919,
+        0.077466
+      ],
+      [
+        919,
+        1248,
+        0.077466
+      ],
+      [
+        1248,
+        1657,
+        0.0
+      ],
+      [
+        1657,
+        1757,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 3586.99
+  },
+  "398e833ec0a628ba50ee681ce11026db7bcbaf57f0c32ea71874bbd3271861de": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_00658",
+      "latent://L_00507",
+      "latent://L_00008",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00544",
+      "latent://L_00545",
+      "latent://L_00546"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00658": 1.4,
+      "latent://L_00507": 0.8,
+      "latent://L_00008": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00544": 2.0,
+      "latent://L_00545": 2.0,
+      "latent://L_00546": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        905,
+        -0.223144
+      ],
+      [
+        905,
+        970,
+        0.336472
+      ],
+      [
+        970,
+        1177,
+        0.693147
+      ],
+      [
+        1177,
+        1381,
+        0.693147
+      ],
+      [
+        1381,
+        1585,
+        0.693147
+      ],
+      [
+        1585,
+        1703,
+        0.336472
+      ],
+      [
+        1703,
+        1916,
+        0.336472
+      ],
+      [
+        1916,
+        2034,
+        0.336472
+      ],
+      [
+        2034,
+        2611,
+        0.336472
+      ],
+      [
+        2611,
+        2729,
+        0.336472
+      ],
+      [
+        2729,
+        2847,
+        0.336472
+      ],
+      [
+        2847,
+        2965,
+        0.336472
+      ],
+      [
+        2965,
+        3275,
+        0.0
+      ],
+      [
+        3275,
+        3697,
+        0.0
+      ],
+      [
+        3697,
+        3893,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 595.1
+  },
+  "13b26e5e2d0dc08ad2a65aad29f5d01ccf98580b56d39d2b26e8ef8077221dca": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_00659",
+      "latent://L_00507",
+      "latent://L_00008",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00544",
+      "latent://L_00545",
+      "latent://L_00546"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00659": 1.4,
+      "latent://L_00507": 0.8,
+      "latent://L_00008": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00544": 2.0,
+      "latent://L_00545": 2.0,
+      "latent://L_00546": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        905,
+        -0.223144
+      ],
+      [
+        905,
+        993,
+        0.336472
+      ],
+      [
+        993,
+        1200,
+        0.693147
+      ],
+      [
+        1200,
+        1404,
+        0.693147
+      ],
+      [
+        1404,
+        1608,
+        0.693147
+      ],
+      [
+        1608,
+        1728,
+        0.336472
+      ],
+      [
+        1728,
+        1941,
+        0.336472
+      ],
+      [
+        1941,
+        2061,
+        0.336472
+      ],
+      [
+        2061,
+        2638,
+        0.336472
+      ],
+      [
+        2638,
+        2758,
+        0.336472
+      ],
+      [
+        2758,
+        2878,
+        0.336472
+      ],
+      [
+        2878,
+        2998,
+        0.336472
+      ],
+      [
+        2998,
+        3308,
+        0.0
+      ],
+      [
+        3308,
+        3730,
+        0.0
+      ],
+      [
+        3730,
+        3926,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 610.03
+  },
+  "f7c4d8e87898e09eb1e50519a6b116364e9d32c61f9088959cad6228b56afd9a": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_00660",
+      "latent://L_00507",
+      "latent://L_00008",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00544",
+      "latent://L_00545",
+      "latent://L_00546"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00660": 1.4,
+      "latent://L_00507": 0.8,
+      "latent://L_00008": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00544": 2.0,
+      "latent://L_00545": 2.0,
+      "latent://L_00546": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        905,
+        -0.223144
+      ],
+      [
+        905,
+        1021,
+        0.336472
+      ],
+      [
+        1021,
+        1228,
+        0.693147
+      ],
+      [
+        1228,
+        1432,
+        0.693147
+      ],
+      [
+        1432,
+        1636,
+        0.693147
+      ],
+      [
+        1636,
+        1756,
+        0.336472
+      ],
+      [
+        1756,
+        1969,
+        0.336472
+      ],
+      [
+        1969,
+        2089,
+        0.336472
+      ],
+      [
+        2089,
+        2666,
+        0.336472
+      ],
+      [
+        2666,
+        2786,
+        0.336472
+      ],
+      [
+        2786,
+        2906,
+        0.336472
+      ],
+      [
+        2906,
+        3026,
+        0.336472
+      ],
+      [
+        3026,
+        3336,
+        0.0
+      ],
+      [
+        3336,
+        3758,
+        0.0
+      ],
+      [
+        3758,
+        3954,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 631.12
+  },
+  "ce5d7b5b57d7774019143edacd0e04a6acc46b736a0a9b9d107add262631442c": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_00661",
+      "latent://L_00507",
+      "latent://L_00008",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00544",
+      "latent://L_00545",
+      "latent://L_00546"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00661": 1.4,
+      "latent://L_00507": 0.8,
+      "latent://L_00008": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00544": 2.0,
+      "latent://L_00545": 2.0,
+      "latent://L_00546": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        905,
+        -0.223144
+      ],
+      [
+        905,
+        1024,
+        0.336472
+      ],
+      [
+        1024,
+        1231,
+        0.693147
+      ],
+      [
+        1231,
+        1435,
+        0.693147
+      ],
+      [
+        1435,
+        1639,
+        0.693147
+      ],
+      [
+        1639,
+        1759,
+        0.336472
+      ],
+      [
+        1759,
+        1972,
+        0.336472
+      ],
+      [
+        1972,
+        2092,
+        0.336472
+      ],
+      [
+        2092,
+        2669,
+        0.336472
+      ],
+      [
+        2669,
+        2789,
+        0.336472
+      ],
+      [
+        2789,
+        2909,
+        0.336472
+      ],
+      [
+        2909,
+        3029,
+        0.336472
+      ],
+      [
+        3029,
+        3339,
+        0.0
+      ],
+      [
+        3339,
+        3761,
+        0.0
+      ],
+      [
+        3761,
+        3957,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 618.96
   }
 }
