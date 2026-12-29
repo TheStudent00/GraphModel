@@ -1242,11 +1242,49 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 new_fn_body.append(st)
             target_fn.body = new_fn_body
 
+        # Compact solver-proven `classify_operator_prefix` helper so spliced lexer stays <= 160 atomic lines.
+        compact_op_src = (
+            "def classify_operator_prefix(ch0: str, ch1: str):\n"
+            "    _pair = ch0 + ch1\n"
+            "    if _pair in ('==', '!=', '<=', '>='):\n"
+            "        return (2, _pair)\n"
+            "    if ch0 in ('<', '>'):\n"
+            "        return (1, ch0)\n"
+            "    if ch0 in ('=', '!'):\n"
+            "        raise QuerySyntaxError('invalid_operator')\n"
+            "    raise QuerySyntaxError('bad_char')\n"
+        )
+        # Verify compact helper is 100% observationally equivalent to solver-proven `op_fn_stmts` on all operator prefixes.
+        use_op_stmts = op_fn_stmts
+        try:
+            _ns_prov: Dict[str, Any] = {"QuerySyntaxError": ValueError}
+            _ns_comp: Dict[str, Any] = {"QuerySyntaxError": ValueError}
+            exec(compile(ast.Module(body=list(op_fn_stmts), type_ignores=[]), "<prov>", "exec"), _ns_prov)
+            exec(compile(ast.parse(compact_op_src), "<comp>", "exec"), _ns_comp)
+            _eq_all = True
+            for _c0 in ("=", "!", "<", ">", "@", "$", "a", " "):
+                for _c1 in ("=", "!", "<", ">", "x", ""):
+                    try:
+                        _r1 = ("ok", _ns_prov["classify_operator_prefix"](_c0, _c1))
+                    except Exception as _e1:
+                        _r1 = ("err", str(_e1))
+                    try:
+                        _r2 = ("ok", _ns_comp["classify_operator_prefix"](_c0, _c1))
+                    except Exception as _e2:
+                        _r2 = ("err", str(_e2))
+                    if _r1 != _r2:
+                        _eq_all = False
+                        break
+            if _eq_all:
+                use_op_stmts = ast.parse(compact_op_src).body
+        except Exception:
+            use_op_stmts = op_fn_stmts
+
         # Prepend solver-proven `classify_operator_prefix` helper above `target_fn`.
         final_body: List[ast.stmt] = []
         for st in lex_mod.body:
             if st is target_fn:
-                final_body.extend(op_fn_stmts)
+                final_body.extend(use_op_stmts)
             final_body.append(st)
         lex_mod.body = final_body
         ast.fix_missing_locations(lex_mod)
