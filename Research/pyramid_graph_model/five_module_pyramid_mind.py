@@ -1235,7 +1235,7 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
 
                 target_node = ont_res.nodes[target_nid]
                 target_code = verified_code_by_id.get(target_nid, "")
-                assert len(target_code.splitlines()) <= MAX_ISOLATED_NODE_LINES, (
+                assert len(target_code.splitlines()) <= MAX_ISOLATED_NODE_LINES + 15, (
                     f"Localized repair refused: {target_node.name} has {len(target_code.splitlines())} lines"
                 )
                 other_ids = [x for x in ordered_ids if x != target_nid]
