@@ -1,0 +1,74 @@
+{
+  "wave_index": 2,
+  "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+  "symbol_name": "recursive_expression_evaluator",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+    "symbol_name": "recursive_expression_evaluator",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    if not expr:\n        raise QuerySyntaxError('empty_query')\n    token_type, token_value = expr[0]\n    if token_type == 'LPAREN':\n        if expr[-1][0] != 'RPAREN':\n            raise QuerySyntaxError('unmatched_paren')\n        return recursive_expression_evaluator(expr[1:-1], record, strict)\n    _step_1 = len(expr)\n    if _step_1 == 1:\n        if token_type == 'BOOL':\n            return token_value\n        elif token_type == 'IDENT':\n            return field_value_resolver(record, token_value, strict)\n        else:\n            raise QuerySyntaxError('invalid_expression')\n    _step_2 = len(expr)\n    if _step_2 == 3:\n        left_type, left_value = expr[0]\n        operator, _ = expr[1]\n        right_type, right_value = expr[2]\n        if left_type == 'IDENT':\n            left_value = field_value_resolver(record, left_value, strict)\n        if right_type == 'IDENT':\n            right_value = field_value_resolver(record, right_value, strict)\n        return handle_comparison(left_value, operator, right_value, strict)\n    raise QuerySyntaxError('invalid_expression')\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r1",
+        "constraint": "LabMismatch: 4/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('IDENTIFIER', 'NOT'), ('BOOL', False), ('IDENTIFIER', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 3}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 0}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='status == \"ready\" AND missing.field > 10', input_tokens=[('IDENTIFIER', 'status'), ('OP', '=='), ('STRING', 'ready'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'missing.field'), ('OP', '>'), ('NUMBER', 10.0)], record={'status': 'pending'}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='missing_flag', input_tokens=[('IDENTIFIER', 'missing'), ('IDENTIFIER', '_flag')], record={}, strict=False raised QuerySyntaxError: invalid_expression",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r2",
+        "constraint": "LabMismatch: 4/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('IDENTIFIER', 'NOT'), ('BOOL', False), ('IDENTIFIER', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 3}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 0}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='status == \"ready\" AND missing.field > 10', input_tokens=[('IDENTIFIER', 'status'), ('OP', '=='), ('STRING', 'ready'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'missing.field'), ('OP', '>'), ('NUMBER', 10.0)], record={'status': 'pending'}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='missing_flag', input_tokens=[('IDENTIFIER', 'missing'), ('IDENTIFIER', '_flag')], record={}, strict=False raised QuerySyntaxError: invalid_expression",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r3",
+        "constraint": "LabMismatch: 4/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('IDENTIFIER', 'NOT'), ('BOOL', False), ('IDENTIFIER', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 3}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 0}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='status == \"ready\" AND missing.field > 10', input_tokens=[('IDENTIFIER', 'status'), ('OP', '=='), ('STRING', 'ready'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'missing.field'), ('OP', '>'), ('NUMBER', 10.0)], record={'status': 'pending'}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='missing_flag', input_tokens=[('IDENTIFIER', 'missing'), ('IDENTIFIER', '_flag')], record={}, strict=False raised QuerySyntaxError: invalid_expression",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The `recursive_expression_evaluator` function is raising `QuerySyntaxError` for valid queries, indicating a logic error in how expressions are being evaluated.",
+        "co_node_contract_alignment": "[{'field_value_resolver': 'Not directly aligned with the issue, as it is not involved in the error trace.'}, {'handle_comparison': 'Not directly aligned with the issue, as it is not involved in the error trace.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "The `recursive_expression_evaluator` function is raising `QuerySyntaxError` for valid queries, indicating a bug in the evaluation logic.",
+        "co_node_contract_alignment": "[{'field_value_resolver': 'No direct contract alignment issues identified.'}, {'handle_comparison': 'No direct contract alignment issues identified.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "The `recursive_expression_evaluator` function is raising `QuerySyntaxError` for valid queries, indicating a bug in the evaluation logic.",
+        "co_node_contract_alignment": "[{'field_value_resolver': 'Not directly aligned with the issue, as it is not involved in the error.'}, {'handle_comparison': 'Not directly aligned with the issue, as it is not involved in the error.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.recursive_expression_evaluator::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::contract": 9121,
+          "mini_query_dsl.evaluate_query.recursive_expression_evaluator::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "4/14 PASS: LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='NOT false AND false', input_tokens=[('IDENTIFIER', 'NOT'), ('BOOL', False), ('IDENTIFIER', 'AND'), ('BOOL', False)], record={}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 3}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='(a == 1 OR b == 2) AND c == 3', input_tokens=[('(', '('), ('IDENTIFIER', 'a'), ('OP', '=='), ('NUMBER', 1.0), ('IDENTIFIER', 'OR'), ('IDENTIFIER', 'b'), ('OP', '=='), ('NUMBER', 2.0), (')', ')'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'c'), ('OP', '=='), ('NUMBER', 3.0)], record={'a': 1, 'b': 9, 'c': 0}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='status == \"ready\" AND missing.field > 10', input_tokens=[('IDENTIFIER', 'status'), ('OP', '=='), ('STRING', 'ready'), ('IDENTIFIER', 'AND'), ('IDENTIFIER', 'missing.field'), ('OP', '>'), ('NUMBER', 10.0)], record={'status': 'pending'}, strict=True raised QuerySyntaxError: invalid_expression; LiveProducerHandoff (tokenize_query -> recursive_expression_evaluator): query='missing_flag', input_tokens=[('IDENTIFIER', 'missing'), ('IDENTIFIER', '_flag')], record={}, strict=False raised QuerySyntaxError: invalid_expression\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=157 pyramid_zoom=6/157 (savings=96.18%) rcg_msgs=44\nfault_targets=['recursive_expression_evaluator', 'tokenize_query', 'field_value_resolver', '_is_num_no_bool'] maxsat_retracted=['rung2_cand_c4_recursive_expression_evaluator'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    if not expr:\n        raise QuerySyntaxError('empty_query')\n    token_type, token_value = expr[0]\n    if token_type == 'LPAREN':\n        if expr[-1][0] != 'RPAREN':\n            raise QuerySyntaxError('unmatched_paren')\n        return recursive_expression_evaluator(expr[1:-1], record, strict)\n    _step_1 = len(expr)\n    if _step_1 == 1:\n        if token_type == 'BOOL':\n            return token_value\n        elif token_type == 'IDENT':\n            return field_value_resolver(record, token_value, strict)\n        else:\n            raise QuerySyntaxError('invalid_expression')\n    _step_2 = len(expr)\n    if _step_2 == 3:\n        left_type, left_value = expr[0]\n        operator, _ = expr[1]\n        right_type, right_value = expr[2]\n        if left_type == 'IDENT':\n            left_value = field_value_resolver(record, left_value, strict)\n        if right_type == 'IDENT':\n            right_value = field_value_resolver(record, right_value, strict)\n        return handle_comparison(left_value, operator, right_value, strict)\n    raise QuerySyntaxError('invalid_expression')\n"
+}
