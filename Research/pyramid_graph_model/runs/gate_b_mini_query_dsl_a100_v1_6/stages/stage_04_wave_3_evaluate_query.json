@@ -1,0 +1,74 @@
+{
+  "wave_index": 3,
+  "node_id": "mini_query_dsl.evaluate_query",
+  "symbol_name": "evaluate_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query",
+    "symbol_name": "evaluate_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any, Dict\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = tokenize_query(query)\n    return recursive_expression_evaluator(tokens, record, strict)\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: AssertionError:  [at test `assert (\"IDENT\", \"user.age\") in tokens`]\nFAIL t03_atomic_bool_and_missing_field_modes: QuerySyntaxError: invalid_expression [at test `assert ev(\"is_admin\", {\"is_admin\": True}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t04_dotted_path_resolution: QuerySyntaxError: invalid_expression [at test `assert ev(\"user.profile.verified\", rec) is True` -> in recursive_expression_evaluator line 285]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: incompatible_types [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in handle_comparison line 266]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: incompatible_types [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in handle_comparison line 266]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QuerySyntaxError: invalid_expression [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in recursive_expression_evaluator line 296]",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: AssertionError:  [at test `assert (\"IDENT\", \"user.age\") in tokens`]\nFAIL t03_atomic_bool_and_missing_field_modes: QuerySyntaxError: invalid_expression [at test `assert ev(\"is_admin\", {\"is_admin\": True}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t04_dotted_path_resolution: QuerySyntaxError: invalid_expression [at test `assert ev(\"user.profile.verified\", rec) is True` -> in recursive_expression_evaluator line 285]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: incompatible_types [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in handle_comparison line 266]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: incompatible_types [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in handle_comparison line 266]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QuerySyntaxError: invalid_expression [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in recursive_expression_evaluator line 296]",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: AssertionError:  [at test `assert (\"IDENT\", \"user.age\") in tokens`]\nFAIL t03_atomic_bool_and_missing_field_modes: QuerySyntaxError: invalid_expression [at test `assert ev(\"is_admin\", {\"is_admin\": True}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t04_dotted_path_resolution: QuerySyntaxError: invalid_expression [at test `assert ev(\"user.profile.verified\", rec) is True` -> in recursive_expression_evaluator line 285]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: incompatible_types [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in handle_comparison line 266]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: incompatible_types [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in handle_comparison line 266]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QuerySyntaxError: invalid_expression [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in recursive_expression_evaluator line 296]",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The `evaluate_query` function is failing due to multiple issues, including `AssertionError` and `QuerySyntaxError`. The errors suggest problems in tokenization and evaluation logic.",
+        "co_node_contract_alignment": "The `mini_query_dsl.evaluate_query` node is aligned with `mini_query_dsl.queryevalerror` and `mini_query_dsl.querysyntaxerror` through the `result` port.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "The `evaluate_query` function is failing due to multiple issues, including `AssertionError` and `QuerySyntaxError`. The errors suggest problems in tokenization and evaluation logic.",
+        "co_node_contract_alignment": "The `mini_query_dsl.evaluate_query` node is aligned with `mini_query_dsl.queryevalerror` and `mini_query_dsl.querysyntaxerror` through the `result` port.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "The `evaluate_query` function is failing due to multiple issues, including `AssertionError` and `QuerySyntaxError`. The errors suggest problems in tokenization and evaluation logic.",
+        "co_node_contract_alignment": "The `mini_query_dsl.evaluate_query` node is aligned with `mini_query_dsl.queryevalerror` and `mini_query_dsl.querysyntaxerror` through the `result` port.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query::contract": 9121,
+          "mini_query_dsl.evaluate_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "2/10 PASS\nPASSED: t01_exports_and_exceptions, t10_syntax_errors_unmatched_and_trailing\nFAILED:\nFAIL t02_tokenize_literals_and_errors: AssertionError:  [at test `assert (\"IDENT\", \"user.age\") in tokens`]\nFAIL t03_atomic_bool_and_missing_field_modes: QuerySyntaxError: invalid_expression [at test `assert ev(\"is_admin\", {\"is_admin\": True}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t04_dotted_path_resolution: QuerySyntaxError: invalid_expression [at test `assert ev(\"user.profile.verified\", rec) is True` -> in recursive_expression_evaluator line 285]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: incompatible_types [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in handle_comparison line 266]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: incompatible_types [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in handle_comparison line 266]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in recursive_expression_evaluator line 296]\nFAIL t08_short_circuit_guards_missing_and_bad_types: QuerySyntaxError: invalid_expression [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in recursive_expression_evaluator line 296]\nFAIL t09_nested_parentheses_evaluation: QuerySyntaxError: invalid_expression [at test `assert ev(q, rec) is True` -> in recursive_expression_evaluator line 296]\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=172 pyramid_zoom=6/172 (savings=96.51%) rcg_msgs=48\nfault_targets=['tokenize_query', 'field_value_resolver', '_is_num_no_bool', '_both_num_no_bool'] maxsat_retracted=['rung2_cand_c4_tokenize_query'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any, Dict\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = tokenize_query(query)\n    return recursive_expression_evaluator(tokens, record, strict)\n"
+}
