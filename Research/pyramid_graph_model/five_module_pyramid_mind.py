@@ -981,6 +981,8 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                 extra_context_sections=spec_excerpts,
                 grounding_latent_ids=grounding_latent_ids,
                 extra_forbidden_symbols=all_other_syms,
+                leaf_probe_runner=leaf_probe_runner,
+                task_spec=task_spec,
             )
             node_outcomes[target_nid] = out
             verified_code_by_id[target_nid] = out.code
@@ -1262,6 +1264,8 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                     extra_context_sections=_consumer_producer_sections(target_node) + _extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2),
                     grounding_latent_ids=grounding_latent_ids,
                     max_repair_rounds=2,
+                    leaf_probe_runner=leaf_probe_runner,
+                    task_spec=task_spec,
                 )
                 prior = node_outcomes.get(target_nid)
                 if prior is not None:

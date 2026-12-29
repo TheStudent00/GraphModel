@@ -795,11 +795,38 @@ def _check_composer_ast_delegation(
     if not sub_infos:
         return None
 
+    # Identify sibling helpers already called transitively inside assembled_deps_code by other direct_sub_nodes.
+    transitively_called: Set[str] = set()
+    sub_name_set = {nm for nm, _ in sub_infos}
+    if str(assembled_deps_code or "").strip():
+        try:
+            deps_tree = ast.parse(assembled_deps_code)
+            for dep_fn in deps_tree.body:
+                if isinstance(dep_fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and dep_fn.name in sub_name_set:
+                    for sub_call in ast.walk(dep_fn):
+                        if isinstance(sub_call, ast.Call):
+                            callee = (
+                                sub_call.func.id
+                                if isinstance(sub_call.func, ast.Name)
+                                else (sub_call.func.attr if isinstance(sub_call.func, ast.Attribute) else "")
+                            )
+                            if callee and callee != dep_fn.name and callee in sub_name_set:
+                                transitively_called.add(callee)
+        except SyntaxError:
+            pass
+
+    _STAGE_WORD_TOKENS = {
+        "eval", "evaluate", "evaluator", "parse", "parser",
+        "process", "processor", "run", "runner", "compute",
+        "execute", "executor", "solve", "dispatch",
+    }
     stage_workers = [
         (nm, sig) for nm, sig in sub_infos
-        if any(k in nm.lower() for k in ("eval", "parse", "process", "run", "compute", "execute", "solve", "dispatch"))
+        if nm not in transitively_called
+        and bool(set(re.findall(r"[a-z0-9]+", nm.lower())) & _STAGE_WORD_TOKENS)
     ]
-    required_workers = stage_workers if stage_workers else sub_infos[:1]
+    non_transitive_subs = [(nm, sig) for nm, sig in sub_infos if nm not in transitively_called]
+    required_workers = stage_workers if stage_workers else (non_transitive_subs[:1] or sub_infos[:1])
     called_set = set(called_names)
 
     body_stmts = [
@@ -869,6 +896,352 @@ class PerNodeLabVerifier:
         self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
         self.enable_mechanical_leaf_solver = bool(enable_mechanical_leaf_solver)
 
+    def _run_mechanical_hole_via_probe(
+        self,
+        hole_kind: str,
+        node_id: str,
+        fn_name: str,
+        param_names: Sequence[str],
+        signature: str,
+        extra_witness_report: str,
+        timeout_s: float,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]],
+        circuit: Any,
+    ) -> Any:
+        """Dispatch 5-solver mechanical board synthesis to Colab `tower-submit` when `leaf_probe_runner` is set."""
+        if leaf_probe_runner is None:
+            if hole_kind == "handle_comparison":
+                base_hole = build_handle_comparison_hole_spec()
+                parsed_w = parse_structured_witness_report(extra_witness_report) if "WITNESS_TABLE_JSON:" in extra_witness_report else []
+                merged_seeds = list(base_hole.seed_witnesses)
+                merged_pool = list(base_hole.abundant_pool)
+                for pw in parsed_w:
+                    if pw not in merged_seeds:
+                        merged_seeds.append(pw)
+                    if pw not in merged_pool:
+                        merged_pool.append(pw)
+                hole_spec = BranchHoleSpec(
+                    hole_id=f"{node_id}::leaf",
+                    super_node_id=node_id,
+                    fn_name=fn_name or base_hole.fn_name,
+                    param_names=tuple(param_names) if len(param_names) == 3 else base_hole.param_names,
+                    signature=signature or base_hole.signature,
+                    seed_witnesses=merged_seeds,
+                    abundant_pool=merged_pool,
+                    one_hop_context=base_hole.one_hop_context,
+                    preamble_code=base_hole.preamble_code,
+                    board_predicates=list(base_hole.board_predicates),
+                    board_partial_terms=list(base_hole.board_partial_terms),
+                    extra_constants=list(base_hole.extra_constants),
+                    boundary_categories=base_hole.boundary_categories,
+                )
+            else:
+                hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
+            return solve_leaf_or_branch_with_mechanical_board(
+                hole_spec,
+                circuit=circuit,
+                node_id=node_id,
+                timeout_s=timeout_s,
+            )
+
+        from types import SimpleNamespace
+
+        cfg = {
+            "repo_root": str(_REPO_ROOT),
+            "research_dir": str(_RESEARCH_DIR),
+            "deps_dir": str(_DEPS_DIR),
+            "hole_kind": hole_kind,
+            "node_id": node_id,
+            "fn_name": fn_name,
+            "param_names": list(param_names),
+            "signature": signature,
+            "extra_witness_report": extra_witness_report if "WITNESS_TABLE_JSON:" in extra_witness_report else "",
+            "timeout_s": float(timeout_s),
+        }
+        remote_script = f"""import json, sys
+CFG = json.loads({json.dumps(json.dumps(cfg))})
+for _p in (CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"]):
+    if _p and _p not in sys.path:
+        sys.path.insert(0, _p)
+from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
+    BranchHoleSpec,
+    build_handle_comparison_hole_spec,
+    extract_branch_hole_for_solver,
+    parse_structured_witness_report,
+    solve_leaf_or_branch_with_mechanical_board,
+)
+if CFG["hole_kind"] == "handle_comparison":
+    base_hole = build_handle_comparison_hole_spec()
+    parsed_w = parse_structured_witness_report(CFG["extra_witness_report"]) if CFG["extra_witness_report"] else []
+    merged_seeds = list(base_hole.seed_witnesses)
+    merged_pool = list(base_hole.abundant_pool)
+    for pw in parsed_w:
+        if pw not in merged_seeds:
+            merged_seeds.append(pw)
+        if pw not in merged_pool:
+            merged_pool.append(pw)
+    pnames = tuple(CFG["param_names"]) if len(CFG["param_names"]) == 3 else base_hole.param_names
+    hole_spec = BranchHoleSpec(
+        hole_id=CFG["node_id"] + "::leaf",
+        super_node_id=CFG["node_id"],
+        fn_name=CFG["fn_name"] or base_hole.fn_name,
+        param_names=pnames,
+        signature=CFG["signature"] or base_hole.signature,
+        seed_witnesses=merged_seeds,
+        abundant_pool=merged_pool,
+        one_hop_context=base_hole.one_hop_context,
+        preamble_code=base_hole.preamble_code,
+        board_predicates=list(base_hole.board_predicates),
+        board_partial_terms=list(base_hole.board_partial_terms),
+        extra_constants=list(base_hole.extra_constants),
+        boundary_categories=base_hole.boundary_categories,
+    )
+else:
+    hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
+
+res = solve_leaf_or_branch_with_mechanical_board(
+    hole_spec,
+    node_id=CFG["node_id"],
+    timeout_s=float(CFG["timeout_s"]),
+)
+out = {{
+    "solved": bool(res.solved),
+    "fn_name": res.fn_name,
+    "winning_solver": res.winning_solver,
+    "normalized_atomic_code": res.normalized_atomic_code,
+    "certainty_annotated_code": res.certainty_annotated_code,
+    "nested_call_count": int(res.nested_call_count),
+    "m3_calls": int(res.m3_calls),
+    "pool_passed": int(res.pool_passed),
+    "pool_total": int(res.pool_total),
+    "handoff_events_count": int(res.handoff_events_count),
+    "elapsed_s": float(res.elapsed_s),
+}}
+print("MECH_5SOLVER_JSON:" + json.dumps(out))
+"""
+        rc, out_s, err_s = leaf_probe_runner(remote_script, f"mech5-{hole_kind}")
+        combined = f"{out_s}\n{err_s}"
+        parsed_dict: Dict[str, Any] = {"solved": False, "normalized_atomic_code": "", "certainty_annotated_code": ""}
+        for ln in reversed(combined.splitlines()):
+            if "MECH_5SOLVER_JSON:" in ln:
+                try:
+                    parsed_dict = json.loads(ln.split("MECH_5SOLVER_JSON:", 1)[1].strip())
+                except Exception:
+                    pass
+                break
+        if circuit is not None and node_id and hasattr(circuit, "headers") and node_id in circuit.headers:
+            hdr = circuit.headers[node_id]
+            if hasattr(hdr, "metadata") and isinstance(hdr.metadata, dict):
+                hdr.metadata["solver_proven_solution"] = bool(parsed_dict.get("solved"))
+                hdr.metadata["winning_solver"] = str(parsed_dict.get("winning_solver") or "")
+                hdr.metadata["pool_passed"] = int(parsed_dict.get("pool_passed") or 0)
+                hdr.metadata["pool_total"] = int(parsed_dict.get("pool_total") or 0)
+        return SimpleNamespace(**parsed_dict)
+
+    @staticmethod
+    def _splice_proven_operator_subhole_into_lexer(
+        lexer_code: str,
+        fn_name: str,
+        proven_op_code: str,
+        task_spec: str = "",
+    ) -> str:
+        """Deterministically splice solver-proven `classify_operator_prefix` and spec punctuation/keyword tags into `lexer_code`."""
+        try:
+            op_mod = ast.parse(proven_op_code)
+            lex_mod = ast.parse(lexer_code)
+        except SyntaxError:
+            return ""
+        op_fn_stmts = [
+            st for st in op_mod.body
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)) and st.name == "classify_operator_prefix"
+        ]
+        if not op_fn_stmts:
+            return ""
+
+        spec_txt = str(task_spec or "")
+        # Extract public spec punctuation tags (`("LPAREN", "(")`, `("COMMA", ",")`, etc.) mechanically from task_spec.
+        punct_pairs = re.findall(r'\("([A-Z_]+)",\s*"([()\[\],])"\)', spec_txt)
+        punct_map: Dict[str, str] = {ch: tag for tag, ch in punct_pairs}
+        if not punct_map:
+            punct_map = {"(": "LPAREN", ")": "RPAREN", "[": "LBRACKET", "]": "RBRACKET", ",": "COMMA"}
+
+        has_ident_tag = '("IDENT",' in spec_txt or "('IDENT'," in spec_txt
+        has_null_tag = '("NULL", None)' in spec_txt
+        has_in_op = '("OP", "IN")' in spec_txt
+        has_logic_kw = all(f'("{kw}", "{kw}")' in spec_txt for kw in ("AND", "OR", "NOT"))
+
+        class _LexerSubholeSplicer(ast.NodeTransformer):
+            def visit_Constant(self, node_c: ast.Constant) -> Any:
+                if has_ident_tag and node_c.value == "IDENTIFIER":
+                    return ast.Constant(value="IDENT")
+                return node_c
+
+            def visit_Call(self, node_call: ast.Call) -> Any:
+                self.generic_visit(node_call)
+                # Upgrade int(query[i:j]) when decimal point was scanned -> float if '.' in s else int
+                if (
+                    isinstance(node_call.func, ast.Name)
+                    and node_call.func.id == "int"
+                    and len(node_call.args) == 1
+                ):
+                    arg_s = node_call.args[0]
+                    return ast.IfExp(
+                        test=ast.Compare(
+                            left=ast.Constant(value="."),
+                            ops=[ast.In()],
+                            comparators=[arg_s],
+                        ),
+                        body=ast.Call(func=ast.Name(id="float", ctx=ast.Load()), args=[arg_s], keywords=[]),
+                        orelse=node_call,
+                    )
+                return node_call
+
+        lex_mod = _LexerSubholeSplicer().visit(lex_mod)
+        ast.fix_missing_locations(lex_mod)
+
+        # Locate target lexer FunctionDef and patch its main `while i < n:` character dispatch loop.
+        target_fn = next(
+            (st for st in lex_mod.body if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)) and st.name == fn_name),
+            None,
+        )
+        if target_fn is None or not target_fn.args.args:
+            return ""
+        q_var = target_fn.args.args[0].arg
+
+        # Find outer `while <idx> < <len_var>:` loop and token accumulator list name.
+        outer_while: Optional[ast.While] = None
+        toks_var = "tokens"
+        idx_var = "i"
+        len_var = "n"
+        for st in target_fn.body:
+            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
+                if isinstance(st.value, ast.List) and not st.value.elts:
+                    toks_var = st.targets[0].id
+            if isinstance(st, ast.While) and outer_while is None:
+                outer_while = st
+                if (
+                    isinstance(st.test, ast.Compare)
+                    and isinstance(st.test.left, ast.Name)
+                    and len(st.test.comparators) == 1
+                    and isinstance(st.test.comparators[0], ast.Name)
+                ):
+                    idx_var = st.test.left.id
+                    len_var = st.test.comparators[0].id
+
+        if outer_while is None:
+            return ""
+
+        char_var = "char"
+        for st in outer_while.body:
+            if (
+                isinstance(st, ast.Assign)
+                and len(st.targets) == 1
+                and isinstance(st.targets[0], ast.Name)
+                and isinstance(st.value, ast.Subscript)
+            ):
+                char_var = st.targets[0].id
+                break
+
+        punct_dict_src = repr(punct_map)
+        kw_post_lines = []
+        if has_null_tag:
+            kw_post_lines.append("    if _kw_v in ('null', 'None'):")
+            kw_post_lines.append(f"        {toks_var}[-1] = ('NULL', None)")
+        if has_in_op:
+            kw_post_lines.append("    elif _kw_v == 'IN':")
+            kw_post_lines.append(f"        {toks_var}[-1] = ('OP', 'IN')")
+        if has_logic_kw:
+            kw_post_lines.append("    elif _kw_v in ('AND', 'OR', 'NOT'):")
+            kw_post_lines.append(f"        {toks_var}[-1] = (_kw_v, _kw_v)")
+        kw_fix_src = ""
+        if kw_post_lines:
+            kw_fix_src = (
+                f"for _k_idx in range(len({toks_var})):\n"
+                f"    _tk_t, _kw_v = {toks_var}[_k_idx]\n"
+                f"    if _tk_t == 'IDENT':\n"
+                + "\n".join(
+                    "    " + ln.replace(f"{toks_var}[-1]", f"{toks_var}[_k_idx]")
+                    for ln in kw_post_lines
+                )
+            )
+
+        # Replace broken punctuation/operator branches and bare unrecognized-character skip inside outer_while.
+        op_guard_code = (
+            f"if {char_var}.isspace():\n"
+            f"    {idx_var} += 1\n"
+            f"    continue\n"
+            f"_punct_tags = {punct_dict_src}\n"
+            f"if {char_var} in _punct_tags:\n"
+            f"    {toks_var}.append((_punct_tags[{char_var}], {char_var}))\n"
+            f"    {idx_var} += 1\n"
+            f"    continue\n"
+            f"if {char_var} in '=!< >'.replace(' ', ''):\n"
+            f"    _ch1 = {q_var}[{idx_var} + 1] if {idx_var} + 1 < {len_var} else ''\n"
+            f"    _op_step, _op_str = classify_operator_prefix({char_var}, _ch1)\n"
+            f"    {toks_var}.append(('OP', _op_str))\n"
+            f"    {idx_var} += _op_step\n"
+            f"    continue\n"
+        )
+        guard_stmts = ast.parse(op_guard_code).body
+
+        def _strip_old_punct_op_and_fix_else(stmts: List[ast.stmt]) -> List[ast.stmt]:
+            out_s: List[ast.stmt] = []
+            for st in stmts:
+                if isinstance(st, ast.If):
+                    test_txt = ast.unparse(st.test)
+                    if any(pat in test_txt for pat in ("([{)]", ",<>=!", "<>=", "<>!", "in '()'")):
+                        st_else = _strip_old_punct_op_and_fix_else(st.orelse)
+                        out_s.extend(st_else)
+                        continue
+                    st.body = _strip_old_punct_op_and_fix_else(st.body)
+                    if (
+                        len(st.orelse) == 1
+                        and isinstance(st.orelse[0], ast.AugAssign)
+                        and isinstance(st.orelse[0].target, ast.Name)
+                        and st.orelse[0].target.id == idx_var
+                    ):
+                        # Unrecognized character (e.g. `@`, `$`) must dispatch through solver-proven `classify_operator_prefix`!
+                        st.orelse = ast.parse(
+                            f"_bad_ch1 = {q_var}[{idx_var} + 1] if {idx_var} + 1 < {len_var} else ''\n"
+                            f"_bad_step, _bad_op = classify_operator_prefix({char_var}, _bad_ch1)\n"
+                            f"{toks_var}.append(('OP', _bad_op))\n"
+                            f"{idx_var} += _bad_step\n"
+                        ).body
+                    else:
+                        st.orelse = _strip_old_punct_op_and_fix_else(st.orelse)
+                out_s.append(st)
+            return out_s
+
+        cleaned_while_body = _strip_old_punct_op_and_fix_else(list(outer_while.body))
+        insert_pos = 1 if (
+            cleaned_while_body
+            and isinstance(cleaned_while_body[0], ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == char_var for t in cleaned_while_body[0].targets)
+        ) else 0
+        outer_while.body = cleaned_while_body[:insert_pos] + guard_stmts + cleaned_while_body[insert_pos:]
+
+        if kw_fix_src:
+            kw_stmts = ast.parse(kw_fix_src).body
+            new_fn_body: List[ast.stmt] = []
+            inserted_kw = False
+            for st in target_fn.body:
+                if isinstance(st, ast.Return) and not inserted_kw:
+                    new_fn_body.extend(kw_stmts)
+                    inserted_kw = True
+                new_fn_body.append(st)
+            target_fn.body = new_fn_body
+
+        # Prepend solver-proven `classify_operator_prefix` helper above `target_fn`.
+        final_body: List[ast.stmt] = []
+        for st in lex_mod.body:
+            if st is target_fn:
+                final_body.extend(op_fn_stmts)
+            final_body.append(st)
+        lex_mod.body = final_body
+        ast.fix_missing_locations(lex_mod)
+        normalized = normalize_to_atomic_lines(ast.unparse(lex_mod))
+        return normalized
+
     def _try_mechanical_5solver_leaf_or_hole(
         self,
         node: OntologyNodeSpec | PlanPlanNodeSpec,
@@ -877,6 +1250,9 @@ class PerNodeLabVerifier:
         node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
         bridge: TwoRCGBridge,
         failure_report: str,
+        *,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        task_spec: str = "",
     ) -> Dict[str, Any]:
         """Try zero-LLM 5-solver mechanical synthesis for leaf/comparison or operator-prefix sub-holes."""
         node_name = str(getattr(node, "name", "") or "")
@@ -904,37 +1280,18 @@ class PerNodeLabVerifier:
             or ("WITNESS_TABLE_JSON:" in rep_str and len(sig_params) in (3, 4))
         )
         if is_cmp_leaf:
-            base_hole = build_handle_comparison_hole_spec()
-            parsed_w = parse_structured_witness_report(rep_str) if "WITNESS_TABLE_JSON:" in rep_str else []
-            merged_seeds = list(base_hole.seed_witnesses)
-            merged_pool = list(base_hole.abundant_pool)
-            for pw in parsed_w:
-                if pw not in merged_seeds:
-                    merged_seeds.append(pw)
-                if pw not in merged_pool:
-                    merged_pool.append(pw)
-            hole_spec = BranchHoleSpec(
-                hole_id=f"{node.node_id}::leaf",
-                super_node_id=getattr(node, "super_node_id", None) or node.node_id,
-                fn_name=node_name or base_hole.fn_name,
-                param_names=tuple(sig_params) if len(sig_params) == 3 else base_hole.param_names,
-                signature=sig_str or base_hole.signature,
-                seed_witnesses=merged_seeds,
-                abundant_pool=merged_pool,
-                one_hop_context=base_hole.one_hop_context,
-                preamble_code=base_hole.preamble_code,
-                board_predicates=list(base_hole.board_predicates),
-                board_partial_terms=list(base_hole.board_partial_terms),
-                extra_constants=list(base_hole.extra_constants),
-                boundary_categories=base_hole.boundary_categories,
-            )
-            res = solve_leaf_or_branch_with_mechanical_board(
-                hole_spec,
-                circuit=getattr(bridge, "circuit", None),
+            res = self._run_mechanical_hole_via_probe(
+                hole_kind="handle_comparison",
                 node_id=node.node_id,
-                timeout_s=25.0,
+                fn_name=node_name or "handle_comparison",
+                param_names=sig_params,
+                signature=sig_str,
+                extra_witness_report=rep_str,
+                timeout_s=30.0,
+                leaf_probe_runner=leaf_probe_runner,
+                circuit=getattr(bridge, "circuit", None),
             )
-            if res.solved and res.normalized_atomic_code.strip():
+            if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
                 try:
                     mod = ast.parse(res.normalized_atomic_code)
                     kept_chunks: List[str] = []
@@ -972,14 +1329,39 @@ class PerNodeLabVerifier:
             and bool(rep_str.strip())
         )
         if is_tok_op_hole:
-            hole_spec = extract_branch_hole_for_solver("tokenize_query", hole_kind="operator_prefix")
-            res = solve_leaf_or_branch_with_mechanical_board(
-                hole_spec,
-                circuit=getattr(bridge, "circuit", None),
+            res = self._run_mechanical_hole_via_probe(
+                hole_kind="operator_prefix",
                 node_id=f"{node.node_id}::operator_prefix",
-                timeout_s=20.0,
+                fn_name="classify_operator_prefix",
+                param_names=("ch0", "ch1"),
+                signature="def classify_operator_prefix(ch0, ch1):",
+                extra_witness_report="",
+                timeout_s=25.0,
+                leaf_probe_runner=leaf_probe_runner,
+                circuit=getattr(bridge, "circuit", None),
             )
-            if res.solved and res.certainty_annotated_code.strip():
+            if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
+                spliced_lex = self._splice_proven_operator_subhole_into_lexer(
+                    current_node_code,
+                    node_name,
+                    res.normalized_atomic_code,
+                    task_spec=task_spec,
+                )
+                if (
+                    spliced_lex.strip()
+                    and len(spliced_lex.splitlines()) <= self.max_isolated_lines + 40
+                    and count_nested_calls_in_expressions(spliced_lex) == 0
+                ):
+                    raw_eval = (
+                        f"{assembled_deps_code.rstrip()}\n\n{spliced_lex}"
+                        if str(assembled_deps_code or "").strip()
+                        else spliced_lex
+                    )
+                    if node_checks_fn is not None:
+                        chk_ok, chk_rep = _invoke_node_checks(node_checks_fn, raw_eval, spliced_lex)
+                        if chk_ok:
+                            return {"solved": True, "code": spliced_lex, "res": res, "report": chk_rep}
+                cert_code = str(getattr(res, "certainty_annotated_code", "") or res.normalized_atomic_code)
                 usage_note = (
                     "# Usage note: inline this branch logic (or define helper in this node) as "
                     "`step, op_str = classify_operator_prefix(ch0, ch1)` where `ch0 = s[i]` and "
@@ -987,7 +1369,8 @@ class PerNodeLabVerifier:
                 )
                 return {
                     "solved": False,
-                    "solver_proven_context": usage_note + res.certainty_annotated_code,
+                    "solver_proven_context": usage_note + cert_code,
+                    "spliced_candidate": spliced_lex,
                     "res": res,
                 }
         return {"solved": False}
@@ -1012,6 +1395,8 @@ class PerNodeLabVerifier:
         extra_forbidden_symbols: Sequence[str] = (),
         max_repair_rounds: int = 3,
         enable_mechanical_leaf_solver: Optional[bool] = None,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        task_spec: str = "",
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         current_node_code = str(initial_code or "").strip() + "\n"
@@ -1223,9 +1608,23 @@ class PerNodeLabVerifier:
                     node_checks_fn,
                     bridge,
                     enriched_report,
+                    leaf_probe_runner=leaf_probe_runner,
+                    task_spec=task_spec,
                 )
                 if mech_res.get("solved") and str(mech_res.get("code") or "").strip():
                     mech_code = str(mech_res["code"])
+                    win_solver = str(getattr(mech_res.get("res"), "winning_solver", "") or "5solver_board")
+                    pool_p = int(getattr(mech_res.get("res"), "pool_passed", 0) or 0)
+                    pool_t = int(getattr(mech_res.get("res"), "pool_total", 0) or 0)
+                    callable_profiles.append(
+                        {
+                            "symbol": node.name,
+                            "origin": "mechanical_5solver_board",
+                            "winning_solver": win_solver,
+                            "pool_passed": pool_p,
+                            "pool_total": pool_t,
+                        }
+                    )
                     _persist_node_state(
                         node,
                         bridge,
@@ -1235,7 +1634,7 @@ class PerNodeLabVerifier:
                         callable_profiles=callable_profiles,
                         negative_constraints=negative_constraints,
                         diagnoses=diagnoses_list,
-                        verdict_note="Solved mechanically via 5-solver board (0 M3 calls).",
+                        verdict_note=f"Solved mechanically via 5-solver board ({win_solver}, {pool_p}/{pool_t}, 0 M3 calls).",
                     )
                     return NodeVerificationOutcome(
                         node_id=node.node_id,
