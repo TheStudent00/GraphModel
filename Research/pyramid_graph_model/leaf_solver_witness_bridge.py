@@ -975,7 +975,7 @@ def solve_leaf_or_branch_with_mechanical_board(
             solver_order=order,
             max_cycles=2,
             total_timeout_s=max(2.0, rem),
-            per_step_timeout_s=min(6.0, max(1.5, rem * 0.45)),
+            per_step_timeout_s=min(24.0, max(1.5, rem * 0.55)),
         )
         coord_res = coord.run(board, abundant_pool=board_pool_rows)
         tree_history.extend(list(coord_res.get("tree_trimming_history") or []))
