@@ -1,0 +1,74 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query",
+  "symbol_name": "tokenize_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query",
+    "symbol_name": "tokenize_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any, Dict\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        _step_3 = char.isspace()\n        if _step_3:\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>!':\n            _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _cond_2 = bool(query[i + 1] == '=')\n            if _cond_2:\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char == '\"':\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _wcond_1 = bool(query[j] != '\"')\n                if not _wcond_1:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char == \"'\":\n            j = i + 1\n            while True:\n                _wcond_2 = bool(j < n)\n                if _wcond_2:\n                    _wcond_2 = bool(query[j] != \"'\")\n                if not _wcond_2:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        _step_6 = char.isdigit()\n        _cond_3 = bool(_step_6)\n        if not _cond_3:\n            _cond_3 = bool(char == '-')\n            if _cond_3:\n                _cond_3 = bool(i + 1 < n)\n            if _cond_3:\n                _step_7 = query[i + 1].isdigit()\n                _cond_3 = bool(_step_7)\n        if _cond_3:\n            j = i + 1\n            while True:\n                _wcond_3 = bool(j < n)\n                if _wcond_3:\n                    _step_4 = query[j].isdigit()\n                    _wcond_3 = bool(_step_4)\n                    if not _wcond_3:\n                        _wcond_3 = bool(query[j] == '.')\n                if not _wcond_3:\n                    break\n                j += 1\n            _step_5 = float(query[i:j])\n            tokens.append(('NUMBER', _step_5))\n            i = j\n            continue\n        j = i\n        while True:\n            _wcond_4 = bool(j < n)\n            if _wcond_4:\n                _step_8 = query[j].isalnum()\n                _wcond_4 = bool(_step_8)\n                if not _wcond_4:\n                    _wcond_4 = bool(query[j] in '_.')\n            if not _wcond_4:\n                break\n            j += 1\n        word = query[i:j]\n        _step_15 = word.lower()\n        if _step_15 == 'true':\n            tokens.append(('BOOL', True))\n        else:\n            _step_14 = word.lower()\n            if _step_14 == 'false':\n                tokens.append(('BOOL', False))\n            else:\n                _step_13 = word.lower()\n                if _step_13 == 'null':\n                    tokens.append(('NULL', None))\n                else:\n                    _step_12 = word.upper()\n                    if _step_12 == 'AND':\n                        tokens.append(('AND', 'AND'))\n                    else:\n                        _step_11 = word.upper()\n                        if _step_11 == 'OR':\n                            tokens.append(('OR', 'OR'))\n                        else:\n                            _step_10 = word.upper()\n                            if _step_10 == 'NOT':\n                                tokens.append(('NOT', 'NOT'))\n                            else:\n                                _step_9 = word.upper()\n                                if _step_9 == 'IN':\n                                    tokens.append(('OP', 'IN'))\n                                else:\n                                    tokens.append(('IDENT', word))\n        i = j\n    return tokens\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r1",
+        "constraint": "LabMismatch: Tower smoke failed (rc=124): \n[COLAB_TOWER_TIMEOUT] Exceeded 45.0s wall limit; terminating process group.\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=21 pyramid_zoom=6/21 (savings=71.43%) rcg_msgs=4\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c1_tokenize_query'] kv_gai",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r2",
+        "constraint": "LabMismatch: Tower smoke failed (rc=124): \n[COLAB_TOWER_TIMEOUT] Exceeded 45.0s wall limit; terminating process group.\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=148 pyramid_zoom=6/148 (savings=95.95%) rcg_msgs=4\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c2_tokenize_query'] kv_g",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query::r3",
+        "constraint": "LabMismatch: Tower smoke failed (rc=124): \n[COLAB_TOWER_TIMEOUT] Exceeded 45.0s wall limit; terminating process group.\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=149 pyramid_zoom=6/149 (savings=95.97%) rcg_msgs=4\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c3_tokenize_query'] kv_g",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "timeout",
+        "co_node_contract_alignment": "inconsistent",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "timeout",
+        "co_node_contract_alignment": "none",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "timeout",
+        "co_node_contract_alignment": "inconsistent",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query::contract": 9121,
+          "mini_query_dsl.tokenize_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "Tower smoke failed (rc=124): \n[COLAB_TOWER_TIMEOUT] Exceeded 45.0s wall limit; terminating process group.\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=150 pyramid_zoom=6/150 (savings=96.0%) rcg_msgs=4\nfault_targets=['tokenize_query'] maxsat_retracted=['rung2_cand_c4_tokenize_query'] kv_gains_nodes=3 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any, Dict\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        _step_3 = char.isspace()\n        if _step_3:\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>!':\n            _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _cond_2 = bool(query[i + 1] == '=')\n            if _cond_2:\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char == '\"':\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _wcond_1 = bool(query[j] != '\"')\n                if not _wcond_1:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char == \"'\":\n            j = i + 1\n            while True:\n                _wcond_2 = bool(j < n)\n                if _wcond_2:\n                    _wcond_2 = bool(query[j] != \"'\")\n                if not _wcond_2:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        _step_6 = char.isdigit()\n        _cond_3 = bool(_step_6)\n        if not _cond_3:\n            _cond_3 = bool(char == '-')\n            if _cond_3:\n                _cond_3 = bool(i + 1 < n)\n            if _cond_3:\n                _step_7 = query[i + 1].isdigit()\n                _cond_3 = bool(_step_7)\n        if _cond_3:\n            j = i + 1\n            while True:\n                _wcond_3 = bool(j < n)\n                if _wcond_3:\n                    _step_4 = query[j].isdigit()\n                    _wcond_3 = bool(_step_4)\n                    if not _wcond_3:\n                        _wcond_3 = bool(query[j] == '.')\n                if not _wcond_3:\n                    break\n                j += 1\n            _step_5 = float(query[i:j])\n            tokens.append(('NUMBER', _step_5))\n            i = j\n            continue\n        j = i\n        while True:\n            _wcond_4 = bool(j < n)\n            if _wcond_4:\n                _step_8 = query[j].isalnum()\n                _wcond_4 = bool(_step_8)\n                if not _wcond_4:\n                    _wcond_4 = bool(query[j] in '_.')\n            if not _wcond_4:\n                break\n            j += 1\n        word = query[i:j]\n        _step_15 = word.lower()\n        if _step_15 == 'true':\n            tokens.append(('BOOL', True))\n        else:\n            _step_14 = word.lower()\n            if _step_14 == 'false':\n                tokens.append(('BOOL', False))\n            else:\n                _step_13 = word.lower()\n                if _step_13 == 'null':\n                    tokens.append(('NULL', None))\n                else:\n                    _step_12 = word.upper()\n                    if _step_12 == 'AND':\n                        tokens.append(('AND', 'AND'))\n                    else:\n                        _step_11 = word.upper()\n                        if _step_11 == 'OR':\n                            tokens.append(('OR', 'OR'))\n                        else:\n                            _step_10 = word.upper()\n                            if _step_10 == 'NOT':\n                                tokens.append(('NOT', 'NOT'))\n                            else:\n                                _step_9 = word.upper()\n                                if _step_9 == 'IN':\n                                    tokens.append(('OP', 'IN'))\n                                else:\n                                    tokens.append(('IDENT', word))\n        i = j\n    return tokens\n"
+}
