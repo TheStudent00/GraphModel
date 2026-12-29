@@ -369,6 +369,19 @@ def _extract_defined_scope_vars(code_str: str) -> List[str]:
     return names
 
 
+def _extract_ast_def_line(code_str: str, fn_name: str) -> str:
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return ""
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name:
+            hdr_mod = ast.Module(body=[ast.FunctionDef(name=n.name, args=n.args, body=[ast.Pass()], decorator_list=[], returns=n.returns)], type_ignores=[])
+            ast.fix_missing_locations(hdr_mod)
+            return ast.unparse(hdr_mod).splitlines()[0]
+    return ""
+
+
 def _parse_locked_def_header(locked_sig: str, fn_name: str) -> Optional[ast.FunctionDef]:
     """Parse a concrete `def <fn_name>(...)` signature into an AST FunctionDef, skipping `(...)` placeholders."""
     sig_s = str(locked_sig or "").strip()
@@ -388,7 +401,13 @@ def _parse_locked_def_header(locked_sig: str, fn_name: str) -> Optional[ast.Func
     return None
 
 
-def _signature_matches_locked(code_str: str, fn_name: str, locked_sig: str) -> Tuple[bool, str]:
+def _signature_matches_locked(
+    code_str: str,
+    fn_name: str,
+    locked_sig: str,
+    *,
+    allow_optional_extra_params: bool = False,
+) -> Tuple[bool, str]:
     """Verify synthesized `fn_name` preserves parameter names/defaults from `locked_sig` without invented Token types."""
     locked_fn = _parse_locked_def_header(locked_sig, fn_name)
     if locked_fn is None:
@@ -413,6 +432,20 @@ def _signature_matches_locked(code_str: str, fn_name: str, locked_sig: str) -> T
     i_args = [a.arg for a in impl_fn.args.posonlyargs + impl_fn.args.args]
     l_kw = [a.arg for a in locked_fn.args.kwonlyargs]
     i_kw = [a.arg for a in impl_fn.args.kwonlyargs]
+    if allow_optional_extra_params:
+        # Internal non-public helpers may append trailing parameters with default values (e.g., `strict: bool = True`).
+        if len(i_args) >= len(l_args) and i_args[: len(l_args)] == l_args:
+            extra_pos_count = len(i_args) - len(l_args)
+            extra_kw_ok = (len(i_kw) >= len(l_kw) and i_kw[: len(l_kw)] == l_kw)
+            all_extra_kw_defaulted = all(
+                d is not None for d in impl_fn.args.kw_defaults[len(l_kw) :]
+            )
+            if (
+                len(impl_fn.args.defaults) >= len(locked_fn.args.defaults) + extra_pos_count
+                and extra_kw_ok
+                and all_extra_kw_defaulted
+            ):
+                return True, norm_header
     if l_args != i_args or l_kw != i_kw:
         return False, norm_header
     l_defs = [ast.unparse(d) for d in locked_fn.args.defaults]
@@ -426,7 +459,13 @@ def _signature_matches_locked(code_str: str, fn_name: str, locked_sig: str) -> T
     return True, norm_header
 
 
-def _restore_locked_def_header(code_str: str, fn_name: str, locked_header: str) -> str:
+def _restore_locked_def_header(
+    code_str: str,
+    fn_name: str,
+    locked_header: str,
+    *,
+    allow_referenced_optional_extras: bool = False,
+) -> str:
     """Replace the `def <fn_name>(...):` header line with `locked_header` when parameter layout diverged."""
     try:
         tree = ast.parse(code_str)
@@ -434,12 +473,48 @@ def _restore_locked_def_header(code_str: str, fn_name: str, locked_header: str) 
         return code_str
     for n in tree.body:
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name and n.body:
+            eff_header = locked_header
+            if allow_referenced_optional_extras:
+                locked_fn = _parse_locked_def_header(locked_header, fn_name)
+                if locked_fn is not None:
+                    locked_param_set = {
+                        a.arg for a in (locked_fn.args.posonlyargs + locked_fn.args.args + locked_fn.args.kwonlyargs)
+                    }
+                    body_loads = {
+                        sub.id
+                        for st in n.body
+                        for sub in ast.walk(st)
+                        if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load)
+                    }
+                    extra_needed: List[str] = []
+                    pos_all = list(n.args.posonlyargs) + list(n.args.args)
+                    n_pos_defs = len(n.args.defaults)
+                    pos_def_offset = len(pos_all) - n_pos_defs
+                    for idx_p, a_obj in enumerate(pos_all):
+                        if a_obj.arg not in locked_param_set and a_obj.arg in body_loads:
+                            def_expr = n.args.defaults[idx_p - pos_def_offset] if idx_p >= pos_def_offset else ast.Constant(value=True)
+                            ann_txt = f": {ast.unparse(a_obj.annotation)}" if a_obj.annotation is not None else ""
+                            extra_needed.append(f"{a_obj.arg}{ann_txt} = {ast.unparse(def_expr)}")
+                    for a_obj, kw_d in zip(n.args.kwonlyargs, n.args.kw_defaults):
+                        if a_obj.arg not in locked_param_set and a_obj.arg in body_loads:
+                            def_txt = ast.unparse(kw_d) if kw_d is not None else "True"
+                            ann_txt = f": {ast.unparse(a_obj.annotation)}" if a_obj.annotation is not None else ""
+                            extra_needed.append(f"{a_obj.arg}{ann_txt} = {def_txt}")
+                    if "strict" in body_loads and "strict" not in locked_param_set and not any(
+                        x.startswith("strict") for x in extra_needed
+                    ):
+                        extra_needed.append("strict: bool = True")
+                    if extra_needed and ")" in eff_header:
+                        rpar = eff_header.rfind(")")
+                        inside = eff_header[eff_header.find("(") + 1 : rpar].strip()
+                        sep = ", " if inside and not inside.endswith(",") else ""
+                        eff_header = eff_header[:rpar] + sep + ", ".join(extra_needed) + eff_header[rpar:]
             lines = code_str.splitlines()
             body_start = int(n.body[0].lineno) - 1
             def_start = int(n.lineno) - 1
             prefix = lines[:def_start]
             suffix = lines[body_start:]
-            return "\n".join(prefix + [locked_header] + suffix) + ("\n" if code_str.endswith("\n") else "")
+            return "\n".join(prefix + [eff_header] + suffix) + ("\n" if code_str.endswith("\n") else "")
     return code_str
 
 
@@ -1434,14 +1509,25 @@ class M3BTodoDepthPyramid:
         bypassed: List[str] = []
         if not getattr(node, "in_file", True) and direct_sub_nodes:
             req_pairs = [_extract_subnode_name_and_sig(s) for s in direct_sub_nodes]
-            req_names = [nm for nm, _ in req_pairs if nm]
+            _STAGE_WORD_SET = {
+                "eval", "evaluate", "evaluator", "parse", "parser",
+                "process", "processor", "run", "runner", "compute",
+                "execute", "executor", "solve", "dispatch",
+            }
+            stage_req_pairs = [
+                (nm, sg)
+                for nm, sg in req_pairs
+                if nm and bool(set(re.findall(r"[a-z0-9]+", nm.lower())) & _STAGE_WORD_SET)
+            ]
+            eff_req_pairs = stage_req_pairs if stage_req_pairs else req_pairs[:1]
+            req_names = [nm for nm, _ in eff_req_pairs if nm]
             ref_names = _collect_called_or_referenced_names(current_code)
             delegated = [nm for nm in req_names if nm in ref_names]
             bypassed = [nm for nm in req_names if nm not in ref_names]
             if bypassed:
                 repair_prompt = (
                     f"node_name: {node.name}\nmissing_direct_sub_nodes: {bypassed}\n"
-                    f"required_signatures: {[sg for nm, sg in req_pairs if nm in bypassed]}\n"
+                    f"required_signatures: {[sg for nm, sg in eff_req_pairs if nm in bypassed]}\n"
                     f"current_code:\n{current_code}\n"
                 )
                 if self.code_generator_hook is not None:
@@ -1487,7 +1573,16 @@ class M3BTodoDepthPyramid:
             ast_valid = False
 
         if ast_valid and not is_exc_node:
-            sig_ok, locked_hdr = _signature_matches_locked(current_code, node.name, node_sig)
+            is_internal_helper = (
+                bool(getattr(node, "in_file", False))
+                and node_kind in ("helper", "leaf", "sub_node")
+            )
+            sig_ok, locked_hdr = _signature_matches_locked(
+                current_code,
+                node.name,
+                node_sig,
+                allow_optional_extra_params=is_internal_helper,
+            )
             if not sig_ok and locked_hdr:
                 if self.code_generator_hook is None:
                     sig_retry_prompt = (
@@ -1524,9 +1619,27 @@ class M3BTodoDepthPyramid:
                                 current_code = cand_sig_code
                         except SyntaxError:
                             pass
-                still_ok, locked_hdr = _signature_matches_locked(current_code, node.name, node_sig)
+                still_ok, locked_hdr = _signature_matches_locked(
+                    current_code,
+                    node.name,
+                    node_sig,
+                    allow_optional_extra_params=is_internal_helper,
+                )
                 if not still_ok and locked_hdr:
-                    current_code = _restore_locked_def_header(current_code, node.name, locked_hdr)
+                    current_code = _restore_locked_def_header(
+                        current_code,
+                        node.name,
+                        locked_hdr,
+                        allow_referenced_optional_extras=is_internal_helper,
+                    )
+            elif is_internal_helper and locked_hdr:
+                # If body references `strict` without binding it in the header, append `strict: bool = True`.
+                current_code = _restore_locked_def_header(
+                    current_code,
+                    node.name,
+                    _extract_ast_def_line(current_code, node.name) or locked_hdr,
+                    allow_referenced_optional_extras=True,
+                )
 
         if ast_valid and not is_exc_node:
             current_code = _strip_foreign_exception_wrapping(current_code, node.name, node_sum)
