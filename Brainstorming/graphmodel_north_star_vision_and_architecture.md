@@ -227,7 +227,7 @@ under `MindsEye` canary regression gates while co-adapting RCG node translators 
 
 ### 7.3 Biological Cell-Differentiation Specialist Cloning & Hierarchical SVD Delta Diffing
 - Any module (`M1`..`M5`) or sub-module (`M3A`, `M3B`, domain verifiers) can **clone and differentiate** into a sharp specialist (e.g., algorithmic Python, compiler internals, formal math proofs, physics simulation, legal/scientific literature synthesis) via ultra-fast transfer learning (`16`–`200` verified trajectories using `(IA)^3` `<0.02%` parameters or rank-`4..8` LoRA).
-- **Compact Hierarchical Delta Trees:** Because sibling specialist clones still share substantial structure, deviating clones are diffed hierarchically via SVD into a shared super-module low-rank basis plus sparse specialist residuals:
+- **Compact Hierarchical Delta Trees:** Because co-node specialist clones still share substantial structure, deviating clones are diffed hierarchically via SVD into a shared super-module low-rank basis plus sparse specialist residuals:
 
 $$
 \Theta_{\text{specialist}} \;=\; \Theta_{\text{base}} \;+\; \Delta_{\text{module\_shared}} \;+\; \delta_{\text{sub\_specialist}}
