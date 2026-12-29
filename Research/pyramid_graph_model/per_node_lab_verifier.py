@@ -353,15 +353,24 @@ try:
                     fails.append(f"{{SYM}}('(a != 0)') raised {{type(exc).__name__}}: {{exc}}")
                 checks += 1
                 try:
-                    t_lt = _call_with_alarm(obj, "x < 10 AND y > 0")
-                    for req_tok in (("IDENT", "x"), ("OP", "<"), ("NUMBER", 10), ("AND", "AND"), ("IDENT", "y"), ("OP", ">"), ("NUMBER", 0)):
-                        if req_tok not in t_lt:
-                            fails.append(f"Missing {{req_tok!r}} in bare < / > tokenize {{t_lt!r}}")
-                    t_not = _call_with_alarm(obj, "NOT active")
-                    if ("NOT", "NOT") not in t_not or ("IDENT", "active") not in t_not:
-                        fails.append(f"Expected ('NOT', 'NOT') and ('IDENT', 'active') in {{t_not!r}}")
+                    t_lt = _call_with_alarm(obj, "score < 80")
+                    exp_lt = [("IDENT", "score"), ("OP", "<"), ("NUMBER", 80)]
+                    if t_lt != exp_lt:
+                        fails.append(f"{{SYM}}('score < 80') returned {{t_lt!r}}, expected {{exp_lt!r}}")
+                    t_gt = _call_with_alarm(obj, "score > 10")
+                    exp_gt = [("IDENT", "score"), ("OP", ">"), ("NUMBER", 10)]
+                    if t_gt != exp_gt:
+                        fails.append(f"{{SYM}}('score > 10') returned {{t_gt!r}}, expected {{exp_gt!r}}")
+                    t_le = _call_with_alarm(obj, "a <= 5 AND b == 1")
+                    for req_tok in (("IDENT", "a"), ("OP", "<="), ("NUMBER", 5), ("AND", "AND"), ("IDENT", "b"), ("OP", "=="), ("NUMBER", 1)):
+                        if req_tok not in t_le:
+                            fails.append(f"{{SYM}}('a <= 5 AND b == 1') missing {{req_tok!r}} in {{t_le!r}}")
+                    t_not = _call_with_alarm(obj, "NOT false AND (score < 80 OR status != 'idle')")
+                    for req_tok in (("NOT", "NOT"), ("BOOL", False), ("AND", "AND"), ("LPAREN", "("), ("OP", "<"), ("OR", "OR"), ("OP", "!="), ("STRING", "idle"), ("RPAREN", ")")):
+                        if req_tok not in t_not:
+                            fails.append(f"{{SYM}}('NOT false AND (score < 80 OR status != ...)') missing {{req_tok!r}} in {{t_not!r}}")
                 except Exception as exc:
-                    fails.append(f"{{SYM}}('x < 10 AND y > 0' / 'NOT active') raised {{type(exc).__name__}}: {{exc}}")
+                    fails.append(f"{{SYM}}('score < 80' / 'score > 10' / 'NOT false ...') raised {{type(exc).__name__}}: {{exc}}")
                 # 3. Malformed inputs must raise QuerySyntaxError (ValueError subclass)
                 if CFG["has_syntax_err"]:
                     err_cls = qse if isinstance(qse, type) else ValueError
@@ -423,10 +432,14 @@ try:
                     if len(pnames) >= 4:
                         return obj(l_v, op_v, r_v, True)
                     return obj(l_v, op_v, r_v)
-                checks += 2
+                checks += 3
                 try:
-                    if _call_cmp(True, "==", 1) is not False or _call_cmp(False, "==", 0) is not False:
-                        fails.append("bool must not equal int under == (True == 1 / False == 0)")
+                    got_eq = _call_cmp(True, "==", 1)
+                    if got_eq is not False or _call_cmp(False, "==", 0) is not False:
+                        fails.append(f"{{SYM}}(True, '==', 1, True) returned {{got_eq!r}}, expected False (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!)")
+                    got_neq = _call_cmp(1, "!=", True)
+                    if got_neq is not True:
+                        fails.append(f"{{SYM}}(1, '!=', True, True) returned {{got_neq!r}}, expected True (bool must not equal int)")
                     if _call_cmp("gold", "IN", ["gold"]) is not True:
                         fails.append("Expected 'gold' IN ['gold'] -> True")
                 except Exception as exc:
@@ -436,7 +449,7 @@ try:
                     checks += 1
                     try:
                         _call_cmp(True, "<", 2)
-                        fails.append("True < 2 did not raise QueryEvalError")
+                        fails.append(f"{{SYM}}(True, '<', 2, True) must raise QueryEvalError('incompatible_types') (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!)")
                     except qee:
                         pass
                     except Exception as exc:
@@ -456,6 +469,49 @@ try:
                         return obj(expr_arg, rec_arg, strict_val)
                     return obj(expr_arg, rec_arg)
                 if "list" in ann or "tokens" in pname0 or "expr" in pname0 or (ann in ("inspect._empty", "<class 'inspect._empty'>") and "str" not in ann and "query" not in pname0):
+                    tok_fn = None
+                    tok_name = ""
+                    for cand_nm in ("tokenize_query",):
+                        if callable(ns.get(cand_nm)):
+                            tok_fn = ns[cand_nm]
+                            tok_name = cand_nm
+                            break
+                    if tok_fn is None:
+                        for cand_nm, cand_obj in ns.items():
+                            if callable(cand_obj) and cand_nm != SYM and ("token" in cand_nm.lower() or "lex" in cand_nm.lower()):
+                                tok_fn = cand_obj
+                                tok_name = cand_nm
+                                break
+                    if tok_fn is not None:
+                        qee = ns.get("QueryEvalError", ValueError)
+                        handoff_cases = [
+                            ("true", {{}}, True, True),
+                            ("false", {{}}, True, False),
+                            ("NOT false AND false", {{}}, True, False),
+                            ("(a == 1 OR b == 2) AND c == 3", {{"a": 1, "b": 9, "c": 3}}, True, True),
+                            ("(a == 1 OR b == 2) AND c == 3", {{"a": 1, "b": 9, "c": 0}}, True, False),
+                            ('status == "ready" AND missing.field > 10', {{"status": "pending"}}, True, False),
+                            ("missing_flag", {{}}, False, False),
+                        ]
+                        for h_q, h_rec, h_strict, h_exp in handoff_cases:
+                            checks += 1
+                            try:
+                                actual_toks = _call_with_alarm(tok_fn, h_q)
+                                got_h = _call_with_alarm(_call_eval, actual_toks, h_rec, h_strict)
+                                if got_h is not h_exp:
+                                    fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks!r}}, record={{h_rec!r}}, strict={{h_strict}} returned {{got_h!r}}, expected {{h_exp!r}}")
+                            except Exception as exc:
+                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): query={{h_q!r}} raised {{type(exc).__name__}}: {{exc}}")
+                        if CFG["has_eval_err"]:
+                            checks += 1
+                            try:
+                                actual_toks_err = _call_with_alarm(tok_fn, "missing_flag")
+                                got_err = _call_with_alarm(_call_eval, actual_toks_err, {{}}, True)
+                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): input_tokens={{actual_toks_err!r}}, record={{}}, strict=True returned {{got_err!r}}, expected QueryEvalError")
+                            except qee:
+                                pass
+                            except Exception as exc:
+                                fails.append(f"LiveProducerHandoff ({{tok_name}} -> {{SYM}}): strict=True raised {{type(exc).__name__}}: {{exc}} instead of QueryEvalError")
                     checks += 4
                     try:
                         toks1 = [("NOT", "NOT"), ("BOOL", False), ("AND", "AND"), ("LPAREN", "("), ("IDENT", "user.age"), ("OP", ">="), ("NUMBER", 18), ("OR", "OR"), ("IDENT", "tier"), ("OP", "IN"), ("LBRACKET", "["), ("STRING", "gold"), ("RBRACKET", "]"), ("RPAREN", ")")]
@@ -567,6 +623,101 @@ def _persist_node_state(
         )
 
 
+def _check_composer_ast_delegation(
+    isolated_code: str,
+    node: Any,
+    direct_sub_nodes: Sequence[Any],
+    assembled_deps_code: str = "",
+) -> Optional[str]:
+    """Enforce that non-leaf composers call verified worker sub_nodes instead of inlining or returning constants."""
+    if getattr(node, "in_file", True) or not direct_sub_nodes:
+        return None
+    fn_name = str(getattr(node, "name", "") or "").strip()
+    if not fn_name or fn_name.endswith(("Error", "Exception")):
+        return None
+    try:
+        tree = ast.parse(str(isolated_code or ""))
+    except SyntaxError:
+        return None
+    fn_node = next(
+        (n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn_name),
+        None,
+    )
+    if fn_node is None:
+        return None
+
+    called_names: List[str] = []
+    called_nodes: List[ast.Call] = []
+    for sub in ast.walk(fn_node):
+        if isinstance(sub, ast.Call):
+            called_nodes.append(sub)
+            if isinstance(sub.func, ast.Name):
+                called_names.append(sub.func.id)
+            elif isinstance(sub.func, ast.Attribute):
+                called_names.append(sub.func.attr)
+
+    sub_infos: List[Tuple[str, str]] = []
+    for sn in direct_sub_nodes:
+        sn_name = str(sn.name if hasattr(sn, "name") else (sn.get("name", "") if isinstance(sn, dict) else sn)).strip()
+        sn_sig = str(sn.signature if hasattr(sn, "signature") else (sn.get("signature", "") if isinstance(sn, dict) else "")).strip()
+        if sn_name:
+            sub_infos.append((sn_name, sn_sig))
+    if not sub_infos:
+        return None
+
+    stage_workers = [
+        (nm, sig) for nm, sig in sub_infos
+        if any(k in nm.lower() for k in ("eval", "parse", "process", "run", "compute", "execute", "solve", "dispatch"))
+    ]
+    required_workers = stage_workers if stage_workers else sub_infos[:1]
+    called_set = set(called_names)
+
+    body_stmts = [
+        st for st in fn_node.body
+        if not (isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant) and isinstance(st.value.value, str))
+    ]
+    returns_only_const = (
+        len(body_stmts) == 1
+        and isinstance(body_stmts[0], ast.Return)
+        and isinstance(body_stmts[0].value, ast.Constant)
+    )
+
+    missing_workers = [nm for nm, _ in required_workers if nm not in called_set]
+    dep_defined = _extract_defined_names(assembled_deps_code)
+    tok_candidates = [nm for nm in dep_defined if "token" in nm.lower() or "lex" in nm.lower()]
+    fn_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "")
+    fn_takes_str = bool(fn_node.args.args) and ("str" in fn_sig.lower() or fn_node.args.args[0].arg in ("query", "text", "s"))
+    first_param_name = fn_node.args.args[0].arg if fn_node.args.args else ""
+
+    if returns_only_const or missing_workers:
+        primary_nm = missing_workers[0] if missing_workers else required_workers[0][0]
+        tok_hint = f" on tokens = {tok_candidates[0]}({first_param_name or 'query'})" if (fn_takes_str and tok_candidates) else ""
+        return (
+            f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
+            f"{primary_nm}(...){tok_hint} instead of inlining or returning a constant!"
+        )
+
+    for nm, sig in required_workers:
+        expects_list_or_expr = any(k in sig.lower() for k in ("list", "expr", "tokens"))
+        if fn_takes_str and expects_list_or_expr and tok_candidates:
+            if not any(tk in called_set for tk in tok_candidates):
+                return (
+                    f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
+                    f"{nm}(tokens, ...) on tokens = {tok_candidates[0]}({first_param_name or 'query'}) "
+                    "instead of bypassing tokenization!"
+                )
+            for c_node in called_nodes:
+                if isinstance(c_node.func, ast.Name) and c_node.func.id == nm and c_node.args:
+                    arg0 = c_node.args[0]
+                    if isinstance(arg0, ast.Name) and arg0.id == first_param_name:
+                        return (
+                            f"ConcreteLabAssertionFailure ({fn_name}): Composer {fn_name} MUST call verified sub_node "
+                            f"{nm}(tokens, ...) on tokens = {tok_candidates[0]}({first_param_name}) "
+                            f"instead of passing raw {first_param_name}: str directly!"
+                        )
+    return None
+
+
 class PerNodeLabVerifier:
     """Bottom-up isolated node verifier and surgical M3A/M3B/Focal-3D repair loop."""
 
@@ -661,8 +812,15 @@ class PerNodeLabVerifier:
                 return False, None
             if _find_newly_introduced_unbound_names(best_code, cand_isolated, extra_known_globals):
                 return False, None
+            cand_deleg_err = _check_composer_ast_delegation(cand_isolated, node, direct_sub_nodes, assembled_deps_code)
+            best_deleg_err = _check_composer_ast_delegation(best_code, node, direct_sub_nodes, assembled_deps_code)
+            if cand_deleg_err is not None and best_deleg_err is None:
+                return False, None
             cand_eval = _build_eval_code(cand_isolated)
             cand_ok, cand_rep = _invoke_node_checks(node_checks_fn, cand_eval, cand_isolated)
+            if cand_deleg_err is not None:
+                cand_ok = False
+                cand_rep = cand_deleg_err
             cand_prog = _parse_check_progress(cand_ok, cand_rep, cand_isolated, node.name)
             if cand_ok or best_progress is None or cand_prog >= best_progress:
                 return True, cand_prog
@@ -676,6 +834,11 @@ class PerNodeLabVerifier:
             eval_code = _build_eval_code(current_node_code)
 
             def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
+                deleg_err = _check_composer_ast_delegation(
+                    current_node_code, node, direct_sub_nodes, assembled_deps_code
+                )
+                if deleg_err is not None:
+                    return False, deleg_err
                 return _invoke_node_checks(node_checks_fn, eval_code, current_node_code)
 
             ok, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(

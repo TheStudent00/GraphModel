@@ -911,23 +911,218 @@ def _deserialize_m1_view(raw: Dict[str, Any]) -> M1FallbackPyramid:
     )
 
 
+def _relink_tree_nodes(root_id: str, nodes: Dict[str, OntologyNodeSpec], *, preserve_existing_conodes: bool = False) -> None:
+    """Rebuild `sub_node_ids`, `addr`, `level`, and `co_node_ids` cleanly from `super_node_id`."""
+    for n in nodes.values():
+        n.sub_node_ids = []
+    for nid, n in nodes.items():
+        if n.super_node_id and n.super_node_id in nodes:
+            nodes[n.super_node_id].sub_node_ids.append(nid)
+
+    def _walk(nid: str, addr: str, level: int) -> None:
+        node = nodes[nid]
+        node.addr = addr
+        node.level = level
+        for idx, cid in enumerate(node.sub_node_ids):
+            _walk(cid, f"{addr}_{idx}", level + 1)
+
+    if root_id in nodes:
+        _walk(root_id, "0", 0)
+    for n in nodes.values():
+        if n.super_node_id and n.super_node_id in nodes:
+            co_peers = [s for s in nodes[n.super_node_id].sub_node_ids if s != n.node_id]
+            if preserve_existing_conodes:
+                merged = list(dict.fromkeys(co_peers + [c for c in n.co_node_ids if c in nodes and c != n.node_id]))
+                n.co_node_ids = merged
+            else:
+                n.co_node_ids = co_peers
+
+
+def collapse_single_subnode_wrappers(
+    root_id: str,
+    nodes: Dict[str, OntologyNodeSpec],
+    stats: Optional[TwoPassExpansionStats] = None,
+) -> int:
+    """Collapse non-root 1-sub_node wrapper nodes `P -> [C]` where `C` is a leaf into `P`."""
+    collapsed_count = 0
+    changed = True
+    while changed:
+        changed = False
+        for pid in list(nodes.keys()):
+            if pid not in nodes or pid == root_id:
+                continue
+            p_node = nodes[pid]
+            if p_node.level < 1 or p_node.kind.lower() == "package":
+                continue
+            live_subs = [cid for cid in p_node.sub_node_ids if cid in nodes]
+            if len(live_subs) != 1:
+                continue
+            cid = live_subs[0]
+            c_node = nodes[cid]
+            c_live_subs = [gc for gc in c_node.sub_node_ids if gc in nodes]
+            if c_live_subs or not (c_node.in_file or len(c_node.sub_node_ids) == 0):
+                continue
+
+            nodes.pop(cid)
+            p_node.in_file = True
+            p_node.is_dense = False
+            p_node.sub_node_ids = []
+            if c_node.summary and c_node.summary.strip() and c_node.summary.strip() not in (p_node.summary or ""):
+                joined = f"{p_node.summary.strip()}; {c_node.summary.strip()}".strip("; ")
+                p_node.summary = sanitize_planplan_text(joined[:320])
+            p_node.estimated_lines = max(20, min(40, max(int(p_node.estimated_lines or 24), int(c_node.estimated_lines or 24))))
+            for orig_id in c_node.pass1_origin_ids:
+                if orig_id not in p_node.pass1_origin_ids:
+                    p_node.pass1_origin_ids.append(orig_id)
+            for sid in c_node.aligned_section_ids:
+                if sid not in p_node.aligned_section_ids:
+                    p_node.aligned_section_ids.append(sid)
+            if not p_node.inputs and c_node.inputs:
+                p_node.inputs = list(c_node.inputs)
+            if not p_node.outputs and c_node.outputs:
+                p_node.outputs = list(c_node.outputs)
+            for dep in c_node.dependencies:
+                if dep not in (pid, p_node.name, cid, c_node.name) and dep not in p_node.dependencies:
+                    p_node.dependencies.append(dep)
+            for other_id, rec in (c_node.co_node_contracts or {}).items():
+                if other_id != pid and other_id in nodes and other_id not in p_node.co_node_contracts:
+                    upd = dict(rec)
+                    if upd.get("producer_id") == cid:
+                        upd["producer_id"] = pid
+                        upd["producer_name"] = p_node.name
+                    if upd.get("consumer_id") == cid:
+                        upd["consumer_id"] = pid
+                        upd["consumer_name"] = p_node.name
+                    p_node.co_node_contracts[other_id] = upd
+            for other in nodes.values():
+                new_deps: List[str] = []
+                for d in other.dependencies:
+                    mapped = p_node.name if d in (cid, c_node.name) else d
+                    if mapped not in (other.node_id, other.name) and mapped not in new_deps:
+                        new_deps.append(mapped)
+                other.dependencies = new_deps
+                new_co: List[str] = []
+                for co_id in other.co_node_ids:
+                    mapped_co = pid if co_id == cid else co_id
+                    if mapped_co != other.node_id and mapped_co not in new_co:
+                        new_co.append(mapped_co)
+                other.co_node_ids = new_co
+                if cid in other.co_node_contracts:
+                    rec = dict(other.co_node_contracts.pop(cid))
+                    if rec.get("producer_id") == cid:
+                        rec["producer_id"] = pid
+                        rec["producer_name"] = p_node.name
+                    if rec.get("consumer_id") == cid:
+                        rec["consumer_id"] = pid
+                        rec["consumer_name"] = p_node.name
+                    if pid != other.node_id and pid not in other.co_node_contracts:
+                        other.co_node_contracts[pid] = rec
+            if stats is not None:
+                stats.pass2_collapsed_merges += 1
+            collapsed_count += 1
+            changed = True
+    if collapsed_count > 0:
+        _relink_tree_nodes(root_id, nodes, preserve_existing_conodes=True)
+    return collapsed_count
+
+
+def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str]]:
+    """Compute topological bottom-up waves placing atomic producers ahead of downstream consumers."""
+    if not nodes:
+        return []
+    by_name: Dict[str, str] = {n.name: nid for nid, n in nodes.items() if n.name}
+    preds: Dict[str, Set[str]] = {nid: set() for nid in nodes}
+    for nid, n in nodes.items():
+        for cid in n.sub_node_ids:
+            if cid in nodes and cid != nid:
+                preds[nid].add(cid)
+        for dep in n.dependencies:
+            pid = dep if dep in nodes else by_name.get(dep)
+            if pid and pid != nid:
+                preds[nid].add(pid)
+        for other_id, rec in (n.co_node_contracts or {}).items():
+            if isinstance(rec, dict) and rec.get("consumer_id") == nid:
+                pid = str(rec.get("producer_id") or other_id)
+                if pid in nodes and pid != nid:
+                    preds[nid].add(pid)
+
+    exc_ids = [
+        nid for nid, n in nodes.items()
+        if n.in_file and (n.kind == "exception" or n.name.endswith(("Error", "Exception")))
+    ]
+    non_exc_leaves = [nid for nid, n in nodes.items() if n.in_file and nid not in exc_ids]
+    stage_of: Dict[str, str] = {
+        nid: _classify_pipeline_stage(nodes[nid], super_node=nodes.get(nodes[nid].super_node_id or ""))
+        for nid in nodes
+    }
+    producer_leaf_ids = [
+        nid for nid in non_exc_leaves if stage_of[nid] in ("lex", "resolve", "compare")
+    ]
+    for nid in non_exc_leaves:
+        for eid in exc_ids:
+            preds[nid].add(eid)
+        if stage_of[nid] in ("eval", "parse") and producer_leaf_ids:
+            for pid in producer_leaf_ids:
+                if pid != nid:
+                    preds[nid].add(pid)
+
+    layer: Dict[str, int] = {nid: 0 for nid in nodes}
+    for _ in range(len(nodes) + 1):
+        updated = False
+        for nid, pset in preds.items():
+            if not pset:
+                continue
+            cand = 1 + max(layer[p] for p in pset)
+            if cand > layer[nid] and cand <= len(nodes):
+                layer[nid] = cand
+                updated = True
+        if not updated:
+            break
+
+    max_layer = max(layer.values(), default=0)
+    waves: List[List[str]] = []
+    for lyr in range(max_layer + 1):
+        w_ids = [nid for nid, lv in layer.items() if lv == lyr]
+        if w_ids:
+            waves.append(
+                sorted(
+                    w_ids,
+                    key=lambda i: (
+                        0 if nodes[i].in_file else 1,
+                        0 if stage_of.get(i) == "lex" else 1,
+                        nodes[i].addr,
+                    ),
+                )
+            )
+    return waves
+
+
 def rehydrate_ontology_result(data: Dict[str, Any]) -> TwoPassOntologyResult:
     """Rehydrate a `TwoPassOntologyResult` from `stage_03b_m3a_pass2.json` in zero M3A calls."""
+    root_id = str(data["root_id"])
+    nodes = {
+        str(k): _deserialize_ontology_node(v)
+        for k, v in (data.get("nodes") or {}).items()
+    }
+    stats = TwoPassExpansionStats(**dict(data.get("stats") or {}))
+    collapse_single_subnode_wrappers(root_id, nodes, stats=stats)
+    waves = compute_bottom_up_waves(nodes) if nodes else [list(w) for w in (data.get("waves_bottom_up") or [])]
+    stats.final_total_nodes = len(nodes)
+    stats.final_leaf_nodes = sum(1 for n in nodes.values() if n.in_file)
+    stats.final_non_leaf_nodes = stats.final_total_nodes - stats.final_leaf_nodes
+    stats.levels_reached = max((n.level for n in nodes.values()), default=0)
     return TwoPassOntologyResult(
-        root_id=str(data["root_id"]),
+        root_id=root_id,
         pass1_draft_nodes={
             str(k): _deserialize_ontology_node(v)
             for k, v in (data.get("pass1_draft_nodes") or {}).items()
         },
-        nodes={
-            str(k): _deserialize_ontology_node(v)
-            for k, v in (data.get("nodes") or {}).items()
-        },
-        stats=TwoPassExpansionStats(**dict(data.get("stats") or {})),
+        nodes=nodes,
+        stats=stats,
         planplan_dir=data.get("planplan_dir"),
         core_files=list(data.get("core_files") or []),
         check_files=list(data.get("check_files") or []),
-        waves_bottom_up=[list(w) for w in (data.get("waves_bottom_up") or [])],
+        waves_bottom_up=waves,
         conode_alignments=dict(data.get("conode_alignments") or {}),
     )
 
@@ -1699,8 +1894,9 @@ class M3ATwoPassOntologyPyramid:
         # 2. Deterministic micro-helper collapse under the same super_node
         self._deterministic_micro_collapse(nodes, req_set, stats)
 
-        # 3. Rebuild addresses & super_node/sub_node linkages cleanly
+        # 3. Rebuild addresses & super_node/sub_node linkages, then collapse 1-sub_node wrappers
         self._relink_tree(root_id, nodes)
+        collapse_single_subnode_wrappers(root_id, nodes, stats=stats)
 
         # 4. Align cross-branch co-node I/O signatures & contract types
         conode_alignments = self._align_conode_contracts(
@@ -1856,24 +2052,7 @@ class M3ATwoPassOntologyPyramid:
                     )
 
     def _relink_tree(self, root_id: str, nodes: Dict[str, OntologyNodeSpec]) -> None:
-        for n in nodes.values():
-            n.sub_node_ids = []
-        for nid, n in nodes.items():
-            if n.super_node_id and n.super_node_id in nodes:
-                nodes[n.super_node_id].sub_node_ids.append(nid)
-
-        def _walk(nid: str, addr: str, level: int) -> None:
-            node = nodes[nid]
-            node.addr = addr
-            node.level = level
-            for idx, cid in enumerate(node.sub_node_ids):
-                _walk(cid, f"{addr}_{idx}", level + 1)
-
-        _walk(root_id, "0", 0)
-        for n in nodes.values():
-            if n.super_node_id and n.super_node_id in nodes:
-                sibs = nodes[n.super_node_id].sub_node_ids
-                n.co_node_ids = [s for s in sibs if s != n.node_id]
+        _relink_tree_nodes(root_id, nodes, preserve_existing_conodes=False)
 
     def _align_conode_contracts(
         self,
@@ -2017,13 +2196,7 @@ class M3ATwoPassOntologyPyramid:
                             seen_edges.add(ek)
 
     def _compute_bottom_up_waves(self, nodes: Dict[str, OntologyNodeSpec]) -> List[List[str]]:
-        max_lvl = max((n.level for n in nodes.values()), default=0)
-        waves: List[List[str]] = []
-        for lvl in range(max_lvl, -1, -1):
-            lvl_ids = [nid for nid, n in nodes.items() if n.level == lvl]
-            if lvl_ids:
-                waves.append(sorted(lvl_ids, key=lambda i: (0 if nodes[i].in_file else 1, nodes[i].addr)))
-        return waves
+        return compute_bottom_up_waves(nodes)
 
     def _emit_planplan_tree(
         self,

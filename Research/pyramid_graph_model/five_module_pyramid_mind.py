@@ -60,6 +60,10 @@ from Research.pyramid_graph_model.per_node_lab_verifier import (
     _parse_check_progress,
     synthesize_spec_driven_leaf_check,
 )
+from Research.pyramid_graph_model.rcg_input_certainty import (
+    MultiAxisInputCertainty,
+    format_certainty_annotated_statement,
+)
 from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
 
 
@@ -712,7 +716,20 @@ class FiveModulePyramidMind:
                     )
             if planplan_out_dir is not None:
                 pp_dir = Path(planplan_out_dir)
-                if not pp_dir.exists() or not (pp_dir / "CORE_0.md").is_file():
+                expected_non_leaf_dirs = {
+                    f"node_{n.addr}_{_slugify(n.name)}"
+                    for n in ont_res.nodes.values()
+                    if not n.in_file and n.level >= 1
+                }
+                existing_sub_dirs = {
+                    p.name for p in pp_dir.iterdir() if p.is_dir() and p.name.startswith("node_")
+                } if pp_dir.is_dir() else set()
+                if not pp_dir.exists() or not (pp_dir / "CORE_0.md").is_file() or existing_sub_dirs != expected_non_leaf_dirs:
+                    if pp_dir.exists():
+                        import shutil
+                        for stale_sub in pp_dir.iterdir():
+                            if stale_sub.is_dir() and stale_sub.name.startswith("node_"):
+                                shutil.rmtree(stale_sub)
                     core_files, check_files = self.m3a._emit_planplan_tree(pp_dir, ont_res.root_id, ont_res.nodes)
                     ont_res.planplan_dir = str(pp_dir)
                     ont_res.core_files = core_files
@@ -754,6 +771,110 @@ class FiveModulePyramidMind:
         ordered_ids: List[str] = []
         resplit_done_nids: Set[str] = set()
         monolithic_debug_calls = 0
+        producer_sample_sections: Dict[str, List[str]] = {}
+        _CANONICAL_PRODUCER_QUERIES = (
+            "active == true",
+            "user.age >= -5 AND tier IN ['gold', 'silver']",
+            "NOT false AND (score < 80 OR status != 'idle')",
+        )
+
+        def _is_producer_lexer_node(n_obj: OntologyNodeSpec) -> bool:
+            if not n_obj.in_file:
+                return False
+            nm_l = str(n_obj.name or "").lower()
+            sig_l = str(n_obj.signature or "").lower()
+            return any(k in nm_l for k in ("token", "lex")) or "-> list[tuple" in sig_l
+
+        def _harvest_live_producer_samples(prod_nid: str, prod_node: OntologyNodeSpec, deps_plus_prod_code: str) -> None:
+            if not _is_producer_lexer_node(prod_node):
+                return
+            sample_script = f"""import json
+CODE = json.loads({json.dumps(json.dumps(deps_plus_prod_code))})
+SYM = {json.dumps(prod_node.name)}
+QUERIES = json.loads({json.dumps(json.dumps(list(_CANONICAL_PRODUCER_QUERIES)))})
+ns = {{}}
+exec(compile(CODE, "<producer_sample_harvest>", "exec"), ns)
+fn = ns.get(SYM)
+samples = []
+if callable(fn):
+    for q in QUERIES:
+        try:
+            out = fn(q)
+            samples.append({{"query": q, "tokens_repr": repr(out)}})
+        except Exception as exc:
+            samples.append({{"query": q, "error": f"{{type(exc).__name__}}: {{exc}}"}})
+print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
+"""
+            samples_list: List[Dict[str, str]] = []
+            if leaf_probe_runner is not None:
+                try:
+                    _rc, out_s, err_s = leaf_probe_runner(sample_script, f"prod-samples-{prod_node.name}")
+                    for ln in reversed((out_s + "\n" + err_s).splitlines()):
+                        if "PRODUCER_SAMPLES_JSON:" in ln:
+                            samples_list = list(json.loads(ln.split("PRODUCER_SAMPLES_JSON:", 1)[1].strip()).get("samples") or [])
+                            break
+                except Exception:
+                    samples_list = []
+            else:
+                import io
+                from contextlib import redirect_stdout
+                buf = io.StringIO()
+                try:
+                    with redirect_stdout(buf):
+                        exec(compile(sample_script, "<producer_sample_harvest>", "exec"), {})
+                    for ln in reversed(buf.getvalue().splitlines()):
+                        if "PRODUCER_SAMPLES_JSON:" in ln:
+                            samples_list = list(json.loads(ln.split("PRODUCER_SAMPLES_JSON:", 1)[1].strip()).get("samples") or [])
+                            break
+                except Exception:
+                    samples_list = []
+            if not samples_list:
+                return
+            lines = [f"VerifiedLiveProducerSamples ({prod_node.name} -> exact Python tuple outputs):"]
+            for sm in samples_list:
+                if "tokens_repr" in sm:
+                    lines.append(f"  {prod_node.name}({sm['query']!r}) == {sm['tokens_repr']}")
+            cert = MultiAxisInputCertainty(
+                source_kind="callable_profile",
+                source_node_id=prod_nid,
+                direct_u=1.00,
+                direct_tier="PROVEN_OBSERVATION",
+                assoc_u=0.95,
+                assoc_tier="1-HOP_VERIFIED_PREMISE",
+                axiom_u=1.00,
+                axiom_tier="LOCKED_SPEC_AXIOM",
+                composite_u=0.99,
+                certainty_f=0.99,
+                attention_gain=2.40,
+                rung_band=0,
+                action_directive="Verified live producer outputs -- consumer MUST match these exact (tag, value) tuples",
+                scope_u=1.0,
+                scope_tier="VERIFIED_LOCAL_SCOPE",
+                coverage_u=1.0,
+                coverage_tier="EXACT_WITNESS_BOUNDARY",
+                polarity_val=1.0,
+                polarity_tier="CONSTRUCTIVE_PRESCRIPTION",
+                freshness_u=1.0,
+                freshness_tier="FRESH_CURRENT_EPOCH",
+            )
+            producer_sample_sections[prod_nid] = [format_certainty_annotated_statement("\n".join(lines), cert)]
+
+        def _consumer_producer_sections(target_n: OntologyNodeSpec) -> List[str]:
+            if not producer_sample_sections:
+                return []
+            nm_l = str(target_n.name or "").lower()
+            sig_l = str(target_n.signature or "").lower()
+            needs_tokens = (
+                not target_n.in_file
+                or any(k in nm_l for k in ("eval", "parse"))
+                or any(k in sig_l for k in ("expr", "tokens", "list"))
+            )
+            if not needs_tokens:
+                return []
+            out_secs: List[str] = []
+            for secs in producer_sample_sections.values():
+                out_secs.extend(secs)
+            return out_secs
 
         def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
             stubs: List[str] = []
@@ -791,7 +912,7 @@ class FiveModulePyramidMind:
                     direct_subs.append(cnode)
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
-            spec_excerpts = _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
+            spec_excerpts = _consumer_producer_sections(target_n) + _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
             all_other_syms = [
                 n.name for n in ont_res.nodes.values() if n.name != target_n.name
             ] + [str(s) for s in required_symbols if str(s) != target_n.name]
@@ -862,6 +983,9 @@ class FiveModulePyramidMind:
             )
             node_outcomes[target_nid] = out
             verified_code_by_id[target_nid] = out.code
+            if out.passed:
+                full_prod_code = f"{deps_code.rstrip()}\n\n{out.code}" if deps_code.strip() else out.code
+                _harvest_live_producer_samples(target_nid, target_n, full_prod_code)
             _emit(
                 f"node_verified:{target_n.name}",
                 {
@@ -911,7 +1035,16 @@ class FiveModulePyramidMind:
                 n = ont_res.nodes[nid]
                 if n.in_file and (n.kind == "exception" or n.name.endswith(("Error", "Exception"))):
                     exc_first_wave.append(nid)
-        effective_waves: List[List[str]] = ([exc_first_wave] if exc_first_wave else []) + list(ont_res.waves_bottom_up)
+        already_exc_first = bool(
+            exc_first_wave
+            and ont_res.waves_bottom_up
+            and set(ont_res.waves_bottom_up[0]) == set(exc_first_wave)
+        )
+        effective_waves: List[List[str]] = (
+            list(ont_res.waves_bottom_up)
+            if (already_exc_first or not exc_first_wave)
+            else ([exc_first_wave] + list(ont_res.waves_bottom_up))
+        )
         seen_wave_nids: Set[str] = set()
 
         for w_idx, wave in enumerate(effective_waves):
@@ -950,6 +1083,10 @@ class FiveModulePyramidMind:
                     else:
                         node_outcomes[nid] = outcome
                         verified_code_by_id[nid] = outcome.code
+                        if outcome.passed:
+                            deps_code_res = _assemble_bottom_up_code([x for x in ordered_ids if x != nid], verified_code_by_id)
+                            full_res_code = f"{deps_code_res.rstrip()}\n\n{outcome.code}" if deps_code_res.strip() else outcome.code
+                            _harvest_live_producer_samples(nid, node, full_res_code)
                         _emit(
                             f"node_verified:{node.name}",
                             {
@@ -1080,6 +1217,7 @@ class FiveModulePyramidMind:
                     worked_examples=examples_map.get(target_node.name),
                     direct_sub_nodes=target_subs,
                     one_hop_stubs=target_stubs,
+                    extra_context_sections=_consumer_producer_sections(target_node) + _extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2),
                     grounding_latent_ids=grounding_latent_ids,
                     max_repair_rounds=2,
                 )

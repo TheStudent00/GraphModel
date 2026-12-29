@@ -24,10 +24,13 @@ from Research.pyramid_graph_model import (
     count_nested_calls_in_expressions,
     normalize_to_atomic_lines,
 )
+from Research.pyramid_graph_model.five_module_pyramid_mind import FiveModulePyramidMind
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
     OntologyNodeSpec,
+    rehydrate_ontology_result,
 )
+from Research.pyramid_graph_model.per_node_lab_verifier import synthesize_spec_driven_leaf_check
 
 
 class _DummyHandle:
@@ -324,6 +327,192 @@ class RCGLineRelationalGraphTests(unittest.TestCase):
             )
             self.assertGreaterEqual(outcome.focal_3d_escalations, 1)
             self.assertTrue(any("UNCALLED_REQUIRED_SUBNODE" in p for p in backend.last_prompts))
+
+    def test_single_subnode_wrapper_collapse_and_planplan_strict(self) -> None:
+        import subprocess
+        data = {
+            "root_id": "mini_query_dsl",
+            "stats": {"levels_reached": 2, "final_total_nodes": 5},
+            "nodes": {
+                "mini_query_dsl": {
+                    "node_id": "mini_query_dsl",
+                    "addr": "0",
+                    "name": "mini_query_dsl",
+                    "kind": "package",
+                    "level": 0,
+                    "super_node_id": None,
+                    "in_file": False,
+                    "sub_node_ids": ["mini_query_dsl.querysyntaxerror", "mini_query_dsl.tokenize_query", "mini_query_dsl.evaluate_query"],
+                    "summary": "Root package",
+                },
+                "mini_query_dsl.querysyntaxerror": {
+                    "node_id": "mini_query_dsl.querysyntaxerror",
+                    "addr": "0_0",
+                    "name": "QuerySyntaxError",
+                    "kind": "exception",
+                    "level": 1,
+                    "super_node_id": "mini_query_dsl",
+                    "in_file": True,
+                    "signature": "class QuerySyntaxError(ValueError):",
+                },
+                "mini_query_dsl.tokenize_query": {
+                    "node_id": "mini_query_dsl.tokenize_query",
+                    "addr": "0_1",
+                    "name": "tokenize_query",
+                    "kind": "function",
+                    "level": 1,
+                    "super_node_id": "mini_query_dsl",
+                    "in_file": False,
+                    "sub_node_ids": ["mini_query_dsl.tokenize_query.parse_tokens"],
+                    "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+                    "summary": "Public lexer",
+                },
+                "mini_query_dsl.tokenize_query.parse_tokens": {
+                    "node_id": "mini_query_dsl.tokenize_query.parse_tokens",
+                    "addr": "0_1_0",
+                    "name": "parse_tokens",
+                    "kind": "function",
+                    "level": 2,
+                    "super_node_id": "mini_query_dsl.tokenize_query",
+                    "in_file": True,
+                    "sub_node_ids": [],
+                    "summary": "Scan tokens",
+                },
+                "mini_query_dsl.evaluate_query": {
+                    "node_id": "mini_query_dsl.evaluate_query",
+                    "addr": "0_2",
+                    "name": "evaluate_query",
+                    "kind": "function",
+                    "level": 1,
+                    "super_node_id": "mini_query_dsl",
+                    "in_file": False,
+                    "sub_node_ids": ["mini_query_dsl.evaluate_query.recursive_expression_evaluator"],
+                    "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+                },
+                "mini_query_dsl.evaluate_query.recursive_expression_evaluator": {
+                    "node_id": "mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+                    "addr": "0_2_0",
+                    "name": "recursive_expression_evaluator",
+                    "kind": "function",
+                    "level": 2,
+                    "super_node_id": "mini_query_dsl.evaluate_query",
+                    "in_file": True,
+                    "sub_node_ids": [],
+                    "signature": "def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
+                },
+            },
+        }
+        # Give evaluate_query 2 sub_nodes so it stays a composer while tokenize_query collapses.
+        data["nodes"]["mini_query_dsl.evaluate_query"]["sub_node_ids"].append(
+            "mini_query_dsl.evaluate_query.handle_comparison"
+        )
+        data["nodes"]["mini_query_dsl.evaluate_query.handle_comparison"] = {
+            "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+            "addr": "0_2_1",
+            "name": "handle_comparison",
+            "kind": "function",
+            "level": 2,
+            "super_node_id": "mini_query_dsl.evaluate_query",
+            "in_file": True,
+            "sub_node_ids": [],
+            "signature": "def handle_comparison(left: Any, op: str, right: Any, strict: bool) -> bool:",
+        }
+        res = rehydrate_ontology_result(data)
+        self.assertNotIn("mini_query_dsl.tokenize_query.parse_tokens", res.nodes)
+        tok_node = res.nodes["mini_query_dsl.tokenize_query"]
+        self.assertTrue(tok_node.in_file)
+        self.assertEqual(tok_node.sub_node_ids, [])
+        self.assertEqual(tok_node.signature, "def tokenize_query(query: str) -> list[tuple[str, object]]:")
+        flat_order = [nid for w in res.waves_bottom_up for nid in w]
+        self.assertLess(
+            flat_order.index("mini_query_dsl.tokenize_query"),
+            flat_order.index("mini_query_dsl.evaluate_query.recursive_expression_evaluator"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3a = M3ATwoPassOntologyPyramid(_MockBackend(), rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            plan_dir = tpath / "PlanPlan"
+            m3a._emit_planplan_tree(plan_dir, res.root_id, res.nodes)
+            plan_sh = Path.home() / "VMs" / "vm_manager" / "mailbox" / "agent_memory_framework" / "plan.sh"
+            if plan_sh.is_file():
+                chk = subprocess.run(["bash", str(plan_sh), "check", str(plan_dir), "--strict"], capture_output=True, text=True)
+                self.assertEqual(chk.returncode, 0, f"plan.sh check failed:\n{chk.stdout}\n{chk.stderr}")
+
+    def test_live_producer_consumer_handoff_and_composer_ast_gate(self) -> None:
+        spec_text = (
+            "DEFINE QuerySyntaxError: ValueError.\n"
+            "DEFINE QueryEvalError: ValueError.\n"
+            "DEFINE tokenize_query(query: str) -> list[tuple[str, object]]: "
+            'emit ("IDENT", name), ("BOOL", val), ("NUMBER", int(text)), ("STRING", s), ("OP", op), ("AND", "AND"), ("OR", "OR"), ("NOT", "NOT"), ("LPAREN", "("), ("RPAREN", ")").\n'
+            "Dotted lookup on record with strict bool. bool must be distinct from int (true == 1 -> False, incompatible_types).\n"
+        )
+        eval_node = OntologyNodeSpec(
+            node_id="mini_query_dsl.evaluate_query.recursive_expression_evaluator",
+            addr="0_2_0",
+            name="recursive_expression_evaluator",
+            kind="function",
+            level=2,
+            in_file=True,
+            signature="def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:",
+            summary="Evaluate token list against record.",
+        )
+        check_fn = synthesize_spec_driven_leaf_check(eval_node, spec_text)
+        self.assertIsNotNone(check_fn)
+        assert check_fn is not None
+
+        tok_producer = (
+            "class QuerySyntaxError(ValueError): pass\n"
+            "class QueryEvalError(ValueError): pass\n"
+            "def tokenize_query(query: str) -> list:\n"
+            "    if query.strip() == 'true': return [('BOOL', True)]\n"
+            "    if query.strip() == 'false': return [('BOOL', False)]\n"
+            "    return [('IDENT', query.strip())]\n"
+        )
+        bad_raw_consumer = (
+            "def recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n"
+            "    if isinstance(expr[0], bool):\n"
+            "        return expr[0]\n"
+            "    raise QueryEvalError('non_boolean_atom')\n"
+        )
+        ok, rep = check_fn(f"{tok_producer}\n{bad_raw_consumer}", bad_raw_consumer)
+        self.assertFalse(ok)
+        self.assertIn("LiveProducerHandoff", rep)
+        self.assertIn("('BOOL', True)", rep)
+
+        # Verify composer AST delegation gate rejects constant stub and un-tokenized raw pass-through
+        comp_node = OntologyNodeSpec(
+            node_id="mini_query_dsl.evaluate_query",
+            addr="0_2",
+            name="evaluate_query",
+            kind="function",
+            level=1,
+            in_file=False,
+            sub_node_ids=["mini_query_dsl.evaluate_query.recursive_expression_evaluator"],
+            signature="def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+        )
+        verifier = PerNodeLabVerifier()
+        backend = _MockBackend()
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3a = M3ATwoPassOntologyPyramid(backend, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            m3b = M3BTodoDepthPyramid()
+            out = verifier.verify_and_repair_node(
+                comp_node,
+                "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\n    return True\n",
+                tok_producer + "\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    return True\n",
+                lambda _e, _i: (True, "naive_check_passed"),
+                backend=backend,
+                bridge=bridge,
+                m3a_engine=m3a,
+                m3b_engine=m3b,
+                m4_lab_toolset=_MockM4Toolset(),
+                direct_sub_nodes=[eval_node],
+                max_repair_rounds=0,
+            )
+            self.assertFalse(out.passed)
+            self.assertIn("MUST call verified sub_node recursive_expression_evaluator", out.report)
 
 
 if __name__ == "__main__":
