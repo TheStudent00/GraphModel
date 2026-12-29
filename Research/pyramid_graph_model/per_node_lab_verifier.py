@@ -1169,9 +1169,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 )
             )
 
-        # Replace broken punctuation/operator branches and bare unrecognized-character skip inside outer_while.
+        # Replace broken punctuation/operator/number branches and bare unrecognized-character skip inside outer_while.
         op_guard_code = (
-            f"if {char_var}.isspace():\n"
+            f"if {char_var} in ' \\t\\r\\n':\n"
             f"    {idx_var} += 1\n"
             f"    continue\n"
             f"_punct_tags = {punct_dict_src}\n"
@@ -1179,8 +1179,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             f"    {toks_var}.append((_punct_tags[{char_var}], {char_var}))\n"
             f"    {idx_var} += 1\n"
             f"    continue\n"
-            f"if {char_var} in '=!< >'.replace(' ', ''):\n"
-            f"    _ch1 = {q_var}[{idx_var} + 1] if {idx_var} + 1 < {len_var} else ''\n"
+            f"if {char_var} in '=!<>\':\n"
+            f"    _ch1 = ''\n"
+            f"    if {idx_var} + 1 < {len_var}:\n"
+            f"        _ch1 = {q_var}[{idx_var} + 1]\n"
             f"    _op_step, _op_str = classify_operator_prefix({char_var}, _ch1)\n"
             f"    {toks_var}.append(('OP', _op_str))\n"
             f"    {idx_var} += _op_step\n"
@@ -1188,28 +1190,51 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         )
         if has_float_num:
             op_guard_code += (
-                f"if {char_var}.isdigit() or ({char_var} in '+-' and {idx_var} + 1 < {len_var} and {q_var}[{idx_var} + 1].isdigit()):\n"
-                f"    _nj = {idx_var} + (1 if {char_var} in '+-' else 0)\n"
-                f"    while _nj < {len_var} and {q_var}[_nj].isdigit():\n"
+                f"_is_num_start = {char_var} in '0123456789'\n"
+                f"if not _is_num_start and {char_var} in '+-' and {idx_var} + 1 < {len_var}:\n"
+                f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
+                f"if _is_num_start:\n"
+                f"    _nj = {idx_var} + 1\n"
+                f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
                 f"        _nj += 1\n"
-                f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1].isdigit():\n"
+                f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1] in '0123456789':\n"
                 f"        _nj += 1\n"
-                f"        while _nj < {len_var} and {q_var}[_nj].isdigit():\n"
+                f"        while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
                 f"            _nj += 1\n"
-                f"        {toks_var}.append(('NUMBER', float({q_var}[{idx_var}:_nj])))\n"
+                f"        _fval = float({q_var}[{idx_var}:_nj])\n"
+                f"        {toks_var}.append(('NUMBER', _fval))\n"
                 f"    else:\n"
-                f"        {toks_var}.append(('NUMBER', int({q_var}[{idx_var}:_nj])))\n"
+                f"        _ival = int({q_var}[{idx_var}:_nj])\n"
+                f"        {toks_var}.append(('NUMBER', _ival))\n"
                 f"    {idx_var} = _nj\n"
                 f"    continue\n"
             )
         guard_stmts = ast.parse(op_guard_code).body
 
+        dead_temp_vars: set = set()
+        for _idx_s, st in enumerate(outer_while.body):
+            if (
+                isinstance(st, ast.Assign)
+                and len(st.targets) == 1
+                and isinstance(st.targets[0], ast.Name)
+                and isinstance(st.value, ast.Call)
+                and any(m in ast.unparse(st.value) for m in (".isspace()", ".isdigit()"))
+            ):
+                dead_temp_vars.add(st.targets[0].id)
+
         def _strip_old_punct_op_and_fix_else(stmts: List[ast.stmt]) -> List[ast.stmt]:
             out_s: List[ast.stmt] = []
             for st in stmts:
+                if (
+                    isinstance(st, ast.Assign)
+                    and len(st.targets) == 1
+                    and isinstance(st.targets[0], ast.Name)
+                    and st.targets[0].id in dead_temp_vars
+                ):
+                    continue
                 if isinstance(st, ast.If):
-                    test_txt = ast.unparse(st.test)
-                    if any(
+                    test_txt = ast.unparse(st.test).strip()
+                    if test_txt in dead_temp_vars or any(
                         pat in test_txt
                         for pat in (
                             ".isspace()",
