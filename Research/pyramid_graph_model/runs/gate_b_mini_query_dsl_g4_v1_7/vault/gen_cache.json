@@ -10460,5 +10460,847 @@
       ]
     ],
     "elapsed_ms": 4353.06
+  },
+  "bbf0bdecde07b759407cd75437468ecc7808d09fbb920d3a54bb2534d19820bf": {
+    "text": "```python\nfrom __future__ import annotations\nfrom dataclasses import field\nfrom typing import Any, List, Tuple, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[](),':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and query[j].isdigit():\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i\n        while j < n and (query[j].isalnum() or query[j] in '_.' or (j == i and query[j] in '-_')):\n            j += 1\n        word = query[i:j]\n        if word in ('true', 'True'):\n            tokens.append(('BOOL', True))\n        elif word in ('false', 'False'):\n            tokens.append(('BOOL', False))\n        elif word in ('null', 'None'):\n            tokens.append(('NULL', None))\n        elif word in ('AND', 'OR', 'NOT'):\n            tokens.append((word, word))\n        elif word == 'IN':\n            tokens.append(('OP', 'IN'))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n\n    def parse_expression(tokens: List[Tuple[str, object]], i: int) -> Tuple[bool, int]:\n\n        def parse_primary(i: int) -> Tuple[Any, int]:\n            token_type, token_value = tokens[i]\n            if token_type == 'LPAREN':\n                result, i = parse_expression(tokens, i + 1)\n                if i >= len(tokens) or tokens[i] != ('RPAREN', ')'):\n                    raise QuerySyntaxError('unmatched_paren')\n                return (result, i + 1)\n            elif token_type == 'BOOL':\n                return (token_value, i + 1)\n            elif token_type == 'NUMBER':\n                return (token_value, i + 1)\n            elif token_type == 'STRING':\n                return (token_value, i + 1)\n            elif token_type == 'IDENT':\n                try:\n                    return (field_value_resolver(record, token_value), i + 1)\n                except KeyError:\n                    raise QueryEvalError('missing_field')\n            elif token_type == 'NULL':\n                return (None, i + 1)\n            else:\n                raise QuerySyntaxError('bad_char')\n\n        def parse_not_expr(i: int) -> Tuple[bool, int]:\n            if i < len(tokens) and tokens[i] == ('NOT', 'NOT'):\n                result, i = parse_not_expr(i + 1)\n                return (not result, i)\n            else:\n                return parse_primary(i)\n\n        def parse_and_expr(i: int) -> Tuple[bool, int]:\n            result, i = parse_not_expr(i)\n            while i < len(tokens) and tokens[i] == ('AND', 'AND'):\n                right, i = parse_not_expr(i + 1)\n                result = result and right\n                if not result:\n                    return (False, i)\n            return (result, i)\n\n        def parse_or_expr(i: int) -> Tuple[bool, int]:\n            result, i = parse_and_expr(i)\n            while i < len(tokens) and tokens[i] == ('OR', 'OR'):\n                right, i = parse_and_expr(i + 1)\n                result = result or right\n                if result:\n                    return (True, i)\n            return (result, i)\n        return parse_or_expr(i)\n    result, i = parse_expression(tokens, 0)\n    if i < len(tokens):\n        raise QuerySyntaxError('trailing_tokens')\n    return result\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    fields = field_path.split('.')\n    value = record\n    for field in fields:\n        if isinstance(value, dict) and field in value:\n            value = value[field]\n        else:\n            raise KeyError(field)\n    return value\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator in ('<', '<=', '>', '>='):\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            if operator == '<':\n                return left < right\n            elif operator == '<=':\n                return left <= right\n            elif operator == '>':\n                return left > right\n            elif operator == '>=':\n                return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            if operator == '<':\n                return left < right\n            elif operator == '<=':\n                return left <= right\n            elif operator == '>':\n                return left > right\n            elif operator == '>=':\n                return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QueryEvalError('unknown_operator')\n```",
+    "latent_ids_used": [
+      "latent://L_01415",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_01380",
+      "latent://L_01381",
+      "latent://L_01382"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01415": 1.5,
+      "latent://L_00012": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_01380": 1.035617,
+      "latent://L_01381": 1.035815,
+      "latent://L_01382": 2.8175
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        81,
+        1.03585
+      ],
+      [
+        81,
+        277,
+        0.405465
+      ],
+      [
+        277,
+        397,
+        0.034997
+      ],
+      [
+        397,
+        596,
+        0.405465
+      ],
+      [
+        596,
+        716,
+        0.035189
+      ],
+      [
+        716,
+        836,
+        1.03585
+      ],
+      [
+        836,
+        1085,
+        0.405465
+      ],
+      [
+        1085,
+        1891,
+        0.405465
+      ],
+      [
+        1891,
+        2192,
+        0.405465
+      ],
+      [
+        2192,
+        2493,
+        0.405465
+      ],
+      [
+        2493,
+        2794,
+        0.405465
+      ],
+      [
+        2794,
+        2908,
+        0.405465
+      ],
+      [
+        2908,
+        3176,
+        0.182322
+      ],
+      [
+        3176,
+        3598,
+        0.0
+      ],
+      [
+        3598,
+        3794,
+        0.0
+      ],
+      [
+        3794,
+        4074,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom dataclasses import field\nfrom typing import Any, List, Tuple, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[](),':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in '<>!=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char in '+-*/%':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and query[j].isdigit():\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i\n        while j < n and (query[j].isalnum() or query[j] in '_.' or (j == i and query[j] in '-_')):\n            j += 1\n        word = query[i:j]\n        if word in ('true', 'True'):\n            tokens.append(('BOOL', True))\n        elif word in ('false', 'False'):\n            tokens.append(('BOOL', False))\n        elif word in ('null', 'None'):\n            tokens.append(('NULL', None))\n        elif word in ('AND', 'OR', 'NOT'):\n            tokens.append((word, word))\n        elif word == 'IN':\n            tokens.append(('OP', 'IN'))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n\n    def parse_expression(tokens: List[Tuple[str, object]], i: int) -> Tuple[bool, int]:\n\n        def parse_primary(i: int) -> Tuple[Any, int]:\n            token_type, token_value = tokens[i]\n            if token_type == 'LPAREN':\n                result, i = parse_expression(tokens, i + 1)\n                if i >= len(tokens) or tokens[i] != ('RPAREN', ')'):\n                    raise QuerySyntaxError('unmatched_paren')\n                return (result, i + 1)\n            elif token_type == 'BOOL':\n                return (token_value, i + 1)\n            elif token_type == 'NUMBER':\n                return (token_value, i + 1)\n            elif token_type == 'STRING':\n                return (token_value, i + 1)\n            elif token_type == 'IDENT':\n                try:\n                    return (field_value_resolver(record, token_value), i + 1)\n                except KeyError:\n                    raise QueryEvalError('missing_field')\n            elif token_type == 'NULL':\n                return (None, i + 1)\n            else:\n                raise QuerySyntaxError('bad_char')\n\n        def parse_not_expr(i: int) -> Tuple[bool, int]:\n            if i < len(tokens) and tokens[i] == ('NOT', 'NOT'):\n                result, i = parse_not_expr(i + 1)\n                return (not result, i)\n            else:\n                return parse_primary(i)\n\n        def parse_and_expr(i: int) -> Tuple[bool, int]:\n            result, i = parse_not_expr(i)\n            while i < len(tokens) and tokens[i] == ('AND', 'AND'):\n                right, i = parse_not_expr(i + 1)\n                result = result and right\n                if not result:\n                    return (False, i)\n            return (result, i)\n\n        def parse_or_expr(i: int) -> Tuple[bool, int]:\n            result, i = parse_and_expr(i)\n            while i < len(tokens) and tokens[i] == ('OR', 'OR'):\n                right, i = parse_and_expr(i + 1)\n                result = result or right\n                if result:\n                    return (True, i)\n            return (result, i)\n        return parse_or_expr(i)\n    result, i = parse_expression(tokens, 0)\n    if i < len(tokens):\n        raise QuerySyntaxError('trailing_tokens')\n    return result\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    fields = field_path.split('.')\n    value = record\n    for field in fields:\n        if isinstance(value, dict) and field in value:\n            value = value[field]\n        else:\n            raise KeyError(field)\n    return value\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator in ('<', '<=', '>', '>='):\n        if isinstance(left, (int, float)) and isinstance(right, (int, float)):\n            if operator == '<':\n                return left < right\n            elif operator == '<=':\n                return left <= right\n            elif operator == '>':\n                return left > right\n            elif operator == '>=':\n                return left >= right\n        elif isinstance(left, str) and isinstance(right, str):\n            if operator == '<':\n                return left < right\n            elif operator == '<=':\n                return left <= right\n            elif operator == '>':\n                return left > right\n            elif operator == '>=':\n                return left >= right\n        else:\n            raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right, (list, tuple)):\n            return left in right\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QueryEvalError('unknown_operator')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from dataclasses import field"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 57116.78
+  },
+  "d0c065e78fa81c0435659e673d8ce6914395cf39d84b5aa846409b06174f2dde": {
+    "text": "```yaml\nroot_cause: \"The function 'handle_comparison' failed due to a Colab HTTP 404 error when attempting to submit a query to the '/v1/tower/submit' endpoint.\"\nco_node_contract_alignment: \"The co-node 'field_value_resolver' and 'recursive_expression_evaluator' are not directly involved in the HTTP request, so their contracts are not aligned with the failure.\"\nimplicated_nodes: \n  - \"handle_comparison\"\n  - \"tokenize_query\"\n  - \"field_value_resolver\"\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01418",
+      "latent://L_00012",
+      "latent://L_01295",
+      "latent://L_00011"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01418": 1.0,
+      "latent://L_00012": 1.080545,
+      "latent://L_01295": 1.080545,
+      "latent://L_00011": 1.606955
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        268,
+        0.077466
+      ],
+      [
+        268,
+        559,
+        0.0
+      ],
+      [
+        559,
+        836,
+        0.077466
+      ],
+      [
+        836,
+        1032,
+        0.077466
+      ],
+      [
+        1032,
+        1113,
+        0.077466
+      ],
+      [
+        1113,
+        1393,
+        0.077466
+      ],
+      [
+        1393,
+        1474,
+        0.077466
+      ],
+      [
+        1474,
+        1550,
+        0.077466
+      ],
+      [
+        1550,
+        1821,
+        0.474341
+      ],
+      [
+        1821,
+        1908,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 3682.16
+  },
+  "8c1b50a0af2148bf824ab8afdda8b79e9cf66317bc9444e4624947ed3dc9d3fb": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01573",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01573": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        424,
+        0.336472
+      ],
+      [
+        424,
+        630,
+        0.693147
+      ],
+      [
+        630,
+        834,
+        0.693147
+      ],
+      [
+        834,
+        1038,
+        0.693147
+      ],
+      [
+        1038,
+        1156,
+        0.336472
+      ],
+      [
+        1156,
+        1370,
+        0.336472
+      ],
+      [
+        1370,
+        1488,
+        0.336472
+      ],
+      [
+        1488,
+        2192,
+        0.336472
+      ],
+      [
+        2192,
+        2310,
+        0.336472
+      ],
+      [
+        2310,
+        2887,
+        0.336472
+      ],
+      [
+        2887,
+        3005,
+        0.336472
+      ],
+      [
+        3005,
+        3123,
+        0.336472
+      ],
+      [
+        3123,
+        3391,
+        0.0
+      ],
+      [
+        3391,
+        3813,
+        0.0
+      ],
+      [
+        3813,
+        4009,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 565.43
+  },
+  "e36986de85bb549d31a7563fd617180feabebf98f97a0d0bd43c1db22fbe083b": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01574",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01574": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        418,
+        0.336472
+      ],
+      [
+        418,
+        624,
+        0.693147
+      ],
+      [
+        624,
+        828,
+        0.693147
+      ],
+      [
+        828,
+        1032,
+        0.693147
+      ],
+      [
+        1032,
+        1150,
+        0.336472
+      ],
+      [
+        1150,
+        1364,
+        0.336472
+      ],
+      [
+        1364,
+        1482,
+        0.336472
+      ],
+      [
+        1482,
+        2186,
+        0.336472
+      ],
+      [
+        2186,
+        2304,
+        0.336472
+      ],
+      [
+        2304,
+        2881,
+        0.336472
+      ],
+      [
+        2881,
+        2999,
+        0.336472
+      ],
+      [
+        2999,
+        3117,
+        0.336472
+      ],
+      [
+        3117,
+        3385,
+        0.0
+      ],
+      [
+        3385,
+        3807,
+        0.0
+      ],
+      [
+        3807,
+        4003,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 565.77
+  },
+  "923529e4ec69d26695ce212f85c9e034f0c73de057672b6b4c36aac3d73718b1": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01575",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01575": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        454,
+        0.336472
+      ],
+      [
+        454,
+        660,
+        0.693147
+      ],
+      [
+        660,
+        864,
+        0.693147
+      ],
+      [
+        864,
+        1068,
+        0.693147
+      ],
+      [
+        1068,
+        1186,
+        0.336472
+      ],
+      [
+        1186,
+        1400,
+        0.336472
+      ],
+      [
+        1400,
+        1518,
+        0.336472
+      ],
+      [
+        1518,
+        2222,
+        0.336472
+      ],
+      [
+        2222,
+        2340,
+        0.336472
+      ],
+      [
+        2340,
+        2917,
+        0.336472
+      ],
+      [
+        2917,
+        3035,
+        0.336472
+      ],
+      [
+        3035,
+        3153,
+        0.336472
+      ],
+      [
+        3153,
+        3421,
+        0.0
+      ],
+      [
+        3421,
+        3843,
+        0.0
+      ],
+      [
+        3843,
+        4039,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 586.25
+  },
+  "e54e1ec9053ece8e00d3894858f2c2214bc4d0feb7ce0ba8071f64f95c8d35cc": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01576",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01576": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        417,
+        0.336472
+      ],
+      [
+        417,
+        623,
+        0.693147
+      ],
+      [
+        623,
+        827,
+        0.693147
+      ],
+      [
+        827,
+        1031,
+        0.693147
+      ],
+      [
+        1031,
+        1149,
+        0.336472
+      ],
+      [
+        1149,
+        1363,
+        0.336472
+      ],
+      [
+        1363,
+        1481,
+        0.336472
+      ],
+      [
+        1481,
+        2185,
+        0.336472
+      ],
+      [
+        2185,
+        2303,
+        0.336472
+      ],
+      [
+        2303,
+        2880,
+        0.336472
+      ],
+      [
+        2880,
+        2998,
+        0.336472
+      ],
+      [
+        2998,
+        3116,
+        0.336472
+      ],
+      [
+        3116,
+        3384,
+        0.0
+      ],
+      [
+        3384,
+        3806,
+        0.0
+      ],
+      [
+        3806,
+        4002,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 586.2
+  },
+  "b89e461122acad008c5a50dd0ae59e10a45cc248b323bcc6291e9ef2798f8c67": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01577",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01577": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        497,
+        0.336472
+      ],
+      [
+        497,
+        703,
+        0.693147
+      ],
+      [
+        703,
+        907,
+        0.693147
+      ],
+      [
+        907,
+        1111,
+        0.693147
+      ],
+      [
+        1111,
+        1229,
+        0.336472
+      ],
+      [
+        1229,
+        1443,
+        0.336472
+      ],
+      [
+        1443,
+        1561,
+        0.336472
+      ],
+      [
+        1561,
+        2265,
+        0.336472
+      ],
+      [
+        2265,
+        2383,
+        0.336472
+      ],
+      [
+        2383,
+        2960,
+        0.336472
+      ],
+      [
+        2960,
+        3078,
+        0.336472
+      ],
+      [
+        3078,
+        3196,
+        0.336472
+      ],
+      [
+        3196,
+        3464,
+        0.0
+      ],
+      [
+        3464,
+        3886,
+        0.0
+      ],
+      [
+        3886,
+        4082,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 595.41
+  },
+  "3a212d7bb715b2a6574b63f080a7892ca666178645ff66d11dc3c8800c5e4587": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_01578",
+      "latent://L_01422",
+      "latent://L_00012",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_01459",
+      "latent://L_01460",
+      "latent://L_01461"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01578": 1.4,
+      "latent://L_01422": 0.8,
+      "latent://L_00012": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_01459": 2.0,
+      "latent://L_01460": 2.0,
+      "latent://L_01461": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        374,
+        -0.223144
+      ],
+      [
+        374,
+        506,
+        0.336472
+      ],
+      [
+        506,
+        712,
+        0.693147
+      ],
+      [
+        712,
+        916,
+        0.693147
+      ],
+      [
+        916,
+        1120,
+        0.693147
+      ],
+      [
+        1120,
+        1334,
+        0.336472
+      ],
+      [
+        1334,
+        1454,
+        0.336472
+      ],
+      [
+        1454,
+        2158,
+        0.336472
+      ],
+      [
+        2158,
+        2278,
+        0.336472
+      ],
+      [
+        2278,
+        2855,
+        0.336472
+      ],
+      [
+        2855,
+        2975,
+        0.336472
+      ],
+      [
+        2975,
+        3095,
+        0.336472
+      ],
+      [
+        3095,
+        3363,
+        0.0
+      ],
+      [
+        3363,
+        3785,
+        0.0
+      ],
+      [
+        3785,
+        3981,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 578.6
   }
 }
