@@ -15412,5 +15412,273 @@
       "syntax_error": ""
     },
     "elapsed_ms": 7098.51
+  },
+  "1ee4cfee66d2d697cf4c21039f860e65f3ad83df0cded4976133b43c32b7df1c": {
+    "text": "```python\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    # Placeholder for tokenize_query implementation\n    pass\n\ndef field_value_resolver(record: Dict[str, Any], field_path: str) -> Any:\n    # Placeholder for field_value_resolver implementation\n    pass\n\ndef handle_comparison(left: Any, operator: str, right: Any, strict: bool) -> bool:\n    # Placeholder for handle_comparison implementation\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool = True) -> bool:\n    if not isinstance(expr, list) or not expr:\n        raise QuerySyntaxError(\"empty_query\")\n    \n    def evaluate(expr):\n        if not expr:\n            raise QuerySyntaxError(\"trailing_tokens\")\n        \n        token_type, token_value = expr[0]\n        \n        if token_type == \"LPAREN\":\n            if len(expr) < 3 or expr[-1][0] != \"RPAREN\":\n                raise QuerySyntaxError(\"unmatched_paren\")\n            return evaluate(expr[1:-1])\n        \n        if token_type == \"NOT\":\n            if len(expr) != 2:\n                raise QuerySyntaxError(\"malformed_not_expression\")\n            return not evaluate(expr[1])\n        \n        if token_type == \"OP\":\n            if len(expr) != 3:\n                raise QuerySyntaxError(\"malformed_comparison\")\n            left_value = evaluate([expr[0]])\n            right_value = evaluate([expr[2]])\n            return handle_comparison(left_value, token_value, right_value, strict)\n        \n        if token_type == \"IDENT\":\n            value = field_value_resolver(record, token_value)\n            if value is None and strict:\n                raise QueryEvalError(f\"missing_field:{token_value}\")\n            return value\n        \n        if token_type == \"STRING\":\n            return token_value\n        \n        if token_type == \"NUMBER\":\n            return token_value\n        \n        if token_type == \"BOOL\":\n            return token_value\n        \n        raise QuerySyntaxError(\"unknown_token_type\")\n    \n    result = evaluate(expr)\n    \n    if len(expr) > 1:\n        raise QuerySyntaxError(\"trailing_tokens\")\n    \n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_01989",
+      "latent://L_01918",
+      "latent://L_01919",
+      "latent://L_01920",
+      "latent://L_01921",
+      "latent://L_01922",
+      "latent://L_01923",
+      "latent://L_01924",
+      "latent://L_01925",
+      "latent://L_01927",
+      "latent://L_01930",
+      "latent://L_01931",
+      "latent://L_01932",
+      "latent://L_01936",
+      "latent://L_01938",
+      "latent://L_01939",
+      "latent://L_01940",
+      "latent://L_01952",
+      "latent://L_00011",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01989": 1.25,
+      "latent://L_01918": 1.140203,
+      "latent://L_01919": 1.145719,
+      "latent://L_01920": 1.129719,
+      "latent://L_01921": 1.174871,
+      "latent://L_01922": 1.175481,
+      "latent://L_01923": 3.214878,
+      "latent://L_01924": 3.049238,
+      "latent://L_01925": 2.57068,
+      "latent://L_01927": 2.551326,
+      "latent://L_01930": 2.454286,
+      "latent://L_01931": 2.453286,
+      "latent://L_01932": 2.453286,
+      "latent://L_01936": 2.483244,
+      "latent://L_01938": 2.448858,
+      "latent://L_01939": 2.4515,
+      "latent://L_01940": 2.451606,
+      "latent://L_01952": 2.543742,
+      "latent://L_00011": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.167789
+      ],
+      [
+        83,
+        203,
+        0.131206
+      ],
+      [
+        203,
+        323,
+        0.136032
+      ],
+      [
+        323,
+        443,
+        0.121969
+      ],
+      [
+        443,
+        563,
+        0.161158
+      ],
+      [
+        563,
+        683,
+        0.161677
+      ],
+      [
+        683,
+        803,
+        1.167789
+      ],
+      [
+        803,
+        923,
+        1.114892
+      ],
+      [
+        923,
+        1043,
+        0.94417
+      ],
+      [
+        1043,
+        1163,
+        0.936613
+      ],
+      [
+        1163,
+        1458,
+        0.897836
+      ],
+      [
+        1458,
+        1578,
+        0.897836
+      ],
+      [
+        1578,
+        1698,
+        0.897428
+      ],
+      [
+        1698,
+        1818,
+        0.897428
+      ],
+      [
+        1818,
+        1938,
+        0.909566
+      ],
+      [
+        1938,
+        2058,
+        0.895622
+      ],
+      [
+        2058,
+        2178,
+        0.8967
+      ],
+      [
+        2178,
+        2298,
+        0.896743
+      ],
+      [
+        2298,
+        2619,
+        0.223144
+      ],
+      [
+        2619,
+        2739,
+        0.933636
+      ],
+      [
+        2739,
+        2863,
+        0.223144
+      ],
+      [
+        2863,
+        3134,
+        0.182322
+      ],
+      [
+        3134,
+        3556,
+        0.0
+      ],
+      [
+        3556,
+        3752,
+        0.0
+      ],
+      [
+        3752,
+        4032,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 19186.55
+  },
+  "20c043e5d69e727ad9ba788985c98bcb5eb8453abf8088f3306a20ca153ee364": {
+    "text": "```yaml\nroot_cause: \"The function `recursive_expression_evaluator` is failing due to a 404 error when attempting to submit a query to the Colab HTTP endpoint '/v1/tower/submit'. This indicates that the endpoint is not found or the request is not being handled correctly.\"\n\nco_node_contract_alignment: \n  field_value_resolver: \"The `field_value_resolver` function is involved in the query evaluation process, but its contract alignment with `recursive_expression_evaluator` does not seem to be the root cause of the 404 error.\"\n  handle_comparison: \"The `handle_comparison` function is also part of the query evaluation process, but its contract alignment with `recursive_expression_evaluator` does not seem to be the root cause of the 404 error.\"\n\nimplicated_nodes: \n  - \"recursive_expression_evaluator\"\n  - \"field_value_resolver\"\n  - \"handle_comparison\"\n\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01991",
+      "latent://L_00011",
+      "latent://L_01295",
+      "latent://L_01786"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01991": 1.0,
+      "latent://L_00011": 1.080545,
+      "latent://L_01295": 1.080545,
+      "latent://L_01786": 1.080545
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        271,
+        0.077466
+      ],
+      [
+        271,
+        571,
+        0.0
+      ],
+      [
+        571,
+        848,
+        0.077466
+      ],
+      [
+        848,
+        1044,
+        0.077466
+      ],
+      [
+        1044,
+        1125,
+        0.077466
+      ],
+      [
+        1125,
+        1405,
+        0.077466
+      ],
+      [
+        1405,
+        1486,
+        0.077466
+      ],
+      [
+        1486,
+        1562,
+        0.077466
+      ],
+      [
+        1562,
+        1830,
+        0.077466
+      ],
+      [
+        1830,
+        1910,
+        0.077466
+      ],
+      [
+        1910,
+        1990,
+        0.077466
+      ],
+      [
+        1990,
+        2065,
+        0.077466
+      ],
+      [
+        2065,
+        2148,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 6287.4
   }
 }
