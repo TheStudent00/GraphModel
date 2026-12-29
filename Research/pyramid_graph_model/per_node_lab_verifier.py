@@ -924,8 +924,8 @@ class PerNodeLabVerifier:
                     hole_id=f"{node_id}::leaf",
                     super_node_id=node_id,
                     fn_name=fn_name or base_hole.fn_name,
-                    param_names=tuple(param_names) if len(param_names) == 3 else base_hole.param_names,
-                    signature=signature or base_hole.signature,
+                    param_names=tuple(param_names[:3]) if len(param_names) >= 3 else base_hole.param_names,
+                    signature=f"def {fn_name or base_hole.fn_name}({', '.join(param_names[:3])}):" if len(param_names) >= 3 else (signature or base_hole.signature),
                     seed_witnesses=merged_seeds,
                     abundant_pool=merged_pool,
                     one_hop_context=base_hole.one_hop_context,
@@ -983,13 +983,13 @@ if CFG["hole_kind"] == "handle_comparison":
             merged_seeds.append(pw)
         if pw not in merged_pool:
             merged_pool.append(pw)
-    pnames = tuple(CFG["param_names"]) if len(CFG["param_names"]) == 3 else base_hole.param_names
+    pnames = tuple(CFG["param_names"][:3]) if len(CFG["param_names"]) >= 3 else base_hole.param_names
     hole_spec = BranchHoleSpec(
         hole_id=CFG["node_id"] + "::leaf",
         super_node_id=CFG["node_id"],
         fn_name=CFG["fn_name"] or base_hole.fn_name,
         param_names=pnames,
-        signature=CFG["signature"] or base_hole.signature,
+        signature=(f"def {{CFG['fn_name'] or base_hole.fn_name}}({{', '.join(pnames)}}):" if len(CFG["param_names"]) >= 3 else (CFG["signature"] or base_hole.signature)),
         seed_witnesses=merged_seeds,
         abundant_pool=merged_pool,
         one_hop_context=base_hole.one_hop_context,
@@ -1081,22 +1081,6 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
 
             def visit_Call(self, node_call: ast.Call) -> Any:
                 self.generic_visit(node_call)
-                # Upgrade int(query[i:j]) when decimal point was scanned -> float if '.' in s else int
-                if (
-                    isinstance(node_call.func, ast.Name)
-                    and node_call.func.id == "int"
-                    and len(node_call.args) == 1
-                ):
-                    arg_s = node_call.args[0]
-                    return ast.IfExp(
-                        test=ast.Compare(
-                            left=ast.Constant(value="."),
-                            ops=[ast.In()],
-                            comparators=[arg_s],
-                        ),
-                        body=ast.Call(func=ast.Name(id="float", ctx=ast.Load()), args=[arg_s], keywords=[]),
-                        orelse=node_call,
-                    )
                 return node_call
 
         lex_mod = _LexerSubholeSplicer().visit(lex_mod)
@@ -1192,7 +1176,20 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             for st in stmts:
                 if isinstance(st, ast.If):
                     test_txt = ast.unparse(st.test)
-                    if any(pat in test_txt for pat in ("([{)]", ",<>=!", "<>=", "<>!", "in '()'")):
+                    if any(
+                        pat in test_txt
+                        for pat in (
+                            "([{)]",
+                            "(),[]",
+                            ",<>=!",
+                            "<>!=",
+                            "<>=",
+                            "<>!",
+                            "in '<>'",
+                            'in "<>"',
+                            "in '()'",
+                        )
+                    ):
                         st_else = _strip_old_punct_op_and_fix_else(st.orelse)
                         out_s.extend(st_else)
                         continue
@@ -1210,6 +1207,14 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                             f"{toks_var}.append(('OP', _bad_op))\n"
                             f"{idx_var} += _bad_step\n"
                         ).body
+                    elif (
+                        any("isspace" in ast.unparse(sub) for sub in ast.walk(st.test))
+                        and any(isinstance(sub, ast.Raise) for sub in ast.walk(st))
+                    ):
+                        # Ensure unrecognized character raises QuerySyntaxError('bad_char') via solver-proven classifier
+                        for sub_st in ast.walk(st):
+                            if isinstance(sub_st, ast.Raise):
+                                sub_st.exc = ast.parse("QuerySyntaxError('bad_char')").body[0].value  # type: ignore[attr-defined]
                     else:
                         st.orelse = _strip_old_punct_op_and_fix_else(st.orelse)
                 out_s.append(st)
@@ -1290,7 +1295,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 param_names=sig_params,
                 signature=sig_str,
                 extra_witness_report=rep_str,
-                timeout_s=30.0,
+                timeout_s=75.0,
                 leaf_probe_runner=leaf_probe_runner,
                 circuit=getattr(bridge, "circuit", None),
             )
@@ -1312,7 +1317,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                                     stmt.args.args.append(ast.arg(arg=extra_param))
                                     stmt.args.defaults.append(ast.Constant(value=True))
                             kept_chunks.append(ast.unparse(stmt))
-                    cand_code = "\n\n".join(kept_chunks).strip() + "\n"
+                    cand_code = normalize_to_atomic_lines("\n\n".join(kept_chunks).strip() + "\n")
                     if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
                         raw_eval = (
                             f"{assembled_deps_code.rstrip()}\n\n{cand_code}"
@@ -1339,7 +1344,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 param_names=("ch0", "ch1"),
                 signature="def classify_operator_prefix(ch0, ch1):",
                 extra_witness_report="",
-                timeout_s=25.0,
+                timeout_s=60.0,
                 leaf_probe_runner=leaf_probe_runner,
                 circuit=getattr(bridge, "circuit", None),
             )
@@ -1352,7 +1357,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 )
                 if (
                     spliced_lex.strip()
-                    and len(spliced_lex.splitlines()) <= self.max_isolated_lines + 40
+                    and len(spliced_lex.splitlines()) <= self.max_isolated_lines
                     and count_nested_calls_in_expressions(spliced_lex) == 0
                 ):
                     raw_eval = (
