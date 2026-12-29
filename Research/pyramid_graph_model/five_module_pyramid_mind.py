@@ -883,7 +883,15 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
             )
             if not needs_tokens:
                 return []
-            out_secs: List[str] = []
+            out_secs: List[str] = [
+                (
+                    "upstream_token_stream_contract: Your first parameter receives a flat "
+                    "`list[tuple[str, object]]` of `(token_tag, token_value)` 2-tuples directly from the "
+                    "verified upstream lexer (NOT pre-parsed nested AST lists or bare strings). Consume tokens "
+                    "via an index cursor `pos` over `(tag, val) = tokens[pos]` (raising `QuerySyntaxError` on "
+                    "unconsumed trailing tokens or unmatched parentheses)."
+                )
+            ]
             for secs in producer_sample_sections.values():
                 out_secs.extend(secs)
             return out_secs
