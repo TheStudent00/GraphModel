@@ -436,14 +436,14 @@ try:
                 try:
                     got_eq = _call_cmp(True, "==", 1)
                     if got_eq is not False or _call_cmp(False, "==", 0) is not False:
-                        fails.append(f"{{SYM}}(True, '==', 1, True) returned {{got_eq!r}}, expected False (check isinstance(x, bool) BEFORE isinstance(x, (int, float)) because bool subclasses int in Python!)")
+                        fails.append(f"{{SYM}}(True, '==', 1, True) returned {{got_eq!r}}, expected False (for '=='/'!=', bool vs int/float returns False/True rather than raising QueryEvalError)")
                     got_neq = _call_cmp(1, "!=", True)
                     if got_neq is not True:
-                        fails.append(f"{{SYM}}(1, '!=', True, True) returned {{got_neq!r}}, expected True (bool must not equal int)")
+                        fails.append(f"{{SYM}}(1, '!=', True, True) returned {{got_neq!r}}, expected True (for '!=', bool vs int/float returns True rather than raising QueryEvalError)")
                     if _call_cmp("gold", "IN", ["gold"]) is not True:
                         fails.append("Expected 'gold' IN ['gold'] -> True")
                 except Exception as exc:
-                    fails.append(f"Comparison probe raised {{type(exc).__name__}}: {{exc}}")
+                    fails.append(f"Comparison probe on == / != / IN raised {{type(exc).__name__}}: {{exc}} (note: '==' and '!=' between bool and int/float MUST return False / True without raising QueryEvalError; ONLY '<', '<=', '>', '>=' raise QueryEvalError on bool!)")
                 if CFG["has_eval_err"]:
                     qee = ns.get("QueryEvalError", ValueError)
                     checks += 1
