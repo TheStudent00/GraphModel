@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 
-_THIS_DIR = Path(__file__).resolve().parent
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
@@ -16,7 +17,7 @@ from rcg_connectors import (  # noqa: E402
     ConnectorBinding,
     RCGConnectorRegistry,
 )
-from rcg_line_relational_graph import build_line_relational_graph  # noqa: E402
+from rcg_line_relational_graph import build_rcg_line_relational_graph  # noqa: E402
 from two_rcg_bridge import ActiveRCGCircuit  # noqa: E402
 
 
@@ -56,9 +57,11 @@ class TestRCGConnectors(unittest.TestCase):
 
     def test_1_archetype_deduplication_and_120_line_space_efficiency(self) -> None:
         code = _make_120_line_function()
-        line_graph = build_line_relational_graph(
+        line_graph = build_rcg_line_relational_graph(
             node_id="node_eval_120",
-            raw_code=code,
+            fn_name="evaluate_pipeline_records",
+            atomic_code=code,
+            bridge=None,
             required_sub_nodes=["validate_record"],
         )
         self.assertGreaterEqual(len(line_graph.line_nodes), 110)
