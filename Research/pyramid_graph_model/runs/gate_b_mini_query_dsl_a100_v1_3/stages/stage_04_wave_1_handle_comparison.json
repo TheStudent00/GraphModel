@@ -1,0 +1,74 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+  "symbol_name": "handle_comparison",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.handle_comparison",
+    "symbol_name": "handle_comparison",
+    "passed": false,
+    "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        _step_3 = isinstance(left, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left < right\n        else:\n            _step_1 = isinstance(left, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left < right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left <= right\n        else:\n            _step_5 = isinstance(left, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left <= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        _step_11 = isinstance(left, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left > right\n        else:\n            _step_9 = isinstance(left, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left > right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left >= right\n        else:\n            _step_13 = isinstance(left, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left >= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right, (list, tuple))\n        if not _step_17:\n            raise QueryEvalError('invalid_in_target')\n        return left in right\n    else:\n        raise QuerySyntaxError('unknown_operator')\n    return False\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1",
+        "constraint": "LabMismatch: 1/3 PASS: bool must not equal int under == (True == 1 / False == 0); True < 2 did not raise QueryEvalError",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r2",
+        "constraint": "LabMismatch: 1/3 PASS: bool must not equal int under == (True == 1 / False == 0); True < 2 did not raise QueryEvalError",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r3",
+        "constraint": "LabMismatch: 1/3 PASS: bool must not equal int under == (True == 1 / False == 0); True < 2 did not raise QueryEvalError",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The function `handle_comparison` did not raise `QueryEvalError` for incompatible types in comparison operations.",
+        "co_node_contract_alignment": "The co-node `field_value_resolver` is involved in resolving field values, but its contract does not specify handling of type mismatches, which is necessary for `handle_comparison` to raise `QueryEvalError`.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "The function `handle_comparison` did not raise `QueryEvalError` for the comparison `True < 2`, which is incorrect as it should raise an error due to incompatible types.",
+        "co_node_contract_alignment": "The co-node `field_value_resolver` is not directly involved in the error, but it is part of the fault targets. The co-node `recursive_expression_evaluator` is also part of the fault targets and is related to the recursive evaluation of expressions.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "The function `handle_comparison` did not raise `QueryEvalError` for incompatible types in comparison operations.",
+        "co_node_contract_alignment": "The co-node `field_value_resolver` and `recursive_expression_evaluator` are not aligned with the expected behavior of `handle_comparison`.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.handle_comparison::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.handle_comparison::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.handle_comparison::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.handle_comparison::contract": 9121,
+          "mini_query_dsl.evaluate_query.handle_comparison::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "1/3 PASS: bool must not equal int under == (True == 1 / False == 0); True < 2 did not raise QueryEvalError\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=261 pyramid_zoom=6/261 (savings=97.7%) rcg_msgs=13\nfault_targets=['handle_comparison', 'parse_tokens', 'field_value_resolver', 'recursive_expression_evaluator'] maxsat_retracted=['rung2_cand_c4_handle_comparison'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import Any, List, Tuple\n\ndef handle_comparison(left: any, operator: str, right: any, strict: bool) -> bool:\n    if operator == '==':\n        return left == right\n    elif operator == '!=':\n        return left != right\n    elif operator == '<':\n        _step_3 = isinstance(left, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left < right\n        else:\n            _step_1 = isinstance(left, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left < right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left <= right\n        else:\n            _step_5 = isinstance(left, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left <= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        _step_11 = isinstance(left, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left > right\n        else:\n            _step_9 = isinstance(left, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left > right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left >= right\n        else:\n            _step_13 = isinstance(left, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left >= right\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right, (list, tuple))\n        if not _step_17:\n            raise QueryEvalError('invalid_in_target')\n        return left in right\n    else:\n        raise QuerySyntaxError('unknown_operator')\n    return False\n"
+}
