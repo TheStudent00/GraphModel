@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
@@ -265,16 +266,57 @@ class LosslessMultiBasisPyramid:
         counts[role] = counts.get(role, 0) + 1
         return res
 
-    @staticmethod
-    def _chunked_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 8) -> List[Any]:
+    _TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504, 520, 522, 524})
+
+    @classmethod
+    def _retry_transient_backend_call(cls, fn: Callable[[], Any], max_retries: int = 3) -> Any:
+        """Retry transient HTTP gateway/timeout errors with exponential backoff."""
+        for attempt in range(max_retries + 1):
+            try:
+                return fn()
+            except urllib.error.HTTPError as exc:
+                if getattr(exc, "code", None) not in cls._TRANSIENT_HTTP_CODES or attempt >= max_retries:
+                    raise
+            except (urllib.error.URLError, TimeoutError):
+                if attempt >= max_retries:
+                    raise
+            time.sleep(2.0 * (2 ** attempt))
+
+    @classmethod
+    def _chunked_encode_batch(
+        cls,
+        backend: Any,
+        items: List[Dict[str, Any]],
+        max_chunk_items: int = 12,
+    ) -> List[Any]:
+        if not items:
+            return []
+        chunk = max(1, int(max_chunk_items))
+
+        def _encode_one(sub_items: List[Dict[str, Any]]) -> List[Any]:
+            try:
+                return list(cls._retry_transient_backend_call(lambda: backend.encode_batch(sub_items, max_vecs=0)))
+            except TypeError:
+                return list(cls._retry_transient_backend_call(lambda: backend.encode_batch(sub_items)))
+
+        if len(items) <= chunk:
+            return _encode_one(items)
+        out: List[Any] = []
+        for idx in range(0, len(items), chunk):
+            out.extend(_encode_one(items[idx : idx + chunk]))
+        return out
+
+    @classmethod
+    def _chunked_mix_batch(cls, backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 8) -> List[Any]:
         if not ops:
             return []
         chunk = max(1, int(max_chunk_ops))
         if len(ops) <= chunk:
-            return list(backend.mix_batch(ops))
+            return list(cls._retry_transient_backend_call(lambda: backend.mix_batch(ops)))
         out: List[Any] = []
         for idx in range(0, len(ops), chunk):
-            out.extend(backend.mix_batch(ops[idx : idx + chunk]))
+            batch = ops[idx : idx + chunk]
+            out.extend(cls._retry_transient_backend_call(lambda b=batch: backend.mix_batch(b)))
         return out
 
     def _run_2d_stages(
@@ -378,9 +420,9 @@ class LosslessMultiBasisPyramid:
             "global_down": 0,
             "local_down": 0,
         }
-        l0_handles = backend.encode_batch(
+        l0_handles = self._chunked_encode_batch(
+            backend,
             [{"text": tmpl, "tag": f"{self.module_identity or 'pyr'}.L0[{i}]"} for i, tmpl in enumerate(templated)],
-            max_vecs=0,
         )
         counts["encode_raw"] += len(l0_handles)
 
@@ -430,9 +472,9 @@ class LosslessMultiBasisPyramid:
                 format_templated_leaf_section(sec, j, len(ev_secs), f"{self.module_identity}.evidence", prior_rcg_summary)
                 for j, sec in enumerate(ev_secs)
             ]
-            ev_handles = backend.encode_batch(
+            ev_handles = self._chunked_encode_batch(
+                backend,
                 [{"text": tmpl, "tag": f"{self.module_identity or 'pyr'}.EV[{j}]"} for j, tmpl in enumerate(ev_tmpl)],
-                max_vecs=0,
             )
             counts["encode_raw"] += len(ev_handles)
         else:

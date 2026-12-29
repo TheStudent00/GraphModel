@@ -26,6 +26,8 @@ import os
 import re
 import sys
 import textwrap
+import time
+import urllib.error
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
@@ -503,11 +505,44 @@ def _strip_code_fences(raw_text: str) -> str:
     return txt
 
 
-def _call_encode_batch(backend: Any, items: List[Dict[str, Any]]) -> List[Any]:
-    try:
-        return list(backend.encode_batch(items, max_vecs=0))
-    except TypeError:
-        return list(backend.encode_batch(items))
+_TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504, 520, 522, 524})
+
+
+def _retry_transient_backend_call(fn: Callable[[], Any], max_retries: int = 3) -> Any:
+    """Retry transient HTTP gateway/timeout errors with exponential backoff."""
+    for attempt in range(max_retries + 1):
+        try:
+            return fn()
+        except urllib.error.HTTPError as exc:
+            if getattr(exc, "code", None) not in _TRANSIENT_HTTP_CODES or attempt >= max_retries:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt >= max_retries:
+                raise
+        time.sleep(2.0 * (2 ** attempt))
+
+
+def _call_encode_batch(
+    backend: Any,
+    items: List[Dict[str, Any]],
+    max_chunk_items: int = 12,
+) -> List[Any]:
+    if not items:
+        return []
+    chunk = max(1, int(max_chunk_items))
+
+    def _encode_one(sub_items: List[Dict[str, Any]]) -> List[Any]:
+        try:
+            return list(_retry_transient_backend_call(lambda: backend.encode_batch(sub_items, max_vecs=0)))
+        except TypeError:
+            return list(_retry_transient_backend_call(lambda: backend.encode_batch(sub_items)))
+
+    if len(items) <= chunk:
+        return _encode_one(items)
+    out: List[Any] = []
+    for idx in range(0, len(items), chunk):
+        out.extend(_encode_one(items[idx : idx + chunk]))
+    return out
 
 
 def _call_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 8) -> List[Any]:
@@ -515,10 +550,11 @@ def _call_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int 
         return []
     chunk = max(1, int(max_chunk_ops))
     if len(ops) <= chunk:
-        return list(backend.mix_batch(ops))
+        return list(_retry_transient_backend_call(lambda: backend.mix_batch(ops)))
     out: List[Any] = []
     for idx in range(0, len(ops), chunk):
-        out.extend(backend.mix_batch(ops[idx : idx + chunk]))
+        batch = ops[idx : idx + chunk]
+        out.extend(_retry_transient_backend_call(lambda b=batch: backend.mix_batch(b)))
     return out
 
 
@@ -551,7 +587,7 @@ def _call_generate(
         kwargs["required_symbols"] = list(required_symbols)
     if "temperature" in params or accepts_kw:
         kwargs["temperature"] = float(temperature)
-    return dict(backend.generate(**kwargs))
+    return dict(_retry_transient_backend_call(lambda: backend.generate(**kwargs)))
 
 
 def find_open_todo_slots(code_str: str) -> List[TodoSlotSpec]:

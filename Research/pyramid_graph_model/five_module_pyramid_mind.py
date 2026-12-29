@@ -279,6 +279,7 @@ class FiveModulePyramidMind:
         allow_partial_delivery: bool = False,
         stage_checkpoint_dir: Optional[str | Path] = None,
         resume_from_stage: Optional[str] = None,
+        reuse_saved_failed_waves: bool = False,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
     ) -> FiveModuleMindResult:
         """Execute full `M1 -> M2 -> M3A -> [M3B <-> M4 bottom-up waves] -> M5` pipeline with stage checkpoints."""
@@ -1005,7 +1006,7 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                 try:
                     w_data = json.loads(w_file.read_text(encoding="utf-8"))
                     od = dict(w_data.get("outcome_dict") or {})
-                    if od.get("passed") is not True:
+                    if od.get("passed") is not True and not reuse_saved_failed_waves:
                         w_file.unlink(missing_ok=True)
                     elif od.get("node_id"):
                         nid_str = str(od["node_id"])
@@ -1066,7 +1067,7 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                     outcome = resumed_wave_outcomes[nid]
                     check_fn = _resolve_check_fn(node, nid)
                     recheck_ok = True
-                    if check_fn is not None:
+                    if check_fn is not None and not reuse_saved_failed_waves:
                         deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != nid], verified_code_by_id)
                         eval_code = (
                             f"{deps_code.rstrip()}\n\n{outcome.code}"

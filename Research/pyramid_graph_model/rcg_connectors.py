@@ -888,8 +888,7 @@ class RCGConnectorRegistry:
         target = Path(path)
         os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
         target.write_text(
-            json.dumps(self.to_dict(), indent=2, sort_keys=True) + "
-",
+            json.dumps(self.to_dict(), indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         return target
