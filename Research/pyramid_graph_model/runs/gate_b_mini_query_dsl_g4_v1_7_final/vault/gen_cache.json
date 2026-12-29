@@ -15651,5 +15651,295 @@
       "syntax_error": ""
     },
     "elapsed_ms": 16174.52
+  },
+  "e4f2830d7a77992f40f66551eab2de6925f9787e03b7057a37d9c316b4c3d390": {
+    "text": "```python\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    # Placeholder for tokenize_query implementation\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool = True) -> Any:\n    # Placeholder for field_value_resolver implementation\n    pass\n\ndef _is_num_no_bool(v):\n    # Placeholder for _is_num_no_bool implementation\n    pass\n\ndef _both_num_no_bool(left, right):\n    # Placeholder for _both_num_no_bool implementation\n    pass\n\ndef _both_str(left, right):\n    # Placeholder for _both_str implementation\n    pass\n\ndef _can_order(left, right):\n    # Placeholder for _can_order implementation\n    pass\n\ndef _is_seq_target(right):\n    # Placeholder for _is_seq_target implementation\n    pass\n\ndef _strict_eq(left, right):\n    # Placeholder for _strict_eq implementation\n    pass\n\ndef _strict_ne(left, right):\n    # Placeholder for _strict_ne implementation\n    pass\n\ndef _ord_lt(left, right):\n    # Placeholder for _ord_lt implementation\n    pass\n\ndef _ord_le(left, right):\n    # Placeholder for _ord_le implementation\n    pass\n\ndef _ord_gt(left, right):\n    # Placeholder for _ord_gt implementation\n    pass\n\ndef _ord_ge(left, right):\n    # Placeholder for _ord_ge implementation\n    pass\n\ndef _strict_in(left, right):\n    # Placeholder for _strict_in implementation\n    pass\n\ndef handle_comparison(left, operator, right, strict=True):\n    # Placeholder for handle_comparison implementation\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\n    # Placeholder for evaluate_query implementation\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    def evaluate(expr):\n        if not expr:\n            raise QuerySyntaxError(\"empty_query\")\n        \n        token_type, token_value = expr[0]\n        \n        if token_type == \"LPAREN\":\n            if len(expr) < 3 or expr[1][0] != \"RPAREN\":\n                raise QuerySyntaxError(\"unmatched_paren\")\n            return evaluate(expr[1:-1])\n        \n        if token_type == \"IDENT\":\n            value = field_value_resolver(record, token_value, strict)\n            if value is None:\n                if strict:\n                    raise QueryEvalError(f\"missing_field:{token_value}\")\n                return False\n            return value\n        \n        if token_type == \"NUMBER\":\n            return int(token_value)\n        \n        if token_type == \"STRING\":\n            return token_value\n        \n        if token_type == \"BOOL\":\n            return token_value == \"true\"\n        \n        if token_type == \"NOT\":\n            if len(expr) < 2:\n                raise QuerySyntaxError(\"unmatched_paren\")\n            return not evaluate(expr[1:])\n        \n        if token_type == \"OP\":\n            if len(expr) < 3:\n                raise QuerySyntaxError(\"unmatched_paren\")\n            left = evaluate([expr[0]])\n            operator = expr[1][1]\n            right = evaluate(expr[2:])\n            return handle_comparison(left, operator, right, strict)\n        \n        raise QuerySyntaxError(\"bad_char\")\n    \n    result = evaluate(expr)\n    if len(expr) > 1:\n        raise QuerySyntaxError(\"trailing_tokens\")\n    return result\n```",
+    "latent_ids_used": [
+      "latent://L_02065",
+      "latent://L_02002",
+      "latent://L_02003",
+      "latent://L_02004",
+      "latent://L_02005",
+      "latent://L_02006",
+      "latent://L_02007",
+      "latent://L_02008",
+      "latent://L_02009",
+      "latent://L_02010",
+      "latent://L_02011",
+      "latent://L_02012",
+      "latent://L_02013",
+      "latent://L_02014",
+      "latent://L_02015",
+      "latent://L_02016",
+      "latent://L_02017",
+      "latent://L_02018",
+      "latent://L_02019",
+      "latent://L_02020",
+      "latent://L_02021",
+      "latent://L_02022",
+      "latent://L_02024",
+      "latent://L_02032",
+      "latent://L_01142",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02065": 1.25,
+      "latent://L_02002": 1.141182,
+      "latent://L_02003": 1.147347,
+      "latent://L_02004": 1.133151,
+      "latent://L_02005": 1.249767,
+      "latent://L_02006": 1.128606,
+      "latent://L_02007": 1.133201,
+      "latent://L_02008": 1.144205,
+      "latent://L_02009": 1.144617,
+      "latent://L_02010": 1.136844,
+      "latent://L_02011": 1.139674,
+      "latent://L_02012": 1.138321,
+      "latent://L_02013": 1.14758,
+      "latent://L_02014": 1.147029,
+      "latent://L_02015": 1.142063,
+      "latent://L_02016": 1.144104,
+      "latent://L_02017": 1.133651,
+      "latent://L_02018": 1.187857,
+      "latent://L_02019": 1.265025,
+      "latent://L_02020": 3.221378,
+      "latent://L_02021": 3.059793,
+      "latent://L_02022": 2.42503,
+      "latent://L_02024": 2.46885,
+      "latent://L_02032": 2.481908,
+      "latent://L_01142": 1.2,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.169809
+      ],
+      [
+        83,
+        203,
+        0.132065
+      ],
+      [
+        203,
+        323,
+        0.137452
+      ],
+      [
+        323,
+        443,
+        0.125002
+      ],
+      [
+        443,
+        563,
+        0.222957
+      ],
+      [
+        563,
+        683,
+        0.120983
+      ],
+      [
+        683,
+        803,
+        0.125046
+      ],
+      [
+        803,
+        923,
+        0.13471
+      ],
+      [
+        923,
+        1043,
+        0.13507
+      ],
+      [
+        1043,
+        1163,
+        0.128256
+      ],
+      [
+        1163,
+        1283,
+        0.130742
+      ],
+      [
+        1283,
+        1403,
+        0.129554
+      ],
+      [
+        1403,
+        1523,
+        0.137655
+      ],
+      [
+        1523,
+        1643,
+        0.137175
+      ],
+      [
+        1643,
+        1763,
+        0.132836
+      ],
+      [
+        1763,
+        1883,
+        0.134622
+      ],
+      [
+        1883,
+        2003,
+        0.125443
+      ],
+      [
+        2003,
+        2123,
+        0.172151
+      ],
+      [
+        2123,
+        2243,
+        0.235092
+      ],
+      [
+        2243,
+        2363,
+        1.169809
+      ],
+      [
+        2363,
+        2483,
+        1.118347
+      ],
+      [
+        2483,
+        2603,
+        0.885844
+      ],
+      [
+        2603,
+        2723,
+        0.903752
+      ],
+      [
+        2723,
+        2843,
+        0.909028
+      ],
+      [
+        2843,
+        2967,
+        0.223144
+      ],
+      [
+        2967,
+        3163,
+        0.0
+      ],
+      [
+        3163,
+        3443,
+        0.0
+      ],
+      [
+        3443,
+        3525,
+        0.182322
+      ],
+      [
+        3525,
+        3602,
+        0.182322
+      ],
+      [
+        3602,
+        4024,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 30525.6
+  },
+  "757fb62641b768ee9f1297e068b23987ef05f6d11b6f65f2512bc5d1005e800e": {
+    "text": "```yaml\nroot_cause: \"The `tokenize_query` function is causing infinite loops or timeouts, and the `recursive_expression_evaluator` function is raising `QuerySyntaxError` and `AssertionError` due to incorrect tokenization or evaluation logic.\"\nco_node_contract_alignment: \"The `field_value_resolver` and `handle_comparison` functions are not directly involved in the current failures, but they are part of the evaluation process and may need to be reviewed for compatibility with the updated `tokenize_query` function.\"\nimplicated_nodes: \n  - \"tokenize_query\"\n  - \"recursive_expression_evaluator\"\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_02067",
+      "latent://L_01142",
+      "latent://L_00010",
+      "latent://L_00012"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02067": 1.0,
+      "latent://L_01142": 1.080545,
+      "latent://L_00010": 1.606955,
+      "latent://L_00012": 1.606955
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        271,
+        0.077466
+      ],
+      [
+        271,
+        467,
+        0.077466
+      ],
+      [
+        467,
+        549,
+        0.077466
+      ],
+      [
+        549,
+        829,
+        0.077466
+      ],
+      [
+        829,
+        911,
+        0.077466
+      ],
+      [
+        911,
+        988,
+        0.077466
+      ],
+      [
+        988,
+        1916,
+        0.0
+      ],
+      [
+        1916,
+        2193,
+        0.474341
+      ],
+      [
+        2193,
+        2461,
+        0.474341
+      ],
+      [
+        2461,
+        2550,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 4791.22
   }
 }
