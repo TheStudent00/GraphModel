@@ -6225,5 +6225,469 @@
       "latent://L_01864": 1.0
     },
     "slice_span_tokens": []
+  },
+  "05e9df471e49253ae99c7527a9a96d815b608e723808187620208df597c67bfb": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef _is_num_no_bool(v):\n    return isinstance(v, (int, float)) and (not isinstance(v, bool))\n\ndef _both_num_no_bool(left, right):\n    return _is_num_no_bool(left) and _is_num_no_bool(right)\n\ndef _both_str(left, right):\n    return isinstance(left, str) and isinstance(right, str)\n\ndef _can_order(left, right):\n    return _both_num_no_bool(left, right) or _both_str(left, right)\n\ndef _is_seq_target(right):\n    return isinstance(right, (list, tuple))\n\ndef _strict_eq(left, right):\n    return left == right\n\ndef _strict_ne(left, right):\n    return left != right\n\ndef _ord_lt(left, right):\n    return left < right\n\ndef _ord_le(left, right):\n    return left <= right\n\ndef _ord_gt(left, right):\n    return left > right\n\ndef _ord_ge(left, right):\n    return left >= right\n\ndef _strict_in(left, right):\n    return left in right\n\ndef handle_comparison(left, operator, right, strict=True):\n    if operator == '==':\n        return _strict_eq(left, right)\n    elif operator == '!=':\n        return _strict_ne(left, right)\n    elif operator == '<':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_lt(left, right)\n    elif operator == '<=':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_le(left, right)\n    elif operator == '>':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_gt(left, right)\n    elif operator == '>=':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_ge(left, right)\n    elif operator == 'IN':\n        if not _is_seq_target(right):\n            raise QueryEvalError('invalid_in_target')\n        return _strict_in(left, right)\n    else:\n        raise QueryEvalError('unknown_operator')\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    pass\n```",
+    "latent_ids_used": [
+      "latent://L_04482",
+      "latent://L_02181",
+      "latent://L_01966",
+      "latent://L_02043",
+      "latent://L_02044",
+      "latent://L_04439",
+      "latent://L_04440",
+      "latent://L_04441",
+      "latent://L_04442",
+      "latent://L_04443",
+      "latent://L_04444",
+      "latent://L_04445",
+      "latent://L_04446",
+      "latent://L_04447",
+      "latent://L_04448",
+      "latent://L_04449",
+      "latent://L_04450",
+      "latent://L_04451",
+      "latent://L_04452",
+      "latent://L_04453",
+      "latent://L_04454",
+      "latent://L_04455",
+      "latent://L_04456",
+      "latent://L_04457"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04482": 1.5,
+      "latent://L_02181": 1.2,
+      "latent://L_01966": 1.0,
+      "latent://L_02043": 1.0,
+      "latent://L_02044": 1.0,
+      "latent://L_04439": 1.33399,
+      "latent://L_04440": 1.339049,
+      "latent://L_04441": 1.320927,
+      "latent://L_04442": 1.455552,
+      "latent://L_04443": 1.315758,
+      "latent://L_04444": 1.320542,
+      "latent://L_04445": 1.333363,
+      "latent://L_04446": 1.334663,
+      "latent://L_04447": 1.32588,
+      "latent://L_04448": 1.330691,
+      "latent://L_04449": 1.328623,
+      "latent://L_04450": 1.33838,
+      "latent://L_04451": 1.337262,
+      "latent://L_04452": 1.33145,
+      "latent://L_04453": 1.334166,
+      "latent://L_04454": 1.322594,
+      "latent://L_04455": 1.382803,
+      "latent://L_04456": 3.239586,
+      "latent://L_04457": 3.061856
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.175446
+      ],
+      [
+        83,
+        203,
+        0.288174
+      ],
+      [
+        203,
+        323,
+        0.29196
+      ],
+      [
+        323,
+        443,
+        0.278334
+      ],
+      [
+        443,
+        563,
+        0.375385
+      ],
+      [
+        563,
+        683,
+        0.274413
+      ],
+      [
+        683,
+        803,
+        0.278042
+      ],
+      [
+        803,
+        923,
+        0.287704
+      ],
+      [
+        923,
+        1043,
+        0.288679
+      ],
+      [
+        1043,
+        1163,
+        0.282076
+      ],
+      [
+        1163,
+        1355,
+        0.405465
+      ],
+      [
+        1355,
+        1475,
+        0.285698
+      ],
+      [
+        1475,
+        1595,
+        0.284143
+      ],
+      [
+        1595,
+        1715,
+        0.29146
+      ],
+      [
+        1715,
+        1835,
+        0.290624
+      ],
+      [
+        1835,
+        1955,
+        0.286269
+      ],
+      [
+        1955,
+        2075,
+        0.288306
+      ],
+      [
+        2075,
+        2195,
+        0.279595
+      ],
+      [
+        2195,
+        2315,
+        0.324113
+      ],
+      [
+        2315,
+        2435,
+        1.175446
+      ],
+      [
+        2435,
+        2555,
+        1.119021
+      ],
+      [
+        2555,
+        2802,
+        0.405465
+      ],
+      [
+        2802,
+        2916,
+        0.405465
+      ],
+      [
+        2916,
+        2937,
+        0.182322
+      ],
+      [
+        2937,
+        3057,
+        0.0
+      ],
+      [
+        3057,
+        3177,
+        0.0
+      ],
+      [
+        3177,
+        3293,
+        0.0
+      ],
+      [
+        3293,
+        3411,
+        0.0
+      ],
+      [
+        3411,
+        3529,
+        0.0
+      ],
+      [
+        3529,
+        3649,
+        0.0
+      ],
+      [
+        3649,
+        3857,
+        0.0
+      ],
+      [
+        3857,
+        3977,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef _is_num_no_bool(v):\n    return isinstance(v, (int, float)) and (not isinstance(v, bool))\n\ndef _both_num_no_bool(left, right):\n    return _is_num_no_bool(left) and _is_num_no_bool(right)\n\ndef _both_str(left, right):\n    return isinstance(left, str) and isinstance(right, str)\n\ndef _can_order(left, right):\n    return _both_num_no_bool(left, right) or _both_str(left, right)\n\ndef _is_seq_target(right):\n    return isinstance(right, (list, tuple))\n\ndef _strict_eq(left, right):\n    return left == right\n\ndef _strict_ne(left, right):\n    return left != right\n\ndef _ord_lt(left, right):\n    return left < right\n\ndef _ord_le(left, right):\n    return left <= right\n\ndef _ord_gt(left, right):\n    return left > right\n\ndef _ord_ge(left, right):\n    return left >= right\n\ndef _strict_in(left, right):\n    return left in right\n\ndef handle_comparison(left, operator, right, strict=True):\n    if operator == '==':\n        return _strict_eq(left, right)\n    elif operator == '!=':\n        return _strict_ne(left, right)\n    elif operator == '<':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_lt(left, right)\n    elif operator == '<=':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_le(left, right)\n    elif operator == '>':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_gt(left, right)\n    elif operator == '>=':\n        if not _can_order(left, right):\n            raise QueryEvalError('incompatible_types')\n        return _ord_ge(left, right)\n    elif operator == 'IN':\n        if not _is_seq_target(right):\n            raise QueryEvalError('invalid_in_target')\n        return _strict_in(left, right)\n    else:\n        raise QueryEvalError('unknown_operator')\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    pass",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 23367.74
+  },
+  "f2e6357c6bf43fd16345679682617d0d777ce1b4a9ae78ba923e47980fb08611": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef _is_num_no_bool(v):\n    pass\n\ndef _both_num_no_bool(left, right):\n    pass\n\ndef _both_str(left, right):\n    pass\n\ndef _can_order(left, right):\n    pass\n\ndef _is_seq_target(right):\n    pass\n\ndef _strict_eq(left, right):\n    pass\n\ndef _strict_ne(left, right):\n    pass\n\ndef _ord_lt(left, right):\n    pass\n\ndef _ord_le(left, right):\n    pass\n\ndef _ord_gt(left, right):\n    pass\n\ndef _ord_ge(left, right):\n    pass\n\ndef _strict_in(left, right):\n    pass\n\ndef handle_comparison(left, operator, right, strict=True):\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    pass\n```",
+    "latent_ids_used": [
+      "latent://L_04484",
+      "latent://L_04439",
+      "latent://L_04440",
+      "latent://L_04441",
+      "latent://L_04442",
+      "latent://L_04443",
+      "latent://L_04444",
+      "latent://L_04445",
+      "latent://L_04446",
+      "latent://L_04447",
+      "latent://L_04448",
+      "latent://L_04449",
+      "latent://L_04450",
+      "latent://L_04451",
+      "latent://L_04452",
+      "latent://L_04453",
+      "latent://L_04454",
+      "latent://L_04455",
+      "latent://L_04456",
+      "latent://L_04457",
+      "latent://L_02181",
+      "latent://L_01966",
+      "latent://L_02043",
+      "latent://L_02044"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04484": 1.25,
+      "latent://L_04439": 1.33399,
+      "latent://L_04440": 1.339049,
+      "latent://L_04441": 1.320927,
+      "latent://L_04442": 1.455552,
+      "latent://L_04443": 1.315758,
+      "latent://L_04444": 1.320542,
+      "latent://L_04445": 1.333363,
+      "latent://L_04446": 1.334663,
+      "latent://L_04447": 1.32588,
+      "latent://L_04448": 1.330691,
+      "latent://L_04449": 1.328623,
+      "latent://L_04450": 1.33838,
+      "latent://L_04451": 1.337262,
+      "latent://L_04452": 1.33145,
+      "latent://L_04453": 1.334166,
+      "latent://L_04454": 1.322594,
+      "latent://L_04455": 1.382803,
+      "latent://L_04456": 3.239586,
+      "latent://L_04457": 3.061856,
+      "latent://L_02181": 1.2,
+      "latent://L_01966": 1.0,
+      "latent://L_02043": 1.0,
+      "latent://L_02044": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        83,
+        1.175446
+      ],
+      [
+        83,
+        203,
+        0.288174
+      ],
+      [
+        203,
+        323,
+        0.29196
+      ],
+      [
+        323,
+        443,
+        0.278334
+      ],
+      [
+        443,
+        563,
+        0.375385
+      ],
+      [
+        563,
+        683,
+        0.274413
+      ],
+      [
+        683,
+        803,
+        0.278042
+      ],
+      [
+        803,
+        923,
+        0.287704
+      ],
+      [
+        923,
+        1043,
+        0.288679
+      ],
+      [
+        1043,
+        1163,
+        0.282076
+      ],
+      [
+        1163,
+        1355,
+        0.285698
+      ],
+      [
+        1355,
+        1475,
+        0.285698
+      ],
+      [
+        1475,
+        1595,
+        0.284143
+      ],
+      [
+        1595,
+        1715,
+        0.29146
+      ],
+      [
+        1715,
+        1835,
+        0.290624
+      ],
+      [
+        1835,
+        1955,
+        0.286269
+      ],
+      [
+        1955,
+        2075,
+        0.288306
+      ],
+      [
+        2075,
+        2195,
+        0.279595
+      ],
+      [
+        2195,
+        2315,
+        0.324113
+      ],
+      [
+        2315,
+        2435,
+        1.175446
+      ],
+      [
+        2435,
+        2555,
+        1.119021
+      ],
+      [
+        2555,
+        2802,
+        0.223144
+      ],
+      [
+        2802,
+        2926,
+        0.223144
+      ],
+      [
+        2926,
+        2947,
+        0.182322
+      ],
+      [
+        2947,
+        3067,
+        0.0
+      ],
+      [
+        3067,
+        3187,
+        0.0
+      ],
+      [
+        3187,
+        3303,
+        0.0
+      ],
+      [
+        3303,
+        3421,
+        0.0
+      ],
+      [
+        3421,
+        3539,
+        0.0
+      ],
+      [
+        3539,
+        3659,
+        0.0
+      ],
+      [
+        3659,
+        3867,
+        0.0
+      ],
+      [
+        3867,
+        3987,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef field_value_resolver(record: dict, field_path: str, strict: bool=True) -> Any:\n    pass\n\ndef _is_num_no_bool(v):\n    pass\n\ndef _both_num_no_bool(left, right):\n    pass\n\ndef _both_str(left, right):\n    pass\n\ndef _can_order(left, right):\n    pass\n\ndef _is_seq_target(right):\n    pass\n\ndef _strict_eq(left, right):\n    pass\n\ndef _strict_ne(left, right):\n    pass\n\ndef _ord_lt(left, right):\n    pass\n\ndef _ord_le(left, right):\n    pass\n\ndef _ord_gt(left, right):\n    pass\n\ndef _ord_ge(left, right):\n    pass\n\ndef _strict_in(left, right):\n    pass\n\ndef handle_comparison(left, operator, right, strict=True):\n    pass\n\ndef recursive_expression_evaluator(expr: list, record: dict, strict: bool) -> bool:\n    pass",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15937.08
   }
 }
