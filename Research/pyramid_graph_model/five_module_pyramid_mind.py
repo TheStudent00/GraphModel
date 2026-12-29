@@ -64,6 +64,7 @@ from Research.pyramid_graph_model.rcg_input_certainty import (
     MultiAxisInputCertainty,
     format_certainty_annotated_statement,
 )
+from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks
 from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
 
 
@@ -288,6 +289,7 @@ class FiveModulePyramidMind:
         from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessPyramidResult
 
         import time
+        assert_zero_task_leaks()
         run_t0 = time.monotonic()
         if hasattr(self.bridge, "register_self_mind_subgraph"):
             self.bridge.register_self_mind_subgraph(backend=self.backend)
@@ -612,7 +614,7 @@ class FiveModulePyramidMind:
                 ch_l = ch.lower()
                 is_define_line = ch.lstrip().startswith("DEFINE ")
                 score = 4 if (target_n.name.lower() in ch_l and not is_define_line) else 0
-                score += sum(2 if (tok in ("expression", "precedence", "logical", "recursive", "token", "lexical", "field", "lookup", "comparison") and tok in ch_l) else (1 if tok in ch_l else 0) for tok in query_terms)
+                score += sum(1 for tok in query_terms if tok in ch_l)
                 if not is_define_line and len(ch) >= 240:
                     score += 3
                 if idx in aligned_idxs and not is_define_line:
@@ -783,118 +785,6 @@ class FiveModulePyramidMind:
         ordered_ids: List[str] = []
         resplit_done_nids: Set[str] = set()
         monolithic_debug_calls = 0
-        producer_sample_sections: Dict[str, List[str]] = {}
-        _CANONICAL_PRODUCER_QUERIES = (
-            "active == true",
-            "user.age >= -5 AND tier IN ['gold', 'silver']",
-            "NOT false AND (score < 80 OR status != 'idle')",
-        )
-
-        def _is_producer_lexer_node(n_obj: OntologyNodeSpec) -> bool:
-            if not n_obj.in_file:
-                return False
-            nm_l = str(n_obj.name or "").lower()
-            sig_l = str(n_obj.signature or "").lower()
-            return any(k in nm_l for k in ("token", "lex")) or "-> list[tuple" in sig_l
-
-        def _harvest_live_producer_samples(prod_nid: str, prod_node: OntologyNodeSpec, deps_plus_prod_code: str) -> None:
-            if not _is_producer_lexer_node(prod_node):
-                return
-            sample_script = f"""import json
-CODE = json.loads({json.dumps(json.dumps(deps_plus_prod_code))})
-SYM = {json.dumps(prod_node.name)}
-QUERIES = json.loads({json.dumps(json.dumps(list(_CANONICAL_PRODUCER_QUERIES)))})
-ns = {{}}
-exec(compile(CODE, "<producer_sample_harvest>", "exec"), ns)
-fn = ns.get(SYM)
-samples = []
-if callable(fn):
-    for q in QUERIES:
-        try:
-            out = fn(q)
-            samples.append({{"query": q, "tokens_repr": repr(out)}})
-        except Exception as exc:
-            samples.append({{"query": q, "error": f"{{type(exc).__name__}}: {{exc}}"}})
-print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
-"""
-            samples_list: List[Dict[str, str]] = []
-            if leaf_probe_runner is not None:
-                try:
-                    _rc, out_s, err_s = leaf_probe_runner(sample_script, f"prod-samples-{prod_node.name}")
-                    for ln in reversed((out_s + "\n" + err_s).splitlines()):
-                        if "PRODUCER_SAMPLES_JSON:" in ln:
-                            samples_list = list(json.loads(ln.split("PRODUCER_SAMPLES_JSON:", 1)[1].strip()).get("samples") or [])
-                            break
-                except Exception:
-                    samples_list = []
-            else:
-                import io
-                from contextlib import redirect_stdout
-                buf = io.StringIO()
-                try:
-                    with redirect_stdout(buf):
-                        exec(compile(sample_script, "<producer_sample_harvest>", "exec"), {})
-                    for ln in reversed(buf.getvalue().splitlines()):
-                        if "PRODUCER_SAMPLES_JSON:" in ln:
-                            samples_list = list(json.loads(ln.split("PRODUCER_SAMPLES_JSON:", 1)[1].strip()).get("samples") or [])
-                            break
-                except Exception:
-                    samples_list = []
-            if not samples_list:
-                return
-            lines = [f"VerifiedLiveProducerSamples ({prod_node.name} -> exact Python tuple outputs):"]
-            for sm in samples_list:
-                if "tokens_repr" in sm:
-                    lines.append(f"  {prod_node.name}({sm['query']!r}) == {sm['tokens_repr']}")
-            cert = MultiAxisInputCertainty(
-                source_kind="callable_profile",
-                source_node_id=prod_nid,
-                direct_u=1.00,
-                direct_tier="PROVEN_OBSERVATION",
-                assoc_u=0.95,
-                assoc_tier="1-HOP_VERIFIED_PREMISE",
-                axiom_u=1.00,
-                axiom_tier="LOCKED_SPEC_AXIOM",
-                composite_u=0.99,
-                certainty_f=0.99,
-                attention_gain=2.40,
-                rung_band=0,
-                action_directive="Verified live producer outputs -- consumer MUST match these exact (tag, value) tuples",
-                scope_u=1.0,
-                scope_tier="VERIFIED_LOCAL_SCOPE",
-                coverage_u=1.0,
-                coverage_tier="EXACT_WITNESS_BOUNDARY",
-                polarity_val=1.0,
-                polarity_tier="CONSTRUCTIVE_PRESCRIPTION",
-                freshness_u=1.0,
-                freshness_tier="FRESH_CURRENT_EPOCH",
-            )
-            producer_sample_sections[prod_nid] = [format_certainty_annotated_statement("\n".join(lines), cert)]
-
-        def _consumer_producer_sections(target_n: OntologyNodeSpec) -> List[str]:
-            if not producer_sample_sections:
-                return []
-            nm_l = str(target_n.name or "").lower()
-            sig_l = str(target_n.signature or "").lower()
-            needs_tokens = (
-                not target_n.in_file
-                or any(k in nm_l for k in ("eval", "parse"))
-                or any(k in sig_l for k in ("expr", "tokens", "list"))
-            )
-            if not needs_tokens:
-                return []
-            out_secs: List[str] = [
-                (
-                    "upstream_token_stream_contract: Your first parameter receives a flat "
-                    "`list[tuple[str, object]]` of `(token_tag, token_value)` 2-tuples directly from the "
-                    "verified upstream lexer (NOT pre-parsed nested AST lists or bare strings). Consume tokens "
-                    "via an index cursor `pos` over `(tag, val) = tokens[pos]` (raising `QuerySyntaxError` on "
-                    "unconsumed trailing tokens or unmatched parentheses)."
-                )
-            ]
-            for secs in producer_sample_sections.values():
-                out_secs.extend(secs)
-            return out_secs
 
         def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
             stubs: List[str] = []
@@ -932,7 +822,7 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                     direct_subs.append(cnode)
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
-            spec_excerpts = _consumer_producer_sections(target_n) + _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
+            spec_excerpts = _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
             all_other_syms = [
                 n.name for n in ont_res.nodes.values() if n.name != target_n.name
             ] + [str(s) for s in required_symbols if str(s) != target_n.name]
@@ -1005,9 +895,6 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
             )
             node_outcomes[target_nid] = out
             verified_code_by_id[target_nid] = out.code
-            if out.passed:
-                full_prod_code = f"{deps_code.rstrip()}\n\n{out.code}" if deps_code.strip() else out.code
-                _harvest_live_producer_samples(target_nid, target_n, full_prod_code)
             _emit(
                 f"node_verified:{target_n.name}",
                 {
@@ -1105,10 +992,6 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                     else:
                         node_outcomes[nid] = outcome
                         verified_code_by_id[nid] = outcome.code
-                        if outcome.passed:
-                            deps_code_res = _assemble_bottom_up_code([x for x in ordered_ids if x != nid], verified_code_by_id)
-                            full_res_code = f"{deps_code_res.rstrip()}\n\n{outcome.code}" if deps_code_res.strip() else outcome.code
-                            _harvest_live_producer_samples(nid, node, full_res_code)
                         _emit(
                             f"node_verified:{node.name}",
                             {
@@ -1187,6 +1070,8 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                 def _is_eligible_target(cand_nid: str, sym_name: str) -> bool:
                     prior_out = node_outcomes.get(cand_nid)
                     if prior_out is not None and prior_out.passed:
+                        if float(getattr(prior_out, "certainty_u", 0.0)) >= 0.99:
+                            return False
                         return _traced_exception_frame(sym_name, str(r_report or ""))
                     return True
 
@@ -1280,7 +1165,7 @@ print("PRODUCER_SAMPLES_JSON:" + json.dumps({{"samples": samples}}))
                     worked_examples=examples_map.get(target_node.name),
                     direct_sub_nodes=target_subs,
                     one_hop_stubs=target_stubs,
-                    extra_context_sections=_consumer_producer_sections(target_node) + _extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2),
+                    extra_context_sections=_extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2),
                     grounding_latent_ids=grounding_latent_ids,
                     max_repair_rounds=2,
                     leaf_probe_runner=leaf_probe_runner,
