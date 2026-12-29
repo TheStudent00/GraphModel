@@ -1,0 +1,74 @@
+{
+  "wave_index": 2,
+  "node_id": "mini_query_dsl.evaluate_query",
+  "symbol_name": "evaluate_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query",
+    "symbol_name": "evaluate_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        tokens = tokenize_query(query)\n        return recursive_expression_evaluator(tokens, record, strict)\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        raise QueryEvalError(f'Evaluation error: {e}')\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 3,
+    "copy_inertia_strikes": 1,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: IndexError: string index out of range [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 453]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 481]\nFAIL t04_dotted_path_resolution: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 481]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 481]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 481]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: Syntax error in query: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 479]\nFAIL t08_short_circuit_guards_missing_and_bad_types: IndexError: string index out of range [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in tokenize_query line 453]",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: IndexError: string index out of range [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 453]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 481]\nFAIL t04_dotted_path_resolution: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 481]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 481]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 481]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: Syntax error in query: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 479]\nFAIL t08_short_circuit_guards_missing_and_bad_types: IndexError: string index out of range [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in tokenize_query line 453]",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+        "constraint": "LabMismatch: FAILED:\nFAIL t02_tokenize_literals_and_errors: IndexError: string index out of range [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 453]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 481]\nFAIL t04_dotted_path_resolution: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 481]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 481]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 481]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: Syntax error in query: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 479]\nFAIL t08_short_circuit_guards_missing_and_bad_types: IndexError: string index out of range [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in tokenize_query line 453]",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "IndexError: string index out of range in tokenize_query and QueryEvalError: Evaluation error: non_boolean_atom in evaluate_query",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "IndexError: string index out of range in tokenize_query and QueryEvalError: Evaluation error: non_boolean_atom in evaluate_query",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "IndexError: string index out of range in tokenize_query and QueryEvalError: Evaluation error: non_boolean_atom in evaluate_query",
+        "co_node_contract_alignment": "mini_query_dsl.evaluate_query -> mini_query_dsl.queryevalerror",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query::contract": 9121,
+          "mini_query_dsl.evaluate_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "2/10 PASS\nPASSED: t01_exports_and_exceptions, t10_syntax_errors_unmatched_and_trailing\nFAILED:\nFAIL t02_tokenize_literals_and_errors: IndexError: string index out of range [at test `tokens = tok('user.age >= -5 AND active == true OR tag IN [\"a\", \\'b\\']')` -> in tokenize_query line 453]\nFAIL t03_atomic_bool_and_missing_field_modes: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"true\", {}) is True` -> in evaluate_query line 481]\nFAIL t04_dotted_path_resolution: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"user.profile.verified\", rec) is True` -> in evaluate_query line 481]\nFAIL t05_equality_and_bool_int_separation: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"a == 1\", {\"a\": 1}) is True` -> in evaluate_query line 481]\nFAIL t06_ordering_and_in_operator_type_checks: QueryEvalError: Evaluation error: non_boolean_atom [at test `assert ev(\"score >= 80\", {\"score\": 80}) is True` -> in evaluate_query line 481]\nFAIL t07_boolean_precedence_not_and_or: QuerySyntaxError: Syntax error in query: invalid_expression [at test `assert ev(\"true OR false AND false\", {}) is True` -> in evaluate_query line 479]\nFAIL t08_short_circuit_guards_missing_and_bad_types: IndexError: string index out of range [at test `assert ev('status == \"ready\" AND missing.deep.field > 10', {\"status\": \"pending\"}, strict=True) is False` -> in tokenize_query line 453]\nFAIL t09_nested_parentheses_evaluation: IndexError: string index out of range [at test `assert ev(q, rec) is True` -> in tokenize_query line 453]\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=346 pyramid_zoom=6/346 (savings=98.27%) rcg_msgs=20\nfault_targets=['tokenize_query', 'field_value_resolver', 'evaluate_query', 'parse_tokens'] maxsat_retracted=['rung2_cand_c4_tokenize_query'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25
+  },
+  "code": "from typing import List, Tuple, Any\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    try:\n        tokens = tokenize_query(query)\n        return recursive_expression_evaluator(tokens, record, strict)\n    except QuerySyntaxError as e:\n        raise QuerySyntaxError(f'Syntax error in query: {e}')\n    except QueryEvalError as e:\n        raise QueryEvalError(f'Evaluation error: {e}')\n"
+}
