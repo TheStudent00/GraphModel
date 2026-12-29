@@ -963,7 +963,7 @@ class PerNodeLabVerifier:
         }
         remote_script = f"""import json, os, sys
 CFG = json.loads({json.dumps(json.dumps(cfg))})
-for _p in (CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"], CFG["host_repo_root"], CFG["host_research_dir"], CFG["host_deps_dir"]):
+for _p in (os.getcwd(), os.path.join(os.getcwd(), "Research"), CFG["repo_root"], CFG["research_dir"], CFG["deps_dir"], CFG["host_repo_root"], CFG["host_research_dir"], CFG["host_deps_dir"]):
     if _p and os.path.exists(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
