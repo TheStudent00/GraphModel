@@ -68,7 +68,7 @@ from Research.pyramid_graph_model.atomic_line_normalizer import normalize_to_ato
 from Research.pyramid_graph_model.rcg_line_relational_graph import build_rcg_line_relational_graph
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge
 
-MAX_ISOLATED_NODE_LINES = 160
+MAX_ISOLATED_NODE_LINES = 185
 _TODO_PREFIX_RE = re.compile(r"^\s*todo\s*:", re.IGNORECASE)
 _BRANCH_NODES = (
     ast.If,
@@ -1144,7 +1144,9 @@ class M3BTodoDepthPyramid:
             )
         else:
             role_guidance = (
-                f"Emit ONLY the single target `{node.name}` (15-45 lines max; include only needed stdlib "
+                f"Emit ONLY the single target `{node.name}` (concise pure-stdlib Python <= 110 lines; you MAY use "
+                "small private nested helper functions inside `{node.name}` such as recursive-descent tiers when "
+                "implementing grammar precedence/parentheses/short-circuit evaluation; include only needed stdlib "
                 "typing imports, NEVER `from __future__ import ...`; implement full working logic directly "
                 "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` contracts for branches — NEVER leave bare `pass` "
                 "or `...` stub bodies, and NEVER re-define already-verified sub_nodes or co-node stubs!)."
@@ -1160,9 +1162,14 @@ class M3BTodoDepthPyramid:
         ]
         if not spec_ctx_items and extra_context_sections:
             spec_ctx_items = [str(s).strip() for s in extra_context_sections if str(s).strip()]
+        else:
+            for ex_s in extra_context_sections:
+                ex_clean = str(ex_s).strip()
+                if ex_clean and not any(ex_clean[:120] in cur_s for cur_s in spec_ctx_items):
+                    spec_ctx_items.append(ex_clean)
         spec_ctx_block = ""
         if spec_ctx_items:
-            spec_ctx_block = "amplified_spec_context:\n" + "\n".join(s[:1400] for s in spec_ctx_items[:2]) + "\n"
+            spec_ctx_block = "amplified_spec_context:\n" + "\n".join(s[:2400] for s in spec_ctx_items[:3]) + "\n"
         witness_block = ""
         if failure_witnesses:
             witness_block = "failure_witnesses_to_fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
@@ -1201,7 +1208,7 @@ class M3BTodoDepthPyramid:
                 ),
                 latent_ids=cond_ids,
                 prompt=step0_prompt,
-                max_tokens=1024,
+                max_tokens=1536,
                 latent_gains=latent_gains,
                 ast_grammar_mode=True,
                 required_symbols=[node.name],
@@ -1217,7 +1224,7 @@ class M3BTodoDepthPyramid:
                     ),
                     latent_ids=cond_ids,
                     prompt=step0_prompt,
-                    max_tokens=1024,
+                    max_tokens=1536,
                     latent_gains=latent_gains,
                     ast_grammar_mode=False,
                     required_symbols=[node.name],

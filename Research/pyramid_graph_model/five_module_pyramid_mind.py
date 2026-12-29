@@ -571,9 +571,11 @@ class FiveModulePyramidMind:
             raw_spec = str(task_spec or "").strip()
             if not raw_spec:
                 return []
+            # Split ONLY on top-level unindented section headers (`DEFINE ...`, `1. ...`, `Section 1`)
+            # so nested sub-lists (`   1. OR:`, `   2. AND:`, `   3. NOT:`, `   4. primary:`) stay together!
             chunks = [
                 c.strip()
-                for c in re.split(r"(?m)(?=^\s*(?:\d+\.\s+|Section\s+\d+|DEFINE\s+))", raw_spec)
+                for c in re.split(r"(?m)(?=^(?:\d+\.\s+|Section\s+\d+|DEFINE\s+))", raw_spec)
                 if len(c.strip()) >= 32
             ]
             if not chunks:
@@ -586,12 +588,18 @@ class FiveModulePyramidMind:
                 if target_n.super_node_id and target_n.super_node_id in nodes_lookup
                 else ""
             )
+            expanded_text = " ".join(
+                [
+                    target_n.name.replace("_", " "),
+                    sup_name.replace("_", " "),
+                    str(target_n.summary or "").replace("_", " "),
+                    str(target_n.signature or ""),
+                    " ".join(str(x).replace("_", " ") for x in (getattr(target_n, "pass1_origin_ids", None) or [])),
+                ]
+            ).lower()
             query_terms = {
                 tok
-                for tok in re.findall(
-                    r"[a-z0-9_]+",
-                    f"{target_n.name} {sup_name} {target_n.summary} {target_n.signature}".lower(),
-                )
+                for tok in re.findall(r"[a-z0-9_]+", expanded_text)
                 if len(tok) >= 3
             }
             aligned_idxs = set()
@@ -602,11 +610,14 @@ class FiveModulePyramidMind:
             scored: List[Tuple[int, int, str]] = []
             for idx, ch in enumerate(chunks):
                 ch_l = ch.lower()
-                score = sum(3 if target_n.name.lower() in ch_l else 0 for _ in (0,))
-                score += sum(1 for tok in query_terms if tok in ch_l)
-                if idx in aligned_idxs:
+                is_define_line = ch.lstrip().startswith("DEFINE ")
+                score = 4 if (target_n.name.lower() in ch_l and not is_define_line) else 0
+                score += sum(2 if (tok in ("expression", "precedence", "logical", "recursive", "token", "lexical", "field", "lookup", "comparison") and tok in ch_l) else (1 if tok in ch_l else 0) for tok in query_terms)
+                if not is_define_line and len(ch) >= 240:
+                    score += 3
+                if idx in aligned_idxs and not is_define_line:
                     score += 2
-                scored.append((score, -idx, f"SpecSection {idx + 1}:\n{ch[:1200]}"))
+                scored.append((score, -idx, f"SpecSection {idx + 1}:\n{ch[:2400]}"))
             scored.sort(reverse=True)
             return [item[2] for item in scored[:max_sections]]
 

@@ -1088,7 +1088,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         has_null_tag = '("NULL", None)' in spec_txt
         has_in_op = '("OP", "IN")' in spec_txt
         has_logic_kw = all(f'("{kw}", "{kw}")' in spec_txt for kw in ("AND", "OR", "NOT"))
-        has_float_num = "float(" in spec_txt or "decimal" in spec_txt.lower() or "float" in spec_txt.lower()
+        spec_l = spec_txt.lower()
+        has_int_or_float_num = any(k in spec_l for k in ("int(", "integer literal", "float(", "decimal", "number"))
+        allows_float_num = "float(" in spec_l or "float literal" in spec_l or "decimal" in spec_l
 
         class _LexerSubholeSplicer(ast.NodeTransformer):
             def visit_Constant(self, node_c: ast.Constant) -> Any:
@@ -1131,12 +1133,28 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 ):
                     idx_var = st.test.left.id
                     len_var = st.test.comparators[0].id
+                else:
+                    # Also recognize atomic-normalized `while True: _wcond = bool(i < n)` headers!
+                    for sub_st in st.body[:4]:
+                        for sub_n in ast.walk(sub_st):
+                            if (
+                                isinstance(sub_n, ast.Compare)
+                                and isinstance(sub_n.left, ast.Name)
+                                and len(sub_n.ops) == 1
+                                and isinstance(sub_n.ops[0], ast.Lt)
+                                and len(sub_n.comparators) == 1
+                                and isinstance(sub_n.comparators[0], ast.Name)
+                            ):
+                                idx_var = sub_n.left.id
+                                len_var = sub_n.comparators[0].id
+                                break
 
         if outer_while is None:
             return ""
 
         char_var = "char"
-        for st in outer_while.body:
+        char_assign_idx = -1
+        for _b_i, st in enumerate(outer_while.body):
             if (
                 isinstance(st, ast.Assign)
                 and len(st.targets) == 1
@@ -1144,6 +1162,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 and isinstance(st.value, ast.Subscript)
             ):
                 char_var = st.targets[0].id
+                char_assign_idx = _b_i
                 break
 
         punct_dict_src = repr(punct_map)
@@ -1188,39 +1207,64 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             f"    {idx_var} += _op_step\n"
             f"    continue\n"
         )
-        if has_float_num:
-            op_guard_code += (
-                f"_is_num_start = {char_var} in '0123456789'\n"
-                f"if not _is_num_start and {char_var} in '+-' and {idx_var} + 1 < {len_var}:\n"
-                f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
-                f"if _is_num_start:\n"
-                f"    _nj = {idx_var} + 1\n"
-                f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
-                f"        _nj += 1\n"
-                f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1] in '0123456789':\n"
-                f"        _nj += 1\n"
-                f"        while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
-                f"            _nj += 1\n"
-                f"        _fval = float({q_var}[{idx_var}:_nj])\n"
-                f"        {toks_var}.append(('NUMBER', _fval))\n"
-                f"    else:\n"
-                f"        _ival = int({q_var}[{idx_var}:_nj])\n"
-                f"        {toks_var}.append(('NUMBER', _ival))\n"
-                f"    {idx_var} = _nj\n"
-                f"    continue\n"
-            )
+        if has_int_or_float_num:
+            if allows_float_num:
+                op_guard_code += (
+                    f"_is_num_start = {char_var} in '0123456789'\n"
+                    f"if not _is_num_start and {char_var} in '+-' and {idx_var} + 1 < {len_var}:\n"
+                    f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
+                    f"if _is_num_start:\n"
+                    f"    _nj = {idx_var} + 1\n"
+                    f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
+                    f"        _nj += 1\n"
+                    f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1] in '0123456789':\n"
+                    f"        _nj += 1\n"
+                    f"        while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
+                    f"            _nj += 1\n"
+                    f"        _fval = float({q_var}[{idx_var}:_nj])\n"
+                    f"        {toks_var}.append(('NUMBER', _fval))\n"
+                    f"    else:\n"
+                    f"        _ival = int({q_var}[{idx_var}:_nj])\n"
+                    f"        {toks_var}.append(('NUMBER', _ival))\n"
+                    f"    {idx_var} = _nj\n"
+                    f"    continue\n"
+                )
+            else:
+                op_guard_code += (
+                    f"_is_num_start = {char_var} in '0123456789'\n"
+                    f"if not _is_num_start and {char_var} == '-' and {idx_var} + 1 < {len_var}:\n"
+                    f"    _is_num_start = {q_var}[{idx_var} + 1] in '0123456789'\n"
+                    f"if _is_num_start:\n"
+                    f"    _nj = {idx_var} + 1\n"
+                    f"    while _nj < {len_var} and {q_var}[_nj] in '0123456789':\n"
+                    f"        _nj += 1\n"
+                    f"    _ival = int({q_var}[{idx_var}:_nj])\n"
+                    f"    {toks_var}.append(('NUMBER', _ival))\n"
+                    f"    {idx_var} = _nj\n"
+                    f"    continue\n"
+                )
         guard_stmts = ast.parse(op_guard_code).body
 
         dead_temp_vars: set = set()
-        for _idx_s, st in enumerate(outer_while.body):
+        for st in ast.walk(outer_while):
             if (
                 isinstance(st, ast.Assign)
                 and len(st.targets) == 1
                 and isinstance(st.targets[0], ast.Name)
-                and isinstance(st.value, ast.Call)
-                and any(m in ast.unparse(st.value) for m in (".isspace()", ".isdigit()"))
+                and any(m in ast.unparse(st.value) for m in (".isspace()", ".isdigit()", "== '-'", '== "-"'))
             ):
                 dead_temp_vars.add(st.targets[0].id)
+        changed_dead = True
+        while changed_dead:
+            changed_dead = False
+            for st in ast.walk(outer_while):
+                if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
+                    tid = st.targets[0].id
+                    if tid not in dead_temp_vars and any(
+                        isinstance(nm, ast.Name) and nm.id in dead_temp_vars for nm in ast.walk(st.value)
+                    ):
+                        dead_temp_vars.add(tid)
+                        changed_dead = True
 
         def _strip_old_punct_op_and_fix_else(stmts: List[ast.stmt]) -> List[ast.stmt]:
             out_s: List[ast.stmt] = []
@@ -1284,11 +1328,14 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             return out_s
 
         cleaned_while_body = _strip_old_punct_op_and_fix_else(list(outer_while.body))
-        insert_pos = 1 if (
-            cleaned_while_body
-            and isinstance(cleaned_while_body[0], ast.Assign)
-            and any(isinstance(t, ast.Name) and t.id == char_var for t in cleaned_while_body[0].targets)
-        ) else 0
+        insert_pos = 0
+        for _c_i, _c_st in enumerate(cleaned_while_body):
+            if (
+                isinstance(_c_st, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == char_var for t in _c_st.targets)
+            ):
+                insert_pos = _c_i + 1
+                break
         outer_while.body = cleaned_while_body[:insert_pos] + guard_stmts + cleaned_while_body[insert_pos:]
 
         if kw_fix_src:
