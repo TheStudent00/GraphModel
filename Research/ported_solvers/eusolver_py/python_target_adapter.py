@@ -381,7 +381,12 @@ class PythonPBESpec(specifications.SpecInterface):
         self.ordered_points: List[Tuple[exprs.Value, ...]] = []
         for raw_in, raw_out in raw_examples:
             wrapped_vals = [
-                exprs.Value(_wrap_hashable(v), dt)
+                exprs.Value(
+                    _UnhashableBox(v)
+                    if (isinstance(dt, exprtypes.PythonObjectType) and type(v) in (bool, int, float))
+                    else _wrap_hashable(v),
+                    dt,
+                )
                 for v, dt in zip(raw_in, synth_fun.domain_types)
             ]
             pt = tuple(wrapped_vals)
