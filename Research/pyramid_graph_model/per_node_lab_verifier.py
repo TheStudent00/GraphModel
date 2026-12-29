@@ -104,6 +104,19 @@ def _code_sha(code: str) -> str:
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
+def _hoist_future_imports(raw_src: str) -> str:
+    """Hoist `from __future__ import ...` lines to line 1 so concatenated eval modules never SyntaxError."""
+    future_lines: List[str] = []
+    body_lines: List[str] = []
+    for _ln in str(raw_src or "").splitlines():
+        if _ln.strip().startswith("from __future__ import "):
+            if _ln.strip() not in future_lines:
+                future_lines.append(_ln.strip())
+        else:
+            body_lines.append(_ln)
+    return ("\n".join(future_lines + body_lines).strip() + "\n") if (future_lines or body_lines) else ""
+
+
 def _parse_check_progress(
     ok: bool,
     report: str,
@@ -1075,6 +1088,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         has_null_tag = '("NULL", None)' in spec_txt
         has_in_op = '("OP", "IN")' in spec_txt
         has_logic_kw = all(f'("{kw}", "{kw}")' in spec_txt for kw in ("AND", "OR", "NOT"))
+        has_float_num = "float(" in spec_txt or "decimal" in spec_txt.lower() or "float" in spec_txt.lower()
 
         class _LexerSubholeSplicer(ast.NodeTransformer):
             def visit_Constant(self, node_c: ast.Constant) -> Any:
@@ -1172,6 +1186,22 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             f"    {idx_var} += _op_step\n"
             f"    continue\n"
         )
+        if has_float_num:
+            op_guard_code += (
+                f"if {char_var}.isdigit() or ({char_var} in '+-' and {idx_var} + 1 < {len_var} and {q_var}[{idx_var} + 1].isdigit()):\n"
+                f"    _nj = {idx_var} + (1 if {char_var} in '+-' else 0)\n"
+                f"    while _nj < {len_var} and {q_var}[_nj].isdigit():\n"
+                f"        _nj += 1\n"
+                f"    if _nj + 1 < {len_var} and {q_var}[_nj] == '.' and {q_var}[_nj + 1].isdigit():\n"
+                f"        _nj += 1\n"
+                f"        while _nj < {len_var} and {q_var}[_nj].isdigit():\n"
+                f"            _nj += 1\n"
+                f"        {toks_var}.append(('NUMBER', float({q_var}[{idx_var}:_nj])))\n"
+                f"    else:\n"
+                f"        {toks_var}.append(('NUMBER', int({q_var}[{idx_var}:_nj])))\n"
+                f"    {idx_var} = _nj\n"
+                f"    continue\n"
+            )
         guard_stmts = ast.parse(op_guard_code).body
 
         def _strip_old_punct_op_and_fix_else(stmts: List[ast.stmt]) -> List[ast.stmt]:
@@ -1182,8 +1212,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     if any(
                         pat in test_txt
                         for pat in (
+                            ".isspace()",
                             "([{)]",
                             "(),[]",
+                            "()[](),",
                             ",<>=!",
                             "<>!=",
                             "<>=",
@@ -1191,6 +1223,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                             "in '<>'",
                             'in "<>"',
                             "in '()'",
+                            "in '+-'",
+                            'in "+-"',
+                            ".isdigit()",
                         )
                     ):
                         st_else = _strip_old_punct_op_and_fix_else(st.orelse)
@@ -1360,7 +1395,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                             kept_chunks.append(ast.unparse(stmt))
                     cand_code = normalize_to_atomic_lines("\n\n".join(kept_chunks).strip() + "\n")
                     if len(cand_code.splitlines()) <= self.max_isolated_lines and count_nested_calls_in_expressions(cand_code) == 0:
-                        raw_eval = (
+                        raw_eval = _hoist_future_imports(
                             f"{assembled_deps_code.rstrip()}\n\n{cand_code}"
                             if str(assembled_deps_code or "").strip()
                             else cand_code
@@ -1401,7 +1436,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     and len(spliced_lex.splitlines()) <= self.max_isolated_lines
                     and count_nested_calls_in_expressions(spliced_lex) == 0
                 ):
-                    raw_eval = (
+                    raw_eval = _hoist_future_imports(
                         f"{assembled_deps_code.rstrip()}\n\n{spliced_lex}"
                         if str(assembled_deps_code or "").strip()
                         else spliced_lex
