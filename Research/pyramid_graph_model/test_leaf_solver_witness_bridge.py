@@ -58,9 +58,21 @@ def test_01_structured_witness_roundtrip_and_m4_extraction() -> None:
     roundtripped = parse_structured_witness_report(report)
     assert len(roundtripped) == len(spec.seed_witnesses)
 
-    bool_eq = [w for w in roundtripped if w.args == (True, "==", True)][0]
-    int_eq = [w for w in roundtripped if w.args == (1, "==", 1)][0]
-    bool_int_mismatch = [w for w in roundtripped if w.args == (True, "==", 1)][0]
+    bool_eq = [
+        w
+        for w in roundtripped
+        if type(w.args[0]) is bool and w.args[0] is True and w.args[1] == "==" and type(w.args[2]) is bool and w.args[2] is True
+    ][0]
+    int_eq = [
+        w
+        for w in roundtripped
+        if type(w.args[0]) is int and w.args[0] == 1 and w.args[1] == "==" and type(w.args[2]) is int and w.args[2] == 1
+    ][0]
+    bool_int_mismatch = [
+        w
+        for w in roundtripped
+        if type(w.args[0]) is bool and w.args[0] is True and w.args[1] == "==" and type(w.args[2]) is int and w.args[2] == 1
+    ][0]
     assert type(bool_eq.args[0]) is bool and type(bool_eq.args[2]) is bool and bool_eq.expected is True
     assert type(int_eq.args[0]) is int and type(int_eq.args[2]) is int and int_eq.expected is True
     assert type(bool_int_mismatch.args[0]) is bool and type(bool_int_mismatch.args[2]) is int
