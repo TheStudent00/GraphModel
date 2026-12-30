@@ -1691,5 +1691,273 @@
       "syntax_error": ""
     },
     "elapsed_ms": 12603.25
+  },
+  "e9cf9f0f8d9de2175899d657cefa3e6061b267f72c1275232ee7db4de44f2521": {
+    "text": "```python\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> list[tuple[str, object]]:\n    # Placeholder for tokenize_query implementation\n    pass\n\nclass _EvaluateQueryComponent:\n    def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n        # Placeholder for validate_tokens implementation\n        pass\n\nclass EvaluateQueryComponent(_EvaluateQueryComponent):\n    def resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n        if not isinstance(record, dict):\n            raise QueryEvalError(\"invalid_record\")\n        \n        resolved_tokens = []\n        i = 0\n        while i < len(tokens):\n            token_type, token_value = tokens[i]\n            \n            if token_type == \"IDENT\":\n                try:\n                    value = self.resolve_identifier(token_value, record)\n                except KeyError as e:\n                    raise QueryEvalError(f\"missing_field:{e}\")\n                resolved_tokens.append((\"IDENT\", value))\n            elif token_type in (\"STRING\", \"NUMBER\", \"BOOL\", \"NULL\"):\n                resolved_tokens.append((token_type, token_value))\n            elif token_type == \"LPAREN\":\n                # Handle nested expressions\n                pass\n            elif token_type == \"RPAREN\":\n                # Handle closing parenthesis\n                pass\n            elif token_type == \"LBRACKET\":\n                # Handle list literals\n                pass\n            elif token_type == \"RBRACKET\":\n                # Handle closing bracket\n                pass\n            elif token_type == \"COMMA\":\n                # Handle comma\n                pass\n            elif token_type == \"OP\":\n                # Handle comparison operators\n                pass\n            else:\n                raise QuerySyntaxError(\"unknown_token\")\n            \n            i += 1\n        \n        return resolved_tokens\n\n    def resolve_identifier(self, identifier: str, record: dict) -> object:\n        keys = identifier.split(\".\")\n        value = record\n        for key in keys:\n            if key not in value:\n                raise KeyError(key)\n            value = value[key]\n        return value\n```",
+    "latent_ids_used": [
+      "latent://L_00556",
+      "latent://L_00523",
+      "latent://L_00525",
+      "latent://L_00526",
+      "latent://L_00527",
+      "latent://L_00528",
+      "latent://L_00530",
+      "latent://L_00539",
+      "latent://L_00350",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00556": 1.25,
+      "latent://L_00523": 1.484424,
+      "latent://L_00525": 1.089892,
+      "latent://L_00526": 1.130984,
+      "latent://L_00527": 1.112249,
+      "latent://L_00528": 3.383658,
+      "latent://L_00530": 3.066998,
+      "latent://L_00539": 2.450394,
+      "latent://L_00350": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        142,
+        1.218957
+      ],
+      [
+        142,
+        262,
+        0.395027
+      ],
+      [
+        262,
+        382,
+        0.086079
+      ],
+      [
+        382,
+        502,
+        0.123088
+      ],
+      [
+        502,
+        622,
+        0.106384
+      ],
+      [
+        622,
+        1147,
+        1.218957
+      ],
+      [
+        1147,
+        1267,
+        1.218957
+      ],
+      [
+        1267,
+        1387,
+        1.120699
+      ],
+      [
+        1387,
+        1690,
+        0.223144
+      ],
+      [
+        1690,
+        1903,
+        0.223144
+      ],
+      [
+        1903,
+        2023,
+        0.896249
+      ],
+      [
+        2023,
+        2147,
+        0.223144
+      ],
+      [
+        2147,
+        2380,
+        0.182322
+      ],
+      [
+        2380,
+        2664,
+        0.182322
+      ],
+      [
+        2664,
+        2954,
+        0.182322
+      ],
+      [
+        2954,
+        3217,
+        0.182322
+      ],
+      [
+        3217,
+        3490,
+        0.182322
+      ],
+      [
+        3490,
+        3586,
+        0.0
+      ],
+      [
+        3586,
+        3664,
+        0.182322
+      ],
+      [
+        3664,
+        3767,
+        0.0
+      ],
+      [
+        3767,
+        3874,
+        0.0
+      ],
+      [
+        3874,
+        3977,
+        0.0
+      ],
+      [
+        3977,
+        4086,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 32279.45
+  },
+  "857de9ed65e449f1a6d60de6dcee72d449e6bf7563a8943440987546422e538d": {
+    "text": "```yaml\nroot_cause: \"Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)\"\nco_node_contract_alignment: \n  - parse_query\n  - validate_tokens\n  - evaluate_expression\n  - QueryEvalError\nimplicated_nodes: \n  - resolve_operands\n  - resolve_identifier\n  - tokenize_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00558",
+      "latent://L_00350",
+      "latent://L_00348",
+      "latent://L_00349"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00558": 1.0,
+      "latent://L_00350": 1.414103,
+      "latent://L_00348": 1.414103,
+      "latent://L_00349": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3660,
+        0.346495
+      ],
+      [
+        3660,
+        3819,
+        0.0
+      ],
+      [
+        3819,
+        3896,
+        0.346495
+      ],
+      [
+        3896,
+        3973,
+        0.642355
+      ],
+      [
+        3973,
+        4053,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 6902.68
   }
 }
