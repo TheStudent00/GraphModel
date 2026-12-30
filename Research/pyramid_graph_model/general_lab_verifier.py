@@ -1,0 +1,981 @@
+"""Task-agnostic three-stage behavioral verifier for M4 Laboratory.
+
+Stage 1 (`run_structural_contract_gate`): AST gate verifying symbol definitions,
+exception class declarations, non-stub function bodies, and positional arity.
+Stage 2 (`GeneralLabVerifier.synthesize_behavioral_tests`): Spec- and contract-driven
+synthesis of `IO_CASES` and `test_*` suites (or deterministic `worked_examples` lowering).
+Stage 3 (`GeneralLabVerifier.execute_behavioral_suite`): Isolated subprocess execution
+capturing per-case failures, tracebacks, and structured `LeafWitness` tables for M4.
+
+Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-node`.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import inspect
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
+_DEPS_DIR = Path(
+    os.environ.get(
+        "GRAPHMODEL_DEPS_DIR",
+        str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs"),
+    )
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from Research.pyramid_graph_model.leaf_solver_witness_bridge import (  # noqa: E402
+    LeafWitness,
+    decode_exception_sentinel,
+    format_structured_witness_report,
+)
+
+
+@dataclass
+class TestCaseFailure:
+    """Detailed failure record for a single `IO_CASES` entry or `test_*` function."""
+
+    test_name: str
+    target_symbol: str
+    error_type: str
+    message: str
+    traceback: str = ""
+    args: List[Any] = field(default_factory=list)
+    kwargs: Dict[str, Any] = field(default_factory=dict)
+    expected: Any = None
+    expected_exc: Optional[str] = None
+    observed: Any = None
+    observed_exc: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize failure record into a JSON-friendly dictionary."""
+        return asdict(self)
+
+
+@dataclass
+class BehavioralVerificationResult:
+    """Structured outcome across structural gate, test synthesis, and suite execution."""
+
+    passed: bool
+    stage_reached: str
+    passed_tests: int = 0
+    total_tests: int = 0
+    structural_ok: bool = True
+    structural_errors: List[str] = field(default_factory=list)
+    failures: List[TestCaseFailure] = field(default_factory=list)
+    extracted_witnesses: List[LeafWitness] = field(default_factory=list)
+    witness_report_block: str = ""
+    synthesized_test_code: str = ""
+    raw_stdout: str = ""
+    raw_stderr: str = ""
+    report: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize verification result into a JSON-friendly dictionary."""
+        out = asdict(self)
+        out["extracted_witnesses"] = [w.to_witness_dict() for w in self.extracted_witnesses]
+        return out
+
+
+def _spec_attr(spec: Any, key: str, default: Any = None) -> Any:
+    if isinstance(spec, dict):
+        return spec.get(key, default)
+    return getattr(spec, key, default)
+
+
+def _is_stub_stmt(stmt: ast.stmt) -> bool:
+    if isinstance(stmt, ast.Pass):
+        return True
+    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+        val = stmt.value.value
+        if isinstance(val, str) or val is Ellipsis:
+            return True
+    if isinstance(stmt, ast.Return):
+        if stmt.value is None:
+            return True
+        if isinstance(stmt.value, ast.Constant) and stmt.value.value is None:
+            return True
+        if isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Name):
+            if stmt.value.func.id.startswith("placeholder_"):
+                return True
+    if isinstance(stmt, ast.Raise):
+        exc = stmt.exc
+        if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
+            return True
+        if isinstance(exc, ast.Call) and isinstance(exc.func, ast.Name) and exc.func.id == "NotImplementedError":
+            return True
+    return False
+
+
+def _parse_declared_arity(node_name: str, sig_str: str, inputs: Any) -> Tuple[Optional[int], Optional[int], bool]:
+    d_min: Optional[int] = None
+    d_max: Optional[int] = None
+    has_varargs = False
+    sig_txt = str(sig_str or "").strip()
+    if sig_txt:
+        cand = sig_txt
+        if not cand.startswith(("def ", "async def ")):
+            cand = f"def {node_name}{cand if cand.startswith('(') else f'({cand})'}:"
+        if not cand.rstrip().endswith(":"):
+            cand = cand.rstrip() + ":"
+        try:
+            sig_ast = ast.parse(f"{cand}\n    pass")
+            fn_def = next(
+                (n for n in sig_ast.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))),
+                None,
+            )
+            if fn_def is not None:
+                if fn_def.args.vararg is not None or fn_def.args.kwarg is not None:
+                    has_varargs = True
+                else:
+                    pos_count = len(fn_def.args.posonlyargs) + len(fn_def.args.args)
+                    d_max = pos_count
+                    d_min = max(0, pos_count - len(fn_def.args.defaults))
+        except SyntaxError:
+            pass
+    if d_max is None and not has_varargs and isinstance(inputs, (list, tuple)) and len(inputs) > 0:
+        has_var = any(
+            (isinstance(x, dict) and str(x.get("name", "")).startswith("*"))
+            or (isinstance(x, str) and x.strip().startswith("*"))
+            for x in inputs
+        )
+        if not has_var:
+            d_min = len(inputs)
+            d_max = len(inputs)
+    return d_min, d_max, has_varargs
+
+
+def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any]) -> Tuple[bool, List[str]]:
+    """Stage 1: AST gate checking symbol existence, non-stub bodies, exception classes, and arity."""
+    src = str(candidate_code or "")
+    try:
+        tree = ast.parse(src)
+    except SyntaxError as exc:
+        return False, [f"SyntaxError: {exc}"]
+
+    top_defs: Dict[str, ast.AST] = {}
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            top_defs[stmt.name] = stmt
+        elif isinstance(stmt, ast.Assign):
+            for tgt in stmt.targets:
+                if isinstance(tgt, ast.Name):
+                    top_defs[tgt.id] = stmt
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+            top_defs[stmt.target.id] = stmt
+
+    errors: List[str] = []
+    for spec in node_specs:
+        sym = str(_spec_attr(spec, "name", "") or "").strip()
+        if not sym:
+            continue
+        kind = str(_spec_attr(spec, "kind", "") or "").strip().lower()
+        is_exc = kind == "exception" or sym.endswith(("Error", "Exception"))
+        defn = top_defs.get(sym)
+        if defn is None:
+            errors.append(f"Missing top-level symbol `{sym}`")
+            continue
+        if is_exc:
+            if not isinstance(defn, ast.ClassDef):
+                errors.append(f"Exception symbol `{sym}` must be defined as a class")
+            continue
+
+        if isinstance(defn, (ast.Assign, ast.AnnAssign)):
+            val = defn.value
+            if not isinstance(val, ast.Lambda):
+                errors.append(f"Symbol `{sym}` must be a function definition, not a plain assignment")
+            continue
+        if isinstance(defn, ast.ClassDef):
+            continue
+        if isinstance(defn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not defn.body or all(_is_stub_stmt(st) for st in defn.body):
+                errors.append(f"Function `{sym}` is an unimplemented stub")
+                continue
+            sig_str = _spec_attr(spec, "signature", "") or _spec_attr(spec, "contract_signature", "") or ""
+            inputs = _spec_attr(spec, "inputs", None)
+            d_min, d_max, sig_var = _parse_declared_arity(sym, str(sig_str), inputs)
+            if not sig_var and d_max is not None and d_min is not None:
+                c_var = defn.args.vararg is not None or defn.args.kwarg is not None
+                if not c_var:
+                    pos_count = len(defn.args.posonlyargs) + len(defn.args.args)
+                    c_max = pos_count
+                    c_min = max(0, pos_count - len(defn.args.defaults))
+                    if not (c_min <= d_min and d_max <= c_max):
+                        errors.append(
+                            f"Function `{sym}` arity mismatch: expected {d_min}..{d_max} positional args, got {c_min}..{c_max}"
+                        )
+
+    return len(errors) == 0, errors
+
+
+def _extract_fenced_python(raw_text: str) -> str:
+    txt = str(raw_text or "").strip()
+    if not txt:
+        return ""
+    blocks = re.findall(r"```python\s*\n(.*?)```", txt, flags=re.DOTALL | re.IGNORECASE)
+    if blocks:
+        return "\n\n".join(b.strip() for b in blocks if b.strip()).strip()
+    any_blocks = re.findall(r"```([a-zA-Z0-9_-]*)\s*\n(.*?)```", txt, flags=re.DOTALL)
+    if any_blocks:
+        py_blocks = [body.strip() for lang, body in any_blocks if lang.strip().lower() in ("", "py", "python")]
+        if not py_blocks:
+            return ""
+        return "\n\n".join(py_blocks).strip()
+    return txt
+
+
+def _clean_synthesized_test_code(raw_code: str) -> str:
+    kept: List[str] = []
+    for ln in str(raw_code or "").splitlines():
+        s = ln.strip()
+        if re.match(r"^(from\s+(candidate|solution|target|module)\s+import\s+|import\s+(candidate|solution|target)\b)", s):
+            continue
+        kept.append(ln)
+    return "\n".join(kept).strip()
+
+
+def _is_valid_test_suite_ast(test_code: str) -> bool:
+    if not str(test_code or "").strip():
+        return False
+    try:
+        tree = ast.parse(test_code)
+    except SyntaxError:
+        return False
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name.startswith("test_"):
+            return True
+        if isinstance(stmt, ast.Assign):
+            for tgt in stmt.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "IO_CASES":
+                    if isinstance(stmt.value, (ast.List, ast.Tuple)) and len(stmt.value.elts) > 0:
+                        return True
+    return False
+
+
+def _worked_examples_to_io_cases(target_name: str, worked_examples: Sequence[Dict[str, Any]]) -> str:
+    cases: List[Dict[str, Any]] = []
+    for ex in worked_examples:
+        if not isinstance(ex, dict):
+            continue
+        fn_name = str(ex.get("fn") or ex.get("fn_name") or target_name)
+        if "args" in ex:
+            args = list(ex.get("args") or ())
+            kwargs = dict(ex.get("kwargs") or {})
+        elif isinstance(ex.get("inputs"), dict):
+            args = list(ex["inputs"].values())
+            kwargs = {}
+        elif isinstance(ex.get("inputs"), (list, tuple)):
+            args = list(ex["inputs"])
+            kwargs = {}
+        else:
+            continue
+        entry: Dict[str, Any] = {"fn": fn_name, "args": args, "kwargs": kwargs}
+        if ex.get("expected_exc"):
+            entry["expected_exc"] = str(ex["expected_exc"])
+        elif isinstance(ex.get("output"), dict) and ex["output"].get("__type__") == "exception":
+            entry["expected_exc"] = str(ex["output"].get("exc_type") or "Exception")
+        else:
+            out_val = ex["expected"] if "expected" in ex else ex.get("output")
+            sent = decode_exception_sentinel(out_val)
+            if sent is not None:
+                entry["expected_exc"] = sent[0]
+            else:
+                entry["expected"] = out_val
+        cases.append(entry)
+    if not cases:
+        return ""
+    code = f"IO_CASES = {repr(cases)}\n"
+    try:
+        ast.parse(code)
+        return code
+    except SyntaxError:
+        return ""
+
+
+def _extract_param_names_from_code(candidate_code: str, fn_name: str) -> Tuple[str, ...]:
+    try:
+        tree = ast.parse(str(candidate_code or ""))
+    except SyntaxError:
+        return ()
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == fn_name:
+            return tuple(a.arg for a in stmt.args.posonlyargs + stmt.args.args)
+    return ()
+
+
+def _make_runner_script(candidate_code: str, test_code: str, target_symbols: Sequence[str]) -> str:
+    payload = {
+        "candidate_code": str(candidate_code or ""),
+        "test_code": str(test_code or ""),
+        "target_symbols": [str(s) for s in target_symbols if str(s)],
+    }
+    return f"""import ast, inspect, json, math, traceback
+from types import SimpleNamespace
+
+PAYLOAD = json.loads({json.dumps(json.dumps(payload))})
+CAND_CODE = PAYLOAD["candidate_code"]
+TEST_CODE = PAYLOAD["test_code"]
+TARGET_SYMS = PAYLOAD["target_symbols"]
+PRIMARY_SYM = TARGET_SYMS[0] if TARGET_SYMS else ""
+
+def _strict_eq(a, b, tol=1e-6):
+    if type(a) is bool or type(b) is bool:
+        return type(a) is type(b) and a == b
+    if isinstance(a, float) or isinstance(b, float):
+        if not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
+            return False
+        if math.isnan(float(a)) and math.isnan(float(b)):
+            return True
+        if math.isinf(float(a)) or math.isinf(float(b)):
+            return float(a) == float(b)
+        return abs(float(a) - float(b)) <= tol
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(_strict_eq(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_strict_eq(a[k], b[k], tol) for k in a)
+    return bool(a == b)
+
+def _enc(val):
+    if val is None or isinstance(val, str):
+        return val
+    if type(val) is bool:
+        return {{"__t__": "bool", "v": val}}
+    if type(val) is int:
+        return {{"__t__": "int", "v": val}}
+    if isinstance(val, float):
+        if math.isnan(val) or math.isinf(val):
+            return {{"__t__": "float_str", "v": repr(val)}}
+        return {{"__t__": "float", "v": val}}
+    if isinstance(val, tuple):
+        return {{"__t__": "tuple", "items": [_enc(x) for x in val]}}
+    if isinstance(val, list):
+        return [_enc(x) for x in val]
+    if isinstance(val, dict):
+        return {{"__t__": "dict", "entries": [[_enc(k), _enc(v)] for k, v in val.items()]}}
+    return {{"__t__": "repr", "v": repr(val)}}
+
+def _emit(out):
+    print("GENERAL_LAB_JSON:" + json.dumps(out))
+
+ns = {{"__name__": "candidate_module"}}
+try:
+    exec(compile(CAND_CODE, "<candidate>", "exec"), ns)
+except Exception as exc:
+    _emit({{
+        "passed": False, "stage_reached": "candidate_exec", "passed_tests": 0, "total_tests": 1,
+        "failures": [{{"test_name": "candidate_import", "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}}],
+        "io_witness_rows": [],
+    }})
+    raise SystemExit(0)
+
+sym_failures = []
+for sym in TARGET_SYMS:
+    if sym not in ns:
+        sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "MissingSymbolError", "message": f"Missing symbol {{sym}}", "traceback": ""}})
+        continue
+    obj = ns[sym]
+    if sym.endswith(("Error", "Exception")):
+        if not (isinstance(obj, type) and issubclass(obj, BaseException)):
+            sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "TypeError", "message": f"{{sym}} must subclass BaseException", "traceback": ""}})
+    elif not callable(obj):
+        sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "TypeError", "message": f"{{sym}} is not callable", "traceback": ""}})
+
+if sym_failures:
+    _emit({{
+        "passed": False, "stage_reached": "symbol_check", "passed_tests": 0, "total_tests": len(sym_failures),
+        "failures": sym_failures, "io_witness_rows": [],
+    }})
+    raise SystemExit(0)
+
+test_ns = dict(ns)
+test_ns["__name__"] = "test_suite"
+try:
+    test_tree = ast.parse(TEST_CODE)
+    exec(compile(TEST_CODE, "<lab_tests>", "exec"), test_ns)
+except Exception as exc:
+    _emit({{
+        "passed": False, "stage_reached": "test_exec", "passed_tests": 0, "total_tests": 1,
+        "failures": [{{"test_name": "test_suite_exec", "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}}],
+        "io_witness_rows": [],
+    }})
+    raise SystemExit(0)
+
+passed_tests = 0
+total_tests = 0
+failures = []
+io_witness_rows = []
+seen_w = set()
+
+for idx, case in enumerate(test_ns.get("IO_CASES") or []):
+    if not isinstance(case, dict):
+        continue
+    total_tests += 1
+    fn_name = str(case.get("fn") or PRIMARY_SYM)
+    args = list(case.get("args") or ())
+    kwargs = dict(case.get("kwargs") or {{}})
+    exp_exc = case.get("expected_exc")
+    exp_val = case.get("expected")
+    tname = f"IO_CASES[{{idx}}]:{{fn_name}}"
+    fn = ns.get(fn_name)
+    if not callable(fn):
+        failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
+        continue
+    obs_val = None
+    obs_exc = None
+    tb_txt = ""
+    case_ok = False
+    try:
+        obs_val = fn(*args, **kwargs)
+        if exp_exc:
+            msg = f"Expected exception {{exp_exc}}, got {{obs_val!r}}"
+            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "ExpectedExceptionMissing", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected_exc": exp_exc, "observed": _enc(obs_val)}})
+        elif _strict_eq(obs_val, exp_val):
+            case_ok = True
+            passed_tests += 1
+        else:
+            msg = f"Expected {{exp_val!r}}, observed {{obs_val!r}}"
+            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "AssertionError", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "observed": _enc(obs_val)}})
+    except Exception as exc:
+        obs_exc = type(exc).__name__
+        tb_txt = traceback.format_exc()
+        if exp_exc and (obs_exc == exp_exc or any(b.__name__ == exp_exc for b in type(exc).__mro__)):
+            case_ok = True
+            passed_tests += 1
+        else:
+            msg = f"Expected {{('exception ' + str(exp_exc)) if exp_exc else repr(exp_val)}}, got {{obs_exc}}: {{exc}}"
+            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": obs_exc, "message": msg, "traceback": tb_txt, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed_exc": obs_exc}})
+    w_key = (fn_name, repr(args), repr(kwargs))
+    if w_key not in seen_w:
+        seen_w.add(w_key)
+        io_witness_rows.append({{"fn_name": fn_name, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed": _enc(obs_val), "observed_exc": obs_exc, "passed": case_ok, "origin": "general_lab_io"}})
+
+defined_test_fns = [
+    st.name for st in test_tree.body
+    if isinstance(st, ast.FunctionDef) and st.name.startswith("test_")
+]
+for tname in defined_test_fns:
+    tfn = test_ns.get(tname)
+    if not callable(tfn):
+        continue
+    total_tests += 1
+    try:
+        sig = inspect.signature(tfn)
+        req_pos = [p for p in sig.parameters.values() if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)]
+        if len(req_pos) == 1:
+            tfn(SimpleNamespace(**ns))
+        else:
+            tfn()
+        passed_tests += 1
+    except Exception as exc:
+        failures.append({{"test_name": tname, "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}})
+
+for st in test_tree.body:
+    if not (isinstance(st, ast.FunctionDef) and st.name.startswith("test_")):
+        continue
+    for sub in ast.walk(st):
+        if isinstance(sub, ast.Assert) and isinstance(sub.test, ast.Compare) and len(sub.test.ops) == 1 and len(sub.test.comparators) == 1:
+            op = sub.test.ops[0]
+            if not isinstance(op, (ast.Eq, ast.Is)):
+                continue
+            call = sub.test.left
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in ns and not call.keywords):
+                continue
+            try:
+                lit_args = [ast.literal_eval(a) for a in call.args]
+                lit_exp = ast.literal_eval(sub.test.comparators[0])
+            except Exception:
+                continue
+            w_key = (call.func.id, repr(lit_args), repr({{}}))
+            if w_key in seen_w:
+                continue
+            seen_w.add(w_key)
+            obs_v = None
+            obs_e = None
+            ok_w = False
+            try:
+                obs_v = ns[call.func.id](*lit_args)
+                ok_w = _strict_eq(obs_v, lit_exp)
+            except Exception as exc:
+                obs_e = type(exc).__name__
+            io_witness_rows.append({{"fn_name": call.func.id, "args": _enc(lit_args), "kwargs": {{}}, "expected": _enc(lit_exp), "expected_exc": None, "observed": _enc(obs_v), "observed_exc": obs_e, "passed": ok_w, "origin": "general_lab_assert"}})
+
+_emit({{
+    "passed": total_tests > 0 and len(failures) == 0,
+    "stage_reached": "behavioral_suite",
+    "passed_tests": passed_tests,
+    "total_tests": total_tests,
+    "failures": failures,
+    "io_witness_rows": io_witness_rows,
+}})
+"""
+
+
+def _decode_runner_val(raw: Any) -> Any:
+    if raw is None or isinstance(raw, (bool, int, float, str)):
+        return raw
+    if isinstance(raw, list):
+        return [_decode_runner_val(x) for x in raw]
+    if isinstance(raw, dict):
+        tag = raw.get("__t__")
+        if tag == "bool":
+            return bool(raw["v"])
+        if tag == "int":
+            return int(raw["v"])
+        if tag == "float":
+            return float(raw["v"])
+        if tag == "float_str":
+            return float(raw["v"])
+        if tag == "tuple":
+            return tuple(_decode_runner_val(x) for x in raw["items"])
+        if tag == "dict":
+            return {_decode_runner_val(k): _decode_runner_val(v) for k, v in raw["entries"]}
+        if tag == "repr":
+            return str(raw["v"])
+        return {k: _decode_runner_val(v) for k, v in raw.items()}
+    return raw
+
+
+class GeneralLabVerifier:
+    """Task-agnostic three-stage behavioral test synthesizer and isolated executor."""
+
+    def __init__(self, *, timeout_s: float = 15.0, max_synthesis_retries: int = 1) -> None:
+        self.timeout_s = float(timeout_s)
+        self.max_synthesis_retries = max(0, int(max_synthesis_retries))
+        self._test_cache: Dict[str, str] = {}
+
+    def _build_cache_key(
+        self,
+        task_spec: str,
+        target_node: Any,
+        co_node_specs: Sequence[Any],
+        worked_examples: Optional[Sequence[Dict[str, Any]]],
+    ) -> str:
+        spec_hash = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()[:16]
+        t_name = str(_spec_attr(target_node, "name", "") or "")
+        t_sig = str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or "")
+        co_names = tuple(str(_spec_attr(c, "name", "") or "") for c in co_node_specs if str(_spec_attr(c, "name", "") or ""))
+        wx_hash = hashlib.sha256(json.dumps(list(worked_examples or ()), sort_keys=True, default=repr).encode("utf-8")).hexdigest()[:12]
+        return f"{spec_hash}::{t_name}::{t_sig}::{','.join(co_names)}::{wx_hash}"
+
+    def _build_synthesis_prompt(
+        self,
+        task_spec: str,
+        target_node: Any,
+        co_node_specs: Sequence[Any],
+    ) -> Tuple[str, str]:
+        system = (
+            "You are the M4 Laboratory behavioral test synthesizer. "
+            "Write concise, self-contained Python tests in a ```python ... ``` block. "
+            "Define `IO_CASES` (list of dicts with `fn`, `args`, `kwargs`, and `expected` or `expected_exc`) "
+            "covering normal inputs, boundary cases, and error conditions, AND zero-argument `test_*()` functions "
+            "covering multi-step and producer->consumer co-node integration assertions. "
+            "Candidate symbols are already preloaded in globals; do NOT import `candidate` or `solution`."
+        )
+        t_info = {
+            "name": _spec_attr(target_node, "name", ""),
+            "kind": _spec_attr(target_node, "kind", ""),
+            "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
+            "inputs": _spec_attr(target_node, "inputs", []),
+            "outputs": _spec_attr(target_node, "outputs", []),
+            "dependencies": _spec_attr(target_node, "dependencies", []),
+            "co_node_contracts": _spec_attr(target_node, "co_node_contracts", {}),
+            "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
+        }
+        co_info = [
+            {
+                "name": _spec_attr(c, "name", ""),
+                "kind": _spec_attr(c, "kind", ""),
+                "signature": _spec_attr(c, "signature", "") or _spec_attr(c, "contract_signature", ""),
+                "summary": _spec_attr(c, "summary", "") or _spec_attr(c, "definition", ""),
+            }
+            for c in co_node_specs
+            if str(_spec_attr(c, "name", "") or "")
+        ]
+        prompt = (
+            f"TASK SPECIFICATION:\n{str(task_spec or '').strip()}\n\n"
+            f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
+            f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
+            "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+        )
+        return system, prompt
+
+    def _resolve_latent_ids(self, backend: Any, grounding_latent_ids: Sequence[str], seed_text: str) -> List[str]:
+        lids = [str(x) for x in grounding_latent_ids if str(x)]
+        if lids:
+            return lids
+        handles = getattr(backend, "local_handles", None)
+        if isinstance(handles, dict) and handles:
+            return list(handles.keys())[:4]
+        enc_fn = getattr(backend, "encode_batch", None)
+        if callable(enc_fn):
+            try:
+                encoded = enc_fn([{"text": seed_text[:400] or "behavioral_test_spec", "role": "m4_test_synthesis"}])
+                out_ids = [str(getattr(h, "latent_id", h)) for h in encoded]
+                if out_ids:
+                    return out_ids
+            except Exception:
+                pass
+        return ["m4_lab_test_spec"]
+
+    def synthesize_behavioral_tests(
+        self,
+        task_spec: str,
+        target_node: Any,
+        *,
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        force_regenerate: bool = False,
+    ) -> str:
+        """Synthesize behavioral `IO_CASES` + `test_*` code via backend or `worked_examples`."""
+        cache_key = self._build_cache_key(task_spec, target_node, co_node_specs, worked_examples)
+        if not force_regenerate and cache_key in self._test_cache:
+            return self._test_cache[cache_key]
+
+        target_name = str(_spec_attr(target_node, "name", "") or "").strip()
+        synthesized = ""
+        if backend is not None and callable(getattr(backend, "generate", None)):
+            system, prompt = self._build_synthesis_prompt(task_spec, target_node, co_node_specs)
+            lids = self._resolve_latent_ids(backend, grounding_latent_ids, f"{target_name}: {task_spec}")
+            for attempt in range(self.max_synthesis_retries + 1):
+                cur_prompt = prompt if attempt == 0 else (
+                    f"{prompt}\n\nRetry: ensure valid Python defining non-empty `IO_CASES` or `def test_*():`."
+                )
+                try:
+                    raw = backend.generate(system=system, latent_ids=lids, prompt=cur_prompt, max_tokens=1600, temperature=0.0)
+                except TypeError:
+                    raw = backend.generate(system, lids, cur_prompt)
+                txt = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
+                cand = _clean_synthesized_test_code(_extract_fenced_python(txt))
+                if _is_valid_test_suite_ast(cand):
+                    synthesized = cand
+                    break
+
+        if not synthesized and worked_examples:
+            synthesized = _worked_examples_to_io_cases(target_name, worked_examples)
+
+        if synthesized:
+            self._test_cache[cache_key] = synthesized
+        return synthesized
+
+    def execute_behavioral_suite(
+        self,
+        candidate_code: str,
+        test_code: str,
+        target_symbols: Sequence[str],
+        *,
+        run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        timeout_s: Optional[float] = None,
+    ) -> BehavioralVerificationResult:
+        """Execute `test_code` against `candidate_code` in isolation and extract structured witnesses."""
+        eff_timeout = float(self.timeout_s if timeout_s is None else timeout_s)
+        syms = [str(s) for s in target_symbols if str(s)]
+        primary_sym = syms[0] if syms else "module"
+        runner_script = _make_runner_script(candidate_code, test_code, syms)
+        job_name = f"general-lab-{primary_sym}"
+
+        if run_probe_fn is not None:
+            rc, raw_out, raw_err = run_probe_fn(runner_script, job_name)
+        else:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                script_path = Path(tmpdir) / "run_lab_suite.py"
+                script_path.write_text(runner_script, encoding="utf-8")
+                try:
+                    proc = subprocess.run(
+                        [sys.executable, "-I", "-B", str(script_path)],
+                        capture_output=True,
+                        text=True,
+                        timeout=eff_timeout,
+                    )
+                    rc, raw_out, raw_err = proc.returncode, proc.stdout, proc.stderr
+                except subprocess.TimeoutExpired as exc:
+                    return BehavioralVerificationResult(
+                        passed=False,
+                        stage_reached="timeout",
+                        total_tests=1,
+                        failures=[
+                            TestCaseFailure(
+                                test_name="suite_timeout",
+                                target_symbol=primary_sym,
+                                error_type="TimeoutExpired",
+                                message=f"Behavioral test suite timed out after {eff_timeout:.1f}s",
+                            )
+                        ],
+                        synthesized_test_code=test_code,
+                        raw_stdout=str(exc.stdout or ""),
+                        raw_stderr=str(exc.stderr or ""),
+                        report=f"0/1 PASS: TimeoutExpired after {eff_timeout:.1f}s",
+                    )
+
+        payload: Optional[Dict[str, Any]] = None
+        for ln in reversed(f"{raw_out}\n{raw_err}".splitlines()):
+            if "GENERAL_LAB_JSON:" in ln:
+                try:
+                    payload = json.loads(ln.split("GENERAL_LAB_JSON:", 1)[1].strip())
+                    break
+                except Exception:
+                    pass
+
+        if payload is None:
+            err_tail = f"{raw_out}\n{raw_err}".strip()[-400:]
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="runner_crash",
+                total_tests=1,
+                failures=[
+                    TestCaseFailure(
+                        test_name="runner_crash",
+                        target_symbol=primary_sym,
+                        error_type="RunnerError",
+                        message=f"Runner exited rc={rc} without GENERAL_LAB_JSON",
+                        traceback=err_tail,
+                    )
+                ],
+                synthesized_test_code=test_code,
+                raw_stdout=raw_out,
+                raw_stderr=raw_err,
+                report=f"0/1 PASS: Runner exited rc={rc}: {err_tail}",
+            )
+
+        failures = [
+            TestCaseFailure(
+                test_name=str(f.get("test_name") or ""),
+                target_symbol=str(f.get("target_symbol") or primary_sym),
+                error_type=str(f.get("error_type") or "AssertionError"),
+                message=str(f.get("message") or ""),
+                traceback=str(f.get("traceback") or ""),
+                args=list(_decode_runner_val(f.get("args") or [])),
+                kwargs=dict(_decode_runner_val(f.get("kwargs") or {})),
+                expected=_decode_runner_val(f.get("expected")),
+                expected_exc=f.get("expected_exc"),
+                observed=_decode_runner_val(f.get("observed")),
+                observed_exc=f.get("observed_exc"),
+            )
+            for f in (payload.get("failures") or [])
+        ]
+
+        param_cache: Dict[str, Tuple[str, ...]] = {}
+        witnesses: List[LeafWitness] = []
+        for row in payload.get("io_witness_rows") or []:
+            fn_nm = str(row.get("fn_name") or primary_sym)
+            if fn_nm not in param_cache:
+                param_cache[fn_nm] = _extract_param_names_from_code(candidate_code, fn_nm)
+            w_args = tuple(_decode_runner_val(row.get("args") or []))
+            pnames = param_cache[fn_nm] or tuple(f"arg_{i}" for i in range(len(w_args)))
+            witnesses.append(
+                LeafWitness(
+                    fn_name=fn_nm,
+                    param_names=pnames,
+                    args=w_args,
+                    kwargs=dict(_decode_runner_val(row.get("kwargs") or {})),
+                    expected=_decode_runner_val(row.get("expected")),
+                    expected_exc=row.get("expected_exc"),
+                    observed=_decode_runner_val(row.get("observed")),
+                    observed_exc=row.get("observed_exc"),
+                    passed=row.get("passed"),
+                    origin=str(row.get("origin") or "general_lab_io"),
+                )
+            )
+
+        witness_block = (
+            format_structured_witness_report(primary_sym, witnesses) if len(witnesses) >= 2 else ""
+        )
+        passed_n = int(payload.get("passed_tests", 0))
+        total_n = int(payload.get("total_tests", 0))
+        passed_flag = bool(payload.get("passed", False))
+        rep_lines = [f"{passed_n}/{total_n} PASS"]
+        for fail in failures[:6]:
+            rep_lines.append(f"FAIL {fail.test_name} [{fail.error_type}]: {fail.message}")
+            if fail.traceback.strip():
+                rep_lines.append(fail.traceback.strip()[-500:])
+        if witness_block:
+            rep_lines.append(witness_block)
+
+        return BehavioralVerificationResult(
+            passed=passed_flag,
+            stage_reached=str(payload.get("stage_reached") or "behavioral_suite"),
+            passed_tests=passed_n,
+            total_tests=total_n,
+            structural_ok=True,
+            structural_errors=[],
+            failures=failures,
+            extracted_witnesses=witnesses,
+            witness_report_block=witness_block,
+            synthesized_test_code=test_code,
+            raw_stdout=raw_out,
+            raw_stderr=raw_err,
+            report="\n".join(rep_lines),
+        )
+
+    def verify_node(
+        self,
+        node: Any,
+        candidate_code: str,
+        *,
+        task_spec: str = "",
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code_override: Optional[str] = None,
+        force_regenerate: bool = False,
+    ) -> BehavioralVerificationResult:
+        """Run Stage 1 structural gate + optional Stage 2/3 behavioral verification for a single node."""
+        node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
+        struct_ok, struct_errs = run_structural_contract_gate(candidate_code, [node])
+        if not struct_ok:
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="structural_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=struct_errs,
+                report=f"0/1 PASS: Structural contract gate failed for {node_name}: {'; '.join(struct_errs)}",
+            )
+
+        test_code = (
+            str(test_code_override)
+            if test_code_override is not None
+            else self.synthesize_behavioral_tests(
+                task_spec,
+                node,
+                backend=backend,
+                co_node_specs=co_node_specs,
+                worked_examples=worked_examples,
+                grounding_latent_ids=grounding_latent_ids,
+                force_regenerate=force_regenerate,
+            )
+        )
+        if not str(test_code or "").strip():
+            return BehavioralVerificationResult(
+                passed=True,
+                stage_reached="structural_only",
+                passed_tests=1,
+                total_tests=1,
+                structural_ok=True,
+                report="STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)",
+            )
+        return self.execute_behavioral_suite(
+            candidate_code,
+            test_code,
+            [node_name],
+            run_probe_fn=run_probe_fn,
+        )
+
+    def verify_module(
+        self,
+        nodes: Sequence[Any],
+        assembled_code: str,
+        *,
+        task_spec: str = "",
+        backend: Any = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code_override: Optional[str] = None,
+    ) -> BehavioralVerificationResult:
+        """Verify all non-root nodes structurally and execute module-level integration tests."""
+        non_root = [
+            n
+            for n in nodes
+            if str(_spec_attr(n, "kind", "") or "").lower() != "package"
+            and int(_spec_attr(n, "level", 1) or 0) > 0
+        ]
+        target_nodes = non_root or [n for n in nodes if str(_spec_attr(n, "kind", "") or "").lower() != "package"] or list(nodes)
+        struct_ok, struct_errs = run_structural_contract_gate(assembled_code, target_nodes)
+        if not struct_ok:
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="structural_gate",
+                passed_tests=0,
+                total_tests=max(1, len(struct_errs)),
+                structural_ok=False,
+                structural_errors=struct_errs,
+                report=f"0/{max(1, len(struct_errs))} PASS: Module structural gate failed: {'; '.join(struct_errs)}",
+            )
+
+        target_syms = [str(_spec_attr(n, "name", "") or "").strip() for n in target_nodes if str(_spec_attr(n, "name", "") or "").strip()]
+        primary_node = next(
+            (n for n in target_nodes if str(_spec_attr(n, "kind", "") or "").lower() != "exception" and not str(_spec_attr(n, "name", "")).endswith(("Error", "Exception"))),
+            target_nodes[0] if target_nodes else {"name": "module"},
+        )
+        if test_code_override is not None:
+            test_code = str(test_code_override)
+        else:
+            test_code = self.synthesize_behavioral_tests(
+                task_spec,
+                primary_node,
+                backend=backend,
+                co_node_specs=target_nodes,
+                worked_examples=worked_examples,
+                grounding_latent_ids=grounding_latent_ids,
+            )
+        if not str(test_code or "").strip():
+            return BehavioralVerificationResult(
+                passed=True,
+                stage_reached="structural_only",
+                passed_tests=1,
+                total_tests=1,
+                structural_ok=True,
+                report="STRUCTURAL_ONLY_PASS (1/1): all module symbols pass structural contract gate (no behavioral test suite generated)",
+            )
+        return self.execute_behavioral_suite(
+            assembled_code,
+            test_code,
+            target_syms,
+            run_probe_fn=run_probe_fn,
+        )
+
+    def build_node_check_fn(
+        self,
+        node: Any,
+        *,
+        task_spec: str = "",
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code_override: Optional[str] = None,
+    ) -> Callable[[str, Optional[str]], Tuple[bool, str]]:
+        """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
+
+        def _check(eval_code: str, isolated_code: Optional[str] = None) -> Tuple[bool, str]:
+            if isolated_code is not None and str(isolated_code).strip():
+                iso_ok, iso_errs = run_structural_contract_gate(isolated_code, [node])
+                if not iso_ok:
+                    node_name = str(_spec_attr(node, "name", "") or "node")
+                    return False, f"0/1 PASS: Structural contract gate failed for {node_name}: {'; '.join(iso_errs)}"
+            res = self.verify_node(
+                node,
+                eval_code,
+                task_spec=task_spec,
+                backend=backend,
+                co_node_specs=co_node_specs,
+                worked_examples=worked_examples,
+                grounding_latent_ids=grounding_latent_ids,
+                run_probe_fn=run_probe_fn,
+                test_code_override=test_code_override,
+            )
+            return res.passed, res.report
+
+        return _check

@@ -864,6 +864,361 @@ class M3BTodoDepthPyramid:
         self.enable_atomic_normalizer = bool(enable_atomic_normalizer)
         self.atomic_normalizer_mode = str(atomic_normalizer_mode or "targeted")
 
+    @staticmethod
+    def _is_class_only_exception_ast(tree: ast.Module) -> bool:
+        """Return True if *tree* defines only exception classes without function/method bodies."""
+        has_exc_class = False
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+                continue
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                continue
+            if not isinstance(stmt, ast.ClassDef):
+                return False
+            if any(isinstance(cstmt, (ast.FunctionDef, ast.AsyncFunctionDef)) for cstmt in stmt.body):
+                return False
+            base_names: List[str] = []
+            for b in stmt.bases:
+                if isinstance(b, ast.Name):
+                    base_names.append(b.id)
+                elif isinstance(b, ast.Attribute):
+                    base_names.append(b.attr)
+            is_exc_cls = stmt.name.endswith(("Error", "Exception")) or any(
+                bn.endswith(("Error", "Exception")) or bn in ("Exception", "BaseException") for bn in base_names
+            )
+            if not is_exc_cls:
+                return False
+            has_exc_class = True
+        return has_exc_class
+
+    @classmethod
+    def _safe_normalize_to_atomic_lines(cls, code_str: str, *, mode: str = "strict") -> str:
+        """Normalize *code_str*, skipping class-only exceptions in targeted mode and falling back on errors."""
+        raw = str(code_str or "")
+        if not raw.strip():
+            return raw
+        try:
+            tree = ast.parse(raw)
+        except SyntaxError:
+            return raw
+        mode_norm = str(mode or "strict").strip().lower()
+        if mode_norm == "targeted" and cls._is_class_only_exception_ast(tree):
+            return raw
+        try:
+            norm = normalize_to_atomic_lines(raw, mode=mode)
+            ast.parse(norm)
+            return norm
+        except Exception:
+            return raw
+
+    @staticmethod
+    def _is_exception_node_spec(node: Any) -> Tuple[bool, str]:
+        """Detect whether *node* declares a simple custom exception class and return (is_exc, base_name)."""
+        node_name = str(getattr(node, "name", "") or "")
+        node_kind = str(getattr(node, "kind", "") or getattr(node, "designation", "function")).strip().lower()
+        node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "")).strip()
+        node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", "")).strip()
+
+        exc_base = "ValueError"
+        m_base = (
+            re.search(rf"^\s*class\s+{re.escape(node_name)}\s*\(\s*([A-Za-z_][A-Za-z0-9_.]*)", node_sig)
+            if node_name
+            else None
+        )
+        if m_base is None:
+            m_base = re.search(r"^\s*class\s+[A-Za-z_][A-Za-z0-9_]*\s*\(\s*([A-Za-z_][A-Za-z0-9_.]*)", node_sig)
+        if m_base is not None:
+            exc_base = m_base.group(1)
+
+        sig_declares_exc = bool(
+            m_base is not None
+            and (
+                exc_base.endswith(("Error", "Exception"))
+                or exc_base in ("Exception", "BaseException")
+                or "valueerror" in node_sig.lower()
+            )
+        )
+        is_exc = (
+            node_kind == "exception"
+            or sig_declares_exc
+            or "valueerror" in node_sig.lower()
+            or "exception subclass" in node_sum.lower()
+            or "issubclass" in node_sum.lower()
+        )
+        return is_exc, exc_base
+
+    @staticmethod
+    def _format_co_node_contract_entry(cid: str, contract: Any, default_consumer: str = "") -> str:
+        """Format a co_node_contracts entry, distinguishing raises_exception vs producer->consumer rules."""
+        if not isinstance(contract, dict):
+            return f"- {cid}: {contract}"
+        relation = str(contract.get("relation") or contract.get("contract_type") or contract.get("kind") or "").strip()
+        raises_exc = contract.get("raises_exception")
+        producer = str(contract.get("producer_name") or contract.get("producer_id") or cid).strip()
+        consumer = str(contract.get("consumer_name") or contract.get("consumer_id") or default_consumer).strip()
+        port = str(contract.get("port") or "").strip()
+        aligned_type = str(contract.get("aligned_type") or "").strip()
+        shared_rule = str(
+            contract.get("shared_format_rule") or contract.get("format_rule") or contract.get("rule") or ""
+        ).strip()
+        exc_type = str(
+            contract.get("exception_type")
+            or contract.get("exception")
+            or (raises_exc if isinstance(raises_exc, str) else "")
+        ).strip()
+        condition = str(
+            contract.get("condition") or contract.get("when") or contract.get("description") or contract.get("summary") or ""
+        ).strip()
+        is_raises = bool(
+            raises_exc
+            or relation.lower() == "raises_exception"
+            or "raises_exception" in contract
+            or ("exception" in relation.lower())
+        )
+
+        parts: List[str] = []
+        if is_raises:
+            label = "[raises_exception]"
+            if exc_type:
+                parts.append(f"exception={exc_type}")
+            if port:
+                parts.append(f"port={port}")
+            if aligned_type:
+                parts.append(f"aligned_type={aligned_type}")
+            if condition:
+                parts.append(f"condition={condition}")
+            if shared_rule:
+                parts.append(f"rule={shared_rule}")
+        else:
+            label = "[producer->consumer]"
+            if port:
+                parts.append(f"port={port}")
+            if aligned_type:
+                parts.append(f"aligned_type={aligned_type}")
+            if shared_rule:
+                parts.append(f"shared_format_rule={shared_rule}")
+            if condition:
+                parts.append(f"description={condition}")
+            if relation:
+                parts.append(f"relation={relation}")
+
+        known_keys = {
+            "relation", "contract_type", "kind", "raises_exception",
+            "producer_name", "producer_id", "consumer_name", "consumer_id",
+            "port", "aligned_type", "shared_format_rule", "format_rule", "rule",
+            "exception_type", "exception", "condition", "when", "description", "summary",
+        }
+        for k in sorted(contract.keys()):
+            if k not in known_keys and contract[k] not in (None, "", [], {}):
+                parts.append(f"{k}={contract[k]}")
+        target = f"{producer} -> {consumer}" if consumer else producer
+        detail = "; ".join(parts) if parts else json.dumps(contract, sort_keys=True, default=str)
+        return f"- {label} {cid} ({target}): {detail}"
+
+    @staticmethod
+    def _format_io_specs(items: Any) -> List[str]:
+        """Format node inputs/outputs list into concise `name (type): description` lines."""
+        if not isinstance(items, (list, tuple)):
+            return []
+        out: List[str] = []
+        for item in items:
+            if isinstance(item, dict):
+                nm = str(item.get("name") or item.get("arg") or item.get("param") or item.get("field") or "value").strip()
+                tp = str(item.get("type") or item.get("annotation") or item.get("kind") or "Any").strip()
+                desc = str(item.get("description") or item.get("desc") or item.get("summary") or "").strip()
+                out.append(f"- {nm} ({tp})" + (f": {desc}" if desc else ""))
+            elif str(item).strip():
+                out.append(f"- {str(item).strip()}")
+        return out
+
+    @staticmethod
+    def _extract_ast_sig_and_doc(code_str: str, target_leaf: str) -> Tuple[str, str]:
+        """Extract signature header and 1-line docstring for *target_leaf* from Python source."""
+        if not str(code_str or "").strip():
+            return "", ""
+        try:
+            tree = ast.parse(code_str)
+        except SyntaxError:
+            return "", ""
+        lines = code_str.splitlines()
+        chosen: Optional[ast.AST] = None
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if stmt.name == target_leaf:
+                    chosen = stmt
+                    break
+                if chosen is None:
+                    chosen = stmt
+        if chosen is None:
+            return "", ""
+        sig_line = ""
+        if isinstance(chosen, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            start_ln = int(chosen.lineno)
+            end_ln = int(chosen.body[0].lineno) - 1 if chosen.body else start_ln
+            hdr_lines = [ln.strip() for ln in lines[start_ln - 1 : max(start_ln, end_ln)] if ln.strip()]
+            sig_line = " ".join(hdr_lines)
+        elif isinstance(chosen, ast.ClassDef):
+            sig_line = lines[int(chosen.lineno) - 1].strip() if 1 <= int(chosen.lineno) <= len(lines) else f"class {chosen.name}:"
+        doc = ast.get_docstring(chosen) or ""
+        one_line_doc = doc.strip().splitlines()[0].strip() if doc.strip() else ""
+        return sig_line, one_line_doc
+
+    @classmethod
+    def _harvest_dependency_line(
+        cls,
+        dep_ref: str,
+        *,
+        ontology_nodes: Any = None,
+        synthesized_code: Optional[Dict[str, str]] = None,
+        bridge: Any = None,
+        stub_map: Optional[Dict[str, str]] = None,
+    ) -> str:
+        """Harvest dependency signature & 1-line summary from synthesized_code, ontology_nodes, or RCG circuit."""
+        dep_s = str(dep_ref or "").strip()
+        dep_leaf = dep_s.split(".")[-1].strip()
+        sig_found = ""
+        doc_found = ""
+
+        if isinstance(synthesized_code, dict):
+            code_hit = synthesized_code.get(dep_s) or synthesized_code.get(dep_leaf)
+            if not code_hit:
+                for k, v in synthesized_code.items():
+                    if str(k).split(".")[-1] == dep_leaf and str(v or "").strip():
+                        code_hit = v
+                        break
+            if code_hit:
+                sig_found, doc_found = cls._extract_ast_sig_and_doc(str(code_hit), dep_leaf)
+
+        ont_node: Any = None
+        if isinstance(ontology_nodes, dict):
+            ont_node = ontology_nodes.get(dep_s) or ontology_nodes.get(dep_leaf)
+            if ont_node is None:
+                for k, v in ontology_nodes.items():
+                    if str(k).split(".")[-1] == dep_leaf or getattr(v, "name", None) == dep_leaf:
+                        ont_node = v
+                        break
+        elif isinstance(ontology_nodes, (list, tuple)):
+            for v in ontology_nodes:
+                vid = v.get("node_id") if isinstance(v, dict) else getattr(v, "node_id", None)
+                vnm = v.get("name") if isinstance(v, dict) else getattr(v, "name", None)
+                if vid == dep_s or vnm == dep_s or vnm == dep_leaf:
+                    ont_node = v
+                    break
+        if ont_node is not None:
+            o_sig = (
+                ont_node.get("signature") or ont_node.get("contract_signature")
+                if isinstance(ont_node, dict)
+                else (getattr(ont_node, "signature", "") or getattr(ont_node, "contract_signature", ""))
+            )
+            o_sum = (
+                ont_node.get("summary") or ont_node.get("definition")
+                if isinstance(ont_node, dict)
+                else (getattr(ont_node, "summary", "") or getattr(ont_node, "definition", ""))
+            )
+            if not sig_found and o_sig:
+                sig_found = str(o_sig).strip()
+            if not doc_found and o_sum:
+                doc_found = str(o_sum).strip().splitlines()[0].strip()
+
+        circuit = getattr(bridge, "circuit", None) if bridge is not None else None
+        if circuit is not None and (not sig_found or not doc_found):
+            for cid in dict.fromkeys([dep_s, f"node::{dep_s}", dep_leaf, f"node::{dep_leaf}"]):
+                hdr = circuit.headers.get(cid)
+                if hdr is None:
+                    continue
+                meta = dict(getattr(hdr, "metadata", {}) or {})
+                c_sig = str(meta.get("signature") or meta.get("contract_signature") or "").strip()
+                c_sum = str(meta.get("summary") or meta.get("definition") or getattr(hdr, "anchor_summary", "") or "").strip()
+                if not c_sig and isinstance(meta.get("callable_profiles"), list) and meta["callable_profiles"]:
+                    prof0 = meta["callable_profiles"][0]
+                    if isinstance(prof0, dict):
+                        c_sig = str(prof0.get("signature") or prof0.get("contract_signature") or "").strip()
+                        c_sum = c_sum or str(prof0.get("summary") or prof0.get("description") or "").strip()
+                if not sig_found and c_sig:
+                    sig_found = c_sig
+                if not doc_found and c_sum:
+                    doc_found = c_sum.splitlines()[0].strip()
+            if not sig_found:
+                rc_map = getattr(circuit, "received_context", None) or {}
+                for rc in rc_map.values():
+                    if not isinstance(rc, dict):
+                        continue
+                    for prof in rc.get("inherited_callable_profiles", []) or []:
+                        if isinstance(prof, dict) and str(prof.get("name") or prof.get("symbol") or "") == dep_leaf:
+                            sig_found = str(prof.get("signature") or prof.get("contract_signature") or "").strip()
+                            if not doc_found and prof.get("summary"):
+                                doc_found = str(prof["summary"]).strip().splitlines()[0].strip()
+                            break
+                    if sig_found:
+                        break
+
+        if not sig_found and stub_map:
+            sig_found = str(stub_map.get(dep_leaf) or stub_map.get(dep_s) or "").strip()
+
+        if sig_found and doc_found:
+            return f"- {dep_s}: {sig_found} — {doc_found}"
+        if sig_found:
+            return f"- {dep_s}: {sig_found}"
+        if doc_found:
+            return f"- {dep_s}: {doc_found}"
+        return f"- {dep_s}"
+
+    @classmethod
+    def _build_node_contract_alignment_block(
+        cls,
+        node: Any,
+        *,
+        node_sig: str,
+        node_kind: str,
+        bridge: Any = None,
+        ontology_nodes: Any = None,
+        synthesized_code: Optional[Dict[str, str]] = None,
+        direct_sub_nodes: Sequence[Any] = (),
+        one_hop_stubs: Sequence[str] = (),
+    ) -> str:
+        """Build explicit NODE CONTRACT & CO-NODE ALIGNMENT prompt block from M3A contracts & dependencies."""
+        node_name = str(getattr(node, "name", "") or "")
+        lines: List[str] = [
+            "NODE CONTRACT & CO-NODE ALIGNMENT:",
+            f"signature: {node_sig} (kind={node_kind})",
+        ]
+        in_lines = cls._format_io_specs(getattr(node, "inputs", []))
+        out_lines = cls._format_io_specs(getattr(node, "outputs", []))
+        lines.append("inputs:")
+        lines.extend([f"  {ln}" for ln in in_lines] if in_lines else ["  (none)"])
+        lines.append("outputs:")
+        lines.extend([f"  {ln}" for ln in out_lines] if out_lines else ["  (none)"])
+
+        stub_map: Dict[str, str] = {}
+        for sub in list(direct_sub_nodes) + list(one_hop_stubs):
+            snm, ssig = _extract_subnode_name_and_sig(sub)
+            if snm and ssig:
+                stub_map[snm] = ssig
+
+        deps = list(getattr(node, "dependencies", []) or [])
+        lines.append("dependencies:")
+        if deps:
+            for dep in deps:
+                lines.append("  " + cls._harvest_dependency_line(
+                    str(dep),
+                    ontology_nodes=ontology_nodes,
+                    synthesized_code=synthesized_code,
+                    bridge=bridge,
+                    stub_map=stub_map,
+                ))
+        else:
+            lines.append("  (none)")
+
+        conode_contracts = getattr(node, "co_node_contracts", {}) or {}
+        lines.append("co_node_contracts:")
+        if isinstance(conode_contracts, dict) and conode_contracts:
+            for cid, contract in sorted(conode_contracts.items()):
+                lines.append("  " + cls._format_co_node_contract_entry(str(cid), contract, default_consumer=node_name))
+        else:
+            lines.append("  (none)")
+
+        return sanitize_planplan_text("\n".join(lines)) + "\n"
+
     def build_candidate_context_sections(
         self,
         node: OntologyNodeSpec | PlanPlanNodeSpec,
@@ -876,7 +1231,9 @@ class M3BTodoDepthPyramid:
         """Build `Section 0` target anchor and `Sections 1..K` candidate RCG/solver slots."""
         node_name = node.name
         node_kind = getattr(node, "kind", None) or getattr(node, "designation", "function")
-        node_sig = getattr(node, "signature", "") or getattr(node, "contract_signature", "") or f"def {node_name}(...):"
+        is_exc, exc_base = self._is_exception_node_spec(node)
+        default_sig = f"class {node_name}({exc_base}):" if is_exc else f"def {node_name}(...):"
+        node_sig = getattr(node, "signature", "") or getattr(node, "contract_signature", "") or default_sig
         node_sum = getattr(node, "summary", "") or getattr(node, "definition", "")
         conode_contracts = getattr(node, "co_node_contracts", {}) or {}
         conode_ids = list(dict.fromkeys(list(getattr(node, "co_node_ids", []) or []) + list(conode_contracts.keys())))
@@ -887,13 +1244,21 @@ class M3BTodoDepthPyramid:
             f"summary: {sanitize_planplan_text(node_sum)}",
         ]
         if conode_contracts:
-            sec0_parts.append(f"co_node_contracts: {json.dumps(conode_contracts, sort_keys=True)}")
+            formatted_contracts = " | ".join(
+                self._format_co_node_contract_entry(str(cid), c, default_consumer=node_name)
+                for cid, c in sorted(conode_contracts.items())
+            )
+            sec0_parts.append(f"co_node_contracts: {formatted_contracts}")
         if not getattr(node, "in_file", True) and direct_sub_nodes:
             sub_sigs = [_extract_subnode_name_and_sig(s)[1] for s in direct_sub_nodes]
             sec0_parts.append("required_direct_sub_nodes: " + " | ".join(sub_sigs))
         section_0 = sanitize_planplan_text("\n".join(sec0_parts))
 
         raw_sections: List[Tuple[str, Optional[str]]] = []
+        if isinstance(conode_contracts, dict):
+            for cid, contract in sorted(conode_contracts.items()):
+                c_line = self._format_co_node_contract_entry(str(cid), contract, default_consumer=node_name)
+                raw_sections.append((sanitize_planplan_text(f"co_node_contract ({node_name}): {c_line}"), "conode_contract"))
         for stub in one_hop_conode_stubs:
             if str(stub).strip():
                 raw_sections.append((sanitize_planplan_text(f"co_node_stub ({node_name}): {stub}"), "conode_contract"))
@@ -1015,6 +1380,8 @@ class M3BTodoDepthPyramid:
         failure_witnesses: Sequence[str] = (),
         grounding_latent_ids: Sequence[str] = (),
         extra_forbidden_symbols: Sequence[str] = (),
+        ontology_nodes: Optional[Any] = None,
+        synthesized_code: Optional[Dict[str, str]] = None,
         max_todo_depth: int = 3,
         temperature: float = 0.0,
     ) -> M3BSynthesisResult:
@@ -1069,6 +1436,13 @@ class M3BTodoDepthPyramid:
                 gain = raw_gain
             up_res.relevance_gains[f"0<-{j}"] = gain
             pair_h = up_res.pairwise_grid_handles.get((0, j))
+            is_node_conode_contract = (
+                (cert_j is not None and cert_j.source_kind == "conode_contract" and strip_certainty_header(sec_txt).startswith("co_node_contract"))
+                or strip_certainty_header(sec_txt).startswith("co_node_contract")
+            )
+            if is_node_conode_contract and gain < 1.0:
+                gain = 1.0
+                up_res.relevance_gains[f"0<-{j}"] = gain
             if pair_h is not None:
                 latent_gains[_handle_id(pair_h)] = gain
             if gain >= 1.0:
@@ -1113,18 +1487,36 @@ class M3BTodoDepthPyramid:
         forbidden_defs.discard(node.name)
 
         node_kind = str(getattr(node, "kind", "") or getattr(node, "designation", "function")).lower()
-        node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", ""))
+        is_exc_node, exc_base = self._is_exception_node_spec(node)
+        node_sig = str(
+            getattr(node, "signature", "")
+            or getattr(node, "contract_signature", "")
+            or (f"class {node.name}({exc_base}):" if is_exc_node else f"def {node.name}(...):")
+        )
         node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", ""))
-        is_exc_node = (
-            node_kind == "exception"
-            or "valueerror" in node_sig.lower()
-            or "exception subclass" in node_sum.lower()
-            or "issubclass" in node_sum.lower()
+        node_meta = getattr(node, "metadata", None) or {}
+        eff_ontology_nodes = ontology_nodes if ontology_nodes is not None else (node_meta.get("ontology_nodes") if isinstance(node_meta, dict) else None)
+        eff_synthesized_code = synthesized_code if synthesized_code is not None else (node_meta.get("synthesized_code") if isinstance(node_meta, dict) else None)
+        contract_alignment_block = self._build_node_contract_alignment_block(
+            node,
+            node_sig=node_sig,
+            node_kind=node_kind,
+            bridge=bridge,
+            ontology_nodes=eff_ontology_nodes,
+            synthesized_code=eff_synthesized_code,
+            direct_sub_nodes=direct_sub_nodes,
+            one_hop_stubs=one_hop_stubs,
+        )
+        exc_doc = " ".join(sanitize_planplan_text(node_sum).split()).strip().replace('"""', '\\"\\"\\"')
+        clean_exc_code = (
+            f'class {node.name}({exc_base}):\n    """{exc_doc}"""\n    pass\n'
+            if exc_doc
+            else f"class {node.name}({exc_base}):\n    pass\n"
         )
         if is_exc_node:
             role_guidance = (
-                f"Target is an exception class. Emit ONLY `class {node.name}(ValueError): pass` "
-                "(<= 3 lines, no `from __future__` imports, zero ToDo needed)."
+                f"Target is an exception class. Emit ONLY `class {node.name}({exc_base}):` "
+                "(<= 4 lines, optional 1-line docstring + `pass`, no `def`, no `from __future__` imports, zero ToDo)."
             )
         else:
             role_guidance = (
@@ -1141,7 +1533,7 @@ class M3BTodoDepthPyramid:
         spec_ctx_items = [
             s for s in amplified_sections
             if not strip_certainty_header(s).startswith(
-                ("co_node_stub", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep")
+                ("co_node_stub", "co_node_contract", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep")
             )
         ]
         if not spec_ctx_items and extra_context_sections:
@@ -1162,45 +1554,38 @@ class M3BTodoDepthPyramid:
         if failure_witnesses and eff_temp == 0.0:
             eff_temp = 0.2
 
+        prompt_closing = (
+            f"Emit ONLY the clean `class {node.name}({exc_base}):` exception definition."
+            if is_exc_node
+            else "Emit AST-valid Python implementing the target completely (or with `\"\"\"ToDo: ...\"\"\"` branch slots, never bare `pass`)."
+        )
         step0_prompt = (
             f"node_name: {node.name}\n"
             f"signature: {node_sig}\n"
             f"summary: {node_sum}\n"
+            f"{contract_alignment_block}"
             f"{stubs_block}"
             f"{spec_ctx_block}"
             f"{witness_block}"
             f"section_0:\n{section_0}\n"
             f"{role_guidance}\n"
-            "Emit AST-valid Python implementing the target completely (or with `\"\"\"ToDo: ...\"\"\"` branch slots, never bare `pass`)."
+            f"{prompt_closing}"
         )
-        if self.code_generator_hook is not None:
-            raw_skel = self.code_generator_hook(
-                stage="depth_1_frame",
-                node=node,
-                latent_ids=cond_ids,
-                latent_gains=latent_gains,
-                prompt=step0_prompt,
-                temperature=eff_temp,
-                amplified_sections=amplified_sections,
-            )
+        if is_exc_node and self.code_generator_hook is None:
+            current_code = clean_exc_code
         else:
-            gen0 = _call_generate(
-                backend,
-                system=(
-                    "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
-                    "never `from __future__` imports and never bare `pass` stubs for functions)."
-                ),
-                latent_ids=cond_ids,
-                prompt=step0_prompt,
-                max_tokens=1536,
-                latent_gains=latent_gains,
-                ast_grammar_mode=True,
-                required_symbols=[node.name],
-                temperature=eff_temp,
-            )
-            raw_skel = str(gen0.get("text", ""))
-            if not raw_skel.strip():
-                gen0_fb = _call_generate(
+            if self.code_generator_hook is not None:
+                raw_skel = self.code_generator_hook(
+                    stage="depth_1_frame",
+                    node=node,
+                    latent_ids=cond_ids,
+                    latent_gains=latent_gains,
+                    prompt=step0_prompt,
+                    temperature=eff_temp,
+                    amplified_sections=amplified_sections,
+                )
+            else:
+                gen0 = _call_generate(
                     backend,
                     system=(
                         "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
@@ -1210,30 +1595,42 @@ class M3BTodoDepthPyramid:
                     prompt=step0_prompt,
                     max_tokens=1536,
                     latent_gains=latent_gains,
-                    ast_grammar_mode=False,
+                    ast_grammar_mode=True,
                     required_symbols=[node.name],
-                    temperature=max(0.2, eff_temp),
+                    temperature=eff_temp,
                 )
-                raw_skel = str(gen0_fb.get("text", ""))
+                raw_skel = str(gen0.get("text", ""))
+                if not raw_skel.strip():
+                    gen0_fb = _call_generate(
+                        backend,
+                        system=(
+                            "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
+                            "never `from __future__` imports and never bare `pass` stubs for functions)."
+                        ),
+                        latent_ids=cond_ids,
+                        prompt=step0_prompt,
+                        max_tokens=1536,
+                        latent_gains=latent_gains,
+                        ast_grammar_mode=False,
+                        required_symbols=[node.name],
+                        temperature=max(0.2, eff_temp),
+                    )
+                    raw_skel = str(gen0_fb.get("text", ""))
 
-        stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
-        current_code = sync_todo_return_placeholders(stripped_skel)
-        if is_exc_node and self.code_generator_hook is None:
-            exc_valid = False
-            try:
-                _exc_tree = ast.parse(current_code)
-                for _cls in _exc_tree.body:
-                    if isinstance(_cls, ast.ClassDef) and _cls.name == node.name:
-                        exc_valid = True
-                        break
-            except SyntaxError:
+            stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
+            current_code = stripped_skel if is_exc_node else sync_todo_return_placeholders(stripped_skel)
+            if is_exc_node:
                 exc_valid = False
-            if not exc_valid:
-                exc_base = "ValueError"
-                m_base = re.search(rf"class\s+{re.escape(node.name)}\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)", node_sig)
-                if m_base:
-                    exc_base = m_base.group(1)
-                current_code = f"class {node.name}({exc_base}):\n    pass\n"
+                try:
+                    _exc_tree = ast.parse(current_code)
+                    for _cls in _exc_tree.body:
+                        if isinstance(_cls, ast.ClassDef) and _cls.name == node.name:
+                            exc_valid = True
+                            break
+                except SyntaxError:
+                    exc_valid = False
+                if not exc_valid:
+                    current_code = clean_exc_code
         if not is_exc_node and self.code_generator_hook is None and node.name not in _extract_defined_names(current_code):
             sig_header = node_sig.strip() if node_sig.strip().startswith("def ") else f"def {node.name}():"
             if not sig_header.endswith(":"):
@@ -1341,7 +1738,7 @@ class M3BTodoDepthPyramid:
                     slot_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\ndepth: {live_slot.depth}\n"
                         f"signature: {node_sig}\nsummary: {node_sum}\n"
-                        f"{stubs_block}{spec_ctx_block}{witness_block}"
+                        f"{contract_alignment_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
                         f"current_frame:\n{current_code}\n"
                     )
@@ -1394,7 +1791,7 @@ class M3BTodoDepthPyramid:
                     retry_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\n"
                         f"signature: {node_sig}\nsummary: {node_sum}\n"
-                        f"{stubs_block}{spec_ctx_block}{witness_block}"
+                        f"{contract_alignment_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
                         f"Emit complete executable Python implementing {node.name} "
                         f"(either a full `def {node.name}(...): ...` or body statements; NEVER bare pass, ToDo, or placeholder_*).\n"
@@ -1635,7 +2032,7 @@ class M3BTodoDepthPyramid:
         if ast_valid and not is_exc_node:
             current_code = _prune_redefined_dependencies(current_code, node.name, forbidden_defs)
             if self.enable_atomic_normalizer:
-                current_code = normalize_to_atomic_lines(current_code, mode=self.atomic_normalizer_mode)
+                current_code = self._safe_normalize_to_atomic_lines(current_code, mode=self.atomic_normalizer_mode)
 
         remaining_slots = len(find_open_todo_slots(current_code)) if ast_valid else 0
         return M3BSynthesisResult(
@@ -1673,11 +2070,12 @@ class M3BTodoDepthPyramid:
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
+        is_exc_node, _ = self._is_exception_node_spec(node)
         orig_buggy_code = buggy_code
         try:
             ast.parse(str(buggy_code or ""))
-            if self.enable_atomic_normalizer:
-                buggy_code = normalize_to_atomic_lines(buggy_code, mode=self.atomic_normalizer_mode)
+            if self.enable_atomic_normalizer and not is_exc_node:
+                buggy_code = self._safe_normalize_to_atomic_lines(buggy_code, mode=self.atomic_normalizer_mode)
         except SyntaxError:
             pass
         src_lines = buggy_code.splitlines()
@@ -1686,13 +2084,16 @@ class M3BTodoDepthPyramid:
                 f"Refusing monolithic Focal-Line 3D debug ({len(src_lines)} > {MAX_ISOLATED_NODE_LINES} lines)"
             )
 
+        combined_failure_report = "\n".join(
+            part for part in [str(failure_report or "").strip()] + [str(x).strip() for x in evidence_items if str(x).strip()] if part
+        )
         rel_graph = build_rcg_line_relational_graph(
             node_id=node.node_id,
             fn_name=node.name,
             atomic_code=buggy_code,
             bridge=bridge,
             required_sub_nodes=required_sub_nodes,
-            failure_report=failure_report or "\n".join(str(x) for x in evidence_items),
+            failure_report=combined_failure_report,
         )
 
         # 1. Encode shared-prefix 48-layer KV base ONCE.
@@ -1772,14 +2173,38 @@ class M3BTodoDepthPyramid:
         clone_handles = _call_mix_batch(backend, clone_ops)
 
         # 4. Encode M RCG evidence handles and compute N x M pairwise z=0 grid.
-        rel_ev_texts = [f"[DIRECT=1.00] {sanitize_planplan_text(str(f))}" for f in rel_graph.relational_findings]
-        raw_ev_texts = rel_ev_texts + [
-            sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()
-        ]
+        seen_ev: Set[str] = set()
+        raw_m4_texts: List[str] = []
+        for raw_item in list(evidence_items) + ([failure_report] if str(failure_report or "").strip() else []):
+            raw_s = str(raw_item or "").strip()
+            if not raw_s:
+                continue
+            san_s = sanitize_planplan_text(raw_s)
+            if san_s and san_s not in seen_ev:
+                seen_ev.add(san_s)
+                raw_m4_texts.append(san_s)
+
+        node_conode_contracts = getattr(node, "co_node_contracts", {}) or {}
+        conode_ev_texts: List[str] = []
+        if isinstance(node_conode_contracts, dict):
+            for cid, contract in sorted(node_conode_contracts.items()):
+                c_txt = sanitize_planplan_text(
+                    f"co_node_contract ({node.name}): {self._format_co_node_contract_entry(str(cid), contract, default_consumer=node.name)}"
+                )
+                if c_txt not in seen_ev:
+                    seen_ev.add(c_txt)
+                    conode_ev_texts.append(c_txt)
+
+        rel_ev_texts: List[str] = []
+        for f in rel_graph.relational_findings:
+            r_txt = f"[DIRECT=1.00] {sanitize_planplan_text(str(f))}"
+            if r_txt not in seen_ev:
+                seen_ev.add(r_txt)
+                rel_ev_texts.append(r_txt)
+
         rc_ev_items: List[Tuple[str, Optional[str]]] = []
         if circuit is not None:
             rc_map = getattr(circuit, "received_context", None) or {}
-            seen_rc_ev: Set[str] = set(raw_ev_texts)
             for cid in dict.fromkeys([node.node_id, f"node::{node.name}"]):
                 rc = rc_map.get(cid)
                 if not isinstance(rc, dict):
@@ -1794,29 +2219,56 @@ class M3BTodoDepthPyramid:
                             payload = item if isinstance(item, str) else json.dumps(item, sort_keys=True, default=str)
                             if str(payload).strip():
                                 txt = sanitize_planplan_text(f"{tag} ({node.name}): {payload}")
-                                if txt not in seen_rc_ev:
-                                    seen_rc_ev.add(txt)
+                                if txt not in seen_ev:
+                                    seen_ev.add(txt)
                                     rc_ev_items.append((txt, src_kind))
-        if not raw_ev_texts and not rc_ev_items:
-            raw_ev_texts = [f"Verify contract for {node.name}"]
-        annotated_ev = [
-            infer_and_annotate_context_item(et, focal_node_id=node.node_id, circuit=circuit)
-            for et in raw_ev_texts
+        if not raw_m4_texts and not conode_ev_texts and not rel_ev_texts and not rc_ev_items:
+            raw_m4_texts = [f"Verify contract for {node.name}"]
+
+        # Keep raw M4 failure evidence and co_node_contracts prioritized and intact (tier 0).
+        annotated_ev_with_tier: List[Tuple[int, Tuple[str, MultiAxisInputCertainty]]] = [
+            (
+                0,
+                infer_and_annotate_context_item(
+                    et,
+                    focal_node_id=node.node_id,
+                    circuit=circuit,
+                    default_source_kind="lab_counterexample",
+                ),
+            )
+            for et in raw_m4_texts
         ] + [
-            infer_and_annotate_context_item(
-                et,
-                focal_node_id=node.node_id,
-                circuit=circuit,
-                default_source_kind=src_kind,
+            (
+                0,
+                infer_and_annotate_context_item(
+                    et,
+                    focal_node_id=node.node_id,
+                    circuit=circuit,
+                    default_source_kind="conode_contract",
+                ),
+            )
+            for et in conode_ev_texts
+        ] + [
+            (1, infer_and_annotate_context_item(et, focal_node_id=node.node_id, circuit=circuit))
+            for et in rel_ev_texts
+        ] + [
+            (
+                1,
+                infer_and_annotate_context_item(
+                    et,
+                    focal_node_id=node.node_id,
+                    circuit=circuit,
+                    default_source_kind=src_kind,
+                ),
             )
             for et, src_kind in rc_ev_items
         ]
         indexed_ev = sorted(
-            enumerate(annotated_ev),
-            key=lambda item: (-item[1][1].composite_u, -item[1][1].attention_gain, item[0]),
+            enumerate(annotated_ev_with_tier),
+            key=lambda item: (item[1][0], -item[1][1][1].composite_u, -item[1][1][1].attention_gain, item[0]),
         )
-        ev_texts = [pair[0] for _, pair in indexed_ev]
-        ev_certs = [pair[1] for _, pair in indexed_ev]
+        ev_texts = [pair[0] for _, (_tier, pair) in indexed_ev]
+        ev_certs = [pair[1] for _, (_tier, pair) in indexed_ev]
         ev_handles = _call_encode_batch(
             backend,
             [{"text": et, "tag": f"focal3d.ev{j}"} for j, et in enumerate(ev_texts)],
@@ -1901,6 +2353,7 @@ class M3BTodoDepthPyramid:
                     f"{'>> ' if k == ln else '   '}L{k}: {src_lines[k - 1]}"
                     for k in range(win_lo, win_hi + 1)
                 )
+                prompt_ev_limit = max(6, len(raw_m4_texts) + len(conode_ev_texts) + 3)
                 gen = _call_generate(
                     backend,
                     system=(
@@ -1915,7 +2368,7 @@ class M3BTodoDepthPyramid:
                         f"defined_variables_in_scope: {scope_vars}\n"
                         f"CRITICAL: ONLY reference variables already defined in buggy_code ({scope_vars}); "
                         f"NEVER invent undefined variables like errors, and preserve the exact return type of {node_sig}.\n"
-                        f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:6])
+                        f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:prompt_ev_limit])
                     ),
                     max_tokens=160,
                     latent_gains=gen_gains,
@@ -2064,8 +2517,8 @@ class M3BTodoDepthPyramid:
                 repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
 
         if ast_valid and changed_linenos:
-            if self.enable_atomic_normalizer:
-                repaired_code = normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
+            if self.enable_atomic_normalizer and not is_exc_node:
+                repaired_code = self._safe_normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
         elif not changed_linenos:
             repaired_code = orig_buggy_code
 

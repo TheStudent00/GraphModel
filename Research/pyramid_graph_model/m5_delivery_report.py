@@ -235,8 +235,19 @@ def build_m5_delivery_report(
 ) -> M5DeliveryReport:
     """Build an always-run M5 delivery report covering verified vs open pieces and boundaries."""
     req_list = [str(sym) for sym in required_symbols]
-    defined = _defined_top_level_symbols(assembled_code) if (assembled_code and assembled_code.strip() and req_list) else set()
-    missing_symbols = [sym for sym in req_list if sym not in defined] if (assembled_code and assembled_code.strip() and req_list) else []
+    if req_list:
+        if assembled_code and assembled_code.strip():
+            defined = _defined_top_level_symbols(assembled_code)
+            missing_symbols = [sym for sym in req_list if sym not in defined]
+        else:
+            passed_syms = {
+                str(_as_mapping(o).get("symbol_name") or k)
+                for k, o in (node_outcomes or {}).items()
+                if bool(_as_mapping(o).get("passed", False))
+            }
+            missing_symbols = [sym for sym in req_list if sym not in passed_syms]
+    else:
+        missing_symbols = []
 
     verified_nodes: List[NodeDeliveryEntry] = []
     open_nodes: List[NodeDeliveryEntry] = []
