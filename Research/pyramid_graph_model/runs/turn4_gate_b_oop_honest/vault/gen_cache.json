@@ -6738,5 +6738,174 @@
       "syntax_error": ""
     },
     "elapsed_ms": 5970.22
+  },
+  "666b4143219e9b5ec94acbfa35ad0bb1851d05c4acbd1b909502906375c9c0cf": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\ndef validate_tokens_2(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    if not isinstance(tokens, list) or not tokens:\n        raise QuerySyntaxError('empty_query')\n    stack = []\n    for token_type, token_value in tokens:\n        if token_type in ('LPAREN', 'LBRACKET'):\n            stack.append(token_type)\n        elif token_type in ('RPAREN', 'RBRACKET'):\n            if not stack:\n                raise QuerySyntaxError('unmatched_paren')\n            if token_type == 'RPAREN' and stack[-1] != 'LPAREN' or (token_type == 'RBRACKET' and stack[-1] != 'LBRACKET'):\n                raise QuerySyntaxError('unmatched_paren')\n            stack.pop()\n    if stack:\n        raise QuerySyntaxError('unmatched_paren')\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP':\n            if i == 0 or i == len(tokens) - 1:\n                raise QuerySyntaxError('bad_operator_position')\n            if tokens[i - 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'RPAREN', 'RBRACKET', 'BOOL', 'NULL') or tokens[i + 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'LPAREN', 'LBRACKET', 'BOOL', 'NULL'):\n                raise QuerySyntaxError('bad_operator_position')\n        elif token_type == 'IDENT':\n            if i > 0 and tokens[i - 1][0] == 'IDENT':\n                raise QuerySyntaxError('bad_identifier_sequence')\n```",
+    "latent_ids_used": [
+      "latent://L_01067",
+      "latent://L_01025",
+      "latent://L_01028",
+      "latent://L_01029",
+      "latent://L_01031",
+      "latent://L_01032",
+      "latent://L_01036",
+      "latent://L_01037",
+      "latent://L_01038",
+      "latent://L_01042",
+      "latent://L_00993",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01067": 1.25,
+      "latent://L_01025": 1.720113,
+      "latent://L_01028": 1.093579,
+      "latent://L_01029": 1.165383,
+      "latent://L_01031": 2.789364,
+      "latent://L_01032": 2.802856,
+      "latent://L_01036": 2.414056,
+      "latent://L_01037": 2.430018,
+      "latent://L_01038": 2.419504,
+      "latent://L_01042": 2.371076,
+      "latent://L_00993": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        248,
+        1.030639
+      ],
+      [
+        248,
+        368,
+        0.54239
+      ],
+      [
+        368,
+        488,
+        0.089456
+      ],
+      [
+        488,
+        608,
+        0.15305
+      ],
+      [
+        608,
+        728,
+        1.025814
+      ],
+      [
+        728,
+        848,
+        1.030639
+      ],
+      [
+        848,
+        1149,
+        0.223144
+      ],
+      [
+        1149,
+        1269,
+        0.881308
+      ],
+      [
+        1269,
+        1389,
+        0.887899
+      ],
+      [
+        1389,
+        1509,
+        0.883563
+      ],
+      [
+        1509,
+        1786,
+        0.223144
+      ],
+      [
+        1786,
+        1906,
+        0.863344
+      ],
+      [
+        1906,
+        2240,
+        0.223144
+      ],
+      [
+        2240,
+        2364,
+        0.223144
+      ],
+      [
+        2364,
+        2599,
+        0.182322
+      ],
+      [
+        2599,
+        2872,
+        0.182322
+      ],
+      [
+        2872,
+        3135,
+        0.182322
+      ],
+      [
+        3135,
+        3384,
+        0.182322
+      ],
+      [
+        3384,
+        3627,
+        0.182322
+      ],
+      [
+        3627,
+        3723,
+        0.0
+      ],
+      [
+        3723,
+        3805,
+        0.182322
+      ],
+      [
+        3805,
+        3912,
+        0.0
+      ],
+      [
+        3912,
+        4021,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\ndef validate_tokens_2(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    if not isinstance(tokens, list) or not tokens:\n        raise QuerySyntaxError('empty_query')\n    stack = []\n    for token_type, token_value in tokens:\n        if token_type in ('LPAREN', 'LBRACKET'):\n            stack.append(token_type)\n        elif token_type in ('RPAREN', 'RBRACKET'):\n            if not stack:\n                raise QuerySyntaxError('unmatched_paren')\n            if token_type == 'RPAREN' and stack[-1] != 'LPAREN' or (token_type == 'RBRACKET' and stack[-1] != 'LBRACKET'):\n                raise QuerySyntaxError('unmatched_paren')\n            stack.pop()\n    if stack:\n        raise QuerySyntaxError('unmatched_paren')\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP':\n            if i == 0 or i == len(tokens) - 1:\n                raise QuerySyntaxError('bad_operator_position')\n            if tokens[i - 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'RPAREN', 'RBRACKET', 'BOOL', 'NULL') or tokens[i + 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'LPAREN', 'LBRACKET', 'BOOL', 'NULL'):\n                raise QuerySyntaxError('bad_operator_position')\n        elif token_type == 'IDENT':\n            if i > 0 and tokens[i - 1][0] == 'IDENT':\n                raise QuerySyntaxError('bad_identifier_sequence')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import List, Tuple"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 33171.3
   }
 }

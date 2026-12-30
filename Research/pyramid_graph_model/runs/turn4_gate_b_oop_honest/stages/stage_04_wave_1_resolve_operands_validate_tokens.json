@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens",
+  "symbol_name": "resolve_operands_validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens",
+    "symbol_name": "resolve_operands_validate_tokens",
+    "passed": true,
+    "code": "from typing import List, Tuple\n\ndef validate_tokens_2(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    _step_1 = isinstance(tokens, list)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _cond_1 = bool(not tokens)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    stack = []\n    for token_type, token_value in tokens:\n        if token_type in ('LPAREN', 'LBRACKET'):\n            stack.append(token_type)\n        elif token_type in ('RPAREN', 'RBRACKET'):\n            if not stack:\n                raise QuerySyntaxError('unmatched_paren')\n            _cond_2 = bool(token_type == 'RPAREN')\n            if _cond_2:\n                _cond_2 = bool(stack[-1] != 'LPAREN')\n            if not _cond_2:\n                _cond_2 = bool(token_type == 'RBRACKET')\n                if _cond_2:\n                    _cond_2 = bool(stack[-1] != 'LBRACKET')\n            if _cond_2:\n                raise QuerySyntaxError('unmatched_paren')\n            stack.pop()\n    if stack:\n        raise QuerySyntaxError('unmatched_paren')\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP':\n            _cond_3 = bool(i == 0)\n            if not _cond_3:\n                _step_2 = len(tokens)\n                _cond_3 = bool(i == _step_2 - 1)\n            if _cond_3:\n                raise QuerySyntaxError('bad_operator_position')\n            _cond_4 = bool(tokens[i - 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'RPAREN', 'RBRACKET', 'BOOL', 'NULL'))\n            if not _cond_4:\n                _cond_4 = bool(tokens[i + 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'LPAREN', 'LBRACKET', 'BOOL', 'NULL'))\n            if _cond_4:\n                raise QuerySyntaxError('bad_operator_position')\n        elif token_type == 'IDENT':\n            _cond_5 = bool(i > 0)\n            if _cond_5:\n                _cond_5 = bool(tokens[i - 1][0] == 'IDENT')\n            if _cond_5:\n                raise QuerySyntaxError('bad_identifier_sequence')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `resolve_operands_validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=91 pyramid_zoom=6/91 (savings=93.41%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens",
+        "symbol_name": "resolve_operands_validate_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens",
+        "symbol_name": "resolve_operands_validate_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `resolve_operands_validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=91 pyramid_zoom=6/91 (savings=93.41%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.resolve_operands.resolve_operands_validate_tokens",
+            "symbol_name": "resolve_operands_validate_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple\n\ndef validate_tokens_2(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    _step_1 = isinstance(tokens, list)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _cond_1 = bool(not tokens)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    stack = []\n    for token_type, token_value in tokens:\n        if token_type in ('LPAREN', 'LBRACKET'):\n            stack.append(token_type)\n        elif token_type in ('RPAREN', 'RBRACKET'):\n            if not stack:\n                raise QuerySyntaxError('unmatched_paren')\n            _cond_2 = bool(token_type == 'RPAREN')\n            if _cond_2:\n                _cond_2 = bool(stack[-1] != 'LPAREN')\n            if not _cond_2:\n                _cond_2 = bool(token_type == 'RBRACKET')\n                if _cond_2:\n                    _cond_2 = bool(stack[-1] != 'LBRACKET')\n            if _cond_2:\n                raise QuerySyntaxError('unmatched_paren')\n            stack.pop()\n    if stack:\n        raise QuerySyntaxError('unmatched_paren')\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP':\n            _cond_3 = bool(i == 0)\n            if not _cond_3:\n                _step_2 = len(tokens)\n                _cond_3 = bool(i == _step_2 - 1)\n            if _cond_3:\n                raise QuerySyntaxError('bad_operator_position')\n            _cond_4 = bool(tokens[i - 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'RPAREN', 'RBRACKET', 'BOOL', 'NULL'))\n            if not _cond_4:\n                _cond_4 = bool(tokens[i + 1][0] not in ('IDENT', 'NUMBER', 'STRING', 'LPAREN', 'LBRACKET', 'BOOL', 'NULL'))\n            if _cond_4:\n                raise QuerySyntaxError('bad_operator_position')\n        elif token_type == 'IDENT':\n            _cond_5 = bool(i > 0)\n            if _cond_5:\n                _cond_5 = bool(tokens[i - 1][0] == 'IDENT')\n            if _cond_5:\n                raise QuerySyntaxError('bad_identifier_sequence')\n"
+}
