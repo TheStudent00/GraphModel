@@ -81,8 +81,12 @@ from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
 from Research.pyramid_graph_model.general_lab_verifier import (
     BehavioralVerificationResult,
     GeneralLabVerifier,
+    ModuleConflictReport,
+    build_conflict_reports,
     is_component_class_node,
     is_exception_node,
+    is_internal_helper_node,
+    is_non_crashing_value_mismatch,
     run_oop_safety_gate,
     run_structural_contract_gate,
 )
@@ -106,6 +110,9 @@ class NodeVerificationOutcome:
     belief_revision: Dict[str, Any] = field(default_factory=dict)
     report: str = ""
     certainty_u: float = 0.65
+    is_non_crashing_value_mismatch: bool = False
+    conflict_reports: List[Dict[str, Any]] = field(default_factory=list)
+    m4_llm_calls: int = 0
     propose_global_updates: List[Dict[str, Any]] = field(default_factory=list)
     outbound_messages: List[Dict[str, Any]] = field(default_factory=list)
 
@@ -151,6 +158,9 @@ class LabVerdict:
     belief_revision: Dict[str, Any] = field(default_factory=dict)
     mechanical_solution_code: str = ""
     mechanical_solver_name: str = ""
+    is_non_crashing_value_mismatch: bool = False
+    conflict_reports: List[Dict[str, Any]] = field(default_factory=list)
+    m4_llm_calls: int = 0
     propose_global_updates: List[Dict[str, Any]] = field(default_factory=list)
     outbound_message: Optional[Dict[str, Any]] = None
 
@@ -510,11 +520,16 @@ def synthesize_spec_driven_leaf_check(
     worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
     grounding_latent_ids: Sequence[str] = (),
     test_code_override: Optional[str] = None,
+    test_source: str = "",
+    m3c_author: Optional[Any] = None,
+    section_latent_ids: Sequence[str] = (),
+    spec_sections: Sequence[str] = (),
     forbidden_ancestors: Sequence[str] = (),
     allowed_self_methods: Sequence[str] = (),
     target_method_name: Optional[str] = None,
 ) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
-    """Synthesize a structural or behavioral check callable for an isolated node."""
+    """Synthesize a zero-LLM structural or behavioral check callable for an isolated node."""
+    del m3c_author, section_latent_ids, spec_sections
     eff_allowed_self, eff_target_method = _resolve_oop_self_scope(
         node,
         co_node_specs=co_node_specs,
@@ -532,6 +547,7 @@ def synthesize_spec_driven_leaf_check(
             grounding_latent_ids=grounding_latent_ids,
             run_probe_fn=run_probe_fn,
             test_code_override=test_code_override,
+            test_source=test_source,
             forbidden_ancestors=forbidden_ancestors,
             allowed_self_methods=eff_allowed_self,
             target_method_name=eff_target_method,
@@ -933,10 +949,12 @@ class PerNodeLabVerifier:
         *,
         enable_mechanical_leaf_solver: bool = True,
         general_verifier: Optional[GeneralLabVerifier] = None,
+        m3c_author: Optional[Any] = None,
     ) -> None:
         self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
         self.enable_mechanical_leaf_solver = bool(enable_mechanical_leaf_solver)
         self.general_verifier = general_verifier or GeneralLabVerifier()
+        self.m3c_author = m3c_author
 
     def _run_mechanical_hole_via_probe(
         self,
@@ -1146,12 +1164,17 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         co_node_specs: Sequence[Any] = (),
         grounding_latent_ids: Sequence[str] = (),
         test_code_override: Optional[str] = None,
+        test_source: str = "",
+        m3c_author: Optional[Any] = None,
+        section_latent_ids: Sequence[str] = (),
+        spec_sections: Sequence[str] = (),
         tried_witness_shas: Optional[Set[str]] = None,
         forbidden_ancestors: Sequence[str] = (),
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
     ) -> LabVerdict:
-        """Execute one pure-M4 verification pass without mutating M3A/M3B or RCG globals."""
+        """Execute one pure-M4 verification pass with zero LLM calls and zero M3/RCG mutations."""
+        del m3c_author, section_latent_ids, spec_sections
         node_id = str(getattr(node, "node_id", "") or "")
         node_name = str(getattr(node, "name", "") or "")
         if verified_shield:
@@ -1223,6 +1246,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=leaf_probe_runner,
                 test_code_override=test_code_override,
+                test_source=test_source,
                 forbidden_ancestors=eff_forbidden_ancestors,
                 allowed_self_methods=eff_allowed_self,
                 target_method_name=eff_target_method,
@@ -1262,6 +1286,27 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 {node_name: list(worked_examples)} if worked_examples else None
             ),
         )
+        last_res = getattr(effective_checks_fn, "last_result", None) if effective_checks_fn is not None else None
+        is_ncvm = (not ok) and bool(getattr(last_res, "is_non_crashing_value_mismatch", False))
+        raw_conflicts = list(getattr(last_res, "conflict_reports", ()) or ()) if not ok else []
+        conflict_dicts: List[Dict[str, Any]] = [
+            c.to_dict() if hasattr(c, "to_dict") else dict(c) for c in raw_conflicts
+        ]
+        if (
+            is_ncvm
+            and str(test_source or "").strip() == "m3c"
+            and not conflict_dicts
+            and last_res is not None
+        ):
+            conflict_dicts = [
+                c.to_dict()
+                for c in build_conflict_reports(
+                    node,
+                    getattr(last_res, "failures", ()),
+                    test_code=str(test_code_override or ""),
+                    raw_trace=enriched_report,
+                )
+            ]
 
         callable_profiles: List[Dict[str, Any]] = []
         negative_constraints: List[Dict[str, Any]] = []
@@ -1502,6 +1547,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             callable_profiles=callable_profiles,
             negative_constraints=negative_constraints,
             belief_revision=last_belief_rev,
+            is_non_crashing_value_mismatch=is_ncvm,
+            conflict_reports=conflict_dicts,
+            m4_llm_calls=0,
             propose_global_updates=[proposal],
             outbound_message=outbound,
         )
@@ -1529,11 +1577,15 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         co_node_specs: Sequence[Any] = (),
         grounding_latent_ids: Sequence[str] = (),
         test_code_override: Optional[str] = None,
+        test_source: str = "",
+        m3c_author: Optional[Any] = None,
+        section_latent_ids: Sequence[str] = (),
+        spec_sections: Sequence[str] = (),
         forbidden_ancestors: Sequence[str] = (),
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
     ) -> LabVerdict:
-        """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero M3A/M3B coupling."""
+        """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero LLM calls."""
         return self._verify_single_round(
             node,
             node_code,
@@ -1556,6 +1608,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             co_node_specs=co_node_specs,
             grounding_latent_ids=grounding_latent_ids,
             test_code_override=test_code_override,
+            test_source=test_source,
+            m3c_author=m3c_author,
+            section_latent_ids=section_latent_ids,
+            spec_sections=spec_sections,
             forbidden_ancestors=forbidden_ancestors,
             allowed_self_methods=allowed_self_methods,
             target_method_name=target_method_name,
@@ -1589,6 +1645,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         incoming_failure_report: str = "",
         co_node_specs: Sequence[Any] = (),
         test_code_override: Optional[str] = None,
+        test_source: str = "",
+        m3c_author: Optional[Any] = None,
+        section_latent_ids: Sequence[str] = (),
+        spec_sections: Sequence[str] = (),
         forbidden_ancestors: Sequence[str] = (),
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
@@ -1694,9 +1754,39 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             allowed_self_methods=allowed_self_methods,
             target_method_name=target_method_name,
         )
+        eff_m3c = m3c_author if m3c_author is not None else self.m3c_author
+        eff_test_code = test_code_override
+        eff_test_source = str(test_source or "").strip()
         eff_node_checks_fn = node_checks_fn
+        if (
+            eff_node_checks_fn is None
+            and eff_test_code is None
+            and not worked_examples
+            and not is_exception_node(node)
+            and not is_component_class_node(node)
+            and not is_internal_helper_node(node)
+            and eff_m3c is not None
+            and backend is not None
+            and str(task_spec or "").strip()
+        ):
+            m3c_art = eff_m3c.author_tests_for_node(
+                task_spec,
+                node,
+                backend=backend,
+                bridge=bridge,
+                co_node_specs=co_node_specs or direct_sub_nodes,
+                worked_examples=worked_examples,
+                section_latent_ids=section_latent_ids,
+                spec_sections=spec_sections,
+                grounding_latent_ids=grounding_latent_ids,
+                forbidden_symbols=eff_forbidden_ancestors,
+            )
+            if getattr(m3c_art, "test_code", ""):
+                eff_test_code = m3c_art.test_code
+                eff_test_source = "m3c"
+
         if eff_node_checks_fn is None and (
-            test_code_override is not None
+            eff_test_code is not None
             or worked_examples
             or is_exception_node(node)
             or is_component_class_node(node)
@@ -1710,7 +1800,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 worked_examples=worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=leaf_probe_runner,
-                test_code_override=test_code_override,
+                test_code_override=eff_test_code,
+                test_source=eff_test_source,
                 forbidden_ancestors=eff_forbidden_ancestors,
                 allowed_self_methods=eff_allowed_self,
                 target_method_name=eff_target_method,
@@ -1762,6 +1853,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             return False, cand_prog
 
         eff_max_repair_rounds = 0 if is_component_class_node(node) else max(0, int(max_repair_rounds))
+        last_is_ncvm = False
+        last_conflicts: List[Dict[str, Any]] = []
         for round_idx in range(eff_max_repair_rounds + 1):
             if len(current_node_code.splitlines()) > self.max_isolated_lines:
                 raise ValueError(
@@ -1786,7 +1879,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 backend=backend,
                 co_node_specs=co_node_specs,
                 grounding_latent_ids=grounding_latent_ids,
-                test_code_override=test_code_override,
+                test_code_override=eff_test_code,
+                test_source=eff_test_source,
                 tried_witness_shas=tried_witness_shas,
                 forbidden_ancestors=eff_forbidden_ancestors,
                 allowed_self_methods=eff_allowed_self,
@@ -1794,6 +1888,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             )
             last_report = verdict.report
             last_belief_rev = verdict.belief_revision
+            last_is_ncvm = bool(getattr(verdict, "is_non_crashing_value_mismatch", False))
+            last_conflicts = list(getattr(verdict, "conflict_reports", ()) or ())
             for cp in verdict.callable_profiles:
                 if cp not in callable_profiles:
                     callable_profiles.append(cp)
@@ -1867,6 +1963,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             concrete_lab_evidence = verdict.concrete_evidence
 
             if round_idx >= eff_max_repair_rounds:
+                final_note = bounded_report[:200]
+                if last_is_ncvm and eff_test_source == "m3c":
+                    final_note = f"CONFLICT_FLAGGED_M3B_VS_M3C: {final_note}"[:240]
                 proposal = _build_propose_global_update(
                     node,
                     certainty_u=verdict.certainty_u,
@@ -1875,7 +1974,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     negative_constraints=negative_constraints,
                     diagnoses=diagnoses_list,
                     failure_witnesses=[ce_trace],
-                    verdict_note=bounded_report[:200],
+                    verdict_note=final_note,
                     logistics_bus=logistics_bus,
                 )
                 propose_global_updates.append(proposal)
@@ -2043,6 +2142,42 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 current_node_code = best_code
                 seen_shas.append(_code_sha(current_node_code))
 
+        conflict_reports = list(last_conflicts)
+        if last_is_ncvm and eff_test_source == "m3c":
+            if not conflict_reports:
+                last_res = getattr(eff_node_checks_fn, "last_result", None) if eff_node_checks_fn is not None else None
+                if last_res is not None and getattr(last_res, "failures", None):
+                    conflict_reports = [
+                        c.to_dict()
+                        for c in build_conflict_reports(
+                            node,
+                            last_res.failures,
+                            test_code=str(eff_test_code or ""),
+                            raw_trace=last_report,
+                        )
+                    ]
+                if not conflict_reports:
+                    conflict_reports = [
+                        ModuleConflictReport(
+                            node_id=node.node_id,
+                            node_name=node.name,
+                            spec_summary=str(getattr(node, "summary", "") or getattr(node, "definition", "") or "")[:400],
+                            m3b_actual=None,
+                            m3c_expected=None,
+                            m3c_test_excerpt=str(eff_test_code or "")[:400],
+                            m4_raw_trace=str(last_report or "")[:800],
+                        ).to_dict()
+                    ]
+            conflict_line = (
+                f"CONFLICT_FLAGGED_M3B_VS_M3C: {len(conflict_reports)} non-crashing "
+                f"M3B-vs-M3C mismatch(es) flagged for `{node.name}`."
+            )
+            last_report = f"{last_report}\n{conflict_line}" if last_report else conflict_line
+            if propose_global_updates:
+                prev_note = str(propose_global_updates[-1].get("verdict_note") or "")
+                if "CONFLICT_FLAGGED_M3B_VS_M3C" not in prev_note:
+                    propose_global_updates[-1]["verdict_note"] = f"CONFLICT_FLAGGED_M3B_VS_M3C: {prev_note}"[:240]
+
         return NodeVerificationOutcome(
             node_id=node.node_id,
             symbol_name=node.name,
@@ -2058,6 +2193,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             belief_revision=last_belief_rev,
             report=last_report,
             certainty_u=0.25,
+            is_non_crashing_value_mismatch=last_is_ncvm,
+            conflict_reports=conflict_reports,
+            m4_llm_calls=0,
             propose_global_updates=propose_global_updates,
             outbound_messages=outbound_messages,
         )
@@ -2069,15 +2207,44 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         *,
         task_spec: str = "",
         backend: Any = None,
+        bridge: Any = None,
         m4_lab_toolset: Any = None,
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         grounding_latent_ids: Sequence[str] = (),
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         logistics_bus: Any = None,
         test_code_override: Optional[str] = None,
+        test_source: str = "",
+        m3c_author: Optional[Any] = None,
+        section_latent_ids: Sequence[str] = (),
+        spec_sections: Sequence[str] = (),
     ) -> LabVerdict:
-        """Pure-M4 module-level verification emitting `PROPOSE_GLOBAL` and bus verdicts without mutating M3."""
+        """Pure-M4 module-level verification (with optional M3C test authoring) and conflict flagging."""
         from types import SimpleNamespace
+
+        eff_m3c = m3c_author if m3c_author is not None else self.m3c_author
+        eff_test_code = test_code_override
+        eff_test_source = str(test_source or "").strip()
+        if (
+            eff_test_code is None
+            and not worked_examples
+            and eff_m3c is not None
+            and backend is not None
+            and str(task_spec or "").strip()
+        ):
+            m3c_art = eff_m3c.author_tests_for_module(
+                task_spec,
+                nodes,
+                backend=backend,
+                bridge=bridge,
+                worked_examples=worked_examples,
+                section_latent_ids=section_latent_ids,
+                spec_sections=spec_sections,
+                grounding_latent_ids=grounding_latent_ids,
+            )
+            if getattr(m3c_art, "test_code", ""):
+                eff_test_code = m3c_art.test_code
+                eff_test_source = "m3c"
 
         beh: BehavioralVerificationResult = self.general_verifier.verify_module(
             nodes,
@@ -2087,7 +2254,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             worked_examples=worked_examples,
             grounding_latent_ids=grounding_latent_ids,
             run_probe_fn=leaf_probe_runner,
-            test_code_override=test_code_override,
+            test_code_override=eff_test_code,
+            test_source=eff_test_source,
         )
         root_node = next(
             (
@@ -2157,6 +2325,18 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             if beh.passed
             else f"Assembled module failed at {beh.stage_reached} ({beh.passed_tests}/{beh.total_tests})."
         )
+        conflict_dicts: List[Dict[str, Any]] = [
+            c.to_dict() if hasattr(c, "to_dict") else dict(c)
+            for c in (getattr(beh, "conflict_reports", ()) or ())
+        ]
+        is_ncvm = bool(getattr(beh, "is_non_crashing_value_mismatch", False))
+        if not beh.passed and is_ncvm and eff_test_source == "m3c":
+            conflict_line = (
+                f"CONFLICT_FLAGGED_M3B_VS_M3C: {len(conflict_dicts)} non-crashing "
+                f"M3B-vs-M3C mismatch(es) flagged for `{root_name}`."
+            )
+            enriched_report = f"{enriched_report}\n{conflict_line}" if enriched_report else conflict_line
+            verdict_note = f"CONFLICT_FLAGGED_M3B_VS_M3C: {verdict_note}"[:240]
         proposal = _build_propose_global_update(
             root_node,
             certainty_u=cert,
@@ -2191,6 +2371,9 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             callable_profiles=callable_profiles,
             negative_constraints=negative_constraints,
             belief_revision=belief_rev,
+            is_non_crashing_value_mismatch=is_ncvm,
+            conflict_reports=conflict_dicts,
+            m4_llm_calls=0,
             propose_global_updates=[proposal],
             outbound_message=outbound,
         )
