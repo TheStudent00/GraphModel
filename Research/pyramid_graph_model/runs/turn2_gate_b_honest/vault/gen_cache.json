@@ -320,5 +320,170 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "e1d957f71b96091ef737fcabf9beb24f40e6d3d753b6350ae31f4b6a9d2bc3b8": {
+    "text": "```python\nIO_CASES = [\n    # Test cases for tokenize_query\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": ['\"John\" == name'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"John\"), (\"OP\", \"==\"), (\"IDENT\", \"name\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"age IN [25, 30, 35]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"(age > 30) AND (name == 'John')\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"AND\", \"AND\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.profile.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.profile.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN ['gold', 'platinum']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"gold\"), (\"COMMA\", \",\"), (\"STRING\", \"platinum\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN []\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [1, 2, 3]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 1), (\"COMMA\", \",\"), (\"NUMBER\", 2), (\"COMMA\", \",\"), (\"NUMBER\", 3), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [True, False]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"BOOL\", True), (\"COMMA\", \",\"), (\"BOOL\", False), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [None]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NULL\", None), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [True, False, None]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"BOOL\", True), (\"COMMA\", \",\"), (\"BOOL\", False), (\"COMMA\", \",\"), (\"NULL\", None), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [True, False, None, 'gold', 'platinum']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"BOOL\", True), (\"COMMA\", \",\"), (\"BOOL\", False), (\"COMMA\", \",\"), (\"NULL\", None), (\"COMMA\", \",\"), (\"STRING\", \"gold\"), (\"COMMA\", \",\"), (\"STRING\", \"platinum\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.tier IN [True, False, None, 'gold', 'platinum', 1, 2, 3]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.tier",
+    "latent_ids_used": [
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 42418.96,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "18249dd5342bdc515227d09c962ac056c0ff5f97173474f3732185c7784a6e11": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef split_query_into_tokens(query: str) -> List[Tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] in '=!':\n                tokens.append(('OP', char + query[i + 1]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\\'\"':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_04006",
+      "latent://L_03874",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_03990",
+      "latent://L_03991",
+      "latent://L_03992",
+      "latent://L_03993"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04006": 1.5,
+      "latent://L_03874": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_03990": 1.349104,
+      "latent://L_03991": 1.351187,
+      "latent://L_03992": 3.093431,
+      "latent://L_03993": 3.072082
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        85,
+        1.129281
+      ],
+      [
+        85,
+        205,
+        0.299441
+      ],
+      [
+        205,
+        325,
+        0.300983
+      ],
+      [
+        325,
+        850,
+        1.129281
+      ],
+      [
+        850,
+        970,
+        1.129281
+      ],
+      [
+        970,
+        1090,
+        1.122356
+      ],
+      [
+        1090,
+        1416,
+        0.405465
+      ],
+      [
+        1416,
+        1530,
+        0.405465
+      ],
+      [
+        1530,
+        1758,
+        0.182322
+      ],
+      [
+        1758,
+        1987,
+        0.182322
+      ],
+      [
+        1987,
+        2238,
+        0.182322
+      ],
+      [
+        2238,
+        2504,
+        0.182322
+      ],
+      [
+        2504,
+        2787,
+        0.182322
+      ],
+      [
+        2787,
+        3060,
+        0.182322
+      ],
+      [
+        3060,
+        3320,
+        0.182322
+      ],
+      [
+        3320,
+        3569,
+        0.182322
+      ],
+      [
+        3569,
+        3665,
+        0.0
+      ],
+      [
+        3665,
+        3744,
+        0.182322
+      ],
+      [
+        3744,
+        3851,
+        0.0
+      ],
+      [
+        3851,
+        3954,
+        0.0
+      ],
+      [
+        3954,
+        4063,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef split_query_into_tokens(query: str) -> List[Tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] in '=!':\n                tokens.append(('OP', char + query[i + 1]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\\'\"':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 23428.36
   }
 }
