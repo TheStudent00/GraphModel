@@ -60,6 +60,17 @@ try:
 except ImportError:  # pragma: no cover - stdlib fallback handles YAML parsing
     yaml = None
 
+try:
+    from Research.pyramid_graph_model.lossless_trinity_pyramid import (
+        unified_down_instruction,
+        unified_up_instruction,
+    )
+except ImportError:
+    from lossless_trinity_pyramid import (  # type: ignore[no-redef]
+        unified_down_instruction,
+        unified_up_instruction,
+    )
+
 FORBIDDEN_LEXICON_RE = re.compile(
     r"\b(parent|parents|child|children|sibling|siblings|cousin|cousins|"
     r"ancestor|ancestors|descendant|descendants|orphan|orphans)\b",
@@ -159,41 +170,63 @@ def _infer_structural_density(
         return True, 48
     return False, 24
 
+_M3A_ENGINEER_IDENTITY = "You are the lead implementation engineer in a modular engineering organization."
+_M3A_ANALYST_IDENTITY = "You are the lead input analyst in a modular engineering organization."
+
+
+def _m3a_up_instruction(focus: str = "", *, module_identity: str = _M3A_ENGINEER_IDENTITY) -> str:
+    """Return canonical V6 UP technical-brief instruction with optional plain-English focus."""
+    base = unified_up_instruction(module_identity=module_identity)
+    focus_s = str(focus or "").strip()
+    return f"{base} Focus: {focus_s}" if focus_s else base
+
+
+def _m3a_down_instruction(focus: str = "", *, module_identity: str = _M3A_ENGINEER_IDENTITY) -> str:
+    """Return canonical B3 DOWN technical-brief instruction with optional plain-English focus."""
+    base = unified_down_instruction(module_identity=module_identity)
+    focus_s = str(focus or "").strip()
+    return f"{base} Focus: {focus_s}" if focus_s else base
+
+
 _PASS1_BOUNDARY_SYS = (
-    "You are breaking a software task into clear Python classes, functions, and helper functions. "
+    "You are the lead implementation engineer designing a clean Python module from a technical specification. "
+    "Break the work into clear Python classes, exceptions, dataclasses, functions, and focused helper functions. "
     "Emit ONLY compact YAML (no prose outside YAML, no <think>). "
-    "Preserve every required symbol name exactly, and pick globally unique helper names across "
-    "different enclosing functions so a flat module has zero name collisions. "
-    "Use kind: dataclass (or kind: class) at module level for shared data structures, and group "
-    "cohesive helper functions under the main function that uses them. "
-    "Field meanings: in_file: true means a small standalone piece (about 20-40 lines) that does "
-    "not need further splitting; is_dense: true means a complex multi-step piece that should be "
-    "split into smaller helpers; co_node_contracts means shared input/output format agreements "
-    "with related functions (such as exact tuple/dict fields, tag names, and error rules). "
-    "EVERY sub_nodes item MUST include: name, kind, in_file, is_dense, estimated_lines, "
-    "summary (substantive >= 6 words stating inputs, behavior, and return value; NEVER a 2-word "
+    "Preserve every required top-level symbol name exactly: each required top-level function or class gets "
+    "exactly ONE top-level entry; never invent a duplicate wrapper or *_helper top-level mirror alongside an "
+    "existing required function (put internal helper steps inside that component instead). "
+    "Pick globally unique helper names across different enclosing components so a flat module has zero name collisions. "
+    "Use kind: dataclass (or kind: class) at module level for shared data structures, and group cohesive helpers "
+    "under the component that uses them. "
+    "Field meanings: needs_subparts: true means a complex multi-step component that should be broken into smaller "
+    "helpers; needs_subparts: false means a small standalone unit (about 20-40 lines) that needs no further breakdown; "
+    "shared_interfaces lists explicit input/output format agreements with related functions (such as exact tuple/dict "
+    "fields, tag names, and error rules). "
+    "EVERY item under parts MUST include: name, kind, needs_subparts, estimated_lines, "
+    "description (substantive >= 6 words stating inputs, behavior, and return value; NEVER a 2-word "
     "placeholder like 'Component foo'), signature (exact Python `def ...(...) -> ...:` or `class ...:`), "
     "inputs (list of {name, type, description}; [] ONLY if signature takes 0 args or kind is exception), "
     "outputs (non-empty list of {name, type, description}; [] ONLY for kind: exception), "
     "dependencies (list of helper or related function names called or relied on), "
-    "and co_node_contracts (dict or list of explicit shared input/output format agreements with related functions)."
+    "and shared_interfaces (dict or list of explicit shared input/output format agreements with related functions)."
 )
 
 _PASS2_SETTLE_SYS = (
-    "You are performing Pass-2 ontology cleanup and contract alignment across the planned "
-    "functions and helper functions. Emit ONLY compact YAML (no prose outside YAML, no <think>). "
-    "Review the planned functions and helpers, merge only redundant tiny helpers that belong "
-    "to the exact same stage and data format into clean 20-40 line units, and lock matching "
-    "input/output formats between related functions. "
-    "NEVER merge across distinct stages (such as input parsing vs. data transformation vs. "
-    "validation vs. aggregation), and NEVER merge helpers with blank contracts or distinct jobs."
+    "You are the lead implementation engineer reviewing the planned module architecture to clean up redundant "
+    "components and align shared interfaces across functions and helper functions. "
+    "Emit ONLY compact YAML (no prose outside YAML, no <think>). "
+    "Review all planned top-level components and helpers: merge or fold any duplicate top-level wrapper/helper "
+    "mirrors of required functions and any overlapping helper names, merge only redundant tiny helpers that belong "
+    "to the exact same stage and data format into clean 20-40 line units, and lock matching input/output formats "
+    "between related functions. "
+    "NEVER merge across distinct stages (such as input parsing vs. data transformation vs. validation vs. "
+    "aggregation), and NEVER merge helpers with blank contracts or distinct responsibilities."
 )
 
 _DIAG_SYS = (
-    "You are acting as a Phase-4 surgical node failure diagnoser: inspect why the target "
-    "function failed given its error notes and related function contracts. "
-    "Emit ONLY compact YAML with root_cause, co_node_contract_alignment, implicated_nodes, "
-    "and requires_structural_resplit."
+    "You are the lead implementation engineer diagnosing why a target Python function failed, given its "
+    "error report, failing trace, and related helper interfaces. "
+    "Emit ONLY compact YAML with: root_cause, interface_alignment, implicated_functions, and needs_redesign."
 )
 
 
@@ -629,10 +662,10 @@ def build_m1_fallback_pyramid(
     local_up_ops = [
         {
             "role": "m1_local_up",
-            "instruction": (
-                f"Combine section {sec_list[idx]['section_id']} with its neighboring sections into one "
-                "clear summary. Keep every exact rule, name, number, operator, error condition, and "
-                "function signature intact without extra commentary."
+            "instruction": _m3a_up_instruction(
+                f"Combine section {sec_list[idx]['section_id']} with its neighboring sections, keeping every "
+                "exact rule, name, constant, operator, error condition, and signature intact.",
+                module_identity=_M3A_ANALYST_IDENTITY,
             ),
             "prompt": "",
             "anchor_id": hid,
@@ -663,10 +696,11 @@ def build_m1_fallback_pyramid(
             next_ops.append(
                 {
                     "role": "m1_global_up",
-                    "instruction": (
-                        "Combine the smaller parts and related sections below into one clear summary of the whole. "
-                        "Keep every exact rule, name, number, operator, error condition, and function signature "
-                        "intact without extra commentary."
+                    "instruction": _m3a_up_instruction(
+                        "Abstract the paired sections into a higher-level technical brief of the whole "
+                        "specification, keeping every exact rule, name, constant, operator, error condition, "
+                        "and signature intact.",
+                        module_identity=_M3A_ANALYST_IDENTITY,
                     ),
                     "prompt": "",
                     "anchor_id": pair[0],
@@ -694,10 +728,10 @@ def build_m1_fallback_pyramid(
             down_ops.append(
                 {
                     "role": "m1_global_down",
-                    "instruction": (
-                        "Update your notes for this specific section using the bigger-picture summary and the "
-                        "notes from related parts. Keep every verified rule, name, number, operator, error "
-                        "condition, and function signature intact."
+                    "instruction": _m3a_down_instruction(
+                        "Update this specific section using the broader specification context and neighboring "
+                        "sections, preserving every verified rule, constant, operator, error condition, and signature.",
+                        module_identity=_M3A_ANALYST_IDENTITY,
                     ),
                     "prompt": "",
                     "anchor_id": parent_down,
@@ -996,12 +1030,12 @@ def _has_substantive_contract(node: OntologyNodeSpec) -> bool:
 
 
 def _normalize_subnode_entries(doc_or_list: Any) -> List[Dict[str, Any]]:
-    """Normalize YAML `sub_nodes`/`sub_node` lists and `node_name`/`node_kind`/`def_signature` aliases."""
+    """Normalize YAML `parts`/`sub_nodes` lists and plain-English + legacy field aliases."""
     raw_list: Any = None
     if isinstance(doc_or_list, list):
         raw_list = doc_or_list
     elif isinstance(doc_or_list, dict):
-        for key in ("sub_nodes", "sub_node", "subnodes", "nodes"):
+        for key in ("parts", "sub_nodes", "sub_node", "subnodes", "nodes", "components", "helpers"):
             val = doc_or_list.get(key)
             if isinstance(val, list):
                 raw_list = val
@@ -1036,14 +1070,26 @@ def _normalize_subnode_entries(doc_or_list: Any) -> List[Dict[str, Any]]:
             or ""
         ).strip()
         cp["summary"] = str(
-            item.get("summary")
-            or item.get("description")
+            item.get("description")
+            or item.get("summary")
             or item.get("definition")
             or ""
         ).strip()
         cp["co_node_contracts"] = _norm_conode_contracts(
-            item.get("co_node_contracts") or item.get("conode_contracts")
+            item.get("shared_interfaces")
+            or item.get("co_node_contracts")
+            or item.get("conode_contracts")
         )
+        if "is_dense" in item:
+            cp["is_dense"] = bool(item.get("is_dense"))
+        elif "needs_subparts" in item:
+            cp["is_dense"] = bool(item.get("needs_subparts"))
+        if "in_file" in item:
+            cp["in_file"] = bool(item.get("in_file"))
+        elif "is_small_helper" in item:
+            cp["in_file"] = bool(item.get("is_small_helper"))
+        elif "needs_subparts" in item:
+            cp["in_file"] = not bool(item.get("needs_subparts"))
         normalized.append(cp)
     return normalized
 
@@ -1664,9 +1710,9 @@ class M3ATwoPassOntologyPyramid:
                 [
                     {
                         "role": "m3a_pass1_apex_down",
-                        "instruction": (
-                            f"Update the top-level plan for package {root_name} using the overall specification "
-                            "summary so its main classes, functions, and error types can be listed clearly."
+                        "instruction": _m3a_down_instruction(
+                            f"Update the top-level module architecture brief for {root_name} using the broader "
+                            "specification so its main classes, functions, exceptions, and shared interfaces are clear."
                         ),
                         "prompt": "",
                         "anchor_id": m1.apex_handle,
@@ -1681,26 +1727,29 @@ class M3ATwoPassOntologyPyramid:
 
             stats.external_boundary_decodes += 1
             root_raw_prompt = (
-                f"node_name: {root_name}\nlevel: 0\n"
+                f"module: {root_name}\nlevel: 0\n"
                 f"required_symbols: {req_syms}\n"
-                "Break this task into top-level Python classes, exceptions, dataclasses, and functions. "
-                "Emit ONLY YAML with summary and sub_nodes (where each item has: name, kind, "
-                "in_file [true if small and standalone, false if it needs helpers], "
-                "is_dense [true if complex and multi-step], estimated_lines, summary, signature, "
-                "inputs, outputs, dependencies, co_node_contracts [shared input/output format agreements]). "
+                "Break this specification into top-level Python classes, exceptions, dataclasses, and functions. "
+                "Each required top-level function or class from required_symbols MUST appear as exactly ONE "
+                "top-level entry: do NOT invent duplicate wrapper or *_helper top-level mirrors alongside a "
+                "required function (internal helpers belong inside that component instead). "
+                "Emit ONLY YAML with description and parts (where each item has: name, kind, "
+                "needs_subparts [true if complex and multi-step, false if small and standalone], "
+                "estimated_lines, description, signature, inputs, outputs, dependencies, "
+                "shared_interfaces [explicit input/output format agreements with related functions]). "
                 "Follow this YAML schema:\n"
-                "sub_nodes:\n"
+                "description: One-sentence technical brief of what this module implements.\n"
+                "parts:\n"
                 "  - name: example_fn\n"
                 "    kind: function\n"
-                "    in_file: true\n"
-                "    is_dense: false\n"
+                "    needs_subparts: false\n"
                 "    estimated_lines: 24\n"
-                "    summary: Parse raw input tokens into normalized AST nodes and validate structure.\n"
+                "    description: Parse raw input items into normalized records and validate structure.\n"
                 "    signature: \"def example_fn(raw: str) -> List[Tuple[str, str]]:\"\n"
-                "    inputs: [{name: raw, type: str, description: Raw input expression string}]\n"
-                "    outputs: [{name: tokens, type: \"List[Tuple[str, str]]\", description: Normalized token list}]\n"
+                "    inputs: [{name: raw, type: str, description: Raw input text}]\n"
+                "    outputs: [{name: records, type: \"List[Tuple[str, str]]\", description: Normalized record list}]\n"
                 "    dependencies: [helper_validate]\n"
-                "    co_node_contracts: {helper_validate: \"Accepts non-empty str and yields (tag, lexeme) tuples\"}"
+                "    shared_interfaces: {helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"}"
             )
             root_prompt, root_latents = self._apply_front_door_context(
                 root_raw_prompt,
@@ -1729,7 +1778,9 @@ class M3ATwoPassOntologyPyramid:
                 latent_id=root_latent_id,
                 sig64=root_sig,
                 recurrent_steps=self.recurrent_steps,
-                summary=sanitize_planplan_text(str(root_yaml.get("summary") or f"Root package for {root_name}")),
+                summary=sanitize_planplan_text(
+                    str(root_yaml.get("description") or root_yaml.get("summary") or f"Root package for {root_name}")
+                ),
             )
 
             draft_nodes = {root_id: root_node}
@@ -1921,25 +1972,27 @@ class M3ATwoPassOntologyPyramid:
 
         if self.latent_backend is not None and hasattr(self.latent_backend, "generate"):
             defect_lines = "\n".join(
-                f"  - name: {nm}, missing_or_defective: {defs}, current_signature: {repaired[idx].get('signature', '')!r}"
+                f"  - name: {nm}, missing_or_defective: "
+                f"{['placeholder_description' if d == 'placeholder_summary' else d for d in defs]}, "
+                f"current_signature: {repaired[idx].get('signature', '')!r}"
                 for idx, nm, defs in defective
             )
             repair_prompt = (
-                f"enclosing_function: {parent_name}\n"
+                f"enclosing_component: {parent_name}\n"
                 "Fill in ONLY the missing or incomplete fields for these planned items:\n"
                 f"{defect_lines}\n"
                 f"specification_excerpt:\n{str(spec_text or '')[:800]}\n"
-                "Emit YAML under sub_nodes with a clear summary (>= 6 words explaining inputs, behavior, "
+                "Emit YAML under parts with a clear description (>= 6 words explaining inputs, behavior, "
                 "and return value), exact Python signature, inputs ([{name, type, description}]), "
-                "outputs ([{name, type, description}]), dependencies, and co_node_contracts:\n"
-                "sub_nodes:\n"
+                "outputs ([{name, type, description}]), dependencies, and shared_interfaces:\n"
+                "parts:\n"
                 "  - name: <item_name>\n"
-                "    summary: <clear >= 6 words describing inputs, behavior, and return value>\n"
+                "    description: <clear >= 6 words describing inputs, behavior, and return value>\n"
                 "    signature: \"def <item_name>(arg: Type) -> RetType:\"\n"
                 "    inputs: [{name: arg, type: Type, description: Input meaning}]\n"
                 "    outputs: [{name: result, type: RetType, description: Return value meaning}]\n"
                 "    dependencies: []\n"
-                "    co_node_contracts: {}"
+                "    shared_interfaces: {}"
             )
             repair_prompt, repair_latents = self._apply_front_door_context(
                 repair_prompt,
@@ -2147,9 +2200,10 @@ class M3ATwoPassOntologyPyramid:
                     [
                         {
                             "role": "m3a_pass1_seed_bind",
-                            "instruction": (
-                                f"Ground the notes for {kind} {raw_name} using its enclosing group summary and "
-                                "the matching specification sections. Keep all exact rules, types, and signatures intact."
+                            "instruction": _m3a_down_instruction(
+                                f"Ground the technical brief for {kind} {raw_name} using its enclosing module "
+                                "context and matching specification sections, keeping all exact rules, types, "
+                                "and signatures intact."
                             ),
                             "prompt": "",
                             "anchor_id": parent_node.latent_id,
@@ -2222,10 +2276,10 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_pass1_subpyramid_down" if is_subpyramid else "m3a_pass1_global_down",
-                    "instruction": (
-                        f"Update your notes for {node.kind} {node.name} using the related function notes and "
-                        "matching specification sections. Keep every verified rule, name, number, operator, "
-                        "error condition, and function signature intact."
+                    "instruction": _m3a_down_instruction(
+                        f"Update the technical brief for {node.kind} {node.name} using related component notes and "
+                        "matching specification sections, keeping every verified rule, constant, operator, "
+                        "error condition, and signature intact."
                     ),
                     "prompt": "",
                     "anchor_id": node.latent_id,
@@ -2241,20 +2295,21 @@ class M3ATwoPassOntologyPyramid:
 
         stats.external_boundary_decodes += 1
         contract_req_note = (
-            "EVERY entry under sub_nodes MUST include: name, kind, in_file, is_dense, estimated_lines, "
-            "summary (>= 6 words stating inputs, behavior, and return value), signature (exact Python def/class), "
+            "EVERY entry under parts MUST include: name, kind, needs_subparts, estimated_lines, "
+            "description (>= 6 words stating inputs, behavior, and return value), signature (exact Python def/class), "
             "inputs ([{name, type, description}]), outputs (non-empty [{name, type, description}]), "
-            "dependencies, and co_node_contracts."
+            "dependencies, and shared_interfaces."
         )
         sub_prompt_instruction = (
-            f"Split {node.name} into 2-4 focused helper functions (20-35 lines each, each handling one clear job) "
-            f"with in_file: true and exact Python def signatures; do NOT mark {node.name} itself as in_file: true.\n"
+            f"Break {node.name} into 2-4 focused helper functions (20-35 lines each, each handling one clear "
+            f"standalone job with needs_subparts: false) and exact Python def signatures; keep {node.name} itself "
+            "as the enclosing coordinator.\n"
             f"{contract_req_note}"
             if is_subpyramid
-            else f"Emit YAML with in_file, summary, and sub_nodes (if {node.name} needs helper functions).\n{contract_req_note}"
+            else f"Emit YAML with needs_subparts, description, and parts (if {node.name} needs helper functions).\n{contract_req_note}"
         )
         branch_raw_prompt = (
-            f"node_name: {node.name}\nkind: {node.kind}\n"
+            f"component: {node.name}\nkind: {node.kind}\n"
             f"level: {node.level}\n"
             f"{sub_prompt_instruction}\n"
         )
@@ -2273,7 +2328,12 @@ class M3ATwoPassOntologyPyramid:
         )
         doc = _parse_yaml_doc(str(gen.get("text", "")))
         raw_subs = _normalize_subnode_entries(doc)
-        if doc.get("in_file") is True and not raw_subs and not (is_subpyramid and node.level == 1):
+        is_leaf_reply = (
+            doc.get("in_file") is True
+            or doc.get("is_small_helper") is True
+            or doc.get("needs_subparts") is False
+        )
+        if is_leaf_reply and not raw_subs and not (is_subpyramid and node.level == 1):
             node.in_file = True
             node.is_dense = False
             return []
@@ -2310,9 +2370,9 @@ class M3ATwoPassOntologyPyramid:
         local_up_ops = [
             {
                 "role": "m3a_dense_subpyramid_local_up",
-                "instruction": (
-                    f"Combine this specification section with the notes for {dense_node.name} into one clear "
-                    "summary, preserving every exact rule, signature, and error condition."
+                "instruction": _m3a_up_instruction(
+                    f"Abstract this specification section together with the technical brief for {dense_node.name}, "
+                    "preserving every exact rule, type, signature, and error condition."
                 ),
                 "prompt": "",
                 "anchor_id": sh,
@@ -2330,9 +2390,9 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_dense_subpyramid_apex",
-                    "instruction": (
-                        f"Combine the gathered section summaries for {dense_node.name} into one unified "
-                        "design summary keeping all exact rules, types, and signatures intact."
+                    "instruction": _m3a_up_instruction(
+                        f"Abstract the gathered section briefs for {dense_node.name} into one unified "
+                        "design brief keeping all exact rules, types, contracts, and signatures intact."
                     ),
                     "prompt": "",
                     "anchor_id": dense_node.latent_id,
@@ -2397,9 +2457,9 @@ class M3ATwoPassOntologyPyramid:
                     ops.append(
                         {
                             "role": "m3a_pass2_recluster_up",
-                            "instruction": (
-                                "Combine these related planned functions and helpers side by side into one clear "
-                                "summary so duplicate tiny helpers and shared data formats are easy to spot."
+                            "instruction": _m3a_up_instruction(
+                                "Abstract these related planned functions and helpers side by side into one "
+                                "cohesive brief so duplicate wrappers, overlapping helpers, and shared data formats are clear."
                             ),
                             "prompt": "",
                             "anchor_id": win[0].latent_id,
@@ -2417,9 +2477,9 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_pass2_cleanup_apex",
-                    "instruction": (
-                        "Combine all grouped function summaries with the full task summary into one overall "
-                        "review of the module plan, keeping every exact signature and rule intact."
+                    "instruction": _m3a_up_instruction(
+                        "Abstract all grouped component briefs together with the full task brief into one "
+                        "unified architecture review, keeping every exact signature, shared interface, and rule intact."
                     ),
                     "prompt": "",
                     "anchor_id": carry_handles[0] if carry_handles else m1.apex_handle,
@@ -2446,9 +2506,10 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_pass2_settle_down",
-                    "instruction": (
-                        "Update the planned functions and helper contracts using the overall module review so "
-                        "redundant tiny helpers can be merged cleanly and shared input/output formats align."
+                    "instruction": _m3a_down_instruction(
+                        "Update the planned functions and shared interfaces using the overall module review so "
+                        "duplicate top-level wrappers or redundant tiny helpers can be merged cleanly and shared "
+                        "input/output formats align."
                     ),
                     "prompt": "",
                     "anchor_id": cleanup_apex,
@@ -2472,9 +2533,11 @@ class M3ATwoPassOntologyPyramid:
             f"module: {root_id}\nrequired_symbols: {list(req_syms)}\n"
             "planned_functions:\n"
             + "\n".join(contract_summaries)
-            + "\nNEVER merge functions with blank signatures/contracts or distinct responsibilities. "
+            + "\nMerge or fold any duplicate top-level wrapper/helper mirrors of required functions and any "
+            "overlapping helper names into one clean component per responsibility. "
+            "NEVER merge functions with blank signatures/contracts or distinct pipeline stages. "
             "Emit ONLY YAML with merge_groups (list of {target_name, sources, estimated_lines}) "
-            "and conode_contracts (list of {producer, consumer, shared_type})."
+            "and shared_interfaces (list of {producer, consumer, shared_type})."
         )
         settle_prompt, settle_latents = self._apply_front_door_context(
             settle_raw_prompt,
@@ -2516,9 +2579,12 @@ class M3ATwoPassOntologyPyramid:
 
         # 3. Rebuild addresses & super_node/sub_node linkages, then collapse 1-sub_node wrappers
         self._relink_tree(root_id, nodes)
+        settle_interfaces = settle_doc.get("shared_interfaces")
+        if not isinstance(settle_interfaces, list):
+            settle_interfaces = settle_doc.get("conode_contracts")
         explicit_contract_names: Set[str] = set()
-        if isinstance(settle_doc.get("conode_contracts"), list):
-            for item in settle_doc["conode_contracts"]:
+        if isinstance(settle_interfaces, list):
+            for item in settle_interfaces:
                 if isinstance(item, dict):
                     for key in ("producer", "consumer"):
                         val = str(item.get(key) or "").strip()
@@ -2540,7 +2606,7 @@ class M3ATwoPassOntologyPyramid:
         self._disambiguate_colliding_helper_names(nodes, required_symbols=req_syms)
         self._apply_oop_class_encapsulation(root_id, nodes, required_symbols=req_syms)
         conode_alignments = self._align_conode_contracts(
-            nodes, settle_doc.get("conode_contracts"), stats
+            nodes, settle_interfaces, stats
         )
         return nodes, conode_alignments
 
@@ -3609,9 +3675,9 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_phase4_surgical_diagnosis",
-                    "instruction": (
-                        f"Combine the failing function notes for {target.name}, error details, and related "
-                        "helper contracts to identify the exact root cause of failure."
+                    "instruction": _m3a_up_instruction(
+                        f"Abstract the failing function brief for {target.name}, error details, and related "
+                        "helper interfaces to pinpoint the exact root cause and any interface mismatch."
                     ),
                     "prompt": "",
                     "anchor_id": target.latent_id,
@@ -3629,8 +3695,8 @@ class M3ATwoPassOntologyPyramid:
             f"related_functions: {[self._nodes[c].name for c in one_hop_ids if c in self._nodes]}\n"
             f"failure_report: {failure_report}\n"
             f"counterexample_trace: {counterexample_trace}\n"
-            "Diagnose the root cause and emit ONLY YAML with: root_cause, "
-            "co_node_contract_alignment, implicated_nodes, and requires_structural_resplit."
+            "Diagnose the exact root cause and emit ONLY YAML with: root_cause, "
+            "interface_alignment, implicated_functions, and needs_redesign."
         )
         diag_prompt, diag_latents = self._apply_front_door_context(
             diag_raw_prompt,
@@ -3651,17 +3717,23 @@ class M3ATwoPassOntologyPyramid:
         )
         conode_align = sanitize_planplan_text(
             str(
-                doc.get("co_node_contract_alignment")
+                doc.get("interface_alignment")
+                or doc.get("co_node_contract_alignment")
                 or f"Verify {target.name} matches 1-hop co-node contracts: {list(target.co_node_contracts.keys())}"
             )
         )
-        raw_imp = doc.get("implicated_nodes")
+        raw_imp = doc.get("implicated_functions")
+        if not isinstance(raw_imp, list) or not raw_imp:
+            raw_imp = doc.get("implicated_nodes")
         implicated = (
             [str(x) for x in raw_imp]
             if isinstance(raw_imp, list) and raw_imp
             else [failing_node_id] + one_hop_ids[:1]
         )
-        resplit = bool(doc.get("requires_structural_resplit", False))
+        if "needs_redesign" in doc:
+            resplit = bool(doc.get("needs_redesign", False))
+        else:
+            resplit = bool(doc.get("requires_structural_resplit", False))
 
         neg_id = f"neg::diag::{failing_node_id}::r{round_idx}"
         self.rcg_circuit.register_node(
@@ -3736,9 +3808,9 @@ class M3ATwoPassOntologyPyramid:
         local_up_ops = [
             {
                 "role": "m3a_resplit_subpyramid_local_up",
-                "instruction": (
-                    f"Combine this specification section with the notes for {target.name} into one clear "
-                    "summary so it can be split into smaller focused helpers."
+                "instruction": _m3a_up_instruction(
+                    f"Abstract this specification section with the technical brief for {target.name} "
+                    "so it can be broken into smaller, focused helper functions."
                 ),
                 "prompt": "",
                 "anchor_id": sh,
@@ -3758,7 +3830,7 @@ class M3ATwoPassOntologyPyramid:
                 self.latent_backend,
                 [
                     {
-                        "text": f"Function specification for {target.name} ({target.kind})\nsignature: {target.signature}\nsummary: {target.summary}",
+                        "text": f"Function specification for {target.name} ({target.kind})\nsignature: {target.signature}\ndescription: {target.summary}",
                         "tag": f"resplit.rehydrate.{target.name}",
                     }
                 ],
@@ -3777,9 +3849,9 @@ class M3ATwoPassOntologyPyramid:
             local_up_ops = [
                 {
                     "role": "m3a_resplit_subpyramid_local_up",
-                    "instruction": (
-                        f"Combine this specification section with the notes for {target.name} into one clear "
-                        "summary so it can be split into smaller focused helpers."
+                    "instruction": _m3a_up_instruction(
+                        f"Abstract this specification section with the technical brief for {target.name} "
+                        "so it can be broken into smaller, focused helper functions."
                     ),
                     "prompt": "",
                     "anchor_id": sh,
@@ -3798,9 +3870,9 @@ class M3ATwoPassOntologyPyramid:
             [
                 {
                     "role": "m3a_resplit_subpyramid_apex",
-                    "instruction": (
-                        f"Combine the gathered section summaries and failure notes for {target.name} into one "
-                        "unified plan for splitting it into focused helper functions."
+                    "instruction": _m3a_up_instruction(
+                        f"Abstract the gathered section briefs and failure notes for {target.name} into one "
+                        "unified plan for breaking it into focused helper functions."
                     ),
                     "prompt": "",
                     "anchor_id": target.latent_id,
@@ -3820,7 +3892,7 @@ class M3ATwoPassOntologyPyramid:
         diag_align = str(getattr(diagnosis, "co_node_contract_alignment", "") or "").strip()
         diag_section = (
             f"diagnosis_root_cause: {diag_rc}\n"
-            + (f"diagnosis_contract_alignment: {diag_align}\n" if diag_align else "")
+            + (f"diagnosis_interface_alignment: {diag_align}\n" if diag_align else "")
             if diag_rc or diag_align
             else ""
         )
@@ -3837,26 +3909,27 @@ class M3ATwoPassOntologyPyramid:
                 else ""
             )
             resplit_prompt = (
-                f"node_name: {target.name}\nkind: {target.kind}\n"
+                f"component: {target.name}\nkind: {target.kind}\n"
                 f"level: {target.level}\n"
                 f"{diag_section}"
                 f"forbidden_names (DO NOT reuse): {sorted(forbidden_names)}\n"
                 f"existing_names (avoid repeating): {sorted(base_existing_names)}\n"
                 f"{retry_note}"
-                f"Split {target.name} into {count_hint} distinct, focused helper functions (20-35 lines each, "
-                f"each handling one clear job) with in_file: true; do NOT mark {target.name} itself as in_file: true.\n"
-                "EVERY entry under sub_nodes MUST provide: name, kind, in_file, summary (>= 6 words), signature, "
-                "inputs, outputs, dependencies, co_node_contracts.\n"
-                "sub_nodes:\n"
+                f"Break {target.name} into {count_hint} distinct, focused helper functions (20-35 lines each, "
+                "each handling one clear standalone job with needs_subparts: false); keep "
+                f"{target.name} itself as the enclosing coordinator.\n"
+                "EVERY entry under parts MUST provide: name, kind, needs_subparts, description (>= 6 words), signature, "
+                "inputs, outputs, dependencies, shared_interfaces.\n"
+                "parts:\n"
                 "  - name: helper_step\n"
                 "    kind: function\n"
-                "    in_file: true\n"
-                "    summary: Validate and normalize intermediate inputs before downstream evaluation.\n"
+                "    needs_subparts: false\n"
+                "    description: Validate and normalize intermediate inputs before downstream evaluation.\n"
                 "    signature: \"def helper_step(items: List[str]) -> Dict[str, Any]:\"\n"
-                "    inputs: [{name: items, type: \"List[str]\", description: Tokenized items}]\n"
+                "    inputs: [{name: items, type: \"List[str]\", description: Normalized items}]\n"
                 "    outputs: [{name: parsed, type: \"Dict[str, Any]\", description: Structured result}]\n"
                 "    dependencies: []\n"
-                "    co_node_contracts: {}"
+                "    shared_interfaces: {}"
             )
             resplit_prompt, resplit_latents = self._apply_front_door_context(
                 resplit_prompt,
@@ -3874,7 +3947,7 @@ class M3ATwoPassOntologyPyramid:
             doc = _parse_yaml_doc(str(gen.get("text", "")))
             raw_subs = _normalize_subnode_entries(doc)
             if not raw_subs:
-                last_failure_reason = "YAML parsed 0 sub_nodes entries"
+                last_failure_reason = "YAML parsed 0 parts entries"
                 continue
 
             existing_names = set(base_existing_names)
@@ -3912,7 +3985,7 @@ class M3ATwoPassOntologyPyramid:
             if cand_entries:
                 filtered_entries = cand_entries[:cap_children]
                 break
-            last_failure_reason = "all candidate sub_nodes collided with forbidden_names or existing_names"
+            last_failure_reason = "all candidate helpers collided with forbidden_names or existing_names"
 
         if not filtered_entries:
             target.in_file = len(target.sub_node_ids) == 0
