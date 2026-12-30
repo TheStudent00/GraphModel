@@ -1505,6 +1505,176 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(added_at_depth, [])
         self.assertEqual(be.generate_calls, 0)
 
+    def test_15_oop_gate_catches_hallucinated_self_method_on_standalone_method_and_scopes_blame(self) -> None:
+        # (a) Standalone method calling nonexistent self._resolve_identifier() is immediately rejected
+        bad_standalone = (
+            "def resolve_operands(self, tokens, record):\n"
+            "    out = []\n"
+            "    for kind, val in tokens:\n"
+            "        if kind == 'IDENT':\n"
+            "            out.append(('VAL', self._resolve_identifier(val, record)))\n"
+            "        else:\n"
+            "            out.append((kind, val))\n"
+            "    return out\n"
+        )
+        ok_bad, errs_bad = run_oop_safety_gate(
+            bad_standalone,
+            allowed_self_methods=["validate_tokens", "resolve_operands"],
+        )
+        self.assertFalse(ok_bad)
+        self.assertTrue(
+            any("Unresolved self._resolve_identifier() call inside method `resolve_operands`" in e for e in errs_bad),
+            errs_bad,
+        )
+
+        # (b) Standalone method calling planned co-node method via self.validate_tokens() passes
+        good_standalone = (
+            "def resolve_operands(self, tokens, record):\n"
+            "    self.validate_tokens(tokens)\n"
+            "    return [(k, record.get(v, v) if k == 'IDENT' else v) for k, v in tokens]\n"
+        )
+        ok_good, errs_good = run_oop_safety_gate(
+            good_standalone,
+            allowed_self_methods=["validate_tokens", "resolve_operands"],
+        )
+        self.assertTrue(ok_good, errs_good)
+
+        # (c) Scoped target_method_name='apply_comparison' does not falsely blame apply_comparison
+        #     for an unresolved self call inside another assembled method of the same class
+        assembled_with_poisoned_conode = (
+            "class _EvalComponent:\n"
+            "    def resolve_operands(self, tokens, record):\n"
+            "        return self._resolve_identifier(tokens, record)\n\n"
+            "def apply_comparison(self, left, op, right):\n"
+            "    if op == '==':\n"
+            "        return left == right\n"
+            "    return False\n"
+        )
+        ok_scoped, errs_scoped = run_oop_safety_gate(
+            assembled_with_poisoned_conode,
+            allowed_self_methods=["validate_tokens", "resolve_operands", "apply_comparison"],
+            target_method_name="apply_comparison",
+        )
+        self.assertTrue(ok_scoped, errs_scoped)
+
+        # Full-module check (target_method_name=None) still catches the unresolved call in resolve_operands
+        ok_full, errs_full = run_oop_safety_gate(
+            assembled_with_poisoned_conode,
+            allowed_self_methods=["validate_tokens", "resolve_operands", "apply_comparison"],
+            target_method_name=None,
+        )
+        self.assertFalse(ok_full)
+        self.assertTrue(any("self._resolve_identifier()" in e for e in errs_full), errs_full)
+
+    def test_16_general_lab_executes_unittest_testcase_and_bare_asserts(self) -> None:
+        from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
+
+        class _FormatSelectingBackend(_ConformanceFakeBackend):
+            def __init__(self, suite_text: str) -> None:
+                super().__init__()
+                self.suite_text = suite_text
+                self.generate_calls: List[Dict[str, Any]] = []
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                self.generate_calls.append({"args": args, "kwargs": kwargs})
+                return {"text": self.suite_text}
+
+        pub_node = OntologyNodeSpec(
+            node_id="n_norm_entry",
+            name="normalize_entry",
+            kind="function",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def normalize_entry(raw: str) -> list[str]:",
+            inputs=[{"name": "raw", "type": "str"}],
+            outputs=[{"name": "parts", "type": "list[str]"}],
+        )
+        good_code = "def normalize_entry(raw: str) -> list[str]:\n    return [p for p in raw.strip().lower().split() if p]\n"
+        broken_code = "def normalize_entry(raw: str) -> list[str]:\n    return [raw]\n"
+        spec = "DEFINE normalize_entry: split lowercase non-empty whitespace tokens."
+
+        # (a) unittest.TestCase subclass synthesized by backend
+        tc_suite = (
+            "```python\n"
+            "import unittest\n\n"
+            "class TestNormalizeEntry(unittest.TestCase):\n"
+            "    def test_basic(self):\n"
+            "        self.assertEqual(normalize_entry('  Hello   WORLD '), ['hello', 'world'])\n\n"
+            "    def test_empty(self):\n"
+            "        self.assertEqual(normalize_entry('   '), [])\n"
+            "```\n"
+        )
+        gv_tc = GeneralLabVerifier(timeout_s=10.0)
+        be_tc = _FormatSelectingBackend(tc_suite)
+        res_tc_bad = gv_tc.verify_node(pub_node, broken_code, task_spec=spec, backend=be_tc)
+        self.assertFalse(res_tc_bad.passed)
+        self.assertEqual(res_tc_bad.stage_reached, "behavioral_suite")
+        self.assertEqual(res_tc_bad.total_tests, 2)
+        self.assertEqual(res_tc_bad.passed_tests, 0)
+        self.assertTrue(any("TestNormalizeEntry.test_basic" in f.test_name for f in res_tc_bad.failures))
+        self.assertEqual(len(be_tc.generate_calls), 1)
+
+        res_tc_good = gv_tc.verify_node(pub_node, good_code, task_spec=spec, backend=be_tc)
+        self.assertTrue(res_tc_good.passed, res_tc_good.report)
+        self.assertEqual(res_tc_good.stage_reached, "behavioral_suite")
+        self.assertEqual(res_tc_good.passed_tests, 2)
+        self.assertEqual(res_tc_good.total_tests, 2)
+
+        # (b) Bare top-level assert statements synthesized by backend
+        bare_assert_suite = (
+            "```python\n"
+            "assert normalize_entry('  Alpha BETA ') == ['alpha', 'beta']\n"
+            "assert normalize_entry('') == []\n"
+            "```\n"
+        )
+        gv_ba = GeneralLabVerifier(timeout_s=10.0)
+        be_ba = _FormatSelectingBackend(bare_assert_suite)
+        res_ba_bad = gv_ba.verify_node(pub_node, broken_code, task_spec=spec, backend=be_ba)
+        self.assertFalse(res_ba_bad.passed)
+        self.assertEqual(res_ba_bad.stage_reached, "behavioral_suite")
+        self.assertEqual(res_ba_bad.total_tests, 1)
+        self.assertEqual(res_ba_bad.passed_tests, 0)
+        self.assertTrue(any(f.test_name == "test_top_level_asserts" for f in res_ba_bad.failures))
+        self.assertEqual(len(be_ba.generate_calls), 1)
+
+        res_ba_good = gv_ba.verify_node(pub_node, good_code, task_spec=spec, backend=be_ba)
+        self.assertTrue(res_ba_good.passed, res_ba_good.report)
+        self.assertEqual(res_ba_good.stage_reached, "behavioral_suite")
+        self.assertEqual(res_ba_good.passed_tests, 1)
+        self.assertEqual(res_ba_good.total_tests, 1)
+
+        # (c) backend is forwarded into GeneralLabVerifier inside per_node_lab_verifier.py
+        be_fwd1 = _FormatSelectingBackend(tc_suite)
+        chk = synthesize_spec_driven_leaf_check(pub_node, spec, backend=be_fwd1)
+        self.assertIsNotNone(chk)
+        assert chk is not None
+        chk_ok, chk_rep = chk(good_code, good_code)
+        self.assertTrue(chk_ok, chk_rep)
+        self.assertEqual(len(be_fwd1.generate_calls), 1)
+        self.assertIn("2/2 PASS", chk_rep)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m4_lab = M4LabToolset(circuit=bridge.circuit)
+            be_fwd2 = _FormatSelectingBackend(bare_assert_suite)
+            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False)
+            v_ok = pnv.verify_node(
+                pub_node,
+                good_code,
+                "",
+                None,
+                m4_lab_toolset=m4_lab,
+                bridge=bridge,
+                task_spec=spec,
+                backend=be_fwd2,
+            )
+            self.assertTrue(v_ok.passed, v_ok.report)
+            self.assertEqual(len(be_fwd2.generate_calls), 1)
+            self.assertIn("1/1 PASS", v_ok.report)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
