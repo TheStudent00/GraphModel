@@ -613,7 +613,12 @@ class TwoRCGBridge:
         if (not vault_hit or not self._is_handle_live(latent_id, backend)) and hasattr(backend, "mix_batch"):
             mixed = backend.mix_batch([{
                 "role": "rcg2_project",
-                "instruction": "Summarize and preserve this component's contract, signature, and constraints in full detail.",
+                "instruction": (
+                    "Your core responsibility is to abstract the provided component contract into one dense "
+                    "higher-level technical brief. State exact rules, cross-section couplings, constants, "
+                    "operators, and signatures directly—never waste characters on meta-openers or historical "
+                    "filler, and do not write solution code."
+                ),
                 "inputs": [latent_id],
                 "anchor_id": latent_id,
                 "max_vecs": 0,

@@ -115,26 +115,93 @@ def slice_half_lapped_sections(text: str, section_size: int = 480, overlap_ratio
     return sections or [text]
 
 
-def unified_up_instruction(module_identity: str = "", stage_label: str = "") -> str:
-    """Return lexical-pure plain-English UP instruction without raw internal jargon."""
-    del module_identity, stage_label
+CANONICAL_MODULE_IDENTITIES: Dict[str, str] = {
+    "input_analysis": "You are the lead input analyst in a modular engineering organization.",
+    "operations_coordinating": "You are the lead operations coordinator in a modular engineering organization.",
+    "code_implementation": "You are the lead implementation engineer in a modular engineering organization.",
+    "laboratory": "You are the lead verification and research analyst in a modular engineering organization.",
+    "final_delivery": "You are the lead delivery reviewer in a modular engineering organization.",
+    "code_implementation_liaison": "You are the code implementation liaison coordinator in a modular engineering organization.",
+    "coder_liaison": "You are the code implementation liaison coordinator in a modular engineering organization.",
+    "laboratory_liaison": "You are the laboratory verification liaison coordinator in a modular engineering organization.",
+    "lab_liaison": "You are the laboratory verification liaison coordinator in a modular engineering organization.",
+    "final_delivery_liaison": "You are the final delivery liaison coordinator in a modular engineering organization.",
+    "output_liaison": "You are the final delivery liaison coordinator in a modular engineering organization.",
+    "node_design": "You are the node_design sub-module inside Code Implementation.",
+    "node_implementation": "You are the node_implementation sub-module inside Code Implementation.",
+    "verification": "You are the deterministic verification sub-module inside Laboratory.",
+}
+
+_PRIOR_NOTES_CANON_HDR = "--- PRIOR NOTES & DEFINITIONS ---"
+_PRIOR_NOTES_E4B_CAVEAT = (
+    "(Prior working knowledge only — never silently overwrite explicit facts in the section below; "
+    "explicitly note `Conflict:` on any discrepancy.)"
+)
+
+
+def resolve_module_identity(module_identity: str = "") -> str:
+    """Resolve a module/liaison key or sentence to its canonical plain-English identity."""
+    raw = str(module_identity or "").strip()
+    if not raw:
+        return ""
+    if raw in CANONICAL_MODULE_IDENTITIES:
+        return CANONICAL_MODULE_IDENTITIES[raw]
+    if raw.startswith("You are "):
+        return raw
+    if "." in raw:
+        tail = raw.rsplit(".", 1)[-1]
+        if tail in CANONICAL_MODULE_IDENTITIES:
+            return CANONICAL_MODULE_IDENTITIES[tail]
+        head = raw.split(".", 1)[0]
+        if head in CANONICAL_MODULE_IDENTITIES:
+            return CANONICAL_MODULE_IDENTITIES[head]
+    return ""
+
+
+def unified_up_instruction(
+    module_identity: str = "",
+    stage_label: str = "",
+    *,
+    focus_note: str = "",
+) -> str:
+    """Return canonical empirically-proven V6 UP instruction with E4b prior-notes policy."""
+    del stage_label
+    resolved_id = resolve_module_identity(module_identity)
+    id_prefix = f"Module Identity: {resolved_id}\n" if resolved_id else ""
+    focus_prefix = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
     instr = (
-        "Distill the crucial facts, rules, and higher-level structure from the smaller parts and "
-        "related sections below so they can be carried upward and infused back into each part. "
-        "Keep every exact rule, name, number, operator, error condition, and function signature "
-        "intact without extra commentary."
+        f"{id_prefix}"
+        f"{focus_prefix}"
+        "Your core responsibility is to abstract the provided sections into one dense higher-level technical brief. "
+        "State exact rules, cross-section couplings, constants, operators, and signatures directly—never waste characters on meta-openers or historical filler, and do not write solution code. "
+        "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than infallible truth: never silently overwrite explicit facts in the sections, and end with "
+        "`Relation to Prior Notes: agrees | conditional special case | contradiction` and `Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_up_instruction")
     return instr
 
 
-def unified_down_instruction(module_identity: str = "", stage_label: str = "") -> str:
-    """Return lexical-pure plain-English DOWN instruction without raw internal jargon."""
-    del module_identity, stage_label
+def unified_down_instruction(
+    module_identity: str = "",
+    stage_label: str = "",
+    *,
+    focus_note: str = "",
+) -> str:
+    """Return canonical empirically-proven B3 DOWN instruction with Conflict and E4b prior-notes policy."""
+    del stage_label
+    resolved_id = resolve_module_identity(module_identity)
+    id_prefix = f"Module Identity: {resolved_id}\n" if resolved_id else ""
+    focus_prefix = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
     instr = (
-        "Update your notes for this specific part by infusing the bigger-picture structure and "
-        "relevant constraints from related parts. Keep every verified rule, name, number, operator, "
-        "error condition, and function signature in this part intact."
+        f"{id_prefix}"
+        f"{focus_prefix}"
+        "Your core responsibility is to update the technical brief for SECTION TO UPDATE using BROADER CONTEXT. "
+        "Preserve all verified rules, constants, operators, exceptions, signatures, and backward-compatibility constraints in SECTION TO UPDATE, "
+        "and pull in details from BROADER CONTEXT that apply to, clarify, connect to, reprioritize, or conflict with SECTION TO UPDATE (leaving out details about unrelated components). "
+        "When space is tight, let concrete technical requirements crowd out purely narrative background stories. "
+        "Explicitly note `Conflict:` on any value discrepancy, avoid meta-openers, and do not write solution code. "
+        "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than infallible truth: never silently overwrite explicit facts in SECTION TO UPDATE, and end with "
+        "`Relation to Prior Notes: agrees | conditional special case | contradiction` and `Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_down_instruction")
     return instr
@@ -147,14 +214,19 @@ def format_templated_leaf_section(
     module_identity: str,
     prior_rcg_summary: str = "",
 ) -> str:
-    """Wrap a split section in plain-English section framing with optional prior notes."""
+    """Wrap a split section in plain-English section framing with canonical E4b prior-notes header."""
     rcg_ee.assert_lexical_purity(section_text, context_label=f"leaf_section[{section_idx}]")
     rcg_ee.assert_lexical_purity(module_identity, context_label="module_identity")
     prior_s = prior_rcg_summary.strip()
-    if prior_s and not prior_s.startswith("Prior Notes & Definitions:"):
-        prior_blk = f"Prior Notes & Definitions:\n{prior_s}\n\n"
-    elif prior_s:
-        prior_blk = f"{prior_s}\n\n"
+    if prior_s:
+        if prior_s.startswith(_PRIOR_NOTES_CANON_HDR):
+            if "never silently overwrite" not in prior_s:
+                rest = prior_s[len(_PRIOR_NOTES_CANON_HDR) :].lstrip("\n")
+                prior_blk = f"{_PRIOR_NOTES_CANON_HDR}\n{_PRIOR_NOTES_E4B_CAVEAT}\n{rest}\n\n"
+            else:
+                prior_blk = f"{prior_s}\n\n"
+        else:
+            prior_blk = f"{_PRIOR_NOTES_CANON_HDR}\n{_PRIOR_NOTES_E4B_CAVEAT}\n{prior_s}\n\n"
     else:
         prior_blk = ""
     return (
@@ -174,12 +246,13 @@ def _merge_front_door_prior(
     block = str(front_door_scan.get("prior_notes_block", "") or "").strip()
     if block and prior_s:
         header = "Prior Notes & Definitions:"
-        block_lines = [ln.strip() for ln in block.splitlines() if ln.strip() and ln.strip() != header]
+        skip_headers = {header, _PRIOR_NOTES_CANON_HDR, _PRIOR_NOTES_E4B_CAVEAT}
+        block_lines = [ln.strip() for ln in block.splitlines() if ln.strip() and ln.strip() not in skip_headers]
         existing_lines = {ln.strip() for ln in prior_s.splitlines() if ln.strip()}
         new_lines = [ln for ln in block_lines if ln not in existing_lines]
         if not new_lines:
             merged_summary = prior_s
-        elif prior_s.startswith(header):
+        elif prior_s.startswith(header) or prior_s.startswith(_PRIOR_NOTES_CANON_HDR):
             merged_summary = prior_s + "\n" + "\n".join(new_lines)
         else:
             merged_summary = f"{header}\n" + "\n".join(new_lines) + f"\n{prior_s}"
@@ -258,6 +331,7 @@ class LosslessMultiBasisPyramid:
         super_section_size: int = 4,
         distractor_sim_threshold: float = 0.12,
         project_recurrent_steps: int = 0,
+        tag_prefix: str = "",
     ) -> None:
         if pyramid_basis not in self.VALID_BASES:
             raise ValueError(f"Unsupported pyramid_basis {pyramid_basis!r}; expected {self.VALID_BASES}")
@@ -266,6 +340,11 @@ class LosslessMultiBasisPyramid:
         self.overlap_ratio = float(overlap_ratio)
         self.pyramid_basis = pyramid_basis
         self.module_identity = module_identity
+        self.tag_prefix = tag_prefix or (
+            re.sub(r"[^A-Za-z0-9_.-]+", "_", str(module_identity)).strip("_")[:40]
+            if module_identity
+            else "pyr"
+        )
         self.recurrent_steps = max(1, int(recurrent_steps))
         self.super_section_size = max(2, int(super_section_size))
         self.distractor_sim_threshold = float(distractor_sim_threshold)
@@ -507,7 +586,7 @@ class LosslessMultiBasisPyramid:
         }
         l0_handles = self._chunked_encode_batch(
             backend,
-            [{"text": tmpl, "tag": f"{self.module_identity or 'pyr'}.L0[{i}]"} for i, tmpl in enumerate(templated)],
+            [{"text": tmpl, "tag": f"{self.tag_prefix}.L0[{i}]"} for i, tmpl in enumerate(templated)],
         )
         counts["encode_raw"] += len(l0_handles)
 
@@ -559,7 +638,7 @@ class LosslessMultiBasisPyramid:
             ]
             ev_handles = self._chunked_encode_batch(
                 backend,
-                [{"text": tmpl, "tag": f"{self.module_identity or 'pyr'}.EV[{j}]"} for j, tmpl in enumerate(ev_tmpl)],
+                [{"text": tmpl, "tag": f"{self.tag_prefix}.EV[{j}]"} for j, tmpl in enumerate(ev_tmpl)],
             )
             counts["encode_raw"] += len(ev_handles)
         else:
@@ -653,29 +732,33 @@ class LosslessTrinity:
     ) -> None:
         self.module_name = str(module_name)
         rcg_ee.assert_lexical_purity(self.module_name, context_label="LosslessTrinity.module_name")
+        canonical_id = resolve_module_identity(self.module_name)
         self.state = LosslessMultiBasisPyramid(
             section_size=max(320, section_size),
             local_depth=0,
             overlap_ratio=overlap_ratio,
             pyramid_basis="2d",
-            module_identity=f"{self.module_name}.state",
+            module_identity=canonical_id or f"{self.module_name}.state",
             recurrent_steps=recurrent_steps,
+            tag_prefix=f"{self.module_name}.state",
         )
         self.context = LosslessMultiBasisPyramid(
             section_size=max(320, section_size),
             local_depth=0,
             overlap_ratio=overlap_ratio,
             pyramid_basis="2d",
-            module_identity=f"{self.module_name}.context",
+            module_identity=canonical_id or f"{self.module_name}.context",
             recurrent_steps=recurrent_steps,
+            tag_prefix=f"{self.module_name}.context",
         )
         self.service = LosslessMultiBasisPyramid(
             section_size=section_size,
             local_depth=local_depth,
             overlap_ratio=overlap_ratio,
             pyramid_basis=pyramid_basis,
-            module_identity=f"{self.module_name}.service",
+            module_identity=canonical_id or f"{self.module_name}.service",
             recurrent_steps=recurrent_steps,
+            tag_prefix=f"{self.module_name}.service",
         )
 
     def step(
@@ -1628,8 +1711,9 @@ class M2OperationsCoordinatingModule:
                 section_size=480,
                 local_depth=int(liaison_local_depth),
                 pyramid_basis="2d",
-                module_identity=f"operations_coordinating.{name}",
+                module_identity=CANONICAL_MODULE_IDENTITIES.get(name, f"operations_coordinating.{name}"),
                 recurrent_steps=2,
+                tag_prefix=f"operations_coordinating.{name}",
             )
             for name in self.LIAISON_NAMES
         }
@@ -1771,7 +1855,7 @@ class M2OperationsCoordinatingModule:
                 work_order = {
                     "target": MODULE_M5,
                     "title": triage["title"],
-                    "objective": "Assemble final delivery package and partial-progress summary if escalated.",
+                    "objective": "Assemble final delivery package and partial-progress delivery report if escalated.",
                     "overrun": overrun,
                     "turns_elapsed": int(turns_elapsed),
                     "escalation_reason": escalation_reason,
@@ -1787,7 +1871,7 @@ class M2OperationsCoordinatingModule:
                         f"escalated after turn limit ({escalation_reason})."
                         if overrun and escalation_reason
                         else (
-                            "escalated after turn limit; summarize verified progress."
+                            "escalated after turn limit; compile verified progress report."
                             if overrun
                             else "assemble final verified delivery package."
                         )
