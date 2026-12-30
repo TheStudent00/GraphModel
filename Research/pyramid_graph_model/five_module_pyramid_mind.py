@@ -383,6 +383,128 @@ class FiveModulePyramidMind:
         valid_stages = {None, "m1_input", "m2_coord", "m3a_pass1", "m3a_pass2", "waves"}
         if resume_from_stage not in valid_stages:
             raise ValueError(f"Unsupported resume_from_stage={resume_from_stage!r}")
+        valid_stop_after = {"m1_input", "m2_coord", "m3a", "full"}
+        if stop_after not in valid_stop_after:
+            raise ValueError(f"Unsupported stop_after={stop_after!r}; expected one of {sorted(valid_stop_after)}")
+
+        self.logistics_bus = MindLogisticsBus()
+        eff_run_dir: Optional[Path] = None
+        if run_dir is not None:
+            eff_run_dir = Path(run_dir)
+        elif stages_dir is not None:
+            eff_run_dir = stages_dir.parent
+        elif planplan_out_dir is not None:
+            eff_run_dir = Path(planplan_out_dir).parent
+
+        def _empty_ontology_result() -> TwoPassOntologyResult:
+            return TwoPassOntologyResult(
+                root_id="",
+                pass1_draft_nodes={},
+                nodes={},
+                stats=TwoPassExpansionStats(),
+                planplan_dir=str(planplan_out_dir) if planplan_out_dir is not None else None,
+                core_files=[],
+                check_files=[],
+                waves_bottom_up=[],
+                conode_alignments={},
+            )
+
+        def _export_stage_artifacts(
+            *,
+            m1_data: Optional[Dict[str, Any]] = None,
+            ont_data: Optional[TwoPassOntologyResult] = None,
+        ) -> None:
+            if eff_run_dir is None or self.logistics_bus is None:
+                return
+            eff_run_dir.mkdir(parents=True, exist_ok=True)
+            self.logistics_bus.export_transcript(eff_run_dir)
+            if m1_data is not None:
+                svc_d = (m1_data.get("core_results") or {}).get("service")
+                overview_doc = {
+                    "task_spec_chars": int(m1_data.get("task_spec_chars") or len(str(task_spec or ""))),
+                    "task_spec_sha256": spec_sha256,
+                    "cache_hit": bool(m1_data.get("cache_hit", False)),
+                    "sections_count": len(getattr(svc_d, "sections", None) or []),
+                    "overview": dict(m1_data.get("overview") or {}),
+                    "concept_nodes": list(m1_data.get("concept_nodes") or []),
+                    "input_certainty": dict(m1_data.get("input_certainty") or {}),
+                    "scan": dict(m1_data.get("scan") or {}),
+                    "rcg1_plan_path": m1_data.get("rcg1_plan_path"),
+                }
+                _atomic_write_json(eff_run_dir / "stage_01_m1_overview.json", overview_doc)
+            if ont_data is not None:
+                planned_nodes = [
+                    {
+                        "node_id": nid,
+                        "name": n.name,
+                        "kind": n.kind,
+                        "level": n.level,
+                        "in_file": n.in_file,
+                        "signature": n.signature,
+                        "inputs": list(n.inputs or []),
+                        "outputs": list(n.outputs or []),
+                        "dependencies": list(n.dependencies or []),
+                        "co_node_contracts": dict(n.co_node_contracts or {}),
+                        "summary": n.summary,
+                        "sub_node_ids": list(n.sub_node_ids or []),
+                    }
+                    for nid, n in ont_data.nodes.items()
+                ]
+                non_blank_contracts = sum(
+                    1
+                    for item in planned_nodes
+                    if (
+                        bool(str(item["signature"]).strip())
+                        or bool(item["co_node_contracts"])
+                        or (bool(item["inputs"]) and bool(item["outputs"]))
+                    )
+                )
+                plan_doc = {
+                    "root_id": ont_data.root_id,
+                    "total_nodes_count": len(planned_nodes),
+                    "non_blank_contracts_count": non_blank_contracts,
+                    "nodes": planned_nodes,
+                }
+                _atomic_write_json(eff_run_dir / "stage_03_m3a_plan.json", plan_doc)
+
+        def _adjudicate_and_apply_proposals(updates: Sequence[Dict[str, Any]]) -> None:
+            for prop in list(self.logistics_bus.proposals):
+                if prop.status != "pending":
+                    continue
+                if prop.action == "verify_and_clear" and prop.proposer not in (MODULE_M4, MODULE_MINDSEYE):
+                    self.logistics_bus.adjudicate_proposal(
+                        prop.proposal_id,
+                        approved=False,
+                        note=f"Rejected unauthorized verify_and_clear from {prop.proposer}.",
+                    )
+                else:
+                    self.logistics_bus.adjudicate_proposal(
+                        prop.proposal_id,
+                        approved=True,
+                        note="Approved by Shared Memory Custodian (MindsEye).",
+                    )
+            for upd in updates:
+                nid = str(upd.get("node_id") or "").strip()
+                if not nid or self.m3a.get_node(nid) is None:
+                    continue
+                verified_flag = bool(upd.get("verified", False))
+                self.m3a.apply_verdict_proposal(
+                    {
+                        "node_id": nid,
+                        "status": "solved" if verified_flag else "falsified",
+                        "certainty": float(upd.get("certainty_u", 0.5)),
+                        "verified_rung0": verified_flag,
+                        "callable_profiles": list(upd.get("callable_profiles") or []),
+                        "negative_constraints": list(upd.get("negative_constraints") or []),
+                        "diagnoses": list(upd.get("diagnoses") or []),
+                        "failure_witnesses": list(upd.get("failure_witnesses") or []),
+                        "solver_proven_solution": bool(upd.get("solver_proven", False)),
+                        "winning_solver": str(upd.get("winning_solver") or ""),
+                        "pool_passed": int(upd.get("pool_passed", 0)),
+                        "pool_total": int(upd.get("pool_total", 0)),
+                        "approved_by": MODULE_MINDSEYE,
+                    }
+                )
 
         def _emit(stage: str, payload: Dict[str, Any]) -> None:
             if progress_callback is not None:
@@ -505,6 +627,11 @@ class FiveModulePyramidMind:
                         "apex_handle": svc_pyr.apex_handle,
                         "leaf_handles": list(svc_pyr.leaf_handles),
                         "core_results": {"service": svc_pyr},
+                        "task_spec_full": str(task_spec or ""),
+                        "task_spec_chars": len(str(task_spec or "")),
+                        "overview": dict(m1_saved.get("overview") or {}),
+                        "concept_nodes": list(m1_saved.get("concept_nodes") or []),
+                        "input_certainty": dict(m1_saved.get("input_certainty") or {}),
                     }
                 elif (
                     resume_from_stage in ("m3a_pass2", "waves")
@@ -512,16 +639,17 @@ class FiveModulePyramidMind:
                     and p2_ckpt_path.is_file()
                 ):
                     sections_saved = list(m1_saved.get("sections") or [])
-                    rehydrate_texts = [str(task_spec or "")[:1600]] + [
-                        str(sec.get("text", "") if isinstance(sec, dict) else sec)[:900]
-                        for sec in sections_saved[:2]
+                    rehydrate_texts = [str(task_spec or "")] + [
+                        str(sec.get("text", "") if isinstance(sec, dict) else sec)
+                        for sec in sections_saved
                     ]
                     rehydrate_items = [
                         {
                             "text": txt,
                             "tag": "m1.rehydrate.apex" if idx == 0 else f"m1.rehydrate.leaf_{idx - 1}",
                         }
-                        for idx, txt in enumerate(rehydrate_texts[:3])
+                        for idx, txt in enumerate(rehydrate_texts)
+                        if txt or idx == 0
                     ]
                     try:
                         enc_handles = list(self.backend.encode_batch(rehydrate_items, max_vecs=0))
@@ -542,7 +670,7 @@ class FiveModulePyramidMind:
                         if _elid:
                             verified_live_lids.add(_elid)
                     apex_h = enc_objs[0]
-                    leaf_hs = enc_objs[1:3]
+                    leaf_hs = enc_objs[1:]
                     svc_pyr = LosslessPyramidResult(
                         sections=sections_saved,
                         templated_sections=list(m1_saved.get("templated_sections") or sections_saved),
@@ -564,6 +692,11 @@ class FiveModulePyramidMind:
                         "apex_handle": svc_pyr.apex_handle,
                         "leaf_handles": list(svc_pyr.leaf_handles),
                         "core_results": {"service": svc_pyr},
+                        "task_spec_full": str(task_spec or ""),
+                        "task_spec_chars": len(str(task_spec or "")),
+                        "overview": dict(m1_saved.get("overview") or {}),
+                        "concept_nodes": list(m1_saved.get("concept_nodes") or []),
+                        "input_certainty": dict(m1_saved.get("input_certainty") or {}),
                     }
                     rehydrated_lids = [lid for lid in [_latent_id_of(apex_h), *[_latent_id_of(lh) for lh in leaf_hs]] if lid]
                     if m1_kv_path is not None and rehydrated_lids and hasattr(self.backend, "export_handles_snapshot"):
@@ -574,7 +707,7 @@ class FiveModulePyramidMind:
                             pass
 
         if m1_res is None:
-            m1_res = self.m1.analyze(task_spec, self.backend, self.bridge)
+            m1_res = self.m1.analyze(task_spec, self.backend, self.bridge, logistics_bus=self.logistics_bus)
             svc_pyr = m1_res["core_results"]["service"]
             if m1_ckpt_path is not None:
                 m1_handle_sigs: Dict[str, List[float]] = {}
@@ -596,6 +729,7 @@ class FiveModulePyramidMind:
                     m1_ckpt_path,
                     {
                         "spec_sha256": spec_sha256,
+                        "task_spec_chars": len(str(task_spec or "")),
                         "apex_latent_id": _latent_id_of(getattr(svc_pyr, "apex_handle", None)),
                         "leaf_latent_ids": [_latent_id_of(lh) for lh in (getattr(svc_pyr, "leaf_handles", None) or []) if _latent_id_of(lh)],
                         "section_latent_ids": [_latent_id_of(sh) for sh in (getattr(svc_pyr, "section_handles", None) or []) if _latent_id_of(sh)],
@@ -608,6 +742,9 @@ class FiveModulePyramidMind:
                         "global_depth_used": int(getattr(svc_pyr, "global_depth_used", 0)),
                         "handle_sigs": m1_handle_sigs,
                         "scan": m1_res.get("scan", {}),
+                        "overview": dict(m1_res.get("overview") or {}),
+                        "concept_nodes": list(m1_res.get("concept_nodes") or []),
+                        "input_certainty": dict(m1_res.get("input_certainty") or {}),
                     },
                 )
                 if m1_kv_path is not None and all_lids_seen and hasattr(self.backend, "export_handles_snapshot"):
@@ -616,6 +753,25 @@ class FiveModulePyramidMind:
                         _atomic_write_json(m1_kv_path, snap)
                     except Exception:
                         pass
+        elif not m1_res.get("handoff_message"):
+            m1_handoff = self.logistics_bus.route_and_send(
+                sender=MODULE_M1,
+                candidate_receiver=MODULE_M2,
+                kind="m1_handoff",
+                rcg_links=["@rcg/input_analysis/overview"],
+                payload={
+                    "overview": dict(m1_res.get("overview") or {}),
+                    "task_spec_chars": len(str(task_spec or "")),
+                    "resumed": True,
+                },
+                plain_summary=(
+                    f"Input analysis resumed for {root_name} "
+                    f"({len(str(task_spec or ''))} chars preserved)."
+                ),
+                urgency_llm=0.85,
+                section_text=task_spec,
+            )
+            m1_res["handoff_message"] = m1_handoff.to_dict()
 
         m1_apex_id = _latent_id_of(getattr(svc_pyr, "apex_handle", None))
         m1_leaf_ids = [
@@ -624,7 +780,31 @@ class FiveModulePyramidMind:
             if _latent_id_of(lh)
         ]
         grounding_latent_ids = [lid for lid in [m1_apex_id, *m1_leaf_ids[:2]] if lid]
-        _emit("m1_done", {"apex_latent_id": m1_apex_id, "leaf_count": len(m1_leaf_ids), "resumed": bool(m1_res.get("cache_hit"))})
+        _emit(
+            "m1_done",
+            {
+                "apex_latent_id": m1_apex_id,
+                "leaf_count": len(m1_leaf_ids),
+                "resumed": bool(m1_res.get("cache_hit")),
+                "task_spec_chars": len(str(task_spec or "")),
+            },
+        )
+        _export_stage_artifacts(m1_data=m1_res)
+        if stop_after == "m1_input":
+            return FiveModuleMindResult(
+                m1_result=m1_res,
+                m2_dispatch={},
+                ontology_result=_empty_ontology_result(),
+                node_outcomes={},
+                assembled_code="",
+                root_verified=False,
+                monolithic_debug_calls=0,
+                m5_package=None,
+                logistics_bus=self.logistics_bus,
+                messages_count=len(self.logistics_bus.messages),
+                m5_delivered=False,
+                delivery_mode="stopped_after:m1_input",
+            )
 
         # 2. M2 Operations Coordinator (coder_liaison + lab_liaison, hidden ETA gated)
         m2_ckpt_path = (stages_dir / "stage_02_m2.json") if stages_dir is not None else None
@@ -634,11 +814,65 @@ class FiveModulePyramidMind:
             and m2_ckpt_path.is_file()
         ):
             m2_dispatch = json.loads(m2_ckpt_path.read_text(encoding="utf-8"))
+            saved_orders = dict(m2_dispatch.get("work_orders") or {})
+            for liaison_name, target_mod in (("coder_liaison", MODULE_M3), ("lab_liaison", MODULE_M4)):
+                raw_wo = dict(saved_orders.get(liaison_name) or {"target": target_mod, "title": root_name})
+                self.logistics_bus.route_and_send(
+                    sender=MODULE_M2,
+                    candidate_receiver=target_mod,
+                    liaison=liaison_name,
+                    kind="work_order",
+                    payload=raw_wo,
+                    rcg_links=list(raw_wo.get("rcg_handles") or ["@rcg/input_analysis/overview"]),
+                    plain_summary=f"Resumed {liaison_name} work order for {root_name}.",
+                    urgency_llm=0.9,
+                )
         else:
-            m2_dispatch = self.m2.plan_and_dispatch(m1_res, ["coder_liaison", "lab_liaison"], self.backend)
+            m2_dispatch = self.m2.plan_and_dispatch(
+                m1_res,
+                ["coder_liaison", "lab_liaison"],
+                self.backend,
+                logistics_bus=self.logistics_bus,
+            )
             if m2_ckpt_path is not None:
                 _atomic_write_json(m2_ckpt_path, m2_dispatch)
-        _emit("m2_done", {"chronology_gate_g": m2_dispatch.get("chronology_gate_g")})
+
+        raw_coder_order = dict((m2_dispatch.get("work_orders") or {}).get("coder_liaison") or {})
+        clean_coder_order, _ = strip_eta_from_payload(raw_coder_order)
+        clean_coder_ctx_raw, _ = strip_eta_from_text(
+            f"M2 Coder Work Order: title={clean_coder_order.get('title', root_name)}; "
+            f"objective={clean_coder_order.get('objective', '')}; "
+            f"entrypoints={clean_coder_order.get('entrypoints', [])}; "
+            f"requirements={clean_coder_order.get('requirements', [])}"
+        )
+        m2_coder_context = clean_coder_ctx_raw.strip()
+        m2_lab_order = dict((m2_dispatch.get("work_orders") or {}).get("lab_liaison") or {})
+
+        _emit(
+            "m2_done",
+            {
+                "chronology_gate_g": m2_dispatch.get("chronology_gate_g"),
+                "coder_work_order_keys": sorted(clean_coder_order.keys()),
+                "lab_work_order_keys": sorted(m2_lab_order.keys()),
+                "messages_count": len(self.logistics_bus.messages),
+            },
+        )
+        _export_stage_artifacts(m1_data=m1_res)
+        if stop_after == "m2_coord":
+            return FiveModuleMindResult(
+                m1_result=m1_res,
+                m2_dispatch=m2_dispatch,
+                ontology_result=_empty_ontology_result(),
+                node_outcomes={},
+                assembled_code="",
+                root_verified=False,
+                monolithic_debug_calls=0,
+                m5_package=None,
+                logistics_bus=self.logistics_bus,
+                messages_count=len(self.logistics_bus.messages),
+                m5_delivered=False,
+                delivery_mode="stopped_after:m2_coord",
+            )
 
         def _extract_aligned_spec_excerpts(
             target_n: OntologyNodeSpec,
@@ -698,89 +932,6 @@ class FiveModulePyramidMind:
             scored.sort(reverse=True)
             return [item[2] for item in scored[:max_sections]]
 
-        def _sync_bridge_node_lid(node_obj: OntologyNodeSpec) -> None:
-            for circ in (getattr(self.bridge, "circuit", None), getattr(self.m3a, "rcg_circuit", None)):
-                headers = getattr(circ, "headers", None)
-                if isinstance(headers, dict) and node_obj.node_id in headers:
-                    headers[node_obj.node_id].metadata["latent_id"] = node_obj.latent_id
-
-        # 3. M3A Two-Pass Ontology Pyramid
-        if (
-            resume_from_stage in ("m3a_pass2", "waves")
-            and p2_ckpt_path is not None
-            and p2_ckpt_path.is_file()
-        ):
-            ont_res = rehydrate_ontology_result(json.loads(p2_ckpt_path.read_text(encoding="utf-8")))
-            if (
-                p2_kv_path is not None
-                and p2_kv_path.is_file()
-                and hasattr(self.backend, "import_handles_snapshot")
-                and any(
-                    not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
-                    for n in ont_res.nodes.values()
-                )
-            ):
-                try:
-                    self.backend.import_handles_snapshot(json.loads(p2_kv_path.read_text(encoding="utf-8")))
-                    _register_handle_stubs(
-                        [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
-                        {
-                            str(n.latent_id): [float(x) for x in n.sig64]
-                            for n in ont_res.nodes.values()
-                            if getattr(n, "latent_id", "") and getattr(n, "sig64", None)
-                        },
-                    )
-                except Exception:
-                    pass
-            stale_nodes = [
-                n
-                for n in ont_res.nodes.values()
-                if not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
-            ]
-            if stale_nodes:
-                rehydrate_node_items = []
-                for n in stale_nodes:
-                    excerpts = _extract_aligned_spec_excerpts(n, ont_res.nodes, max_sections=1)
-                    excerpt_txt = excerpts[0][:800] if excerpts else ""
-                    rehydrate_node_items.append(
-                        {
-                            "text": (
-                                f"PlanPlanNode {n.node_id} ({n.kind})\n"
-                                f"signature: {n.signature}\n"
-                                f"inputs: {json.dumps(n.inputs)}\n"
-                                f"outputs: {json.dumps(n.outputs)}\n"
-                                f"summary: {n.summary}\n"
-                                f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}\n"
-                                f"spec_excerpt: {excerpt_txt}"
-                            ),
-                            "tag": f"rehydrate:{n.node_id}",
-                        }
-                    )
-                try:
-                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items, max_vecs=0))
-                except TypeError:
-                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items))
-                rehydrated_sigs: Dict[str, List[float]] = {}
-                rehydrated_node_lids: List[str] = []
-                for n, h in zip(stale_nodes, rehydrated_handles):
-                    new_lid = _latent_id_of(h)
-                    if new_lid:
-                        n.latent_id = new_lid
-                        verified_live_lids.add(new_lid)
-                        rehydrated_node_lids.append(new_lid)
-                    new_sig = h.get("sig64") if isinstance(h, dict) else getattr(h, "sig64", None)
-                    if new_sig:
-                        n.sig64 = [float(x) for x in new_sig]
-                        if new_lid:
-                            rehydrated_sigs[new_lid] = list(n.sig64)
-                _register_handle_stubs(rehydrated_node_lids, rehydrated_sigs)
-                if p2_kv_path is not None and hasattr(self.backend, "export_handles_snapshot"):
-                    all_node_lids = [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")]
-                    if all_node_lids:
-                        try:
-                            _atomic_write_json(p2_kv_path, self.backend.export_handles_snapshot(all_node_lids))
-                        except Exception:
-                            pass
             _register_handle_stubs(
                 [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
                 {
@@ -789,11 +940,26 @@ class FiveModulePyramidMind:
                     if getattr(n, "latent_id", "") and getattr(n, "sig64", None)
                 },
             )
-            self.m3a._nodes = dict(ont_res.nodes)
-            self.m3a._last_root_id = ont_res.root_id
-            self.m3a._register_rcg2(ont_res.nodes)
+            self.m3a.restore_ontology_state(ont_res, register_rcg2=True)
             for n in ont_res.nodes.values():
-                _sync_bridge_node_lid(n)
+                if getattr(n, "latent_id", ""):
+                    lid_prop = self.logistics_bus.propose_global(
+                        proposer=MODULE_MINDSEYE,
+                        target_aor="rcg_global",
+                        target_node_id=n.node_id,
+                        action="sync_latent_id",
+                        payload={"node_id": n.node_id, "latent_id": n.latent_id},
+                        evidence_links=[f"@rcg/{n.node_id}"],
+                        auto_adjudicate=True,
+                    )
+                    if lid_prop.status == "approved":
+                        self.m3a.apply_verdict_proposal(
+                            {
+                                "node_id": n.node_id,
+                                "latent_id": n.latent_id,
+                                "approved_by": MODULE_MINDSEYE,
+                            }
+                        )
                 assert getattr(n, "latent_id", ""), f"Node {n.node_id} missing latent_id after rehydration"
                 if hasattr(self.backend, "inspect"):
                     assert _is_handle_live_on_backend(n.latent_id), (
