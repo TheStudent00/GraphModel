@@ -177,5 +177,163 @@
       "latent://L_03021": 1.0
     },
     "slice_span_tokens": []
+  },
+  "8f56e036bfae47027d84fc94738d1ca3cd9a5d38b57fb2b6811225c928f25fd7": {
+    "text": "```yaml\nnode_name: evaluate_query\nnode_kind: function\nnode_addr: 0_1\nlevel: 1\nis_subpyramid: true\nsub_nodes:\n  - name: parse_operands\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: \"Parses operands from the query and prepares them for evaluation.\"\n    signature: \"def parse_operands(query_tokens: list[tuple[str, object]]) -> list[object]:\"\n    inputs:\n      - name: query_tokens\n        type: list[tuple[str, object]]\n        description: \"List of tokenized query components.\"\n    outputs:\n      - name: parsed_operands\n        type: list[object]\n        description: \"List of parsed operands ready for evaluation.\"\n    dependencies:\n      - tokenize_query\n    co_node_contracts:\n      - \"tokenize_query returns a list of tuples containing token type and value.\"\n\n  - name: apply_comparison\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: \"Applies comparison operations between operands based on the operator.\"\n    signature: \"def apply_comparison(operand1: object, operator: str, operand2: object) -> bool:\"\n    inputs:\n      - name: operand1\n        type: object\n        description: \"First operand for comparison.\"\n      - name: operator\n        type: str\n        description: \"Comparison operator.\"\n      - name: operand2\n        type: object\n        description: \"Second operand for comparison.\"\n    outputs:\n      - name: result\n        type: bool\n        description: \"Result of the comparison operation.\"\n    dependencies:\n      - QueryEvalError\n    co_node_contracts:\n      - \"QueryEvalError is raised for incompatible types or invalid operations.\"\n\n  - name: handle_logical_operators\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: \"Handles logical operations (AND, OR, NOT) between comparison results.\"\n    signature: \"def handle_logical_operators(comparison_results: list[bool], logical_operator: str) -> bool:\"\n    inputs:\n      - name: comparison_results\n        type: list[bool]\n        description: \"List of boolean results from comparisons.\"\n      - name: logical_operator\n        type: str\n        description:",
+    "latent_ids_used": [
+      "latent://L_03030",
+      "latent://L_02695",
+      "latent://L_02700"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03030": 1.0,
+      "latent://L_02695": 1.710897,
+      "latent://L_02700": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        139,
+        0.0
+      ],
+      [
+        139,
+        287,
+        0.0
+      ],
+      [
+        287,
+        429,
+        0.0
+      ],
+      [
+        429,
+        571,
+        0.0
+      ],
+      [
+        571,
+        735,
+        0.0
+      ],
+      [
+        735,
+        932,
+        0.537018
+      ],
+      [
+        932,
+        1125,
+        0.0
+      ],
+      [
+        1125,
+        1304,
+        0.0
+      ],
+      [
+        1304,
+        1507,
+        0.537018
+      ],
+      [
+        1507,
+        1688,
+        0.0
+      ],
+      [
+        1688,
+        1874,
+        0.0
+      ],
+      [
+        1874,
+        2050,
+        0.0
+      ],
+      [
+        2050,
+        2223,
+        0.0
+      ],
+      [
+        2223,
+        2398,
+        0.0
+      ],
+      [
+        2398,
+        2560,
+        0.0
+      ],
+      [
+        2560,
+        2742,
+        0.0
+      ],
+      [
+        2742,
+        2902,
+        0.0
+      ],
+      [
+        2902,
+        3110,
+        0.0
+      ],
+      [
+        3110,
+        3266,
+        0.0
+      ],
+      [
+        3266,
+        3447,
+        0.0
+      ],
+      [
+        3447,
+        3615,
+        0.0
+      ],
+      [
+        3615,
+        3769,
+        0.0
+      ],
+      [
+        3769,
+        3846,
+        0.0
+      ],
+      [
+        3846,
+        3939,
+        0.0
+      ],
+      [
+        3939,
+        4031,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 18981.2
+  },
+  "fb9f3ba5ca41c767065d5fd9f70ec4c610952e13ad625c482bba92ba434298db": {
+    "text": "```yaml\nsub_nodes:\n  - name: handle_logical_operators\n    summary: Evaluates logical operators on a list of boolean results.\n    signature: \"def handle_logical_operators(comparison_results: list[bool], logical_operator: str) -> bool:\"\n    inputs:\n      - name: comparison_results\n        type: list[bool]\n        description: A list of boolean values resulting from comparisons.\n      - name: logical_operator\n        type: str\n        description: The logical operator to apply to the comparison results.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of applying the logical operator to the comparison results.\n    dependencies: []\n    co_node_contracts: {}\n```",
+    "latent_ids_used": [
+      "latent://L_03030"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 4181.53,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03030": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
