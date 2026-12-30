@@ -2559,21 +2559,24 @@ class M3ATwoPassOntologyPyramid:
 
         edge_nodes: Dict[str, OntologyNodeSpec] = {**self._nodes, **nodes}
         seen_edges: Set[Tuple[str, str, str]] = set()
+        headers = self.rcg_circuit.headers
         for nid, n in nodes.items():
-            if n.super_node_id and n.super_node_id in edge_nodes:
+            if nid not in headers:
+                continue
+            if n.super_node_id and n.super_node_id in edge_nodes and n.super_node_id in headers:
                 ek = (nid, n.super_node_id, "sub_node_of")
                 if ek not in seen_edges:
                     self.rcg_circuit.add_edge(*ek)
                     seen_edges.add(ek)
             for dep_ref in n.dependencies:
                 pid = self._resolve_node_id(edge_nodes, dep_ref)
-                if pid and pid != nid:
+                if pid and pid != nid and pid in headers:
                     ek = (nid, pid, "calls")
                     if ek not in seen_edges:
                         self.rcg_circuit.add_edge(*ek)
                         seen_edges.add(ek)
             for co_id in n.co_node_ids:
-                if co_id in edge_nodes and co_id != nid:
+                if co_id in edge_nodes and co_id != nid and co_id in headers:
                     for a, b in ((nid, co_id), (co_id, nid)):
                         ek = (a, b, "co_node_of")
                         if ek not in seen_edges:
@@ -3155,6 +3158,8 @@ class M3ATwoPassOntologyPyramid:
         new_aligns = self._align_conode_contracts(nodes, [], ontology_result.stats)
         ontology_result.conode_alignments.update(new_aligns)
         self._nodes = nodes
+        if target.node_id not in self.rcg_circuit.headers:
+            self.register_or_sync_node(target)
         self._register_rcg2({cid: nodes[cid] for cid in added_ids if cid in nodes})
         ontology_result.waves_bottom_up = self._compute_bottom_up_waves(nodes)
         ontology_result.stats.pass1_dense_subpyramids_spawned += 1
