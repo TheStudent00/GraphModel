@@ -853,12 +853,16 @@ class M3BTodoDepthPyramid:
         section_size: int = 480,
         recurrent_steps: int = 3,
         distractor_sim_threshold: float = 0.12,
+        enable_atomic_normalizer: bool = True,
+        atomic_normalizer_mode: str = "targeted",
     ) -> None:
         self.code_generator_hook = code_generator_hook
         self.line_delta_hook = line_delta_hook
         self.section_size = max(160, int(section_size))
         self.recurrent_steps = max(1, int(recurrent_steps))
         self.distractor_sim_threshold = float(distractor_sim_threshold)
+        self.enable_atomic_normalizer = bool(enable_atomic_normalizer)
+        self.atomic_normalizer_mode = str(atomic_normalizer_mode or "targeted")
 
     def build_candidate_context_sections(
         self,
@@ -941,6 +945,38 @@ class M3BTodoDepthPyramid:
                     if txt not in seen_telemetry:
                         seen_telemetry.add(txt)
                         raw_sections.append((txt, None))
+
+            # Harvest propagated relational context from ActiveRCGCircuit.received_context
+            rc_map = getattr(circuit, "received_context", None) or {}
+            seen_rc_texts: Set[str] = {t for t, _ in raw_sections}
+            for cid in dict.fromkeys(candidate_ids):
+                rc = rc_map.get(cid)
+                if not isinstance(rc, dict):
+                    continue
+                for rc_key, tag, src_kind in (
+                    ("inherited_callable_profiles", "InheritedCallableProfile", "rcg_circuit_profile"),
+                    ("inherited_negatives", "InheritedNegative", "rcg_circuit_negative"),
+                    ("inherited_contracts", "InheritedContract", "rcg_circuit_contract"),
+                    ("inherited_partials", "InheritedPartial", "rcg_circuit_partial"),
+                ):
+                    vals = rc.get(rc_key, [])
+                    if isinstance(vals, (list, tuple)):
+                        for item in vals:
+                            payload = item if isinstance(item, str) else json.dumps(item, sort_keys=True, default=str)
+                            if str(payload).strip():
+                                txt = sanitize_planplan_text(f"{tag} ({node_name}): {payload}")
+                                if txt not in seen_rc_texts:
+                                    seen_rc_texts.add(txt)
+                                    raw_sections.append((txt, src_kind))
+                delta = float(rc.get("tension_delta", 0.0) or 0.0)
+                if delta > 0.0:
+                    src_nodes = rc.get("source_nodes", [])
+                    txt = sanitize_planplan_text(
+                        f"RCGCircuitTension ({node_name}): mismatch_tension_delta={delta} source_nodes={src_nodes}"
+                    )
+                    if txt not in seen_rc_texts:
+                        seen_rc_texts.add(txt)
+                        raw_sections.append((txt, "rcg_circuit_tension"))
 
         for fw in failure_witnesses:
             if str(fw).strip():
@@ -1598,7 +1634,8 @@ class M3BTodoDepthPyramid:
 
         if ast_valid and not is_exc_node:
             current_code = _prune_redefined_dependencies(current_code, node.name, forbidden_defs)
-            current_code = normalize_to_atomic_lines(current_code)
+            if self.enable_atomic_normalizer:
+                current_code = normalize_to_atomic_lines(current_code, mode=self.atomic_normalizer_mode)
 
         remaining_slots = len(find_open_todo_slots(current_code)) if ast_valid else 0
         return M3BSynthesisResult(
@@ -1639,7 +1676,8 @@ class M3BTodoDepthPyramid:
         orig_buggy_code = buggy_code
         try:
             ast.parse(str(buggy_code or ""))
-            buggy_code = normalize_to_atomic_lines(buggy_code)
+            if self.enable_atomic_normalizer:
+                buggy_code = normalize_to_atomic_lines(buggy_code, mode=self.atomic_normalizer_mode)
         except SyntaxError:
             pass
         src_lines = buggy_code.splitlines()
@@ -1738,11 +1776,40 @@ class M3BTodoDepthPyramid:
         raw_ev_texts = rel_ev_texts + [
             sanitize_planplan_text(str(e)) for e in evidence_items if str(e).strip()
         ]
-        if not raw_ev_texts:
+        rc_ev_items: List[Tuple[str, Optional[str]]] = []
+        if circuit is not None:
+            rc_map = getattr(circuit, "received_context", None) or {}
+            seen_rc_ev: Set[str] = set(raw_ev_texts)
+            for cid in dict.fromkeys([node.node_id, f"node::{node.name}"]):
+                rc = rc_map.get(cid)
+                if not isinstance(rc, dict):
+                    continue
+                for rc_key, tag, src_kind in (
+                    ("inherited_negatives", "InheritedNegative", "rcg_circuit_negative"),
+                    ("inherited_contracts", "InheritedContract", "rcg_circuit_contract"),
+                ):
+                    vals = rc.get(rc_key, [])
+                    if isinstance(vals, (list, tuple)):
+                        for item in vals:
+                            payload = item if isinstance(item, str) else json.dumps(item, sort_keys=True, default=str)
+                            if str(payload).strip():
+                                txt = sanitize_planplan_text(f"{tag} ({node.name}): {payload}")
+                                if txt not in seen_rc_ev:
+                                    seen_rc_ev.add(txt)
+                                    rc_ev_items.append((txt, src_kind))
+        if not raw_ev_texts and not rc_ev_items:
             raw_ev_texts = [f"Verify contract for {node.name}"]
         annotated_ev = [
             infer_and_annotate_context_item(et, focal_node_id=node.node_id, circuit=circuit)
             for et in raw_ev_texts
+        ] + [
+            infer_and_annotate_context_item(
+                et,
+                focal_node_id=node.node_id,
+                circuit=circuit,
+                default_source_kind=src_kind,
+            )
+            for et, src_kind in rc_ev_items
         ]
         indexed_ev = sorted(
             enumerate(annotated_ev),
@@ -1997,7 +2064,8 @@ class M3BTodoDepthPyramid:
                 repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
 
         if ast_valid and changed_linenos:
-            repaired_code = normalize_to_atomic_lines(repaired_code)
+            if self.enable_atomic_normalizer:
+                repaired_code = normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
         elif not changed_linenos:
             repaired_code = orig_buggy_code
 
