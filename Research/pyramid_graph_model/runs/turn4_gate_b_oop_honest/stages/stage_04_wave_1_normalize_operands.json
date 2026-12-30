@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands",
+  "symbol_name": "normalize_operands",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands",
+    "symbol_name": "normalize_operands",
+    "passed": true,
+    "code": "def normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_1 = token_value.strip('\"')\n            _step_2 = _step_1.strip(\"'\")\n            normalized_tokens.append(('STRING', _step_2))\n        elif token_type == 'NUMBER':\n            _step_3 = int(token_value)\n            normalized_tokens.append(('NUMBER', _step_3))\n        elif token_type == 'BOOL':\n            _step_5 = token_value.lower()\n            if _step_5 == 'true':\n                normalized_tokens.append(('BOOL', True))\n            else:\n                _step_4 = token_value.lower()\n                if _step_4 == 'false':\n                    normalized_tokens.append(('BOOL', False))\n                else:\n                    raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'IDENT':\n            normalized_tokens.append(('IDENT', token_value))\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            normalized_tokens.append((token_type, token_value))\n        elif token_type == 'OP':\n            if token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                normalized_tokens.append(('OP', token_value))\n            else:\n                raise QuerySyntaxError('bad_operator')\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return normalized_tokens\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `normalize_operands` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=92 pyramid_zoom=6/92 (savings=93.48%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands",
+        "symbol_name": "normalize_operands",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands",
+        "symbol_name": "normalize_operands",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `normalize_operands` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=92 pyramid_zoom=6/92 (savings=93.48%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.resolve_operands.normalize_operands",
+            "symbol_name": "normalize_operands",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_1 = token_value.strip('\"')\n            _step_2 = _step_1.strip(\"'\")\n            normalized_tokens.append(('STRING', _step_2))\n        elif token_type == 'NUMBER':\n            _step_3 = int(token_value)\n            normalized_tokens.append(('NUMBER', _step_3))\n        elif token_type == 'BOOL':\n            _step_5 = token_value.lower()\n            if _step_5 == 'true':\n                normalized_tokens.append(('BOOL', True))\n            else:\n                _step_4 = token_value.lower()\n                if _step_4 == 'false':\n                    normalized_tokens.append(('BOOL', False))\n                else:\n                    raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'IDENT':\n            normalized_tokens.append(('IDENT', token_value))\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            normalized_tokens.append((token_type, token_value))\n        elif token_type == 'OP':\n            if token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                normalized_tokens.append(('OP', token_value))\n            else:\n                raise QuerySyntaxError('bad_operator')\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return normalized_tokens\n"
+}

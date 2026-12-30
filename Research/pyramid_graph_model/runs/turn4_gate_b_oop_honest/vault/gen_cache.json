@@ -7257,5 +7257,168 @@
       "syntax_error": ""
     },
     "elapsed_ms": 12551.53
+  },
+  "ab1ab5f42807b49d0943ecd24641457b8ed62bbec01fb061321152bc8e7a9d1d": {
+    "text": "```python\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    # Placeholder implementation\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\n    # Placeholder implementation\n    pass\n\ndef normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == \"STRING\":\n            normalized_tokens.append((\"STRING\", token_value.strip('\"').strip(\"'\")))\n        elif token_type == \"NUMBER\":\n            normalized_tokens.append((\"NUMBER\", int(token_value)))\n        elif token_type == \"BOOL\":\n            if token_value.lower() == \"true\":\n                normalized_tokens.append((\"BOOL\", True))\n            elif token_value.lower() == \"false\":\n                normalized_tokens.append((\"BOOL\", False))\n            else:\n                raise QuerySyntaxError(\"invalid_boolean\")\n        elif token_type == \"IDENT\":\n            normalized_tokens.append((\"IDENT\", token_value))\n        elif token_type in (\"LPAREN\", \"RPAREN\", \"LBRACKET\", \"RBRACKET\", \"COMMA\"):\n            normalized_tokens.append((token_type, token_value))\n        elif token_type == \"OP\":\n            if token_value in (\"==\", \"!=\", \"<\", \"<=\", \">\", \">=\", \"IN\"):\n                normalized_tokens.append((\"OP\", token_value))\n            else:\n                raise QuerySyntaxError(\"bad_operator\")\n        else:\n            raise QuerySyntaxError(\"unknown_token_type\")\n    return normalized_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01136",
+      "latent://L_01092",
+      "latent://L_01095",
+      "latent://L_01096",
+      "latent://L_01097",
+      "latent://L_01098",
+      "latent://L_01100",
+      "latent://L_01104",
+      "latent://L_01105",
+      "latent://L_01106",
+      "latent://L_01110",
+      "latent://L_00994",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01136": 1.25,
+      "latent://L_01092": 1.665687,
+      "latent://L_01095": 1.131088,
+      "latent://L_01096": 1.15726,
+      "latent://L_01097": 1.156825,
+      "latent://L_01098": 2.878346,
+      "latent://L_01100": 2.852175,
+      "latent://L_01104": 2.436934,
+      "latent://L_01105": 2.457512,
+      "latent://L_01106": 2.446886,
+      "latent://L_01110": 2.415488,
+      "latent://L_00994": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        249,
+        1.057216
+      ],
+      [
+        249,
+        369,
+        0.510238
+      ],
+      [
+        369,
+        489,
+        0.12318
+      ],
+      [
+        489,
+        609,
+        0.146055
+      ],
+      [
+        609,
+        729,
+        0.145679
+      ],
+      [
+        729,
+        849,
+        1.057216
+      ],
+      [
+        849,
+        969,
+        1.048082
+      ],
+      [
+        969,
+        1284,
+        0.223144
+      ],
+      [
+        1284,
+        1404,
+        0.890741
+      ],
+      [
+        1404,
+        1524,
+        0.899149
+      ],
+      [
+        1524,
+        1644,
+        0.894816
+      ],
+      [
+        1644,
+        1919,
+        0.223144
+      ],
+      [
+        1919,
+        2039,
+        0.881901
+      ],
+      [
+        2039,
+        2163,
+        0.223144
+      ],
+      [
+        2163,
+        2391,
+        0.182322
+      ],
+      [
+        2391,
+        2675,
+        0.182322
+      ],
+      [
+        2675,
+        2943,
+        0.182322
+      ],
+      [
+        2943,
+        3216,
+        0.182322
+      ],
+      [
+        3216,
+        3511,
+        0.182322
+      ],
+      [
+        3511,
+        3607,
+        0.0
+      ],
+      [
+        3607,
+        3687,
+        0.182322
+      ],
+      [
+        3687,
+        3794,
+        0.0
+      ],
+      [
+        3794,
+        3897,
+        0.0
+      ],
+      [
+        3897,
+        4006,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 25467.81
   }
 }
