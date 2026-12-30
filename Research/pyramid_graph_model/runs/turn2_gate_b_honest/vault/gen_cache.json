@@ -28854,5 +28854,270 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "85f6028e3108f5157ba02dc8597722c22bd692d88b6ca7feb705d8df8f82ee73": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict, Any, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char in ' \\t\\n':\n            i += 1\n            continue\n        elif char == '(':\n            tokens.append(('LPAREN', char))\n            i += 1\n        elif char == ')':\n            tokens.append(('RPAREN', char))\n            i += 1\n        elif char == '[':\n            tokens.append(('LBRACKET', char))\n            i += 1\n        elif char == ']':\n            tokens.append(('RBRACKET', char))\n            i += 1\n        elif char == ',':\n            tokens.append(('COMMA', char))\n            i += 1\n        elif char in '<>!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', char + query[i + 1]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char == '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char == \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif word.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif word.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((word.upper(), word.upper()))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef validate_tokens(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    return tokens\n\ndef categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, List[Tuple[str, object]]]:\n    categorized_tokens = {'LPAREN': [], 'RPAREN': [], 'LBRACKET': [], 'RBRACKET': [], 'COMMA': [], 'OP': [], 'STRING': [], 'NUMBER': [], 'BOOL': [], 'NULL': [], 'IDENT': [], 'AND': [], 'OR': [], 'NOT': [], 'IN': []}\n    for token_type, token_value in tokens:\n        categorized_tokens[token_type].append((token_type, token_value))\n    return categorized_tokens\n\ndef tokenize_query_validate_tokens_categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, List[Tuple[str, object]]]:\n    validated_tokens = validate_tokens(tokens)\n    return categorize_tokens(validated_tokens)\n```",
+    "latent_ids_used": [
+      "latent://L_07880",
+      "latent://L_07190",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_07791",
+      "latent://L_07792",
+      "latent://L_07793",
+      "latent://L_07794",
+      "latent://L_07795",
+      "latent://L_07796",
+      "latent://L_07797",
+      "latent://L_07798",
+      "latent://L_07799",
+      "latent://L_07800",
+      "latent://L_07801",
+      "latent://L_07802",
+      "latent://L_07803",
+      "latent://L_07804",
+      "latent://L_07805",
+      "latent://L_07806",
+      "latent://L_07807",
+      "latent://L_07808",
+      "latent://L_07809",
+      "latent://L_07810",
+      "latent://L_07812",
+      "latent://L_07813",
+      "latent://L_07814",
+      "latent://L_07818",
+      "latent://L_07822",
+      "latent://L_07823",
+      "latent://L_07824",
+      "latent://L_07828"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_07880": 1.5,
+      "latent://L_07190": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_07791": 1.722795,
+      "latent://L_07792": 1.223721,
+      "latent://L_07793": 1.223951,
+      "latent://L_07794": 1.297433,
+      "latent://L_07795": 1.317012,
+      "latent://L_07796": 1.321612,
+      "latent://L_07797": 1.278923,
+      "latent://L_07798": 1.263836,
+      "latent://L_07799": 1.298141,
+      "latent://L_07800": 1.304407,
+      "latent://L_07801": 1.277588,
+      "latent://L_07802": 1.275838,
+      "latent://L_07803": 1.283563,
+      "latent://L_07804": 1.262766,
+      "latent://L_07805": 1.345194,
+      "latent://L_07806": 1.331666,
+      "latent://L_07807": 1.320753,
+      "latent://L_07808": 3.007512,
+      "latent://L_07809": 2.877603,
+      "latent://L_07810": 3.09777,
+      "latent://L_07812": 2.74698,
+      "latent://L_07813": 2.746,
+      "latent://L_07814": 2.747632,
+      "latent://L_07818": 2.703906,
+      "latent://L_07822": 2.767108,
+      "latent://L_07823": 2.757752,
+      "latent://L_07824": 2.76255,
+      "latent://L_07828": 2.69011
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        120,
+        0.543948
+      ],
+      [
+        120,
+        240,
+        0.201896
+      ],
+      [
+        240,
+        360,
+        0.202084
+      ],
+      [
+        360,
+        480,
+        0.260388
+      ],
+      [
+        480,
+        600,
+        0.275366
+      ],
+      [
+        600,
+        720,
+        0.278852
+      ],
+      [
+        720,
+        840,
+        0.246018
+      ],
+      [
+        840,
+        960,
+        0.234152
+      ],
+      [
+        960,
+        1080,
+        0.260933
+      ],
+      [
+        1080,
+        1200,
+        0.265749
+      ],
+      [
+        1200,
+        1320,
+        0.244974
+      ],
+      [
+        1320,
+        1440,
+        0.243603
+      ],
+      [
+        1440,
+        1560,
+        0.24964
+      ],
+      [
+        1560,
+        1680,
+        0.233305
+      ],
+      [
+        1680,
+        1800,
+        0.296538
+      ],
+      [
+        1800,
+        1920,
+        0.286431
+      ],
+      [
+        1920,
+        2040,
+        0.278202
+      ],
+      [
+        2040,
+        2160,
+        1.101113
+      ],
+      [
+        2160,
+        2280,
+        1.056958
+      ],
+      [
+        2280,
+        2400,
+        1.130682
+      ],
+      [
+        2400,
+        2520,
+        1.010502
+      ],
+      [
+        2520,
+        2640,
+        1.010145
+      ],
+      [
+        2640,
+        2760,
+        1.010739
+      ],
+      [
+        2760,
+        2880,
+        0.994697
+      ],
+      [
+        2880,
+        3000,
+        1.017803
+      ],
+      [
+        3000,
+        3120,
+        1.014416
+      ],
+      [
+        3120,
+        3240,
+        1.016154
+      ],
+      [
+        3240,
+        3360,
+        0.989582
+      ],
+      [
+        3360,
+        3474,
+        0.405465
+      ],
+      [
+        3474,
+        3570,
+        0.0
+      ],
+      [
+        3570,
+        3656,
+        0.182322
+      ],
+      [
+        3656,
+        3759,
+        0.0
+      ],
+      [
+        3759,
+        3866,
+        0.0
+      ],
+      [
+        3866,
+        3969,
+        0.0
+      ],
+      [
+        3969,
+        4078,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict, Any, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char in ' \\t\\n':\n            i += 1\n            continue\n        elif char == '(':\n            tokens.append(('LPAREN', char))\n            i += 1\n        elif char == ')':\n            tokens.append(('RPAREN', char))\n            i += 1\n        elif char == '[':\n            tokens.append(('LBRACKET', char))\n            i += 1\n        elif char == ']':\n            tokens.append(('RBRACKET', char))\n            i += 1\n        elif char == ',':\n            tokens.append(('COMMA', char))\n            i += 1\n        elif char in '<>!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', char + query[i + 1]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n        elif char == '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char == \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif word.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif word.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((word.upper(), word.upper()))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef validate_tokens(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    return tokens\n\ndef categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, List[Tuple[str, object]]]:\n    categorized_tokens = {'LPAREN': [], 'RPAREN': [], 'LBRACKET': [], 'RBRACKET': [], 'COMMA': [], 'OP': [], 'STRING': [], 'NUMBER': [], 'BOOL': [], 'NULL': [], 'IDENT': [], 'AND': [], 'OR': [], 'NOT': [], 'IN': []}\n    for token_type, token_value in tokens:\n        categorized_tokens[token_type].append((token_type, token_value))\n    return categorized_tokens\n\ndef tokenize_query_validate_tokens_categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, List[Tuple[str, object]]]:\n    validated_tokens = validate_tokens(tokens)\n    return categorize_tokens(validated_tokens)",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 41501.57
   }
 }
