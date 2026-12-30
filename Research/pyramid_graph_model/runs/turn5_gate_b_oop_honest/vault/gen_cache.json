@@ -4183,5 +4183,200 @@
       "syntax_error": ""
     },
     "elapsed_ms": 48505.0
+  },
+  "1d7451166f4b09bd92c28b744e94279d7a15876219810bbcb903aad56a4cebbd": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query_step2(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    validated_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            validated_tokens.append((token_type, token_value.strip('\"').strip(\"'\")))\n        elif token_type == 'NUMBER':\n            validated_tokens.append((token_type, int(token_value)))\n        elif token_type in ('BOOL', 'NULL', 'AND', 'OR', 'NOT', 'OP'):\n            validated_tokens.append((token_type, token_value))\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return validated_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01230",
+      "latent://L_01087",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_01185",
+      "latent://L_01186",
+      "latent://L_01187",
+      "latent://L_01188",
+      "latent://L_01189",
+      "latent://L_01190",
+      "latent://L_01191",
+      "latent://L_01195",
+      "latent://L_01196",
+      "latent://L_01197",
+      "latent://L_01198",
+      "latent://L_01199",
+      "latent://L_01203"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01230": 1.5,
+      "latent://L_01087": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_01185": 1.696556,
+      "latent://L_01186": 1.101386,
+      "latent://L_01187": 1.101587,
+      "latent://L_01188": 1.222825,
+      "latent://L_01189": 2.996737,
+      "latent://L_01190": 3.136664,
+      "latent://L_01191": 2.900482,
+      "latent://L_01195": 1.039428,
+      "latent://L_01196": 1.032567,
+      "latent://L_01197": 2.439742,
+      "latent://L_01198": 2.415448,
+      "latent://L_01199": 2.46548,
+      "latent://L_01203": 2.43186
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        236,
+        1.14316
+      ],
+      [
+        236,
+        356,
+        0.5286
+      ],
+      [
+        356,
+        476,
+        0.096569
+      ],
+      [
+        476,
+        596,
+        0.096752
+      ],
+      [
+        596,
+        716,
+        0.201164
+      ],
+      [
+        716,
+        836,
+        1.097524
+      ],
+      [
+        836,
+        956,
+        1.14316
+      ],
+      [
+        956,
+        1076,
+        1.064877
+      ],
+      [
+        1076,
+        1196,
+        0.038671
+      ],
+      [
+        1196,
+        1589,
+        0.405465
+      ],
+      [
+        1589,
+        1709,
+        0.032048
+      ],
+      [
+        1709,
+        1829,
+        0.891892
+      ],
+      [
+        1829,
+        1949,
+        0.881885
+      ],
+      [
+        1949,
+        2069,
+        0.902387
+      ],
+      [
+        2069,
+        2189,
+        0.888656
+      ],
+      [
+        2189,
+        2303,
+        0.405465
+      ],
+      [
+        2303,
+        2529,
+        0.182322
+      ],
+      [
+        2529,
+        2819,
+        0.182322
+      ],
+      [
+        2819,
+        3067,
+        0.182322
+      ],
+      [
+        3067,
+        3308,
+        0.182322
+      ],
+      [
+        3308,
+        3404,
+        0.0
+      ],
+      [
+        3404,
+        3484,
+        0.182322
+      ],
+      [
+        3484,
+        3587,
+        0.0
+      ],
+      [
+        3587,
+        3690,
+        0.0
+      ],
+      [
+        3690,
+        3797,
+        0.0
+      ],
+      [
+        3797,
+        3900,
+        0.0
+      ],
+      [
+        3900,
+        4009,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query_step2(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    validated_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            validated_tokens.append((token_type, token_value.strip('\"').strip(\"'\")))\n        elif token_type == 'NUMBER':\n            validated_tokens.append((token_type, int(token_value)))\n        elif token_type in ('BOOL', 'NULL', 'AND', 'OR', 'NOT', 'OP'):\n            validated_tokens.append((token_type, token_value))\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return validated_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 13893.15
   }
 }
