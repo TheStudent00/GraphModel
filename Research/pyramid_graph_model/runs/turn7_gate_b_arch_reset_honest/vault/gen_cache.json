@@ -4788,5 +4788,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "cebde268dc93699886284def73bf517349223ed562fd0da2d5149f1336a79347": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [(\"(true AND false) OR NOT null\", \"LPAREN\", \"true\")],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"BOOL\", True), (\"AND\", \"AND\"), (\"BOOL\", False), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"NOT\", \"NOT\"), (\"NULL\", None)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"\\\"hello\\\" IN [\\\"world\\\", \\\"hello\\\"]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"hello\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"world\"), (\"COMMA\", \",\"), (\"STRING\", \"hello\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"42 < 100\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NUMBER\", 42), (\"OP\", \"<\"), (\"NUMBER\", 100)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.age > 18\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 18)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"NOT (user.active == true)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"user.active\"), (\"OP\", \"==\"), (\"BOOL\", True), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.role IN [\\\"admin\\\", \\\"user\\\"]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.role\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"admin\"), (\"COMMA\", \",\"), (\"STRING\", \"user\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.name == \\\"John Doe\\\"\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John Doe\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.age > 30 AND user.active == true\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.active\"), (\"OP\", \"==\"), (\"BOOL\", True)]\n    }\n]\n\ndef test_tokenize_query_helper():\n    assert tokenize_query_helper(\"(true AND false) OR NOT null\") == [(\"LPAREN\", \"(\"), (\"BOOL\", True), (\"AND\", \"AND\"), (\"BOOL\", False), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"NOT\", \"NOT\"), (\"NULL\", None)]\n    assert tokenize_query_helper(\"\\\"hello\\\" IN [\\\"world\\\", \\\"hello\\\"]\") == [(\"STRING\", \"hello\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"world\"), (\"COMMA\", \",\"), (\"STRING\", \"hello\"), (\"RBRACKET\", \"]\")]\n    assert tokenize_query_helper(\"42 < 100\") == [(\"NUMBER\", 42), (\"OP\", \"<\"), (\"NUMBER\", 100)]\n    assert tokenize_query_helper(\"user.age > 18\") == [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 18)]\n    assert tokenize_query_helper(\"NOT (user.active == true)\") == [(\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"user.active\"), (\"OP\", \"==\"), (\"BOOL\", True), (\"RPAREN\", \")\")]\n    assert tokenize_query_helper(\"user.role IN [\\\"admin\\\", \\\"user\\\"]\") == [(\"IDENT\", \"user.role\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"admin\"), (\"COMMA\", \",\"), (\"STRING\", \"user\"), (\"RBRACKET\", \"]\")]\n    assert tokenize_query_helper(\"user.name == \\\"John Doe\\\"\") == [(\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John Doe\")]\n    assert tokenize_query_helper(\"user.age > 30 AND user.active == true\") == [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.active\"), (\"OP\", \"==\"), (\"BOOL\", True)]\n```",
+    "latent_ids_used": [
+      "latent://L_00834",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 70283.06,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00834": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
