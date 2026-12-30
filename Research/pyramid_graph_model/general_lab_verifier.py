@@ -2081,6 +2081,8 @@ class GeneralLabVerifier:
                 grounding_latent_ids=grounding_latent_ids,
             )
             if contra_indices:
+                # Lock this cache_key permanently once its suite has been quarantined/regenerated.
+                self._audit_counts[cache_key] = 2
                 sorted_contra = sorted(set(contra_indices))
                 pruned = _drop_io_cases_indices(test_code, sorted_contra)
                 if pruned and _is_valid_test_suite_ast(pruned):
