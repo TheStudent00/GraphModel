@@ -568,9 +568,9 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                 **kwargs: Any,
             ) -> Dict[str, Any]:
                 del latent_ids, max_tokens, required_symbols, temperature, kwargs
-                if "single-node generator" in system:
+                if "single function or method" in system:
                     return {"text": "def evaluate_query(query: str, record: dict) -> bool:\n    pass\n"}
-                if "ToDo slot completion" in system:
+                if "missing branch" in system or "self-contained Python code for `evaluate_query`" in system:
                     self.slot_calls += 1
                     if ast_grammar_mode:
                         return {"text": "```"}
@@ -636,7 +636,7 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                             "```"
                         )
                     }
-                if "single-node generator" in system or "ToDo slot completion" in system:
+                if "single function or method" in system or "missing branch" in system or "self-contained Python code for `tokenize_query`" in system:
                     return {"text": 'def tokenize_query(query: str) -> list:\n    """ToDo: broken stub"""\n'}
                 return {"text": ""}
 
