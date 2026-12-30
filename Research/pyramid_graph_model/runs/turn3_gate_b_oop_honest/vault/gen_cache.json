@@ -252,5 +252,158 @@
       "latent://L_00358": 1.0
     },
     "slice_span_tokens": []
+  },
+  "678b6ea07955eebd3bb8bc35f415aacaacc602ca0a307ffafb8bc791405d10be": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] in '=!':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '!='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char in \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            token = query[i:j]\n            if token.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif token.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif token.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif token.upper() == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif token.upper() == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif token.upper() == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif token.upper() == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', token))\n            i = j\n            continue\n        raise QuerySyntaxError('bad_char')\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_00413",
+      "latent://L_00342",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00390",
+      "latent://L_00391",
+      "latent://L_00392",
+      "latent://L_00393",
+      "latent://L_00394",
+      "latent://L_00395",
+      "latent://L_00396"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00413": 1.5,
+      "latent://L_00342": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00390": 2.539942,
+      "latent://L_00391": 2.492263,
+      "latent://L_00392": 1.752693,
+      "latent://L_00393": 1.7604,
+      "latent://L_00394": 3.145281,
+      "latent://L_00395": 3.117684,
+      "latent://L_00396": 3.079361
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        350,
+        1.145903
+      ],
+      [
+        350,
+        470,
+        0.932141
+      ],
+      [
+        470,
+        590,
+        0.913191
+      ],
+      [
+        590,
+        710,
+        0.561153
+      ],
+      [
+        710,
+        830,
+        0.565541
+      ],
+      [
+        830,
+        1358,
+        1.145903
+      ],
+      [
+        1358,
+        1478,
+        1.145903
+      ],
+      [
+        1478,
+        1598,
+        1.13709
+      ],
+      [
+        1598,
+        1718,
+        1.124722
+      ],
+      [
+        1718,
+        2075,
+        0.405465
+      ],
+      [
+        2075,
+        2189,
+        0.405465
+      ],
+      [
+        2189,
+        2417,
+        0.182322
+      ],
+      [
+        2417,
+        2652,
+        0.182322
+      ],
+      [
+        2652,
+        2922,
+        0.182322
+      ],
+      [
+        2922,
+        3205,
+        0.182322
+      ],
+      [
+        3205,
+        3443,
+        0.182322
+      ],
+      [
+        3443,
+        3690,
+        0.182322
+      ],
+      [
+        3690,
+        3786,
+        0.0
+      ],
+      [
+        3786,
+        3879,
+        0.182322
+      ],
+      [
+        3879,
+        3986,
+        0.0
+      ],
+      [
+        3986,
+        4095,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('COMMA', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] in '=!':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '!='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char in \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            token = query[i:j]\n            if token.lower() == 'true':\n                tokens.append(('BOOL', True))\n            elif token.lower() == 'false':\n                tokens.append(('BOOL', False))\n            elif token.lower() == 'null':\n                tokens.append(('NULL', None))\n            elif token.upper() == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif token.upper() == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif token.upper() == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif token.upper() == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', token))\n            i = j\n            continue\n        raise QuerySyntaxError('bad_char')\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 56061.7
   }
 }
