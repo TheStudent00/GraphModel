@@ -625,8 +625,9 @@ class TestPlanConformance(unittest.TestCase):
             self.assertIn("parse_items_validate_input", parse_n.dependencies)
             self.assertIn("compute_total_validate_input", total_n.dependencies)
 
-            aligned = m3a._align_conode_contracts(nodes)
-            self.assertGreater(aligned, 0)
+            aligned = m3a._align_conode_contracts(nodes, [], TwoPassExpansionStats())
+            self.assertIsInstance(aligned, dict)
+            self.assertGreater(len(aligned), 0)
             self.assertEqual(exc_n.outputs, [])
             exc_contract = parse_n.co_node_contracts.get("n_exc")
             self.assertIsInstance(exc_contract, dict)
@@ -652,11 +653,11 @@ class TestPlanConformance(unittest.TestCase):
         )
         suite_code = (
             "IO_CASES = [\n"
-            "    ((0,), {}, 1, None),\n"
-            "    ((1,), {}, 3, None),\n"
-            "    ((2,), {}, 5, None),\n"
-            "    ((5,), {}, 11, None),\n"
-            "    ((-3,), {}, -5, None),\n"
+            '    {"fn": "double_plus_one", "args": [0], "kwargs": {}, "expected": 1, "expected_exc": None},\n'
+            '    {"fn": "double_plus_one", "args": [1], "kwargs": {}, "expected": 3, "expected_exc": None},\n'
+            '    {"fn": "double_plus_one", "args": [2], "kwargs": {}, "expected": 5, "expected_exc": None},\n'
+            '    {"fn": "double_plus_one", "args": [5], "kwargs": {}, "expected": 11, "expected_exc": None},\n'
+            '    {"fn": "double_plus_one", "args": [-3], "kwargs": {}, "expected": -5, "expected_exc": None},\n'
             "]\n"
             "def test_double_plus_one_behavior():\n"
             "    assert double_plus_one(4) == 9\n"
@@ -831,7 +832,10 @@ class TestPlanConformance(unittest.TestCase):
                         return {
                             "text": (
                                 "```python\n"
-                                "IO_CASES = [((0,), {}, 1, None), ((3,), {}, 4, None)]\n"
+                                "IO_CASES = [\n"
+                                '    {"fn": "add_one", "args": [0], "kwargs": {}, "expected": 1, "expected_exc": None},\n'
+                                '    {"fn": "add_one", "args": [3], "kwargs": {}, "expected": 4, "expected_exc": None},\n'
+                                "]\n"
                                 "def test_add_one_contract():\n"
                                 "    assert add_one(5) == 6\n"
                                 "```\n"
@@ -840,7 +844,10 @@ class TestPlanConformance(unittest.TestCase):
                     return {
                         "text": (
                             "```python\n"
-                            "IO_CASES = [((0,), {}, 2, None), ((3,), {}, 8, None)]\n"
+                            "IO_CASES = [\n"
+                            '    {"fn": "double_add", "args": [0], "kwargs": {}, "expected": 2, "expected_exc": None},\n'
+                            '    {"fn": "double_add", "args": [3], "kwargs": {}, "expected": 8, "expected_exc": None},\n'
+                            "]\n"
                             "def test_double_add_contract():\n"
                             "    assert double_add(4) == 10\n"
                             "```\n"
