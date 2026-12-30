@@ -82,3 +82,23 @@ Two-Pass Ontology Pyramid planner and structural failure diagnoser (`Research/py
 - **Upstream Premises:** `M1` section/apex latent handles, concepts, and `M2` operational brief from `lossless_trinity_pyramid` (`[0_5_0]`); front-door context from `two_rcg_bridge` (`[0_5_1]`).
 - **Co-Nodes:** Supplies settled component specs, dependency waves, and aligned `co-node` contracts to `m3b_todo_depth_pyramid` (`[0_5_3]`), `m3c_test_author_pyramid` (`[0_5_4]`), `per_node_lab_verifier` (`[0_5_5]`), and `m5_delivery_and_logistics` (`[0_5_7]`, `planplan_rcg1_compiler`).
 - **Downstream Dependents:** Produces the exact node DAG executed bottom-up by `five_module_pyramid_mind` (`[0_5_8]`) and provides advisory structural failure diagnosis (`diagnose_node_failure_pyramid`, kept strictly separate from sacred `Rung 0` `M4` witnesses).
+
+## design
+
+```yaml
+inline:
+  _m3a_up_instruction:
+    description: _m3a_up_instruction (code (function)) defined inside m3a_two_pass_ontology_pyramid.
+  _m3a_down_instruction:
+    description: _m3a_down_instruction (code (function)) defined inside m3a_two_pass_ontology_pyramid.
+  _normalize_subnode_entries:
+    description: _normalize_subnode_entries (code (function)) defined inside m3a_two_pass_ontology_pyramid.
+  M3ATwoPassOntologyPyramid:
+    description: M3ATwoPassOntologyPyramid (code (class)) defined inside m3a_two_pass_ontology_pyramid.
+  _expand_branch_pass1:
+    description: _expand_branch_pass1 (code (method)) defined inside m3a_two_pass_ontology_pyramid.
+  _pass2_way_down:
+    description: _pass2_way_down (code (method)) defined inside m3a_two_pass_ontology_pyramid.
+  diagnose_node_failure_pyramid:
+    description: diagnose_node_failure_pyramid (code (method)) defined inside m3a_two_pass_ontology_pyramid.
+```

@@ -58,3 +58,17 @@ Strictly zero-LLM `M5` Final Delivery, Inter-Module Logistics Bus, PlanPlan RCG 
 2. **Typed Inter-Module Logistics Bus (`mind_logistics.py`):** Records every typed handoff (`M1 -> M2`, `M2 -> M3A/M3B/M3C/M4/M5`, `M4 -> M3B` blame envelopes) into an auditable stage transcript (`stage_messages.json` / `stage_messages_transcript.md`) without leaking held-out grading data.
 3. **Strict `0/0` PlanPlan RCG 1 Compiler (`planplan_rcg1_compiler.py`):** Writes permanent, model-agnostic PlanPlan `CORE_*.md` and `CHECK_*.md` trees adhering strictly to `PROTOCOL.md §1` (real directories omit the `in_file` key entirely; `in_file: true` is used exclusively for small leaf `sub_node`s; strict lexical purity) so every live emitted RCG 1 tree passes `plan.sh check --strict` and `plan.sh hygiene --strict` with `0` errors and `0` warnings.
 4. **Git-Backed Mind-in-RCG & `MindsEye` Telemetry (`rcg_git_mindseye_telemetry.py`):** Tracks per-stage git-timeline commits (`RCGGitTimeAxis`), SHA-256 module and clone identities under `@rcg/self/mind/*`, and deterministic `MindsEyeMetaLedger` attribution decomposing budget misses (`ETA_MISCALIBRATION` vs. `EXECUTION_INEFFICIENCY`) and structural upgrade deltas.
+
+## design
+
+```yaml
+inline:
+  assemble_delivery_report:
+    description: assemble_delivery_report (code (function)) defined inside m5_delivery_and_logistics.
+  route_logistics_envelope:
+    description: route_logistics_envelope (code (method)) defined inside m5_delivery_and_logistics.
+  compile_rcg1_planplan_tree:
+    description: compile_rcg1_planplan_tree (code (function)) defined inside m5_delivery_and_logistics.
+  record_mindseye_telemetry:
+    description: record_mindseye_telemetry (code (method)) defined inside m5_delivery_and_logistics.
+```

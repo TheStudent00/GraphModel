@@ -58,3 +58,17 @@ Node-scoped `M3C` Test Authoring Pyramid (`Research/pyramid_graph_model/m3c_test
 2. **Behavioral Coverage for Both Top-Level and Helper `sub_node`s:** Author behavioral `IO_CASES` for top-level entrypoints AND behavioral helper `sub_node`s (including both component methods and standalone helper functions) so broken helper logic cannot pass silently on syntax-only gates.
 3. **Canonical `V6`/`B3`/`E4b` Prompt Purity & Exact Spec Fidelity:** All `M3C` `UP`/`DOWN` mix ops inherit canonical `V6`/`B3` + `Conflict:` / `PRIOR NOTES & DEFINITIONS` anti-overwrite wording (zero `"summary"`/`"summarize"`, zero internal jargon; prompt JSON payloads use `description`). Emitted `IO_CASES` must respect exact specification lexical, grammar, compound-identifier, operator, boundary, and exception-class rules rather than dropping parts of inputs or inventing unsupported expectations.
 4. **First-Class `CONFLICT_FLAGGED_M3B_VS_M3C` Preservation:** When `M3B`'s implementation and `M3C`'s authored expectations disagree without an authoritative `M1` worked example or `Rung 0` witness, preserve and surface a first-class `CONFLICT_FLAGGED_M3B_VS_M3C` notice instead of silently dropping failing `M3C` cases to force a green status.
+
+## design
+
+```yaml
+inline:
+  author_node_io_cases:
+    description: author_node_io_cases (code (method)) defined inside m3c_test_author_pyramid.
+  build_scoped_spec_pyramid:
+    description: build_scoped_spec_pyramid (code (method)) defined inside m3c_test_author_pyramid.
+  build_emit_prompt:
+    description: build_emit_prompt (code (function)) defined inside m3c_test_author_pyramid.
+  validate_emitted_io_cases:
+    description: validate_emitted_io_cases (code (function)) defined inside m3c_test_author_pyramid.
+```

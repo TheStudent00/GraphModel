@@ -78,3 +78,18 @@ Non-displacing Pyramid-Unified Five-Module Mind package under `Research/pyramid_
 ## superseded_legacy_modules
 
 - **`atomic_line_normalizer.py` & `rcg_line_relational_graph.py` (Superseded):** The unconditional Round-0 mechanical A-Normal Form rewriter (`_step_k` / `_cond_k` / `_wcond_k` temporary expansion) and line-by-line `NO-OP` delta patch grid are retired from the active runtime path. They are superseded inside `[0_5_3]` (`node_0_5_3_m3b_todo_depth_pyramid`) by the meet-in-the-middle **On-Escalation Semantic Compound-Line Simplifier** (preventing code-golfing and exposing compound expressions cleanly only when debugging escalates) paired with the logical AST-block **Repair Report 3D Pyramid** -> coherent whole-`node` rewrite.
+
+## design
+
+```yaml
+sub_nodes:
+- lossless_trinity_pyramid
+- two_rcg_bridge
+- m3a_two_pass_ontology_pyramid
+- m3b_todo_depth_pyramid
+- m3c_test_author_pyramid
+- per_node_lab_verifier
+- rcg_input_certainty
+- m5_delivery_and_logistics
+- five_module_pyramid_mind
+```

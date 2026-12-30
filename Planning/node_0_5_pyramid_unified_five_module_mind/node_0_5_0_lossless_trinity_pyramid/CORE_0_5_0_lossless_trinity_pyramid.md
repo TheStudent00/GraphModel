@@ -90,3 +90,23 @@ Core multi-basis 48-layer lossless KV Pyramid engine, canonical prompt-template 
 - **Upstream Premises:** Raw task specification and optional prior `RCG 1` / `RCG 2` state supplied by `five_module_pyramid_mind` (`[0_5_8]`).
 - **Co-Nodes:** Invokes `two_rcg_bridge` (`[0_5_1]`) for front-door scanning, glossary registration, and `RCG 1`/`RCG 2` storage; invokes `rcg_input_certainty` (`[0_5_6]`) for 7-axis mechanical certainty scoring; exports `unified_up_instruction` and `unified_down_instruction` as the canonical prompt contract imported by `m3a_two_pass_ontology_pyramid` (`[0_5_2]`), `m3b_todo_depth_pyramid` (`[0_5_3]`), and `m3c_test_author_pyramid` (`[0_5_4]`).
 - **Downstream Dependents:** Hands `M1` section/apex latent handles, isolated data artifacts, and `M2` operational briefs to `M3A`, `M3B`, `M3C`, `M4`, and `M5`.
+
+## design
+
+```yaml
+inline:
+  unified_up_instruction:
+    description: unified_up_instruction (code (function)) defined inside lossless_trinity_pyramid.
+  unified_down_instruction:
+    description: unified_down_instruction (code (function)) defined inside lossless_trinity_pyramid.
+  format_templated_leaf_section:
+    description: format_templated_leaf_section (code (function)) defined inside lossless_trinity_pyramid.
+  LosslessMultiBasisPyramid:
+    description: LosslessMultiBasisPyramid (code (class)) defined inside lossless_trinity_pyramid.
+  LosslessTrinity:
+    description: LosslessTrinity (code (class)) defined inside lossless_trinity_pyramid.
+  M1InputAnalysisModule:
+    description: M1InputAnalysisModule (code (class)) defined inside lossless_trinity_pyramid.
+  M2OperationsCoordinatingModule:
+    description: M2OperationsCoordinatingModule (code (class)) defined inside lossless_trinity_pyramid.
+```

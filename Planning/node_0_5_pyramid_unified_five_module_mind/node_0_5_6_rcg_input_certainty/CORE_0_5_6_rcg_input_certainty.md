@@ -58,3 +58,17 @@ Deterministic zero-LLM 7-axis mechanical input-certainty engine (`Research/pyram
 2. **Smooth Monotonic Stepping-Sine Continuum:** Maps composite certainty $u \in [0, 1]$ through $f(u) = u - \frac{\alpha}{2\pi N}\sin(2\pi N u)$ ($0 \le \alpha < 1$, $f'(u) = 1 - \alpha\cos(2\pi N u) \ge 1 - \alpha > 0$) into continuous stiffness weights and 4D `attention_gain_v1` scaling, keeping `Rung 0`..`Rung 3` purely as human priority-band shorthand.
 3. **Plain-English Interface Key Alignment:** Recognizes all plain-English interface keys emitted by `M3A` and `M3B` (`related_signature`, `related_contract`, `purpose`, `required_helper_calls`, `shared_interfaces`) alongside legacy aliases so jargon removal never degrades scope-applicability or contract-coverage scoring.
 4. **Honest Structural vs. Behavioral Certainty Mapping:** Distinguishes full behavioral empirical verification (`Rung 0` / high certainty) from syntax-only structural checks (bounded to a lower structural certainty tier) so unverified code cannot mask downstream failures.
+
+## design
+
+```yaml
+inline:
+  evaluate_multi_axis_input_certainty:
+    description: evaluate_multi_axis_input_certainty (code (function)) defined inside rcg_input_certainty.
+  compute_stepping_sine_continuum:
+    description: compute_stepping_sine_continuum (code (function)) defined inside rcg_input_certainty.
+  annotate_slot_certainty_directive:
+    description: annotate_slot_certainty_directive (code (function)) defined inside rcg_input_certainty.
+  certainty_to_attention_gain:
+    description: certainty_to_attention_gain (code (function)) defined inside rcg_input_certainty.
+```

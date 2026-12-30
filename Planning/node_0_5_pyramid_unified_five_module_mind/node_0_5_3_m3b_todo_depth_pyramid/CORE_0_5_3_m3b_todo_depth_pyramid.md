@@ -70,3 +70,21 @@ Symmetry-matched `M3B` (`node_implementation`) Code Builder, On-Escalation Seman
    - **Missing-Symbol Short-Circuit:** Resolve simple missing-symbol or symbol-name mismatches directly before escalating into the 3D Repair Report Pyramid.
    - **AST-Body Block Grouping:** Scope 2D row headers strictly to the target callable's own AST body (never scanning already-verified preamble classes) and group body statements into logical AST blocks preserving `100%` line coverage (~8–10x fewer `mix_batch` calls than raw line-by-line grids).
    - **Canonical `V6`/`B3`/`E4b` Mix Instructions & Blame Distinction:** Route all 3D `mix_batch` ops through canonical `V6` (`UP`) and `B3` (`DOWN`) + `Conflict:` / `PRIOR NOTES & DEFINITIONS` anti-overwrite phrasing. Both the Repair Report and coherent whole-callable rewriter explicitly distinguish local defects from defects inside an invoked `sub_node` helper, surfacing implicated `sub_node`s back to `M4` for targeted repair.
+
+## design
+
+```yaml
+inline:
+  build_way_up_context_slots:
+    description: build_way_up_context_slots (code (method)) defined inside m3b_todo_depth_pyramid.
+  unfold_todo_depth_way_down:
+    description: unfold_todo_depth_way_down (code (method)) defined inside m3b_todo_depth_pyramid.
+  simplify_compound_lines_on_escalation:
+    description: simplify_compound_lines_on_escalation (code (method)) defined inside m3b_todo_depth_pyramid.
+  run_repair_report_3d_pyramid:
+    description: run_repair_report_3d_pyramid (code (method)) defined inside m3b_todo_depth_pyramid.
+  rewrite_from_repair_report:
+    description: rewrite_from_repair_report (code (method)) defined inside m3b_todo_depth_pyramid.
+  sanitize_generated_code:
+    description: sanitize_generated_code (code (function)) defined inside m3b_todo_depth_pyramid.
+```

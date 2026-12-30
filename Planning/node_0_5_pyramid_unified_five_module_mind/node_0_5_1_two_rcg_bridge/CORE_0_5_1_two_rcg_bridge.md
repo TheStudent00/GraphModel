@@ -83,3 +83,23 @@ Two-RCG bridge and universal `<1 ms` front-door context scanner (`Research/pyram
 - **Upstream Premises:** `M1` concepts, glossary pairs, and isolated data artifacts from `lossless_trinity_pyramid` (`[0_5_0]`); 7-axis certainty scores from `rcg_input_certainty` (`[0_5_6]`); epistemic storage from `rcg_epistemic_engine`.
 - **Co-Nodes:** Serves front-door context, glossary handles, and `RCG 2` active subgraphs symmetrically to `lossless_trinity_pyramid` (`[0_5_0]`), `m3a_two_pass_ontology_pyramid` (`[0_5_2]`), `m3b_todo_depth_pyramid` (`[0_5_3]`), `m3c_test_author_pyramid` (`[0_5_4]`), `per_node_lab_verifier` (`[0_5_5]`), and `m5_delivery_and_logistics` (`[0_5_7]`).
 - **Downstream Dependents:** Guarantees every module receives consistent, scope-safe, confidence-labeled prior knowledge and live `RCG 2` handles in under `1 ms` without prose bloat or cross-scope contamination.
+
+## design
+
+```yaml
+inline:
+  TwoRCGBridge:
+    description: TwoRCGBridge (code (class)) defined inside two_rcg_bridge.
+  register_glossary_term:
+    description: register_glossary_term (code (method)) defined inside two_rcg_bridge.
+  register_data_artifact:
+    description: register_data_artifact (code (method)) defined inside two_rcg_bridge.
+  extract_and_register_glossary_definitions:
+    description: extract_and_register_glossary_definitions (code (method)) defined inside two_rcg_bridge.
+  scan_input_glossary_and_rcg_matches:
+    description: scan_input_glossary_and_rcg_matches (code (method)) defined inside two_rcg_bridge.
+  attach_core_front_door_context:
+    description: attach_core_front_door_context (code (method)) defined inside two_rcg_bridge.
+  rcg2_project:
+    description: rcg2_project (code (method)) defined inside two_rcg_bridge.
+```

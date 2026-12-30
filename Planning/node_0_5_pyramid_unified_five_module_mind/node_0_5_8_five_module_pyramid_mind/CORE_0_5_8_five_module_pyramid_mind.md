@@ -64,3 +64,17 @@ Top-level `M1..M5` Five-Module Pyramid Mind orchestrator (`Research/pyramid_grap
    - `M4`: raw diagnostic envelopes verifying `0` LLM calls and zero rubber-stamped behavioral helpers.
    - `M5`: strict `0/0` PlanPlan RCG 1 emission and honest post-hoc Cloud Tower held-out grading.
 4. **Compute & Reporting Discipline:** Frozen `Qwen/Qwen2.5-Coder-14B-Instruct` runs exclusively on Colab GPU (explicitly reporting hardware and precision, e.g., `bfloat16` vs. `4bit-nf4-bfloat16`), deterministic test/grading suites run exclusively on Cloud Tower (`tower-submit`), and every benchmark reports the locked 6-column Markdown table (`Run | N | Pass % | Full | Part | Zero`).
+
+## design
+
+```yaml
+inline:
+  run_five_module_pipeline:
+    description: run_five_module_pipeline (code (method)) defined inside five_module_pyramid_mind.
+  checkpoint_and_resume_stage:
+    description: checkpoint_and_resume_stage (code (method)) defined inside five_module_pyramid_mind.
+  audit_stage_intermediate_artifacts:
+    description: audit_stage_intermediate_artifacts (code (method)) defined inside five_module_pyramid_mind.
+  grade_post_hoc_held_out:
+    description: grade_post_hoc_held_out (code (function)) defined inside five_module_pyramid_mind.
+```
