@@ -339,8 +339,8 @@ def _collect_unbound_names(
                 local_bound.add(node_obj.name)
             elif isinstance(node_obj, (ast.Global, ast.Nonlocal)):
                 local_bound.update(node_obj.names)
-            for child in ast.iter_child_nodes(node_obj):
-                _collect_scope_bindings(child)
+            for sub_ast in ast.iter_child_nodes(node_obj):
+                _collect_scope_bindings(sub_ast)
 
         for st in fn_node.body:
             _collect_scope_bindings(st)
@@ -369,8 +369,8 @@ def _collect_unbound_names(
                 if node_obj.id not in scope_bound:
                     unbound.add(node_obj.id)
                 return
-            for child in ast.iter_child_nodes(node_obj):
-                _scan_loads(child, scope_bound)
+            for sub_ast in ast.iter_child_nodes(node_obj):
+                _scan_loads(sub_ast, scope_bound)
 
         for st in fn_node.body:
             _scan_loads(st, local_bound)
@@ -765,7 +765,7 @@ def _check_composer_ast_delegation(
     if not sub_infos:
         return None
 
-    # Identify sibling helpers already called transitively inside assembled_deps_code by other direct_sub_nodes.
+    # Identify co-node helpers already called transitively inside assembled_deps_code by other direct_sub_nodes.
     transitively_called: Set[str] = set()
     sub_name_set = {nm for nm, _ in sub_infos}
     if str(assembled_deps_code or "").strip():
