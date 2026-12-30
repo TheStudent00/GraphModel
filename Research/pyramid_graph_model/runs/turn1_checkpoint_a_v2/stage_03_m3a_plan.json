@@ -1,0 +1,399 @@
+{
+  "task_id": "mini_query_dsl",
+  "root_id": "mini_query_dsl",
+  "total_nodes_count": 12,
+  "non_blank_contracts_count": 11,
+  "non_blank_signatures_count": 11,
+  "nodes": [
+    {
+      "node_id": "mini_query_dsl",
+      "name": "mini_query_dsl",
+      "kind": "package",
+      "level": 0,
+      "in_file": false,
+      "signature": "",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Root package for mini_query_dsl",
+      "sub_node_ids": [
+        "mini_query_dsl.tokenize_query",
+        "mini_query_dsl.evaluate_query",
+        "mini_query_dsl.querysyntaxerror",
+        "mini_query_dsl.queryevalerror"
+      ]
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query",
+      "name": "tokenize_query",
+      "kind": "function",
+      "level": 1,
+      "in_file": false,
+      "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "Query string to be tokenized"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tokens",
+          "type": "List[Tuple[str, Any]]",
+          "description": "List of token tuples"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.parse_query": {
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "consumer_id": "mini_query_dsl.evaluate_query.parse_query",
+          "producer_name": "tokenize_query",
+          "consumer_name": "parse_query",
+          "port": "tokens",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Tokenizes a query string into a list of tuples containing token type and value.",
+      "sub_node_ids": [
+        "mini_query_dsl.tokenize_query.split_query_into_tokens",
+        "mini_query_dsl.tokenize_query.categorize_tokens",
+        "mini_query_dsl.tokenize_query.handle_special_cases",
+        "mini_query_dsl.tokenize_query.validate_tokens"
+      ]
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query",
+      "name": "evaluate_query",
+      "kind": "function",
+      "level": 1,
+      "in_file": false,
+      "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "Query string to be evaluated"
+        },
+        {
+          "name": "record",
+          "type": "dict",
+          "description": "Record dictionary to evaluate the query against"
+        },
+        {
+          "name": "strict",
+          "type": "bool",
+          "description": "Flag to enforce strict evaluation (default is True)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "bool",
+          "description": "Boolean result of the query evaluation"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Evaluates a query against a record dictionary, returning a boolean result.",
+      "sub_node_ids": [
+        "mini_query_dsl.evaluate_query.parse_query",
+        "mini_query_dsl.evaluate_query.validate_tokens",
+        "mini_query_dsl.evaluate_query.evaluate_expression"
+      ]
+    },
+    {
+      "node_id": "mini_query_dsl.querysyntaxerror",
+      "name": "QuerySyntaxError",
+      "kind": "exception",
+      "level": 1,
+      "in_file": true,
+      "signature": "class QuerySyntaxError(ValueError)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "List[Tuple[str, Any]]"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.validate_tokens": {
+          "producer_id": "mini_query_dsl.querysyntaxerror",
+          "consumer_id": "mini_query_dsl.evaluate_query.validate_tokens",
+          "producer_name": "QuerySyntaxError",
+          "consumer_name": "validate_tokens",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Exception raised for malformed tokens, bad operators, or unmatched parentheses.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.queryevalerror",
+      "name": "QueryEvalError",
+      "kind": "exception",
+      "level": 1,
+      "in_file": true,
+      "signature": "class QueryEvalError(ValueError)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "List[Tuple[str, Any]]"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.evaluate_expression": {
+          "producer_id": "mini_query_dsl.queryevalerror",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+          "producer_name": "QueryEvalError",
+          "consumer_name": "evaluate_expression",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Exception raised for missing required fields or incompatible comparison operand types.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens",
+      "name": "split_query_into_tokens",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def split_query_into_tokens(query: str) -> list[str]:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "The input query string to be tokenized."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tokens",
+          "type": "list[str]",
+          "description": "A list of tokens extracted from the query string."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Splits the input query string into tokens based on whitespace and special characters.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+      "name": "categorize_tokens",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def categorize_tokens(tokens: list[str]) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "tokens",
+          "type": "list[str]",
+          "description": "A list of tokens extracted from the query string."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tokenized_query",
+          "type": "list[tuple[str, object]]",
+          "description": "A list of tuples where each tuple contains the token type and its value."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Categorizes each token into its corresponding type (e.g., \"LPAREN\", \"NUMBER\", \"STRING\").",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.handle_special_cases",
+      "name": "handle_special_cases",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def handle_special_cases(tokenized_query: list[tuple[str, object]]) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "tokenized_query",
+          "type": "list[tuple[str, object]]",
+          "description": "A list of tuples containing token types and values."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "processed_query",
+          "type": "list[tuple[str, object]]",
+          "description": "A list of tuples with special cases handled."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Handles special cases such as quoted strings and comparison operators.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+      "name": "validate_tokens",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def validate_tokens(query: str) -> None:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "The query string to be validated."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "None"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Validates the input query string for syntax errors, raising QuerySyntaxError if any issues are found.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query.parse_query",
+      "name": "parse_query",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def parse_query(query: str) -> list[tuple[str, object]]",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "The query string to be parsed."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tokens",
+          "type": "list[tuple[str, object]]",
+          "description": "A list of tokenized tuples representing the query."
+        }
+      ],
+      "dependencies": [
+        "tokenize_query"
+      ],
+      "co_node_contracts": {
+        "contract_0": {
+          "tokens": "list[tuple[str, object]]"
+        },
+        "mini_query_dsl.tokenize_query": {
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "consumer_id": "mini_query_dsl.evaluate_query.parse_query",
+          "producer_name": "tokenize_query",
+          "consumer_name": "parse_query",
+          "port": "tokens",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Tokenizes and parses the query string into a structured format.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+      "name": "validate_tokens",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def validate_tokens(tokens: list[tuple[str, object]]) -> None",
+      "inputs": [
+        {
+          "name": "tokens",
+          "type": "List[Tuple[str, Any]]",
+          "description": "List of token tuples from the query."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "None"
+        }
+      ],
+      "dependencies": [
+        "QuerySyntaxError"
+      ],
+      "co_node_contracts": {
+        "contract_0": {
+          "QuerySyntaxError": "Raised for malformed tokens, bad operators, or unmatched parentheses."
+        },
+        "mini_query_dsl.querysyntaxerror": {
+          "producer_id": "mini_query_dsl.querysyntaxerror",
+          "consumer_id": "mini_query_dsl.evaluate_query.validate_tokens",
+          "producer_name": "QuerySyntaxError",
+          "consumer_name": "validate_tokens",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Validates tokens for malformed tokens, bad operators, or unmatched parentheses.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+      "name": "evaluate_expression",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool",
+      "inputs": [
+        {
+          "name": "tokens",
+          "type": "List[Tuple[str, Any]]",
+          "description": "The list of tokenized tuples representing the query."
+        },
+        {
+          "name": "record",
+          "type": "dict",
+          "description": "The record against which the query is evaluated."
+        },
+        {
+          "name": "strict",
+          "type": "bool",
+          "description": "Flag to determine strict evaluation mode."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "bool",
+          "description": "The result of the query evaluation."
+        }
+      ],
+      "dependencies": [
+        "QueryEvalError"
+      ],
+      "co_node_contracts": {
+        "contract_0": {
+          "tokens": "list[tuple[str, object]]"
+        },
+        "contract_1": {
+          "record": {}
+        },
+        "mini_query_dsl.queryevalerror": {
+          "producer_id": "mini_query_dsl.queryevalerror",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+          "producer_name": "QueryEvalError",
+          "consumer_name": "evaluate_expression",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]"
+        }
+      },
+      "summary": "Evaluates the parsed and validated query against a record.",
+      "sub_node_ids": []
+    }
+  ]
+}
