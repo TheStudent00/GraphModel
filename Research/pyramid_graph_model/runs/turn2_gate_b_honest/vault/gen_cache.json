@@ -10424,5 +10424,209 @@
       ]
     ],
     "elapsed_ms": 657.69
+  },
+  "8dd6b607444eb89b4a7d686b8fb3d5fef7c7c3ddf318c6c4d858199cb0799e46": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in ',=!<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n        elif char in '\"\\'':\n            j = i + 1\n            while j < n and query[j] != char:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word in ('true', 'True'):\n                tokens.append(('BOOL', True))\n            elif word in ('false', 'False'):\n                tokens.append(('BOOL', False))\n            elif word in ('null', 'None'):\n                tokens.append(('NULL', None))\n            elif word == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif word == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif word == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif word == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    if not isinstance(record, dict):\n        raise QueryEvalError('invalid_record')\n    tokens = tokenize_query(query)\n\n    def eval_token(token):\n        token_type, token_value = token\n        if token_type == 'STRING':\n            return token_value\n        elif token_type == 'NUMBER':\n            return token_value\n        elif token_type == 'BOOL':\n            return token_value\n        elif token_type == 'NULL':\n            return None\n        elif token_type == 'IDENT':\n            parts = token_value.split('.')\n            value = record\n            for part in parts:\n                if part in value:\n                    value = value[part]\n                elif strict:\n                    raise QueryEvalError(f'missing_field:{token_value}')\n                else:\n                    return None\n            return value\n        else:\n            raise QueryEvalError(f'unsupported_token_type:{token_type}')\n\n    def eval_expression(tokens, i):\n        if i >= len(tokens):\n            raise QueryEvalError('unexpected_end_of_tokens')\n        token_type, token_value = tokens[i]\n        if token_type == 'LPAREN':\n            result, i = eval_expression(tokens, i + 1)\n            if i >= len(tokens) or tokens[i] != ('RPAREN', ')'):\n                raise QueryEvalError('unmatched_parenthesis')\n            return (result, i + 1)\n        elif token_type in ('STRING', 'NUMBER', 'BOOL', 'NULL', 'IDENT'):\n            return (eval_token(token), i + 1)\n        else:\n            raise QueryEvalError(f'unexpected_token:{token_value}')\n\n    def eval_logical_expression(tokens, i):\n        result, i = eval_expression(tokens, i)\n        while i < len(tokens):\n            token_type, token_value = tokens[i]\n            if token_type == 'AND':\n                result, i = eval_expression(tokens, i + 1)\n                if not result:\n                    return (False, i)\n            elif token_type == 'OR':\n                result, i = eval_expression(tokens, i + 1)\n                if result:\n                    return (True, i)\n            elif token_type == 'NOT':\n                result, i = eval_expression(tokens, i + 1)\n                return (not result, i)\n            else:\n                break\n        return (result, i)\n    result, i = eval_logical_expression(tokens, 0)\n    if i != len(tokens):\n        raise QueryEvalError('extra_tokens')\n    return result\n\ndef split_query_into_tokens_categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, Any]:\n    categorized = {}\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            if token_value not in categorized:\n                categorized[token_value] = []\n            categorized[token_value].append(token_value)\n        elif token_type == 'OP':\n            if token_value not in categorized:\n                categorized[token_value] = []\n            categorized[token_value].append(token_value)\n        elif token_type == 'STRING':\n            if 'STRING' not in categorized:\n                categorized['STRING'] = []\n            categorized['STRING'].append(token_value)\n        elif token_type == 'NUMBER':\n            if 'NUMBER' not in categorized:\n                categorized['NUMBER'] = []\n            categorized['NUMBER'].append(token_value)\n        elif token_type == 'BOOL':\n            if 'BOOL' not in categorized:\n                categorized['BOOL'] = []\n            categorized['BOOL'].append(token_value)\n        elif token_type == 'NULL':\n            if 'NULL' not in categorized:\n                categorized['NULL'] = []\n            categorized['NULL'].append(token_value)\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            if token_type not in categorized:\n                categorized[token_type] = []\n            categorized[token_type].append(token_type)\n        else:\n            raise QuerySyntaxError(f'unsupported_token_type:{token_type}')\n    return categorized\n```",
+    "latent_ids_used": [
+      "latent://L_05112",
+      "latent://L_04408",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_05048",
+      "latent://L_05049",
+      "latent://L_05050",
+      "latent://L_05051",
+      "latent://L_05052",
+      "latent://L_05053",
+      "latent://L_05054",
+      "latent://L_05058",
+      "latent://L_05059",
+      "latent://L_05060",
+      "latent://L_05064",
+      "latent://L_05067",
+      "latent://L_05068",
+      "latent://L_05069",
+      "latent://L_05073"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_05112": 1.5,
+      "latent://L_04408": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_05048": 1.770507,
+      "latent://L_05049": 1.174064,
+      "latent://L_05050": 1.16917,
+      "latent://L_05051": 1.227647,
+      "latent://L_05052": 1.20881,
+      "latent://L_05053": 2.946897,
+      "latent://L_05054": 3.0456,
+      "latent://L_05058": 2.628452,
+      "latent://L_05059": 2.636846,
+      "latent://L_05060": 2.632952,
+      "latent://L_05064": 2.612736,
+      "latent://L_05067": 2.703098,
+      "latent://L_05068": 2.699838,
+      "latent://L_05069": 2.700748,
+      "latent://L_05073": 2.582614
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        246,
+        1.113698
+      ],
+      [
+        246,
+        366,
+        0.571266
+      ],
+      [
+        366,
+        486,
+        0.160471
+      ],
+      [
+        486,
+        606,
+        0.156294
+      ],
+      [
+        606,
+        726,
+        0.205099
+      ],
+      [
+        726,
+        846,
+        0.189636
+      ],
+      [
+        846,
+        966,
+        1.080753
+      ],
+      [
+        966,
+        1086,
+        1.113698
+      ],
+      [
+        1086,
+        1206,
+        0.966395
+      ],
+      [
+        1206,
+        1326,
+        0.969584
+      ],
+      [
+        1326,
+        1446,
+        0.968106
+      ],
+      [
+        1446,
+        1566,
+        0.960398
+      ],
+      [
+        1566,
+        1686,
+        0.994399
+      ],
+      [
+        1686,
+        1806,
+        0.993192
+      ],
+      [
+        1806,
+        1926,
+        0.993529
+      ],
+      [
+        1926,
+        2229,
+        0.405465
+      ],
+      [
+        2229,
+        2349,
+        0.948802
+      ],
+      [
+        2349,
+        2463,
+        0.405465
+      ],
+      [
+        2463,
+        2746,
+        0.182322
+      ],
+      [
+        2746,
+        2987,
+        0.182322
+      ],
+      [
+        2987,
+        3083,
+        0.0
+      ],
+      [
+        3083,
+        3168,
+        0.182322
+      ],
+      [
+        3168,
+        3271,
+        0.0
+      ],
+      [
+        3271,
+        3374,
+        0.0
+      ],
+      [
+        3374,
+        3477,
+        0.0
+      ],
+      [
+        3477,
+        3584,
+        0.0
+      ],
+      [
+        3584,
+        3687,
+        0.0
+      ],
+      [
+        3687,
+        3796,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in ',=!<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', query[i:i + 2]))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n        elif char in '\"\\'':\n            j = i + 1\n            while j < n and query[j] != char:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word in ('true', 'True'):\n                tokens.append(('BOOL', True))\n            elif word in ('false', 'False'):\n                tokens.append(('BOOL', False))\n            elif word in ('null', 'None'):\n                tokens.append(('NULL', None))\n            elif word == 'AND':\n                tokens.append(('AND', 'AND'))\n            elif word == 'OR':\n                tokens.append(('OR', 'OR'))\n            elif word == 'NOT':\n                tokens.append(('NOT', 'NOT'))\n            elif word == 'IN':\n                tokens.append(('OP', 'IN'))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    if not isinstance(record, dict):\n        raise QueryEvalError('invalid_record')\n    tokens = tokenize_query(query)\n\n    def eval_token(token):\n        token_type, token_value = token\n        if token_type == 'STRING':\n            return token_value\n        elif token_type == 'NUMBER':\n            return token_value\n        elif token_type == 'BOOL':\n            return token_value\n        elif token_type == 'NULL':\n            return None\n        elif token_type == 'IDENT':\n            parts = token_value.split('.')\n            value = record\n            for part in parts:\n                if part in value:\n                    value = value[part]\n                elif strict:\n                    raise QueryEvalError(f'missing_field:{token_value}')\n                else:\n                    return None\n            return value\n        else:\n            raise QueryEvalError(f'unsupported_token_type:{token_type}')\n\n    def eval_expression(tokens, i):\n        if i >= len(tokens):\n            raise QueryEvalError('unexpected_end_of_tokens')\n        token_type, token_value = tokens[i]\n        if token_type == 'LPAREN':\n            result, i = eval_expression(tokens, i + 1)\n            if i >= len(tokens) or tokens[i] != ('RPAREN', ')'):\n                raise QueryEvalError('unmatched_parenthesis')\n            return (result, i + 1)\n        elif token_type in ('STRING', 'NUMBER', 'BOOL', 'NULL', 'IDENT'):\n            return (eval_token(token), i + 1)\n        else:\n            raise QueryEvalError(f'unexpected_token:{token_value}')\n\n    def eval_logical_expression(tokens, i):\n        result, i = eval_expression(tokens, i)\n        while i < len(tokens):\n            token_type, token_value = tokens[i]\n            if token_type == 'AND':\n                result, i = eval_expression(tokens, i + 1)\n                if not result:\n                    return (False, i)\n            elif token_type == 'OR':\n                result, i = eval_expression(tokens, i + 1)\n                if result:\n                    return (True, i)\n            elif token_type == 'NOT':\n                result, i = eval_expression(tokens, i + 1)\n                return (not result, i)\n            else:\n                break\n        return (result, i)\n    result, i = eval_logical_expression(tokens, 0)\n    if i != len(tokens):\n        raise QueryEvalError('extra_tokens')\n    return result\n\ndef split_query_into_tokens_categorize_tokens(tokens: List[Tuple[str, object]]) -> Dict[str, Any]:\n    categorized = {}\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            if token_value not in categorized:\n                categorized[token_value] = []\n            categorized[token_value].append(token_value)\n        elif token_type == 'OP':\n            if token_value not in categorized:\n                categorized[token_value] = []\n            categorized[token_value].append(token_value)\n        elif token_type == 'STRING':\n            if 'STRING' not in categorized:\n                categorized['STRING'] = []\n            categorized['STRING'].append(token_value)\n        elif token_type == 'NUMBER':\n            if 'NUMBER' not in categorized:\n                categorized['NUMBER'] = []\n            categorized['NUMBER'].append(token_value)\n        elif token_type == 'BOOL':\n            if 'BOOL' not in categorized:\n                categorized['BOOL'] = []\n            categorized['BOOL'].append(token_value)\n        elif token_type == 'NULL':\n            if 'NULL' not in categorized:\n                categorized['NULL'] = []\n            categorized['NULL'].append(token_value)\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            if token_type not in categorized:\n                categorized[token_type] = []\n            categorized[token_type].append(token_type)\n        else:\n            raise QuerySyntaxError(f'unsupported_token_type:{token_type}')\n    return categorized",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 57983.64
   }
 }
