@@ -2547,8 +2547,6 @@ class M3BTodoDepthPyramid:
                     high_pri_seeds.append(ln_num)
             for ln_num in rel_graph.convergent_culprit_lines:
                 _push_line(ln_num)
-                if ln_num in cand_set:
-                    high_pri_seeds.append(ln_num)
             for seed_ln in high_pri_seeds:
                 _push_line(seed_ln - 1)
                 _push_line(seed_ln + 1)

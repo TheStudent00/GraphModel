@@ -2575,9 +2575,10 @@ class TestPlanConformance(unittest.TestCase):
         # (c) Oracle spec audit quarantines contradictory IO_CASES index, keeps valid case,
         #     never bypasses real candidate bugs or TypeError crashes
         class _OracleAuditSpyBackend(_ConformanceFakeBackend):
-            def __init__(self, audit_json: str, regen_suite: str = "") -> None:
+            def __init__(self, audit_json: str, init_suite: str = "", regen_suite: str = "") -> None:
                 super().__init__()
                 self.audit_json = audit_json
+                self.init_suite = init_suite
                 self.regen_suite = regen_suite
                 self.synth_calls = 0
                 self.audit_calls = 0
@@ -2590,6 +2591,8 @@ class TestPlanConformance(unittest.TestCase):
                 self.synth_calls += 1
                 if self.synth_calls >= 2 and self.regen_suite:
                     return {"text": self.regen_suite}
+                if self.init_suite:
+                    return {"text": self.init_suite}
                 return {
                     "text": (
                         "```python\n"
@@ -2647,6 +2650,14 @@ class TestPlanConformance(unittest.TestCase):
         # Total quarantine triggers 1 regeneration with audit_hint instead of passing with 0 tests
         be_regen = _OracleAuditSpyBackend(
             audit_json='{"contradictory_indices": [0, 1], "reasons": {"0": "wrong", "1": "wrong"}}',
+            init_suite=(
+                "```python\n"
+                "IO_CASES = [\n"
+                "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': -3},\n"
+                "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 999},\n"
+                "]\n"
+                "```\n"
+            ),
             regen_suite=(
                 "```python\n"
                 "IO_CASES = [\n"
