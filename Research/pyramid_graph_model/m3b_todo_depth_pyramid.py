@@ -1501,7 +1501,7 @@ class M3BTodoDepthPyramid:
         """Build explicit NODE CONTRACT & CO-NODE ALIGNMENT prompt block from M3A contracts & dependencies."""
         node_name = str(getattr(node, "name", "") or "")
         lines: List[str] = [
-            "NODE CONTRACT & CO-NODE ALIGNMENT:",
+            "FUNCTION INTERFACE & RELATED CONTRACTS:",
             f"signature: {node_sig} (kind={node_kind})",
         ]
         in_lines = cls._format_io_specs(getattr(node, "inputs", []))
@@ -1532,12 +1532,18 @@ class M3BTodoDepthPyramid:
             lines.append("  (none)")
 
         conode_contracts = getattr(node, "co_node_contracts", {}) or {}
-        lines.append("co_node_contracts:")
+        lines.append("related_contracts:")
         if isinstance(conode_contracts, dict) and conode_contracts:
             for cid, contract in sorted(conode_contracts.items()):
                 lines.append("  " + cls._format_co_node_contract_entry(str(cid), contract, default_consumer=node_name))
         else:
             lines.append("  (none)")
+
+        lines.append(
+            "contract_fidelity: Match the exact parameter list, return shape "
+            "(flat scalar, tuple, list, dict, or object — never double-wrap values), "
+            "and error types stated above."
+        )
 
         return sanitize_planplan_text("\n".join(lines)) + "\n"
 
@@ -1626,29 +1632,29 @@ class M3BTodoDepthPyramid:
         conode_ids = list(dict.fromkeys(list(getattr(node, "co_node_ids", []) or []) + list(conode_contracts.keys())))
 
         sec0_parts = [
-            f"TARGET_NODE {node_name} kind={node_kind}",
+            f"TARGET {node_name} ({node_kind})",
             f"signature: {node_sig}",
-            f"summary: {sanitize_planplan_text(node_sum)}",
+            f"purpose: {sanitize_planplan_text(node_sum)}",
         ]
         if conode_contracts:
             formatted_contracts = " | ".join(
                 self._format_co_node_contract_entry(str(cid), c, default_consumer=node_name)
                 for cid, c in sorted(conode_contracts.items())
             )
-            sec0_parts.append(f"co_node_contracts: {formatted_contracts}")
+            sec0_parts.append(f"related_contracts: {formatted_contracts}")
         if not getattr(node, "in_file", True) and direct_sub_nodes:
             sub_sigs = [_extract_subnode_name_and_sig(s)[1] for s in direct_sub_nodes]
-            sec0_parts.append("required_direct_sub_nodes: " + " | ".join(sub_sigs))
+            sec0_parts.append("required_helper_calls: " + " | ".join(sub_sigs))
         section_0 = sanitize_planplan_text("\n".join(sec0_parts))
 
         raw_sections: List[Tuple[str, Optional[str]]] = []
         if isinstance(conode_contracts, dict):
             for cid, contract in sorted(conode_contracts.items()):
                 c_line = self._format_co_node_contract_entry(str(cid), contract, default_consumer=node_name)
-                raw_sections.append((sanitize_planplan_text(f"co_node_contract ({node_name}): {c_line}"), "conode_contract"))
+                raw_sections.append((sanitize_planplan_text(f"related_contract ({node_name}): {c_line}"), "conode_contract"))
         for stub in one_hop_conode_stubs:
             if str(stub).strip():
-                raw_sections.append((sanitize_planplan_text(f"co_node_stub ({node_name}): {stub}"), "conode_contract"))
+                raw_sections.append((sanitize_planplan_text(f"related_signature ({node_name}): {stub}"), "conode_contract"))
         for extra in extra_context_sections:
             if str(extra).strip():
                 raw_sections.append((sanitize_planplan_text(str(extra)), "spec_axiom"))
@@ -1964,33 +1970,61 @@ class M3BTodoDepthPyramid:
             direct_sub_nodes=direct_sub_nodes,
             one_hop_stubs=one_hop_stubs,
         )
+        is_scoped_leaf_helper = (
+            bool(getattr(node, "in_file", False))
+            and not is_exc_node
+            and oop_role != "thin_wrapper"
+            and (
+                oop_role == "method"
+                or node_kind in ("helper", "leaf", "sub_node", "method")
+            )
+            and not direct_sub_nodes
+        )
         if is_exc_node:
             role_guidance = (
                 f"Target is an exception class. Output ONLY `class {node.name}({exc_base}):` "
-                "(at most 4 lines, optional 1-line docstring plus `pass`, no `def`, no `from __future__` imports, and no placeholder docstrings)."
+                "(at most 4 lines, optional 1-line docstring plus `pass`, no `def`, and no placeholder docstrings)."
+            )
+        elif oop_role == "method" and oop_owner_class and is_scoped_leaf_helper:
+            role_guidance = (
+                f"Target `{node.name}` is a focused leaf helper method on `class {oop_owner_class}` (`def {effective_fn_name}(self, ...):`). "
+                f"Implement ONLY this single helper's narrow responsibility matching `{node_sig}` and its exact return shape "
+                "(concise standard-library Python; use only standard Python library imports placed at the top and omit optional typing pragma imports). "
+                "Do NOT re-implement sibling helpers or the full enclosing pipeline/loop inside this helper. "
+                f"Call other methods of `{oop_owner_class}` via `self.<method>(...)` only if listed in dependencies, "
+                "never define extra top-level functions or classes, and never leave bare `pass` or `...` stub bodies."
             )
         elif oop_role == "method" and oop_owner_class:
             role_guidance = (
                 f"Target `{node.name}` is a method of `class {oop_owner_class}` (`def {effective_fn_name}(self, ...):`). "
-                f"Output ONLY `def {effective_fn_name}(self, ...):` matching `{node_sig}` (concise standard-library Python at most 110 lines; "
-                f"include only needed standard-library typing imports, NEVER `from __future__ import ...`). "
-                f"Call other methods of `{oop_owner_class}` via `self.<method>(...)` (never as bare top-level function calls), "
-                f"NEVER define extra top-level functions or classes, and NEVER leave bare `pass` or `...` stub bodies."
+                f"Output ONLY `def {effective_fn_name}(self, ...):` matching `{node_sig}` "
+                "(concise standard-library Python; use only standard Python library imports placed at the top and omit optional typing pragma imports). "
+                f"Call already-implemented methods of `{oop_owner_class}` via `self.<method>(...)` instead of re-implementing them, "
+                "never define extra top-level functions or classes, and never leave bare `pass` or `...` stub bodies."
             )
         elif oop_role == "thin_wrapper" and oop_component_class:
             role_guidance = (
                 f"Target `{node.name}` is a thin public wrapper over `class {oop_component_class}` (already defined above with its verified methods). "
                 f"Output ONLY `def {node.name}(...):` matching `{node_sig}`: create `comp = {oop_component_class}()` and delegate cleanly "
-                f"to `comp.<method>(...)` (plus needed standard-library typing imports; NEVER redefine `{oop_component_class}` or its methods, "
-                f"NEVER `from __future__ import ...`, and NEVER leave bare `pass` or `...`)."
+                f"to `comp.<method>(...)` (use only standard Python library imports placed at the top and omit optional typing pragma imports; "
+                f"never redefine `{oop_component_class}` or its methods, and never leave bare `pass` or `...`)."
+            )
+        elif is_scoped_leaf_helper:
+            role_guidance = (
+                f"Target `{node.name}` is a focused leaf helper function. "
+                f"Output ONLY `def {node.name}(...):` implementing this single helper's narrow responsibility matching `{node_sig}` and its exact return shape "
+                "(concise standard-library Python; use only standard Python library imports placed at the top and omit optional typing pragma imports). "
+                "Do NOT re-implement sibling helpers or the full enclosing pipeline/loop inside this helper. "
+                "Implement full working logic directly (or use triple-quoted `\"\"\"ToDo: ...\"\"\"` placeholder docstrings for unfinished branches — "
+                "never leave bare `pass` or `...` stub bodies, and never redefine already-verified functions)."
             )
         else:
             role_guidance = (
-                f"Output ONLY the single target function `{node.name}` (concise standard-library Python at most 110 lines; you MAY use "
-                f"small private helper functions inside `{node.name}` when helpful for structuring complex logic; include only needed standard-library "
-                "typing imports, NEVER `from __future__ import ...`; implement full working logic directly "
-                "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` placeholder docstrings for unfinished branches — NEVER leave bare `pass` "
-                "or `...` stub bodies, and NEVER redefine already-verified helper functions or related functions!)."
+                f"Output ONLY the single target function `{node.name}` (concise standard-library Python; you may use "
+                f"small private helper functions inside `{node.name}` when helpful for structuring complex logic; "
+                "use only standard Python library imports placed at the top and omit optional typing pragma imports; "
+                "implement full working logic directly or use triple-quoted `\"\"\"ToDo: ...\"\"\"` placeholder docstrings for unfinished branches — "
+                "never leave bare `pass` or `...` stub bodies, and never redefine already-verified helper functions or related functions)."
             )
         sorted_forbidden_anc = sorted(
             {str(a).strip() for a in (forbidden_unbuilt_ancestors or ()) if str(a).strip()}
@@ -2009,7 +2043,7 @@ class M3BTodoDepthPyramid:
         spec_ctx_items = [
             s for s in amplified_sections
             if not strip_certainty_header(s).startswith(
-                ("co_node_stub", "co_node_contract", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep")
+                ("co_node_stub", "co_node_contract", "related_signature", "related_contract", "CallableProfile", "NegativeConstraint", "M3ADiagnosis", "FailureWitness", "RCGDeep")
             )
         ]
         if not spec_ctx_items and extra_context_sections:
@@ -2021,7 +2055,13 @@ class M3BTodoDepthPyramid:
                     spec_ctx_items.append(ex_clean)
         spec_ctx_block = ""
         if spec_ctx_items:
-            spec_ctx_block = "Relevant specification notes:\n" + "\n".join(s[:2400] for s in spec_ctx_items[:3]) + "\n"
+            spec_hdr = (
+                "Relevant specification notes (implement ONLY the narrow part belonging to this helper; "
+                "do NOT absorb rules handled by sibling helpers or the caller):\n"
+                if is_scoped_leaf_helper
+                else "Relevant specification notes:\n"
+            )
+            spec_ctx_block = spec_hdr + "\n".join(s[:2400] for s in spec_ctx_items[:3]) + "\n"
         witness_block = ""
         if failure_witnesses:
             witness_block = "Known failing test cases to fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
@@ -2039,7 +2079,7 @@ class M3BTodoDepthPyramid:
             f"Target name: {node.name}\n"
             + (f"Method name: {effective_fn_name}\nOwner class: {oop_owner_class}\n" if (oop_role == "method" and oop_owner_class) else "")
             + f"Signature: {node_sig}\n"
-            f"Summary: {node_sum}\n"
+            f"Purpose: {node_sum}\n"
             f"{contract_alignment_block}"
             f"{forbidden_anc_block}"
             f"{stubs_block}"
@@ -2074,8 +2114,9 @@ class M3BTodoDepthPyramid:
                     backend,
                     system=(
                         "You are writing clean, self-contained Python code for a single function or method. "
-                        "Output ONLY valid executable Python code for the target symbol (plus needed standard-library typing imports, "
-                        "never `from __future__` imports and never bare `pass` stubs for functions), without prose or explanations."
+                        "Output ONLY valid executable Python code for the target symbol (use only standard Python library imports "
+                        "placed at the top; omit optional typing pragma imports and never leave bare `pass` stubs for functions), "
+                        "without prose or explanations."
                     ),
                     latent_ids=step0_gen_lids,
                     prompt=step0_gen_prompt,
@@ -2091,8 +2132,9 @@ class M3BTodoDepthPyramid:
                         backend,
                         system=(
                             "You are writing clean, self-contained Python code for a single function or method. "
-                            "Output ONLY valid executable Python code for the target symbol (plus needed standard-library typing imports, "
-                            "never `from __future__` imports and never bare `pass` stubs for functions), without prose or explanations."
+                            "Output ONLY valid executable Python code for the target symbol (use only standard Python library imports "
+                            "placed at the top; omit optional typing pragma imports and never leave bare `pass` stubs for functions), "
+                            "without prose or explanations."
                         ),
                         latent_ids=step0_gen_lids,
                         prompt=step0_gen_prompt,
@@ -2226,7 +2268,7 @@ class M3BTodoDepthPyramid:
                 if slot_snippet is None:
                     slot_prompt = (
                         f"Target name: {node.name}\nPlaceholder slot: {live_slot.slot_id}\nNesting depth: {live_slot.depth}\n"
-                        f"Signature: {node_sig}\nSummary: {node_sum}\n"
+                        f"Signature: {node_sig}\nPurpose: {node_sum}\n"
                         f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"Enclosing function: {live_slot.enclosing_fn}\nBranch requirement: {live_slot.contract}\n"
                         f"Current function code:\n{current_code}\n"
@@ -2289,7 +2331,7 @@ class M3BTodoDepthPyramid:
                 if _slot_needs_retry(cleaned_slot, probe_name) and self.code_generator_hook is None:
                     retry_prompt = (
                         f"Target name: {node.name}\nPlaceholder slot: {live_slot.slot_id}\n"
-                        f"Signature: {node_sig}\nSummary: {node_sum}\n"
+                        f"Signature: {node_sig}\nPurpose: {node_sum}\n"
                         f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"Enclosing function: {live_slot.enclosing_fn}\nBranch requirement: {live_slot.contract}\n"
                         f"Write complete executable Python implementing {effective_fn_name} "
@@ -2377,8 +2419,8 @@ class M3BTodoDepthPyramid:
                     backend,
                     system=(
                         f"You are writing clean, self-contained Python code for `{effective_fn_name}`. "
-                        "Output ONLY valid executable Python (plus needed standard-library imports, never `from __future__` "
-                        "and never incomplete stub bodies), without prose or explanations."
+                        "Output ONLY valid executable Python (use only standard Python library imports placed at the top; "
+                        "omit optional typing pragma imports and never leave incomplete stub bodies), without prose or explanations."
                     ),
                     latent_ids=eff_cryst_lids,
                     prompt=eff_cryst_prompt,
@@ -2837,8 +2879,10 @@ class M3BTodoDepthPyramid:
             {
                 "role": f"focal_line_clone_L{ln}",
                 "instruction": (
-                    f"Review the full function with special attention to line {ln}, "
-                    "keeping full context of how every line interacts."
+                    f"Update the technical brief for line {ln} using the full function context. "
+                    f"Preserve exact variable names, operators, return shapes, and control flow around line {ln}, "
+                    f"and pull in details from the surrounding function that apply to, clarify, connect to, or conflict with line {ln}. "
+                    "Explicitly note `Conflict:` on any mismatch, avoid meta-openers, and do not write solution code."
                 ),
                 "inputs": [base_id, _handle_id(dh)],
                 "anchor_id": base_id,
@@ -2866,7 +2910,7 @@ class M3BTodoDepthPyramid:
         if isinstance(node_conode_contracts, dict):
             for cid, contract in sorted(node_conode_contracts.items()):
                 c_txt = sanitize_planplan_text(
-                    f"co_node_contract ({node.name}): {self._format_co_node_contract_entry(str(cid), contract, default_consumer=node.name)}"
+                    f"related_contract ({node.name}): {self._format_co_node_contract_entry(str(cid), contract, default_consumer=node.name)}"
                 )
                 if c_txt not in seen_ev:
                     seen_ev.add(c_txt)
@@ -2978,8 +3022,12 @@ class M3BTodoDepthPyramid:
                     {
                         "role": f"focal3d_pair_L{ln}_E{j}",
                         "instruction": (
-                            f"Given the full function (focusing on line {ln}) and this failure or contract note, "
-                            "identify what may be wrong here or what may need to change."
+                            f"Update the diagnostic brief for line {ln} using this failure or interface contract note. "
+                            f"Preserve all verified behavior on line {ln} and pull in details from the evidence that apply to, "
+                            f"clarify, connect to, reprioritize, or conflict with line {ln} (leaving out unrelated details). "
+                            "Explicitly note `Conflict:` on any value, type, or return-shape discrepancy, avoid meta-openers, "
+                            "and do not write solution code. If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working "
+                            "knowledge rather than infallible truth: never silently overwrite explicit failure facts."
                         ),
                         "inputs": [ch_id, _handle_id(eh)],
                         "anchor_id": ch_id,
@@ -3001,8 +3049,11 @@ class M3BTodoDepthPyramid:
                 {
                     "role": f"focal3d_row_L{ln}",
                     "instruction": (
-                        f"Combine all evidence notes for line {ln} into one complete diagnosis "
-                        f"of what line {ln} may need to change."
+                        f"Abstract all diagnostic evidence for line {ln} into one dense higher-level diagnosis brief. "
+                        "State exact broken assumptions, constants, operators, return shapes, and cross-line couplings directly—"
+                        "never waste space on meta-openers or filler, and do not write solution code. Explicitly note `Conflict:` "
+                        "on any discrepancy, and if PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge "
+                        "rather than infallible truth: never silently overwrite explicit failure facts."
                     ),
                     "inputs": [ch_id] + row_ids,
                     "anchor_id": ch_id,
@@ -3037,8 +3088,11 @@ class M3BTodoDepthPyramid:
                         {
                             "role": f"focal3d_up_lvl{upward_levels}_g{group_num}",
                             "instruction": (
-                                "Combine these line-by-line notes into one cohesive diagnosis and change plan "
-                                "for the whole function so all changes work together cleanly."
+                                "Abstract the provided line-level diagnosis briefs into one dense higher-level repair plan for the whole function. "
+                                "State exact root causes, cross-line couplings, helper interactions, constants, operators, and return-shape constraints directly—"
+                                "never waste space on meta-openers or filler, and do not write solution code. Explicitly note `Conflict:` on any discrepancy, "
+                                "and if PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than infallible truth: "
+                                "never silently overwrite explicit failure facts."
                             ),
                             "inputs": grp_ids,
                             "anchor_id": grp_ids[0],
@@ -3055,8 +3109,11 @@ class M3BTodoDepthPyramid:
                 {
                     "role": f"focal3d_down_L{ln}",
                     "instruction": (
-                        f"Using the unified repair plan for the whole function, refine what needs to change "
-                        f"around line {ln} so every part of the function stays consistent."
+                        f"Update the repair brief for line {ln} using the broader whole-function repair plan. "
+                        f"Preserve all verified local constraints, variable bindings, operators, and signatures around line {ln}, "
+                        f"and pull in details from the broader repair plan that apply to, clarify, connect to, reprioritize, or conflict with line {ln} "
+                        "(leaving out unrelated lines). Explicitly note `Conflict:` on any discrepancy, avoid meta-openers, and do not write solution code. "
+                        "If PRIOR NOTES & DEFINITIONS are provided, never silently overwrite explicit failure facts."
                     ),
                     "inputs": [global_apex_id, _handle_id(row_h)],
                     "anchor_id": global_apex_id,
@@ -3076,8 +3133,11 @@ class M3BTodoDepthPyramid:
                     {
                         "role": f"focal3d_down_L{ln_span}",
                         "instruction": (
-                            f"Using the unified repair plan for the whole function, refine what needs to change "
-                            f"around line {ln_span} so every part of the function stays consistent."
+                            f"Update the repair brief for lines {ln_span} using the broader whole-function repair plan. "
+                            f"Preserve all verified local constraints, variable bindings, operators, and signatures around lines {ln_span}, "
+                            f"and pull in details from the broader repair plan that apply to, clarify, connect to, reprioritize, or conflict with lines {ln_span} "
+                            "(leaving out unrelated lines). Explicitly note `Conflict:` on any discrepancy, avoid meta-openers, and do not write solution code. "
+                            "If PRIOR NOTES & DEFINITIONS are provided, never silently overwrite explicit failure facts."
                         ),
                         "inputs": [global_apex_id] + [_handle_id(rh) for rh in c_rows],
                         "anchor_id": global_apex_id,
@@ -3168,7 +3228,11 @@ class M3BTodoDepthPyramid:
                     [
                         {
                             "role": "focal3d_coupled_up",
-                            "instruction": "Combine the edited line notes into one consistent update diagnosis.",
+                            "instruction": (
+                                "Abstract the edited line briefs into one dense higher-level consistency brief for the whole function. "
+                                "State exact cross-line couplings, shared variables, return shapes, and any `Conflict:` directly—"
+                                "avoid meta-openers and do not write solution code."
+                            ),
                             "inputs": [global_apex_id] + guilty_ids,
                             "anchor_id": global_apex_id,
                             "max_vecs": 0,
@@ -3182,7 +3246,12 @@ class M3BTodoDepthPyramid:
                     [
                         {
                             "role": f"focal3d_coupled_down_L{ln}",
-                            "instruction": f"Refine the edit on line {ln} so it stays consistent with the full function.",
+                            "instruction": (
+                                f"Update the edit brief for line {ln} using the broader whole-function consistency brief. "
+                                f"Preserve verified local rules around line {ln} and pull in details that apply to, clarify, connect to, "
+                                f"reprioritize, or conflict with line {ln} (leaving out unrelated lines). "
+                                "Explicitly note `Conflict:` on any discrepancy, avoid meta-openers, and do not write solution code."
+                            ),
                             "inputs": [reconcile_up_id, _handle_id(candidate_edits[ln][1])],
                             "anchor_id": reconcile_up_id,
                             "max_vecs": 0,
@@ -3314,7 +3383,8 @@ class M3BTodoDepthPyramid:
             f"Current function code (with line numbers):\n{numbered_buggy}\n\n"
             f"Failure and requirement notes:\n{evidence_block}\n\n"
             "Using the unified repair plan for the whole function, write a short, clear Repair Report stating:\n"
-            "(1) Root cause — what is wrong and why, and\n"
+            "(1) Root cause — what is wrong and why, explicitly distinguishing whether the defect sits in this function's own logic "
+            "or in a called helper function/method (name the blamed helper and exact return-shape or contract mismatch if so; note `Conflict:` on any discrepancy), and\n"
             "(2) Coordinated code changes — the exact multi-line or single-line changes needed across the function "
             "so all parts work together cleanly."
         )
@@ -3345,7 +3415,8 @@ class M3BTodoDepthPyramid:
                 backend,
                 system=(
                     "You are diagnosing a failing Python function. Write a concise, plain-English Repair Report "
-                    "stating (1) the root cause and (2) the exact coordinated code changes needed across the function. "
+                    "stating (1) the root cause (including whether the defect is in this function or in a called helper method/function, "
+                    "with `Conflict:` on any discrepancy) and (2) the exact coordinated code changes needed across the function. "
                     "Do not output rewritten Python code yet."
                 ),
                 latent_ids=eff_report_lids,
@@ -3365,7 +3436,8 @@ class M3BTodoDepthPyramid:
             f"Repair Report:\n{repair_report_text or '(no additional notes)'}\n\n"
             f"Failure and requirement notes:\n{evidence_block}\n\n"
             f"Rewrite the function `{effective_fn_name}` cleanly to apply every fix in the Repair Report "
-            f"while keeping all requirements, signature `{node_sig}`, and helper calls intact. "
+            f"while keeping all requirements, exact signature `{node_sig}`, exact return shape, and valid helper calls intact. "
+            "If the Repair Report identifies a defect in a called helper, handle or align the call cleanly without redefining that helper here. "
             f"Output ONLY valid executable Python code for `{effective_fn_name}`."
         )
         if rewrite_hook is not None:
@@ -3395,8 +3467,8 @@ class M3BTodoDepthPyramid:
                 backend,
                 system=(
                     f"You are rewriting the Python function `{effective_fn_name}` to fix all issues identified in the Repair Report. "
-                    f"Output ONLY valid executable Python code for `{effective_fn_name}` (plus needed standard-library imports, "
-                    "never `from __future__` and never incomplete stub bodies), without prose or explanations."
+                    f"Output ONLY valid executable Python code for `{effective_fn_name}` (use only standard Python library imports placed at the top; "
+                    "omit optional typing pragma imports and never leave incomplete stub bodies), without prose or explanations."
                 ),
                 latent_ids=eff_rewrite_lids,
                 prompt=eff_rewrite_prompt,

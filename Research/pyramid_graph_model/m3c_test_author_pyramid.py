@@ -40,14 +40,22 @@ from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # noqa: E40
 )
 
 _UP_INSTRUCTION = (
-    "Combine these specification sections into one consistent testing plan. "
-    "Keep every exact function signature, data format, cross-section rule, "
-    "boundary case, and error condition so tests for different sections never contradict each other."
+    "Abstract the provided specification sections into one dense higher-level testing brief. "
+    "State exact function signatures, data formats, constants, operators, cross-section couplings, "
+    "boundary cases, and error conditions directly—never waste space on meta-openers or historical filler, "
+    "and do not write solution code. Explicitly note `Conflict:` on any discrepancy across sections. "
+    "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
+    "infallible truth: never silently overwrite explicit facts in the sections."
 )
 _DOWN_INSTRUCTION = (
-    "Using the overall testing plan for the whole specification, focus on this "
-    "specific section and list the exact normal cases, boundary cases, and error "
-    "cases it must test while following every rule from the overall specification."
+    "Update the testing brief for SECTION TO UPDATE using BROADER CONTEXT. "
+    "Preserve all verified rules, constants, operators, exceptions, signatures, normal cases, "
+    "boundary cases, and error conditions in SECTION TO UPDATE, and pull in details from BROADER CONTEXT "
+    "that apply to, clarify, connect to, reprioritize, or conflict with SECTION TO UPDATE "
+    "(leaving out details about unrelated components). Explicitly note `Conflict:` on any value or "
+    "contract discrepancy, avoid meta-openers, and do not write solution code. "
+    "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
+    "infallible truth: never silently overwrite explicit facts in SECTION TO UPDATE."
 )
 _EMIT_SYSTEM = (
     "Write short, self-contained Python unit tests covering normal inputs, boundary cases, "
@@ -233,13 +241,13 @@ class M3CTestAuthorPyramid:
             "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
             "inputs": _spec_attr(target_node, "inputs", []), "outputs": _spec_attr(target_node, "outputs", []),
             "dependencies": _spec_attr(target_node, "dependencies", []),
-            "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
+            "description": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
         }
         related = [
             {
                 "name": _spec_attr(c, "name", ""), "kind": _spec_attr(c, "kind", ""),
                 "signature": _spec_attr(c, "signature", "") or _spec_attr(c, "contract_signature", ""),
-                "summary": _spec_attr(c, "summary", "") or _spec_attr(c, "definition", ""),
+                "description": _spec_attr(c, "summary", "") or _spec_attr(c, "definition", ""),
             }
             for c in co_node_specs if str(_spec_attr(c, "name", "") or "").strip()
         ]
