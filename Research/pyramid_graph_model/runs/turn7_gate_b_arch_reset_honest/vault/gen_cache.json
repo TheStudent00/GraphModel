@@ -4740,5 +4740,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "43e6540482109bd2938842232934a2f28f768814887625b3d714f53435256f89": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"true\"],\n        \"kwargs\": {},\n        \"expected\": [(\"BOOL\", True)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"false\"],\n        \"kwargs\": {},\n        \"expected\": [(\"BOOL\", False)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"null\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NULL\", None)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.tier\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.tier\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"42\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NUMBER\", 42)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"\\\"hello\\\"\"],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"hello\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"'world'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"world\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"[1, 2, 3]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LBRACKET\", \"[\"), (\"NUMBER\", 1), (\"COMMA\", \",\"), (\"NUMBER\", 2), (\"COMMA\", \",\"), (\"NUMBER\", 3), (\"RBRACKET\", \"]\")]\n    }\n]\n\ndef test_tokenize_query_helper():\n    assert tokenize_query_helper(\"true\") == [(\"BOOL\", True)]\n    assert tokenize_query_helper(\"false\") == [(\"BOOL\", False)]\n    assert tokenize_query_helper(\"null\") == [(\"NULL\", None)]\n    assert tokenize_query_helper(\"user.tier\") == [(\"IDENT\", \"user.tier\")]\n    assert tokenize_query_helper(\"42\") == [(\"NUMBER\", 42)]\n    assert tokenize_query_helper(\"\\\"hello\\\"\") == [(\"STRING\", \"hello\")]\n    assert tokenize_query_helper(\"'world'\") == [(\"STRING\", \"world\")]\n    assert tokenize_query_helper(\"[1, 2, 3]\") == [(\"LBRACKET\", \"[\"), (\"NUMBER\", 1), (\"COMMA\", \",\"), (\"NUMBER\", 2), (\"COMMA\", \",\"), (\"NUMBER\", 3), (\"RBRACKET\", \"]\")]\n\ndef test_tokenize_query_helper_errors():\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query_helper(\"@invalid\")\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query_helper(\"\\\"unclosed\")\n```",
+    "latent_ids_used": [
+      "latent://L_00833",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 41813.54,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00833": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
