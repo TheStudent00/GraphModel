@@ -456,8 +456,10 @@ class M1FallbackPyramid:
     handle_sigs: Dict[str, List[float]] = field(default_factory=dict)
 
 
-def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]]) -> List[Any]:
-    """Invoke latent_backend.mix_batch (normalizing `inputs` for Colab/Lossless clients) and assert strict Coconut Latent-ese (`text == ''`)."""
+def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 2) -> List[Any]:
+    """Invoke latent_backend.mix_batch with Cloudflare-safe chunking + adaptive halving, asserting strict Coconut Latent-ese (`text == ''`)."""
+    import urllib.error as _urlerr
+
     norm_ops: List[Dict[str, Any]] = []
     for op in ops:
         cp = dict(op)
@@ -473,7 +475,43 @@ def _call_mix_batch(latent_backend: Any, ops: List[Dict[str, Any]]) -> List[Any]
             cp["inputs"] = ordered
         cp.setdefault("max_vecs", 0)
         norm_ops.append(cp)
-    res = latent_backend.mix_batch(norm_ops)
+    if not norm_ops:
+        return []
+
+    _transient_codes = frozenset({429, 502, 503, 504, 520, 522, 524})
+
+    def _is_splittable(exc: BaseException) -> bool:
+        if isinstance(exc, _urlerr.HTTPError):
+            return getattr(exc, "code", None) in _transient_codes
+        if isinstance(exc, (_urlerr.URLError, TimeoutError)):
+            return True
+        msg = str(exc or "").lower()
+        return any(tok in msg for tok in (" 524", "524:", "504", "502", "timed out", "timeout"))
+
+    def _run_chunk(sub_ops: List[Dict[str, Any]]) -> List[Any]:
+        if len(sub_ops) <= 1:
+            for attempt in range(4):
+                try:
+                    return list(latent_backend.mix_batch(sub_ops))
+                except Exception as exc:
+                    if not _is_splittable(exc) or attempt >= 3:
+                        raise
+                    time.sleep(2.0 * (2 ** attempt))
+        try:
+            return list(latent_backend.mix_batch(sub_ops))
+        except Exception as exc:
+            if not _is_splittable(exc):
+                raise
+            mid = len(sub_ops) // 2
+            return _run_chunk(sub_ops[:mid]) + _run_chunk(sub_ops[mid:])
+
+    chunk = max(1, int(max_chunk_ops))
+    res: List[Any] = []
+    if len(norm_ops) <= chunk:
+        res = _run_chunk(norm_ops)
+    else:
+        for idx in range(0, len(norm_ops), chunk):
+            res.extend(_run_chunk(norm_ops[idx : idx + chunk]))
     for item in res:
         text_val = item.get("text", "") if isinstance(item, dict) else getattr(item, "text", "")
         if str(text_val or "") != "":

@@ -2363,6 +2363,126 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(res_fixed.stage_reached, "behavioral_suite")
         self.assertEqual(res_fixed.passed_tests, 2)
 
+    def test_21_io_cases_callable_exc_instance_dedup_and_json_safety(self) -> None:
+        """Turn 6 Fix 1: callable `fn`, exception instance/class `expected_exc`, deduplication, and `default=str` JSON safety."""
+        from general_lab_verifier import GeneralLabVerifier
+        from m3a_two_pass_ontology_pyramid import OntologyNodeSpec
+
+        class _StaticSuiteBackend(_ConformanceFakeBackend):
+            def __init__(self, text: str) -> None:
+                super().__init__()
+                self.text = text
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                return {"text": self.text}
+
+        fn_node = OntologyNodeSpec(
+            node_id="n_dpos_t21",
+            name="double_pos",
+            kind="function",
+            addr="0_1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def double_pos(n: int) -> int:",
+            inputs=[{"name": "n", "type": "int"}],
+            outputs=[{"name": "out", "type": "int"}],
+        )
+        # Deliberately pass raw callable `double_pos`, exception INSTANCE `ValueError('bad')`,
+        # exception CLASS `ValueError`, and duplicate entries (Turn 5 crash reproduction).
+        raw_suite = (
+            "```python\n"
+            "IO_CASES = [\n"
+            "    {'fn': double_pos, 'args': [4], 'kwargs': {}, 'expected': 8},\n"
+            "    {'fn': 'double_pos', 'args': [4], 'kwargs': {}, 'expected': 8},\n"
+            "    {'fn': double_pos, 'args': [-2], 'kwargs': {}, 'expected_exc': ValueError('negative')},\n"
+            "    {'fn': 'double_pos', 'args': [-2], 'kwargs': {}, 'expected_exc': ValueError},\n"
+            "    {'fn': double_pos, 'args': [-5], 'kwargs': {}, 'expected_exc': ValueError},\n"
+            "]\n"
+            "```\n"
+        )
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        sys_prompt, _ = gv._build_synthesis_prompt("Double positive int", fn_node, [])
+        self.assertIn("NEVER pass function objects or exception instances", sys_prompt)
+        self.assertIn("NEVER duplicate identical entries", sys_prompt)
+
+        be = _StaticSuiteBackend(raw_suite)
+        fixed_code = (
+            "def double_pos(n: int) -> int:\n"
+            "    if n < 0:\n"
+            "        raise ValueError('negative')\n"
+            "    return n * 2\n"
+        )
+        res_ok = gv.verify_node(fn_node, fixed_code, task_spec="Double positive int", backend=be)
+        self.assertTrue(res_ok.passed, res_ok.report)
+        self.assertEqual(res_ok.stage_reached, "behavioral_suite")
+        # 5 raw entries -> 2 duplicates collapsed -> 3 unique cases
+        self.assertEqual(res_ok.total_tests, 3)
+        self.assertEqual(res_ok.passed_tests, 3)
+
+        # Buggy implementation that fails to raise ValueError must report ExpectedExceptionMissing cleanly (no JSON crash)
+        buggy_code = "def double_pos(n: int) -> int:\n    return n * 2\n"
+        res_bad = gv.verify_node(fn_node, buggy_code, task_spec="Double positive int", backend=be)
+        self.assertFalse(res_bad.passed)
+        self.assertEqual(res_bad.stage_reached, "behavioral_suite")
+        self.assertEqual(res_bad.passed_tests, 1)
+        self.assertEqual(res_bad.total_tests, 3)
+        self.assertTrue(any(f.get("error_type") == "ExpectedExceptionMissing" for f in res_bad.failures))
+
+    def test_22_mix_batch_adaptive_chunk_halving_on_http_524(self) -> None:
+        """Turn 6 Fix 2: Cloudflare-safe default chunk size (<= 3) + adaptive halving (8 -> 4 -> 2 -> 1) on HTTP 524."""
+        import inspect
+        import urllib.error
+        import m3b_todo_depth_pyramid as m3b_mod
+        import m3a_two_pass_ontology_pyramid as m3a_mod
+        from lossless_trinity_pyramid import LosslessTrinityPyramid
+
+        # Default max_chunk_ops must be <= 3 across all three chunked mix_batch helpers
+        self.assertLessEqual(inspect.signature(m3b_mod._call_mix_batch).parameters["max_chunk_ops"].default, 3)
+        self.assertLessEqual(inspect.signature(LosslessTrinityPyramid._chunked_mix_batch).parameters["max_chunk_ops"].default, 3)
+        self.assertLessEqual(inspect.signature(m3a_mod._call_mix_batch).parameters["max_chunk_ops"].default, 3)
+
+        class _Gateway524Backend:
+            def __init__(self, fail_above: int = 1) -> None:
+                self.fail_above = fail_above
+                self.seen_sizes: List[int] = []
+
+            def mix_batch(self, ops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+                self.seen_sizes.append(len(ops))
+                if len(ops) > self.fail_above:
+                    raise urllib.error.HTTPError(
+                        url="http://127.0.0.1:18771/mix_batch",
+                        code=524,
+                        msg="A Timeout Occurred",
+                        hdrs=None,
+                        fp=None,
+                    )
+                return [{"latent_id": f"h_{op['role']}", "text": ""} for op in ops]
+
+        ops = [{"role": f"op_{i}", "inputs": ["a", "b"]} for i in range(8)]
+
+        # 1) m3b._call_mix_batch with explicit max_chunk_ops=8 halves 8 -> 4 -> 2 -> 1 cleanly in order
+        be_m3b = _Gateway524Backend(fail_above=1)
+        res_m3b = m3b_mod._call_mix_batch(be_m3b, ops, max_chunk_ops=8)
+        self.assertEqual([r["latent_id"] for r in res_m3b], [f"h_op_{i}" for i in range(8)])
+        self.assertEqual(be_m3b.seen_sizes.count(8), 1)  # Never retried the failing 8-op chunk!
+        self.assertIn(4, be_m3b.seen_sizes)
+        self.assertIn(2, be_m3b.seen_sizes)
+        self.assertEqual(be_m3b.seen_sizes.count(1), 8)
+
+        # 2) LosslessTrinityPyramid._chunked_mix_batch halves 8 -> 4 -> 2 cleanly when fail_above=2
+        be_trinity = _Gateway524Backend(fail_above=2)
+        res_trinity = LosslessTrinityPyramid._chunked_mix_batch(be_trinity, ops, max_chunk_ops=8)
+        self.assertEqual([r["latent_id"] for r in res_trinity], [f"h_op_{i}" for i in range(8)])
+        self.assertEqual(be_trinity.seen_sizes.count(8), 1)
+        self.assertEqual(be_trinity.seen_sizes.count(2), 4)
+
+        # 3) m3a._call_mix_batch halves 4 -> 2 -> 1 and preserves strict Coconut Latent-ese text == '' check
+        be_m3a = _Gateway524Backend(fail_above=1)
+        res_m3a = m3a_mod._call_mix_batch(be_m3a, ops[:4], max_chunk_ops=4)
+        self.assertEqual([r["latent_id"] for r in res_m3a], [f"h_op_{i}" for i in range(4)])
+        self.assertEqual(be_m3a.seen_sizes.count(4), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

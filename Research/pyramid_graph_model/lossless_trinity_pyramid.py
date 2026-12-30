@@ -317,16 +317,36 @@ class LosslessMultiBasisPyramid:
         return out
 
     @classmethod
-    def _chunked_mix_batch(cls, backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 8) -> List[Any]:
+    def _is_splittable_gateway_error(cls, exc: BaseException) -> bool:
+        if isinstance(exc, urllib.error.HTTPError):
+            return getattr(exc, "code", None) in cls._TRANSIENT_HTTP_CODES
+        if isinstance(exc, (urllib.error.URLError, TimeoutError)):
+            return True
+        msg = str(exc or "").lower()
+        return any(tok in msg for tok in (" 524", "524:", "504", "502", "timed out", "timeout"))
+
+    @classmethod
+    def _chunked_mix_batch(cls, backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 2) -> List[Any]:
         if not ops:
             return []
         chunk = max(1, int(max_chunk_ops))
+
+        def _run_chunk(sub_ops: List[Dict[str, Any]]) -> List[Any]:
+            if len(sub_ops) <= 1:
+                return list(cls._retry_transient_backend_call(lambda: backend.mix_batch(sub_ops)))
+            try:
+                return list(backend.mix_batch(sub_ops))
+            except Exception as exc:
+                if not cls._is_splittable_gateway_error(exc):
+                    raise
+                mid = len(sub_ops) // 2
+                return _run_chunk(sub_ops[:mid]) + _run_chunk(sub_ops[mid:])
+
         if len(ops) <= chunk:
-            return list(cls._retry_transient_backend_call(lambda: backend.mix_batch(ops)))
+            return _run_chunk(ops)
         out: List[Any] = []
         for idx in range(0, len(ops), chunk):
-            batch = ops[idx : idx + chunk]
-            out.extend(cls._retry_transient_backend_call(lambda b=batch: backend.mix_batch(b)))
+            out.extend(_run_chunk(ops[idx : idx + chunk]))
         return out
 
     def _run_2d_stages(

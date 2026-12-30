@@ -814,7 +814,7 @@ def _enc(val):
     return {{"__t__": "repr", "v": repr(val)}}
 
 def _emit(out):
-    print("GENERAL_LAB_JSON:" + json.dumps(out))
+    print("GENERAL_LAB_JSON:" + json.dumps(out, default=str))
 
 ns = {{"__name__": "candidate_module"}}
 try:
@@ -906,17 +906,37 @@ else:
         }})
         raise SystemExit(0)
 
+    def _norm_exc_name(raw_exc):
+        if raw_exc is None or raw_exc == "":
+            return None
+        if isinstance(raw_exc, type) and issubclass(raw_exc, BaseException):
+            return raw_exc.__name__
+        if isinstance(raw_exc, BaseException):
+            return type(raw_exc).__name__
+        txt = str(raw_exc).strip()
+        return txt or None
+
+    seen_io_cases = set()
     for idx, case in enumerate(test_ns.get("IO_CASES") or []):
         if not isinstance(case, dict):
             continue
-        total_tests += 1
-        fn_name = str(case.get("fn") or PRIMARY_SYM)
+        raw_fn = case.get("fn")
+        if callable(raw_fn):
+            fn_name = str(getattr(raw_fn, "__name__", None) or PRIMARY_SYM)
+            fn = ns.get(fn_name) if callable(ns.get(fn_name)) else raw_fn
+        else:
+            fn_name = str(raw_fn or PRIMARY_SYM)
+            fn = ns.get(fn_name)
         args = list(case.get("args") or ())
         kwargs = dict(case.get("kwargs") or {{}})
-        exp_exc = case.get("expected_exc")
+        exp_exc = _norm_exc_name(case.get("expected_exc"))
         exp_val = case.get("expected")
+        dedup_key = (fn_name, repr(args), repr(kwargs), repr(exp_val), exp_exc)
+        if dedup_key in seen_io_cases:
+            continue
+        seen_io_cases.add(dedup_key)
+        total_tests += 1
         tname = f"IO_CASES[{{idx}}]:{{fn_name}}"
-        fn = ns.get(fn_name)
         if not callable(fn):
             failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
             continue
@@ -1115,11 +1135,13 @@ class GeneralLabVerifier:
         system = (
             "You are the M4 Laboratory behavioral test synthesizer. "
             "Write concise, self-contained Python tests in a ```python ... ``` block (<= 80 lines total). "
-            "Define `IO_CASES` with 5 to 8 concise, high-signal entries (list of dicts with `fn`, `args`, `kwargs`, "
-            "and `expected` or `expected_exc`; use short representative inputs covering normal behavior, boundary/edge "
-            "syntax, operators, and error conditions — avoid sprawling or repetitive multi-line inputs) AND 1 to 2 "
-            "compact zero-argument `test_*()` functions covering multi-step and producer->consumer co-node integration "
-            "assertions. Candidate symbols are already preloaded in globals; do NOT import `candidate` or `solution`."
+            "Define `IO_CASES` with 5 to 8 concise, unique, high-signal entries (list of dicts with string `fn`, "
+            "`args`, `kwargs`, and `expected` or string `expected_exc` such as `'ValueError'` — NEVER pass function "
+            "objects or exception instances, NEVER duplicate identical entries, and assert ONLY exact symbol names, "
+            "return formats, and constants explicitly stated in the contract/specification without inventing unstated "
+            "enum or tag names) AND 1 to 2 compact zero-argument `test_*()` functions covering multi-step and "
+            "producer->consumer co-node integration assertions. Candidate symbols are already preloaded in globals; "
+            "do NOT import `candidate` or `solution`."
         )
         t_info = {
             "name": _spec_attr(target_node, "name", ""),
