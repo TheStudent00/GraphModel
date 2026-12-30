@@ -1889,7 +1889,7 @@ class FiveModulePyramidMind:
                 task_spec=task_spec_full,
                 backend=self.backend,
                 bridge=self.bridge,
-                m4_lab_toolset=self.m4_lab,
+                m4_lab_toolset=self.m4_lab if emit_bus else None,
                 worked_examples=flat_worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
                 leaf_probe_runner=None,
@@ -2079,6 +2079,21 @@ class FiveModulePyramidMind:
                     prior_deps = _assemble_bottom_up_code(prior_ids, verified_code_by_id, nodes_by_id=rep_nodes_map)
                     own_eval = f"{prior_deps.rstrip()}\n\n{loc_outcome.code}" if prior_deps.strip() else loc_outcome.code
                     own_ok, _ = _invoke_node_checks(own_check, own_eval, loc_outcome.code)
+                elif own_check is None and root_checks_fn is None and self.m3c is not None:
+                    import hashlib as _hl
+                    _sd = _hl.sha256(str(task_spec_full or "").encode("utf-8")).hexdigest()[:16]
+                    _cached_m3c = getattr(self.m3c, "_node_suite_cache", {}).get(f"{_sd}::{target_node.name}")
+                    if _cached_m3c is not None and getattr(_cached_m3c, "test_code", ""):
+                        prior_ids = ordered_ids[: ordered_ids.index(target_nid)]
+                        prior_deps = _assemble_bottom_up_code(prior_ids, verified_code_by_id, nodes_by_id=rep_nodes_map)
+                        own_eval = f"{prior_deps.rstrip()}\n\n{loc_outcome.code}" if prior_deps.strip() else loc_outcome.code
+                        own_res = self.verifier.general_verifier.verify_node(
+                            target_node,
+                            own_eval,
+                            test_code_override=_cached_m3c.test_code,
+                            test_source="m3c",
+                        )
+                        own_ok = bool(own_res.passed)
 
                 cand_assembled = _assemble_bottom_up_code(
                     ordered_ids,
