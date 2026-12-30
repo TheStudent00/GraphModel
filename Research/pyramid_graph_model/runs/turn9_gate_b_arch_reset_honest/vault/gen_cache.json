@@ -44,5 +44,203 @@
       "latent://L_00286": 1.0
     },
     "slice_span_tokens": []
+  },
+  "c23efc52f5f9ca11338dcbb26fb83a00c9b32c7100ca304c1b428cbc9c061013": {
+    "text": "```yaml\ncomponent: tokenize_query\nkind: function\nlevel: 1\nneeds_subparts: true\nestimated_lines: 30\ndescription: Coordinates tokenization of a query string into a list of (tag, value) tuples.\nsignature: def tokenize_query(query: str) -> list[tuple[str, object]]:\ninputs:\n  - name: query\n    type: str\n    description: The query string to be tokenized.\noutputs:\n  - name: tokens\n    type: list[tuple[str, object]]\n    description: A list of tuples representing the tokenized query.\ndependencies:\n  - tokenize_parentheses\n  - tokenize_operators\n  - tokenize_literals\n  - tokenize_identifiers\nshared_interfaces:\n  helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n\nparts:\n  - name: tokenize_parentheses\n    kind: function\n    needs_subparts: false\n    estimated_lines: 10\n    description: Tokenizes parentheses and punctuation from the query string.\n    signature: def tokenize_parentheses(query: str) -> list[tuple[str, object]]:\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be tokenized.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tuples representing the tokenized parentheses and punctuation.\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: tokenize_operators\n    kind: function\n    needs_subparts: false\n    estimated_lines: 10\n    description: Tokenizes comparison operators from the query string.\n    signature: def tokenize_operators(query: str) -> list[tuple[str, object]]:\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be tokenized.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tuples representing the tokenized comparison operators.\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: tokenize_literals\n    kind: function\n    needs_subparts: false\n    estimated_lines: 10\n    description: Tokenizes string, number, and boolean literals from the query string.\n    signature: def tokenize_literals(query: str) -> list[tuple[str, object]]:\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be",
+    "latent_ids_used": [
+      "latent://L_00393",
+      "latent://L_00084",
+      "latent://L_00087",
+      "latent://L_00004",
+      "latent://L_00383",
+      "latent://L_00384",
+      "latent://L_00277",
+      "latent://L_00305",
+      "latent://L_00361",
+      "latent://L_00365",
+      "latent://L_00367",
+      "latent://L_00371",
+      "latent://L_00373",
+      "latent://L_00362",
+      "latent://L_00306",
+      "latent://L_00366",
+      "latent://L_00372",
+      "latent://L_00368",
+      "latent://L_00374"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00393": 1.0,
+      "latent://L_00084": 1.710897,
+      "latent://L_00087": 1.710897,
+      "latent://L_00004": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00384": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00305": 1.0,
+      "latent://L_00361": 1.0,
+      "latent://L_00365": 1.0,
+      "latent://L_00367": 1.0,
+      "latent://L_00371": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00362": 1.0,
+      "latent://L_00306": 1.0,
+      "latent://L_00366": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00368": 1.0,
+      "latent://L_00374": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        268,
+        0.537018
+      ],
+      [
+        268,
+        536,
+        0.537018
+      ],
+      [
+        536,
+        836,
+        0.0
+      ],
+      [
+        836,
+        859,
+        0.0
+      ],
+      [
+        859,
+        866,
+        0.0
+      ],
+      [
+        866,
+        890,
+        0.0
+      ],
+      [
+        890,
+        2465,
+        0.0
+      ],
+      [
+        2465,
+        2574,
+        0.0
+      ],
+      [
+        2574,
+        2749,
+        0.0
+      ],
+      [
+        2749,
+        2863,
+        0.0
+      ],
+      [
+        2863,
+        3005,
+        0.0
+      ],
+      [
+        3005,
+        3138,
+        0.0
+      ],
+      [
+        3138,
+        3273,
+        0.0
+      ],
+      [
+        3273,
+        3377,
+        0.0
+      ],
+      [
+        3377,
+        3481,
+        0.0
+      ],
+      [
+        3481,
+        3585,
+        0.0
+      ],
+      [
+        3585,
+        3689,
+        0.0
+      ],
+      [
+        3689,
+        3793,
+        0.0
+      ],
+      [
+        3793,
+        3897,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 36531.66
+  },
+  "05e64c67e4f737ab73da2161a211445081d3743dc24c77e40652c9a3552c308b": {
+    "text": "```yaml\nparts:\n  - name: tokenize_query\n    description: Tokenizes a query string into a list of token tuples.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs: \n      - name: query, type: str, description: The query string to be tokenized.\n    outputs: \n      - name: tokens, type: list[tuple[str, object]], description: List of token tuples containing token type and value.\n    dependencies: \n      - tokenize_literals\n    shared_interfaces: \n      - helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n\n  - name: tokenize_literals\n    description: Tokenizes literals from the query string.\n    signature: \"def tokenize_literals(query: str) -> list[tuple[str, object]]:\"\n    inputs: \n      - name: query, type: str, description: The query string to be tokenized.\n    outputs: \n      - name: literals, type: list[tuple[str, object]], description: List of token tuples containing literal types and values.\n    dependencies: []\n    shared_interfaces: \n      - helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n```",
+    "latent_ids_used": [
+      "latent://L_00393",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00006",
+      "latent://L_00384",
+      "latent://L_00275",
+      "latent://L_00285",
+      "latent://L_00283",
+      "latent://L_00277",
+      "latent://L_00303",
+      "latent://L_00305",
+      "latent://L_00307",
+      "latent://L_00286",
+      "latent://L_00278",
+      "latent://L_00304",
+      "latent://L_00306",
+      "latent://L_00308",
+      "latent://L_00284"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 18476.04,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00393": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00006": 1.0,
+      "latent://L_00384": 1.0,
+      "latent://L_00275": 1.0,
+      "latent://L_00285": 1.0,
+      "latent://L_00283": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00303": 1.0,
+      "latent://L_00305": 1.0,
+      "latent://L_00307": 1.0,
+      "latent://L_00286": 1.0,
+      "latent://L_00278": 1.0,
+      "latent://L_00304": 1.0,
+      "latent://L_00306": 1.0,
+      "latent://L_00308": 1.0,
+      "latent://L_00284": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
