@@ -18,6 +18,31 @@ _SKIP_FILES = frozenset(
     }
 )
 
+REQUIRED_ENGINE_FILES: Tuple[str, ...] = (
+    "atomic_line_normalizer.py",
+    "five_module_pyramid_mind.py",
+    "leaf_solver_witness_bridge.py",
+    "lossless_trinity_pyramid.py",
+    "m3a_two_pass_ontology_pyramid.py",
+    "m3b_todo_depth_pyramid.py",
+    "mind_logistics.py",
+    "per_node_lab_verifier.py",
+    "rcg_connectors.py",
+    "rcg_input_certainty.py",
+    "two_rcg_bridge.py",
+)
+
+_RUNNER_ALLOWED_TASK_LOADER_PATTERNS = frozenset({"mini_query_dsl", "mini_query"})
+_RUNNER_EXTRA_BANNED_SMOKE_PATTERNS: Tuple[str, ...] = (
+    "expected_toks",
+    "tier IN",
+    "user.age",
+    "QuerySyntaxError",
+    "QueryEvalError",
+    "tokenize_query",
+    "evaluate_query",
+)
+
 _BANNED_PATTERNS: Tuple[str, ...] = (
     # mini_query_dsl strings and symbols
     "mini_query_dsl",
@@ -86,6 +111,27 @@ def scan_engine_for_task_leaks(engine_dir: Optional[Path] = None) -> List[str]:
     return violations
 
 
+def scan_runner_for_smoke_leaks(
+    runner_path: Optional[Path] = None,
+) -> List[str]:
+    """Scan `run_gate_b_mini_query_dsl.py` for hardcoded task assertions/leaks (allowing only task_id lookup)."""
+    target = Path(runner_path) if runner_path is not None else (_ENGINE_DIR / "run_gate_b_mini_query_dsl.py")
+    if not target.is_file():
+        return [f"missing:{target.name}"]
+    banned = [
+        p
+        for p in tuple(dict.fromkeys((*_BANNED_PATTERNS, *_RUNNER_EXTRA_BANNED_SMOKE_PATTERNS)))
+        if p not in _RUNNER_ALLOWED_TASK_LOADER_PATTERNS
+    ]
+    violations: List[str] = []
+    text = target.read_text(encoding="utf-8")
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for pat in banned:
+            if pat in line:
+                violations.append(f"{target.name}:{lineno}: {pat}")
+    return violations
+
+
 def assert_zero_task_leaks(engine_dir: Optional[Path] = None) -> None:
     """Raise `RuntimeError` if any banned task leak is found in the engine files."""
     violations = scan_engine_for_task_leaks(engine_dir)
@@ -99,9 +145,20 @@ class TestZeroTaskLeaks(unittest.TestCase):
 
     def test_zero_task_leaks_in_engine(self) -> None:
         files = _iter_engine_python_files()
+        file_names = {p.name for p in files}
+        for req_name in REQUIRED_ENGINE_FILES:
+            self.assertIn(req_name, file_names)
         self.assertGreater(len(files), 0)
         violations = scan_engine_for_task_leaks()
         self.assertEqual(violations, [], f"Task leaks detected:\n" + "\n".join(violations))
+
+    def test_zero_hardcoded_smoke_assertions_in_gate_b_runner(self) -> None:
+        violations = scan_runner_for_smoke_leaks()
+        self.assertEqual(
+            violations,
+            [],
+            "Hardcoded smoke/task assertions leaked into run_gate_b_mini_query_dsl.py:\n" + "\n".join(violations),
+        )
 
 
 def main() -> int:
