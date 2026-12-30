@@ -441,5 +441,163 @@
       "latent://L_00192": 1.0
     },
     "slice_span_tokens": []
+  },
+  "d5c815cdf383c3f66b01aba08f51f8e625eb2b5da8bf68578331b7757642fe5d": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        if not tokens:\n            raise QuerySyntaxError('empty_query')\n        open_parens = 0\n        for token_type, token_value in tokens:\n            if token_type == 'LPAREN':\n                open_parens += 1\n            elif token_type == 'RPAREN':\n                open_parens -= 1\n                if open_parens < 0:\n                    raise QuerySyntaxError('unmatched_paren')\n        if open_parens != 0:\n            raise QuerySyntaxError('unmatched_paren')\n        for token_type, token_value in tokens:\n            if token_type == 'OP' and token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('bad_operator')\n            if token_type == 'STRING' and (not token_value.startswith(('\"', \"'\"))):\n                raise QuerySyntaxError('unclosed_string')\n            if token_type == 'NUMBER' and (not isinstance(token_value, int)):\n                raise QuerySyntaxError('bad_number')\n            if token_type == 'IDENT' and (not isinstance(token_value, str)):\n                raise QuerySyntaxError('bad_identifier')\n        if tokens[-1][0] in ('LPAREN', 'LBRACKET', 'COMMA'):\n            raise QuerySyntaxError('trailing_tokens')\n```",
+    "latent_ids_used": [
+      "latent://L_00451",
+      "latent://L_00349",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00428",
+      "latent://L_00429",
+      "latent://L_00430",
+      "latent://L_00431",
+      "latent://L_00432",
+      "latent://L_00433",
+      "latent://L_00434"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00451": 1.5,
+      "latent://L_00349": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00428": 2.423975,
+      "latent://L_00429": 1.866119,
+      "latent://L_00430": 1.80389,
+      "latent://L_00431": 1.848607,
+      "latent://L_00432": 3.151609,
+      "latent://L_00433": 2.936693,
+      "latent://L_00434": 3.034592
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        137,
+        1.147913
+      ],
+      [
+        137,
+        257,
+        0.885409
+      ],
+      [
+        257,
+        377,
+        0.623861
+      ],
+      [
+        377,
+        497,
+        0.589945
+      ],
+      [
+        497,
+        617,
+        0.614432
+      ],
+      [
+        617,
+        1145,
+        1.147913
+      ],
+      [
+        1145,
+        1265,
+        1.147913
+      ],
+      [
+        1265,
+        1385,
+        1.077284
+      ],
+      [
+        1385,
+        1505,
+        1.110077
+      ],
+      [
+        1505,
+        1815,
+        0.405465
+      ],
+      [
+        1815,
+        1929,
+        0.405465
+      ],
+      [
+        1929,
+        2157,
+        0.182322
+      ],
+      [
+        2157,
+        2392,
+        0.182322
+      ],
+      [
+        2392,
+        2662,
+        0.182322
+      ],
+      [
+        2662,
+        2945,
+        0.182322
+      ],
+      [
+        2945,
+        3183,
+        0.182322
+      ],
+      [
+        3183,
+        3456,
+        0.182322
+      ],
+      [
+        3456,
+        3703,
+        0.182322
+      ],
+      [
+        3703,
+        3799,
+        0.0
+      ],
+      [
+        3799,
+        3876,
+        0.182322
+      ],
+      [
+        3876,
+        3983,
+        0.0
+      ],
+      [
+        3983,
+        4092,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        if not tokens:\n            raise QuerySyntaxError('empty_query')\n        open_parens = 0\n        for token_type, token_value in tokens:\n            if token_type == 'LPAREN':\n                open_parens += 1\n            elif token_type == 'RPAREN':\n                open_parens -= 1\n                if open_parens < 0:\n                    raise QuerySyntaxError('unmatched_paren')\n        if open_parens != 0:\n            raise QuerySyntaxError('unmatched_paren')\n        for token_type, token_value in tokens:\n            if token_type == 'OP' and token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('bad_operator')\n            if token_type == 'STRING' and (not token_value.startswith(('\"', \"'\"))):\n                raise QuerySyntaxError('unclosed_string')\n            if token_type == 'NUMBER' and (not isinstance(token_value, int)):\n                raise QuerySyntaxError('bad_number')\n            if token_type == 'IDENT' and (not isinstance(token_value, str)):\n                raise QuerySyntaxError('bad_identifier')\n        if tokens[-1][0] in ('LPAREN', 'LBRACKET', 'COMMA'):\n            raise QuerySyntaxError('trailing_tokens')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 27541.12
   }
 }

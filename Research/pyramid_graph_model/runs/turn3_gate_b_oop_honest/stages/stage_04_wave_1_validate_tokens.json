@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+  "symbol_name": "validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+    "symbol_name": "validate_tokens",
+    "passed": true,
+    "code": "from typing import List, Tuple\n\ndef validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    open_parens = 0\n    for token_type, token_value in tokens:\n        if token_type == 'LPAREN':\n            open_parens += 1\n        elif token_type == 'RPAREN':\n            open_parens -= 1\n            if open_parens < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parens != 0:\n        raise QuerySyntaxError('unmatched_paren')\n    for token_type, token_value in tokens:\n        _cond_4 = bool(token_type == 'OP')\n        if _cond_4:\n            _cond_4 = bool(token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'))\n        if _cond_4:\n            raise QuerySyntaxError('bad_operator')\n        _cond_1 = bool(token_type == 'STRING')\n        if _cond_1:\n            _step_1 = token_value.startswith(('\"', \"'\"))\n            _cond_1 = bool(not _step_1)\n        if _cond_1:\n            raise QuerySyntaxError('unclosed_string')\n        _cond_2 = bool(token_type == 'NUMBER')\n        if _cond_2:\n            _step_2 = isinstance(token_value, int)\n            _cond_2 = bool(not _step_2)\n        if _cond_2:\n            raise QuerySyntaxError('bad_number')\n        _cond_3 = bool(token_type == 'IDENT')\n        if _cond_3:\n            _step_3 = isinstance(token_value, str)\n            _cond_3 = bool(not _step_3)\n        if _cond_3:\n            raise QuerySyntaxError('bad_identifier')\n    if tokens[-1][0] in ('LPAREN', 'LBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.validate_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.validate_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=74 pyramid_zoom=6/74 (savings=91.89%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=74 pyramid_zoom=6/74 (savings=91.89%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple\n\ndef validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    open_parens = 0\n    for token_type, token_value in tokens:\n        if token_type == 'LPAREN':\n            open_parens += 1\n        elif token_type == 'RPAREN':\n            open_parens -= 1\n            if open_parens < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parens != 0:\n        raise QuerySyntaxError('unmatched_paren')\n    for token_type, token_value in tokens:\n        _cond_4 = bool(token_type == 'OP')\n        if _cond_4:\n            _cond_4 = bool(token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'))\n        if _cond_4:\n            raise QuerySyntaxError('bad_operator')\n        _cond_1 = bool(token_type == 'STRING')\n        if _cond_1:\n            _step_1 = token_value.startswith(('\"', \"'\"))\n            _cond_1 = bool(not _step_1)\n        if _cond_1:\n            raise QuerySyntaxError('unclosed_string')\n        _cond_2 = bool(token_type == 'NUMBER')\n        if _cond_2:\n            _step_2 = isinstance(token_value, int)\n            _cond_2 = bool(not _step_2)\n        if _cond_2:\n            raise QuerySyntaxError('bad_number')\n        _cond_3 = bool(token_type == 'IDENT')\n        if _cond_3:\n            _step_3 = isinstance(token_value, str)\n            _cond_3 = bool(not _step_3)\n        if _cond_3:\n            raise QuerySyntaxError('bad_identifier')\n    if tokens[-1][0] in ('LPAREN', 'LBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n"
+}
