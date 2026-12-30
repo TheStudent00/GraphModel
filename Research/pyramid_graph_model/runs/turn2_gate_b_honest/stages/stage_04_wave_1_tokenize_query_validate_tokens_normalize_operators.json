@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators",
+  "symbol_name": "tokenize_query_validate_tokens_normalize_operators",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators",
+    "symbol_name": "tokenize_query_validate_tokens_normalize_operators",
+    "passed": true,
+    "code": "from typing import List, Tuple, Any, Dict\n\ndef tokenize_query_validate_tokens_normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'OP':\n            if token_value == '==':\n                normalized_tokens.append(('OP', 'EQUALS'))\n            elif token_value == '!=':\n                normalized_tokens.append(('OP', 'NOT_EQUALS'))\n            elif token_value == '<=':\n                normalized_tokens.append(('OP', 'LESS_THAN_OR_EQUALS'))\n            elif token_value == '>=':\n                normalized_tokens.append(('OP', 'GREATER_THAN_OR_EQUALS'))\n            elif token_value == '<':\n                normalized_tokens.append(('OP', 'LESS_THAN'))\n            elif token_value == '>':\n                normalized_tokens.append(('OP', 'GREATER_THAN'))\n            else:\n                raise QuerySyntaxError(f'Unknown operator: {token_value}')\n        else:\n            normalized_tokens.append((token_type, token_value))\n    return normalized_tokens\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=278 pyramid_zoom=6/278 (savings=97.84%) rcg_msgs=2\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators",
+        "symbol_name": "tokenize_query_validate_tokens_normalize_operators",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators",
+        "symbol_name": "tokenize_query_validate_tokens_normalize_operators",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=278 pyramid_zoom=6/278 (savings=97.84%) rcg_msgs=2\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.validate_tokens.tokenize_query_validate_tokens_normalize_operators",
+            "symbol_name": "tokenize_query_validate_tokens_normalize_operators",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Any, Dict\n\ndef tokenize_query_validate_tokens_normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'OP':\n            if token_value == '==':\n                normalized_tokens.append(('OP', 'EQUALS'))\n            elif token_value == '!=':\n                normalized_tokens.append(('OP', 'NOT_EQUALS'))\n            elif token_value == '<=':\n                normalized_tokens.append(('OP', 'LESS_THAN_OR_EQUALS'))\n            elif token_value == '>=':\n                normalized_tokens.append(('OP', 'GREATER_THAN_OR_EQUALS'))\n            elif token_value == '<':\n                normalized_tokens.append(('OP', 'LESS_THAN'))\n            elif token_value == '>':\n                normalized_tokens.append(('OP', 'GREATER_THAN'))\n            else:\n                raise QuerySyntaxError(f'Unknown operator: {token_value}')\n        else:\n            normalized_tokens.append((token_type, token_value))\n    return normalized_tokens\n"
+}
