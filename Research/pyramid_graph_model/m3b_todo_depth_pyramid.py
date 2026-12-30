@@ -581,6 +581,90 @@ def _strip_code_fences(raw_text: str) -> str:
     return txt
 
 
+def _is_valid_single_line_python(stmt: str) -> bool:
+    """Return True if `stmt` parses cleanly as a single Python line or compound header."""
+    st = str(stmt or "").strip()
+    if not st:
+        return False
+    if st.startswith("@"):
+        try:
+            ast.parse(f"{st}\ndef _dummy():\n    pass\n")
+            return True
+        except SyntaxError:
+            return False
+    try:
+        ast.parse(st)
+        return True
+    except SyntaxError:
+        pass
+    if st.endswith(":"):
+        for prefix in ("", "if True:\n    pass\n"):
+            try:
+                ast.parse(f"{prefix}{st}\n    pass\n")
+                return True
+            except SyntaxError:
+                continue
+    return False
+
+
+def _sanitize_focal_replace_line(raw_verdict: str, orig_line: str) -> Optional[str]:
+    """Extract a single clean replacement Python line from a Focal-3D verdict, or None."""
+    txt = str(raw_verdict or "").strip()
+    if not txt:
+        return None
+    upper_txt = txt.upper()
+    if upper_txt.startswith("NO_OP") or upper_txt.startswith("DELETE_LINE"):
+        return None
+
+    with_matches = list(re.finditer(r"(?im)^\s*(?:replace\s+)?with\s*:", txt))
+    if with_matches:
+        txt = txt[with_matches[-1].end() :].strip()
+        if not txt:
+            return None
+
+    fenced = re.findall(r"```(?:python|py)?\s*\n(.*?)```", txt, flags=re.S | re.I)
+    if fenced:
+        txt = fenced[-1].strip()
+    else:
+        m_open = re.search(r"(?im)^[ \t]*```(?:python|py)?[ \t]*\r?\n", txt)
+        if m_open is not None:
+            txt = txt[m_open.end() :]
+            txt = re.sub(r"(?:^|\r?\n)[ \t]*`{1,3}[ \t]*$", "", txt).strip()
+
+    orig_stripped = str(orig_line or "").strip()
+    orig_indent = orig_line[: len(orig_line) - len(orig_line.lstrip(" \t"))] if orig_line else ""
+    orig_single_ok = _is_valid_single_line_python(orig_stripped)
+
+    for raw_ln in txt.splitlines():
+        cand = raw_ln.strip()
+        if not cand or cand.startswith("```"):
+            continue
+        for pat in (
+            r"(?i)^\s*REPLACE_LINE\s*:\s*",
+            r"(?i)^\s*(?:Line\s+\d+|L\d+)\s*:\s*",
+            r"(?i)^\s*(?:replace\s+)?with\s*:\s*",
+        ):
+            cand = re.sub(pat, "", cand).strip()
+        if len(cand) >= 2 and cand.startswith("`") and cand.endswith("`"):
+            cand = cand[1:-1].strip()
+        if not cand or cand.startswith("```"):
+            continue
+        if cand.upper().startswith(("NO_OP", "DELETE_LINE")):
+            return None
+        if re.match(
+            r"(?i)^(?:here\s+is|the\s+fixed|fixed\s+line|corrected\s+line|replacement|note|reason|explanation)\b",
+            cand,
+        ) and cand.endswith(":"):
+            continue
+        if not _is_valid_single_line_python(cand):
+            if orig_single_ok or not cand.endswith((",", "(", "[", "{", ")", "]", "}")):
+                continue
+        if cand == orig_stripped:
+            return None
+        return f"{orig_indent}{cand}" if orig_indent else cand
+    return None
+
+
 _TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504, 520, 522, 524})
 
 
@@ -2354,6 +2438,8 @@ class M3BTodoDepthPyramid:
         required_sub_nodes: Sequence[str] = (),
         failure_report: str = "",
         forbidden_unbuilt_ancestors: Sequence[str] = (),
+        max_focal_lines: int = 6,
+        max_evidence_items: int = 3,
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
@@ -2407,32 +2493,70 @@ class M3BTodoDepthPyramid:
         )[0]
         base_id = _handle_id(base_h, "lat_focal_base")
 
-        # 2. Identify target inspectable lines (1-based).
+        # 2. Identify bounded target inspectable lines (1-based).
+        eff_max_lines = max(1, int(max_focal_lines))
+        eff_max_ev = max(1, int(max_evidence_items))
+        explicit_err_lines: List[int] = []
+        seen_err_ln: Set[int] = set()
+        for m_ln in re.finditer(r"(?i)\bline\s+(\d+)\b|\bL(\d+)\b", combined_failure_report):
+            raw_num = m_ln.group(1) or m_ln.group(2)
+            if not raw_num:
+                continue
+            ln_num = int(raw_num)
+            if 1 <= ln_num <= len(src_lines) and ln_num not in seen_err_ln:
+                seen_err_ln.add(ln_num)
+                explicit_err_lines.append(ln_num)
+
         if executed_lines is not None:
-            target_linenos = [int(ln) for ln in executed_lines if 1 <= int(ln) <= len(src_lines)]
+            candidate_linenos = list(
+                dict.fromkeys(int(ln) for ln in executed_lines if 1 <= int(ln) <= len(src_lines))
+            )
         else:
-            target_linenos = []
+            candidate_linenos = []
             for idx, ln in enumerate(src_lines, start=1):
                 st = ln.strip()
                 if not st or st.startswith("#") or st.startswith(("def ", "async def ", "class ", "@", '"""', "'''")):
                     continue
-                target_linenos.append(idx)
-            if len(target_linenos) > 18:
-                def _line_priority(ln_num: int):
-                    st = src_lines[ln_num - 1].strip()
-                    score = 0
-                    if any(k in st for k in ("return", "raise", "if ", "elif ", "while ", "for ", "assert ")):
-                        score += 4
-                    if any(op in st for op in ("==", "!=", "<=", ">=", "+", "-", "*", "/", "%", "<", ">", "[", "(")):
-                        score += 3
-                    if "." in st or " and " in st or " or " in st or " not " in st:
-                        score += 1
-                    return (score, -ln_num)
-                culprit_priority = [ln for ln in rel_graph.convergent_culprit_lines if ln in target_linenos]
-                culprit_set = set(culprit_priority)
-                rem_lines = [ln for ln in target_linenos if ln not in culprit_set]
-                top_rem = sorted(rem_lines, key=_line_priority, reverse=True)[: max(0, 18 - len(culprit_priority))]
-                target_linenos = sorted(culprit_priority[:18] + top_rem)
+                candidate_linenos.append(idx)
+
+        if len(candidate_linenos) > eff_max_lines:
+            def _line_priority(ln_num: int) -> Tuple[int, int]:
+                st = src_lines[ln_num - 1].strip()
+                score = 0
+                if any(k in st for k in ("return", "raise", "if ", "elif ", "while ", "for ", "assert ")):
+                    score += 4
+                if any(op in st for op in ("==", "!=", "<=", ">=", "+", "-", "*", "/", "%", "<", ">", "[", "(")):
+                    score += 3
+                if "." in st or " and " in st or " or " in st or " not " in st:
+                    score += 1
+                return (score, -ln_num)
+
+            cand_set = set(candidate_linenos)
+            selected_ordered: List[int] = []
+            selected_set: Set[int] = set()
+
+            def _push_line(ln_num: int) -> None:
+                if ln_num in cand_set and ln_num not in selected_set and len(selected_ordered) < eff_max_lines:
+                    selected_ordered.append(ln_num)
+                    selected_set.add(ln_num)
+
+            high_pri_seeds: List[int] = []
+            for ln_num in explicit_err_lines:
+                _push_line(ln_num)
+                if ln_num in cand_set:
+                    high_pri_seeds.append(ln_num)
+            for ln_num in rel_graph.convergent_culprit_lines:
+                _push_line(ln_num)
+                if ln_num in cand_set:
+                    high_pri_seeds.append(ln_num)
+            for seed_ln in high_pri_seeds:
+                _push_line(seed_ln - 1)
+                _push_line(seed_ln + 1)
+            for ln_num in sorted((ln for ln in candidate_linenos if ln not in selected_set), key=_line_priority, reverse=True):
+                _push_line(ln_num)
+            target_linenos = sorted(selected_ordered)
+        else:
+            target_linenos = sorted(candidate_linenos)
 
         if not target_linenos:
             return FocalLineDebugResult(
@@ -2570,7 +2694,7 @@ class M3BTodoDepthPyramid:
         indexed_ev = sorted(
             enumerate(annotated_ev_with_tier),
             key=lambda item: (item[1][0], -item[1][1][1].composite_u, -item[1][1][1].attention_gain, item[0]),
-        )
+        )[:eff_max_ev]
         ev_texts = [pair[0] for _, (_tier, pair) in indexed_ev]
         ev_certs = [pair[1] for _, (_tier, pair) in indexed_ev]
         ev_handles = _call_encode_batch(
@@ -2626,6 +2750,11 @@ class M3BTodoDepthPyramid:
         node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or node.name)
         candidate_edits: Dict[int, Tuple[str, Any]] = {}
         noop_linenos: List[int] = []
+        try:
+            ast.parse(buggy_code)
+            buggy_ast_ok = True
+        except SyntaxError:
+            buggy_ast_ok = False
         for ln, row_h in zip(target_linenos, row_handles):
             row_lid = _handle_id(row_h)
             line_src = src_lines[ln - 1]
@@ -2662,7 +2791,8 @@ class M3BTodoDepthPyramid:
                     backend,
                     system=(
                         "Focal-Line 3D Inspector. Reply NO_OP if innocent, "
-                        "REPLACE_LINE: <new_line> if guilty, or DELETE_LINE to remove a redundant line."
+                        "REPLACE_LINE: <single_new_python_line_only> (do NOT repeat the old line, "
+                        "do NOT write WITH:, do NOT use markdown fences) if guilty, or DELETE_LINE to remove a redundant line."
                     ),
                     latent_ids=gen_lids,
                     prompt=(
@@ -2691,27 +2821,30 @@ class M3BTodoDepthPyramid:
                     rep_first = "__DELETE_LINE__"
                     trial_lines = [line_val for idx_l, line_val in enumerate(src_lines, start=1) if idx_l != ln]
                 else:
-                    rep_line = re.sub(r"^\s*REPLACE_LINE\s*:\s*", "", cleaned_v, flags=re.IGNORECASE)
-                    rep_lines = rep_line.splitlines()
-                    rep_first = rep_lines[0].rstrip("\r\n") if rep_lines else ""
-                    if rep_first.startswith("`") and rep_first.endswith("`") and len(rep_first) >= 2:
-                        rep_first = rep_first[1:-1]
-                    orig_indent = line_src[: len(line_src) - len(line_src.lstrip(" "))]
-                    trial_rep = (orig_indent + rep_first) if (rep_first and not rep_first.startswith(" ")) else rep_first
+                    sanitized_rep = _sanitize_focal_replace_line(verdict, line_src)
+                    if sanitized_rep is None:
+                        noop_linenos.append(ln)
+                        continue
+                    rep_first = sanitized_rep
                     trial_lines = list(src_lines)
-                    trial_lines[ln - 1] = trial_rep
+                    trial_lines[ln - 1] = sanitized_rep
                 trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
                 reject_edit = False
-                if _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
+                if buggy_ast_ok:
+                    try:
+                        ast.parse(trial_code)
+                    except SyntaxError:
+                        reject_edit = True
+                if not reject_edit and _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
                     reject_edit = True
-                elif sorted_forbidden_anc and (
+                elif not reject_edit and sorted_forbidden_anc and (
                     _find_forbidden_ancestor_calls(trial_code, sorted_forbidden_anc, own_name=effective_fn_name)
                     - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
                 ):
                     reject_edit = True
-                elif _violates_scalar_return_shape(node_sig, trial_code, effective_fn_name):
+                elif not reject_edit and _violates_scalar_return_shape(node_sig, trial_code, effective_fn_name):
                     reject_edit = True
-                elif not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(trial_code, effective_fn_name):
+                elif not reject_edit and not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(trial_code, effective_fn_name):
                     reject_edit = True
                 if reject_edit:
                     noop_linenos.append(ln)

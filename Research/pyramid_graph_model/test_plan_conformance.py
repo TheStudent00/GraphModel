@@ -2483,6 +2483,275 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual([r["latent_id"] for r in res_m3a], [f"h_op_{i}" for i in range(4)])
         self.assertEqual(be_m3a.seen_sizes.count(4), 1)
 
+    def test_23_io_cases_input_dedup_and_oracle_spec_audit_quarantine(self) -> None:
+        """Turn 7 Fix 1: input-level IO_CASES dedup, degenerate retry, and non-crashing oracle spec audit."""
+        from Research.pyramid_graph_model.general_lab_verifier import (
+            GeneralLabVerifier,
+            _deduplicate_io_cases_code,
+            _drop_io_cases_indices,
+            _io_cases_diversity_stats,
+        )
+
+        # (a) AST diversity stats, source dedup, and runner input-level dedup (even when expected differs!)
+        dup_suite = (
+            "IO_CASES = [\n"
+            "    {'fn': 'clamp_pos', 'args': [5], 'kwargs': {}, 'expected': 5},\n"
+            "    {'fn': clamp_pos, 'args': [5], 'kwargs': {}, 'expected': 999},\n"
+            "    {'fn': 'clamp_pos', 'args': [5], 'kwargs': {}, 'expected': 5},\n"
+            "    {'fn': 'clamp_pos', 'args': [-1], 'kwargs': {}, 'expected': 0},\n"
+            "]\n"
+        )
+        raw_n, uniq_n, has_other = _io_cases_diversity_stats(dup_suite)
+        self.assertEqual((raw_n, uniq_n, has_other), (4, 2, False))
+        deduped = _deduplicate_io_cases_code(dup_suite)
+        self.assertEqual(_io_cases_diversity_stats(deduped), (2, 2, False))
+        self.assertNotIn("999", deduped)
+
+        # Runner itself also deduplicates by (fn, args, kwargs) keeping first entry
+        gv_runner = GeneralLabVerifier(timeout_s=10.0, enable_oracle_audit=False)
+        node_clamp = OntologyNodeSpec(
+            node_id="n_clamp",
+            name="clamp_pos",
+            kind="function",
+            addr="0_1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def clamp_pos(x: int) -> int:",
+            inputs=[{"name": "x", "type": "int"}],
+            outputs=[{"name": "out", "type": "int"}],
+        )
+        clamp_code = "def clamp_pos(x: int) -> int:\n    return x if x > 0 else 0\n"
+        res_dedup_runner = gv_runner.execute_behavioral_suite(clamp_code, dup_suite, ["clamp_pos"])
+        self.assertTrue(res_dedup_runner.passed, res_dedup_runner.report)
+        self.assertEqual(res_dedup_runner.total_tests, 2)
+        self.assertEqual(res_dedup_runner.passed_tests, 2)
+
+        # _drop_io_cases_indices returns "" when all tests are dropped
+        self.assertEqual(_drop_io_cases_indices(deduped, [0, 1]), "")
+
+        # (b) High-duplication degenerate synthesis triggers 1 clean retry
+        class _DegenerateThenDiverseBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.prompts: List[str] = []
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                prompt = str(kwargs.get("prompt") if "prompt" in kwargs else args[2])
+                self.prompts.append(prompt)
+                if len(self.prompts) == 1:
+                    return {
+                        "text": (
+                            "```python\n"
+                            "IO_CASES = [\n"
+                            "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
+                            "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
+                            "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
+                            "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
+                            "]\n"
+                            "```\n"
+                        )
+                    }
+                return {
+                    "text": (
+                        "```python\n"
+                        "IO_CASES = [\n"
+                        "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
+                        "    {'fn': 'clamp_pos', 'args': [0], 'kwargs': {}, 'expected': 0},\n"
+                        "    {'fn': 'clamp_pos', 'args': [-2], 'kwargs': {}, 'expected': 0},\n"
+                        "    {'fn': 'clamp_pos', 'args': [10], 'kwargs': {}, 'expected': 10},\n"
+                        "]\n"
+                        "```\n"
+                    )
+                }
+
+        be_retry = _DegenerateThenDiverseBackend()
+        gv_retry = GeneralLabVerifier(timeout_s=10.0, max_synthesis_retries=1)
+        syn_retry = gv_retry.synthesize_behavioral_tests("Clamp negative ints to 0.", node_clamp, backend=be_retry)
+        self.assertEqual(len(be_retry.prompts), 2)
+        self.assertIn("DISTINCT test inputs", be_retry.prompts[1])
+        self.assertEqual(_io_cases_diversity_stats(syn_retry), (4, 4, False))
+
+        # (c) Oracle spec audit quarantines contradictory IO_CASES index, keeps valid case,
+        #     never bypasses real candidate bugs or TypeError crashes
+        class _OracleAuditSpyBackend(_ConformanceFakeBackend):
+            def __init__(self, audit_json: str, regen_suite: str = "") -> None:
+                super().__init__()
+                self.audit_json = audit_json
+                self.regen_suite = regen_suite
+                self.synth_calls = 0
+                self.audit_calls = 0
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                system = str(kwargs.get("system") if "system" in kwargs else args[0])
+                if "Oracle Auditor" in system:
+                    self.audit_calls += 1
+                    return {"text": self.audit_json}
+                self.synth_calls += 1
+                if self.synth_calls >= 2 and self.regen_suite:
+                    return {"text": self.regen_suite}
+                return {
+                    "text": (
+                        "```python\n"
+                        "IO_CASES = [\n"
+                        "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': -3},\n"
+                        "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
+                        "]\n"
+                        "```\n"
+                    )
+                }
+
+        be_audit = _OracleAuditSpyBackend(
+            audit_json='{"contradictory_indices": [0], "reasons": {"0": "spec clamps negatives to 0"}}'
+        )
+        gv_audit = GeneralLabVerifier(timeout_s=10.0)
+        res_good = gv_audit.verify_node(
+            node_clamp,
+            clamp_code,
+            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
+            backend=be_audit,
+        )
+        self.assertTrue(res_good.passed, res_good.report)
+        self.assertEqual(res_good.total_tests, 1)
+        self.assertEqual(res_good.passed_tests, 1)
+        self.assertEqual(be_audit.audit_calls, 1)
+        self.assertIn("quarantined 1 contradictory IO_CASES index(es): [0]", res_good.report)
+
+        # Candidate failing the remaining valid non-contradictory test MUST NOT pass or re-audit
+        buggy_clamp = "def clamp_pos(x: int) -> int:\n    return 0\n"
+        res_bug = gv_audit.verify_node(
+            node_clamp,
+            buggy_clamp,
+            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
+            backend=be_audit,
+        )
+        self.assertFalse(res_bug.passed)
+        self.assertEqual(be_audit.audit_calls, 1)
+
+        # Candidate crashing with TypeError MUST NOT trigger oracle audit
+        be_crash = _OracleAuditSpyBackend(
+            audit_json='{"contradictory_indices": [0, 1], "reasons": {}}'
+        )
+        gv_crash = GeneralLabVerifier(timeout_s=10.0)
+        crash_code = "def clamp_pos(x: int) -> int:\n    return x + 'bad'\n"
+        res_crash = gv_crash.verify_node(
+            node_clamp,
+            crash_code,
+            task_spec="Clamp negative integers to 0.",
+            backend=be_crash,
+        )
+        self.assertFalse(res_crash.passed)
+        self.assertEqual(be_crash.audit_calls, 0)
+        self.assertTrue(any(f.error_type == "TypeError" for f in res_crash.failures))
+
+        # Total quarantine triggers 1 regeneration with audit_hint instead of passing with 0 tests
+        be_regen = _OracleAuditSpyBackend(
+            audit_json='{"contradictory_indices": [0, 1], "reasons": {"0": "wrong", "1": "wrong"}}',
+            regen_suite=(
+                "```python\n"
+                "IO_CASES = [\n"
+                "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': 0},\n"
+                "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
+                "]\n"
+                "```\n"
+            ),
+        )
+        gv_regen = GeneralLabVerifier(timeout_s=10.0)
+        res_regen = gv_regen.verify_node(
+            node_clamp,
+            clamp_code,
+            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
+            backend=be_regen,
+        )
+        self.assertTrue(res_regen.passed, res_regen.report)
+        self.assertEqual(res_regen.total_tests, 2)
+        self.assertEqual(be_regen.audit_calls, 1)
+        self.assertEqual(be_regen.synth_calls, 2)
+        self.assertIn("regenerated suite after quarantining all 2 contradictory case(s)", res_regen.report)
+
+    def test_24_focal3d_bounded_grid_and_replace_line_sanitizer(self) -> None:
+        """Turn 7 Fix 2: bounded N x M Focal-3D grid (<= 6 x 3 = 18) and clean REPLACE_LINE sanitizer."""
+        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import _sanitize_focal_replace_line
+
+        # (a) _sanitize_focal_replace_line handles Turn-6 real failure modes cleanly
+        orig_indented = "    x = 1"
+        case_fenced_with = "REPLACE_LINE:\n```python\n    x = 1\n```\nWITH:\n```python\n        x = 2\n```"
+        self.assertEqual(_sanitize_focal_replace_line(case_fenced_with, orig_indented), "    x = 2")
+
+        case_inline_with = "REPLACE_LINE: x = 1\nwith: x = 2"
+        self.assertEqual(_sanitize_focal_replace_line(case_inline_with, orig_indented), "    x = 2")
+
+        case_line_prefix = "Line 4: x = 2"
+        self.assertEqual(_sanitize_focal_replace_line(case_line_prefix, orig_indented), "    x = 2")
+
+        case_markdown_fence = "```python\n`x = 2`\n```"
+        self.assertEqual(_sanitize_focal_replace_line(case_markdown_fence, "x = 1"), "x = 2")
+
+        # Rejects raw prose and identical no-op lines without corrupting AST
+        self.assertIsNone(
+            _sanitize_focal_replace_line(
+                "Here is the fixed line:\nYou should change the assignment to two.",
+                orig_indented,
+            )
+        )
+        self.assertIsNone(_sanitize_focal_replace_line("REPLACE_LINE: x = 1", orig_indented))
+
+        # (b) 30-line function + 8 evidence items -> bounded grid (focal_clone_count <= 6, grid_pair_count <= 18)
+        body_lines = ["def compute_total(items: list[int]) -> int:", "    acc = 0"]
+        for idx in range(1, 27):
+            if idx == 15:
+                body_lines.append("    acc += 999  # buggy line 17")
+            else:
+                body_lines.append(f"    acc += items[{idx % 3}] if len(items) > {idx % 3} else {idx}")
+        body_lines.append("    if acc < 0:")
+        body_lines.append("        return 0")
+        body_lines.append("    return acc")
+        code_30 = "\n".join(body_lines) + "\n"
+        self.assertGreaterEqual(len(code_30.splitlines()), 30)
+
+        ev_8 = [f"ConcreteLabAssertionFailure: case_{i} expected different output on line 17" for i in range(8)]
+        node = OntologyNodeSpec(
+            node_id="n_total",
+            name="compute_total",
+            kind="function",
+            addr="0_1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def compute_total(items: list[int]) -> int:",
+        )
+        seen_hooks: List[int] = []
+
+        def _hook(*, lineno: int, line_src: str, evidence_items: List[str], **kw: Any) -> str:
+            seen_hooks.append(lineno)
+            self.assertLessEqual(len(evidence_items), 3)
+            if "999" in line_src:
+                return "REPLACE_LINE:\n```python\n    acc += 999\n```\nWITH:\n```python\n    acc += 1\n```"
+            if lineno == 2:
+                return "This is pure unparseable prose that must not corrupt the AST."
+            return "NO_OP"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            backend = lel.MockLosslessLatentBackend()
+            m3b = M3BTodoDepthPyramid(enable_atomic_normalizer=False)
+            res = m3b.run_focal_line_3d_debug_pyramid(
+                node,
+                code_30,
+                ev_8,
+                backend,
+                bridge,
+                line_delta_hook=_hook,
+                failure_report="AssertionError near line 17",
+            )
+            self.assertTrue(res.ast_valid)
+            self.assertLessEqual(res.focal_clone_count, 6)
+            self.assertLessEqual(res.grid_pair_count, 18)
+            self.assertIn(17, seen_hooks)
+            self.assertIn("    acc += 1\n", res.repaired_code)
+            self.assertNotIn("pure unparseable prose", res.repaired_code)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
