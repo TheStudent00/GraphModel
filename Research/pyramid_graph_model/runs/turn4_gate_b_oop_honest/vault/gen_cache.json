@@ -611,5 +611,163 @@
       "syntax_error": ""
     },
     "elapsed_ms": 5734.29
+  },
+  "dd502c02496ea7e750b82d5b169c923d74244086e57f15864e49ad6b904fb471": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    valid_token_types = {'LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'OP', 'STRING', 'NUMBER', 'IDENT', 'BOOL', 'NULL', 'AND', 'OR', 'NOT'}\n    valid_operators = {'==', '!=', '<', '<=', '>', '>=', 'IN'}\n    valid_booleans = {'true', 'True', 'false', 'False'}\n    valid_nulls = {'null', 'None'}\n    paren_stack = []\n    for token_type, token_value in tokens:\n        if token_type not in valid_token_types:\n            raise QuerySyntaxError(f'bad_token_type: {token_type}')\n        if token_type == 'LPAREN':\n            paren_stack.append(token_value)\n        elif token_type == 'RPAREN':\n            if not paren_stack:\n                raise QuerySyntaxError('unmatched_paren')\n            paren_stack.pop()\n        if token_type == 'STRING' and (not token_value.endswith('\"')) and (not token_value.endswith(\"'\")):\n            raise QuerySyntaxError('unclosed_string')\n        if token_type == 'OP' and token_value not in valid_operators:\n            raise QuerySyntaxError(f'bad_operator: {token_value}')\n        if token_type == 'BOOL' and token_value not in valid_booleans:\n            raise QuerySyntaxError(f'bad_boolean: {token_value}')\n        if token_type == 'NULL' and token_value not in valid_nulls:\n            raise QuerySyntaxError(f'bad_null: {token_value}')\n    if paren_stack:\n        raise QuerySyntaxError('unmatched_paren')\n```",
+    "latent_ids_used": [
+      "latent://L_00461",
+      "latent://L_00436",
+      "latent://L_00437",
+      "latent://L_00438",
+      "latent://L_00439",
+      "latent://L_00440",
+      "latent://L_00441",
+      "latent://L_00442",
+      "latent://L_00349",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00461": 1.25,
+      "latent://L_00436": 2.423975,
+      "latent://L_00437": 1.866119,
+      "latent://L_00438": 1.80389,
+      "latent://L_00439": 1.848607,
+      "latent://L_00440": 3.151609,
+      "latent://L_00441": 2.936693,
+      "latent://L_00442": 3.034592,
+      "latent://L_00349": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        137,
+        1.147913
+      ],
+      [
+        137,
+        257,
+        0.885409
+      ],
+      [
+        257,
+        377,
+        0.623861
+      ],
+      [
+        377,
+        497,
+        0.589945
+      ],
+      [
+        497,
+        617,
+        0.614432
+      ],
+      [
+        617,
+        1145,
+        1.147913
+      ],
+      [
+        1145,
+        1265,
+        1.147913
+      ],
+      [
+        1265,
+        1385,
+        1.077284
+      ],
+      [
+        1385,
+        1505,
+        1.110077
+      ],
+      [
+        1505,
+        1815,
+        0.223144
+      ],
+      [
+        1815,
+        1939,
+        0.223144
+      ],
+      [
+        1939,
+        2167,
+        0.182322
+      ],
+      [
+        2167,
+        2402,
+        0.182322
+      ],
+      [
+        2402,
+        2672,
+        0.182322
+      ],
+      [
+        2672,
+        2955,
+        0.182322
+      ],
+      [
+        2955,
+        3193,
+        0.182322
+      ],
+      [
+        3193,
+        3466,
+        0.182322
+      ],
+      [
+        3466,
+        3705,
+        0.182322
+      ],
+      [
+        3705,
+        3801,
+        0.0
+      ],
+      [
+        3801,
+        3878,
+        0.182322
+      ],
+      [
+        3878,
+        3985,
+        0.0
+      ],
+      [
+        3985,
+        4094,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    valid_token_types = {'LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'OP', 'STRING', 'NUMBER', 'IDENT', 'BOOL', 'NULL', 'AND', 'OR', 'NOT'}\n    valid_operators = {'==', '!=', '<', '<=', '>', '>=', 'IN'}\n    valid_booleans = {'true', 'True', 'false', 'False'}\n    valid_nulls = {'null', 'None'}\n    paren_stack = []\n    for token_type, token_value in tokens:\n        if token_type not in valid_token_types:\n            raise QuerySyntaxError(f'bad_token_type: {token_type}')\n        if token_type == 'LPAREN':\n            paren_stack.append(token_value)\n        elif token_type == 'RPAREN':\n            if not paren_stack:\n                raise QuerySyntaxError('unmatched_paren')\n            paren_stack.pop()\n        if token_type == 'STRING' and (not token_value.endswith('\"')) and (not token_value.endswith(\"'\")):\n            raise QuerySyntaxError('unclosed_string')\n        if token_type == 'OP' and token_value not in valid_operators:\n            raise QuerySyntaxError(f'bad_operator: {token_value}')\n        if token_type == 'BOOL' and token_value not in valid_booleans:\n            raise QuerySyntaxError(f'bad_boolean: {token_value}')\n        if token_type == 'NULL' and token_value not in valid_nulls:\n            raise QuerySyntaxError(f'bad_null: {token_value}')\n    if paren_stack:\n        raise QuerySyntaxError('unmatched_paren')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 35991.15
   }
 }

@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+  "symbol_name": "validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+    "symbol_name": "validate_tokens",
+    "passed": true,
+    "code": "def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    valid_token_types = {'LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'OP', 'STRING', 'NUMBER', 'IDENT', 'BOOL', 'NULL', 'AND', 'OR', 'NOT'}\n    valid_operators = {'==', '!=', '<', '<=', '>', '>=', 'IN'}\n    valid_booleans = {'true', 'True', 'false', 'False'}\n    valid_nulls = {'null', 'None'}\n    paren_stack = []\n    for token_type, token_value in tokens:\n        if token_type not in valid_token_types:\n            raise QuerySyntaxError(f'bad_token_type: {token_type}')\n        if token_type == 'LPAREN':\n            paren_stack.append(token_value)\n        elif token_type == 'RPAREN':\n            if not paren_stack:\n                raise QuerySyntaxError('unmatched_paren')\n            paren_stack.pop()\n        _cond_1 = bool(token_type == 'STRING')\n        if _cond_1:\n            _step_1 = token_value.endswith('\"')\n            _cond_1 = bool(not _step_1)\n        if _cond_1:\n            _step_2 = token_value.endswith(\"'\")\n            _cond_1 = bool(not _step_2)\n        if _cond_1:\n            raise QuerySyntaxError('unclosed_string')\n        _cond_2 = bool(token_type == 'OP')\n        if _cond_2:\n            _cond_2 = bool(token_value not in valid_operators)\n        if _cond_2:\n            raise QuerySyntaxError(f'bad_operator: {token_value}')\n        _cond_3 = bool(token_type == 'BOOL')\n        if _cond_3:\n            _cond_3 = bool(token_value not in valid_booleans)\n        if _cond_3:\n            raise QuerySyntaxError(f'bad_boolean: {token_value}')\n        _cond_4 = bool(token_type == 'NULL')\n        if _cond_4:\n            _cond_4 = bool(token_value not in valid_nulls)\n        if _cond_4:\n            raise QuerySyntaxError(f'bad_null: {token_value}')\n    if paren_stack:\n        raise QuerySyntaxError('unmatched_paren')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.validate_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.validate_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=75 pyramid_zoom=6/75 (savings=92.0%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=75 pyramid_zoom=6/75 (savings=92.0%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    valid_token_types = {'LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'OP', 'STRING', 'NUMBER', 'IDENT', 'BOOL', 'NULL', 'AND', 'OR', 'NOT'}\n    valid_operators = {'==', '!=', '<', '<=', '>', '>=', 'IN'}\n    valid_booleans = {'true', 'True', 'false', 'False'}\n    valid_nulls = {'null', 'None'}\n    paren_stack = []\n    for token_type, token_value in tokens:\n        if token_type not in valid_token_types:\n            raise QuerySyntaxError(f'bad_token_type: {token_type}')\n        if token_type == 'LPAREN':\n            paren_stack.append(token_value)\n        elif token_type == 'RPAREN':\n            if not paren_stack:\n                raise QuerySyntaxError('unmatched_paren')\n            paren_stack.pop()\n        _cond_1 = bool(token_type == 'STRING')\n        if _cond_1:\n            _step_1 = token_value.endswith('\"')\n            _cond_1 = bool(not _step_1)\n        if _cond_1:\n            _step_2 = token_value.endswith(\"'\")\n            _cond_1 = bool(not _step_2)\n        if _cond_1:\n            raise QuerySyntaxError('unclosed_string')\n        _cond_2 = bool(token_type == 'OP')\n        if _cond_2:\n            _cond_2 = bool(token_value not in valid_operators)\n        if _cond_2:\n            raise QuerySyntaxError(f'bad_operator: {token_value}')\n        _cond_3 = bool(token_type == 'BOOL')\n        if _cond_3:\n            _cond_3 = bool(token_value not in valid_booleans)\n        if _cond_3:\n            raise QuerySyntaxError(f'bad_boolean: {token_value}')\n        _cond_4 = bool(token_type == 'NULL')\n        if _cond_4:\n            _cond_4 = bool(token_value not in valid_nulls)\n        if _cond_4:\n            raise QuerySyntaxError(f'bad_null: {token_value}')\n    if paren_stack:\n        raise QuerySyntaxError('unmatched_paren')\n"
+}
