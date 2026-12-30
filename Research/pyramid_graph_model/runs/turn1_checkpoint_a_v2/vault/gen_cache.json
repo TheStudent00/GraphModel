@@ -132,5 +132,123 @@
       "latent://L_03460": 1.0
     },
     "slice_span_tokens": []
+  },
+  "4f2e96dd8cb5b39868fca04f8e36e09959e20ad0d66699a7edab24cd8ad909d5": {
+    "text": "```yaml\nnode_name: evaluate_query\nnode_kind: function\nnode_addr: 0_1\nlevel: 1\nis_subpyramid: true\nsub_nodes:\n  - name: parse_query\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: Tokenizes and parses the query string into a structured format.\n    signature: \"def parse_query(query: str) -> list[tuple[str, object]]\"\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be parsed.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tokenized tuples representing the query.\n    dependencies:\n      - tokenize_query\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n\n  - name: validate_tokens\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: Validates the parsed tokens for syntax and structure.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples to validate.\n    outputs: []\n    dependencies:\n      - QuerySyntaxError\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n\n  - name: evaluate_expression\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 30\n    summary: Evaluates the parsed and validated query against a record.\n    signature: \"def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples representing the query.\n      - name: record\n        type: dict\n        description: The record against which the query is evaluated.\n      - name: strict\n        type: bool\n        description: Flag to determine strict evaluation mode.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of the query evaluation.\n    dependencies:\n      - QueryEvalError\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n      - record:",
+    "latent_ids_used": [
+      "latent://L_03469",
+      "latent://L_03130",
+      "latent://L_03135"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03469": 1.0,
+      "latent://L_03130": 1.710897,
+      "latent://L_03135": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.0
+      ],
+      [
+        226,
+        461,
+        0.0
+      ],
+      [
+        461,
+        690,
+        0.0
+      ],
+      [
+        690,
+        919,
+        0.0
+      ],
+      [
+        919,
+        1170,
+        0.0
+      ],
+      [
+        1170,
+        1454,
+        0.537018
+      ],
+      [
+        1454,
+        1734,
+        0.0
+      ],
+      [
+        1734,
+        2000,
+        0.0
+      ],
+      [
+        2000,
+        2290,
+        0.537018
+      ],
+      [
+        2290,
+        2558,
+        0.0
+      ],
+      [
+        2558,
+        2831,
+        0.0
+      ],
+      [
+        2831,
+        3094,
+        0.0
+      ],
+      [
+        3094,
+        3354,
+        0.0
+      ],
+      [
+        3354,
+        3616,
+        0.0
+      ],
+      [
+        3616,
+        3865,
+        0.0
+      ],
+      [
+        3865,
+        3958,
+        0.0
+      ],
+      [
+        3958,
+        4050,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 18894.18
+  },
+  "5703010da723edcfca5de55793ce1b6d88ad34a43a77bf869c421a36bf81d411": {
+    "text": "```yaml\nsub_nodes:\n  - name: validate_tokens\n    summary: Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs: \n      - name: tokens\n        type: list[tuple[str, object]]\n        description: List of token tuples from the query.\n    outputs: []\n    dependencies: []\n    co_node_contracts: \n      - QuerySyntaxError: Raised for malformed tokens, bad operators, or unmatched parentheses.\n```",
+    "latent_ids_used": [
+      "latent://L_03469"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 3166.98,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03469": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
