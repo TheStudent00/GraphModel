@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
@@ -147,44 +148,254 @@ def _latent_id_of(handle: Any) -> str:
 def _assemble_bottom_up_code(
     wave_order_ids: Sequence[str],
     code_by_id: Dict[str, str],
+    nodes_by_id: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Combine verified bottom-up node implementations without duplicate top-level defs."""
-    seen_defs: Set[str] = set()
-    kept_blocks: List[str] = []
-    for nid in wave_order_ids:
-        blk = (code_by_id.get(nid) or "").strip()
-        if not blk:
-            continue
-        if seen_defs:
-            blk = _prune_redefined_dependencies(blk, "", seen_defs).strip()
-        if not blk:
-            continue
+    if nodes_by_id is None:
+        seen_defs: Set[str] = set()
+        kept_blocks: List[str] = []
+        for nid in wave_order_ids:
+            blk = (code_by_id.get(nid) or "").strip()
+            if not blk:
+                continue
+            if seen_defs:
+                blk = _prune_redefined_dependencies(blk, "", seen_defs).strip()
+            if not blk:
+                continue
+            try:
+                tree = ast.parse(blk)
+                blk_defs = {
+                    n.name
+                    for n in tree.body
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                }
+            except SyntaxError:
+                blk_defs = set()
+            if blk_defs and blk_defs.issubset(seen_defs):
+                continue
+            seen_defs.update(blk_defs)
+            kept_blocks.append(blk)
+        if not kept_blocks:
+            return ""
+        joined = "\n\n".join(kept_blocks).strip()
+        future_lines: List[str] = []
+        body_lines: List[str] = []
+        for ln in joined.splitlines():
+            st = ln.strip()
+            if st.startswith("from __future__ import "):
+                if st not in future_lines:
+                    future_lines.append(st)
+            else:
+                body_lines.append(ln)
+        return "\n".join(future_lines + body_lines).strip() + "\n"
+
+    def _split_imports_and_body(blk_src: str) -> Tuple[List[str], List[str], str]:
+        futs: List[str] = []
+        imps: List[str] = []
         try:
-            tree = ast.parse(blk)
-            blk_defs = {
-                n.name
-                for n in tree.body
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            }
+            tree = ast.parse(blk_src)
         except SyntaxError:
-            blk_defs = set()
-        if blk_defs and blk_defs.issubset(seen_defs):
-            continue
-        seen_defs.update(blk_defs)
-        kept_blocks.append(blk)
-    if not kept_blocks:
-        return ""
-    joined = "\n\n".join(kept_blocks).strip()
+            rem: List[str] = []
+            for ln in blk_src.splitlines():
+                st = ln.strip()
+                if st.startswith("from __future__ import "):
+                    futs.append(st)
+                else:
+                    rem.append(ln)
+            return futs, imps, "\n".join(rem).strip()
+        lines = blk_src.splitlines()
+        drop_ranges: List[Tuple[int, int]] = []
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+                s_ln = int(stmt.lineno)
+                e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                futs.append("\n".join(lines[s_ln - 1 : e_ln]).strip())
+                drop_ranges.append((s_ln, e_ln))
+            elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+                s_ln = int(stmt.lineno)
+                e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                imps.append("\n".join(lines[s_ln - 1 : e_ln]).strip())
+                drop_ranges.append((s_ln, e_ln))
+        kept = [
+            ln
+            for idx, ln in enumerate(lines, start=1)
+            if not any(s <= idx <= e for s, e in drop_ranges)
+        ]
+        return futs, imps, "\n".join(kept).strip()
+
+    def _ensure_method_block(body_src: str, method_name: str, owner_cls: str) -> Optional[str]:
+        if not body_src.strip():
+            return None
+        try:
+            tree = ast.parse(body_src)
+        except SyntaxError:
+            return textwrap.dedent(body_src).strip()
+        lines = body_src.splitlines()
+        target_fn: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if stmt.name == method_name:
+                    target_fn = stmt
+                    break
+                if target_fn is None:
+                    target_fn = stmt
+        if target_fn is None:
+            for stmt in tree.body:
+                if isinstance(stmt, ast.ClassDef) and stmt.name == owner_cls:
+                    for c_stmt in stmt.body:
+                        if isinstance(c_stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            if c_stmt.name == method_name:
+                                target_fn = c_stmt
+                                break
+                            if target_fn is None:
+                                target_fn = c_stmt
+                    if target_fn is not None:
+                        break
+        if target_fn is None:
+            return None
+        s_ln = int(target_fn.lineno)
+        decs = getattr(target_fn, "decorator_list", None) or []
+        if decs:
+            s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+        e_ln = int(getattr(target_fn, "end_lineno", target_fn.lineno))
+        dedented = textwrap.dedent("\n".join(lines[s_ln - 1 : e_ln])).strip()
+        try:
+            m_tree = ast.parse(dedented)
+            m_fn = m_tree.body[0]
+            if isinstance(m_fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                pos_args = m_fn.args.posonlyargs
+                reg_args = m_fn.args.args
+                has_self = (bool(pos_args) and pos_args[0].arg == "self") or (
+                    not pos_args and bool(reg_args) and reg_args[0].arg == "self"
+                )
+                if m_fn.name != method_name or not has_self:
+                    m_fn.name = method_name
+                    if not has_self:
+                        self_arg = ast.arg(arg="self", annotation=None)
+                        if pos_args:
+                            pos_args.insert(0, self_arg)
+                        else:
+                            reg_args.insert(0, self_arg)
+                    m_lines = dedented.splitlines()
+                    hdr_mod = ast.Module(
+                        body=[
+                            type(m_fn)(
+                                name=m_fn.name,
+                                args=m_fn.args,
+                                body=[ast.Pass()],
+                                decorator_list=[],
+                                returns=m_fn.returns,
+                            )
+                        ],
+                        type_ignores=[],
+                    )
+                    ast.fix_missing_locations(hdr_mod)
+                    new_hdr = ast.unparse(hdr_mod).splitlines()[0]
+                    fn_def_rel = int(m_fn.lineno) - 1
+                    body_rel = (int(m_fn.body[0].lineno) - 1) if m_fn.body else (fn_def_rel + 1)
+                    dedented = "\n".join(m_lines[:fn_def_rel] + [new_hdr] + m_lines[body_rel:]).strip()
+        except SyntaxError:
+            pass
+        return dedented
+
     future_lines: List[str] = []
-    body_lines: List[str] = []
-    for ln in joined.splitlines():
-        st = ln.strip()
-        if st.startswith("from __future__ import "):
-            if st not in future_lines:
-                future_lines.append(st)
+    import_lines: List[str] = []
+    exc_dc_items: List[str] = []
+    class_order: List[str] = []
+    methods_by_class: Dict[str, List[Tuple[str, Any, str]]] = {}
+    other_items: List[str] = []
+
+    for nid in wave_order_ids:
+        raw_blk = (code_by_id.get(nid) or "").strip()
+        if not raw_blk:
+            continue
+        futs, imps, body_src = _split_imports_and_body(raw_blk)
+        for ft in futs:
+            if ft and ft not in future_lines:
+                future_lines.append(ft)
+        for im in imps:
+            if im and im not in import_lines:
+                import_lines.append(im)
+        if not body_src:
+            continue
+        spec = nodes_by_id.get(nid)
+        meta = (getattr(spec, "metadata", None) or {}) if spec is not None else {}
+        if not isinstance(meta, dict):
+            meta = {}
+        kind_l = str(getattr(spec, "kind", "") or "").strip().lower()
+        oop_role = str(meta.get("oop_role") or "").strip()
+        owner_cls = str(meta.get("oop_owner_class") or "").strip()
+        if oop_role == "method" and owner_cls:
+            if owner_cls not in methods_by_class:
+                class_order.append(owner_cls)
+                methods_by_class[owner_cls] = []
+            methods_by_class[owner_cls].append((nid, spec, body_src))
+        elif kind_l in ("exception", "dataclass", "class") or oop_role in ("shared_dataclass", "shared_class"):
+            exc_dc_items.append(body_src)
         else:
-            body_lines.append(ln)
-    return "\n".join(future_lines + body_lines).strip() + "\n"
+            other_items.append(body_src)
+
+    seen_top_defs: Set[str] = set()
+    emitted_sections: List[str] = []
+
+    def _emit_deduped_top_blocks(blocks: Sequence[str]) -> None:
+        for blk in blocks:
+            cand = _prune_redefined_dependencies(blk, "", seen_top_defs).strip() if seen_top_defs else blk
+            if not cand:
+                continue
+            try:
+                tree = ast.parse(cand)
+                blk_defs = {
+                    n.name
+                    for n in tree.body
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                }
+            except SyntaxError:
+                blk_defs = set()
+            if blk_defs and blk_defs.issubset(seen_top_defs):
+                continue
+            seen_top_defs.update(blk_defs)
+            emitted_sections.append(cand)
+
+    _emit_deduped_top_blocks(exc_dc_items)
+
+    for cls_name in class_order:
+        if cls_name in seen_top_defs:
+            continue
+        seen_top_defs.add(cls_name)
+        seen_methods_in_cls: Set[str] = set()
+        indented_methods: List[str] = []
+        for nid, spec, body_src in methods_by_class[cls_name]:
+            meta = (getattr(spec, "metadata", None) or {}) if spec is not None else {}
+            m_name = str(meta.get("oop_method_name") or getattr(spec, "name", "") or nid).strip()
+            if m_name in seen_methods_in_cls:
+                continue
+            method_src = _ensure_method_block(body_src, m_name, cls_name)
+            if not method_src:
+                continue
+            seen_methods_in_cls.add(m_name)
+            indented_methods.append(textwrap.indent(method_src, "    "))
+        if indented_methods:
+            emitted_sections.append(f"class {cls_name}:\n" + "\n\n".join(indented_methods))
+        else:
+            emitted_sections.append(f"class {cls_name}:\n    pass")
+
+    _emit_deduped_top_blocks(other_items)
+
+    header_parts: List[str] = []
+    if future_lines:
+        header_parts.append("\n".join(future_lines))
+    if import_lines:
+        header_parts.append("\n".join(import_lines))
+    all_parts = header_parts + emitted_sections
+    if not all_parts:
+        return ""
+    assembled = "\n\n".join(p.strip() for p in all_parts if p.strip()).strip() + "\n"
+    try:
+        ast.parse(assembled)
+        return assembled
+    except SyntaxError:
+        return _assemble_bottom_up_code(wave_order_ids, code_by_id, nodes_by_id=None)
 
 
 class M5FinalDeliveryModule:
@@ -1129,17 +1340,84 @@ class FiveModulePyramidMind:
         turns_elapsed = 0
         overrun_escalation: Optional[Dict[str, Any]] = None
 
-        def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
+        def _collect_one_hop_stubs(
+            exclude_nid: str,
+            target_node: Optional[OntologyNodeSpec] = None,
+        ) -> List[str]:
             stubs: List[str] = []
             seen_s: Set[str] = set()
+            live_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
+            t_meta = (getattr(target_node, "metadata", None) or {}) if target_node is not None else {}
+            t_role = str(t_meta.get("oop_role") or "").strip() if isinstance(t_meta, dict) else ""
+            t_owner = str(t_meta.get("oop_owner_class") or "").strip() if isinstance(t_meta, dict) else ""
+            t_comp = str(t_meta.get("oop_component_class") or "").strip() if isinstance(t_meta, dict) else ""
             for prior_id in ordered_ids:
                 if prior_id == exclude_nid:
                     continue
-                for sig_line in _extract_ast_signature_stubs(verified_code_by_id.get(prior_id, "")).values():
-                    if sig_line not in seen_s:
-                        seen_s.add(sig_line)
-                        stubs.append(sig_line)
+                prior_code = verified_code_by_id.get(prior_id, "")
+                if not prior_code:
+                    continue
+                sig_map = _extract_ast_signature_stubs(prior_code)
+                prior_spec = live_nodes.get(prior_id) or ont_res.nodes.get(prior_id)
+                p_meta = (getattr(prior_spec, "metadata", None) or {}) if prior_spec is not None else {}
+                p_role = str(p_meta.get("oop_role") or "").strip() if isinstance(p_meta, dict) else ""
+                p_owner = str(p_meta.get("oop_owner_class") or "").strip() if isinstance(p_meta, dict) else ""
+                p_mname = str(p_meta.get("oop_method_name") or "").strip() if isinstance(p_meta, dict) else ""
+                if p_role == "method" and p_owner:
+                    m_key = p_mname or getattr(prior_spec, "name", "")
+                    sig_line = sig_map.get(m_key) or next(iter(sig_map.values()), "")
+                    if sig_line:
+                        if t_role == "method" and t_owner == p_owner:
+                            formatted = f"# method of {p_owner} (call via self.{m_key}(...)): {sig_line}"
+                        elif t_role == "thin_wrapper" and t_comp == p_owner:
+                            formatted = f"# method of {p_owner} (call via comp.{m_key}(...) / {p_owner}.{m_key}(...)): {sig_line}"
+                        else:
+                            formatted = f"# method of {p_owner}: {sig_line}"
+                        if formatted not in seen_s:
+                            seen_s.add(formatted)
+                            stubs.append(formatted)
+                else:
+                    for sig_line in sig_map.values():
+                        if sig_line not in seen_s:
+                            seen_s.add(sig_line)
+                            stubs.append(sig_line)
             return stubs
+
+        def _compute_forbidden_unbuilt_ancestors(target_n: OntologyNodeSpec) -> List[str]:
+            nodes_map = self.m3a.list_nodes() or dict(ont_res.nodes)
+            dep_set = {str(d).strip() for d in (getattr(target_n, "dependencies", None) or []) if str(d).strip()}
+            forbidden: List[str] = []
+            seen_f: Set[str] = {target_n.name}
+            cur_sup_id = getattr(target_n, "super_node_id", None)
+            visited_ids: Set[str] = {target_n.node_id}
+            while cur_sup_id and cur_sup_id not in visited_ids:
+                visited_ids.add(cur_sup_id)
+                sup = nodes_map.get(cur_sup_id) or ont_res.nodes.get(cur_sup_id)
+                if sup is None:
+                    break
+                sup_kind = str(getattr(sup, "kind", "") or "").strip().lower()
+                if sup_kind not in ("package", "module", "root") and getattr(sup, "super_node_id", None) is not None:
+                    if sup.name and sup.name not in seen_f:
+                        seen_f.add(sup.name)
+                        forbidden.append(sup.name)
+                cur_sup_id = getattr(sup, "super_node_id", None)
+            for nid, n in nodes_map.items():
+                if nid == target_n.node_id or nid in verified_code_by_id:
+                    continue
+                n_kind = str(getattr(n, "kind", "") or "").strip().lower()
+                if n_kind in ("package", "module", "root", "exception", "dataclass"):
+                    continue
+                n_meta = getattr(n, "metadata", None) or {}
+                n_role = str(n_meta.get("oop_role") or "") if isinstance(n_meta, dict) else ""
+                is_non_leaf_or_entry = (
+                    (not getattr(n, "in_file", True))
+                    or bool(getattr(n, "sub_node_ids", None))
+                    or n_role == "thin_wrapper"
+                )
+                if is_non_leaf_or_entry and n.name and n.name not in dep_set and nid not in dep_set and n.name not in seen_f:
+                    seen_f.add(n.name)
+                    forbidden.append(n.name)
+            return forbidden
 
         def _collect_co_node_specs(target_n: OntologyNodeSpec) -> List[OntologyNodeSpec]:
             live_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
@@ -1174,20 +1452,26 @@ class FiveModulePyramidMind:
 
         def _run_node_synth_and_verify(target_nid: str) -> NodeVerificationOutcome:
             nonlocal turns_elapsed, overrun_escalation
-            target_n: OntologyNodeSpec = ont_res.nodes[target_nid]
-            deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != target_nid], verified_code_by_id)
+            live_ontology_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
+            target_n: OntologyNodeSpec = live_ontology_nodes.get(target_nid) or ont_res.nodes[target_nid]
+            deps_code = _assemble_bottom_up_code(
+                [x for x in ordered_ids if x != target_nid],
+                verified_code_by_id,
+                nodes_by_id=live_ontology_nodes,
+            )
             direct_subs: List[OntologyNodeSpec] = []
             for cid in target_n.sub_node_ids:
-                if cid in ont_res.nodes:
-                    cnode = ont_res.nodes[cid]
+                cnode = live_ontology_nodes.get(cid) or ont_res.nodes.get(cid)
+                if cnode is not None:
                     if cid in verified_code_by_id:
                         c_stubs = _extract_ast_signature_stubs(verified_code_by_id[cid])
-                        if cnode.name in c_stubs:
-                            cnode.signature = c_stubs[cnode.name]
+                        c_meta = getattr(cnode, "metadata", None) or {}
+                        c_key = str(c_meta.get("oop_method_name") or cnode.name) if isinstance(c_meta, dict) else cnode.name
+                        if c_key in c_stubs:
+                            cnode.signature = c_stubs[c_key]
                     direct_subs.append(cnode)
-            one_hop_stubs = _collect_one_hop_stubs(target_nid)
+            one_hop_stubs = _collect_one_hop_stubs(target_nid, target_node=target_n)
             co_node_specs = _collect_co_node_specs(target_n)
-            live_ontology_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
             synthesized_by_name: Dict[str, str] = {}
             for prior_id in ordered_ids:
                 if prior_id == target_nid:
@@ -1200,12 +1484,13 @@ class FiveModulePyramidMind:
                 if prior_node is not None and prior_node.name:
                     synthesized_by_name[prior_node.name] = prior_code
             node_examples = examples_map.get(target_n.name)
-            spec_excerpts = _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
+            spec_excerpts = _extract_aligned_spec_excerpts(target_n, live_ontology_nodes, max_sections=2)
             if m2_coder_context:
                 spec_excerpts = [m2_coder_context, *spec_excerpts]
             all_other_syms = [
-                n.name for n in ont_res.nodes.values() if n.name != target_n.name
+                n.name for n in live_ontology_nodes.values() if n.name != target_n.name
             ] + [str(s) for s in required_symbols if str(s) != target_n.name]
+            forbidden_ancestors = _compute_forbidden_unbuilt_ancestors(target_n)
             syn_res = self.m3b.synthesize_node(
                 target_n,
                 self.backend,
@@ -1219,6 +1504,7 @@ class FiveModulePyramidMind:
                 extra_forbidden_symbols=all_other_syms,
                 ontology_nodes=live_ontology_nodes,
                 synthesized_code=dict(synthesized_by_name),
+                forbidden_unbuilt_ancestors=forbidden_ancestors,
             )
             syn_code_clean = (syn_res.code or "").strip()
             if len(syn_code_clean.splitlines()) > self.verifier.max_isolated_lines:
@@ -1293,6 +1579,7 @@ class FiveModulePyramidMind:
                 task_spec=task_spec_full,
                 logistics_bus=self.logistics_bus,
                 co_node_specs=co_node_specs,
+                forbidden_ancestors=forbidden_ancestors,
             )
             _adjudicate_and_apply_proposals(out.propose_global_updates)
             turns_elapsed += 1 + int(out.repair_rounds_used)
@@ -1398,7 +1685,11 @@ class FiveModulePyramidMind:
                         )
                     recheck_ok = True
                     if check_fn is not None and not reuse_saved_failed_waves:
-                        deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != nid], verified_code_by_id)
+                        deps_code = _assemble_bottom_up_code(
+                            [x for x in ordered_ids if x != nid],
+                            verified_code_by_id,
+                            nodes_by_id=(self.m3a.list_nodes() or ont_res.nodes),
+                        )
                         eval_code = (
                             f"{deps_code.rstrip()}\n\n{outcome.code}"
                             if str(deps_code or "").strip()
@@ -1461,7 +1752,11 @@ class FiveModulePyramidMind:
                             {"node_id": nid, "sub_node_ids": list(new_sub_ids), "passed": outcome.passed},
                         )
 
-        assembled_code = _assemble_bottom_up_code(ordered_ids, verified_code_by_id)
+        assembled_code = _assemble_bottom_up_code(
+            ordered_ids,
+            verified_code_by_id,
+            nodes_by_id=(self.m3a.list_nodes() or ont_res.nodes),
+        )
 
         non_root_nodes = [ont_res.nodes[nid] for nid in ordered_ids if nid in ont_res.nodes]
         flat_worked_examples = [
@@ -1539,7 +1834,11 @@ class FiveModulePyramidMind:
                     if cn.in_file or len(cn.sub_node_ids) < 2:
                         return False
                     cn_subs = [ont_res.nodes[cid] for cid in cn.sub_node_ids if cid in ont_res.nodes]
-                    cn_deps = _assemble_bottom_up_code([x for x in ordered_ids if x != cand_nid], verified_code_by_id)
+                    cn_deps = _assemble_bottom_up_code(
+                        [x for x in ordered_ids if x != cand_nid],
+                        verified_code_by_id,
+                        nodes_by_id=(self.m3a.list_nodes() or ont_res.nodes),
+                    )
                     try:
                         from .per_node_lab_verifier import _check_composer_ast_delegation
                     except ImportError:
@@ -1570,14 +1869,16 @@ class FiveModulePyramidMind:
                     f"Localized repair refused: {target_node.name} has {len(target_code.splitlines())} lines"
                 )
                 other_ids = [x for x in ordered_ids if x != target_nid]
-                other_deps_code = _assemble_bottom_up_code(other_ids, verified_code_by_id)
-                target_subs = [ont_res.nodes[cid] for cid in target_node.sub_node_ids if cid in ont_res.nodes]
-                target_stubs = _collect_one_hop_stubs(target_nid)
+                rep_nodes_map = self.m3a.list_nodes() or ont_res.nodes
+                other_deps_code = _assemble_bottom_up_code(other_ids, verified_code_by_id, nodes_by_id=rep_nodes_map)
+                target_subs = [rep_nodes_map[cid] for cid in target_node.sub_node_ids if cid in rep_nodes_map]
+                target_stubs = _collect_one_hop_stubs(target_nid, target_node=target_node)
                 target_co_specs = _collect_co_node_specs(target_node)
+                target_forbidden_anc = _compute_forbidden_unbuilt_ancestors(target_node)
 
                 def _localized_node_check(_eval_code: str, cand_isolated_code: str) -> Any:
                     patched = {**verified_code_by_id, target_nid: cand_isolated_code}
-                    spliced_full = _assemble_bottom_up_code(ordered_ids, patched)
+                    spliced_full = _assemble_bottom_up_code(ordered_ids, patched, nodes_by_id=rep_nodes_map)
                     ok_v, rep_v, _ = _run_assembled_verification(spliced_full, emit_bus=False)
                     return ok_v, rep_v
 
@@ -1625,6 +1926,7 @@ class FiveModulePyramidMind:
                     prior_certainty_u=float(prior.certainty_u) if prior is not None else 0.0,
                     incoming_failure_report=str(r_report or ""),
                     co_node_specs=target_co_specs,
+                    forbidden_ancestors=target_forbidden_anc,
                 )
                 _adjudicate_and_apply_proposals(loc_outcome.propose_global_updates)
                 turns_elapsed += 1 + int(loc_outcome.repair_rounds_used)
@@ -1641,12 +1943,14 @@ class FiveModulePyramidMind:
                 own_ok = True
                 if own_check is not None and own_check is not root_checks_fn:
                     prior_ids = ordered_ids[: ordered_ids.index(target_nid)]
-                    prior_deps = _assemble_bottom_up_code(prior_ids, verified_code_by_id)
+                    prior_deps = _assemble_bottom_up_code(prior_ids, verified_code_by_id, nodes_by_id=rep_nodes_map)
                     own_eval = f"{prior_deps.rstrip()}\n\n{loc_outcome.code}" if prior_deps.strip() else loc_outcome.code
                     own_ok, _ = _invoke_node_checks(own_check, own_eval, loc_outcome.code)
 
                 cand_assembled = _assemble_bottom_up_code(
-                    ordered_ids, {**verified_code_by_id, target_nid: loc_outcome.code}
+                    ordered_ids,
+                    {**verified_code_by_id, target_nid: loc_outcome.code},
+                    nodes_by_id=rep_nodes_map,
                 )
                 cand_r_ok, cand_r_report, _ = _run_assembled_verification(cand_assembled, emit_bus=True)
                 cand_root_progress = _parse_check_progress(bool(cand_r_ok), cand_r_report)
