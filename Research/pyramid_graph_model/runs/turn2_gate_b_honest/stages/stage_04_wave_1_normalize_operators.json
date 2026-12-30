@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators",
+  "symbol_name": "normalize_operators",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators",
+    "symbol_name": "normalize_operators",
+    "passed": true,
+    "code": "from typing import List, Tuple, Dict, Any\n\ndef normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    operator_mapping = {'EQ': '==', 'NE': '!=', 'LT': '<', 'LE': '<=', 'GT': '>', 'GE': '>=', 'IN': 'IN'}\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        _cond_1 = bool(token_type == 'OP')\n        if _cond_1:\n            _cond_1 = bool(token_value in operator_mapping)\n        if _cond_1:\n            normalized_tokens.append(('OP', operator_mapping[token_value]))\n        else:\n            normalized_tokens.append((token_type, token_value))\n    return normalized_tokens\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=253 pyramid_zoom=6/253 (savings=97.63%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators",
+        "symbol_name": "normalize_operators",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators",
+        "symbol_name": "normalize_operators",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=253 pyramid_zoom=6/253 (savings=97.63%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.normalize_operators",
+            "symbol_name": "normalize_operators",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Dict, Any\n\ndef normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    operator_mapping = {'EQ': '==', 'NE': '!=', 'LT': '<', 'LE': '<=', 'GT': '>', 'GE': '>=', 'IN': 'IN'}\n    normalized_tokens = []\n    for token_type, token_value in tokens:\n        _cond_1 = bool(token_type == 'OP')\n        if _cond_1:\n            _cond_1 = bool(token_value in operator_mapping)\n        if _cond_1:\n            normalized_tokens.append(('OP', operator_mapping[token_value]))\n        else:\n            normalized_tokens.append((token_type, token_value))\n    return normalized_tokens\n"
+}

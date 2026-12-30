@@ -19413,5 +19413,243 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "bb269d02673a2ea4a9a303564452679662250d9c6c1098ce6753c09567c7feab": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": ['\"user.name\" == \"John\"'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age IN [25, 30, 35]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"NOT user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age IN []\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age IN [25, 30, 35, 'gold']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"COMMA\", \",\"), (\"STRING\", \"gold\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.active",
+    "latent_ids_used": [
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 42578.1,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "cc1468fecbb68b535fb68403a5920897bebd12d4314eafa75658a9140855087c": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    open_parentheses = 0\n    for token_type, _ in tokens:\n        if token_type == 'LPAREN':\n            open_parentheses += 1\n        elif token_type == 'RPAREN':\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parentheses != 0:\n        raise QuerySyntaxError('unmatched_paren')\n```",
+    "latent_ids_used": [
+      "latent://L_06542",
+      "latent://L_06279",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_06485",
+      "latent://L_06486",
+      "latent://L_06487",
+      "latent://L_06488",
+      "latent://L_06489",
+      "latent://L_06490",
+      "latent://L_06491",
+      "latent://L_06492",
+      "latent://L_06493",
+      "latent://L_06494",
+      "latent://L_06495",
+      "latent://L_06496",
+      "latent://L_06497",
+      "latent://L_06498",
+      "latent://L_06503",
+      "latent://L_06504",
+      "latent://L_06505",
+      "latent://L_06509"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_06542": 1.5,
+      "latent://L_06279": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_06485": 1.728461,
+      "latent://L_06486": 1.118793,
+      "latent://L_06487": 1.122053,
+      "latent://L_06488": 1.173466,
+      "latent://L_06489": 1.187369,
+      "latent://L_06490": 1.178944,
+      "latent://L_06491": 1.18698,
+      "latent://L_06492": 1.131606,
+      "latent://L_06493": 1.173344,
+      "latent://L_06494": 1.207472,
+      "latent://L_06495": 1.166802,
+      "latent://L_06496": 2.868967,
+      "latent://L_06497": 2.982135,
+      "latent://L_06498": 2.797535,
+      "latent://L_06503": 2.389382,
+      "latent://L_06504": 2.381346,
+      "latent://L_06505": 2.381176,
+      "latent://L_06509": 2.360514
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        236,
+        1.092639
+      ],
+      [
+        236,
+        356,
+        0.547231
+      ],
+      [
+        356,
+        476,
+        0.11225
+      ],
+      [
+        476,
+        596,
+        0.11516
+      ],
+      [
+        596,
+        716,
+        0.159962
+      ],
+      [
+        716,
+        836,
+        0.17174
+      ],
+      [
+        836,
+        956,
+        0.164619
+      ],
+      [
+        956,
+        1076,
+        0.171412
+      ],
+      [
+        1076,
+        1196,
+        0.123638
+      ],
+      [
+        1196,
+        1316,
+        0.159858
+      ],
+      [
+        1316,
+        1436,
+        0.188529
+      ],
+      [
+        1436,
+        1556,
+        0.154267
+      ],
+      [
+        1556,
+        1676,
+        1.053952
+      ],
+      [
+        1676,
+        1796,
+        1.092639
+      ],
+      [
+        1796,
+        1916,
+        1.028739
+      ],
+      [
+        1916,
+        2036,
+        0.871035
+      ],
+      [
+        2036,
+        2156,
+        0.867666
+      ],
+      [
+        2156,
+        2276,
+        0.867594
+      ],
+      [
+        2276,
+        2549,
+        0.405465
+      ],
+      [
+        2549,
+        2669,
+        0.858879
+      ],
+      [
+        2669,
+        2783,
+        0.405465
+      ],
+      [
+        2783,
+        3051,
+        0.182322
+      ],
+      [
+        3051,
+        3292,
+        0.182322
+      ],
+      [
+        3292,
+        3388,
+        0.0
+      ],
+      [
+        3388,
+        3471,
+        0.182322
+      ],
+      [
+        3471,
+        3574,
+        0.0
+      ],
+      [
+        3574,
+        3677,
+        0.0
+      ],
+      [
+        3677,
+        3784,
+        0.0
+      ],
+      [
+        3784,
+        3887,
+        0.0
+      ],
+      [
+        3887,
+        3996,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    open_parentheses = 0\n    for token_type, _ in tokens:\n        if token_type == 'LPAREN':\n            open_parentheses += 1\n        elif token_type == 'RPAREN':\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parentheses != 0:\n        raise QuerySyntaxError('unmatched_paren')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 6929.16
   }
 }
