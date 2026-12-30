@@ -31,6 +31,8 @@ import latent_engine_lossless as lel  # type: ignore[import-not-found]
 from Research.pyramid_graph_model.five_module_pyramid_mind import FiveModulePyramidMind
 from Research.pyramid_graph_model.general_lab_verifier import (
     GeneralLabVerifier,
+    _extract_fenced_python,
+    _salvage_truncated_test_suite,
     run_oop_safety_gate,
     run_structural_contract_gate,
 )
@@ -2003,6 +2005,363 @@ class TestPlanConformance(unittest.TestCase):
             )
             self.assertEqual(hyg.returncode, 0, f"plan.sh hygiene --strict failed:\n{hyg.stdout}\n{hyg.stderr}")
             self.assertIn("0 error(s), 0 warning(s)", hyg.stdout)
+
+    def test_18_exact_symbol_and_resplit_method_name_enforcement(self) -> None:
+        # (a) Structural gate rejects renamed method and reports found defined symbol(s)
+        expected_method_node = OntologyNodeSpec(
+            node_id="n_resplit_val",
+            name="resolve_operands_validate_tokens",
+            kind="method",
+            addr="0.1.1",
+            level=2,
+            in_file=True,
+            super_node_id="n_cls",
+            signature="def resolve_operands_validate_tokens(self, parts: list[str]) -> list[str]:",
+            inputs=[{"name": "parts", "type": "list[str]"}],
+            outputs=[{"name": "clean", "type": "list[str]"}],
+            metadata={
+                "oop_role": "method",
+                "oop_owner_class": "_ExprComponent",
+                "oop_method_name": "resolve_operands_validate_tokens",
+            },
+        )
+        renamed_code = (
+            "class _ExprComponent:\n"
+            "    def validate_tokens_2(self, parts: list[str]) -> list[str]:\n"
+            "        return [p.strip() for p in parts]\n"
+        )
+        ok_renamed, errs_renamed = run_structural_contract_gate(renamed_code, [expected_method_node])
+        self.assertFalse(ok_renamed)
+        self.assertTrue(
+            any(
+                "Missing symbol `_ExprComponent.resolve_operands_validate_tokens`" in e
+                and "found defined:" in e
+                and "validate_tokens_2" in e
+                and "must define exact planned symbol `resolve_operands_validate_tokens`" in e
+                for e in errs_renamed
+            ),
+            errs_renamed,
+        )
+
+        # (b) Structural gate rejects method missing self/cls (unless @staticmethod)
+        no_self_code = (
+            "class _ExprComponent:\n"
+            "    def resolve_operands_validate_tokens(parts: list[str]) -> list[str]:\n"
+            "        return [p.strip() for p in parts]\n"
+        )
+        ok_noself, errs_noself = run_structural_contract_gate(no_self_code, [expected_method_node])
+        self.assertFalse(ok_noself)
+        self.assertTrue(
+            any("Method `resolve_operands_validate_tokens` must accept `self` or `cls` as its first parameter" in e for e in errs_noself),
+            errs_noself,
+        )
+        static_code = (
+            "class _ExprComponent:\n"
+            "    @staticmethod\n"
+            "    def resolve_operands_validate_tokens(parts: list[str]) -> list[str]:\n"
+            "        return [p.strip() for p in parts]\n"
+        )
+        ok_static, errs_static = run_structural_contract_gate(static_code, [expected_method_node])
+        self.assertTrue(ok_static, errs_static)
+
+        # (c) M3A resplit preserves disambiguated `resolve_operands_validate_tokens` instead of colliding into `validate_tokens_2`
+        class _ResplitYamlBackend(_ConformanceFakeBackend):
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                return {
+                    "text": (
+                        "sub_nodes:\n"
+                        "  - name: validate_tokens\n"
+                        "    kind: function\n"
+                        "    in_file: true\n"
+                        "    summary: Validate operand tokens before resolving values.\n"
+                        "    signature: \"def validate_tokens(tokens: list[str]) -> list[str]:\"\n"
+                        "    inputs: [{name: tokens, type: \"list[str]\", description: Raw tokens}]\n"
+                        "    outputs: [{name: clean, type: \"list[str]\", description: Validated tokens}]\n"
+                        "    dependencies: []\n"
+                        "    co_node_contracts: {}\n"
+                    )
+                }
+
+        be = _ResplitYamlBackend()
+        m3a = M3ATwoPassOntologyPyramid(latent_backend=be, max_resplit_children=2, max_resplit_depth=2)
+        nodes: Dict[str, OntologyNodeSpec] = {
+            "root": OntologyNodeSpec(
+                node_id="root",
+                name="expr_pkg",
+                kind="package",
+                addr="0",
+                level=0,
+                in_file=False,
+                super_node_id=None,
+                sub_node_ids=["n_cls"],
+            ),
+            "n_cls": OntologyNodeSpec(
+                node_id="n_cls",
+                name="_ExprComponent",
+                kind="class",
+                addr="0_0",
+                level=1,
+                in_file=False,
+                super_node_id="root",
+                sub_node_ids=["n_existing_val", "n_resolve"],
+                signature="class _ExprComponent:",
+                metadata={"oop_role": "component_class", "oop_component_class": "_ExprComponent"},
+            ),
+            "n_existing_val": OntologyNodeSpec(
+                node_id="n_existing_val",
+                name="validate_tokens",
+                kind="method",
+                addr="0_0_0",
+                level=2,
+                in_file=True,
+                super_node_id="n_cls",
+                signature="def validate_tokens(self, tokens: list[str]) -> list[str]:",
+                metadata={
+                    "oop_role": "method",
+                    "oop_owner_class": "_ExprComponent",
+                    "oop_method_name": "validate_tokens",
+                },
+            ),
+            "n_resolve": OntologyNodeSpec(
+                node_id="n_resolve",
+                name="resolve_operands",
+                kind="method",
+                addr="0_0_1",
+                level=2,
+                in_file=True,
+                super_node_id="n_cls",
+                signature="def resolve_operands(self, tokens: list[str]) -> list[str]:",
+                summary="Validate and resolve operand tokens cleanly.",
+                metadata={
+                    "oop_role": "method",
+                    "oop_owner_class": "_ExprComponent",
+                    "oop_method_name": "resolve_operands",
+                },
+            ),
+        }
+        ont_res = SimpleNamespace(
+            root_id="root",
+            nodes=nodes,
+            stats=TwoPassExpansionStats(),
+            conode_alignments={},
+            waves_bottom_up=[],
+            planplan_dir=None,
+            core_files=[],
+            check_files=[],
+        )
+        added_ids = m3a.expand_node_subpyramid_in_place(
+            ont_res,
+            "n_resolve",
+            spec_text="Validate and resolve operand tokens cleanly.",
+            required_symbols=("run_expr",),
+        )
+        self.assertEqual(len(added_ids), 1)
+        new_sub = nodes[added_ids[0]]
+        self.assertEqual(new_sub.name, "resolve_operands_validate_tokens")
+        self.assertEqual(new_sub.metadata.get("oop_method_name"), "resolve_operands_validate_tokens")
+        self.assertIn("def resolve_operands_validate_tokens(self,", new_sub.signature)
+
+    def test_19_component_class_zero_repair_and_thin_wrapper_blame_scoping(self) -> None:
+        from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
+
+        class _CountingZeroBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.generate_calls = 0
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                self.generate_calls += 1
+                return super().generate(*args, **kwargs)
+
+        class _CountingM3ADiagStub:
+            def __init__(self) -> None:
+                self.diagnose_calls = 0
+
+            def has_node(self, _node_id: str) -> bool:
+                return True
+
+            def diagnose_node_failure_pyramid(self, **kwargs: Any) -> Any:
+                self.diagnose_calls += 1
+                raise AssertionError("diagnose_node_failure_pyramid must not be called for component_class")
+
+        cls_node = OntologyNodeSpec(
+            node_id="n_comp_cls",
+            name="_PipelineComponent",
+            kind="class",
+            addr="0_1",
+            level=1,
+            in_file=False,
+            super_node_id="root",
+            sub_node_ids=["n_step_ok", "n_step_bad"],
+            signature="class _PipelineComponent:",
+            metadata={"oop_role": "component_class", "oop_component_class": "_PipelineComponent"},
+        )
+        wrapper_node = OntologyNodeSpec(
+            node_id="n_wrapper",
+            name="run_pipeline",
+            kind="function",
+            addr="0_2",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def run_pipeline(items: list[int]) -> list[int]:",
+            inputs=[{"name": "items", "type": "list[int]"}],
+            outputs=[{"name": "out", "type": "list[int]"}],
+            dependencies=["_PipelineComponent"],
+            metadata={"oop_role": "thin_wrapper", "oop_component_class": "_PipelineComponent"},
+        )
+
+        broken_deps_code = (
+            "class _PipelineComponent:\n"
+            "    def ok_step(self, items: list[int]) -> list[int]:\n"
+            "        return [x + 1 for x in items]\n\n"
+            "    def broken_step(self, items: list[int]) -> list[int]:\n"
+            "        return self.nonexistent_helper(items)\n"
+        )
+        cls_stub_code = "class _PipelineComponent:\n    pass\n"
+
+        # (a) verify_and_repair_node on component_class fails in Round 0 with 0 repairs and 0 LLM/diagnose calls
+        be = _CountingZeroBackend()
+        m3a_diag = _CountingM3ADiagStub()
+        m3b = M3BTodoDepthPyramid()
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m4_lab = M4LabToolset(circuit=bridge.circuit)
+            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False)
+            outcome = pnv.verify_and_repair_node(
+                cls_node,
+                cls_stub_code,
+                broken_deps_code,
+                None,
+                backend=be,
+                bridge=bridge,
+                m3a_engine=m3a_diag,  # type: ignore[arg-type]
+                m3b_engine=m3b,
+                m4_lab_toolset=m4_lab,
+                max_repair_rounds=3,
+                task_spec="Run pipeline over integers.",
+            )
+            self.assertFalse(outcome.passed)
+            self.assertEqual(outcome.repair_rounds_used, 0)
+            self.assertEqual(be.generate_calls, 0)
+            self.assertEqual(m3a_diag.diagnose_calls, 0)
+            self.assertIn("Unresolved self.nonexistent_helper() call inside class `_PipelineComponent` method `broken_step`", outcome.report)
+
+        # (b) verify_node and build_node_check_fn on valid thin_wrapper do not blame thin_wrapper for broken deps class
+        wrapper_iso = (
+            "def run_pipeline(items: list[int]) -> list[int]:\n"
+            "    comp = _PipelineComponent()\n"
+            "    return comp.ok_step(items)\n"
+        )
+        wrapper_eval = f"{broken_deps_code}\n{wrapper_iso}"
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        wrapper_suite = "IO_CASES = [{'fn': 'run_pipeline', 'args': [[1, 2]], 'kwargs': {}, 'expected': [2, 3]}]\n"
+        chk = gv.build_node_check_fn(wrapper_node, test_code_override=wrapper_suite)
+        chk_ok, chk_rep = chk(wrapper_eval, wrapper_iso)
+        self.assertTrue(chk_ok, chk_rep)
+        v_wrap = gv.verify_node(wrapper_node, wrapper_eval, test_code_override=wrapper_suite)
+        self.assertTrue(v_wrap.passed, v_wrap.report)
+
+        # While verify_module STILL catches the broken method inside _PipelineComponent
+        v_mod = gv.verify_module([cls_node, wrapper_node], wrapper_eval, test_code_override=wrapper_suite)
+        self.assertFalse(v_mod.passed)
+        self.assertEqual(v_mod.stage_reached, "oop_safety_gate")
+        self.assertIn("method `broken_step`", v_mod.report)
+
+    def test_20_truncated_io_cases_and_unclosed_fence_salvage(self) -> None:
+        # (a) _extract_fenced_python strips unclosed fences and trailing incomplete ticks
+        unclosed_py = "Here is the suite:\n```python\nIO_CASES = [\n    {'fn': 'f', 'args': [1], 'kwargs': {}, 'expected': 2}\n]\n```"
+        # First verify closed still works; now remove closing fence
+        unclosed_py = "Here is the suite:\n```python\nIO_CASES = [\n    {'fn': 'f', 'args': [1], 'kwargs': {}, 'expected': 2}\n]\n``"
+        extracted = _extract_fenced_python(unclosed_py)
+        self.assertFalse(extracted.startswith("Here is"))
+        self.assertFalse(extracted.startswith("```"))
+        self.assertFalse(extracted.endswith("``"))
+        self.assertIn("IO_CASES = [", extracted)
+
+        # (b) _salvage_truncated_test_suite recovers complete leading IO_CASES from ~5KB truncated output
+        filler_text = "x" * 900
+        truncated_io = (
+            "IO_CASES = [\n"
+            "    {'fn': 'double_pos', 'args': [3], 'kwargs': {}, 'expected': 6},\n"
+            "    {'fn': 'double_pos', 'args': [0], 'kwargs': {}, 'expected': 0},\n"
+            "    {'fn': 'double_pos', 'args': [-2], 'kwargs': {}, 'expected_exc': 'ValueError'},\n"
+            f"    {{'fn': 'double_pos', 'args': [\"nested {{braces}} and [list]\", {filler_text!r}], 'kwargs': {{}}, 'expected': 0}},\n"
+            f"    {{'fn': 'double_pos', 'args': [\"more {filler_text}\", {filler_text!r}], 'kwargs': {{}}, 'expected': 0}},\n"
+            f"    {{'fn': 'double_pos', 'args': [\"cut_mid_dict_{filler_text}"
+        )
+        self.assertGreater(len(truncated_io), 4096)
+        salvaged_io = _salvage_truncated_test_suite(truncated_io)
+        self.assertTrue(salvaged_io, "Expected salvaged IO_CASES")
+        ns_io: Dict[str, Any] = {}
+        exec(compile(salvaged_io, "<salvaged_io>", "exec"), ns_io)
+        self.assertEqual(len(ns_io["IO_CASES"]), 5)
+        self.assertEqual(ns_io["IO_CASES"][0]["expected"], 6)
+        self.assertEqual(ns_io["IO_CASES"][2]["expected_exc"], "ValueError")
+
+        # Also recovers complete leading def test_* when a trailing test is cut off
+        truncated_defs = (
+            "def test_first_ok():\n"
+            "    assert double_pos(4) == 8\n\n"
+            "def test_cut_off():\n"
+            "    assert double_pos(5) == ("
+        )
+        salvaged_defs = _salvage_truncated_test_suite(truncated_defs)
+        self.assertIn("def test_first_ok():", salvaged_defs)
+        self.assertNotIn("def test_cut_off():", salvaged_defs)
+
+        # (c) synthesize_behavioral_tests + verify_node executes salvaged suite instead of STRUCTURAL_ONLY_PASS
+        class _TruncatedSuiteBackend(_ConformanceFakeBackend):
+            def __init__(self, text: str) -> None:
+                super().__init__()
+                self.text = text
+                self.generate_calls = 0
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                self.generate_calls += 1
+                return {"text": self.text}
+
+        fn_node = OntologyNodeSpec(
+            node_id="n_dpos",
+            name="double_pos",
+            kind="function",
+            addr="0_1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def double_pos(n: int) -> int:",
+            inputs=[{"name": "n", "type": "int"}],
+            outputs=[{"name": "out", "type": "int"}],
+        )
+        raw_truncated_llm = (
+            "```python\n"
+            "IO_CASES = [\n"
+            "    {'fn': 'double_pos', 'args': [3], 'kwargs': {}, 'expected': 6},\n"
+            "    {'fn': 'double_pos', 'args': [-1], 'kwargs': {}, 'expected_exc': 'ValueError'},\n"
+            "    {'fn': 'double_pos', 'args': ['unterminated_str\n"
+        )
+        be_trunc = _TruncatedSuiteBackend(raw_truncated_llm)
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        syn = gv.synthesize_behavioral_tests("Double positive int; raise ValueError on negative.", fn_node, backend=be_trunc)
+        self.assertIn("IO_CASES", syn)
+        self.assertEqual(be_trunc.generate_calls, 1)
+
+        buggy_code = "def double_pos(n: int) -> int:\n    return n * 3\n"
+        fixed_code = (
+            "def double_pos(n: int) -> int:\n"
+            "    if n < 0:\n"
+            "        raise ValueError('negative')\n"
+            "    return n * 2\n"
+        )
+        res_buggy = gv.verify_node(fn_node, buggy_code, task_spec="Double positive int; raise ValueError on negative.", backend=be_trunc)
+        self.assertFalse(res_buggy.passed)
+        self.assertEqual(res_buggy.stage_reached, "behavioral_suite")
+
+        res_fixed = gv.verify_node(fn_node, fixed_code, task_spec="Double positive int; raise ValueError on negative.", backend=be_trunc)
+        self.assertTrue(res_fixed.passed, res_fixed.report)
+        self.assertEqual(res_fixed.stage_reached, "behavioral_suite")
+        self.assertEqual(res_fixed.passed_tests, 2)
 
 
 if __name__ == "__main__":
