@@ -720,6 +720,8 @@ class FiveModulePyramidMind:
                     "input_certainty": dict(m1_data.get("input_certainty") or {}),
                     "scan": dict(m1_data.get("scan") or {}),
                     "rcg1_plan_path": m1_data.get("rcg1_plan_path"),
+                    "worked_examples_by_symbol": dict(m1_data.get("worked_examples_by_symbol") or {}),
+                    "data_artifacts": list(m1_data.get("data_artifacts") or []),
                 }
                 _atomic_write_json(eff_run_dir / "stage_01_m1_overview.json", overview_doc)
             if ont_data is not None:
@@ -922,6 +924,8 @@ class FiveModulePyramidMind:
                         "overview": dict(m1_saved.get("overview") or {}),
                         "concept_nodes": list(m1_saved.get("concept_nodes") or []),
                         "input_certainty": dict(m1_saved.get("input_certainty") or {}),
+                        "worked_examples_by_symbol": dict(m1_saved.get("worked_examples_by_symbol") or {}),
+                        "data_artifacts": list(m1_saved.get("data_artifacts") or []),
                     }
                 elif (
                     resume_from_stage in ("m3a_pass2", "waves")
@@ -987,6 +991,8 @@ class FiveModulePyramidMind:
                         "overview": dict(m1_saved.get("overview") or {}),
                         "concept_nodes": list(m1_saved.get("concept_nodes") or []),
                         "input_certainty": dict(m1_saved.get("input_certainty") or {}),
+                        "worked_examples_by_symbol": dict(m1_saved.get("worked_examples_by_symbol") or {}),
+                        "data_artifacts": list(m1_saved.get("data_artifacts") or []),
                     }
                     rehydrated_lids = [lid for lid in [_latent_id_of(apex_h), *[_latent_id_of(lh) for lh in leaf_hs]] if lid]
                     if m1_kv_path is not None and rehydrated_lids and hasattr(self.backend, "export_handles_snapshot"):
@@ -1035,6 +1041,8 @@ class FiveModulePyramidMind:
                         "overview": dict(m1_res.get("overview") or {}),
                         "concept_nodes": list(m1_res.get("concept_nodes") or []),
                         "input_certainty": dict(m1_res.get("input_certainty") or {}),
+                        "worked_examples_by_symbol": dict(m1_res.get("worked_examples_by_symbol") or {}),
+                        "data_artifacts": list(m1_res.get("data_artifacts") or []),
                     },
                 )
                 if m1_kv_path is not None and all_lids_seen and hasattr(self.backend, "export_handles_snapshot"):
@@ -1085,6 +1093,15 @@ class FiveModulePyramidMind:
         ]
         grounding_latent_ids = [lid for lid in [m1_apex_id, *m1_leaf_ids[:2]] if lid]
         task_spec_full = str(m1_res.get("task_spec_full") or task_spec or "")
+        m1_worked_examples = m1_res.get("worked_examples_by_symbol") or {}
+        if isinstance(m1_worked_examples, dict):
+            for sym_k, ex_list in m1_worked_examples.items():
+                sym_name = str(sym_k or "").strip()
+                if not sym_name or not ex_list:
+                    continue
+                if not examples_map.get(sym_name):
+                    examples_map[sym_name] = list(ex_list)
+        m1_data_artifacts = list(m1_res.get("data_artifacts") or ())
         _emit(
             "m1_done",
             {
@@ -1092,6 +1109,8 @@ class FiveModulePyramidMind:
                 "leaf_count": len(m1_leaf_ids),
                 "resumed": bool(m1_res.get("cache_hit")),
                 "task_spec_chars": len(str(task_spec or "")),
+                "worked_examples_symbols": sorted(examples_map.keys()),
+                "data_artifacts_count": len(m1_data_artifacts),
             },
         )
         _export_stage_artifacts(m1_data=m1_res)
@@ -1426,6 +1445,7 @@ class FiveModulePyramidMind:
         verified_code_by_id: Dict[str, str] = {}
         ordered_ids: List[str] = []
         resplit_done_nids: Set[str] = set()
+        child_repair_done_nids: Set[str] = set()
         monolithic_debug_calls = 0
         turns_elapsed = 0
         overrun_escalation: Optional[Dict[str, Any]] = None
@@ -1792,6 +1812,269 @@ class FiveModulePyramidMind:
                 },
             )
 
+        def _update_existing_wave_checkpoint(fallback_w_idx: int, nid: str, outcome: NodeVerificationOutcome) -> None:
+            if stages_dir is None:
+                return
+            slug = _slugify(outcome.symbol_name)
+            existing = sorted(stages_dir.glob(f"stage_04_wave_*_{slug}.json"))
+            for wf in existing:
+                try:
+                    w_data = json.loads(wf.read_text(encoding="utf-8"))
+                    if str(w_data.get("node_id") or "") == nid:
+                        _atomic_write_json(
+                            wf,
+                            {
+                                "wave_index": int(w_data.get("wave_index", fallback_w_idx)),
+                                "node_id": nid,
+                                "symbol_name": outcome.symbol_name,
+                                "outcome_dict": asdict(outcome),
+                                "code": outcome.code,
+                            },
+                        )
+                        return
+                except Exception:
+                    continue
+            _save_wave_checkpoint(fallback_w_idx, nid, outcome)
+
+        def _attempt_surgical_child_repairs(
+            w_idx: int,
+            parent_nid: str,
+            parent_outcome: NodeVerificationOutcome,
+        ) -> NodeVerificationOutcome:
+            nonlocal turns_elapsed
+            if parent_nid in child_repair_done_nids:
+                return parent_outcome
+            repairs_map = getattr(parent_outcome, "implicated_child_repairs", None) or {}
+            if not repairs_map:
+                return parent_outcome
+            has_updated_child_code = any(
+                isinstance(info, dict) and bool(str(info.get("updated_code") or "").strip())
+                for info in repairs_map.values()
+            )
+            if parent_outcome.passed and not has_updated_child_code:
+                return parent_outcome
+
+            child_repair_done_nids.add(parent_nid)
+            live_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
+            parent_node = live_nodes.get(parent_nid) or ont_res.nodes[parent_nid]
+            any_child_updated = False
+            updated_child_names: Set[str] = set()
+            caller_evidence = (
+                f"Caller `{parent_node.name}` verification report:\n"
+                f"{str(parent_outcome.report or '')[:1200]}"
+            ).strip()
+
+            for child_nid, info in repairs_map.items():
+                if child_nid == parent_nid or child_nid not in verified_code_by_id:
+                    continue
+                child_node = live_nodes.get(child_nid) or ont_res.nodes.get(child_nid)
+                if child_node is None:
+                    continue
+                if (
+                    child_node.kind == "exception"
+                    or child_node.name.endswith(("Error", "Exception"))
+                    or (
+                        isinstance(getattr(child_node, "metadata", None), dict)
+                        and str(child_node.metadata.get("oop_role") or "").strip() == "component_class"
+                    )
+                ):
+                    continue
+
+                info_dict = info if isinstance(info, dict) else {}
+                child_method_name = str(info_dict.get("method_name") or child_node.name).strip()
+                cand_updated = str(info_dict.get("updated_code") or "").strip()
+                if cand_updated and not cand_updated.endswith("\n"):
+                    cand_updated += "\n"
+
+                child_deps_ids = [x for x in ordered_ids if x != child_nid and x != parent_nid]
+                child_deps_code = _assemble_bottom_up_code(
+                    child_deps_ids,
+                    verified_code_by_id,
+                    nodes_by_id=live_nodes,
+                )
+                child_check_fn = _resolve_check_fn(child_node, child_nid)
+                child_allowed_self, child_target_method = _collect_oop_self_scope(child_node, live_nodes)
+                child_subs = [live_nodes[scid] for scid in child_node.sub_node_ids if scid in live_nodes]
+                child_co_specs = _collect_co_node_specs(child_node)
+                child_forbidden_anc = _compute_forbidden_unbuilt_ancestors(child_node)
+                child_sec_ids, child_sec_texts = _resolve_node_m3c_sections(
+                    child_node,
+                    live_nodes,
+                    m1_apex_id=m1_apex_id,
+                )
+                child_spec_excerpts = _extract_aligned_spec_excerpts(child_node, live_nodes, max_sections=2)
+                if m2_coder_context:
+                    child_spec_excerpts = [m2_coder_context, *child_spec_excerpts]
+
+                promoted_child_out: Optional[NodeVerificationOutcome] = None
+                if cand_updated and len(cand_updated.splitlines()) <= self.verifier.max_isolated_lines:
+                    c_verdict = self.verifier.verify_node(
+                        child_node,
+                        cand_updated,
+                        child_deps_code,
+                        child_check_fn,
+                        m4_lab_toolset=self.m4_lab,
+                        bridge=self.bridge,
+                        worked_examples=examples_map.get(child_node.name),
+                        direct_sub_nodes=child_subs,
+                        task_spec=task_spec_full,
+                        backend=self.backend,
+                        co_node_specs=child_co_specs,
+                        grounding_latent_ids=grounding_latent_ids,
+                        leaf_probe_runner=leaf_probe_runner,
+                        logistics_bus=self.logistics_bus,
+                        m3c_author=self.m3c,
+                        section_latent_ids=child_sec_ids,
+                        spec_sections=child_sec_texts,
+                        forbidden_ancestors=child_forbidden_anc,
+                        allowed_self_methods=child_allowed_self,
+                        target_method_name=child_target_method,
+                    )
+                    _adjudicate_and_apply_proposals(c_verdict.propose_global_updates)
+                    turns_elapsed += 1
+                    if c_verdict.passed:
+                        prior_c = node_outcomes.get(child_nid)
+                        promoted_child_out = NodeVerificationOutcome(
+                            node_id=child_nid,
+                            symbol_name=child_node.name,
+                            passed=True,
+                            code=cand_updated,
+                            repair_rounds_used=(prior_c.repair_rounds_used if prior_c is not None else 0) + 1,
+                            focal_3d_escalations=prior_c.focal_3d_escalations if prior_c is not None else 0,
+                            copy_inertia_strikes=prior_c.copy_inertia_strikes if prior_c is not None else 0,
+                            callable_profiles=list(c_verdict.callable_profiles),
+                            negative_constraints=list(c_verdict.negative_constraints),
+                            belief_revision=dict(c_verdict.belief_revision),
+                            report=c_verdict.report,
+                            certainty_u=c_verdict.certainty_u,
+                            propose_global_updates=list(c_verdict.propose_global_updates),
+                            outbound_messages=[c_verdict.outbound_message] if c_verdict.outbound_message else [],
+                        )
+
+                if promoted_child_out is None:
+                    child_rep_out = self.verifier.verify_and_repair_node(
+                        child_node,
+                        verified_code_by_id[child_nid],
+                        child_deps_code,
+                        child_check_fn,
+                        backend=self.backend,
+                        bridge=self.bridge,
+                        m3a_engine=self.m3a,
+                        m3b_engine=self.m3b,
+                        m4_lab_toolset=self.m4_lab,
+                        worked_examples=examples_map.get(child_node.name),
+                        direct_sub_nodes=child_subs,
+                        one_hop_stubs=_collect_one_hop_stubs(child_nid, target_node=child_node),
+                        extra_context_sections=[caller_evidence, *child_spec_excerpts],
+                        grounding_latent_ids=grounding_latent_ids,
+                        extra_forbidden_symbols=[
+                            n.name for n in live_nodes.values() if n.name != child_node.name
+                        ],
+                        max_repair_rounds=1,
+                        leaf_probe_runner=leaf_probe_runner,
+                        task_spec=task_spec_full,
+                        logistics_bus=self.logistics_bus,
+                        prior_passed=False,
+                        prior_certainty_u=0.0,
+                        incoming_failure_report=caller_evidence,
+                        co_node_specs=child_co_specs,
+                        m3c_author=self.m3c,
+                        section_latent_ids=child_sec_ids,
+                        spec_sections=child_sec_texts,
+                        forbidden_ancestors=child_forbidden_anc,
+                        allowed_self_methods=child_allowed_self,
+                        target_method_name=child_target_method,
+                    )
+                    _adjudicate_and_apply_proposals(child_rep_out.propose_global_updates)
+                    turns_elapsed += 1 + int(child_rep_out.repair_rounds_used)
+                    if child_rep_out.passed:
+                        promoted_child_out = child_rep_out
+
+                if promoted_child_out is not None and promoted_child_out.passed:
+                    verified_code_by_id[child_nid] = promoted_child_out.code
+                    node_outcomes[child_nid] = promoted_child_out
+                    _update_existing_wave_checkpoint(w_idx, child_nid, promoted_child_out)
+                    any_child_updated = True
+                    updated_child_names.add(child_method_name)
+                    if child_node.name:
+                        updated_child_names.add(child_node.name)
+
+            if not any_child_updated:
+                return parent_outcome
+
+            live_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
+            parent_allowed_self, parent_target_method = _collect_oop_self_scope(parent_node, live_nodes)
+            parent_eff_name = parent_target_method or parent_node.name
+            cleaned_parent_code = _prune_redefined_dependencies(
+                parent_outcome.code,
+                parent_eff_name,
+                updated_child_names - {parent_eff_name, parent_node.name},
+            )
+            new_deps_code = _assemble_bottom_up_code(
+                [x for x in ordered_ids if x != parent_nid],
+                verified_code_by_id,
+                nodes_by_id=live_nodes,
+            )
+            parent_subs = [live_nodes[cid] for cid in parent_node.sub_node_ids if cid in live_nodes]
+            parent_co_specs = _collect_co_node_specs(parent_node)
+            parent_spec_excerpts = _extract_aligned_spec_excerpts(parent_node, live_nodes, max_sections=2)
+            if m2_coder_context:
+                parent_spec_excerpts = [m2_coder_context, *parent_spec_excerpts]
+            parent_sec_ids, parent_sec_texts = _resolve_node_m3c_sections(
+                parent_node,
+                live_nodes,
+                m1_apex_id=m1_apex_id,
+            )
+            re_out = self.verifier.verify_and_repair_node(
+                parent_node,
+                cleaned_parent_code,
+                new_deps_code,
+                _resolve_check_fn(parent_node, parent_nid),
+                backend=self.backend,
+                bridge=self.bridge,
+                m3a_engine=self.m3a,
+                m3b_engine=self.m3b,
+                m4_lab_toolset=self.m4_lab,
+                worked_examples=examples_map.get(parent_node.name),
+                direct_sub_nodes=parent_subs,
+                one_hop_stubs=_collect_one_hop_stubs(parent_nid, target_node=parent_node),
+                extra_context_sections=parent_spec_excerpts,
+                grounding_latent_ids=grounding_latent_ids,
+                extra_forbidden_symbols=[
+                    n.name for n in live_nodes.values() if n.name != parent_node.name
+                ],
+                max_repair_rounds=1,
+                leaf_probe_runner=leaf_probe_runner,
+                task_spec=task_spec_full,
+                logistics_bus=self.logistics_bus,
+                prior_passed=False,
+                prior_certainty_u=0.0,
+                co_node_specs=parent_co_specs,
+                m3c_author=self.m3c,
+                section_latent_ids=parent_sec_ids,
+                spec_sections=parent_sec_texts,
+                forbidden_ancestors=_compute_forbidden_unbuilt_ancestors(parent_node),
+                allowed_self_methods=parent_allowed_self,
+                target_method_name=parent_target_method,
+            )
+            _adjudicate_and_apply_proposals(re_out.propose_global_updates)
+            turns_elapsed += 1 + int(re_out.repair_rounds_used)
+            re_out.repair_rounds_used += parent_outcome.repair_rounds_used
+            re_out.focal_3d_escalations += parent_outcome.focal_3d_escalations
+            re_out.copy_inertia_strikes += parent_outcome.copy_inertia_strikes
+            node_outcomes[parent_nid] = re_out
+            verified_code_by_id[parent_nid] = re_out.code
+            _save_wave_checkpoint(w_idx, parent_nid, re_out)
+            _emit(
+                f"node_child_repaired:{parent_node.name}",
+                {
+                    "node_id": parent_nid,
+                    "repaired_children": sorted(updated_child_names),
+                    "passed": re_out.passed,
+                },
+            )
+            return re_out
+
         # Ensure atomic exception nodes run first so downstream leaves never shadow them.
         exc_first_wave: List[str] = []
         for wave in ont_res.waves_bottom_up:
@@ -1880,6 +2163,7 @@ class FiveModulePyramidMind:
                 else:
                     outcome = _run_node_synth_and_verify(nid)
                     _save_wave_checkpoint(w_idx, nid, outcome)
+                outcome = _attempt_surgical_child_repairs(w_idx, nid, outcome)
                 if (
                     not outcome.passed
                     and outcome.resplit_requested
