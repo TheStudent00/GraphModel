@@ -759,7 +759,7 @@ def infer_and_annotate_context_item(
         verified_rung0 = '"verified": true' in lower or "'verified': true" in lower
     elif body.startswith("PartialSubNode"):
         source_kind = "partial_sub_node"
-    elif body.startswith("co_node_stub"):
+    elif body.startswith(("co_node_stub", "related_signature", "co_node_contract", "related_contract")):
         source_kind = "conode_contract"
         if not source_node_id:
             source_node_id = str(focal_node_id)

@@ -233,10 +233,12 @@ class RCGInputCertaintyTests(unittest.TestCase):
             )
             self.assertTrue(any("[Verified failure (fix this bug — do not copy error output)]" in s and "FailureWitness" in s for s in sections))
             self.assertTrue(any("[Verified test result]" in s and "SPEC_AXIOM" in s for s in sections))
-            self.assertTrue(any("[Partially verified result]" in s and "co_node_stub" in s for s in sections))
+            self.assertTrue(
+                any("[Partially verified result]" in s and ("related_signature" in s or "co_node_stub" in s) for s in sections)
+            )
             _, ax_cert = infer_and_annotate_context_item("SPEC_AXIOM: bounds are inclusive (lo <= val <= hi)", focal_node_id="node::in_range", circuit=bridge.circuit)
             self.assertEqual(ax_cert.axiom_tier, "LOCKED_SPEC_AXIOM")
-            _, co_cert = infer_and_annotate_context_item("co_node_stub (in_range): def helper(x: int) -> int: ...", focal_node_id="node::in_range", circuit=bridge.circuit)
+            _, co_cert = infer_and_annotate_context_item("related_signature (in_range): def helper(x: int) -> int: ...", focal_node_id="node::in_range", circuit=bridge.circuit)
             self.assertEqual(co_cert.assoc_tier, "1-HOP_VERIFIED_PREMISE")
 
             # Verify synthesize_node respects strip_certainty_header for spec_ctx_items
