@@ -232,8 +232,12 @@ class RCGInputCertaintyTests(unittest.TestCase):
                 failure_witnesses=["in_range(5, 0, 5) returned False, expected True"],
             )
             self.assertTrue(any("[Verified failure (fix this bug — do not copy error output)]" in s and "FailureWitness" in s for s in sections))
-            self.assertTrue(any("[Verified specification rule]" in s for s in sections))
-            self.assertTrue(any("[Contract from related helper]" in s for s in sections))
+            self.assertTrue(any("[Verified test result]" in s and "SPEC_AXIOM" in s for s in sections))
+            self.assertTrue(any("[Partially verified result]" in s and "co_node_stub" in s for s in sections))
+            _, ax_cert = infer_and_annotate_context_item("SPEC_AXIOM: bounds are inclusive (lo <= val <= hi)", focal_node_id="node::in_range", circuit=bridge.circuit)
+            self.assertEqual(ax_cert.axiom_tier, "LOCKED_SPEC_AXIOM")
+            _, co_cert = infer_and_annotate_context_item("co_node_stub (in_range): def helper(x: int) -> int: ...", focal_node_id="node::in_range", circuit=bridge.circuit)
+            self.assertEqual(co_cert.assoc_tier, "1-HOP_VERIFIED_PREMISE")
 
             # Verify synthesize_node respects strip_certainty_header for spec_ctx_items
             syn = m3b.synthesize_node(
@@ -270,8 +274,11 @@ class RCGInputCertaintyTests(unittest.TestCase):
             first_ev = observed_evidence[0]
             self.assertIn("[Verified failure (fix this bug — do not copy error output)]", first_ev[0])
             self.assertIn("ConcreteLabAssertionFailure", first_ev[0])
-            self.assertIn("[Unverified note (rough hint only)]", first_ev[-1])
+            self.assertIn("[Contract from related helper]", first_ev[-1])
             self.assertIn("M3ADiagnosis", first_ev[-1])
+            _, diag_cert = infer_and_annotate_context_item("M3ADiagnosis: maybe check hi - 1", focal_node_id="node::in_range", circuit=bridge.circuit)
+            self.assertEqual(diag_cert.direct_tier, "UNVERIFIED_HYPOTHESIS")
+            self.assertAlmostEqual(diag_cert.direct_u, 0.30)
             self.assertIn("lo <= val <= hi", res.repaired_code)
 
     def test_07_per_node_lab_verifier_separates_lab_mismatch_and_m3a_diagnosis(self) -> None:
