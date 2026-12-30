@@ -1027,5 +1027,265 @@
       ]
     ],
     "elapsed_ms": 7917.51
+  },
+  "224f827dfd974184366a4b04afca0354ea2d605aaf1cd9dc77cb941264394310": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict, strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def __init__(self):\n        pass\n\n    def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n        if operator == '==':\n            return left_operand == right_operand\n        elif operator == '!=':\n            return left_operand != right_operand\n        elif operator == '<':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand < right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '<=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand <= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand > right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand >= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == 'IN':\n            if isinstance(right_operand, (list, tuple)):\n                return left_operand in right_operand\n            else:\n                raise QueryEvalError('invalid_in_target')\n        else:\n            raise QuerySyntaxError('bad_char')\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: Dict) -> List[Tuple[str, object]]:\n        pass\n```",
+    "latent_ids_used": [
+      "latent://L_00574",
+      "latent://L_00351",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00550",
+      "latent://L_00551",
+      "latent://L_00552",
+      "latent://L_00554",
+      "latent://L_00562"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00574": 1.5,
+      "latent://L_00351": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00550": 1.138376,
+      "latent://L_00551": 1.186098,
+      "latent://L_00552": 2.924663,
+      "latent://L_00554": 2.806154,
+      "latent://L_00562": 2.49465
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        92,
+        1.073179
+      ],
+      [
+        92,
+        212,
+        0.129603
+      ],
+      [
+        212,
+        332,
+        0.170669
+      ],
+      [
+        332,
+        452,
+        1.073179
+      ],
+      [
+        452,
+        1202,
+        1.031815
+      ],
+      [
+        1202,
+        1322,
+        1.031815
+      ],
+      [
+        1322,
+        1624,
+        0.405465
+      ],
+      [
+        1624,
+        1864,
+        0.914148
+      ],
+      [
+        1864,
+        1984,
+        0.914148
+      ],
+      [
+        1984,
+        2098,
+        0.405465
+      ],
+      [
+        2098,
+        2333,
+        0.182322
+      ],
+      [
+        2333,
+        2562,
+        0.182322
+      ],
+      [
+        2562,
+        2832,
+        0.182322
+      ],
+      [
+        2832,
+        3115,
+        0.182322
+      ],
+      [
+        3115,
+        3378,
+        0.182322
+      ],
+      [
+        3378,
+        3640,
+        0.182322
+      ],
+      [
+        3640,
+        3736,
+        0.0
+      ],
+      [
+        3736,
+        3813,
+        0.182322
+      ],
+      [
+        3813,
+        3920,
+        0.0
+      ],
+      [
+        3920,
+        4029,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict, strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def __init__(self):\n        pass\n\n    def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n        if operator == '==':\n            return left_operand == right_operand\n        elif operator == '!=':\n            return left_operand != right_operand\n        elif operator == '<':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand < right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '<=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand <= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand > right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand >= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == 'IN':\n            if isinstance(right_operand, (list, tuple)):\n                return left_operand in right_operand\n            else:\n                raise QueryEvalError('invalid_in_target')\n        else:\n            raise QuerySyntaxError('bad_char')\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: Dict) -> List[Tuple[str, object]]:\n        pass",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 41831.18
+  },
+  "d574d60d58117801c234066775e0def547abe685cf969f814e8992ea04dabf6a": {
+    "text": "```yaml\nroot_cause: \"Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)\"\nco_node_contract_alignment: \n  - parse_query: \"Function responsible for parsing the query into tokens.\"\n  - validate_tokens: \"Function responsible for validating the tokens.\"\n  - resolve_operands: \"Function responsible for resolving operands.\"\nimplicated_nodes: \n  - evaluate_expression\n  - tokenize_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00577",
+      "latent://L_00351",
+      "latent://L_00348",
+      "latent://L_00349"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00577": 1.0,
+      "latent://L_00351": 1.414103,
+      "latent://L_00348": 1.414103,
+      "latent://L_00349": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3659,
+        0.346495
+      ],
+      [
+        3659,
+        3834,
+        0.0
+      ],
+      [
+        3834,
+        3911,
+        0.346495
+      ],
+      [
+        3911,
+        3988,
+        0.642355
+      ],
+      [
+        3988,
+        4065,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 8064.2
   }
 }
