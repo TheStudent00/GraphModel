@@ -45,6 +45,7 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     compute_bottom_up_waves,
 )
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid
+from Research.pyramid_graph_model.m3c_test_author_pyramid import M3CTestAuthorPyramid
 from Research.pyramid_graph_model.m5_delivery_report import (
     M5DeliveryReportGenerator,
     STATUS_ESCALATED_SOLVED_VS_OPEN,
@@ -837,8 +838,9 @@ class TestPlanConformance(unittest.TestCase):
                 temperature: float = 0.0,
                 **kwargs: Any,
             ) -> Dict[str, Any]:
-                if "IO_CASES" in system or "TASK SPECIFICATION:" in prompt:
-                    if '"name": "add_one"' in prompt and '"name": "double_add"' not in prompt:
+                if "IO_CASES" in system or "SPECIFICATION:" in prompt:
+                    target_block = prompt.split("TARGET:", 1)[-1].split("RELATED ITEMS:", 1)[0]
+                    if '"name": "add_one"' in target_block:
                         return {
                             "text": (
                                 "```python\n"
@@ -1177,15 +1179,15 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(res_method.stage_reached, "helper_structural_oop_gate")
         self.assertEqual(len(spy.generate_calls), 0)
 
-        # Helper-scoped synthesis prompt omits full top-level task_spec and lists FORBIDDEN_UNBUILT_SYMBOLS
-        _, scoped_prompt = gv._build_synthesis_prompt(
+        # Helper-scoped M3C prompt omits full top-level SPECIFICATION and lists forbidden later-stage functions
+        scoped_prompt = M3CTestAuthorPyramid._build_emit_prompt(
             long_task_spec,
             helper_node,
             [],
-            forbidden_ancestors=["main_pipeline_fn"],
+            forbidden_symbols=["main_pipeline_fn"],
         )
-        self.assertNotIn("TASK SPECIFICATION:", scoped_prompt)
-        self.assertIn("FORBIDDEN_UNBUILT_SYMBOLS", scoped_prompt)
+        self.assertNotIn("SPECIFICATION:", scoped_prompt)
+        self.assertIn("later-stage functions", scoped_prompt)
         self.assertIn("main_pipeline_fn", scoped_prompt)
         self.assertLess(len(scoped_prompt), 2000)
 
@@ -1233,7 +1235,7 @@ class TestPlanConformance(unittest.TestCase):
             self.assertFalse(v_circ.passed)
             self.assertEqual(len(spy.generate_calls), 0)
 
-        # (c) level=1 public entrypoint with backend + task_spec STILL invokes backend.generate and runs tests
+        # (c) level=1 public entrypoint authors tests via M3C (1 generate call), then M4 verifies with 0 LLM calls
         pub_node = OntologyNodeSpec(
             node_id="n_pub",
             name="public_entry",
@@ -1247,10 +1249,26 @@ class TestPlanConformance(unittest.TestCase):
             outputs=[{"name": "out", "type": "str"}],
         )
         pub_code = "def public_entry(raw: str) -> str:\n    return raw.strip().lower()\n"
-        res_pub = gv.verify_node(pub_node, pub_code, task_spec=long_task_spec, backend=spy)
+        m3c_pub = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art_pub = m3c_pub.author_tests_for_node(
+            long_task_spec,
+            pub_node,
+            backend=spy,
+            forbidden_symbols=["main_pipeline_fn"],
+        )
+        self.assertEqual(len(spy.generate_calls), 1)
+        res_pub = gv.verify_node(
+            pub_node,
+            pub_code,
+            task_spec=long_task_spec,
+            backend=spy,
+            test_code_override=art_pub.test_code,
+            test_source="m3c",
+        )
         self.assertTrue(res_pub.passed, res_pub.report)
         self.assertEqual(res_pub.stage_reached, "behavioral_suite")
         self.assertEqual(len(spy.generate_calls), 1)
+        self.assertEqual(res_pub.llm_calls, 0)
         self.assertGreaterEqual(res_pub.passed_tests, 2)
 
     def test_14_end_to_end_oop_encapsulation_assembly_safety_and_bounds(self) -> None:
@@ -1599,7 +1617,7 @@ class TestPlanConformance(unittest.TestCase):
         broken_code = "def normalize_entry(raw: str) -> list[str]:\n    return [raw]\n"
         spec = "DEFINE normalize_entry: split lowercase non-empty whitespace tokens."
 
-        # (a) unittest.TestCase subclass synthesized by backend
+        # (a) unittest.TestCase subclass authored by M3C, executed with 0 LLM calls by M4
         tc_suite = (
             "```python\n"
             "import unittest\n\n"
@@ -1612,7 +1630,12 @@ class TestPlanConformance(unittest.TestCase):
         )
         gv_tc = GeneralLabVerifier(timeout_s=10.0)
         be_tc = _FormatSelectingBackend(tc_suite)
-        res_tc_bad = gv_tc.verify_node(pub_node, broken_code, task_spec=spec, backend=be_tc)
+        m3c_tc = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art_tc = m3c_tc.author_tests_for_node(spec, pub_node, backend=be_tc)
+        self.assertEqual(len(be_tc.generate_calls), 1)
+        res_tc_bad = gv_tc.verify_node(
+            pub_node, broken_code, task_spec=spec, backend=be_tc, test_code_override=art_tc.test_code, test_source="m3c"
+        )
         self.assertFalse(res_tc_bad.passed)
         self.assertEqual(res_tc_bad.stage_reached, "behavioral_suite")
         self.assertEqual(res_tc_bad.total_tests, 2)
@@ -1620,13 +1643,16 @@ class TestPlanConformance(unittest.TestCase):
         self.assertTrue(any("TestNormalizeEntry.test_basic" in f.test_name for f in res_tc_bad.failures))
         self.assertEqual(len(be_tc.generate_calls), 1)
 
-        res_tc_good = gv_tc.verify_node(pub_node, good_code, task_spec=spec, backend=be_tc)
+        res_tc_good = gv_tc.verify_node(
+            pub_node, good_code, task_spec=spec, backend=be_tc, test_code_override=art_tc.test_code, test_source="m3c"
+        )
         self.assertTrue(res_tc_good.passed, res_tc_good.report)
         self.assertEqual(res_tc_good.stage_reached, "behavioral_suite")
         self.assertEqual(res_tc_good.passed_tests, 2)
         self.assertEqual(res_tc_good.total_tests, 2)
+        self.assertEqual(len(be_tc.generate_calls), 1)
 
-        # (b) Bare top-level assert statements synthesized by backend
+        # (b) Bare top-level assert statements authored by M3C, executed with 0 LLM calls by M4
         bare_assert_suite = (
             "```python\n"
             "assert normalize_entry('  Alpha BETA ') == ['alpha', 'beta']\n"
@@ -1635,7 +1661,12 @@ class TestPlanConformance(unittest.TestCase):
         )
         gv_ba = GeneralLabVerifier(timeout_s=10.0)
         be_ba = _FormatSelectingBackend(bare_assert_suite)
-        res_ba_bad = gv_ba.verify_node(pub_node, broken_code, task_spec=spec, backend=be_ba)
+        m3c_ba = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art_ba = m3c_ba.author_tests_for_node(spec, pub_node, backend=be_ba)
+        self.assertEqual(len(be_ba.generate_calls), 1)
+        res_ba_bad = gv_ba.verify_node(
+            pub_node, broken_code, task_spec=spec, backend=be_ba, test_code_override=art_ba.test_code, test_source="m3c"
+        )
         self.assertFalse(res_ba_bad.passed)
         self.assertEqual(res_ba_bad.stage_reached, "behavioral_suite")
         self.assertEqual(res_ba_bad.total_tests, 1)
@@ -1643,20 +1674,23 @@ class TestPlanConformance(unittest.TestCase):
         self.assertTrue(any(f.test_name == "test_top_level_asserts" for f in res_ba_bad.failures))
         self.assertEqual(len(be_ba.generate_calls), 1)
 
-        res_ba_good = gv_ba.verify_node(pub_node, good_code, task_spec=spec, backend=be_ba)
+        res_ba_good = gv_ba.verify_node(
+            pub_node, good_code, task_spec=spec, backend=be_ba, test_code_override=art_ba.test_code, test_source="m3c"
+        )
         self.assertTrue(res_ba_good.passed, res_ba_good.report)
         self.assertEqual(res_ba_good.stage_reached, "behavioral_suite")
         self.assertEqual(res_ba_good.passed_tests, 1)
         self.assertEqual(res_ba_good.total_tests, 1)
+        self.assertEqual(len(be_ba.generate_calls), 1)
 
-        # (c) backend is forwarded into GeneralLabVerifier inside per_node_lab_verifier.py
-        be_fwd1 = _FormatSelectingBackend(tc_suite)
-        chk = synthesize_spec_driven_leaf_check(pub_node, spec, backend=be_fwd1)
+        # (c) M3C suite is forwarded into GeneralLabVerifier & PerNodeLabVerifier with 0 LLM calls inside M4
+        chk = synthesize_spec_driven_leaf_check(
+            pub_node, spec, test_code_override=art_tc.test_code, test_source="m3c"
+        )
         self.assertIsNotNone(chk)
         assert chk is not None
         chk_ok, chk_rep = chk(good_code, good_code)
         self.assertTrue(chk_ok, chk_rep)
-        self.assertEqual(len(be_fwd1.generate_calls), 1)
         self.assertIn("2/2 PASS", chk_rep)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -1664,18 +1698,24 @@ class TestPlanConformance(unittest.TestCase):
             bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
             m4_lab = M4LabToolset(circuit=bridge.circuit)
             be_fwd2 = _FormatSelectingBackend(bare_assert_suite)
-            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False)
-            v_ok = pnv.verify_node(
+            m3c_fwd2 = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False, m3c_author=m3c_fwd2)
+            m3a_dummy = M3ATwoPassOntologyPyramid(be_fwd2, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            m3b_dummy = M3BTodoDepthPyramid(code_generator_hook=lambda **kw: good_code)
+            v_ok = pnv.verify_and_repair_node(
                 pub_node,
                 good_code,
                 "",
                 None,
-                m4_lab_toolset=m4_lab,
-                bridge=bridge,
-                task_spec=spec,
                 backend=be_fwd2,
+                bridge=bridge,
+                m3a_engine=m3a_dummy,
+                m3b_engine=m3b_dummy,
+                m4_lab_toolset=m4_lab,
+                task_spec=spec,
             )
             self.assertTrue(v_ok.passed, v_ok.report)
+            self.assertEqual(v_ok.m4_llm_calls, 0)
             self.assertEqual(len(be_fwd2.generate_calls), 1)
             self.assertIn("1/1 PASS", v_ok.report)
 
@@ -2311,7 +2351,7 @@ class TestPlanConformance(unittest.TestCase):
         self.assertIn("def test_first_ok():", salvaged_defs)
         self.assertNotIn("def test_cut_off():", salvaged_defs)
 
-        # (c) synthesize_behavioral_tests + verify_node executes salvaged suite instead of STRUCTURAL_ONLY_PASS
+        # (c) M3C authors and salvages truncated suite (1 generate call); M4 executes with 0 LLM calls
         class _TruncatedSuiteBackend(_ConformanceFakeBackend):
             def __init__(self, text: str) -> None:
                 super().__init__()
@@ -2342,11 +2382,14 @@ class TestPlanConformance(unittest.TestCase):
             "    {'fn': 'double_pos', 'args': ['unterminated_str\n"
         )
         be_trunc = _TruncatedSuiteBackend(raw_truncated_llm)
-        gv = GeneralLabVerifier(timeout_s=10.0)
-        syn = gv.synthesize_behavioral_tests("Double positive int; raise ValueError on negative.", fn_node, backend=be_trunc)
-        self.assertIn("IO_CASES", syn)
+        m3c_trunc = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art_trunc = m3c_trunc.author_tests_for_node(
+            "Double positive int; raise ValueError on negative.", fn_node, backend=be_trunc
+        )
+        self.assertIn("IO_CASES", art_trunc.test_code)
         self.assertEqual(be_trunc.generate_calls, 1)
 
+        gv = GeneralLabVerifier(timeout_s=10.0)
         buggy_code = "def double_pos(n: int) -> int:\n    return n * 3\n"
         fixed_code = (
             "def double_pos(n: int) -> int:\n"
@@ -2354,14 +2397,19 @@ class TestPlanConformance(unittest.TestCase):
             "        raise ValueError('negative')\n"
             "    return n * 2\n"
         )
-        res_buggy = gv.verify_node(fn_node, buggy_code, task_spec="Double positive int; raise ValueError on negative.", backend=be_trunc)
+        res_buggy = gv.verify_node(
+            fn_node, buggy_code, backend=be_trunc, test_code_override=art_trunc.test_code, test_source="m3c"
+        )
         self.assertFalse(res_buggy.passed)
         self.assertEqual(res_buggy.stage_reached, "behavioral_suite")
 
-        res_fixed = gv.verify_node(fn_node, fixed_code, task_spec="Double positive int; raise ValueError on negative.", backend=be_trunc)
+        res_fixed = gv.verify_node(
+            fn_node, fixed_code, backend=be_trunc, test_code_override=art_trunc.test_code, test_source="m3c"
+        )
         self.assertTrue(res_fixed.passed, res_fixed.report)
         self.assertEqual(res_fixed.stage_reached, "behavioral_suite")
         self.assertEqual(res_fixed.passed_tests, 2)
+        self.assertEqual(be_trunc.generate_calls, 1)
 
     def test_21_io_cases_callable_exc_instance_dedup_and_json_safety(self) -> None:
         """Turn 6 Fix 1: callable `fn`, exception instance/class `expected_exc`, deduplication, and `default=str` JSON safety."""
@@ -2401,19 +2449,24 @@ class TestPlanConformance(unittest.TestCase):
             "]\n"
             "```\n"
         )
+        from Research.pyramid_graph_model import m3c_test_author_pyramid as m3c_mod
+
         gv = GeneralLabVerifier(timeout_s=10.0)
-        sys_prompt, _ = gv._build_synthesis_prompt("Double positive int", fn_node, [])
-        self.assertIn("NEVER pass function objects or exception instances", sys_prompt)
-        self.assertIn("NEVER duplicate identical entries", sys_prompt)
+        self.assertIn("string 'fn'", m3c_mod._EMIT_SYSTEM)
+        self.assertIn("string 'expected_exc'", m3c_mod._EMIT_SYSTEM)
 
         be = _StaticSuiteBackend(raw_suite)
+        m3c = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art = m3c.author_tests_for_node("Double positive int", fn_node, backend=be)
         fixed_code = (
             "def double_pos(n: int) -> int:\n"
             "    if n < 0:\n"
             "        raise ValueError('negative')\n"
             "    return n * 2\n"
         )
-        res_ok = gv.verify_node(fn_node, fixed_code, task_spec="Double positive int", backend=be)
+        res_ok = gv.verify_node(
+            fn_node, fixed_code, backend=be, test_code_override=art.test_code, test_source="m3c"
+        )
         self.assertTrue(res_ok.passed, res_ok.report)
         self.assertEqual(res_ok.stage_reached, "behavioral_suite")
         # 5 raw entries -> 2 duplicates collapsed -> 3 unique cases
@@ -2422,7 +2475,9 @@ class TestPlanConformance(unittest.TestCase):
 
         # Buggy implementation that fails to raise ValueError must report ExpectedExceptionMissing cleanly (no JSON crash)
         buggy_code = "def double_pos(n: int) -> int:\n    return n * 2\n"
-        res_bad = gv.verify_node(fn_node, buggy_code, task_spec="Double positive int", backend=be)
+        res_bad = gv.verify_node(
+            fn_node, buggy_code, backend=be, test_code_override=art.test_code, test_source="m3c"
+        )
         self.assertFalse(res_bad.passed)
         self.assertEqual(res_bad.stage_reached, "behavioral_suite")
         self.assertEqual(res_bad.passed_tests, 1)
