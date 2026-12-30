@@ -112,28 +112,24 @@ def slice_half_lapped_sections(text: str, section_size: int = 480, overlap_ratio
 
 
 def unified_up_instruction(module_identity: str = "", stage_label: str = "") -> str:
-    """Return lexical-pure Unified UP instruction preserving super_node/sub_node/co-node terms."""
-    id_line = f"Module Identity: {module_identity}\n" if module_identity else ""
-    stage_note = f"Stage: {stage_label}. " if stage_label else ""
+    """Return lexical-pure plain-English UP instruction without raw internal jargon."""
+    del module_identity, stage_label
     instr = (
-        f"{id_line}{stage_note}"
-        "Abstract the provided sub_node and co-node sections into one dense enclosing super_node "
-        "latent representation. Preserve exact rules, cross-section couplings, constants, operators, "
-        "exceptions, and signatures directly without narrative filler."
+        "Combine the smaller parts and related sections below into one clear summary of the whole. "
+        "Keep every exact rule, name, number, operator, error condition, and function signature intact "
+        "without extra commentary."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_up_instruction")
     return instr
 
 
 def unified_down_instruction(module_identity: str = "", stage_label: str = "") -> str:
-    """Return lexical-pure Unified DOWN instruction preserving enclosing super_node context."""
-    id_line = f"Module Identity: {module_identity}\n" if module_identity else ""
-    stage_note = f"Stage: {stage_label}. " if stage_label else ""
+    """Return lexical-pure plain-English DOWN instruction without raw internal jargon."""
+    del module_identity, stage_label
     instr = (
-        f"{id_line}{stage_note}"
-        "Update the target sub_node latent state using broader context from the enclosing super_node "
-        "and aligned co-node neighbors. Preserve all verified rules, constants, operators, exceptions, "
-        "and signatures in the target sub_node while pulling in relevant constraints."
+        "Update your notes for this specific part using the bigger-picture summary and the notes from "
+        "related parts. Keep every verified rule, name, number, operator, error condition, and function "
+        "signature in this part, and bring in any constraints from the whole that affect it."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_down_instruction")
     return instr
@@ -146,16 +142,55 @@ def format_templated_leaf_section(
     module_identity: str,
     prior_rcg_summary: str = "",
 ) -> str:
-    """Wrap a split section in the invariant Module Identity + Unified UP leaf template form."""
+    """Wrap a split section in plain-English section framing with optional prior notes."""
     rcg_ee.assert_lexical_purity(section_text, context_label=f"leaf_section[{section_idx}]")
     rcg_ee.assert_lexical_purity(module_identity, context_label="module_identity")
-    prior_blk = f"PRIOR RCG & GLOSSARY CONTEXT:\n{prior_rcg_summary.strip()}\n\n" if prior_rcg_summary.strip() else ""
+    prior_s = prior_rcg_summary.strip()
+    if prior_s and not prior_s.startswith("Prior Notes & Definitions:"):
+        prior_blk = f"Prior Notes & Definitions:\n{prior_s}\n\n"
+    elif prior_s:
+        prior_blk = f"{prior_s}\n\n"
+    else:
+        prior_blk = ""
     return (
-        f"Module Identity: {module_identity or 'trinity.service'}\n"
-        f"Leaf Slot: sub_node {section_idx + 1} of {total_sections}\n"
-        "Unified UP Projection Objective: Extract exact rules, constants, operators, exceptions, and signatures.\n"
-        f"{prior_blk}--- SECTION CONTENT ---\n{section_text}"
+        f"Section {section_idx + 1} of {total_sections}\n"
+        "Goal: Capture every exact rule, constant, operator, error condition, and function signature in this section.\n"
+        f"{prior_blk}--- Section Text ---\n{section_text}"
     )
+
+
+def _merge_front_door_prior(
+    prior_rcg_summary: str,
+    prior_latent_ids: Sequence[str],
+    front_door_scan: Dict[str, Any],
+) -> Tuple[str, List[str]]:
+    """Merge front-door scanner prior notes and latent IDs without duplicate lines or headers."""
+    prior_s = str(prior_rcg_summary or "").strip()
+    block = str(front_door_scan.get("prior_notes_block", "") or "").strip()
+    if block and prior_s:
+        header = "Prior Notes & Definitions:"
+        block_lines = [ln.strip() for ln in block.splitlines() if ln.strip() and ln.strip() != header]
+        existing_lines = {ln.strip() for ln in prior_s.splitlines() if ln.strip()}
+        new_lines = [ln for ln in block_lines if ln not in existing_lines]
+        if not new_lines:
+            merged_summary = prior_s
+        elif prior_s.startswith(header):
+            merged_summary = prior_s + "\n" + "\n".join(new_lines)
+        else:
+            merged_summary = f"{header}\n" + "\n".join(new_lines) + f"\n{prior_s}"
+    elif block:
+        merged_summary = block
+    else:
+        merged_summary = prior_s
+
+    merged_lids: List[str] = []
+    seen_lids: Set[str] = set()
+    for lid in (*prior_latent_ids, *(front_door_scan.get("latent_ids") or ())):
+        lid_s = str(lid)
+        if lid_s and lid_s not in seen_lids:
+            seen_lids.add(lid_s)
+            merged_lids.append(lid_s)
+    return merged_summary, merged_lids
 
 
 def _extract_tech_tokens(text: str) -> Set[str]:
@@ -434,12 +469,27 @@ class LosslessMultiBasisPyramid:
         prior_latent_ids: Sequence[str] = (),
         evidence_sections: Optional[Sequence[str]] = None,
         relevance_scorer: Optional[Callable[[str, str, Any, Any], float]] = None,
+        bridge: Any = None,
+        exclude_node_ids: Sequence[str] = (),
     ) -> LosslessPyramidResult:
         """Execute multi-basis 48-layer KV Pyramid forward + downward pass."""
         t0 = time.perf_counter()
+        eff_prior_summary = prior_rcg_summary
+        eff_prior_latent_ids = list(prior_latent_ids)
+        if bridge is not None and hasattr(bridge, "attach_core_front_door_context"):
+            fd_scan = bridge.attach_core_front_door_context(
+                text,
+                backend=backend,
+                exclude_node_ids=exclude_node_ids,
+            )
+            eff_prior_summary, eff_prior_latent_ids = _merge_front_door_prior(
+                eff_prior_summary,
+                eff_prior_latent_ids,
+                fd_scan,
+            )
         sections = slice_half_lapped_sections(text, self.section_size, self.overlap_ratio)
         templated = [
-            format_templated_leaf_section(sec, i, len(sections), self.module_identity, prior_rcg_summary)
+            format_templated_leaf_section(sec, i, len(sections), self.module_identity, eff_prior_summary)
             for i, sec in enumerate(sections)
         ]
         counts: Dict[str, int] = {
@@ -465,9 +515,9 @@ class LosslessMultiBasisPyramid:
             l0_handles = self._chunked_mix_batch(backend, proj_ops)
             counts["local_up"] += len(l0_handles)
 
-        if prior_latent_ids:
+        if eff_prior_latent_ids:
             live_map = getattr(backend, "local_handles", {}) or {}
-            prior_handles = [live_map[lid] for lid in prior_latent_ids if lid in live_map]
+            prior_handles = [live_map[lid] for lid in eff_prior_latent_ids if lid in live_map]
             if prior_handles:
                 down_instr = unified_down_instruction(self.module_identity, "prior_rcg_attach")
                 l0_handles = self._chunked_mix_batch(backend, [
@@ -499,7 +549,7 @@ class LosslessMultiBasisPyramid:
         ev_secs = list(evidence_sections) if evidence_sections is not None else sections
         if evidence_sections is not None:
             ev_tmpl = [
-                format_templated_leaf_section(sec, j, len(ev_secs), f"{self.module_identity}.evidence", prior_rcg_summary)
+                format_templated_leaf_section(sec, j, len(ev_secs), f"{self.module_identity}.evidence", eff_prior_summary)
                 for j, sec in enumerate(ev_secs)
             ]
             ev_handles = self._chunked_encode_batch(
@@ -633,15 +683,54 @@ class LosslessTrinity:
         prior_rcg_summary: str = "",
         prior_latent_ids: Sequence[str] = (),
         evidence_sections: Optional[Sequence[str]] = None,
+        bridge: Any = None,
+        exclude_node_ids: Sequence[str] = (),
     ) -> Dict[str, Any]:
         """Run State, Context, and Service Cores and return 48-layer apex + leaf handles."""
-        st_res = self.state.forward(state_text, backend, prior_rcg_summary=prior_rcg_summary)
-        ctx_res = self.context.forward(context_text, backend, prior_rcg_summary=prior_rcg_summary)
+        front_door_scans: Dict[str, Dict[str, Any]] = {}
+        eff_summaries: Dict[str, str] = {
+            "state": prior_rcg_summary,
+            "context": prior_rcg_summary,
+            "service": prior_rcg_summary,
+        }
+        eff_latents: Dict[str, List[str]] = {
+            "state": list(prior_latent_ids),
+            "context": list(prior_latent_ids),
+            "service": list(prior_latent_ids),
+        }
+        if bridge is not None and hasattr(bridge, "attach_core_front_door_context"):
+            for core_name, core_text in (("state", state_text), ("context", context_text), ("service", service_text)):
+                fd_scan = bridge.attach_core_front_door_context(
+                    core_text,
+                    backend=backend,
+                    exclude_node_ids=exclude_node_ids,
+                )
+                front_door_scans[core_name] = fd_scan
+                merged_summary, merged_lids = _merge_front_door_prior(
+                    prior_rcg_summary,
+                    prior_latent_ids,
+                    fd_scan,
+                )
+                eff_summaries[core_name] = merged_summary
+                eff_latents[core_name] = merged_lids
+
+        st_res = self.state.forward(
+            state_text,
+            backend,
+            prior_rcg_summary=eff_summaries["state"],
+            prior_latent_ids=eff_latents["state"],
+        )
+        ctx_res = self.context.forward(
+            context_text,
+            backend,
+            prior_rcg_summary=eff_summaries["context"],
+            prior_latent_ids=eff_latents["context"],
+        )
         svc_res = self.service.forward(
             service_text,
             backend,
-            prior_rcg_summary=prior_rcg_summary,
-            prior_latent_ids=prior_latent_ids,
+            prior_rcg_summary=eff_summaries["service"],
+            prior_latent_ids=eff_latents["service"],
             evidence_sections=evidence_sections,
         )
         return {
@@ -649,6 +738,7 @@ class LosslessTrinity:
             "apex_handle": svc_res.apex_handle,
             "leaf_handles": svc_res.leaf_handles,
             "core_results": {"state": st_res, "context": ctx_res, "service": svc_res},
+            "front_door_scans": front_door_scans,
         }
 
 
@@ -950,15 +1040,14 @@ class M1InputAnalysisModule:
                 registered_glossary_terms.append(bridge.register_glossary_term(term, defn, backend=None))
 
         scan = bridge.scan_input_glossary_and_rcg_matches(task_spec, backend=backend)
-        glossary_note = "; ".join(f"{m['term']}: {m['definition']}" for m in scan["glossary_matches"])
-        combined_prior = "\n".join(x for x in (prior_rcg_summary, glossary_note) if x)
         trinity_out = self.trinity.step(
             task_spec,
             backend,
             state_text=f"M1 state: matched_nodes={len(scan['matched_node_ids'])} concepts={len(concept_nodes)}",
             context_text=f"M1 glossary_hits={len(scan['glossary_matches'])} rcg_refs={len(scan['rcg_refs'])}",
-            prior_rcg_summary=combined_prior,
+            prior_rcg_summary=prior_rcg_summary,
             prior_latent_ids=scan["latent_ids"],
+            bridge=bridge,
         )
 
         spec_grounded = bool(overview["requirements"]) or bool(overview["entrypoints"]) or _has_spec_grounding(task_spec)
@@ -1240,6 +1329,7 @@ class M2OperationsCoordinatingModule:
         logistics_bus: Any = None,
         turns_elapsed: int = 0,
         escalation_reason: str = "",
+        bridge: Any = None,
     ) -> Dict[str, Any]:
         """Triage M1 output, selectively wake Global-Up/Down liaisons, and emit ETA-safe work orders."""
         self.update_hidden_eta(base_build_eta, base_debug_eta)
@@ -1291,11 +1381,11 @@ class M2OperationsCoordinatingModule:
                 plain_summary, _ = strip_eta_from_text(
                     f"Builder work order for '{triage['title']}' covering {len(concept_handles)} concepts."
                 )
-                brief = (
-                    f"Work order for code_builder: {triage['title']}; "
-                    f"sections={len(svc_res.sections)}; apex={svc_res.apex_handle.latent_id}; "
-                    f"handles={','.join(rcg_handles[:6])}"
+                raw_brief, _ = strip_eta_from_text(
+                    f"Implementation brief for {triage['title']}: "
+                    f"cover {len(svc_res.sections)} specification sections and {len(concept_handles)} defined components."
                 )
+                brief = raw_brief
             elif name == "lab_liaison":
                 work_order = {
                     "target": MODULE_M4,
@@ -1309,8 +1399,8 @@ class M2OperationsCoordinatingModule:
                     f"(mean certainty {triage['mean_composite_u']:.2f})."
                 )
                 brief = (
-                    f"Work order for laboratory: {triage['title']}; "
-                    f"mean_u={triage['mean_composite_u']}; apex={svc_res.apex_handle.latent_id}"
+                    f"Verification brief for {triage['title']}: "
+                    f"check implementation against specification tests (confidence score {triage['mean_composite_u']:.2f})."
                 )
             else:
                 work_order = {
@@ -1327,13 +1417,21 @@ class M2OperationsCoordinatingModule:
                     + (f" (escalated: {escalation_reason})" if escalation_reason else ".")
                 )
                 brief = (
-                    f"Work order for final_delivery: {triage['title']}; "
-                    f"overrun={overrun}; apex={svc_res.apex_handle.latent_id}"
+                    f"Delivery brief for {triage['title']}: "
+                    + (
+                        f"escalated after turn limit ({escalation_reason})."
+                        if overrun and escalation_reason
+                        else (
+                            "escalated after turn limit; summarize verified progress."
+                            if overrun
+                            else "assemble final verified delivery package."
+                        )
+                    )
                 )
 
             rcg_ee.assert_lexical_purity(brief, context_label=f"M2.{name}.brief")
             pyr = self.liaisons[name]
-            l_res = pyr.forward(brief, backend)
+            l_res = pyr.forward(brief, backend, bridge=bridge)
             dispatched[name] = {
                 "liaison": name,
                 "woken": True,

@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any, Dict
@@ -25,9 +26,12 @@ import latent_engine_lossless as lel  # noqa: E402
 import rcg_epistemic_engine as rcg_ee  # noqa: E402
 from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # noqa: E402
     LosslessMultiBasisPyramid,
+    LosslessTrinity,
     M1InputAnalysisModule,
     M2OperationsCoordinatingModule,
     slice_half_lapped_sections,
+    unified_down_instruction,
+    unified_up_instruction,
 )
 from Research.pyramid_graph_model.two_rcg_bridge import (  # noqa: E402
     PlanPlanNodeSpec,
@@ -75,8 +79,9 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
         self.assertEqual(res.apex_handle.latent_id, res.global_up_layers[-1][0].latent_id)
 
         for idx, tmpl in enumerate(res.templated_sections):
-            self.assertIn("Module Identity: unit_test.service", tmpl)
-            self.assertIn("Unified UP Projection Objective", tmpl)
+            self.assertIn(f"Section {idx + 1} of 5", tmpl)
+            self.assertIn("Goal: Capture every exact rule, constant, operator, error condition, and function signature in this section.", tmpl)
+            self.assertIn("--- Section Text ---", tmpl)
             rcg_ee.assert_lexical_purity(tmpl, context_label=f"tmpl[{idx}]")
             self.assertEqual(res.section_handles[idx].source_text, tmpl)
 
@@ -249,6 +254,75 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
             serialized = str(m2_out)
             self.assertNotIn("eta_build", serialized)
             self.assertNotIn("eta_debug", serialized)
+
+    def test_universal_front_door_scanner_across_trinity_cores(self) -> None:
+        backend = lel.MockLosslessLatentBackend()
+        with tempfile.TemporaryDirectory() as tmp:
+            bridge = TwoRCGBridge(archive_root=Path(tmp) / "arch", vault_dir=Path(tmp) / "vault")
+            bridge.register_glossary_term(
+                "BoundGuard",
+                "Reject negative indices with IndexError before slicing.",
+                backend=backend,
+            )
+            node_spec = PlanPlanNodeSpec(
+                node_id="slice_guard",
+                name="slice_guard",
+                level=1,
+                designation="code (function)",
+                definition="Validate inclusive bounds via BoundGuard.",
+                contract_signature="def slice_guard(lo: int, hi: int) -> tuple[int, int]:",
+                verified_rung0=True,
+                certainty_u=0.95,
+            )
+            bridge.translate_node_to_rcg2(node_spec, backend)
+
+            t0 = time.perf_counter()
+            fd = bridge.attach_core_front_door_context(
+                "Apply @rcg/slice_guard with BoundGuard checks.",
+                backend=backend,
+            )
+            scan_ms = (time.perf_counter() - t0) * 1000.0
+            self.assertLess(scan_ms, 10.0)
+            self.assertIn("Prior Notes & Definitions:", fd["prior_notes_block"])
+            self.assertIn("- Definition of BoundGuard:", fd["prior_notes_block"])
+            self.assertIn("- Prior note (slice_guard):", fd["prior_notes_block"])
+            self.assertIn("slice_guard", fd["matched_node_ids"])
+            self.assertIn("@rcg/slice_guard", fd["matched_rcg_refs"])
+            rcg_ee.assert_lexical_purity(fd["prior_notes_block"], context_label="front_door_block")
+
+            # Verify exclude_node_ids filters excluded nodes
+            fd_excl = bridge.attach_core_front_door_context(
+                "Apply @rcg/slice_guard with BoundGuard checks.",
+                backend=backend,
+                exclude_node_ids=("slice_guard",),
+            )
+            self.assertNotIn("slice_guard", fd_excl["matched_node_ids"])
+
+            # Verify LosslessTrinity.step wires front-door scanner across State, Context, and Service Cores
+            trinity = LosslessTrinity("front_door_unit", section_size=240, local_depth=0, recurrent_steps=2)
+            t1 = time.perf_counter()
+            step_out = trinity.step(
+                "Service checks @rcg/slice_guard using BoundGuard.",
+                backend,
+                state_text="State references BoundGuard.",
+                context_text="Context links @rcg/slice_guard.",
+                bridge=bridge,
+            )
+            step_fd_ms = (time.perf_counter() - t1) * 1000.0
+            self.assertLess(step_fd_ms, 100.0)
+            self.assertIn("front_door_scans", step_out)
+            for core_name in ("state", "context", "service"):
+                self.assertIn(core_name, step_out["front_door_scans"])
+                tmpl0 = step_out["core_results"][core_name].templated_sections[0]
+                self.assertIn("Prior Notes & Definitions:", tmpl0)
+                rcg_ee.assert_lexical_purity(tmpl0, context_label=f"trinity.{core_name}.tmpl0")
+
+            up_s = unified_up_instruction("front_door_unit", "UP")
+            down_s = unified_down_instruction("front_door_unit", "DOWN")
+            rcg_ee.assert_lexical_purity(up_s, context_label="up_plain")
+            rcg_ee.assert_lexical_purity(down_s, context_label="down_plain")
+            self.assertNotIn("super_node", up_s)
+            self.assertNotIn("sub_node", down_s)
 
     def test_live_colab_48kv_smoke_if_available(self) -> None:
         relay_url = os.environ.get("COLAB_RELAY_URL", "http://127.0.0.1:18771")

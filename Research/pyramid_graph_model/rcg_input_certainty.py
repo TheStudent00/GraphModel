@@ -62,6 +62,20 @@ _LEGACY_CERTAINTY_HEADER_RE = re.compile(
     r"ASSOC=([0-9.]+)\s*\(([^)]+)\)\s*\|\s*AXIOM=([0-9.]+)\s*\(([^)]+)\)\s*\|\s*"
     r"GAIN=([0-9.]+)\s*\|\s*ACTION:\s*([^\]]+)\]\s*(?:\n|$)"
 )
+_PLAIN_ENGLISH_RELIABILITY_LABELS: Tuple[str, ...] = (
+    "Note (overridden by local rule — do not apply here)",
+    "Stale note (upstream rule changed — verify before using)",
+    "Verified failure (fix this bug — do not copy error output)",
+    "Verified test result",
+    "Verified constraint (avoid broken approach)",
+    "Verified specification rule",
+    "Partially verified result",
+    "Contract from related helper",
+    "Unverified note (rough hint only)",
+)
+_PLAIN_ENGLISH_HEADER_RE = re.compile(
+    r"^\[(?:" + "|".join(re.escape(lbl) for lbl in _PLAIN_ENGLISH_RELIABILITY_LABELS) + r")\]\s*(?:\n|$)"
+)
 _STRUCTURAL_EDGES = ("sub_node_of", "co_node_of", "verifies", "calls")
 _IDENT_RE = re.compile(r"\b[a-zA-Z_][a-zA-Z0-9_]{2,}\b")
 _STOP_IDENTS = {
@@ -98,10 +112,14 @@ class MultiAxisInputCertainty:
 
 
 def strip_certainty_header(text: str) -> str:
-    """Remove any leading mechanical `[CERTAINTY | ...]` framing header cleanly."""
+    """Remove any leading mechanical `[CERTAINTY | ...]` or plain-English reliability framing header cleanly."""
     cleaned = str(text or "")
     while True:
-        match = _CERTAINTY_HEADER_RE.match(cleaned) or _LEGACY_CERTAINTY_HEADER_RE.match(cleaned)
+        match = (
+            _CERTAINTY_HEADER_RE.match(cleaned)
+            or _LEGACY_CERTAINTY_HEADER_RE.match(cleaned)
+            or _PLAIN_ENGLISH_HEADER_RE.match(cleaned)
+        )
         if not match:
             break
         cleaned = cleaned[match.end() :]
@@ -541,11 +559,30 @@ def evaluate_multi_axis_input_certainty(
     )
 
 
-def format_certainty_annotated_statement(raw_statement: str, cert: MultiAxisInputCertainty) -> str:
-    """Prepend deterministic 7-axis certainty framing without double-wrapping."""
-    body = strip_certainty_header(raw_statement)
-    rcg_ee.assert_lexical_purity(cert.action_directive, context_label="format_certainty_annotated_statement")
-    header = (
+def plain_english_reliability_label(cert: MultiAxisInputCertainty) -> str:
+    """Map a 7-axis certainty profile to a concise, plain-English reliability label."""
+    if cert.scope_tier == "LOCAL_CONTRACT_OVERRIDDEN":
+        return "Note (overridden by local rule — do not apply here)"
+    if cert.freshness_tier == "STALE_UPSTREAM_CONTRACT_CHANGED":
+        return "Stale note (upstream rule changed — verify before using)"
+    if cert.polarity_tier in ("HARD_VETO_ONLY", "FALSIFYING_COUNTEREXAMPLE_VETO"):
+        return "Verified failure (fix this bug — do not copy error output)"
+    if cert.direct_tier == "PROVEN_OBSERVATION":
+        return "Verified test result"
+    if cert.direct_tier == "SOLVER_REFUTED":
+        return "Verified constraint (avoid broken approach)"
+    if cert.axiom_tier in ("LOCKED_SPEC_AXIOM", "PROVABLE_SOLVER_SOLUTION", "VERIFIED_STDLIB_FACT"):
+        return "Verified specification rule"
+    if cert.direct_tier == "TESTED_PARTIAL":
+        return "Partially verified result"
+    if cert.assoc_tier in ("1-HOP_VERIFIED_PREMISE", "2-HOP_ANCHORED"):
+        return "Contract from related helper"
+    return "Unverified note (rough hint only)"
+
+
+def format_certainty_structured_header(cert: MultiAxisInputCertainty) -> str:
+    """Return the structured 7-axis certainty header string for Python-only telemetry."""
+    return (
         f"[CERTAINTY | DIRECT={cert.direct_u:.2f} ({cert.direct_tier}) | "
         f"ASSOC={cert.assoc_u:.2f} ({cert.assoc_tier}) | "
         f"AXIOM={cert.axiom_u:.2f} ({cert.axiom_tier}) | "
@@ -555,6 +592,14 @@ def format_certainty_annotated_statement(raw_statement: str, cert: MultiAxisInpu
         f"FRESH={cert.freshness_u:.2f} ({cert.freshness_tier}) | "
         f"GAIN={cert.attention_gain:.2f} | ACTION: {cert.action_directive}]"
     )
+
+
+def format_certainty_annotated_statement(raw_statement: str, cert: MultiAxisInputCertainty) -> str:
+    """Prepend a plain-English reliability label without double-wrapping."""
+    body = strip_certainty_header(raw_statement)
+    label = plain_english_reliability_label(cert)
+    rcg_ee.assert_lexical_purity(label, context_label="format_certainty_annotated_statement")
+    header = f"[{label}]"
     return f"{header}\n{body}" if body else header
 
 

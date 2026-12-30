@@ -612,7 +612,7 @@ class TwoRCGBridge:
         if (not vault_hit or not self._is_handle_live(latent_id, backend)) and hasattr(backend, "mix_batch"):
             mixed = backend.mix_batch([{
                 "role": "rcg2_project",
-                "instruction": "Project node contract, signature, and constraints into 48-layer latent state.",
+                "instruction": "Summarize and preserve this component's contract, signature, and constraints in full detail.",
                 "inputs": [latent_id],
                 "anchor_id": latent_id,
                 "max_vecs": 0,
@@ -862,7 +862,7 @@ class TwoRCGBridge:
         self.epistemic.upsert_glossary_term(term, definition, scope_node_id="@rcg/global", source_node_id="@rcg/input_analysis")
         rec: Dict[str, Any] = {"term": term.strip(), "definition": definition.strip(), "latent_id": None}
         if backend is not None:
-            h = backend.encode_batch([{"text": f"Glossary Term {term}: {definition}", "tag": f"glossary.{term}"}], max_vecs=0)[0]
+            h = backend.encode_batch([{"text": f"Definition of {term}: {definition}", "tag": f"glossary.{term}"}], max_vecs=0)[0]
             rec["latent_id"] = str(h.latent_id)
             rec["sig64"] = list(getattr(h, "sig64", []))
         self._glossary_latents[term.strip().lower()] = rec
@@ -917,4 +917,75 @@ class TwoRCGBridge:
             "matched_node_ids": matched_node_ids,
             "latent_ids": latent_ids,
             "latent_gains": latent_gains,
+        }
+
+    def attach_core_front_door_context(
+        self,
+        prompt_text: str,
+        backend: Any = None,
+        top_k: int = 6,
+        exclude_node_ids: Sequence[str] = (),
+    ) -> Dict[str, Any]:
+        """Scan prompt text in <1ms and prepend plain-English prior notes and glossary definitions."""
+        raw_prompt = str(prompt_text or "")
+        excluded = {str(x) for x in (exclude_node_ids or ()) if x}
+        scan = self.scan_input_glossary_and_rcg_matches(raw_prompt, backend=backend, top_k=top_k)
+
+        matched_node_ids: List[str] = []
+        seen_nids: Set[str] = set()
+        for nid in scan.get("matched_node_ids", []):
+            nid_s = str(nid)
+            if nid_s and nid_s not in excluded and nid_s not in seen_nids:
+                seen_nids.add(nid_s)
+                matched_node_ids.append(nid_s)
+
+        cap = max(1, int(top_k))
+        for ref in scan.get("rcg_refs", []):
+            ref_s = str(ref)
+            for nid, hdr in self.vault.headers.items():
+                nid_s = str(nid)
+                if getattr(hdr, "falsified", False) or nid_s in excluded or nid_s in seen_nids:
+                    continue
+                if ref_s == nid_s or ref_s.endswith("/" + nid_s) or nid_s.endswith(ref_s) or ref_s in nid_s:
+                    if len(matched_node_ids) < cap:
+                        seen_nids.add(nid_s)
+                        matched_node_ids.append(nid_s)
+
+        lines: List[str] = []
+        for g in scan.get("glossary_matches", []):
+            t = str(g.get("term", "")).strip()
+            d = str(g.get("definition", "")).strip()
+            if t and d:
+                lines.append(f"- Definition of {t}: {d}")
+
+        for nid in matched_node_ids:
+            hdr = self.vault.headers.get(nid)
+            summary = str(getattr(hdr, "anchor_summary", "") or "").strip() if hdr is not None else ""
+            if summary:
+                lines.append(f"- Prior note ({nid}): {summary}")
+
+        if not lines:
+            prior_notes_block = ""
+            enriched_text = raw_prompt
+        else:
+            prior_notes_block = "Prior Notes & Definitions:\n" + "\n".join(lines)
+            try:
+                rcg_ee.assert_lexical_purity(prior_notes_block, context_label="attach_core_front_door_context")
+            except ValueError:
+                prior_notes_block = rcg_ee._sanitize_for_rcg(prior_notes_block)
+            if raw_prompt.lstrip().startswith("Prior Notes & Definitions:"):
+                enriched_text = raw_prompt
+            elif raw_prompt:
+                enriched_text = f"{prior_notes_block}\n\n{raw_prompt}"
+            else:
+                enriched_text = prior_notes_block
+
+        return {
+            "enriched_text": enriched_text,
+            "prior_notes_block": prior_notes_block,
+            "matched_glossary": list(scan.get("glossary_matches", [])),
+            "matched_rcg_refs": list(scan.get("rcg_refs", [])),
+            "matched_node_ids": matched_node_ids,
+            "latent_ids": list(scan.get("latent_ids", [])),
+            "latent_gains": dict(scan.get("latent_gains", {})),
         }

@@ -152,7 +152,8 @@ class RCGInputCertaintyTests(unittest.TestCase):
         ann1, cert1 = infer_and_annotate_context_item(raw, focal_node_id="node::clamp")
         ann2, cert2 = infer_and_annotate_context_item(ann1, focal_node_id="node::clamp")
         self.assertEqual(ann1, ann2)
-        self.assertEqual(ann1.count("[CERTAINTY |"), 1)
+        self.assertEqual(ann1.count("[Verified failure (fix this bug — do not copy error output)]"), 1)
+        self.assertNotIn("[CERTAINTY |", ann1)
         self.assertEqual(strip_certainty_header(ann1), raw)
         self.assertEqual(cert1.direct_tier, "PROVEN_OBSERVATION")
         self.assertEqual(cert2.direct_u, cert1.direct_u)
@@ -191,7 +192,9 @@ class RCGInputCertaintyTests(unittest.TestCase):
             bridge.translate_node_to_rcg2(spec, backend)
 
             ann, cert = bridge.annotate_rcg_statement("M3ADiagnosis: guess x >= 0", "node::is_valid")
-            self.assertIn("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)", ann)
+            self.assertIn("[Unverified note (rough hint only)]", ann)
+            self.assertEqual(cert.direct_tier, "UNVERIFIED_HYPOTHESIS")
+            self.assertAlmostEqual(cert.direct_u, 0.30)
             self.assertLessEqual(cert.attention_gain, 0.48)
 
             ctx = bridge.build_active_rcg2_context(["node::is_valid"], backend)
@@ -228,9 +231,9 @@ class RCGInputCertaintyTests(unittest.TestCase):
                 one_hop_conode_stubs=["def helper(x: int) -> int: ..."],
                 failure_witnesses=["in_range(5, 0, 5) returned False, expected True"],
             )
-            self.assertTrue(any("DIRECT=1.00 (PROVEN_OBSERVATION)" in s and "FailureWitness" in s for s in sections))
-            self.assertTrue(any("AXIOM=1.00 (LOCKED_SPEC_AXIOM)" in s for s in sections))
-            self.assertTrue(any("ASSOC=0.85 (1-HOP_VERIFIED_PREMISE)" in s or "1-HOP_VERIFIED_PREMISE" in s for s in sections))
+            self.assertTrue(any("[Verified failure (fix this bug — do not copy error output)]" in s and "FailureWitness" in s for s in sections))
+            self.assertTrue(any("[Verified specification rule]" in s for s in sections))
+            self.assertTrue(any("[Contract from related helper]" in s for s in sections))
 
             # Verify synthesize_node respects strip_certainty_header for spec_ctx_items
             syn = m3b.synthesize_node(
@@ -265,9 +268,9 @@ class RCGInputCertaintyTests(unittest.TestCase):
             )
             self.assertTrue(observed_evidence)
             first_ev = observed_evidence[0]
-            self.assertIn("DIRECT=1.00 (PROVEN_OBSERVATION)", first_ev[0])
+            self.assertIn("[Verified failure (fix this bug — do not copy error output)]", first_ev[0])
             self.assertIn("ConcreteLabAssertionFailure", first_ev[0])
-            self.assertIn("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)", first_ev[-1])
+            self.assertIn("[Unverified note (rough hint only)]", first_ev[-1])
             self.assertIn("M3ADiagnosis", first_ev[-1])
             self.assertIn("lo <= val <= hi", res.repaired_code)
 
@@ -351,12 +354,12 @@ class RCGInputCertaintyTests(unittest.TestCase):
             self.assertTrue(out.passed)
             self.assertTrue(captured_ev)
             ev = captured_ev[0]
-            # ConcreteLabAssertionFailure must carry DIRECT=1.00 and precede M3ADiagnosis DIRECT=0.30
-            self.assertIn("DIRECT=1.00 (PROVEN_OBSERVATION)", ev[0])
+            # ConcreteLabAssertionFailure must carry Verified failure label and precede M3ADiagnosis Unverified note
+            self.assertIn("[Verified failure (fix this bug — do not copy error output)]", ev[0])
             self.assertIn("ConcreteLabAssertionFailure", ev[0])
             diag_items = [s for s in ev if "M3ADiagnosis" in s]
             self.assertTrue(diag_items)
-            self.assertTrue(all("DIRECT=0.30 (UNVERIFIED_HYPOTHESIS)" in s for s in diag_items))
+            self.assertTrue(all("[Unverified note (rough hint only)]" in s for s in diag_items))
             # LabMismatch NegativeConstraint should NOT contain M3ADiagnosis text
             lab_ncs = [s for s in ev if "NegativeConstraint: LabMismatch:" in s]
             self.assertTrue(lab_ncs)
@@ -380,7 +383,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
         self.assertEqual(cert.scope_tier, "LOCAL_CONTRACT_OVERRIDDEN")
         self.assertLessEqual(cert.composite_u, 0.22)
         self.assertLessEqual(cert.attention_gain, 0.32)
-        self.assertIn("SCOPE=0.12 (LOCAL_CONTRACT_OVERRIDDEN)", ann)
+        self.assertIn("[Note (overridden by local rule — do not apply here)]", ann)
 
     def test_09_coverage_completeness_collapsed_vs_consistent_sparse(self) -> None:
         c_hi, t_hi = compute_coverage_completeness_axis(
@@ -423,7 +426,7 @@ class RCGInputCertaintyTests(unittest.TestCase):
         )
         self.assertEqual(cert.polarity_tier, "HARD_VETO_ONLY")
         self.assertIn("do not copy error tokens", cert.action_directive.lower())
-        self.assertIn("POLARITY=-1.00 (HARD_VETO_ONLY)", ann)
+        self.assertIn("[Verified failure (fix this bug — do not copy error output)]", ann)
 
     def test_11_temporal_freshness_git_commit_and_stale_conode(self) -> None:
         circ = ActiveRCGCircuit()
