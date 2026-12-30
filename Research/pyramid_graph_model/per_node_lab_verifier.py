@@ -449,6 +449,47 @@ def synthesize_spec_driven_leaf_check(
     if not node_name:
         return None
     is_exc_node = getattr(node, "kind", "") == "exception" or node_name.endswith(("Error", "Exception"))
+    sig_str = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or "").strip()
+    inputs_list = getattr(node, "inputs", None)
+    declared_min_pos: Optional[int] = None
+    declared_max_pos: Optional[int] = None
+    sig_has_varargs = False
+    if sig_str and not is_exc_node:
+        cand_sig = sig_str
+        if not cand_sig.startswith(("def ", "async def ")):
+            cand_sig = f"def {node_name}{cand_sig if cand_sig.startswith('(') else f'({cand_sig})'}:"
+        if not cand_sig.rstrip().endswith(":"):
+            cand_sig = cand_sig.rstrip() + ":"
+        try:
+            sig_ast = ast.parse(f"{cand_sig}\n    pass")
+            fn_def = next(
+                (n for n in sig_ast.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))),
+                None,
+            )
+            if fn_def is not None:
+                if fn_def.args.vararg is not None or fn_def.args.kwarg is not None:
+                    sig_has_varargs = True
+                else:
+                    pos_count = len(fn_def.args.posonlyargs) + len(fn_def.args.args)
+                    declared_max_pos = pos_count
+                    declared_min_pos = max(0, pos_count - len(fn_def.args.defaults))
+        except SyntaxError:
+            pass
+    if (
+        declared_max_pos is None
+        and not sig_has_varargs
+        and not is_exc_node
+        and isinstance(inputs_list, (list, tuple))
+        and len(inputs_list) > 0
+    ):
+        has_var = any(
+            (isinstance(x, dict) and str(x.get("name", "")).startswith("*"))
+            or (isinstance(x, str) and x.strip().startswith("*"))
+            for x in inputs_list
+        )
+        if not has_var:
+            declared_min_pos = len(inputs_list)
+            declared_max_pos = len(inputs_list)
 
     def _exec_probe(probe_script: str, job_name: str) -> Tuple[bool, str]:
         if run_probe_fn is not None:
@@ -476,13 +517,43 @@ def synthesize_spec_driven_leaf_check(
         return False, f"Leaf probe produced no JSON: {buf.getvalue()[-300:]}"
 
     def _check(eval_code: str, _isolated_code: Optional[str] = None) -> Tuple[bool, str]:
-        cfg = {"symbol": node_name, "is_exc": is_exc_node}
-        probe_script = f"""import ast, json
+        cfg = {
+            "symbol": node_name,
+            "is_exc": is_exc_node,
+            "declared_min_pos": declared_min_pos,
+            "declared_max_pos": declared_max_pos,
+            "sig_has_varargs": sig_has_varargs,
+        }
+        probe_script = f"""import ast, inspect, json
 CODE = json.loads({json.dumps(json.dumps(eval_code))})
 CFG = json.loads({json.dumps(json.dumps(cfg))})
 SYM = CFG["symbol"]
+
+def _is_stub_stmt(stmt):
+    if isinstance(stmt, ast.Pass):
+        return True
+    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+        val = stmt.value.value
+        if isinstance(val, str) or val is Ellipsis:
+            return True
+    if isinstance(stmt, ast.Return):
+        if stmt.value is None:
+            return True
+        if isinstance(stmt.value, ast.Constant) and stmt.value.value is None:
+            return True
+        if isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Name):
+            if stmt.value.func.id.startswith("placeholder_"):
+                return True
+    if isinstance(stmt, ast.Raise):
+        exc = stmt.exc
+        if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
+            return True
+        if isinstance(exc, ast.Call) and isinstance(exc.func, ast.Name) and exc.func.id == "NotImplementedError":
+            return True
+    return False
+
 try:
-    ast.parse(CODE)
+    tree = ast.parse(CODE)
     ns = {{}}
     exec(compile(CODE, "<leaf_probe>", "exec"), ns)
     if SYM not in ns:
@@ -491,10 +562,44 @@ try:
         obj = ns[SYM]
         if CFG["is_exc"]:
             ok = isinstance(obj, type) and issubclass(obj, BaseException)
-            rep = "1/1 PASS" if ok else f"0/1 PASS: {{SYM}} must subclass BaseException"
+            rep = "STRUCTURAL_ONLY_PASS (1/1): exception subclasses BaseException" if ok else f"0/1 PASS: {{SYM}} must subclass BaseException"
+        elif not callable(obj):
+            ok = False
+            rep = f"0/1 PASS: {{SYM}} is not callable"
         else:
-            ok = callable(obj)
-            rep = "1/1 PASS" if ok else f"0/1 PASS: {{SYM}} is not callable"
+            fn_defs = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == SYM]
+            if not fn_defs:
+                fn_defs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == SYM]
+            if fn_defs and all(_is_stub_stmt(s) for s in fn_defs[-1].body):
+                ok = False
+                rep = f"0/1 PASS: {{SYM}} is an unimplemented stub"
+            else:
+                d_min = CFG.get("declared_min_pos")
+                d_max = CFG.get("declared_max_pos")
+                arity_err = ""
+                if not CFG.get("sig_has_varargs") and d_max is not None and not isinstance(obj, type):
+                    try:
+                        sig = inspect.signature(obj)
+                        params = list(sig.parameters.values())
+                        has_vp = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params)
+                        has_vk = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
+                        if not (has_vp or has_vk):
+                            pos_params = [
+                                p for p in params
+                                if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                            ]
+                            c_min = sum(1 for p in pos_params if p.default is inspect.Parameter.empty)
+                            c_max = len(pos_params)
+                            if not (c_min <= d_min and d_max <= c_max):
+                                arity_err = f"arity mismatch: expected {{d_min}}..{{d_max}} positional args, got {{c_min}}..{{c_max}}"
+                    except (TypeError, ValueError):
+                        pass
+                if arity_err:
+                    ok = False
+                    rep = f"0/1 PASS: {{SYM}} {{arity_err}}"
+                else:
+                    ok = True
+                    rep = "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity"
         print("LEAF_PROBE_JSON:" + json.dumps({{"ok": ok, "report": rep}}))
 except Exception as exc:
     print("LEAF_PROBE_JSON:" + json.dumps({{"ok": False, "report": f"{{type(exc).__name__}}: {{exc}}"}}))
@@ -504,52 +609,89 @@ except Exception as exc:
     return _check
 
 
-def _persist_node_state(
+def _build_propose_global_update(
     node: OntologyNodeSpec | PlanPlanNodeSpec,
-    bridge: TwoRCGBridge,
-    backend: Any,
     *,
     certainty_u: float,
     verified: bool,
-    callable_profiles: List[Dict[str, Any]],
-    negative_constraints: List[Dict[str, Any]],
-    diagnoses: List[Dict[str, Any]],
-    verdict_note: str,
-) -> None:
-    sig_str = getattr(node, "signature", "") or getattr(node, "contract_signature", "")
-    summary = getattr(node, "summary", "") or getattr(node, "definition", "")
-    spec = PlanPlanNodeSpec(
-        node_id=node.node_id,
-        name=node.name,
-        level=int(getattr(node, "level", 1)),
-        designation="code (module)" if getattr(node, "in_file", True) else "grouping",
-        status="verified" if verified else "draft",
-        in_file=bool(getattr(node, "in_file", True)),
-        super_node_id=getattr(node, "super_node_id", None),
-        sub_node_ids=list(getattr(node, "sub_node_ids", []) or []),
-        co_node_ids=list(getattr(node, "co_node_ids", []) or []),
-        definition=sanitize_planplan_text(summary or node.name),
-        contract_signature=sig_str,
+    callable_profiles: Sequence[Dict[str, Any]] = (),
+    negative_constraints: Sequence[Dict[str, Any]] = (),
+    diagnoses: Sequence[Dict[str, Any]] = (),
+    failure_witnesses: Sequence[str] = (),
+    verdict_note: str = "",
+    solver_proven: bool = False,
+    winning_solver: str = "",
+    pool_passed: int = 0,
+    pool_total: int = 0,
+    logistics_bus: Any = None,
+) -> Dict[str, Any]:
+    """Build a pure-M4 `PROPOSE_GLOBAL` update packet and optionally emit it via `logistics_bus`."""
+    proposal = ProposeGlobalUpdate(
+        source_module="laboratory",
+        target_aor="rcg_global",
+        node_id=str(getattr(node, "node_id", "") or ""),
+        symbol_name=str(getattr(node, "name", "") or ""),
+        verified=bool(verified),
         certainty_u=float(certainty_u),
-        verified_rung0=bool(verified),
-        callable_profiles=list(callable_profiles),
-        negative_constraints=list(negative_constraints),
-        diagnoses=list(diagnoses),
-        lab_verdicts=[{"verified": bool(verified), "note": sanitize_planplan_text(verdict_note[:240])}],
-    )
-    bridge.translate_node_to_rcg2(spec, backend, force_reencode=True)
-    if node.node_id in bridge.circuit.headers:
-        hdr = bridge.circuit.headers[node.node_id]
-        hdr.certainty = float(certainty_u)
-        hdr.status = "solved" if verified else "falsified"
-        hdr.metadata.update(
-            {
-                "callable_profiles": list(callable_profiles),
-                "negative_constraints": list(negative_constraints),
-                "diagnoses": list(diagnoses),
-                "verified_rung0": bool(verified),
-            }
-        )
+        callable_profiles=[dict(x) for x in callable_profiles],
+        negative_constraints=[dict(x) for x in negative_constraints],
+        diagnoses=[dict(x) for x in diagnoses],
+        failure_witnesses=[str(w) for w in failure_witnesses if str(w)],
+        verdict_note=sanitize_planplan_text(str(verdict_note or "")[:240]),
+        solver_proven=bool(solver_proven),
+        winning_solver=str(winning_solver or ""),
+        pool_passed=int(pool_passed),
+        pool_total=int(pool_total),
+    ).to_dict()
+    if logistics_bus is not None:
+        propose_fn = getattr(logistics_bus, "propose_global", None)
+        if callable(propose_fn):
+            try:
+                propose_fn(proposal)
+            except TypeError:
+                try:
+                    propose_fn(**proposal)
+                except Exception:
+                    pass
+    return proposal
+
+
+def _build_and_emit_lab_message(
+    *,
+    sender: str = "laboratory",
+    receiver: str,
+    msg_type: str,
+    node_id: str,
+    symbol_name: str,
+    passed: bool,
+    certainty_u: float,
+    evidence: str,
+    propose_global_updates: Sequence[Dict[str, Any]] = (),
+    logistics_bus: Any = None,
+) -> Dict[str, Any]:
+    """Build an outbound M4 logistics message and optionally emit via `logistics_bus`."""
+    msg = {
+        "sender": sender,
+        "receiver": receiver,
+        "msg_type": msg_type,
+        "node_id": str(node_id or ""),
+        "symbol_name": str(symbol_name or ""),
+        "passed": bool(passed),
+        "certainty_u": float(certainty_u),
+        "evidence": sanitize_planplan_text(str(evidence or "")[:1200]),
+        "propose_global_updates": [dict(u) for u in propose_global_updates],
+    }
+    if logistics_bus is not None:
+        send_fn = getattr(logistics_bus, "send", None) or getattr(logistics_bus, "route_message", None)
+        if callable(send_fn):
+            try:
+                send_fn(msg)
+            except TypeError:
+                try:
+                    send_fn(sender=sender, receiver=receiver, msg_type=msg_type, payload=msg)
+                except Exception:
+                    pass
+    return msg
 
 
 def _check_composer_ast_delegation(
@@ -667,13 +809,14 @@ class PerNodeLabVerifier:
         node_id: str,
         timeout_s: float,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]],
-        circuit: Any,
+        circuit: Any = None,
     ) -> Any:
         """Dispatch general 5-solver mechanical board synthesis locally or via `leaf_probe_runner`."""
+        del circuit
         if leaf_probe_runner is None:
             return solve_leaf_or_branch_with_mechanical_board(
                 hole_spec,
-                circuit=circuit,
+                circuit=None,
                 node_id=node_id,
                 timeout_s=timeout_s,
             )
@@ -763,13 +906,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 except Exception:
                     pass
                 break
-        if circuit is not None and node_id and hasattr(circuit, "headers") and node_id in circuit.headers:
-            hdr = circuit.headers[node_id]
-            if hasattr(hdr, "metadata") and isinstance(hdr.metadata, dict):
-                hdr.metadata["solver_proven_solution"] = bool(parsed_dict.get("solved"))
-                hdr.metadata["winning_solver"] = str(parsed_dict.get("winning_solver") or "")
-                hdr.metadata["pool_passed"] = int(parsed_dict.get("pool_passed") or 0)
-                hdr.metadata["pool_total"] = int(parsed_dict.get("pool_total") or 0)
+        parsed_dict.setdefault("solver_proven_solution", bool(parsed_dict.get("solved")))
         return SimpleNamespace(**parsed_dict)
 
     def _try_mechanical_5solver_leaf_or_hole(
@@ -778,14 +915,14 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         current_node_code: str,
         assembled_deps_code: str,
         node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
-        bridge: TwoRCGBridge,
+        bridge: Optional[TwoRCGBridge],
         failure_report: str,
         *,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         task_spec: str = "",
     ) -> Dict[str, Any]:
         """Try zero-LLM 5-solver mechanical synthesis strictly from structured I/O witnesses."""
-        del task_spec
+        del bridge, task_spec
         rep_str = str(failure_report or "")
         if "WITNESS_TABLE_JSON:" not in rep_str:
             return {"solved": False}
@@ -822,7 +959,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             node_id=node.node_id,
             timeout_s=75.0,
             leaf_probe_runner=leaf_probe_runner,
-            circuit=getattr(bridge, "circuit", None),
+            circuit=None,
         )
         if res.solved and str(getattr(res, "normalized_atomic_code", "") or "").strip():
             try:

@@ -9,7 +9,7 @@ import re
 import sys
 import time
 import urllib.error
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -26,6 +26,16 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR), str(_DEFAULT_DEP
 
 import rcg_epistemic_engine as rcg_ee  # noqa: E402
 from Research.proto_graph_model.active_rcg_circuit import compute_key_sig64, cosine_sim  # noqa: E402
+from Research.pyramid_graph_model.mind_logistics import (  # noqa: E402
+    MODULE_M1,
+    MODULE_M2,
+    MODULE_M3,
+    MODULE_M4,
+    MODULE_M5,
+    strip_eta_from_payload,
+    strip_eta_from_text,
+)
+from Research.pyramid_graph_model.rcg_input_certainty import evaluate_multi_axis_input_certainty  # noqa: E402
 from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge  # noqa: E402
 
 _TECH_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
@@ -622,6 +632,27 @@ class LosslessTrinity:
         }
 
 
+_HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*$")
+_NUMBERED_SEC_RE = re.compile(r"^\s*(\d+(?:\.\d+)*)[.)]\s+(.+?)\s*$")
+_SYMBOL_DEF_RE = re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\([^)]*\))?")
+_RULE_LINE_RE = re.compile(r"^\s*(?:[-*]\s*)?(Rule|Contract|Invariant|Requirement)\s*:\s*(.+)$", re.IGNORECASE)
+_GLOSSARY_COLON_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*([A-Za-z_][A-Za-z0-9_ .-]{1,40})\*\*|`([A-Za-z_][A-Za-z0-9_.-]{1,40})`|([A-Za-z_][A-Za-z0-9_]{2,40}))\s*(?::|-|=)\s+(.+)$")
+_ENTRYPOINT_RE = re.compile(r"(?:[A-Za-z0-9_./-]+\.py|@rcg(?:/[A-Za-z0-9_.-]+)+|\bdef\s+[A-Za-z_][A-Za-z0-9_]*|\bclass\s+[A-Za-z_][A-Za-z0-9_]*)")
+
+
+def _slugify_concept(label: str, fallback: str = "concept") -> str:
+    slug = re.sub(r"[^a-z0-9_]+", "_", str(label or "").strip().lower()).strip("_")
+    return (slug[:48] if slug else fallback) or fallback
+
+
+def _is_lexical_pure(text: str) -> bool:
+    try:
+        rcg_ee.assert_lexical_purity(text, context_label="lexical_probe")
+        return True
+    except ValueError:
+        return False
+
+
 class M1InputAnalysisModule:
     """M1 Input Analysis: @rcg/@rcg/glossary scan + Trinity Pyramid + zero-call replay cache."""
 
@@ -641,6 +672,135 @@ class M1InputAnalysisModule:
         )
         self._replay_cache: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
 
+    @staticmethod
+    def _extract_overview_and_concepts(
+        task_spec: str,
+    ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Tuple[str, str]]]:
+        """Deterministically extract overview, named concepts, and glossary pairs with zero truncation."""
+        lines = (task_spec or "").splitlines()
+        non_empty = [ln.strip() for ln in lines if ln.strip()]
+        title = non_empty[0].lstrip("#").strip() if non_empty else "Untitled Task Specification"
+
+        requirements: List[str] = []
+        concepts: List[Dict[str, Any]] = []
+        glossary_pairs: List[Tuple[str, str]] = []
+        seen_terms: Set[str] = set()
+        used_slugs: Set[str] = set()
+
+        def _unique_slug(raw: str) -> str:
+            base = _slugify_concept(raw)
+            cand = base
+            idx = 2
+            while cand in used_slugs:
+                cand = f"{base}_{idx}"
+                idx += 1
+            used_slugs.add(cand)
+            return cand
+
+        current_heading: Optional[Dict[str, Any]] = None
+        for raw_line in lines:
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+
+            h_match = _HEADING_RE.match(raw_line)
+            n_match = _NUMBERED_SEC_RE.match(raw_line) if not h_match else None
+            s_match = _SYMBOL_DEF_RE.match(raw_line)
+            r_match = _RULE_LINE_RE.match(raw_line)
+
+            if h_match or n_match:
+                if current_heading is not None:
+                    concepts.append(current_heading)
+                heading_label = (h_match.group(2) if h_match else n_match.group(2)).strip()
+                slug = _unique_slug(heading_label)
+                current_heading = {
+                    "node_id": f"@rcg/input_analysis/concept/{slug}",
+                    "slug": slug,
+                    "name": slug,
+                    "title": heading_label,
+                    "designation": "grouping",
+                    "definition": stripped,
+                    "contract_signature": "",
+                    "source_kind": "spec_axiom" if "rule" in heading_label.lower() or "contract" in heading_label.lower() else "partial_sub_node",
+                    "is_spec_locked": ("rule" in heading_label.lower() or "contract" in heading_label.lower()),
+                }
+                continue
+
+            if current_heading is not None:
+                current_heading["definition"] = f"{current_heading['definition']}\n{stripped}"
+
+            if s_match:
+                kind_kw, sym_name, sym_sig = s_match.group(1), s_match.group(2), (s_match.group(3) or "")
+                slug = _unique_slug(sym_name)
+                desig = "code (class)" if kind_kw == "class" else "code (function)"
+                concepts.append({
+                    "node_id": f"@rcg/input_analysis/concept/{slug}",
+                    "slug": slug,
+                    "name": slug,
+                    "title": sym_name,
+                    "designation": desig,
+                    "definition": stripped,
+                    "contract_signature": f"{kind_kw} {sym_name}{sym_sig}".strip(),
+                    "source_kind": "callable_profile",
+                    "is_spec_locked": True,
+                })
+                if sym_name.lower() not in seen_terms:
+                    seen_terms.add(sym_name.lower())
+                    glossary_pairs.append((sym_name, stripped))
+
+            if r_match:
+                rule_kind, rule_body = r_match.group(1).strip(), r_match.group(2).strip()
+                requirements.append(stripped)
+                slug = _unique_slug(f"{rule_kind}_{len(concepts) + 1}")
+                concepts.append({
+                    "node_id": f"@rcg/input_analysis/concept/{slug}",
+                    "slug": slug,
+                    "name": slug,
+                    "title": f"{rule_kind}: {rule_body}",
+                    "designation": "co-node",
+                    "definition": stripped,
+                    "contract_signature": rule_body,
+                    "source_kind": "spec_axiom",
+                    "is_spec_locked": True,
+                })
+            elif stripped.startswith(("-", "*")) or re.search(r"\b(?:must|shall|require[sd]?|invariant|never|always)\b", stripped, re.IGNORECASE):
+                requirements.append(stripped.lstrip("-* ").strip())
+
+            g_match = _GLOSSARY_COLON_RE.match(raw_line)
+            if g_match:
+                term = next((g for g in (g_match.group(1), g_match.group(2), g_match.group(3)) if g), "").strip()
+                defn = g_match.group(4).strip()
+                if term and defn and term.lower() not in seen_terms and term.lower() not in _STOP_TOKENS:
+                    seen_terms.add(term.lower())
+                    glossary_pairs.append((term, defn))
+
+        if current_heading is not None:
+            concepts.append(current_heading)
+
+        if not concepts:
+            slug = _unique_slug("primary_task_contract")
+            concepts.append({
+                "node_id": f"@rcg/input_analysis/concept/{slug}",
+                "slug": slug,
+                "name": slug,
+                "title": title,
+                "designation": "grouping",
+                "definition": task_spec,
+                "contract_signature": "",
+                "source_kind": "spec_axiom" if requirements else "partial_sub_node",
+                "is_spec_locked": bool(requirements),
+            })
+
+        entrypoints = list(dict.fromkeys(_ENTRYPOINT_RE.findall(task_spec or "")))
+        overview = {
+            "title": title,
+            "summary": task_spec,
+            "requirements": list(dict.fromkeys(requirements)),
+            "entrypoints": entrypoints,
+            "concept_count": len(concepts),
+        }
+        return overview, concepts, glossary_pairs
+
     def analyze(
         self,
         task_spec: str,
@@ -648,8 +808,10 @@ class M1InputAnalysisModule:
         bridge: TwoRCGBridge,
         prior_rcg_summary: str = "",
         force_recompute: bool = False,
+        logistics_bus: Any = None,
+        write_rcg1: bool = True,
     ) -> Dict[str, Any]:
-        """Analyze task_spec once and replay in 0 backend calls on unchanged spec + session."""
+        """Analyze full untruncated task_spec, build 7-axis certainty, RCG 1/2 graphs, and optional M2 handoff."""
         rcg_ee.assert_lexical_purity(task_spec, context_label="M1InputAnalysisModule.task_spec")
         spec_sha = hashlib.sha256(task_spec.encode("utf-8")).hexdigest()
         cfg_sha = hashlib.sha256(
@@ -665,41 +827,173 @@ class M1InputAnalysisModule:
             if apex_id in local_h or apex_id in store:
                 return {**cached, "cache_hit": True}
 
+        overview, concept_nodes, glossary_pairs = self._extract_overview_and_concepts(task_spec)
+        registered_glossary_terms: List[Dict[str, Any]] = []
+        for term, defn in glossary_pairs:
+            if _is_lexical_pure(f"{term} {defn}"):
+                registered_glossary_terms.append(bridge.register_glossary_term(term, defn, backend=None))
+
         scan = bridge.scan_input_glossary_and_rcg_matches(task_spec, backend=backend)
         glossary_note = "; ".join(f"{m['term']}: {m['definition']}" for m in scan["glossary_matches"])
         combined_prior = "\n".join(x for x in (prior_rcg_summary, glossary_note) if x)
         trinity_out = self.trinity.step(
             task_spec,
             backend,
-            state_text=f"M1 state: matched_nodes={len(scan['matched_node_ids'])}",
+            state_text=f"M1 state: matched_nodes={len(scan['matched_node_ids'])} concepts={len(concept_nodes)}",
             context_text=f"M1 glossary_hits={len(scan['glossary_matches'])} rcg_refs={len(scan['rcg_refs'])}",
             prior_rcg_summary=combined_prior,
             prior_latent_ids=scan["latent_ids"],
         )
 
-        # Register @rcg/input_analysis/apex and sections in RCG 2.
+        overview_cert = evaluate_multi_axis_input_certainty(
+            "spec_axiom" if overview["requirements"] else "partial_sub_node",
+            source_node_id="@rcg/input_analysis/overview",
+            focal_node_id="@rcg/input_analysis/overview",
+            circuit=bridge.circuit,
+            is_spec_locked=bool(overview["requirements"]),
+            statement_text=task_spec,
+            current_commit_sha=bridge.current_commit_sha,
+        )
+
+        svc_res: LosslessPyramidResult = trinity_out["core_results"]["service"]
+        concept_ids = [c["node_id"] for c in concept_nodes]
+        section_ids = [f"@rcg/input_analysis/section_{i}" for i in range(len(svc_res.sections))]
+
+        concept_certs: List[Dict[str, Any]] = []
+        concept_specs: List[PlanPlanNodeSpec] = []
+        for c in concept_nodes:
+            c_cert = evaluate_multi_axis_input_certainty(
+                c.get("source_kind", "partial_sub_node"),
+                source_node_id=c["node_id"],
+                focal_node_id="@rcg/input_analysis/overview",
+                circuit=bridge.circuit,
+                is_spec_locked=bool(c.get("is_spec_locked", False)),
+                statement_text=c["definition"],
+                current_commit_sha=bridge.current_commit_sha,
+            )
+            concept_certs.append(asdict(c_cert))
+            concept_specs.append(
+                PlanPlanNodeSpec(
+                    node_id=c["node_id"],
+                    name=c["name"],
+                    level=2,
+                    designation=c["designation"],
+                    in_file=True,
+                    super_node_id="@rcg/input_analysis/overview",
+                    definition=c["definition"],
+                    contract_signature=c.get("contract_signature", ""),
+                    certainty_u=c_cert.composite_u,
+                )
+            )
+
+        section_certs: List[Dict[str, Any]] = []
+        section_specs: List[PlanPlanNodeSpec] = []
+        for i, sec in enumerate(svc_res.sections):
+            sid = section_ids[i]
+            s_cert = evaluate_multi_axis_input_certainty(
+                "partial_sub_node",
+                source_node_id=sid,
+                focal_node_id="@rcg/input_analysis/overview",
+                circuit=bridge.circuit,
+                statement_text=sec,
+                current_commit_sha=bridge.current_commit_sha,
+            )
+            section_certs.append(asdict(s_cert))
+            section_specs.append(
+                PlanPlanNodeSpec(
+                    node_id=sid,
+                    name=f"section_{i}",
+                    level=2,
+                    designation="code (module)",
+                    in_file=True,
+                    super_node_id="@rcg/input_analysis/overview",
+                    definition=sec,
+                    certainty_u=s_cert.composite_u,
+                )
+            )
+
+        all_u = [overview_cert.composite_u] + [c["composite_u"] for c in concept_certs] + [s["composite_u"] for s in section_certs]
+        input_certainty = {
+            "mean_composite_u": round(sum(all_u) / max(1, len(all_u)), 4),
+            "min_composite_u": round(min(all_u), 4),
+            "max_composite_u": round(max(all_u), 4),
+            "overview": asdict(overview_cert),
+            "concepts": concept_certs,
+            "sections": section_certs,
+        }
+
         apex_spec = PlanPlanNodeSpec(
             node_id="@rcg/input_analysis/apex",
             name="input_analysis_apex",
             level=0,
             designation="grouping",
-            definition="Input analysis apex latent anchor.",
-            certainty_u=0.72,
+            super_node_id=None,
+            sub_node_ids=["@rcg/input_analysis/overview"],
+            definition=f"Input analysis apex for: {overview['title']}",
+            certainty_u=overview_cert.composite_u,
         )
-        bridge.translate_node_to_rcg2(apex_spec, backend)
-        svc_res: LosslessPyramidResult = trinity_out["core_results"]["service"]
-        for i, sec in enumerate(svc_res.sections):
-            sec_spec = PlanPlanNodeSpec(
-                node_id=f"@rcg/input_analysis/section_{i}",
-                name=f"section_{i}",
-                level=1,
-                designation="code (module)",
-                in_file=True,
-                super_node_id="@rcg/input_analysis/apex",
-                definition=sec[:140],
-                certainty_u=0.65,
+        overview_spec = PlanPlanNodeSpec(
+            node_id="@rcg/input_analysis/overview",
+            name="input_analysis_overview",
+            level=1,
+            designation="grouping",
+            super_node_id="@rcg/input_analysis/apex",
+            sub_node_ids=[*concept_ids, *section_ids],
+            definition=task_spec,
+            contract_signature="; ".join(overview["entrypoints"][:6]),
+            certainty_u=overview_cert.composite_u,
+        )
+
+        all_m1_specs = [apex_spec, overview_spec, *concept_specs, *section_specs]
+        for spec in all_m1_specs:
+            bridge.translate_node_to_rcg2(spec, backend)
+
+        registered_connectors: List[Dict[str, str]] = []
+
+        def _bind_conn(slug: str, src: str, dst: str) -> None:
+            b = bridge.connector_registry.bind(slug, src, dst, commit_epoch=bridge.current_commit_sha)
+            registered_connectors.append({"connector_id": b.connector_id, "src": src, "dst": dst})
+
+        _bind_conn("sub_node_of", "@rcg/input_analysis/overview", "@rcg/input_analysis/apex")
+        for c_spec in concept_specs:
+            _bind_conn("sub_node_of", c_spec.node_id, "@rcg/input_analysis/overview")
+            edge_slug = "guards_reachability_of" if c_spec.designation == "co-node" else "defines_to_uses_var"
+            for s_spec in section_specs:
+                _bind_conn(edge_slug, c_spec.node_id, s_spec.node_id)
+        for s_spec in section_specs:
+            _bind_conn("sub_node_of", s_spec.node_id, "@rcg/input_analysis/overview")
+        bridge.persist_connector_registry()
+
+        rcg1_plan_path: Optional[Path] = None
+        if write_rcg1:
+            rcg1_plan_path = bridge.write_rcg1_planplan_tree(all_m1_specs, plan_subdir="Planning")
+
+        handoff_message: Optional[Dict[str, Any]] = None
+        if logistics_bus is not None:
+            msg = logistics_bus.route_and_send(
+                sender=MODULE_M1,
+                candidate_receiver=MODULE_M2,
+                kind="m1_handoff",
+                rcg_links=["@rcg/input_analysis/overview", *concept_ids],
+                payload={
+                    "overview": overview,
+                    "concept_ids": concept_ids,
+                    "section_ids": section_ids,
+                    "input_certainty": {
+                        "mean_composite_u": input_certainty["mean_composite_u"],
+                        "rung_band": overview_cert.rung_band,
+                        "action_directive": overview_cert.action_directive,
+                    },
+                    "task_spec_chars": len(task_spec),
+                },
+                plain_summary=(
+                    f"Input analysis completed for '{overview['title']}' with "
+                    f"{len(concept_nodes)} concept nodes and mean certainty {input_certainty['mean_composite_u']:.2f}."
+                ),
+                urgency_llm=0.85,
+                section_text=task_spec,
             )
-            bridge.translate_node_to_rcg2(sec_spec, backend)
+            handoff_message = msg.to_dict()
 
         result = {
             "cache_hit": False,
@@ -707,6 +1001,15 @@ class M1InputAnalysisModule:
             "apex_handle": trinity_out["apex_handle"],
             "leaf_handles": trinity_out["leaf_handles"],
             "core_results": trinity_out["core_results"],
+            "task_spec_full": task_spec,
+            "task_spec_chars": len(task_spec),
+            "overview": overview,
+            "concept_nodes": concept_nodes,
+            "input_certainty": input_certainty,
+            "registered_glossary_terms": registered_glossary_terms,
+            "registered_connectors": registered_connectors,
+            "rcg1_plan_path": str(rcg1_plan_path) if rcg1_plan_path is not None else None,
+            "handoff_message": handoff_message,
         }
         self._replay_cache[key] = result
         return dict(result)
@@ -716,6 +1019,11 @@ class M2OperationsCoordinatingModule:
     """M2 Operations Coordinator: ChronologyInertGate + hidden ETA + Global-Up/Down liaisons."""
 
     LIAISON_NAMES = ("coder_liaison", "lab_liaison", "output_liaison")
+    _LIAISON_TARGETS: Dict[str, str] = {
+        "coder_liaison": MODULE_M3,
+        "lab_liaison": MODULE_M4,
+        "output_liaison": MODULE_M5,
+    }
 
     def __init__(
         self,
@@ -732,11 +1040,15 @@ class M2OperationsCoordinatingModule:
             name="m2_eta_chronology",
             min_runs=max(1, int(min_chronology_runs)),
         )
+        self._last_base_build = 4.0
+        self._last_base_debug = 2.0
         self._hidden_budget_ledger: Dict[str, Any] = {
             "eta_build": 0.0,
             "eta_debug": 0.0,
             "buffer": 0.0,
             "gate_g": 0.0,
+            "turns_elapsed": 0,
+            "overrun_escalated": False,
         }
         self.liaisons: Dict[str, LosslessMultiBasisPyramid] = {
             name: LosslessMultiBasisPyramid(
@@ -749,8 +1061,14 @@ class M2OperationsCoordinatingModule:
             for name in self.LIAISON_NAMES
         }
 
+    def get_hidden_budget_snapshot(self) -> Dict[str, Any]:
+        """Return a read-only copy of hidden ETA telemetry for M2/MindsEye (never M3)."""
+        return dict(self._hidden_budget_ledger)
+
     def update_hidden_eta(self, base_build: float, base_debug: float, learned_delta: float = 1.5) -> None:
         """Compute hidden (eta_build, eta_debug, buffer) via ChronologyInertGate (g == 0.0 until verified)."""
+        self._last_base_build = float(base_build)
+        self._last_base_debug = float(base_debug)
         g = float(self.chronology_gate.gate)
         eta_build = self.chronology_gate.apply(base_build, learned_delta)
         eta_debug = self.chronology_gate.apply(base_debug, learned_delta * 0.5)
@@ -759,6 +1077,37 @@ class M2OperationsCoordinatingModule:
             "eta_debug": round(eta_debug, 4),
             "buffer": round(0.15 * (eta_build + eta_debug), 4),
             "gate_g": round(g, 6),
+            "turns_elapsed": int(self._hidden_budget_ledger.get("turns_elapsed", 0)),
+            "overrun_escalated": bool(self._hidden_budget_ledger.get("overrun_escalated", False)),
+        }
+
+    def record_cycle_telemetry(
+        self,
+        *,
+        turns_elapsed: int,
+        snr_delta: float = 0.0,
+        base_build: Optional[float] = None,
+        base_debug: Optional[float] = None,
+        learned_delta: float = 1.5,
+    ) -> Dict[str, Any]:
+        """Advance chronology gate telemetry and recompute hidden budget overrun status."""
+        self.chronology_gate.observe_run(snr_delta)
+        b_build = float(base_build) if base_build is not None else self._last_base_build
+        b_debug = float(base_debug) if base_debug is not None else self._last_base_debug
+        self.update_hidden_eta(b_build, b_debug, learned_delta=learned_delta)
+        self._hidden_budget_ledger["turns_elapsed"] = int(turns_elapsed)
+        total_budget = (
+            self._hidden_budget_ledger["eta_build"]
+            + self._hidden_budget_ledger["eta_debug"]
+            + self._hidden_budget_ledger["buffer"]
+        )
+        overrun = int(turns_elapsed) > total_budget
+        return {
+            "recorded_runs": self.chronology_gate.recorded_runs,
+            "gate_g": self.chronology_gate.gate,
+            "turns_elapsed": int(turns_elapsed),
+            "total_budget": round(total_budget, 4),
+            "overrun": overrun,
         }
 
     def plan_and_dispatch(
@@ -769,16 +1118,101 @@ class M2OperationsCoordinatingModule:
         *,
         base_build_eta: float = 4.0,
         base_debug_eta: float = 2.0,
+        logistics_bus: Any = None,
+        turns_elapsed: int = 0,
+        escalation_reason: str = "",
     ) -> Dict[str, Any]:
-        """Selectively wake requested Global-Up/Down liaisons without leaking hidden ETA."""
+        """Triage M1 output, selectively wake Global-Up/Down liaisons, and emit ETA-safe work orders."""
         self.update_hidden_eta(base_build_eta, base_debug_eta)
-        dispatched: Dict[str, Dict[str, Any]] = {}
+        self._hidden_budget_ledger["turns_elapsed"] = int(turns_elapsed)
+        total_budget = (
+            self._hidden_budget_ledger["eta_build"]
+            + self._hidden_budget_ledger["eta_debug"]
+            + self._hidden_budget_ledger["buffer"]
+        )
+        overrun = int(turns_elapsed) > total_budget
+
+        overview = dict(m1_result.get("overview") or {})
+        concept_nodes = list(m1_result.get("concept_nodes") or [])
+        input_certainty = dict(m1_result.get("input_certainty") or {})
+        mean_u = float(input_certainty.get("mean_composite_u", 0.65))
+        clarify_needed = mean_u < 0.45
+
+        concept_handles = [c["node_id"] for c in concept_nodes if isinstance(c, dict) and "node_id" in c]
+        rcg_handles = ["@rcg/input_analysis/apex", "@rcg/input_analysis/overview", *concept_handles]
+
         svc_res: LosslessPyramidResult = m1_result["core_results"]["service"]
-        brief = f"Coordinate {len(svc_res.sections)} input sections; apex={svc_res.apex_handle.latent_id}"
+        triage = {
+            "title": overview.get("title", "Task"),
+            "concept_count": len(concept_nodes),
+            "section_count": len(svc_res.sections),
+            "mean_composite_u": round(mean_u, 4),
+            "clarify_needed": clarify_needed,
+            "rcg_handles": rcg_handles,
+        }
+
+        dispatched: Dict[str, Dict[str, Any]] = {}
+        work_orders: Dict[str, Dict[str, Any]] = {}
+        messages: List[Dict[str, Any]] = []
 
         for name in active_liaisons:
             if name not in self.liaisons:
                 raise ValueError(f"Unknown M2 liaison {name!r}; expected one of {self.LIAISON_NAMES}")
+
+            if name == "coder_liaison":
+                raw_order: Dict[str, Any] = {
+                    "target": MODULE_M3,
+                    "title": triage["title"],
+                    "objective": "Implement verified solution matching RCG concept contracts.",
+                    "requirements": list(overview.get("requirements", []))[:8],
+                    "entrypoints": list(overview.get("entrypoints", []))[:8],
+                    "rcg_handles": rcg_handles,
+                }
+                work_order, _ = strip_eta_from_payload(raw_order)
+                plain_summary, _ = strip_eta_from_text(
+                    f"Builder work order for '{triage['title']}' covering {len(concept_handles)} concepts."
+                )
+                brief = (
+                    f"Work order for code_builder: {triage['title']}; "
+                    f"sections={len(svc_res.sections)}; apex={svc_res.apex_handle.latent_id}; "
+                    f"handles={','.join(rcg_handles[:6])}"
+                )
+            elif name == "lab_liaison":
+                work_order = {
+                    "target": MODULE_M4,
+                    "title": triage["title"],
+                    "objective": "Verify builder output with Rung-0 checks and falsification tests.",
+                    "mean_certainty_u": triage["mean_composite_u"],
+                    "rcg_handles": rcg_handles,
+                }
+                plain_summary = (
+                    f"Testing Lab work order for '{triage['title']}' "
+                    f"(mean certainty {triage['mean_composite_u']:.2f})."
+                )
+                brief = (
+                    f"Work order for laboratory: {triage['title']}; "
+                    f"mean_u={triage['mean_composite_u']}; apex={svc_res.apex_handle.latent_id}"
+                )
+            else:
+                work_order = {
+                    "target": MODULE_M5,
+                    "title": triage["title"],
+                    "objective": "Assemble final delivery package and partial-progress summary if escalated.",
+                    "overrun": overrun,
+                    "turns_elapsed": int(turns_elapsed),
+                    "escalation_reason": escalation_reason,
+                    "rcg_handles": rcg_handles,
+                }
+                plain_summary = (
+                    f"Final Delivery work order for '{triage['title']}'"
+                    + (f" (escalated: {escalation_reason})" if escalation_reason else ".")
+                )
+                brief = (
+                    f"Work order for final_delivery: {triage['title']}; "
+                    f"overrun={overrun}; apex={svc_res.apex_handle.latent_id}"
+                )
+
+            rcg_ee.assert_lexical_purity(brief, context_label=f"M2.{name}.brief")
             pyr = self.liaisons[name]
             l_res = pyr.forward(brief, backend)
             dispatched[name] = {
@@ -788,10 +1222,88 @@ class M2OperationsCoordinatingModule:
                 "apex_latent_id": l_res.apex_handle.latent_id,
                 "leaf_latent_ids": [h.latent_id for h in l_res.leaf_handles],
             }
+            work_orders[name] = work_order
+
+            if logistics_bus is not None:
+                msg = logistics_bus.route_and_send(
+                    sender=MODULE_M2,
+                    candidate_receiver=self._LIAISON_TARGETS[name],
+                    liaison=name,
+                    kind="work_order",
+                    payload=work_order,
+                    rcg_links=rcg_handles,
+                    plain_summary=plain_summary,
+                    urgency_llm=0.9,
+                )
+                messages.append(msg.to_dict())
+
+        if clarify_needed and logistics_bus is not None:
+            c_msg = logistics_bus.route_and_send(
+                sender=MODULE_M2,
+                candidate_receiver=MODULE_M1,
+                kind="clarify_request",
+                payload={
+                    "reason": "Low 7-axis input certainty requires specification clarification.",
+                    "mean_composite_u": triage["mean_composite_u"],
+                    "rcg_handles": rcg_handles,
+                },
+                rcg_links=["@rcg/input_analysis/overview"],
+                plain_summary=(
+                    f"Coordinator requested clarification from Input Module (mean certainty {mean_u:.2f} < 0.45)."
+                ),
+                urgency_llm=0.88,
+            )
+            messages.append(c_msg.to_dict())
 
         return {
             "active_liaisons": list(active_liaisons),
             "dormant_liaisons": [n for n in self.LIAISON_NAMES if n not in active_liaisons],
             "dispatched": dispatched,
             "chronology_gate_g": self.chronology_gate.gate,
+            "triage": triage,
+            "work_orders": work_orders,
+            "messages": messages,
+            "overrun": overrun,
+            "clarify_needed": clarify_needed,
         }
+
+    def check_and_escalate_if_overrun(
+        self,
+        m1_result: Dict[str, Any],
+        backend: Any,
+        *,
+        turns_elapsed: int,
+        solved_nodes: Sequence[str],
+        open_nodes: Sequence[str],
+        logistics_bus: Any = None,
+        reason: str = "",
+    ) -> Optional[Dict[str, Any]]:
+        """Wake output_liaison -> final_delivery if turns_elapsed exceeds hidden ETA budget + buffer."""
+        self._hidden_budget_ledger["turns_elapsed"] = int(turns_elapsed)
+        total_budget = (
+            self._hidden_budget_ledger["eta_build"]
+            + self._hidden_budget_ledger["eta_debug"]
+            + self._hidden_budget_ledger["buffer"]
+        )
+        if int(turns_elapsed) <= total_budget:
+            return None
+
+        self._hidden_budget_ledger["overrun_escalated"] = True
+        eff_reason = reason.strip() or (
+            f"Turn budget overrun ({turns_elapsed} > {total_budget:.2f}); "
+            f"solved={len(solved_nodes)}, open={len(open_nodes)}."
+        )
+        out = self.plan_and_dispatch(
+            m1_result,
+            ["output_liaison"],
+            backend,
+            base_build_eta=self._last_base_build,
+            base_debug_eta=self._last_base_debug,
+            logistics_bus=logistics_bus,
+            turns_elapsed=turns_elapsed,
+            escalation_reason=eff_reason,
+        )
+        out["solved_nodes"] = list(solved_nodes)
+        out["open_nodes"] = list(open_nodes)
+        out["escalation_reason"] = eff_reason
+        return out
