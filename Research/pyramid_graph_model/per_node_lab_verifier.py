@@ -115,6 +115,7 @@ class NodeVerificationOutcome:
     m4_llm_calls: int = 0
     propose_global_updates: List[Dict[str, Any]] = field(default_factory=list)
     outbound_messages: List[Dict[str, Any]] = field(default_factory=list)
+    implicated_child_repairs: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass
@@ -507,6 +508,129 @@ def _resolve_oop_self_scope(
             if s_owner == owner_cls:
                 _add(str(s_meta.get("oop_method_name") or getattr(spec, "name", "") or ""))
     return allowed, eff_target
+
+
+def _extract_callable_ast_source(
+    code_str: str,
+    method_name: str,
+    *,
+    owner_class: str = "",
+) -> Optional[str]:
+    """Extract dedented source of `def <method_name>` from module or owner class AST."""
+    import textwrap
+
+    src = str(code_str or "")
+    target_nm = str(method_name or "").strip()
+    if not src.strip() or not target_nm:
+        return None
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    lines = src.splitlines()
+    fn_types = (ast.FunctionDef, ast.AsyncFunctionDef)
+    matched: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+
+    cls_name = str(owner_class or "").strip()
+    if cls_name:
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ClassDef) and stmt.name == cls_name:
+                for c_stmt in stmt.body:
+                    if isinstance(c_stmt, fn_types) and c_stmt.name == target_nm:
+                        matched = c_stmt
+                        break
+                if matched is not None:
+                    break
+
+    if matched is None:
+        for stmt in tree.body:
+            if isinstance(stmt, fn_types) and stmt.name == target_nm:
+                matched = stmt
+                break
+
+    if matched is None:
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ClassDef):
+                for c_stmt in stmt.body:
+                    if isinstance(c_stmt, fn_types) and c_stmt.name == target_nm:
+                        matched = c_stmt
+                        break
+                if matched is not None:
+                    break
+
+    if matched is None:
+        return None
+    s_ln = int(matched.lineno)
+    decs = getattr(matched, "decorator_list", None) or []
+    if decs:
+        s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+    e_ln = int(getattr(matched, "end_lineno", None) or matched.lineno)
+    extracted = textwrap.dedent("\n".join(lines[s_ln - 1 : e_ln])).strip()
+    return (extracted + "\n") if extracted else None
+
+
+def _asts_differ(code_a: str, code_b: str) -> bool:
+    """Return True if two Python snippets parse to different ASTs."""
+    try:
+        dump_a = ast.dump(ast.parse(str(code_a or "")), annotate_fields=True)
+        dump_b = ast.dump(ast.parse(str(code_b or "")), annotate_fields=True)
+        return dump_a != dump_b
+    except SyntaxError:
+        return str(code_a or "").strip() != str(code_b or "").strip()
+
+
+def _extract_implicated_child_methods(
+    failure_report: str,
+    repair_report: str,
+    rewritten_code: str,
+    child_nodes: Sequence[Any],
+    current_node_name: str,
+) -> Dict[str, Optional[str]]:
+    """Identify previously-built child methods updated in rewritten code or blamed in failure/repair reports."""
+    results: Dict[str, Optional[str]] = {}
+    cur_name = str(current_node_name or "").strip()
+    fail_txt = str(failure_report or "")
+    rep_txt = str(repair_report or "")
+    combined_diag_txt = f"{fail_txt}\n{rep_txt}"
+
+    for child in child_nodes or ():
+        if isinstance(child, dict):
+            c_name = str(child.get("name") or "").strip()
+            c_meta = child.get("metadata") if isinstance(child.get("metadata"), dict) else {}
+            c_stored = str(child.get("code") or child.get("stored_code") or "").strip()
+            c_owner = str(c_meta.get("oop_owner_class") or child.get("owner_class") or "").strip()
+        else:
+            c_name = str(getattr(child, "name", "") or "").strip()
+            c_meta = getattr(child, "metadata", None)
+            if not isinstance(c_meta, dict):
+                c_meta = {}
+            c_stored = str(getattr(child, "code", "") or getattr(child, "stored_code", "") or "").strip()
+            c_owner = str(c_meta.get("oop_owner_class") or getattr(child, "owner_class", "") or "").strip()
+
+        eff_child_name = str(c_meta.get("oop_method_name") or c_name or "").strip()
+        if not eff_child_name or eff_child_name == cur_name or eff_child_name in results:
+            continue
+
+        extracted = _extract_callable_ast_source(
+            rewritten_code,
+            eff_child_name,
+            owner_class=c_owner,
+        )
+        if extracted is not None:
+            stored_extracted = (
+                _extract_callable_ast_source(c_stored, eff_child_name, owner_class=c_owner) or c_stored
+                if c_stored
+                else ""
+            )
+            if not stored_extracted or _asts_differ(extracted, stored_extracted):
+                results[eff_child_name] = extracted
+                continue
+
+        esc = re.escape(eff_child_name)
+        if re.search(rf"\bself\.{esc}\b|\bin\s+{esc}\b", combined_diag_txt):
+            results[eff_child_name] = None
+
+    return results
 
 
 def synthesize_spec_driven_leaf_check(
@@ -1758,28 +1882,52 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         eff_test_code = test_code_override
         eff_test_source = str(test_source or "").strip()
         eff_node_checks_fn = node_checks_fn
+        _node_meta = getattr(node, "metadata", None)
+        _oop_role = str(_node_meta.get("oop_role") or "").strip().lower() if isinstance(_node_meta, dict) else ""
+        _has_sig_or_spec = bool(
+            str(
+                getattr(node, "signature", "")
+                or getattr(node, "contract_signature", "")
+                or getattr(node, "summary", "")
+                or getattr(node, "definition", "")
+                or ""
+            ).strip()
+        )
+        is_component_helper_method = (_oop_role == "method") and _has_sig_or_spec
         if (
             eff_node_checks_fn is None
             and eff_test_code is None
             and not worked_examples
             and not is_exception_node(node)
             and not is_component_class_node(node)
-            and not is_internal_helper_node(node)
+            and (not is_internal_helper_node(node) or is_component_helper_method)
             and eff_m3c is not None
             and backend is not None
             and str(task_spec or "").strip()
         ):
+            m3c_kwargs: Dict[str, Any] = {
+                "backend": backend,
+                "bridge": bridge,
+                "co_node_specs": co_node_specs or direct_sub_nodes,
+                "worked_examples": worked_examples,
+                "section_latent_ids": section_latent_ids,
+                "spec_sections": spec_sections,
+                "grounding_latent_ids": grounding_latent_ids,
+                "forbidden_symbols": eff_forbidden_ancestors,
+            }
+            if is_component_helper_method:
+                try:
+                    _m3c_params = inspect.signature(eff_m3c.author_tests_for_node).parameters
+                    if "allow_helper_synthesis" in _m3c_params or any(
+                        p.kind == inspect.Parameter.VAR_KEYWORD for p in _m3c_params.values()
+                    ):
+                        m3c_kwargs["allow_helper_synthesis"] = True
+                except (TypeError, ValueError):
+                    pass
             m3c_art = eff_m3c.author_tests_for_node(
                 task_spec,
                 node,
-                backend=backend,
-                bridge=bridge,
-                co_node_specs=co_node_specs or direct_sub_nodes,
-                worked_examples=worked_examples,
-                section_latent_ids=section_latent_ids,
-                spec_sections=spec_sections,
-                grounding_latent_ids=grounding_latent_ids,
-                forbidden_symbols=eff_forbidden_ancestors,
+                **m3c_kwargs,
             )
             if getattr(m3c_art, "test_code", ""):
                 eff_test_code = m3c_art.test_code
@@ -1855,6 +2003,81 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         eff_max_repair_rounds = 0 if is_component_class_node(node) else max(0, int(max_repair_rounds))
         last_is_ncvm = False
         last_conflicts: List[Dict[str, Any]] = []
+        rewritten_candidates: List[str] = []
+        repair_report_notes: List[str] = []
+
+        def _collect_implicated_child_repairs() -> Dict[str, Dict[str, Any]]:
+            cand_children: List[Any] = []
+            seen_cids: Set[str] = {str(getattr(node, "node_id", "") or "")}
+            for raw_c in list(direct_sub_nodes) + list(co_node_specs):
+                cid = str(
+                    raw_c.get("node_id") if isinstance(raw_c, dict) else getattr(raw_c, "node_id", "") or ""
+                ).strip()
+                if not cid or cid in seen_cids:
+                    continue
+                seen_cids.add(cid)
+                cand_children.append(raw_c)
+            if not cand_children:
+                return {}
+            own_eff_name = eff_target_method or str(getattr(node, "name", "") or "").strip()
+            rep_joined = "\n".join(x for x in repair_report_notes if x)
+            rew_joined = "\n\n".join(x for x in reversed(rewritten_candidates) if str(x or "").strip())
+            raw_hits = _extract_implicated_child_methods(
+                last_report,
+                rep_joined,
+                rew_joined,
+                cand_children,
+                own_eff_name,
+            )
+            if not raw_hits:
+                return {}
+            out_map: Dict[str, Dict[str, Any]] = {}
+            for raw_c in cand_children:
+                if isinstance(raw_c, dict):
+                    cid = str(raw_c.get("node_id") or "").strip()
+                    cname = str(raw_c.get("name") or "").strip()
+                    cmeta = raw_c.get("metadata") if isinstance(raw_c.get("metadata"), dict) else {}
+                    cowner = str(cmeta.get("oop_owner_class") or raw_c.get("owner_class") or "").strip()
+                else:
+                    cid = str(getattr(raw_c, "node_id", "") or "").strip()
+                    cname = str(getattr(raw_c, "name", "") or "").strip()
+                    cmeta = getattr(raw_c, "metadata", None)
+                    if not isinstance(cmeta, dict):
+                        cmeta = {}
+                    cowner = str(cmeta.get("oop_owner_class") or getattr(raw_c, "owner_class", "") or "").strip()
+                eff_m = str(cmeta.get("oop_method_name") or cname or "").strip()
+                if not eff_m or eff_m not in raw_hits or not cid:
+                    continue
+                upd_code = raw_hits[eff_m]
+                stored_in_deps = _extract_callable_ast_source(
+                    assembled_deps_code,
+                    eff_m,
+                    owner_class=cowner,
+                )
+                if stored_in_deps is None and cid not in {
+                    str(
+                        d.get("node_id") if isinstance(d, dict) else getattr(d, "node_id", "") or ""
+                    ).strip()
+                    for d in direct_sub_nodes
+                }:
+                    continue
+                if upd_code is not None and stored_in_deps is not None and not _asts_differ(upd_code, stored_in_deps):
+                    upd_code = None
+                    esc_m = re.escape(eff_m)
+                    if not re.search(rf"\bself\.{esc_m}\b|\bin\s+{esc_m}\b", f"{last_report}\n{rep_joined}"):
+                        continue
+                reason = (
+                    "rewritten_code_updated_child_method"
+                    if upd_code is not None
+                    else "traceback_or_repair_report_implicated_child_method"
+                )
+                out_map[cid] = {
+                    "method_name": eff_m,
+                    "updated_code": upd_code,
+                    "reason": reason,
+                }
+            return out_map
+
         for round_idx in range(eff_max_repair_rounds + 1):
             if len(current_node_code.splitlines()) > self.max_isolated_lines:
                 raise ValueError(
@@ -1956,6 +2179,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     certainty_u=verdict.certainty_u,
                     propose_global_updates=propose_global_updates,
                     outbound_messages=outbound_messages,
+                    implicated_child_repairs=_collect_implicated_child_repairs(),
                 )
 
             bounded_report = "\n".join(verdict.report.splitlines()[:60])
@@ -2070,6 +2294,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     extra_forbidden_symbols=extra_forbidden_symbols,
                 )
                 cand_code = syn_res.code
+                if str(cand_code or "").strip():
+                    rewritten_candidates.append(str(cand_code))
                 spliced, _, _ = splice_ast_planplan_node_replacements(current_node_code, cand_code)
                 next_code = spliced if spliced is not None else cand_code
                 if not str(next_code or "").strip() or (
@@ -2134,6 +2360,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     failure_report=str(last_report or concrete_lab_evidence or ""),
                 )
                 focal_3d_escalations += 1
+                if str(getattr(focal_res, "repaired_code", "") or "").strip():
+                    rewritten_candidates.append(str(focal_res.repaired_code))
+                if str(getattr(focal_res, "repair_report", "") or "").strip():
+                    repair_report_notes.append(str(focal_res.repair_report))
                 accepted_focal, cand_prog = _is_non_regressing_candidate(focal_res.repaired_code)
                 if accepted_focal:
                     best_code = focal_res.repaired_code
@@ -2198,6 +2428,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             m4_llm_calls=0,
             propose_global_updates=propose_global_updates,
             outbound_messages=outbound_messages,
+            implicated_child_repairs=_collect_implicated_child_repairs(),
         )
 
     def verify_assembled_module(

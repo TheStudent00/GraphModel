@@ -233,6 +233,7 @@ class TwoRCGBridge:
         self._rcg2_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
         self._glossary_latents: Dict[str, Dict[str, Any]] = {}
         self._node_latent_ids: Dict[str, str] = {}
+        self._data_artifact_symbols: Dict[str, Set[str]] = {}
         self.git_axis = RCGGitTimeAxis(self.archive_root)
         self.current_commit_sha: str = self.git_axis.ensure_git_repo()
         self.meta_ledger = MindsEyeMetaLedger(self.archive_root)
@@ -934,6 +935,8 @@ class TwoRCGBridge:
             g_rec = self.register_glossary_term(g_term, g_defn, backend=backend)
         except ValueError:
             g_rec = {"term": g_term, "definition": rcg_ee._sanitize_for_rcg(g_defn), "latent_id": None}
+        if syms:
+            self._data_artifact_symbols[node_id] = set(syms)
 
         artifact_path: Optional[str] = None
         if self.archive_root.is_dir():
@@ -983,8 +986,10 @@ class TwoRCGBridge:
             n_tokens = set(_ID_TOKEN_RE.findall(f"{nid} {hdr.anchor_summary}"))
             overlap = len(q_tokens & n_tokens) / max(1, len(n_tokens)) if n_tokens else 0.0
             ref_bonus = 0.5 if any(ref.endswith(nid) or nid in ref for ref in rcg_refs) else 0.0
-            score = 0.55 * sim + 0.45 * overlap + ref_bonus
-            if score > 0.12 or ref_bonus > 0.0:
+            data_syms = self._data_artifact_symbols.get(nid)
+            sym_bonus = 0.35 if (data_syms and (q_tokens & data_syms)) else 0.0
+            score = 0.55 * sim + 0.45 * overlap + ref_bonus + sym_bonus
+            if score > 0.12 or ref_bonus > 0.0 or sym_bonus > 0.0:
                 scored_nodes.append((score, nid))
         scored_nodes.sort(key=lambda x: (-x[0], x[1]))
         matched_node_ids = [nid for _, nid in scored_nodes[: max(1, int(top_k))]]

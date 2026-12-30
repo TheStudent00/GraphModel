@@ -1072,6 +1072,98 @@ def _unwrap_method_from_owner_class(code_str: str, owner_class: str, method_name
     return "\n\n".join(parts) + "\n"
 
 
+def _find_target_function_line_range(
+    code_str: str,
+    effective_fn_name: str,
+    fallback_fn_name: str = "",
+    owner_class: str = "",
+) -> Optional[Tuple[int, int]]:
+    """Return 1-indexed `(start_ln, end_ln)` for the target function/method AST body."""
+    src = str(code_str or "")
+    if not src.strip():
+        return None
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+
+    target_names: List[str] = []
+    for cand in (str(effective_fn_name or "").strip(), str(fallback_fn_name or "").strip()):
+        if cand and cand not in target_names:
+            target_names.append(cand)
+    if not target_names:
+        return None
+
+    fn_types = (ast.FunctionDef, ast.AsyncFunctionDef)
+    matched: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+    cls_name = str(owner_class or "").strip()
+
+    if cls_name:
+        for tname in target_names:
+            for stmt in tree.body:
+                if isinstance(stmt, ast.ClassDef) and stmt.name == cls_name:
+                    for c_stmt in stmt.body:
+                        if isinstance(c_stmt, fn_types) and c_stmt.name == tname:
+                            matched = c_stmt
+                            break
+                    if matched is not None:
+                        break
+            if matched is not None:
+                break
+
+    if matched is None:
+        for tname in target_names:
+            for stmt in tree.body:
+                if isinstance(stmt, fn_types) and stmt.name == tname:
+                    matched = stmt
+                    break
+            if matched is not None:
+                break
+
+    if matched is None:
+        for tname in target_names:
+            for node in ast.walk(tree):
+                if isinstance(node, fn_types) and node.name == tname:
+                    matched = node
+                    break
+            if matched is not None:
+                break
+
+    if matched is None:
+        return None
+    start_ln = int(matched.lineno)
+    end_ln = int(getattr(matched, "end_lineno", None) or start_ln)
+    if end_ln > start_ln:
+        return (start_ln + 1, end_ln)
+    return (start_ln, end_ln)
+
+
+def _collect_docstring_linenos(code_str: str) -> Set[int]:
+    """Return 1-indexed line numbers belonging to module/class/function docstrings."""
+    doc_lines: Set[int] = set()
+    try:
+        tree = ast.parse(str(code_str or ""))
+    except SyntaxError:
+        return doc_lines
+    containers: List[Any] = [tree]
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            containers.append(node)
+    for owner in containers:
+        body = getattr(owner, "body", None) or []
+        if body:
+            first = body[0]
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                s_ln = int(first.lineno)
+                e_ln = int(getattr(first, "end_lineno", None) or s_ln)
+                doc_lines.update(range(s_ln, e_ln + 1))
+    return doc_lines
+
+
 class M3BTodoDepthPyramid:
     """Symmetry-matched Pyramid code implementation & Focal-Line 3D debug engine."""
 
@@ -2594,10 +2686,11 @@ class M3BTodoDepthPyramid:
             if sorted_forbidden_anc
             else ""
         )
+        active_delta_hook = line_delta_hook if line_delta_hook is not None else self.line_delta_hook
         orig_buggy_code = buggy_code
         try:
             ast.parse(str(buggy_code or ""))
-            if self.enable_atomic_normalizer and not is_exc_node:
+            if active_delta_hook is not None and self.enable_atomic_normalizer and not is_exc_node:
                 buggy_code = self._safe_normalize_to_atomic_lines(buggy_code, mode=self.atomic_normalizer_mode)
         except SyntaxError:
             pass
@@ -2646,10 +2739,27 @@ class M3BTodoDepthPyramid:
                 dict.fromkeys(int(ln) for ln in executed_lines if 1 <= int(ln) <= len(src_lines))
             )
         else:
+            fn_range = _find_target_function_line_range(
+                buggy_code,
+                effective_fn_name,
+                fallback_fn_name=node.name,
+                owner_class=oop_owner_class,
+            )
+            doc_linenos = _collect_docstring_linenos(buggy_code)
+            if fn_range is not None:
+                start_ln, end_ln = fn_range
+                range_start = max(1, start_ln)
+                range_end = min(len(src_lines), end_ln)
+            else:
+                range_start = 1
+                range_end = len(src_lines)
+            single_line_fn = fn_range is not None and fn_range[0] == fn_range[1]
             candidate_linenos = []
-            for idx, ln in enumerate(src_lines, start=1):
-                st = ln.strip()
-                if not st or st.startswith("#") or st.startswith(("def ", "async def ", "class ", "@", '"""', "'''")):
+            for idx in range(range_start, range_end + 1):
+                st = src_lines[idx - 1].strip()
+                if not st or st.startswith("#") or idx in doc_linenos:
+                    continue
+                if not single_line_fn and st.startswith(("def ", "async def ", "class ", "@", '"""', "'''")):
                     continue
                 candidate_linenos.append(idx)
 
@@ -2891,7 +3001,7 @@ class M3BTodoDepthPyramid:
                 {
                     "role": f"focal3d_row_L{ln}",
                     "instruction": (
-                        f"Combine all evidence notes for line {ln} into one clear summary "
+                        f"Combine all evidence notes for line {ln} into one complete diagnosis "
                         f"of what line {ln} may need to change."
                     ),
                     "inputs": [ch_id] + row_ids,
@@ -2984,7 +3094,6 @@ class M3BTodoDepthPyramid:
             nid_s = str(nid or "").strip()
             if nid_s and nid_s not in extra_grounding:
                 extra_grounding.append(nid_s)
-        active_delta_hook = line_delta_hook if line_delta_hook is not None else self.line_delta_hook
         scope_vars = _extract_defined_scope_vars(buggy_code)
         known_globals = set(extra_known_globals or ())
         node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or node.name)
@@ -3059,7 +3168,7 @@ class M3BTodoDepthPyramid:
                     [
                         {
                             "role": "focal3d_coupled_up",
-                            "instruction": "Combine the edited line notes into one consistent update summary.",
+                            "instruction": "Combine the edited line notes into one consistent update diagnosis.",
                             "inputs": [global_apex_id] + guilty_ids,
                             "anchor_id": global_apex_id,
                             "max_vecs": 0,
@@ -3349,7 +3458,7 @@ class M3BTodoDepthPyramid:
 
         if rewrite_valid:
             repaired_code = cleaned_rewrite
-            if self.enable_atomic_normalizer and not is_exc_node:
+            if active_delta_hook is not None and self.enable_atomic_normalizer and not is_exc_node:
                 repaired_code = self._safe_normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
             repaired_lines = repaired_code.splitlines()
             sm = difflib.SequenceMatcher(None, src_lines, repaired_lines)
