@@ -393,5 +393,57 @@
       ]
     ],
     "elapsed_ms": 36772.66
+  },
+  "2f4782cf4ae9223e68ed8cf0f17188b69b53cc89aa4f4e9929a9c5cc1628e1fe": {
+    "text": "```yaml\nparts:\n  - name: QuerySyntaxError\n    kind: exception\n    needs_subparts: false\n    estimated_lines: 1\n    description: Exception subclass of ValueError for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"class QuerySyntaxError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: QueryEvalError\n    kind: exception\n    needs_subparts: false\n    estimated_lines: 1\n    description: Exception subclass of ValueError for missing required fields or incompatible comparison operand types.\n    signature: \"class QueryEvalError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: tokenize_query\n    kind: function\n    needs_subparts: true\n    estimated_lines: 20\n    description: Tokenizes a query string into a list of (token_type, token_value) tuples.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs: \n      - name: query\n        type: str\n        description: The query string to be tokenized.\n    outputs: \n      - name: tokens\n        type: list[tuple[str, object]]\n        description: List of tuples containing token types and their values.\n    dependencies: []\n    shared_interfaces: \n      helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n\n  - name: evaluate_query\n    kind: function\n    needs_subparts: true\n    estimated_lines: 30\n    description: Evaluates a query against a record dictionary.\n    signature: \"def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\"\n    inputs: \n      - name: query\n        type: str\n        description: The query string to be evaluated.\n      - name: record\n        type: dict\n        description: The record dictionary to evaluate the query against.\n      - name: strict\n        type: bool\n        description: Whether to raise QueryEvalError for missing fields.\n    outputs: \n      - name: result\n        type: bool\n        description: Boolean result of the query evaluation.\n    dependencies: \n      - tokenize_query\n    shared_interfaces: {}\n\n  - name: resolve_value\n    kind: function\n    needs_subparts: false\n    estimated_lines: 10\n    description: Resolves a",
+    "latent_ids_used": [
+      "latent://L_00402",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00006",
+      "latent://L_00384",
+      "latent://L_00275",
+      "latent://L_00285",
+      "latent://L_00283",
+      "latent://L_00277",
+      "latent://L_00303",
+      "latent://L_00305",
+      "latent://L_00307",
+      "latent://L_00286",
+      "latent://L_00304",
+      "latent://L_00278",
+      "latent://L_00306",
+      "latent://L_00284",
+      "latent://L_00308"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 35220.53,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00402": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00006": 1.0,
+      "latent://L_00384": 1.0,
+      "latent://L_00275": 1.0,
+      "latent://L_00285": 1.0,
+      "latent://L_00283": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00303": 1.0,
+      "latent://L_00305": 1.0,
+      "latent://L_00307": 1.0,
+      "latent://L_00286": 1.0,
+      "latent://L_00304": 1.0,
+      "latent://L_00278": 1.0,
+      "latent://L_00306": 1.0,
+      "latent://L_00284": 1.0,
+      "latent://L_00308": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
