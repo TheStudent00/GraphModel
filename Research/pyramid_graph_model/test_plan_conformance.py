@@ -2427,7 +2427,7 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(res_bad.stage_reached, "behavioral_suite")
         self.assertEqual(res_bad.passed_tests, 1)
         self.assertEqual(res_bad.total_tests, 3)
-        self.assertTrue(any(f.get("error_type") == "ExpectedExceptionMissing" for f in res_bad.failures))
+        self.assertTrue(any(getattr(f, "error_type", None) == "ExpectedExceptionMissing" for f in res_bad.failures))
 
     def test_22_mix_batch_adaptive_chunk_halving_on_http_524(self) -> None:
         """Turn 6 Fix 2: Cloudflare-safe default chunk size (<= 3) + adaptive halving (8 -> 4 -> 2 -> 1) on HTTP 524."""
@@ -2435,11 +2435,11 @@ class TestPlanConformance(unittest.TestCase):
         import urllib.error
         import m3b_todo_depth_pyramid as m3b_mod
         import m3a_two_pass_ontology_pyramid as m3a_mod
-        from lossless_trinity_pyramid import LosslessTrinityPyramid
+        from lossless_trinity_pyramid import LosslessMultiBasisPyramid
 
         # Default max_chunk_ops must be <= 3 across all three chunked mix_batch helpers
         self.assertLessEqual(inspect.signature(m3b_mod._call_mix_batch).parameters["max_chunk_ops"].default, 3)
-        self.assertLessEqual(inspect.signature(LosslessTrinityPyramid._chunked_mix_batch).parameters["max_chunk_ops"].default, 3)
+        self.assertLessEqual(inspect.signature(LosslessMultiBasisPyramid._chunked_mix_batch).parameters["max_chunk_ops"].default, 3)
         self.assertLessEqual(inspect.signature(m3a_mod._call_mix_batch).parameters["max_chunk_ops"].default, 3)
 
         class _Gateway524Backend:
@@ -2470,9 +2470,9 @@ class TestPlanConformance(unittest.TestCase):
         self.assertIn(2, be_m3b.seen_sizes)
         self.assertEqual(be_m3b.seen_sizes.count(1), 8)
 
-        # 2) LosslessTrinityPyramid._chunked_mix_batch halves 8 -> 4 -> 2 cleanly when fail_above=2
+        # 2) LosslessMultiBasisPyramid._chunked_mix_batch halves 8 -> 4 -> 2 cleanly when fail_above=2
         be_trinity = _Gateway524Backend(fail_above=2)
-        res_trinity = LosslessTrinityPyramid._chunked_mix_batch(be_trinity, ops, max_chunk_ops=8)
+        res_trinity = LosslessMultiBasisPyramid._chunked_mix_batch(be_trinity, ops, max_chunk_ops=8)
         self.assertEqual([r["latent_id"] for r in res_trinity], [f"h_op_{i}" for i in range(8)])
         self.assertEqual(be_trinity.seen_sizes.count(8), 1)
         self.assertEqual(be_trinity.seen_sizes.count(2), 4)
