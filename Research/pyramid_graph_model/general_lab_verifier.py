@@ -1,11 +1,14 @@
-"""Task-agnostic three-stage behavioral verifier for M4 Laboratory.
+"""Task-agnostic zero-LLM deterministic behavioral verifier for M4 Laboratory.
 
-Stage 1 (`run_structural_contract_gate`): AST gate verifying symbol definitions,
-exception class declarations, non-stub function bodies, and positional arity.
-Stage 2 (`GeneralLabVerifier.synthesize_behavioral_tests`): Spec- and contract-driven
-synthesis of `IO_CASES` and `test_*` suites (or deterministic `worked_examples` lowering).
-Stage 3 (`GeneralLabVerifier.execute_behavioral_suite`): Isolated subprocess execution
-capturing per-case failures, tracebacks, and structured `LeafWitness` tables for M4.
+M4 `GeneralLabVerifier` is a strictly non-mental, zero-LLM deterministic toolset:
+  - Stage 1 (`run_structural_contract_gate`, `run_oop_safety_gate`): AST gates
+    verifying symbol definitions, exception class declarations, non-stub function
+    bodies, positional arity, and OOP self-method safety.
+  - Stage 2 (`GeneralLabVerifier.build_worked_example_tests`): Deterministic lowering
+    of worked examples into `IO_CASES` (or execution of M3C-authored test suites).
+  - Stage 3 (`GeneralLabVerifier.execute_behavioral_suite`): Isolated subprocess
+    execution capturing per-case failures, tracebacks, structured `LeafWitness`
+    tables, and `ModuleConflictReport` records on non-crashing M3B-vs-M3C mismatches.
 
 Strict PlanPlan lexical purity: uses ONLY `super_node`, `node`, `sub_node`, `co-node`.
 """
@@ -67,8 +70,120 @@ class TestCaseFailure:
 
 
 @dataclass
+class ModuleConflictReport:
+    """Structured conflict record when M3B implementation disagrees with an M3C test expectation."""
+
+    node_id: str
+    node_name: str
+    spec_summary: str
+    m3b_actual: Any
+    m3c_expected: Any
+    m3c_test_excerpt: str
+    m4_raw_trace: str
+    error_type: str = "AssertionError"
+    test_name: str = ""
+    status: str = "CONFLICT_FLAGGED_M3B_VS_M3C"
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize conflict report into a JSON-friendly dictionary."""
+        return asdict(self)
+
+
+def is_non_crashing_value_mismatch(failures: Sequence[TestCaseFailure]) -> bool:
+    """Return True iff `failures` is non-empty and every failure is an assertion/exception mismatch."""
+    return bool(failures) and all(
+        str(getattr(f, "error_type", "") or "") in ("AssertionError", "ExpectedExceptionMissing")
+        for f in failures
+    )
+
+
+def _extract_m3c_test_excerpt(test_code: str, failure: TestCaseFailure) -> str:
+    src = str(test_code or "").strip()
+    if not src:
+        return ""
+    tname = str(getattr(failure, "test_name", "") or "")
+    sym = str(getattr(failure, "target_symbol", "") or "")
+    lines = src.splitlines()
+    if tname.startswith("def ") or tname.startswith("test_"):
+        fn_hdr = f"def {tname}"
+        for idx, ln in enumerate(lines):
+            if fn_hdr in ln:
+                return "\n".join(lines[idx : idx + 12])[:400]
+    m_idx = re.match(r"^IO_CASES\[(\d+)\]:", tname)
+    if m_idx is not None:
+        case_idx = int(m_idx.group(1))
+        try:
+            tree = ast.parse(src)
+            found = _find_io_cases_assign(tree)
+            if found is not None and case_idx < len(found[1].elts):
+                seg = ast.get_source_segment(src, found[1].elts[case_idx])
+                if seg:
+                    return seg.strip()[:400]
+        except SyntaxError:
+            pass
+    if sym:
+        for idx, ln in enumerate(lines):
+            if sym in ln:
+                return "\n".join(lines[max(0, idx - 1) : idx + 8])[:400]
+    return "\n".join(lines[:10])[:400]
+
+
+def build_conflict_reports(
+    node: Any,
+    failures: Sequence[TestCaseFailure],
+    *,
+    test_code: str = "",
+    raw_trace: str = "",
+) -> List[ModuleConflictReport]:
+    """Build deterministic `ModuleConflictReport` records from non-crashing value mismatches."""
+    if not is_non_crashing_value_mismatch(failures):
+        return []
+    node_id = str(_spec_attr(node, "node_id", "") or "")
+    fallback_name = str(_spec_attr(node, "name", "") or "")
+    spec_summary = str(
+        _spec_attr(node, "summary", "")
+        or _spec_attr(node, "definition", "")
+        or _spec_attr(node, "signature", "")
+        or ""
+    ).strip()[:400]
+    reports: List[ModuleConflictReport] = []
+    for f in failures:
+        tname = str(getattr(f, "test_name", "") or "")
+        is_io_case = tname.startswith("IO_CASES[")
+        if is_io_case:
+            m3b_actual = f.observed_exc if f.observed_exc is not None else f.observed
+            m3c_expected = f.expected_exc if f.expected_exc is not None else f.expected
+        else:
+            m3b_actual = (
+                f.observed_exc
+                if f.observed_exc is not None
+                else (f.observed if f.observed is not None else f.message)
+            )
+            m3c_expected = (
+                f.expected_exc
+                if f.expected_exc is not None
+                else (f.expected if f.expected is not None else f.message)
+            )
+        reports.append(
+            ModuleConflictReport(
+                node_id=node_id,
+                node_name=fallback_name or str(f.target_symbol or ""),
+                spec_summary=spec_summary,
+                m3b_actual=m3b_actual,
+                m3c_expected=m3c_expected,
+                m3c_test_excerpt=_extract_m3c_test_excerpt(test_code, f),
+                m4_raw_trace=str(f.traceback or raw_trace or f.message or "")[:800],
+                error_type=str(f.error_type or "AssertionError"),
+                test_name=tname,
+                status="CONFLICT_FLAGGED_M3B_VS_M3C",
+            )
+        )
+    return reports
+
+
+@dataclass
 class BehavioralVerificationResult:
-    """Structured outcome across structural gate, test synthesis, and suite execution."""
+    """Structured outcome across structural gates and deterministic suite execution."""
 
     passed: bool
     stage_reached: str
@@ -83,11 +198,15 @@ class BehavioralVerificationResult:
     raw_stdout: str = ""
     raw_stderr: str = ""
     report: str = ""
+    llm_calls: int = 0
+    is_non_crashing_value_mismatch: bool = False
+    conflict_reports: List[ModuleConflictReport] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize verification result into a JSON-friendly dictionary."""
         out = asdict(self)
         out["extracted_witnesses"] = [w.to_witness_dict() for w in self.extracted_witnesses]
+        out["conflict_reports"] = [c.to_dict() for c in self.conflict_reports]
         return out
 
 
@@ -1279,337 +1398,23 @@ def _decode_runner_val(raw: Any) -> Any:
 
 
 class GeneralLabVerifier:
-    """Task-agnostic three-stage behavioral test synthesizer and isolated executor."""
+    """Task-agnostic zero-LLM structural gate and isolated behavioral test executor."""
 
-    def __init__(
-        self,
-        *,
-        timeout_s: float = 15.0,
-        max_synthesis_retries: int = 1,
-        enable_oracle_audit: bool = True,
-    ) -> None:
+    def __init__(self, *, timeout_s: float = 15.0) -> None:
         self.timeout_s = float(timeout_s)
-        self.max_synthesis_retries = max(0, int(max_synthesis_retries))
-        self.enable_oracle_audit = bool(enable_oracle_audit)
+        self.llm_calls: int = 0
         self._test_cache: Dict[str, str] = {}
-        self._audited_cache_keys: Set[str] = set()
-        self._audit_counts: Dict[str, int] = {}
 
-    def _build_cache_key(
+    def build_worked_example_tests(
         self,
-        task_spec: str,
         target_node: Any,
-        co_node_specs: Sequence[Any],
         worked_examples: Optional[Sequence[Dict[str, Any]]],
-        *,
-        forbidden_ancestors: Sequence[str] = (),
-        allow_helper_llm_synthesis: bool = False,
     ) -> str:
-        spec_hash = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()[:16]
-        t_name = str(_spec_attr(target_node, "name", "") or "")
-        t_sig = str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or "")
-        co_names = tuple(str(_spec_attr(c, "name", "") or "") for c in co_node_specs if str(_spec_attr(c, "name", "") or ""))
-        forb_names = tuple(sorted({str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()}))
-        wx_hash = hashlib.sha256(json.dumps(list(worked_examples or ()), sort_keys=True, default=repr).encode("utf-8")).hexdigest()[:12]
-        scope_tag = "h1" if (is_internal_helper_node(target_node) and allow_helper_llm_synthesis) else "h0"
-        return f"{spec_hash}::{t_name}::{t_sig}::{','.join(co_names)}::{','.join(forb_names)}::{scope_tag}::{wx_hash}"
-
-    def _build_synthesis_prompt(
-        self,
-        task_spec: str,
-        target_node: Any,
-        co_node_specs: Sequence[Any],
-        *,
-        forbidden_ancestors: Sequence[str] = (),
-    ) -> Tuple[str, str]:
-        system = (
-            "You are the M4 Laboratory behavioral test synthesizer. "
-            "Write concise, self-contained Python tests in a ```python ... ``` block (<= 80 lines total). "
-            "Define `IO_CASES` with 5 to 8 concise, unique, high-signal entries (list of dicts with string `fn`, "
-            "`args`, `kwargs`, and `expected` or string `expected_exc` such as `'ValueError'` — NEVER pass function "
-            "objects or exception instances, NEVER duplicate identical entries, and assert ONLY exact symbol names, "
-            "return formats, and constants explicitly stated in the contract/specification without inventing unstated "
-            "enum or tag names) AND 1 to 2 compact zero-argument `test_*()` functions covering multi-step and "
-            "producer->consumer co-node integration assertions. Candidate symbols are already preloaded in globals; "
-            "do NOT import `candidate` or `solution`."
-        )
-        t_info = {
-            "name": _spec_attr(target_node, "name", ""),
-            "kind": _spec_attr(target_node, "kind", ""),
-            "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
-            "inputs": _spec_attr(target_node, "inputs", []),
-            "outputs": _spec_attr(target_node, "outputs", []),
-            "dependencies": _spec_attr(target_node, "dependencies", []),
-            "co_node_contracts": _spec_attr(target_node, "co_node_contracts", {}),
-            "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
-        }
-        co_info = [
-            {
-                "name": _spec_attr(c, "name", ""),
-                "kind": _spec_attr(c, "kind", ""),
-                "signature": _spec_attr(c, "signature", "") or _spec_attr(c, "contract_signature", ""),
-                "summary": _spec_attr(c, "summary", "") or _spec_attr(c, "definition", ""),
-            }
-            for c in co_node_specs
-            if str(_spec_attr(c, "name", "") or "")
-        ]
-        forb_list = [str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()]
-        forb_block = (
-            f"FORBIDDEN_UNBUILT_SYMBOLS (do NOT reference or call these in tests): {json.dumps(forb_list)}\n\n"
-            if forb_list
-            else ""
-        )
-        if is_internal_helper_node(target_node):
-            prompt = (
-                f"HELPER NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
-                f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
-                f"{forb_block}"
-                "Test ONLY the target helper node and listed co-nodes; do NOT reference unbuilt higher-level symbols.\n"
-                "Emit ONLY a concise ```python ... ``` block (<= 80 lines) containing 5 to 8 short `IO_CASES` dicts and 1 to 2 compact `def test_*():` functions."
-            )
-        else:
-            prompt = (
-                f"TASK SPECIFICATION:\n{str(task_spec or '').strip()}\n\n"
-                f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
-                f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
-                f"{forb_block}"
-                "Emit ONLY a concise ```python ... ``` block (<= 80 lines) containing 5 to 8 short `IO_CASES` dicts and 1 to 2 compact `def test_*():` functions."
-            )
-        return system, prompt
-
-    def _resolve_latent_ids(self, backend: Any, grounding_latent_ids: Sequence[str], seed_text: str) -> List[str]:
-        lids = [str(x) for x in grounding_latent_ids if str(x)]
-        if lids:
-            return lids
-        handles = getattr(backend, "local_handles", None)
-        if isinstance(handles, dict) and handles:
-            return list(handles.keys())[:4]
-        enc_fn = getattr(backend, "encode_batch", None)
-        if callable(enc_fn):
-            try:
-                encoded = enc_fn([{"text": seed_text[:400] or "behavioral_test_spec", "role": "m4_test_synthesis"}])
-                out_ids = [str(getattr(h, "latent_id", h)) for h in encoded]
-                if out_ids:
-                    return out_ids
-            except Exception:
-                pass
-        return ["m4_lab_test_spec"]
-
-    def synthesize_behavioral_tests(
-        self,
-        task_spec: str,
-        target_node: Any,
-        *,
-        backend: Any = None,
-        co_node_specs: Sequence[Any] = (),
-        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
-        grounding_latent_ids: Sequence[str] = (),
-        force_regenerate: bool = False,
-        forbidden_ancestors: Sequence[str] = (),
-        allow_helper_llm_synthesis: bool = False,
-        audit_hint: str = "",
-    ) -> str:
-        """Synthesize behavioral `IO_CASES` + `test_*` code via backend or `worked_examples`."""
-        cache_key = self._build_cache_key(
-            task_spec,
-            target_node,
-            co_node_specs,
-            worked_examples,
-            forbidden_ancestors=forbidden_ancestors,
-            allow_helper_llm_synthesis=allow_helper_llm_synthesis,
-        )
-        if not force_regenerate and cache_key in self._test_cache:
-            return self._test_cache[cache_key]
-
+        """Deterministically convert `worked_examples` into `IO_CASES` with zero LLM calls."""
+        if not worked_examples or is_exception_node(target_node):
+            return ""
         target_name = str(_spec_attr(target_node, "name", "") or "").strip()
-        if is_exception_node(target_node):
-            return ""
-        if is_internal_helper_node(target_node) and not worked_examples and not allow_helper_llm_synthesis:
-            return ""
-
-        synthesized = ""
-        if backend is not None and callable(getattr(backend, "generate", None)):
-            system, base_prompt = self._build_synthesis_prompt(
-                task_spec,
-                target_node,
-                co_node_specs,
-                forbidden_ancestors=forbidden_ancestors,
-            )
-            prompt = (
-                f"{base_prompt}\n\nSPEC AUDIT CAUTION:\n{str(audit_hint).strip()}"
-                if str(audit_hint or "").strip()
-                else base_prompt
-            )
-            lids = self._resolve_latent_ids(backend, grounding_latent_ids, f"{target_name}: {task_spec}")
-            retry_note = ""
-            for attempt in range(self.max_synthesis_retries + 1):
-                cur_prompt = prompt if attempt == 0 else f"{prompt}\n\n{retry_note}"
-                try:
-                    raw = backend.generate(system=system, latent_ids=lids, prompt=cur_prompt, max_tokens=1600, temperature=0.0)
-                except TypeError:
-                    raw = backend.generate(system, lids, cur_prompt)
-                txt = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
-                cand = _clean_synthesized_test_code(_extract_fenced_python(txt))
-                valid_cand = ""
-                if _is_valid_test_suite_ast(cand):
-                    valid_cand = cand
-                else:
-                    salvaged = _salvage_truncated_test_suite(cand)
-                    if salvaged and _is_valid_test_suite_ast(salvaged):
-                        valid_cand = salvaged
-                if valid_cand:
-                    raw_n, uniq_n, has_other = _io_cases_diversity_stats(valid_cand)
-                    if (
-                        raw_n >= 4
-                        and not has_other
-                        and (uniq_n < 3 or (uniq_n / raw_n) < 0.6)
-                        and attempt < self.max_synthesis_retries
-                    ):
-                        retry_note = (
-                            "Previous output repeated identical IO_CASES entries. "
-                            "Emit 5 to 8 DISTINCT test inputs (zero duplicates) strictly matching every rule in the specification."
-                        )
-                        continue
-                    synthesized = _deduplicate_io_cases_code(valid_cand) if raw_n > uniq_n else valid_cand
-                    break
-                retry_note = (
-                    "Retry: previous output had invalid syntax or was truncated. "
-                    "Emit ONLY 5 short, concise IO_CASES dicts (under 50 lines total) in a ```python ... ``` block."
-                )
-
-        if not synthesized and worked_examples:
-            synthesized = _worked_examples_to_io_cases(target_name, worked_examples)
-
-        if synthesized:
-            self._test_cache[cache_key] = synthesized
-        return synthesized
-
-    def audit_contradictory_io_cases(
-        self,
-        task_spec: str,
-        target_node: Any,
-        co_node_specs: Sequence[Any],
-        test_code: str,
-        failures: Sequence[TestCaseFailure],
-        backend: Any,
-        grounding_latent_ids: Sequence[str] = (),
-    ) -> Tuple[List[int], Dict[int, str]]:
-        """Audit non-crashing `IO_CASES` mismatches against the exact contract/spec."""
-        del co_node_specs, test_code
-        if backend is None or not callable(getattr(backend, "generate", None)) or not failures:
-            return ([], {})
-
-        allowed_err_types = ("AssertionError", "ExpectedExceptionMissing")
-        if any(getattr(f, "error_type", "") not in allowed_err_types for f in failures):
-            return ([], {})
-
-        qualifying: List[Tuple[int, TestCaseFailure]] = []
-        for f in failures:
-            tname = str(getattr(f, "test_name", "") or "")
-            m_idx = re.match(r"^IO_CASES\[(\d+)\]:", tname)
-            if m_idx is not None:
-                qualifying.append((int(m_idx.group(1)), f))
-        if not qualifying:
-            return ([], {})
-
-        t_info = {
-            "name": _spec_attr(target_node, "name", ""),
-            "kind": _spec_attr(target_node, "kind", ""),
-            "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
-            "inputs": _spec_attr(target_node, "inputs", []),
-            "outputs": _spec_attr(target_node, "outputs", []),
-            "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
-        }
-        failing_payload: List[Dict[str, Any]] = []
-        valid_indices: Set[int] = set()
-        for idx, fail in qualifying:
-            valid_indices.add(idx)
-            failing_payload.append(
-                {
-                    "index": idx,
-                    "fn": fail.target_symbol,
-                    "args": fail.args,
-                    "kwargs": fail.kwargs,
-                    "test_expected": fail.expected,
-                    "test_expected_exc": fail.expected_exc,
-                    "candidate_observed": fail.observed,
-                    "candidate_observed_exc": fail.observed_exc,
-                }
-            )
-
-        system = (
-            "You are the M4 Laboratory Test Oracle Auditor. Compare each failing synthesized IO_CASES "
-            "expectation against the exact specification and contract. Determine whether the TEST expectation "
-            "itself contradicts the specification (TEST_CONTRADICTS_SPEC) or the CANDIDATE implementation is "
-            "wrong (CANDIDATE_BUG). Reply ONLY with valid JSON: "
-            '{"contradictory_indices": [int, ...], "reasons": {"<idx>": "<short reason>"}}.'
-        )
-        spec_header = "HELPER NODE CONTRACT" if is_internal_helper_node(target_node) else "TASK SPECIFICATION"
-        spec_body = (
-            json.dumps(t_info, indent=2, default=str)
-            if is_internal_helper_node(target_node) and not str(task_spec or "").strip()
-            else str(task_spec or "").strip()
-        )
-        prompt = (
-            f"{spec_header}:\n{spec_body}\n\n"
-            f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
-            f"FAILING IO_CASES:\n{json.dumps(failing_payload, indent=2, default=str)}"
-        )
-        lids = self._resolve_latent_ids(
-            backend, grounding_latent_ids, f"oracle_audit:{t_info['name']}:{task_spec}"
-        )
-        try:
-            raw = backend.generate(system=system, latent_ids=lids, prompt=prompt, max_tokens=600, temperature=0.0)
-        except TypeError:
-            raw = backend.generate(system, lids, prompt)
-        raw_txt = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
-        clean_txt = raw_txt.strip()
-        fenced = re.findall(r"```(?:json)?\s*\n(.*?)```", clean_txt, flags=re.DOTALL | re.IGNORECASE)
-        if fenced:
-            clean_txt = fenced[-1].strip()
-        parsed: Optional[Dict[str, Any]] = None
-        try:
-            obj = json.loads(clean_txt)
-            if isinstance(obj, dict):
-                parsed = obj
-        except Exception:
-            lbrace = clean_txt.find("{")
-            rbrace = clean_txt.rfind("}")
-            if lbrace != -1 and rbrace > lbrace:
-                try:
-                    obj = json.loads(clean_txt[lbrace : rbrace + 1])
-                    if isinstance(obj, dict):
-                        parsed = obj
-                except Exception:
-                    parsed = None
-        if not parsed:
-            return ([], {})
-
-        raw_indices = parsed.get("contradictory_indices")
-        if not isinstance(raw_indices, list) or not raw_indices:
-            return ([], {})
-        out_indices: List[int] = []
-        seen_idx: Set[int] = set()
-        for item in raw_indices:
-            if isinstance(item, bool):
-                continue
-            try:
-                idx_val = int(item)
-            except (TypeError, ValueError):
-                continue
-            if idx_val in valid_indices and idx_val not in seen_idx:
-                seen_idx.add(idx_val)
-                out_indices.append(idx_val)
-        if not out_indices:
-            return ([], {})
-        raw_reasons = parsed.get("reasons")
-        out_reasons: Dict[int, str] = {}
-        if isinstance(raw_reasons, dict):
-            for idx_val in out_indices:
-                r_val = raw_reasons.get(str(idx_val), raw_reasons.get(idx_val))
-                if r_val is not None and str(r_val).strip():
-                    out_reasons[idx_val] = str(r_val).strip()
-        return (out_indices, out_reasons)
+        return _worked_examples_to_io_cases(target_name, worked_examples)
 
     def execute_behavioral_suite(
         self,
@@ -1939,7 +1744,9 @@ class GeneralLabVerifier:
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         grounding_latent_ids: Sequence[str] = (),
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code: Optional[str] = None,
         test_code_override: Optional[str] = None,
+        test_source: str = "",
         force_regenerate: bool = False,
         forbidden_ancestors: Sequence[str] = (),
         allow_helper_llm_synthesis: bool = False,
@@ -1947,9 +1754,11 @@ class GeneralLabVerifier:
         target_method_name: Optional[str] = None,
         skip_class_names: Sequence[str] = (),
     ) -> BehavioralVerificationResult:
-        """Run Stage 1 structural+OOP gate + optional Stage 2/3 behavioral verification for a single node."""
+        """Run Stage 1 structural+OOP gate and zero-LLM behavioral test execution for a single node."""
+        del task_spec, backend, co_node_specs, grounding_latent_ids, force_regenerate, allow_helper_llm_synthesis
+        eff_test_code = test_code if test_code is not None else test_code_override
         node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
-        if is_component_class_node(node) and test_code_override is None:
+        if is_component_class_node(node) and eff_test_code is None:
             return self._verify_component_class_fast(
                 node_name,
                 candidate_code,
@@ -1989,145 +1798,61 @@ class GeneralLabVerifier:
                 total_tests=max(1, len(combined_errs)),
                 structural_ok=False,
                 structural_errors=combined_errs,
+                llm_calls=0,
                 report=f"0/{max(1, len(combined_errs))} PASS: Stage 1 gate ({stage}) failed for {node_name}: {'; '.join(combined_errs)}",
             )
 
-        if is_exception_node(node) and test_code_override is None:
+        if is_exception_node(node) and eff_test_code is None:
             return self._verify_exception_fast(node_name, candidate_code)
 
-        if (
-            is_internal_helper_node(node)
-            and test_code_override is None
-            and not worked_examples
-            and not allow_helper_llm_synthesis
-        ):
+        if is_internal_helper_node(node) and eff_test_code is None and not worked_examples:
             return BehavioralVerificationResult(
                 passed=True,
                 stage_reached="helper_structural_oop_gate",
                 passed_tests=1,
                 total_tests=1,
                 structural_ok=True,
+                llm_calls=0,
                 report=f"STRUCTURAL_OOP_PASS (1/1): internal helper `{node_name}` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)",
             )
 
-        test_code = (
-            str(test_code_override)
-            if test_code_override is not None
-            else self.synthesize_behavioral_tests(
-                task_spec,
-                node,
-                backend=backend,
-                co_node_specs=co_node_specs,
-                worked_examples=worked_examples,
-                grounding_latent_ids=grounding_latent_ids,
-                force_regenerate=force_regenerate,
-                forbidden_ancestors=forbidden_ancestors,
-                allow_helper_llm_synthesis=allow_helper_llm_synthesis,
-            )
-        )
-        if not str(test_code or "").strip():
+        eff_source = str(test_source or "").strip()
+        if eff_test_code is not None and str(eff_test_code).strip():
+            suite_code = str(eff_test_code)
+            eff_source = eff_source or "override"
+        elif worked_examples:
+            suite_code = self.build_worked_example_tests(node, worked_examples)
+            eff_source = eff_source or "worked_examples"
+        else:
+            suite_code = ""
+
+        if not str(suite_code or "").strip():
             return BehavioralVerificationResult(
                 passed=True,
                 stage_reached="structural_only",
                 passed_tests=1,
                 total_tests=1,
                 structural_ok=True,
-                report="STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)",
+                llm_calls=0,
+                report="STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite provided)",
             )
-        cache_key = self._build_cache_key(
-            task_spec,
-            node,
-            co_node_specs,
-            worked_examples,
-            forbidden_ancestors=forbidden_ancestors,
-            allow_helper_llm_synthesis=allow_helper_llm_synthesis,
-        )
+
         res = self.execute_behavioral_suite(
             candidate_code,
-            test_code,
+            suite_code,
             [node_name],
             run_probe_fn=run_probe_fn,
         )
-        audit_fail_sig = hashlib.sha256(
-            json.dumps(
-                [(f.test_name, f.error_type, f.expected, f.observed) for f in res.failures],
-                sort_keys=True,
-                default=repr,
-            ).encode("utf-8")
-        ).hexdigest()[:12] if res.failures else ""
-        audit_slot_key = f"{cache_key}::{audit_fail_sig}"
-        if (
-            self.enable_oracle_audit
-            and not res.passed
-            and res.structural_ok
-            and test_code_override is None
-            and backend is not None
-            and callable(getattr(backend, "generate", None))
-            and audit_slot_key not in self._audited_cache_keys
-            and self._audit_counts.get(cache_key, 0) < 2
-            and res.failures
-            and all(f.error_type in ("AssertionError", "ExpectedExceptionMissing") for f in res.failures)
-            and any(f.test_name.startswith("IO_CASES[") for f in res.failures)
-        ):
-            self._audited_cache_keys.add(audit_slot_key)
-            self._audit_counts[cache_key] = self._audit_counts.get(cache_key, 0) + 1
-            contra_indices, reasons = self.audit_contradictory_io_cases(
-                task_spec=task_spec,
-                target_node=node,
-                co_node_specs=co_node_specs,
-                test_code=test_code,
-                failures=res.failures,
-                backend=backend,
-                grounding_latent_ids=grounding_latent_ids,
-            )
-            if contra_indices:
-                # Lock this cache_key permanently once its suite has been quarantined/regenerated.
-                self._audit_counts[cache_key] = 2
-                sorted_contra = sorted(set(contra_indices))
-                pruned = _drop_io_cases_indices(test_code, sorted_contra)
-                if pruned and _is_valid_test_suite_ast(pruned):
-                    self._test_cache[cache_key] = pruned
-                    res = self.execute_behavioral_suite(
-                        candidate_code,
-                        pruned,
-                        [node_name],
-                        run_probe_fn=run_probe_fn,
-                    )
-                    note = f"[oracle_audit: quarantined {len(sorted_contra)} contradictory IO_CASES index(es): {sorted_contra}]"
-                    res.report = f"{note}\n{res.report}" if res.report else note
-                else:
-                    reason_summary = "; ".join(
-                        f"idx {i}: {reasons[i]}" if i in reasons else f"idx {i}"
-                        for i in sorted_contra
-                    )
-                    audit_hint = (
-                        "Previous synthesized IO_CASES contradicted the specification "
-                        f"({reason_summary}). Re-read the exact contract rules and emit non-contradictory IO_CASES."
-                    )
-                    regen_code = self.synthesize_behavioral_tests(
-                        task_spec,
-                        node,
-                        backend=backend,
-                        co_node_specs=co_node_specs,
-                        worked_examples=worked_examples,
-                        grounding_latent_ids=grounding_latent_ids,
-                        force_regenerate=True,
-                        forbidden_ancestors=forbidden_ancestors,
-                        allow_helper_llm_synthesis=allow_helper_llm_synthesis,
-                        audit_hint=audit_hint,
-                    )
-                    if regen_code and _is_valid_test_suite_ast(regen_code):
-                        res = self.execute_behavioral_suite(
-                            candidate_code,
-                            regen_code,
-                            [node_name],
-                            run_probe_fn=run_probe_fn,
-                        )
-                        note = (
-                            f"[oracle_audit: regenerated suite after quarantining all "
-                            f"{len(sorted_contra)} contradictory case(s)]"
-                        )
-                        res.report = f"{note}\n{res.report}" if res.report else note
+        res.llm_calls = 0
+        if not res.passed and res.structural_ok and is_non_crashing_value_mismatch(res.failures):
+            res.is_non_crashing_value_mismatch = True
+            if eff_source == "m3c":
+                res.conflict_reports = build_conflict_reports(
+                    node,
+                    res.failures,
+                    test_code=suite_code,
+                    raw_trace=res.report,
+                )
         return res
 
     def verify_module(
@@ -2140,9 +1865,12 @@ class GeneralLabVerifier:
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         grounding_latent_ids: Sequence[str] = (),
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code: Optional[str] = None,
         test_code_override: Optional[str] = None,
+        test_source: str = "",
     ) -> BehavioralVerificationResult:
-        """Verify all non-root nodes structurally and execute module-level integration tests."""
+        """Verify all non-root nodes structurally and execute module-level behavioral tests (0 LLM calls)."""
+        del task_spec, backend, grounding_latent_ids
         non_root = [
             n
             for n in nodes
@@ -2162,6 +1890,7 @@ class GeneralLabVerifier:
                 total_tests=max(1, len(all_errs)),
                 structural_ok=False,
                 structural_errors=all_errs,
+                llm_calls=0,
                 report=f"0/{max(1, len(all_errs))} PASS: Module structural/OOP gate failed: {'; '.join(all_errs)}",
             )
 
@@ -2170,33 +1899,43 @@ class GeneralLabVerifier:
             (n for n in target_nodes if str(_spec_attr(n, "kind", "") or "").lower() != "exception" and not str(_spec_attr(n, "name", "")).endswith(("Error", "Exception"))),
             target_nodes[0] if target_nodes else {"name": "module"},
         )
-        if test_code_override is not None:
-            test_code = str(test_code_override)
+        eff_test_code = test_code if test_code is not None else test_code_override
+        eff_source = str(test_source or "").strip()
+        if eff_test_code is not None and str(eff_test_code).strip():
+            suite_code = str(eff_test_code)
+            eff_source = eff_source or "override"
+        elif worked_examples:
+            suite_code = self.build_worked_example_tests(primary_node, worked_examples)
+            eff_source = eff_source or "worked_examples"
         else:
-            test_code = self.synthesize_behavioral_tests(
-                task_spec,
-                primary_node,
-                backend=backend,
-                co_node_specs=target_nodes,
-                worked_examples=worked_examples,
-                grounding_latent_ids=grounding_latent_ids,
-                allow_helper_llm_synthesis=True,
-            )
-        if not str(test_code or "").strip():
+            suite_code = ""
+        if not str(suite_code or "").strip():
             return BehavioralVerificationResult(
                 passed=True,
                 stage_reached="structural_only",
                 passed_tests=1,
                 total_tests=1,
                 structural_ok=True,
-                report="STRUCTURAL_ONLY_PASS (1/1): all module symbols pass structural contract gate (no behavioral test suite generated)",
+                llm_calls=0,
+                report="STRUCTURAL_ONLY_PASS (1/1): all module symbols pass structural contract gate (no behavioral test suite provided)",
             )
-        return self.execute_behavioral_suite(
+        res = self.execute_behavioral_suite(
             assembled_code,
-            test_code,
+            suite_code,
             target_syms,
             run_probe_fn=run_probe_fn,
         )
+        res.llm_calls = 0
+        if not res.passed and res.structural_ok and is_non_crashing_value_mismatch(res.failures):
+            res.is_non_crashing_value_mismatch = True
+            if eff_source == "m3c":
+                res.conflict_reports = build_conflict_reports(
+                    primary_node,
+                    res.failures,
+                    test_code=suite_code,
+                    raw_trace=res.report,
+                )
+        return res
 
     def build_node_check_fn(
         self,
@@ -2208,7 +1947,9 @@ class GeneralLabVerifier:
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         grounding_latent_ids: Sequence[str] = (),
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code: Optional[str] = None,
         test_code_override: Optional[str] = None,
+        test_source: str = "",
         forbidden_ancestors: Sequence[str] = (),
         allow_helper_llm_synthesis: bool = False,
         allowed_self_methods: Sequence[str] = (),
@@ -2218,6 +1959,7 @@ class GeneralLabVerifier:
         """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
 
         def _check(eval_code: str, isolated_code: Optional[str] = None) -> Tuple[bool, str]:
+            _check.last_result = None  # type: ignore[attr-defined]
             if isolated_code is not None and str(isolated_code).strip():
                 iso_ok, iso_errs = run_structural_contract_gate(isolated_code, [node])
                 iso_oop_ok, iso_oop_errs = run_oop_safety_gate(
@@ -2267,13 +2009,17 @@ class GeneralLabVerifier:
                 worked_examples=worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=run_probe_fn,
+                test_code=test_code,
                 test_code_override=test_code_override,
+                test_source=test_source,
                 forbidden_ancestors=forbidden_ancestors,
                 allow_helper_llm_synthesis=allow_helper_llm_synthesis,
                 allowed_self_methods=allowed_self_methods,
                 target_method_name=target_method_name,
                 skip_class_names=sorted(eff_skip),
             )
+            _check.last_result = res  # type: ignore[attr-defined]
             return res.passed, res.report
 
+        _check.last_result = None  # type: ignore[attr-defined]
         return _check

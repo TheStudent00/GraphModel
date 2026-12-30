@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import difflib
 import inspect
 import json
 import os
@@ -534,7 +535,7 @@ class TodoSlotSpec:
 
 @dataclass
 class FocalLineDebugResult:
-    """Output of the Focal-Line 3D Statement-Delta Debug Pyramid."""
+    """Output of the Local-to-Global + Downward Repair Report 3D Debug Pyramid."""
 
     repaired_code: str
     changed_line_numbers: List[int]
@@ -543,6 +544,9 @@ class FocalLineDebugResult:
     focal_clone_count: int
     grid_pair_count: int
     ast_valid: bool
+    repair_report: str = ""
+    upward_levels: int = 0
+    downward_used: bool = True
 
 
 @dataclass
@@ -1445,6 +1449,71 @@ class M3BTodoDepthPyramid:
 
         return sanitize_planplan_text("\n".join(lines)) + "\n"
 
+    @staticmethod
+    def _apply_front_door_context(
+        bridge: Any,
+        prompt_text: str,
+        latent_ids: List[str],
+        backend: Any,
+        exclude_node_ids: Sequence[str] = (),
+    ) -> Tuple[str, List[str]]:
+        """Optionally prepend bridge front-door notes/definitions and merge live latent IDs."""
+        attach_fn = getattr(bridge, "attach_core_front_door_context", None) if bridge is not None else None
+        merged_ids = list(latent_ids)
+        if not callable(attach_fn):
+            return prompt_text, merged_ids
+        try:
+            res = attach_fn(
+                prompt_text,
+                backend=backend,
+                exclude_node_ids=list(exclude_node_ids),
+            )
+        except TypeError:
+            try:
+                res = attach_fn(prompt_text, backend)
+            except Exception:
+                return prompt_text, merged_ids
+        except Exception:
+            return prompt_text, merged_ids
+
+        enriched_text = prompt_text
+        extra_ids: List[str] = []
+        if isinstance(res, dict):
+            notes_val = res.get("prior_notes") or res.get("notes_block")
+            enriched_val = res.get("enriched_text") or res.get("prompt") or res.get("text")
+            if isinstance(enriched_val, str) and enriched_val.strip():
+                if prompt_text and prompt_text not in enriched_val:
+                    header = "" if enriched_val.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                    enriched_text = f"{header}{enriched_val.rstrip()}\n\n{prompt_text}"
+                else:
+                    enriched_text = enriched_val
+            elif isinstance(notes_val, str) and notes_val.strip():
+                header = "" if notes_val.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                enriched_text = f"{header}{notes_val.rstrip()}\n\n{prompt_text}"
+            raw_ids = res.get("latent_ids") or []
+            if isinstance(raw_ids, (list, tuple)):
+                extra_ids = [str(x).strip() for x in raw_ids if str(x).strip()]
+        elif isinstance(res, tuple) and len(res) >= 1:
+            if isinstance(res[0], str) and res[0].strip():
+                if prompt_text and prompt_text not in res[0]:
+                    header = "" if res[0].lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                    enriched_text = f"{header}{res[0].rstrip()}\n\n{prompt_text}"
+                else:
+                    enriched_text = res[0]
+            if len(res) >= 2 and isinstance(res[1], (list, tuple)):
+                extra_ids = [str(x).strip() for x in res[1] if str(x).strip()]
+        elif isinstance(res, str) and res.strip():
+            if prompt_text and prompt_text not in res:
+                header = "" if res.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                enriched_text = f"{header}{res.rstrip()}\n\n{prompt_text}"
+            else:
+                enriched_text = res
+
+        for lid in extra_ids:
+            if lid not in merged_ids:
+                merged_ids.append(lid)
+        return enriched_text, merged_ids
+
     def build_candidate_context_sections(
         self,
         node: OntologyNodeSpec | PlanPlanNodeSpec,
@@ -1805,39 +1874,38 @@ class M3BTodoDepthPyramid:
         )
         if is_exc_node:
             role_guidance = (
-                f"Target is an exception class. Emit ONLY `class {node.name}({exc_base}):` "
-                "(<= 4 lines, optional 1-line docstring + `pass`, no `def`, no `from __future__` imports, zero ToDo)."
+                f"Target is an exception class. Output ONLY `class {node.name}({exc_base}):` "
+                "(at most 4 lines, optional 1-line docstring plus `pass`, no `def`, no `from __future__` imports, and no placeholder docstrings)."
             )
         elif oop_role == "method" and oop_owner_class:
             role_guidance = (
                 f"Target `{node.name}` is a method of `class {oop_owner_class}` (`def {effective_fn_name}(self, ...):`). "
-                f"Emit ONLY `def {effective_fn_name}(self, ...):` matching `{node_sig}` (concise pure-stdlib Python <= 110 lines; "
-                f"include only needed stdlib typing imports, NEVER `from __future__ import ...`). "
-                f"Call co-node methods of `{oop_owner_class}` via `self.<method>(...)` (never bare global helper calls), "
+                f"Output ONLY `def {effective_fn_name}(self, ...):` matching `{node_sig}` (concise standard-library Python at most 110 lines; "
+                f"include only needed standard-library typing imports, NEVER `from __future__ import ...`). "
+                f"Call other methods of `{oop_owner_class}` via `self.<method>(...)` (never as bare top-level function calls), "
                 f"NEVER define extra top-level functions or classes, and NEVER leave bare `pass` or `...` stub bodies."
             )
         elif oop_role == "thin_wrapper" and oop_component_class:
             role_guidance = (
-                f"Target `{node.name}` is a thin public entrypoint over `class {oop_component_class}` (already defined above with its verified methods). "
-                f"Emit ONLY `def {node.name}(...):` matching `{node_sig}`: instantiate `comp = {oop_component_class}()` and delegate cleanly "
-                f"to `comp.<method>(...)` (plus needed stdlib typing imports; NEVER redefine `{oop_component_class}` or its methods, "
+                f"Target `{node.name}` is a thin public wrapper over `class {oop_component_class}` (already defined above with its verified methods). "
+                f"Output ONLY `def {node.name}(...):` matching `{node_sig}`: create `comp = {oop_component_class}()` and delegate cleanly "
+                f"to `comp.<method>(...)` (plus needed standard-library typing imports; NEVER redefine `{oop_component_class}` or its methods, "
                 f"NEVER `from __future__ import ...`, and NEVER leave bare `pass` or `...`)."
             )
         else:
             role_guidance = (
-                f"Emit ONLY the single target `{node.name}` (concise pure-stdlib Python <= 110 lines; you MAY use "
-                "small private nested helper functions inside `{node.name}` such as recursive-descent tiers when "
-                "implementing grammar precedence/parentheses/short-circuit evaluation; include only needed stdlib "
+                f"Output ONLY the single target function `{node.name}` (concise standard-library Python at most 110 lines; you MAY use "
+                f"small private helper functions inside `{node.name}` when helpful for structuring complex logic; include only needed standard-library "
                 "typing imports, NEVER `from __future__ import ...`; implement full working logic directly "
-                "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` contracts for branches — NEVER leave bare `pass` "
-                "or `...` stub bodies, and NEVER re-define already-verified sub_nodes or co-node stubs!)."
+                "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` placeholder docstrings for unfinished branches — NEVER leave bare `pass` "
+                "or `...` stub bodies, and NEVER redefine already-verified helper functions or related functions!)."
             )
         sorted_forbidden_anc = sorted(
             {str(a).strip() for a in (forbidden_unbuilt_ancestors or ()) if str(a).strip()}
             - {node.name, effective_fn_name}
         )
         forbidden_anc_block = (
-            "FORBIDDEN_UNBUILT_ANCESTORS (DO NOT CALL OR REFERENCE — these are unbuilt super_node / later-wave functions): "
+            "Do not call or reference these functions yet because they are built in later steps: "
             + ", ".join(sorted_forbidden_anc)
             + "\n"
             if sorted_forbidden_anc
@@ -1845,7 +1913,7 @@ class M3BTodoDepthPyramid:
         )
         stubs_block = ""
         if one_hop_stubs:
-            stubs_block = "available_verified_signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
+            stubs_block = "Available verified helper signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
         spec_ctx_items = [
             s for s in amplified_sections
             if not strip_certainty_header(s).startswith(
@@ -1861,31 +1929,31 @@ class M3BTodoDepthPyramid:
                     spec_ctx_items.append(ex_clean)
         spec_ctx_block = ""
         if spec_ctx_items:
-            spec_ctx_block = "amplified_spec_context:\n" + "\n".join(s[:2400] for s in spec_ctx_items[:3]) + "\n"
+            spec_ctx_block = "Relevant specification notes:\n" + "\n".join(s[:2400] for s in spec_ctx_items[:3]) + "\n"
         witness_block = ""
         if failure_witnesses:
-            witness_block = "failure_witnesses_to_fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
+            witness_block = "Known failing test cases to fix:\n" + "\n".join(f"- {fw}" for fw in list(failure_witnesses)[:4]) + "\n"
 
         eff_temp = float(temperature)
         if failure_witnesses and eff_temp == 0.0:
             eff_temp = 0.2
 
         prompt_closing = (
-            f"Emit ONLY the clean `class {node.name}({exc_base}):` exception definition."
+            f"Output ONLY the clean `class {node.name}({exc_base}):` exception definition."
             if is_exc_node
-            else "Emit AST-valid Python implementing the target completely (or with `\"\"\"ToDo: ...\"\"\"` branch slots, never bare `pass`)."
+            else "Output valid, complete Python code for the target function (or use `\"\"\"ToDo: ...\"\"\"` placeholder docstrings for unfinished branches; never bare `pass`)."
         )
         step0_prompt = (
-            f"node_name: {node.name}\n"
-            + (f"method_name: {effective_fn_name}\nowner_class: {oop_owner_class}\n" if (oop_role == "method" and oop_owner_class) else "")
-            + f"signature: {node_sig}\n"
-            f"summary: {node_sum}\n"
+            f"Target name: {node.name}\n"
+            + (f"Method name: {effective_fn_name}\nOwner class: {oop_owner_class}\n" if (oop_role == "method" and oop_owner_class) else "")
+            + f"Signature: {node_sig}\n"
+            f"Summary: {node_sum}\n"
             f"{contract_alignment_block}"
             f"{forbidden_anc_block}"
             f"{stubs_block}"
             f"{spec_ctx_block}"
             f"{witness_block}"
-            f"section_0:\n{section_0}\n"
+            f"Target specification:\n{section_0}\n"
             f"{role_guidance}\n"
             f"{prompt_closing}"
         )
@@ -1903,14 +1971,22 @@ class M3BTodoDepthPyramid:
                     amplified_sections=amplified_sections,
                 )
             else:
+                step0_gen_prompt, step0_gen_lids = self._apply_front_door_context(
+                    bridge,
+                    step0_prompt,
+                    cond_ids,
+                    backend,
+                    exclude_node_ids=[node.node_id],
+                )
                 gen0 = _call_generate(
                     backend,
                     system=(
-                        "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
-                        "never `from __future__` imports and never bare `pass` stubs for functions)."
+                        "You are writing clean, self-contained Python code for a single function or method. "
+                        "Output ONLY valid executable Python code for the target symbol (plus needed standard-library typing imports, "
+                        "never `from __future__` imports and never bare `pass` stubs for functions), without prose or explanations."
                     ),
-                    latent_ids=cond_ids,
-                    prompt=step0_prompt,
+                    latent_ids=step0_gen_lids,
+                    prompt=step0_gen_prompt,
                     max_tokens=1536,
                     latent_gains=latent_gains,
                     ast_grammar_mode=True,
@@ -1922,11 +1998,12 @@ class M3BTodoDepthPyramid:
                     gen0_fb = _call_generate(
                         backend,
                         system=(
-                            "M3B isolated single-node generator. Emit ONLY the target symbol (plus needed stdlib typing imports, "
-                            "never `from __future__` imports and never bare `pass` stubs for functions)."
+                            "You are writing clean, self-contained Python code for a single function or method. "
+                            "Output ONLY valid executable Python code for the target symbol (plus needed standard-library typing imports, "
+                            "never `from __future__` imports and never bare `pass` stubs for functions), without prose or explanations."
                         ),
-                        latent_ids=cond_ids,
-                        prompt=step0_prompt,
+                        latent_ids=step0_gen_lids,
+                        prompt=step0_gen_prompt,
                         max_tokens=1536,
                         latent_gains=latent_gains,
                         ast_grammar_mode=False,
@@ -2056,11 +2133,11 @@ class M3BTodoDepthPyramid:
 
                 if slot_snippet is None:
                     slot_prompt = (
-                        f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\ndepth: {live_slot.depth}\n"
-                        f"signature: {node_sig}\nsummary: {node_sum}\n"
+                        f"Target name: {node.name}\nPlaceholder slot: {live_slot.slot_id}\nNesting depth: {live_slot.depth}\n"
+                        f"Signature: {node_sig}\nSummary: {node_sum}\n"
                         f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
-                        f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
-                        f"current_frame:\n{current_code}\n"
+                        f"Enclosing function: {live_slot.enclosing_fn}\nBranch requirement: {live_slot.contract}\n"
+                        f"Current function code:\n{current_code}\n"
                     )
                     if self.code_generator_hook is not None:
                         slot_snippet = self.code_generator_hook(
@@ -2074,11 +2151,21 @@ class M3BTodoDepthPyramid:
                             amplified_sections=amplified_sections,
                         )
                     else:
+                        eff_slot_prompt, eff_slot_lids = self._apply_front_door_context(
+                            bridge,
+                            slot_prompt,
+                            [slot_lid] + surviving_ev_ids + extra_grounding,
+                            backend,
+                            exclude_node_ids=[node.node_id],
+                        )
                         gen_slot = _call_generate(
                             backend,
-                            system="M3B isolated ToDo slot completion. Emit ONLY replacement statements for the slot.",
-                            latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
-                            prompt=slot_prompt,
+                            system=(
+                                "You are filling in a missing branch inside a Python function. "
+                                "Output ONLY the replacement executable Python statements for that branch, without prose or explanations."
+                            ),
+                            latent_ids=eff_slot_lids,
+                            prompt=eff_slot_prompt,
                             max_tokens=1024,
                             latent_gains=slot_gains,
                             ast_grammar_mode=True,
@@ -2109,22 +2196,31 @@ class M3BTodoDepthPyramid:
                 probe_name = fn_leaf if (fn_leaf and fn_leaf != "<module>") else effective_fn_name
                 if _slot_needs_retry(cleaned_slot, probe_name) and self.code_generator_hook is None:
                     retry_prompt = (
-                        f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\n"
-                        f"signature: {node_sig}\nsummary: {node_sum}\n"
+                        f"Target name: {node.name}\nPlaceholder slot: {live_slot.slot_id}\n"
+                        f"Signature: {node_sig}\nSummary: {node_sum}\n"
                         f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
-                        f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
-                        f"Emit complete executable Python implementing {effective_fn_name} "
-                        f"(either a full `def {effective_fn_name}(...): ...` or body statements; NEVER bare pass, ToDo, or placeholder_*).\n"
-                        f"current_frame:\n{current_code}\n"
+                        f"Enclosing function: {live_slot.enclosing_fn}\nBranch requirement: {live_slot.contract}\n"
+                        f"Write complete executable Python implementing {effective_fn_name} "
+                        f"(either the full `def {effective_fn_name}(...): ...` function or replacement body statements; "
+                        "NEVER bare `pass`, placeholder `\"\"\"ToDo: ...\"\"\"` docstrings, or `placeholder_*` variables).\n"
+                        f"Current function code:\n{current_code}\n"
+                    )
+                    eff_retry_prompt, eff_retry_lids = self._apply_front_door_context(
+                        bridge,
+                        retry_prompt,
+                        [slot_lid] + surviving_ev_ids + extra_grounding,
+                        backend,
+                        exclude_node_ids=[node.node_id],
                     )
                     gen_slot_fb = _call_generate(
                         backend,
                         system=(
-                            "M3B isolated ToDo slot completion. Emit ONLY valid executable Python statements "
-                            f"implementing {effective_fn_name} without prose, ToDo, placeholder_*, or `# INSTRUCTION:` comments."
+                            f"You are writing clean, self-contained Python code for `{effective_fn_name}`. "
+                            "Output ONLY valid executable Python statements without prose, explanations, "
+                            "placeholder `\"\"\"ToDo: ...\"\"\"` docstrings, `placeholder_*` names, or `# INSTRUCTION:` comments."
                         ),
-                        latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
-                        prompt=retry_prompt,
+                        latent_ids=eff_retry_lids,
+                        prompt=eff_retry_prompt,
                         max_tokens=1024,
                         latent_gains=slot_gains,
                         ast_grammar_mode=False,
@@ -2175,16 +2271,25 @@ class M3BTodoDepthPyramid:
                 cryst_prompt = (
                     f"{step0_prompt}\n"
                     f"CRITICAL: Provide a complete, self-contained Python implementation of `{effective_fn_name}` "
-                    "with real working logic. NEVER emit `pass`, `...`, `ToDo`, `Pending ToDo skeleton`, or `placeholder_*`."
+                    "with real working logic. NEVER leave `pass`, `...`, `Pending ToDo skeleton`, `placeholder_*` names, "
+                    "or unfinished `\"\"\"ToDo: ...\"\"\"` placeholder docstrings."
+                )
+                eff_cryst_prompt, eff_cryst_lids = self._apply_front_door_context(
+                    bridge,
+                    cryst_prompt,
+                    cond_ids,
+                    backend,
+                    exclude_node_ids=[node.node_id],
                 )
                 gen_cryst = _call_generate(
                     backend,
                     system=(
-                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{effective_fn_name}` "
-                        "(plus needed stdlib imports, never `from __future__` and never ToDo/placeholder stubs)."
+                        f"You are writing clean, self-contained Python code for `{effective_fn_name}`. "
+                        "Output ONLY valid executable Python (plus needed standard-library imports, never `from __future__` "
+                        "and never incomplete stub bodies), without prose or explanations."
                     ),
-                    latent_ids=cond_ids,
-                    prompt=cryst_prompt,
+                    latent_ids=eff_cryst_lids,
+                    prompt=eff_cryst_prompt,
                     max_tokens=1024,
                     latent_gains=latent_gains,
                     ast_grammar_mode=False,
@@ -2236,9 +2341,9 @@ class M3BTodoDepthPyramid:
             bypassed = [nm for nm in req_names if nm not in ref_names]
             if bypassed:
                 repair_prompt = (
-                    f"node_name: {node.name}\nmissing_direct_sub_nodes: {bypassed}\n"
-                    f"required_signatures: {[sg for nm, sg in eff_req_pairs if nm in bypassed]}\n"
-                    f"current_code:\n{current_code}\n"
+                    f"Target function: {node.name}\nMissing helper function calls: {bypassed}\n"
+                    f"Required helper signatures: {[sg for nm, sg in eff_req_pairs if nm in bypassed]}\n"
+                    f"Current code:\n{current_code}\n"
                 )
                 if self.code_generator_hook is not None:
                     repaired = self.code_generator_hook(
@@ -2251,11 +2356,21 @@ class M3BTodoDepthPyramid:
                         temperature=eff_temp,
                     )
                 else:
+                    eff_rep_prompt, eff_rep_lids = self._apply_front_door_context(
+                        bridge,
+                        repair_prompt,
+                        cond_ids,
+                        backend,
+                        exclude_node_ids=[node.node_id],
+                    )
                     gen_rep = _call_generate(
                         backend,
-                        system="M3B composer delegation repair. Call every direct sub_node signature without redefining them.",
-                        latent_ids=cond_ids,
-                        prompt=repair_prompt,
+                        system=(
+                            "You are updating a Python function so it calls its already-implemented helper functions directly "
+                            "instead of duplicating or redefining them. Output ONLY valid executable Python code without prose or explanations."
+                        ),
+                        latent_ids=eff_rep_lids,
+                        prompt=eff_rep_prompt,
                         max_tokens=1024,
                         latent_gains=latent_gains,
                         ast_grammar_mode=True,
@@ -2289,18 +2404,26 @@ class M3BTodoDepthPyramid:
             if bad_ancestors:
                 anc_retry_prompt = (
                     f"{step0_prompt}\n"
-                    f"CRITICAL VALIDATION FAILURE: Circular call to unbuilt super_node / later-wave symbol(s): "
-                    f"{sorted(bad_ancestors)}; implement this helper directly without calling its super_node or later-wave entrypoint!\n"
-                    f"broken_code:\n{current_code}\n"
+                    f"CRITICAL VALIDATION FAILURE: Your code called function(s) that are built in later steps: "
+                    f"{sorted(bad_ancestors)}. Implement `{effective_fn_name}` directly without calling any of those later functions!\n"
+                    f"Code to fix:\n{current_code}\n"
+                )
+                eff_anc_prompt, eff_anc_lids = self._apply_front_door_context(
+                    bridge,
+                    anc_retry_prompt,
+                    cond_ids,
+                    backend,
+                    exclude_node_ids=[node.node_id],
                 )
                 gen_anc = _call_generate(
                     backend,
                     system=(
-                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{effective_fn_name}` "
-                        "implementing the helper directly without calling any forbidden unbuilt super_node or later-wave function."
+                        f"You are writing clean, self-contained Python code for `{effective_fn_name}`. "
+                        "Output ONLY valid executable Python implementing this helper directly without calling any functions built in later steps, "
+                        "without prose or explanations."
                     ),
-                    latent_ids=cond_ids,
-                    prompt=anc_retry_prompt,
+                    latent_ids=eff_anc_lids,
+                    prompt=eff_anc_prompt,
                     max_tokens=1024,
                     latent_gains=latent_gains,
                     ast_grammar_mode=False,
@@ -2341,19 +2464,27 @@ class M3BTodoDepthPyramid:
             if not sig_ok and locked_hdr:
                 if self.code_generator_hook is None:
                     sig_retry_prompt = (
-                        f"node_name: {node.name}\nrequired_exact_signature: {locked_hdr}\n"
+                        f"Target function: {node.name}\nRequired exact signature: {locked_hdr}\n"
                         f"CRITICAL: Use the EXACT signature `{locked_hdr}` (preserve all parameters and defaults; "
-                        f"do NOT invent `class Token` or replace `tuple` with `Token`).\n"
-                        f"current_code:\n{current_code}\n"
+                        f"do NOT invent new wrapper classes or replace the exact return structure specified in the signature and description).\n"
+                        f"Current code:\n{current_code}\n"
+                    )
+                    eff_sig_prompt, eff_sig_lids = self._apply_front_door_context(
+                        bridge,
+                        sig_retry_prompt,
+                        cond_ids,
+                        backend,
+                        exclude_node_ids=[node.node_id],
                     )
                     gen_sig = _call_generate(
                         backend,
                         system=(
-                            "M3B isolated single-node generator. Emit ONLY valid Python implementing the exact "
-                            "required signature without inventing undefined helper classes."
+                            "You are writing clean, self-contained Python code for a single function or method. "
+                            "Output ONLY valid executable Python matching the exact required signature without inventing undefined helper classes, "
+                            "prose, or explanations."
                         ),
-                        latent_ids=cond_ids,
-                        prompt=sig_retry_prompt,
+                        latent_ids=eff_sig_lids,
+                        prompt=eff_sig_prompt,
                         max_tokens=1024,
                         latent_gains=latent_gains,
                         ast_grammar_mode=False,
@@ -2433,15 +2564,17 @@ class M3BTodoDepthPyramid:
         *,
         executed_lines: Optional[Sequence[int]] = None,
         line_delta_hook: Optional[Callable[..., str]] = None,
+        repair_report_hook: Optional[Callable[..., str]] = None,
+        rewrite_hook: Optional[Callable[..., str]] = None,
         grounding_latent_ids: Sequence[str] = (),
         extra_known_globals: Optional[Set[str]] = None,
         required_sub_nodes: Sequence[str] = (),
         failure_report: str = "",
         forbidden_unbuilt_ancestors: Sequence[str] = (),
-        max_focal_lines: int = 6,
-        max_evidence_items: int = 3,
+        max_focal_lines: Optional[int] = None,
+        max_evidence_items: Optional[int] = None,
     ) -> FocalLineDebugResult:
-        """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
+        """Run O(1) shared-prefix Local-to-Global + Downward Repair Report 3D Debug Pyramid."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
         is_exc_node, _ = self._is_exception_node_spec(node)
         node_meta = getattr(node, "metadata", None) or {}
@@ -2455,7 +2588,7 @@ class M3BTodoDepthPyramid:
             - {node.name, effective_fn_name}
         )
         forbidden_anc_block = (
-            "FORBIDDEN_UNBUILT_ANCESTORS (DO NOT CALL OR REFERENCE — these are unbuilt super_node / later-wave functions): "
+            "Do not call or reference these functions yet because they are built in later steps: "
             + ", ".join(sorted_forbidden_anc)
             + "\n"
             if sorted_forbidden_anc
@@ -2486,16 +2619,17 @@ class M3BTodoDepthPyramid:
             failure_report=combined_failure_report,
         )
 
-        # 1. Encode shared-prefix 48-layer KV base ONCE.
+        # 1. Encode shared-prefix full numbered failing function ONCE.
+        numbered_buggy = "\n".join(f"L{idx}: {ln}" for idx, ln in enumerate(src_lines, start=1))
         base_h = _call_encode_batch(
             backend,
-            [{"text": buggy_code, "tag": f"focal3d.base.{node.name}"}],
+            [{"text": numbered_buggy or buggy_code, "tag": f"focal3d.base.{node.name}"}],
         )[0]
         base_id = _handle_id(base_h, "lat_focal_base")
 
-        # 2. Identify bounded target inspectable lines (1-based).
-        eff_max_lines = max(1, int(max_focal_lines))
-        eff_max_ev = max(1, int(max_evidence_items))
+        # 2. Identify target inspectable lines (all executable lines by default, or caller-bounded).
+        eff_max_lines: Optional[int] = max(1, int(max_focal_lines)) if max_focal_lines is not None else None
+        eff_max_ev: Optional[int] = max(1, int(max_evidence_items)) if max_evidence_items is not None else None
         explicit_err_lines: List[int] = []
         seen_err_ln: Set[int] = set()
         for m_ln in re.finditer(r"(?i)\bline\s+(\d+)\b|\bL(\d+)\b", combined_failure_report):
@@ -2519,7 +2653,7 @@ class M3BTodoDepthPyramid:
                     continue
                 candidate_linenos.append(idx)
 
-        if len(candidate_linenos) > eff_max_lines:
+        if eff_max_lines is not None and len(candidate_linenos) > eff_max_lines:
             def _line_priority(ln_num: int) -> Tuple[int, int]:
                 st = src_lines[ln_num - 1].strip()
                 score = 0
@@ -2565,17 +2699,21 @@ class M3BTodoDepthPyramid:
                 focal_clone_count=0,
                 grid_pair_count=0,
                 ast_valid=True,
+                repair_report="",
+                upward_levels=0,
+                downward_used=False,
             )
 
-        # 3. Encode compact focal-line deltas & branch N shared-prefix clones via mix_batch.
+        # Row headers with FULL function context + explicit line focus.
         delta_enc = _call_encode_batch(
             backend,
             [
                 {
                     "text": (
-                        f"FOCAL_LINE L{ln}: {src_lines[ln - 1].strip()}"
+                        f"Review the full function with special attention to line {ln} ({src_lines[ln - 1].strip()}), "
+                        "checking how it interacts with the rest of the function."
                         + (
-                            f" | RCG: {rel_graph.line_context_summary(ln)}"
+                            f" Related code notes: {rel_graph.line_context_summary(ln)}"
                             if rel_graph.line_context_summary(ln)
                             else ""
                         )
@@ -2588,7 +2726,10 @@ class M3BTodoDepthPyramid:
         clone_ops = [
             {
                 "role": f"focal_line_clone_L{ln}",
-                "instruction": unified_up_instruction("code_debugging.focal_3d", f"L{ln}"),
+                "instruction": (
+                    f"Review the full function with special attention to line {ln}, "
+                    "keeping full context of how every line interacts."
+                ),
                 "inputs": [base_id, _handle_id(dh)],
                 "anchor_id": base_id,
                 "max_vecs": 0,
@@ -2598,7 +2739,7 @@ class M3BTodoDepthPyramid:
         ]
         clone_handles = _call_mix_batch(backend, clone_ops)
 
-        # 4. Encode M RCG evidence handles and compute N x M pairwise z=0 grid.
+        # 3. Level 0 2D Grid (lines x evidence) in pure latent space (zero per-cell text generation).
         seen_ev: Set[str] = set()
         raw_m4_texts: List[str] = []
         for raw_item in list(evidence_items) + ([failure_report] if str(failure_report or "").strip() else []):
@@ -2651,7 +2792,7 @@ class M3BTodoDepthPyramid:
         if not raw_m4_texts and not conode_ev_texts and not rel_ev_texts and not rc_ev_items:
             raw_m4_texts = [f"Verify contract for {node.name}"]
 
-        # Keep raw M4 failure evidence and co_node_contracts prioritized and intact (tier 0).
+        # Keep raw lab failure evidence and related contracts prioritized at tier 0.
         annotated_ev_with_tier: List[Tuple[int, Tuple[str, MultiAxisInputCertainty]]] = [
             (
                 0,
@@ -2692,12 +2833,30 @@ class M3BTodoDepthPyramid:
         indexed_ev = sorted(
             enumerate(annotated_ev_with_tier),
             key=lambda item: (item[1][0], -item[1][1][1].composite_u, -item[1][1][1].attention_gain, item[0]),
-        )[:eff_max_ev]
+        )
+        if eff_max_ev is not None:
+            indexed_ev = indexed_ev[:eff_max_ev]
         ev_texts = [pair[0] for _, (_tier, pair) in indexed_ev]
         ev_certs = [pair[1] for _, (_tier, pair) in indexed_ev]
+
+        ev_encode_texts: List[str] = []
+        front_door_ev_lids: List[str] = []
+        for et in ev_texts:
+            enr_et, extra_lids = self._apply_front_door_context(
+                bridge,
+                et,
+                [],
+                backend,
+                exclude_node_ids=[node.node_id],
+            )
+            ev_encode_texts.append(enr_et)
+            for lid in extra_lids:
+                if lid not in front_door_ev_lids:
+                    front_door_ev_lids.append(lid)
+
         ev_handles = _call_encode_batch(
             backend,
-            [{"text": et, "tag": f"focal3d.ev{j}"} for j, et in enumerate(ev_texts)],
+            [{"text": et, "tag": f"focal3d.ev{j}"} for j, et in enumerate(ev_encode_texts)],
         )
         pair_ops: List[Dict[str, Any]] = []
         pair_keys: List[Tuple[int, int]] = []
@@ -2708,7 +2867,10 @@ class M3BTodoDepthPyramid:
                 pair_ops.append(
                     {
                         "role": f"focal3d_pair_L{ln}_E{j}",
-                        "instruction": unified_up_instruction("code_debugging.focal_3d_pair", f"L{ln}_E{j}"),
+                        "instruction": (
+                            f"Given the full function (focusing on line {ln}) and this failure or contract note, "
+                            "identify what may be wrong here or what may need to change."
+                        ),
                         "inputs": [ch_id, _handle_id(eh)],
                         "anchor_id": ch_id,
                         "gain": round(ev_certs[j].attention_gain, 4),
@@ -2719,7 +2881,8 @@ class M3BTodoDepthPyramid:
         pair_handles = _call_mix_batch(backend, pair_ops)
         grid_map: Dict[Tuple[int, int], Any] = dict(zip(pair_keys, pair_handles))
 
-        # Row collapse per focal line L_i.
+        # 4. Local-to-Global Upward Pass in pure latent space:
+        #    4a. Row collapse per focal line.
         collapse_ops = []
         for i, (ln, ch) in enumerate(zip(target_linenos, clone_handles)):
             ch_id = _handle_id(ch)
@@ -2727,7 +2890,10 @@ class M3BTodoDepthPyramid:
             collapse_ops.append(
                 {
                     "role": f"focal3d_row_L{ln}",
-                    "instruction": unified_up_instruction("code_debugging.focal_3d_row", f"L{ln}"),
+                    "instruction": (
+                        f"Combine all evidence notes for line {ln} into one clear summary "
+                        f"of what line {ln} may need to change."
+                    ),
                     "inputs": [ch_id] + row_ids,
                     "anchor_id": ch_id,
                     "max_vecs": 0,
@@ -2736,9 +2902,85 @@ class M3BTodoDepthPyramid:
             )
         row_handles = _call_mix_batch(backend, collapse_ops)
 
-        # 5. Evaluate NO_OP vs REPLACE_LINE per focal line.
+        #    4b. Hierarchical Cross-Row Upward Folding (O(log N) levels -> global_apex).
+        current_level = list(row_handles)
+        upward_levels = 0
+        if len(current_level) == 1:
+            upward_levels = 1
+        else:
+            while len(current_level) > 1:
+                upward_levels += 1
+                next_ops: List[Dict[str, Any]] = []
+                idx_g = 0
+                group_num = 0
+                while idx_g < len(current_level):
+                    remaining = len(current_level) - idx_g
+                    if remaining == 3:
+                        grp = current_level[idx_g : idx_g + 3]
+                        idx_g += 3
+                    else:
+                        grp = current_level[idx_g : idx_g + 2]
+                        idx_g += 2
+                    grp_ids = [_handle_id(h) for h in grp]
+                    group_num += 1
+                    next_ops.append(
+                        {
+                            "role": f"focal3d_up_lvl{upward_levels}_g{group_num}",
+                            "instruction": (
+                                "Combine these line-by-line notes into one cohesive diagnosis and change plan "
+                                "for the whole function so all changes work together cleanly."
+                            ),
+                            "inputs": grp_ids,
+                            "anchor_id": grp_ids[0],
+                            "max_vecs": 0,
+                            "recurrent_steps": self.recurrent_steps,
+                        }
+                    )
+                current_level = _call_mix_batch(backend, next_ops)
+        global_apex_id = _handle_id(current_level[0])
+
+        # 5. Downward Pass: refine per-line / cluster views using global_apex_id (ACTUALLY USED below).
+        if len(row_handles) <= 12:
+            down_ops = [
+                {
+                    "role": f"focal3d_down_L{ln}",
+                    "instruction": (
+                        f"Using the unified repair plan for the whole function, refine what needs to change "
+                        f"around line {ln} so every part of the function stays consistent."
+                    ),
+                    "inputs": [global_apex_id, _handle_id(row_h)],
+                    "anchor_id": global_apex_id,
+                    "max_vecs": 0,
+                    "recurrent_steps": 2,
+                }
+                for ln, row_h in zip(target_linenos, row_handles)
+            ]
+        else:
+            cluster_size = (len(row_handles) + 11) // 12
+            down_ops = []
+            for c_idx in range(0, len(row_handles), cluster_size):
+                c_rows = row_handles[c_idx : c_idx + cluster_size]
+                c_lns = target_linenos[c_idx : c_idx + cluster_size]
+                ln_span = f"{c_lns[0]}" if len(c_lns) == 1 else f"{c_lns[0]}-{c_lns[-1]}"
+                down_ops.append(
+                    {
+                        "role": f"focal3d_down_L{ln_span}",
+                        "instruction": (
+                            f"Using the unified repair plan for the whole function, refine what needs to change "
+                            f"around line {ln_span} so every part of the function stays consistent."
+                        ),
+                        "inputs": [global_apex_id] + [_handle_id(rh) for rh in c_rows],
+                        "anchor_id": global_apex_id,
+                        "max_vecs": 0,
+                        "recurrent_steps": 2,
+                    }
+                )
+        down_handles = _call_mix_batch(backend, down_ops)
+        down_ids = [_handle_id(dh) for dh in down_handles]
+
+        # 6. Prepare conditioning latents and verify/repair via hook or Repair Report + Rewrite.
         extra_grounding: List[str] = []
-        for nid in ([getattr(node, "latent_id", "")] + list(grounding_latent_ids)[:2]):
+        for nid in ([getattr(node, "latent_id", "")] + list(grounding_latent_ids)[:2] + front_door_ev_lids[:2]):
             nid_s = str(nid or "").strip()
             if nid_s and nid_s not in extra_grounding:
                 extra_grounding.append(nid_s)
@@ -2746,17 +2988,19 @@ class M3BTodoDepthPyramid:
         scope_vars = _extract_defined_scope_vars(buggy_code)
         known_globals = set(extra_known_globals or ())
         node_sig = str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or node.name)
-        candidate_edits: Dict[int, Tuple[str, Any]] = {}
-        noop_linenos: List[int] = []
         try:
             ast.parse(buggy_code)
             buggy_ast_ok = True
         except SyntaxError:
             buggy_ast_ok = False
-        for ln, row_h in zip(target_linenos, row_handles):
-            row_lid = _handle_id(row_h)
-            line_src = src_lines[ln - 1]
-            if active_delta_hook is not None:
+
+        if active_delta_hook is not None:
+            candidate_edits: Dict[int, Tuple[str, Any]] = {}
+            noop_linenos: List[int] = []
+            for idx_ln, (ln, row_h) in enumerate(zip(target_linenos, row_handles)):
+                row_lid = _handle_id(row_h)
+                down_lid = down_ids[min(idx_ln, len(down_ids) - 1)] if down_ids else global_apex_id
+                line_src = src_lines[ln - 1]
                 verdict = str(
                     active_delta_hook(
                         node=node,
@@ -2764,149 +3008,100 @@ class M3BTodoDepthPyramid:
                         line_src=line_src,
                         buggy_code=buggy_code,
                         evidence_items=ev_texts,
-                        latent_ids=[row_lid, base_id],
+                        latent_ids=[down_lid, row_lid, global_apex_id, base_id],
                     )
                 ).strip()
-            else:
-                top_ev_ids = [_handle_id(eh) for eh in ev_handles[:3]]
-                gen_lids = [row_lid, base_id] + [
-                    nid for nid in (extra_grounding + top_ev_ids) if nid not in (row_lid, base_id)
-                ]
-                gen_gains: Dict[str, float] = {row_lid: 1.4, base_id: 0.8}
-                for nid in extra_grounding:
-                    gen_gains.setdefault(nid, 1.0)
-                for eh, ecert in zip(ev_handles[:3], ev_certs[:3]):
-                    gen_gains[_handle_id(eh)] = round(ecert.attention_gain, 6)
-                line_rcg_ctx = rel_graph.line_context_summary(ln)
-                win_lo = max(1, ln - 6)
-                win_hi = min(len(src_lines), ln + 6)
-                local_block = "\n".join(
-                    f"{'>> ' if k == ln else '   '}L{k}: {src_lines[k - 1]}"
-                    for k in range(win_lo, win_hi + 1)
-                )
-                prompt_ev_limit = max(6, len(raw_m4_texts) + len(conode_ev_texts) + 3)
-                gen = _call_generate(
-                    backend,
-                    system=(
-                        "Focal-Line 3D Inspector. Reply NO_OP if innocent, "
-                        "REPLACE_LINE: <single_new_python_line_only> (do NOT repeat the old line, "
-                        "do NOT write WITH:, do NOT use markdown fences) if guilty, or DELETE_LINE to remove a redundant line."
-                    ),
-                    latent_ids=gen_lids,
-                    prompt=(
-                        f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
-                        f"{forbidden_anc_block}"
-                        f"local_atomic_block_window:\n{local_block}\n"
-                        f"rcg_line_neighborhood: {line_rcg_ctx or 'none'}\n"
-                        f"defined_variables_in_scope: {scope_vars}\n"
-                        f"CRITICAL: ONLY reference variables already defined in buggy_code ({scope_vars}); "
-                        f"NEVER invent undefined variables like errors, and preserve the exact return type of {node_sig}.\n"
-                        f"evidence:\n" + "\n".join(f"- {et}" for et in ev_texts[:prompt_ev_limit])
-                    ),
-                    max_tokens=160,
-                    latent_gains=gen_gains,
-                    ast_grammar_mode=False,
-                    temperature=0.0,
-                )
-                verdict = str(gen.get("text", "")).strip()
-
-            if not verdict or verdict.upper().startswith("NO_OP"):
-                noop_linenos.append(ln)
-            else:
-                cleaned_v = _strip_code_fences(verdict).strip()
-                is_delete = cleaned_v.upper().startswith("DELETE_LINE")
-                if is_delete:
-                    rep_first = "__DELETE_LINE__"
-                    trial_lines = [line_val for idx_l, line_val in enumerate(src_lines, start=1) if idx_l != ln]
-                else:
-                    sanitized_rep = _sanitize_focal_replace_line(verdict, line_src)
-                    if sanitized_rep is None:
-                        noop_linenos.append(ln)
-                        continue
-                    rep_first = sanitized_rep
-                    trial_lines = list(src_lines)
-                    trial_lines[ln - 1] = sanitized_rep
-                trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
-                reject_edit = False
-                if buggy_ast_ok:
-                    try:
-                        ast.parse(trial_code)
-                    except SyntaxError:
-                        reject_edit = True
-                if not reject_edit and _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
-                    reject_edit = True
-                elif not reject_edit and sorted_forbidden_anc and (
-                    _find_forbidden_ancestor_calls(trial_code, sorted_forbidden_anc, own_name=effective_fn_name)
-                    - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
-                ):
-                    reject_edit = True
-                elif not reject_edit and _violates_scalar_return_shape(node_sig, trial_code, effective_fn_name):
-                    reject_edit = True
-                elif not reject_edit and not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(trial_code, effective_fn_name):
-                    reject_edit = True
-                if reject_edit:
+                if not verdict or verdict.upper().startswith("NO_OP"):
                     noop_linenos.append(ln)
                 else:
-                    candidate_edits[ln] = (rep_first, row_h)
+                    cleaned_v = _strip_code_fences(verdict).strip()
+                    is_delete = cleaned_v.upper().startswith("DELETE_LINE")
+                    if is_delete:
+                        rep_first = "__DELETE_LINE__"
+                        trial_lines = [line_val for idx_l, line_val in enumerate(src_lines, start=1) if idx_l != ln]
+                    else:
+                        sanitized_rep = _sanitize_focal_replace_line(verdict, line_src)
+                        if sanitized_rep is None:
+                            noop_linenos.append(ln)
+                            continue
+                        rep_first = sanitized_rep
+                        trial_lines = list(src_lines)
+                        trial_lines[ln - 1] = sanitized_rep
+                    trial_code = "\n".join(trial_lines) + ("\n" if buggy_code.endswith("\n") else "")
+                    reject_edit = False
+                    if buggy_ast_ok:
+                        try:
+                            ast.parse(trial_code)
+                        except SyntaxError:
+                            reject_edit = True
+                    if not reject_edit and _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
+                        reject_edit = True
+                    elif not reject_edit and sorted_forbidden_anc and (
+                        _find_forbidden_ancestor_calls(trial_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                        - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                    ):
+                        reject_edit = True
+                    elif not reject_edit and _violates_scalar_return_shape(node_sig, trial_code, effective_fn_name):
+                        reject_edit = True
+                    elif not reject_edit and not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(trial_code, effective_fn_name):
+                        reject_edit = True
+                    if reject_edit:
+                        noop_linenos.append(ln)
+                    else:
+                        candidate_edits[ln] = (rep_first, row_h)
 
-        # 6. Coupled-line upward + downward reconciliation across non-NO_OP handles.
-        changed_linenos = sorted(candidate_edits.keys())
-        out_lines = list(src_lines)
-        if changed_linenos:
-            guilty_ids = [_handle_id(candidate_edits[ln][1]) for ln in changed_linenos]
-            reconcile_up = _call_mix_batch(
-                backend,
-                [
-                    {
-                        "role": "focal3d_coupled_up",
-                        "instruction": unified_up_instruction("code_debugging.focal_3d_reconcile", "up"),
-                        "inputs": guilty_ids,
-                        "anchor_id": base_id,
-                        "max_vecs": 0,
-                        "recurrent_steps": self.recurrent_steps,
-                    }
-                ],
-            )[0]
-            reconcile_up_id = _handle_id(reconcile_up)
-            _ = _call_mix_batch(
-                backend,
-                [
-                    {
-                        "role": f"focal3d_coupled_down_L{ln}",
-                        "instruction": unified_down_instruction("code_debugging.focal_3d_reconcile", f"L{ln}"),
-                        "inputs": [reconcile_up_id, _handle_id(candidate_edits[ln][1])],
-                        "anchor_id": reconcile_up_id,
-                        "max_vecs": 0,
-                        "recurrent_steps": 2,
-                    }
-                    for ln in changed_linenos
-                ],
-            )
-            for ln in changed_linenos:
-                orig_line = src_lines[ln - 1]
-                orig_indent = orig_line[: len(orig_line) - len(orig_line.lstrip(" "))]
-                rep_text = candidate_edits[ln][0]
-                if rep_text == "__DELETE_LINE__":
-                    out_lines[ln - 1] = None  # type: ignore[call-overload]
-                else:
-                    if rep_text and not rep_text.startswith(" "):
-                        rep_text = orig_indent + rep_text
-                    out_lines[ln - 1] = rep_text
-
-        repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
-        ast_valid = True
-        try:
-            ast.parse(repaired_code)
-        except SyntaxError:
-            ast_valid = False
-            # Revert invalid single-line syntax edits cleanly if a multi-line header/block was mangled.
+            changed_linenos = sorted(candidate_edits.keys())
+            out_lines = list(src_lines)
             if changed_linenos:
-                try:
-                    ast.parse(buggy_code)
-                    orig_parseable = True
-                except SyntaxError:
-                    orig_parseable = False
-                if orig_parseable:
+                guilty_ids = [_handle_id(candidate_edits[ln][1]) for ln in changed_linenos]
+                reconcile_up = _call_mix_batch(
+                    backend,
+                    [
+                        {
+                            "role": "focal3d_coupled_up",
+                            "instruction": "Combine the edited line notes into one consistent update summary.",
+                            "inputs": [global_apex_id] + guilty_ids,
+                            "anchor_id": global_apex_id,
+                            "max_vecs": 0,
+                            "recurrent_steps": self.recurrent_steps,
+                        }
+                    ],
+                )[0]
+                reconcile_up_id = _handle_id(reconcile_up)
+                reconcile_down_handles = _call_mix_batch(
+                    backend,
+                    [
+                        {
+                            "role": f"focal3d_coupled_down_L{ln}",
+                            "instruction": f"Refine the edit on line {ln} so it stays consistent with the full function.",
+                            "inputs": [reconcile_up_id, _handle_id(candidate_edits[ln][1])],
+                            "anchor_id": reconcile_up_id,
+                            "max_vecs": 0,
+                            "recurrent_steps": 2,
+                        }
+                        for ln in changed_linenos
+                    ],
+                )
+                if reconcile_down_handles:
+                    down_ids = [_handle_id(dh) for dh in reconcile_down_handles]
+                for ln in changed_linenos:
+                    orig_line = src_lines[ln - 1]
+                    orig_indent = orig_line[: len(orig_line) - len(orig_line.lstrip(" "))]
+                    rep_text = candidate_edits[ln][0]
+                    if rep_text == "__DELETE_LINE__":
+                        out_lines[ln - 1] = None  # type: ignore[call-overload]
+                    else:
+                        if rep_text and not rep_text.startswith(" "):
+                            rep_text = orig_indent + rep_text
+                        out_lines[ln - 1] = rep_text
+
+            repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
+            ast_valid = True
+            try:
+                ast.parse(repaired_code)
+            except SyntaxError:
+                ast_valid = False
+                if changed_linenos and buggy_ast_ok:
                     fixed = False
                     for drop_ln in changed_linenos:
                         trial_lines = list(out_lines)
@@ -2946,29 +3141,238 @@ class M3BTodoDepthPyramid:
                         except SyntaxError:
                             ast_valid = False
 
-        if ast_valid and changed_linenos:
-            while changed_linenos and (
-                _find_newly_introduced_unbound_names(buggy_code, repaired_code, known_globals)
-                or (
+            if ast_valid and changed_linenos:
+                while changed_linenos and (
+                    _find_newly_introduced_unbound_names(buggy_code, repaired_code, known_globals)
+                    or (
+                        sorted_forbidden_anc
+                        and bool(
+                            _find_forbidden_ancestor_calls(repaired_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                            - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                        )
+                    )
+                    or _violates_scalar_return_shape(node_sig, repaired_code, effective_fn_name)
+                    or (not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(repaired_code, effective_fn_name))
+                ):
+                    drop_ln = changed_linenos.pop()
+                    out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
+                    noop_linenos = sorted(noop_linenos + [drop_ln])
+                    repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
+
+            if ast_valid and changed_linenos:
+                if self.enable_atomic_normalizer and not is_exc_node:
+                    repaired_code = self._safe_normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
+            elif not changed_linenos:
+                repaired_code = orig_buggy_code
+
+            return FocalLineDebugResult(
+                repaired_code=repaired_code,
+                changed_line_numbers=changed_linenos,
+                noop_line_numbers=noop_linenos,
+                base_latent_id=base_id,
+                focal_clone_count=len(clone_handles),
+                grid_pair_count=len(pair_handles),
+                ast_valid=ast_valid,
+                repair_report="Applied explicit line_delta_hook edits after upward/downward pyramid.",
+                upward_levels=upward_levels,
+                downward_used=bool(down_ids),
+            )
+
+        # DEFAULT PATH: 6a. Structured Plain-English Repair Report -> 6b. Coherent Whole-Function Rewrite.
+        pyramid_lids: List[str] = []
+        for lid in [base_id, global_apex_id] + down_ids[:6] + extra_grounding + [_handle_id(eh) for eh in ev_handles[:4]]:
+            if lid and lid not in pyramid_lids:
+                pyramid_lids.append(lid)
+        report_lids: List[str] = []
+        for lid in [base_id, global_apex_id] + down_ids[:4] + extra_grounding + [_handle_id(eh) for eh in ev_handles[:4]]:
+            if lid and lid not in report_lids:
+                report_lids.append(lid)
+
+        pyramid_gains: Dict[str, float] = {base_id: 0.9, global_apex_id: 1.45}
+        for did in down_ids[:6]:
+            pyramid_gains.setdefault(did, 1.25)
+        for gid in extra_grounding:
+            pyramid_gains.setdefault(gid, 1.0)
+        for eh, ecert in zip(ev_handles[:4], ev_certs[:4]):
+            pyramid_gains.setdefault(_handle_id(eh), round(ecert.attention_gain, 6))
+
+        evidence_block = "\n".join(f"- {et}" for et in ev_texts)
+        report_prompt = (
+            f"Target function: {effective_fn_name}\n"
+            f"Signature: {node_sig}\n"
+            f"{forbidden_anc_block}"
+            f"Defined variables in scope: {scope_vars}\n"
+            f"Current function code (with line numbers):\n{numbered_buggy}\n\n"
+            f"Failure and requirement notes:\n{evidence_block}\n\n"
+            "Using the unified repair plan for the whole function, write a short, clear Repair Report stating:\n"
+            "(1) Root cause — what is wrong and why, and\n"
+            "(2) Coordinated code changes — the exact multi-line or single-line changes needed across the function "
+            "so all parts work together cleanly."
+        )
+        if repair_report_hook is not None:
+            repair_report_text = str(
+                repair_report_hook(
+                    node=node,
+                    buggy_code=buggy_code,
+                    numbered_code=numbered_buggy,
+                    evidence_items=ev_texts,
+                    latent_ids=pyramid_lids,
+                    latent_gains=pyramid_gains,
+                    prompt=report_prompt,
+                    global_apex_id=global_apex_id,
+                    down_latent_ids=down_ids,
+                    upward_levels=upward_levels,
+                )
+            ).strip()
+        else:
+            eff_report_prompt, eff_report_lids = self._apply_front_door_context(
+                bridge,
+                report_prompt,
+                report_lids,
+                backend,
+                exclude_node_ids=[node.node_id],
+            )
+            gen_report = _call_generate(
+                backend,
+                system=(
+                    "You are diagnosing a failing Python function. Write a concise, plain-English Repair Report "
+                    "stating (1) the root cause and (2) the exact coordinated code changes needed across the function. "
+                    "Do not output rewritten Python code yet."
+                ),
+                latent_ids=eff_report_lids,
+                prompt=eff_report_prompt,
+                max_tokens=400,
+                latent_gains=pyramid_gains,
+                ast_grammar_mode=False,
+                temperature=0.0,
+            )
+            repair_report_text = str(gen_report.get("text", "")).strip()
+
+        rewrite_prompt = (
+            f"Target function: {effective_fn_name}\n"
+            f"Required exact signature: {node_sig}\n"
+            f"{forbidden_anc_block}"
+            f"Original function code:\n{buggy_code}\n\n"
+            f"Repair Report:\n{repair_report_text or '(no additional notes)'}\n\n"
+            f"Failure and requirement notes:\n{evidence_block}\n\n"
+            f"Rewrite the function `{effective_fn_name}` cleanly to apply every fix in the Repair Report "
+            f"while keeping all requirements, signature `{node_sig}`, and helper calls intact. "
+            f"Output ONLY valid executable Python code for `{effective_fn_name}`."
+        )
+        if rewrite_hook is not None:
+            raw_rewrite = str(
+                rewrite_hook(
+                    node=node,
+                    buggy_code=buggy_code,
+                    repair_report=repair_report_text,
+                    evidence_items=ev_texts,
+                    latent_ids=pyramid_lids,
+                    latent_gains=pyramid_gains,
+                    prompt=rewrite_prompt,
+                    global_apex_id=global_apex_id,
+                    down_latent_ids=down_ids,
+                    upward_levels=upward_levels,
+                )
+            )
+        else:
+            eff_rewrite_prompt, eff_rewrite_lids = self._apply_front_door_context(
+                bridge,
+                rewrite_prompt,
+                report_lids,
+                backend,
+                exclude_node_ids=[node.node_id],
+            )
+            gen_rewrite = _call_generate(
+                backend,
+                system=(
+                    f"You are rewriting the Python function `{effective_fn_name}` to fix all issues identified in the Repair Report. "
+                    f"Output ONLY valid executable Python code for `{effective_fn_name}` (plus needed standard-library imports, "
+                    "never `from __future__` and never incomplete stub bodies), without prose or explanations."
+                ),
+                latent_ids=eff_rewrite_lids,
+                prompt=eff_rewrite_prompt,
+                max_tokens=1200,
+                latent_gains=pyramid_gains,
+                ast_grammar_mode=True,
+                required_symbols=[effective_fn_name],
+                temperature=0.0,
+            )
+            raw_rewrite = str(gen_rewrite.get("text", ""))
+            if not raw_rewrite.strip():
+                gen_rewrite_fb = _call_generate(
+                    backend,
+                    system=(
+                        f"You are rewriting the Python function `{effective_fn_name}` to fix all issues identified in the Repair Report. "
+                        f"Output ONLY valid executable Python code for `{effective_fn_name}`, without prose or explanations."
+                    ),
+                    latent_ids=eff_rewrite_lids,
+                    prompt=eff_rewrite_prompt,
+                    max_tokens=1200,
+                    latent_gains=pyramid_gains,
+                    ast_grammar_mode=False,
+                    required_symbols=[effective_fn_name],
+                    temperature=0.2,
+                )
+                raw_rewrite = str(gen_rewrite_fb.get("text", ""))
+
+        cleaned_rewrite = _strip_instruction_echo_lines(_strip_code_fences(raw_rewrite))
+        if oop_role == "method" and oop_owner_class and effective_fn_name not in _extract_defined_names(cleaned_rewrite):
+            cleaned_rewrite = _unwrap_method_from_owner_class(cleaned_rewrite, oop_owner_class, effective_fn_name)
+        cleaned_rewrite = _prune_redefined_dependencies(cleaned_rewrite, effective_fn_name, set())
+        if cleaned_rewrite.strip() and not cleaned_rewrite.endswith("\n") and orig_buggy_code.endswith("\n"):
+            cleaned_rewrite += "\n"
+
+        rewrite_attempted = bool(cleaned_rewrite.strip()) and cleaned_rewrite.strip().upper() != "NO_OP"
+        rewrite_valid = False
+        if rewrite_attempted:
+            try:
+                ast.parse(cleaned_rewrite)
+                has_target = effective_fn_name in _extract_defined_names(cleaned_rewrite)
+                not_stub = (
+                    is_unimplemented_stub_function(buggy_code, effective_fn_name)
+                    or not is_unimplemented_stub_function(cleaned_rewrite, effective_fn_name)
+                )
+                no_new_forbidden = not (
                     sorted_forbidden_anc
-                    and bool(
-                        _find_forbidden_ancestor_calls(repaired_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                    and (
+                        _find_forbidden_ancestor_calls(cleaned_rewrite, sorted_forbidden_anc, own_name=effective_fn_name)
                         - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
                     )
                 )
-                or _violates_scalar_return_shape(node_sig, repaired_code, effective_fn_name)
-                or (not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(repaired_code, effective_fn_name))
-            ):
-                drop_ln = changed_linenos.pop()
-                out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
-                noop_linenos = sorted(noop_linenos + [drop_ln])
-                repaired_code = "\n".join(x for x in out_lines if x is not None) + ("\n" if buggy_code.endswith("\n") else "")
+                no_scalar_violation = not _violates_scalar_return_shape(node_sig, cleaned_rewrite, effective_fn_name)
+                no_new_unbound = not _find_newly_introduced_unbound_names(buggy_code, cleaned_rewrite, known_globals)
+                rewrite_valid = bool(
+                    has_target and not_stub and no_new_forbidden and no_scalar_violation and no_new_unbound
+                )
+            except SyntaxError:
+                rewrite_valid = False
 
-        if ast_valid and changed_linenos:
+        if rewrite_valid:
+            repaired_code = cleaned_rewrite
             if self.enable_atomic_normalizer and not is_exc_node:
                 repaired_code = self._safe_normalize_to_atomic_lines(repaired_code, mode=self.atomic_normalizer_mode)
-        elif not changed_linenos:
+            repaired_lines = repaired_code.splitlines()
+            sm = difflib.SequenceMatcher(None, src_lines, repaired_lines)
+            changed_set: Set[int] = set()
+            for tag, i1, i2, _j1, _j2 in sm.get_opcodes():
+                if tag == "equal":
+                    continue
+                if tag in ("replace", "delete"):
+                    for idx_0 in range(i1, i2):
+                        changed_set.add(idx_0 + 1)
+                elif tag == "insert":
+                    anchor_ln = min(max(1, i1), len(src_lines)) if src_lines else 1
+                    changed_set.add(anchor_ln)
+            changed_linenos = sorted(changed_set)
+            noop_linenos = [ln for ln in target_linenos if ln not in changed_set]
+            ast_valid = True
+            if not changed_linenos:
+                repaired_code = orig_buggy_code
+        else:
             repaired_code = orig_buggy_code
+            changed_linenos = []
+            noop_linenos = list(target_linenos)
+            ast_valid = False if rewrite_attempted else buggy_ast_ok
 
         return FocalLineDebugResult(
             repaired_code=repaired_code,
@@ -2978,4 +3382,7 @@ class M3BTodoDepthPyramid:
             focal_clone_count=len(clone_handles),
             grid_pair_count=len(pair_handles),
             ast_valid=ast_valid,
+            repair_report=repair_report_text,
+            upward_levels=upward_levels,
+            downward_used=bool(down_ids),
         )
