@@ -1,0 +1,89 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+  "symbol_name": "tokenize_number",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+    "symbol_name": "tokenize_number",
+    "passed": true,
+    "code": "def tokenize_number(self, token: str) -> tuple[str, object]:\n    try:\n        _step_5 = token.isdigit()\n        _cond_2 = bool(_step_5)\n        if not _cond_2:\n            _step_6 = token.startswith('-')\n            _cond_2 = bool(_step_6)\n            if _cond_2:\n                _step_7 = token[1:].isdigit()\n                _cond_2 = bool(_step_7)\n        if _cond_2:\n            _step_1 = int(token)\n            return ('NUMBER', _step_1)\n        else:\n            _cond_1 = bool('.' in token)\n            if _cond_1:\n                _step_3 = all((c.isdigit() or c == '.' for c in token))\n                _cond_1 = bool(_step_3)\n            if _cond_1:\n                _step_4 = token.count('.')\n                _cond_1 = bool(_step_4 == 1)\n            if _cond_1:\n                _step_2 = float(token)\n                return ('NUMBER', _step_2)\n            else:\n                raise QuerySyntaxError('invalid_number')\n    except ValueError:\n        raise QuerySyntaxError('invalid_number')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query_helper.tokenize_number::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query_helper.tokenize_number::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_number` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=84 pyramid_zoom=6/84 (savings=92.86%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "is_non_crashing_value_mismatch": false,
+    "conflict_reports": [],
+    "m4_llm_calls": 0,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+        "symbol_name": "tokenize_number",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+        "symbol_name": "tokenize_number",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_number` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=84 pyramid_zoom=6/84 (savings=92.86%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+            "symbol_name": "tokenize_number",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def tokenize_number(self, token: str) -> tuple[str, object]:\n    try:\n        _step_5 = token.isdigit()\n        _cond_2 = bool(_step_5)\n        if not _cond_2:\n            _step_6 = token.startswith('-')\n            _cond_2 = bool(_step_6)\n            if _cond_2:\n                _step_7 = token[1:].isdigit()\n                _cond_2 = bool(_step_7)\n        if _cond_2:\n            _step_1 = int(token)\n            return ('NUMBER', _step_1)\n        else:\n            _cond_1 = bool('.' in token)\n            if _cond_1:\n                _step_3 = all((c.isdigit() or c == '.' for c in token))\n                _cond_1 = bool(_step_3)\n            if _cond_1:\n                _step_4 = token.count('.')\n                _cond_1 = bool(_step_4 == 1)\n            if _cond_1:\n                _step_2 = float(token)\n                return ('NUMBER', _step_2)\n            else:\n                raise QuerySyntaxError('invalid_number')\n    except ValueError:\n        raise QuerySyntaxError('invalid_number')\n"
+}
