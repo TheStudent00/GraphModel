@@ -868,6 +868,101 @@ class TwoRCGBridge:
         self._glossary_latents[term.strip().lower()] = rec
         return rec
 
+    def register_data_artifact(
+        self,
+        artifact: Dict[str, Any],
+        backend: Any = None,
+    ) -> Dict[str, Any]:
+        """Register an isolated verbatim data/example artifact in RCG 1/2 and glossary."""
+        slug = str(artifact.get("name") or "artifact").strip() or "artifact"
+        node_id = str(artifact.get("node_id") or f"@rcg/input_analysis/data/{slug}")
+        fmt = str(artifact.get("format") or "json")
+        kind = str(artifact.get("kind") or "inline_data")
+        row_count = int(artifact.get("row_count") or 0)
+        file_path = artifact.get("file_path")
+        desc = str(artifact.get("description") or f"{kind} ({fmt}, rows={row_count})").strip()
+        sym_map = dict(artifact.get("worked_examples_by_symbol") or {})
+        syms = sorted(sym_map.keys())
+        anchor_text = desc + (f" symbols={','.join(syms)}" if syms else "")
+        try:
+            rcg_ee.assert_lexical_purity(f"{node_id} {anchor_text}", context_label="register_data_artifact")
+        except ValueError:
+            anchor_text = rcg_ee._sanitize_for_rcg(anchor_text)
+
+        tri = tri_coupled_certainty(0.95, alpha=self.alpha, num_rungs=self.num_rungs)
+        hdr = self.vault.register_node(
+            node_id,
+            designation="co_node",
+            super_node_id="@rcg/input_analysis/overview",
+            anchor_summary=anchor_text[:160],
+            certainty_u=tri.certainty_u,
+            certainty_f=tri.certainty_f,
+            rung_band=tri.rung_band,
+        )
+        if not hdr.key_sig64:
+            hdr.key_sig64 = compute_key_sig64(f"{node_id} {anchor_text}")
+            self.vault.persist()
+
+        latent_id: Optional[str] = None
+        if backend is not None:
+            canonical_payload = {
+                "node_id": node_id,
+                "kind": kind,
+                "format": fmt,
+                "description": desc,
+                "file_path": file_path,
+                "row_count": row_count,
+                "symbols": syms,
+            }
+            entry, _ = self.vault.encode_and_append(
+                node_id,
+                "rcg2_data_artifact",
+                json.dumps(canonical_payload, sort_keys=True),
+                backend,
+                certainty_u=tri.certainty_u,
+                rung_band=tri.rung_band,
+                verified_rung0=True,
+                export_snapshot=False,
+                rollup_super_node=False,
+            )
+            latent_id = entry.latent_id
+            self._node_latent_ids[node_id] = latent_id
+
+        g_term = slug if re.match(r"^[A-Za-z_][A-Za-z0-9_.-]{1,40}$", slug) else f"data_{abs(hash(node_id)) % 100000}"
+        g_defn = anchor_text[:200]
+        try:
+            g_rec = self.register_glossary_term(g_term, g_defn, backend=backend)
+        except ValueError:
+            g_rec = {"term": g_term, "definition": rcg_ee._sanitize_for_rcg(g_defn), "latent_id": None}
+
+        artifact_path: Optional[str] = None
+        if self.archive_root.is_dir():
+            data_dir = self.archive_root / "data_artifacts"
+            os.makedirs(data_dir, exist_ok=True)
+            safe_slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", slug).strip("_") or "artifact"
+            out_path = data_dir / f"{safe_slug}.json"
+            disk_payload = {
+                "node_id": node_id,
+                "name": slug,
+                "kind": kind,
+                "format": fmt,
+                "description": desc,
+                "file_path": file_path,
+                "row_count": row_count,
+                "raw_text": artifact.get("raw_text", ""),
+                "worked_examples_by_symbol": sym_map,
+            }
+            out_path.write_text(json.dumps(disk_payload, indent=2, sort_keys=True), encoding="utf-8")
+            artifact_path = str(out_path)
+
+        return {
+            "node_id": node_id,
+            "name": slug,
+            "latent_id": latent_id,
+            "glossary_term": g_rec.get("term"),
+            "artifact_path": artifact_path,
+        }
+
     def scan_input_glossary_and_rcg_matches(
         self,
         raw_text: str,
