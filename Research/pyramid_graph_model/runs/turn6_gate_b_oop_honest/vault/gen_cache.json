@@ -236,5 +236,21 @@
       "latent://L_02999": 1.0
     },
     "slice_span_tokens": []
+  },
+  "16d4b26d63a31bcf493c60de0fe4ec05ab4f87b0d77c5f4a803db6e2d695e155": {
+    "text": "```yaml\nroot_id: mini_query_dsl\nrequired_symbols: ['QuerySyntaxError', 'QueryEvalError', 'tokenize_query', 'evaluate_query']\ndraft_nodes:\n  - mini_query_dsl | package | () -> () | Root package for mini_query_dsl\n  - tokenize_query | def tokenize_query(query: str) -> list[tuple[str, object]]: | (query:str) -> (tokens:list[tuple[str, object]]) | Tokenizes a query string into a list of tuples containing token type and value.\n  - evaluate_query | def evaluate_query(query: str, record: dict, strict: bool = True) -> bool: | (query:str, record:dict, strict:bool) -> (result:bool) | Evaluates a query against a record dictionary, returning a boolean result.\n  - QuerySyntaxError | class QuerySyntaxError(ValueError) | () -> () | Exception raised for malformed tokens, bad operators, or unmatched parentheses.\n  - QueryEvalError | class QueryEvalError(ValueError) | () -> () | Exception raised for missing required fields or incompatible comparison operand types.\n  - parse_query | def parse_query(query: str) -> list[tuple[str, object]] | (query:str) -> (tokens:list[tuple[str, object]]) | Tokenizes the query string and checks for syntax errors.\n  - validate_tokens | def validate_tokens(tokens: list[tuple[str, object]]) -> None | (tokens:list[tuple[str, object]]) -> (result:None) | Validates the list of tokens for syntax errors, raising QuerySyntaxError if any are found.\n  - resolve_operands | def resolve_operands(tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]] | (tokens:list[tuple[str, object]], record:dict) -> (resolved_tokens:list[tuple[str, object]]) | Resolves operands in the tokenized query against the record.\n  - evaluate_expression | def evaluate_expression(left_operand: object, operator: str, right_operand: object) -> bool | (left_operand:object, operator:str, right_operand:object) -> (result:bool) | Evaluates a single comparison expression, handling different operators and operand types.\n\nmerge_groups:\n  - parse_query:\n      - tokenize_query\n      - validate_tokens\n  - evaluate_query:\n      - resolve_operands\n      - evaluate_expression\n\nconode_contracts:\n  - mini_query_dsl:\n      - tokenize_query\n      - evaluate_query\n  - parse_query:\n      - tokenize_query\n      - validate_tokens\n  - evaluate_query:\n      - resolve_operands\n      - evaluate_expression\n```",
+    "latent_ids_used": [
+      "latent://L_03009",
+      "latent://L_03010"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 40008.33,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03009": 1.0,
+      "latent://L_03010": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
