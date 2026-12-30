@@ -5656,5 +5656,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "81592fff4711838c3d111ee00be15ee1ab025f0e3140060dd2a14bb0970bd496": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [(\"(a == 1)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"a\"), (\"OP\", \"==\"), (\"NUMBER\", 1), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a != 'b'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \"!=\"), (\"STRING\", \"b\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a < 10\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \"<\"), (\"NUMBER\", 10)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a > 5\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \">\"), (\"NUMBER\", 5)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a <= 20\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \"<=\"), (\"NUMBER\", 20)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a >= 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \">=\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a IN [1, 2, 3]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 1), (\"COMMA\", \",\"), (\"NUMBER\", 2), (\"COMMA\", \",\"), (\"NUMBER\", 3), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"a == True\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"a\"), (\"OP\", \"==\"), (\"BOOL\", True)]\n    }\n]\n\ndef test_tokenize_query_helper():\n    assert tokenize_query_helper(\"(a == 1)\") == [(\"LPAREN\", \"(\"), (\"IDENT\", \"a\"), (\"OP\", \"==\"), (\"NUMBER\", 1), (\"RPAREN\", \")\")]\n    assert tokenize_query_helper(\"a != 'b'\") == [(\"IDENT\", \"a\"), (\"OP\", \"!=\"), (\"STRING\", \"b\")]\n    assert tokenize_query_helper(\"a < 10\") == [(\"IDENT\", \"a\"), (\"OP\", \"<\"), (\"NUMBER\", 10)]\n    assert tokenize_query_helper(\"a > 5\") == [(\"IDENT\", \"a\"), (\"OP\", \">\"), (\"NUMBER\", 5)]\n    assert tokenize_query_helper(\"a <= 20\") == [(\"IDENT\", \"a\"), (\"OP\", \"<=\"), (\"NUMBER\", 20)]\n    assert tokenize_query_helper(\"a >= 30\") == [(\"IDENT\", \"a\"), (\"OP\", \">=\"), (\"NUMBER\", 30)]\n    assert tokenize_query_helper(\"a IN [1, 2, 3]\") == [(\"IDENT\", \"a\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 1), (\"COMMA\", \",\"), (\"NUMBER\", 2), (\"COMMA\", \",\"), (\"NUMBER\", 3), (\"RBRACKET\", \"]\")]\n    assert tokenize_query_helper(\"a == True\") == [(\"IDENT\", \"a\"), (\"OP\", \"==\"), (\"BOOL\", True)]\n```",
+    "latent_ids_used": [
+      "latent://L_00850",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 55098.43,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00850": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
