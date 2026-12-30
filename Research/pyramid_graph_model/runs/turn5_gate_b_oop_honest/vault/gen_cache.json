@@ -5474,5 +5474,144 @@
       "syntax_error": ""
     },
     "elapsed_ms": 17216.97
+  },
+  "cefa30aa857723ab24255207e9e3060a3afbcae0433d4895b82e5949f97c9bd9": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": ['\"active\" == True'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"active\"), (\"OP\", \"==\"), (\"BOOL\", True)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.role IN ['admin', 'user']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"admin\"), (\"COMMA\", \",\"), (\"STRING\", \"user\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND NOT user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"NOT\", \"NOT\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name IN ['John', 'Jane']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"John\"), (\"COMMA\", \",\"), (\"STRING\", \"Jane\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name IN []\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"empty_query\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"trailing_tokens\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.role IN ['admin', 'user'\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age >",
+    "latent_ids_used": [
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 116447.12,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "10a3c70aa08c889b9ef103b9a2327e0a646f0aaa6f669e7972dcd77aa67c3eaa": {
+    "text": "```yaml\nroot_cause: \"TypeError: Object of type QuerySyntaxError is not JSON serializable\"\nco_node_contract_alignment: \n  - tokenize_query\n  - evaluate_query\n  - QuerySyntaxError\n  - QueryEvalError\n  - tokenize_query_step1\n  - tokenize_query_step2\n  - tokenize_query_step3\n  - parse_query\nimplicated_nodes: \n  - tokenize_query\n  - tokenize_query_step1\n  - tokenize_query_step2\n  - tokenize_query_step3\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01542",
+      "latent://L_01085",
+      "latent://L_00347",
+      "latent://L_00336"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01542": 1.0,
+      "latent://L_01085": 1.080545,
+      "latent://L_00347": 1.414103,
+      "latent://L_00336": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3075,
+        0.642355
+      ],
+      [
+        3075,
+        3323,
+        0.642355
+      ],
+      [
+        3323,
+        3575,
+        0.642355
+      ],
+      [
+        3575,
+        3652,
+        0.642355
+      ],
+      [
+        3652,
+        3722,
+        0.077466
+      ],
+      [
+        3722,
+        3814,
+        0.346495
+      ],
+      [
+        3814,
+        3887,
+        0.0
+      ],
+      [
+        3887,
+        3964,
+        0.0
+      ],
+      [
+        3964,
+        4050,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 9676.83
   }
 }
