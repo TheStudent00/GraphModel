@@ -932,6 +932,83 @@ class FiveModulePyramidMind:
             scored.sort(reverse=True)
             return [item[2] for item in scored[:max_sections]]
 
+        # 3. M3A Two-Pass Ontology Pyramid
+        if (
+            resume_from_stage in ("m3a_pass2", "waves")
+            and p2_ckpt_path is not None
+            and p2_ckpt_path.is_file()
+        ):
+            ont_res = rehydrate_ontology_result(json.loads(p2_ckpt_path.read_text(encoding="utf-8")))
+            if (
+                p2_kv_path is not None
+                and p2_kv_path.is_file()
+                and hasattr(self.backend, "import_handles_snapshot")
+                and any(
+                    not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
+                    for n in ont_res.nodes.values()
+                )
+            ):
+                try:
+                    self.backend.import_handles_snapshot(json.loads(p2_kv_path.read_text(encoding="utf-8")))
+                    _register_handle_stubs(
+                        [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
+                        {
+                            str(n.latent_id): [float(x) for x in n.sig64]
+                            for n in ont_res.nodes.values()
+                            if getattr(n, "latent_id", "") and getattr(n, "sig64", None)
+                        },
+                    )
+                except Exception:
+                    pass
+            stale_nodes = [
+                n
+                for n in ont_res.nodes.values()
+                if not _is_handle_live_on_backend(str(getattr(n, "latent_id", "") or ""))
+            ]
+            if stale_nodes:
+                rehydrate_node_items = []
+                for n in stale_nodes:
+                    excerpts = _extract_aligned_spec_excerpts(n, ont_res.nodes, max_sections=1)
+                    excerpt_txt = excerpts[0][:800] if excerpts else ""
+                    rehydrate_node_items.append(
+                        {
+                            "text": (
+                                f"PlanPlanNode {n.node_id} ({n.kind})\n"
+                                f"signature: {n.signature}\n"
+                                f"inputs: {json.dumps(n.inputs)}\n"
+                                f"outputs: {json.dumps(n.outputs)}\n"
+                                f"summary: {n.summary}\n"
+                                f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}\n"
+                                f"spec_excerpt: {excerpt_txt}"
+                            ),
+                            "tag": f"rehydrate:{n.node_id}",
+                        }
+                    )
+                try:
+                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items, max_vecs=0))
+                except TypeError:
+                    rehydrated_handles = list(self.backend.encode_batch(rehydrate_node_items))
+                rehydrated_sigs: Dict[str, List[float]] = {}
+                rehydrated_node_lids: List[str] = []
+                for n, h in zip(stale_nodes, rehydrated_handles):
+                    new_lid = _latent_id_of(h)
+                    if new_lid:
+                        n.latent_id = new_lid
+                        verified_live_lids.add(new_lid)
+                        rehydrated_node_lids.append(new_lid)
+                    new_sig = h.get("sig64") if isinstance(h, dict) else getattr(h, "sig64", None)
+                    if new_sig:
+                        n.sig64 = [float(x) for x in new_sig]
+                        if new_lid:
+                            rehydrated_sigs[new_lid] = list(n.sig64)
+                _register_handle_stubs(rehydrated_node_lids, rehydrated_sigs)
+                if p2_kv_path is not None and hasattr(self.backend, "export_handles_snapshot"):
+                    all_node_lids = [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")]
+                    if all_node_lids:
+                        try:
+                            _atomic_write_json(p2_kv_path, self.backend.export_handles_snapshot(all_node_lids))
+                        except Exception:
+                            pass
             _register_handle_stubs(
                 [str(n.latent_id) for n in ont_res.nodes.values() if getattr(n, "latent_id", "")],
                 {
@@ -1019,6 +1096,22 @@ class FiveModulePyramidMind:
                 "waves": len(ont_res.waves_bottom_up),
             },
         )
+        _export_stage_artifacts(m1_data=m1_res, ont_data=ont_res)
+        if stop_after == "m3a":
+            return FiveModuleMindResult(
+                m1_result=m1_res,
+                m2_dispatch=m2_dispatch,
+                ontology_result=ont_res,
+                node_outcomes={},
+                assembled_code="",
+                root_verified=False,
+                monolithic_debug_calls=0,
+                m5_package=None,
+                logistics_bus=self.logistics_bus,
+                messages_count=len(self.logistics_bus.messages),
+                m5_delivered=False,
+                delivery_mode="stopped_after:m3a",
+            )
 
         # 4. Bottom-Up Wave Synthesis (`M3B`) & Per-Node Verification (`PerNodeLabVerifier`)
         node_outcomes: Dict[str, NodeVerificationOutcome] = {}
@@ -1026,6 +1119,8 @@ class FiveModulePyramidMind:
         ordered_ids: List[str] = []
         resplit_done_nids: Set[str] = set()
         monolithic_debug_calls = 0
+        turns_elapsed = 0
+        overrun_escalation: Optional[Dict[str, Any]] = None
 
         def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
             stubs: List[str] = []
@@ -1050,6 +1145,7 @@ class FiveModulePyramidMind:
             return cfn
 
         def _run_node_synth_and_verify(target_nid: str) -> NodeVerificationOutcome:
+            nonlocal turns_elapsed, overrun_escalation
             target_n: OntologyNodeSpec = ont_res.nodes[target_nid]
             deps_code = _assemble_bottom_up_code([x for x in ordered_ids if x != target_nid], verified_code_by_id)
             direct_subs: List[OntologyNodeSpec] = []
@@ -1064,6 +1160,8 @@ class FiveModulePyramidMind:
             one_hop_stubs = _collect_one_hop_stubs(target_nid)
             node_examples = examples_map.get(target_n.name)
             spec_excerpts = _extract_aligned_spec_excerpts(target_n, ont_res.nodes, max_sections=2)
+            if m2_coder_context:
+                spec_excerpts = [m2_coder_context, *spec_excerpts]
             all_other_syms = [
                 n.name for n in ont_res.nodes.values() if n.name != target_n.name
             ] + [str(s) for s in required_symbols if str(s) != target_n.name]
@@ -1115,6 +1213,23 @@ class FiveModulePyramidMind:
                     return out_over
                 syn_code_clean = stub_fallback.strip()
             check_fn = _resolve_check_fn(target_n, target_nid)
+            self.logistics_bus.route_and_send(
+                sender=MODULE_M3,
+                candidate_receiver=MODULE_M4,
+                kind="code_handoff",
+                rcg_links=[target_nid],
+                payload={
+                    "node_id": target_nid,
+                    "symbol_name": target_n.name,
+                    "lines": len(syn_code_clean.splitlines()),
+                    "lab_scope": dict(m2_lab_order),
+                },
+                plain_summary=(
+                    f"Builder submitted {target_n.name} ({len(syn_code_clean.splitlines())} lines) "
+                    f"to Testing Lab for verification."
+                ),
+                urgency_llm=0.9,
+            )
             out = self.verifier.verify_and_repair_node(
                 target_n,
                 syn_code_clean,
@@ -1133,7 +1248,25 @@ class FiveModulePyramidMind:
                 extra_forbidden_symbols=all_other_syms,
                 leaf_probe_runner=leaf_probe_runner,
                 task_spec=task_spec,
+                logistics_bus=self.logistics_bus,
             )
+            _adjudicate_and_apply_proposals(out.propose_global_updates)
+            turns_elapsed += 1 + int(out.repair_rounds_used)
+            self.m2.record_cycle_telemetry(
+                turns_elapsed=turns_elapsed,
+                snr_delta=1.0 if out.passed else -0.25,
+            )
+            if not out.passed and overrun_escalation is None:
+                solved_now = [o.symbol_name for o in node_outcomes.values() if o.passed]
+                open_now = [o.symbol_name for o in node_outcomes.values() if not o.passed] + [target_n.name]
+                overrun_escalation = self.m2.check_and_escalate_if_overrun(
+                    m1_res,
+                    self.backend,
+                    turns_elapsed=turns_elapsed,
+                    solved_nodes=solved_now,
+                    open_nodes=open_now,
+                    logistics_bus=self.logistics_bus,
+                )
             node_outcomes[target_nid] = out
             verified_code_by_id[target_nid] = out.code
             _emit(
@@ -1335,47 +1468,19 @@ class FiveModulePyramidMind:
                         is None
                     )
 
-                untried_workers = [
-                    x for x in reversed(ordered_ids)
-                    if x not in repaired_nids_seen
-                    and _is_non_exception_node(x)
-                    and not _is_clean_delegating_composer(x)
-                ]
-                target_nid = ""
-                for sym in implicated:
-                    matched = [
-                        x for x in ordered_ids
-                        if ont_res.nodes[x].name == sym
-                        and _is_eligible_target(x, sym)
-                        and not _is_clean_delegating_composer(x)
-                        and x not in repaired_nids_seen
-                    ]
-                    if matched:
-                        target_nid = matched[0]
-                        break
-                if not target_nid and untried_workers:
-                    failing_untried = [
-                        x for x in untried_workers
-                        if node_outcomes.get(x) is not None and not node_outcomes[x].passed
-                    ]
-                    target_nid = failing_untried[0] if failing_untried else untried_workers[0]
-                if not target_nid and implicated:
-                    matched = [
-                        x for x in ordered_ids
-                        if ont_res.nodes[x].name == implicated[0]
-                        and _is_eligible_target(x, implicated[0])
-                        and (not _is_clean_delegating_composer(x) or not untried_workers)
-                    ]
-                    if matched:
-                        target_nid = matched[0]
-                if not target_nid:
-                    failing_ids = [
-                        x for x in reversed(ordered_ids)
-                        if node_outcomes.get(x) is not None
-                        and not node_outcomes[x].passed
-                        and (not _is_clean_delegating_composer(x) or not untried_workers)
-                    ]
-                    target_nid = failing_ids[0] if failing_ids else ordered_ids[-1]
+                clean_composer_ids = [x for x in ordered_ids if _is_clean_delegating_composer(x)]
+                selected_nid = select_repair_target_respecting_shield(
+                    ordered_ids=ordered_ids,
+                    nodes_by_id=ont_res.nodes,
+                    node_outcomes=node_outcomes,
+                    implicated_symbols=implicated,
+                    failure_report=str(r_report or ""),
+                    repaired_nids_seen=repaired_nids_seen,
+                    clean_composer_ids=clean_composer_ids,
+                )
+                if not selected_nid:
+                    break
+                target_nid = selected_nid
                 repaired_nids_seen.append(target_nid)
 
                 target_node = ont_res.nodes[target_nid]
@@ -1393,6 +1498,27 @@ class FiveModulePyramidMind:
                     spliced_full = _assemble_bottom_up_code(ordered_ids, patched)
                     return root_checks_fn(spliced_full)
 
+                prior = node_outcomes.get(target_nid)
+                self.logistics_bus.route_and_send(
+                    sender=MODULE_M3,
+                    candidate_receiver=MODULE_M4,
+                    kind="localized_repair_handoff",
+                    rcg_links=[target_nid],
+                    payload={
+                        "node_id": target_nid,
+                        "symbol_name": target_node.name,
+                        "round": loc_round,
+                        "lines": len(target_code.splitlines()),
+                    },
+                    plain_summary=(
+                        f"Builder submitted localized repair candidate for {target_node.name} "
+                        f"(round {loc_round}) to Testing Lab."
+                    ),
+                    urgency_llm=0.92,
+                )
+                loc_extra_ctx = _extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2)
+                if m2_coder_context:
+                    loc_extra_ctx = [m2_coder_context, *loc_extra_ctx]
                 loc_outcome = self.verifier.verify_and_repair_node(
                     target_node,
                     target_code,
@@ -1406,13 +1532,33 @@ class FiveModulePyramidMind:
                     worked_examples=examples_map.get(target_node.name),
                     direct_sub_nodes=target_subs,
                     one_hop_stubs=target_stubs,
-                    extra_context_sections=_extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2),
+                    extra_context_sections=loc_extra_ctx,
                     grounding_latent_ids=grounding_latent_ids,
                     max_repair_rounds=2,
                     leaf_probe_runner=leaf_probe_runner,
                     task_spec=task_spec,
+                    logistics_bus=self.logistics_bus,
+                    prior_passed=bool(prior and prior.passed),
+                    prior_certainty_u=float(prior.certainty_u) if prior is not None else 0.0,
+                    incoming_failure_report=str(r_report or ""),
                 )
-                prior = node_outcomes.get(target_nid)
+                _adjudicate_and_apply_proposals(loc_outcome.propose_global_updates)
+                turns_elapsed += 1 + int(loc_outcome.repair_rounds_used)
+                self.m2.record_cycle_telemetry(
+                    turns_elapsed=turns_elapsed,
+                    snr_delta=1.0 if loc_outcome.passed else -0.25,
+                )
+                if not loc_outcome.passed and overrun_escalation is None:
+                    solved_now = [o.symbol_name for o in node_outcomes.values() if o.passed]
+                    open_now = [o.symbol_name for o in node_outcomes.values() if not o.passed]
+                    overrun_escalation = self.m2.check_and_escalate_if_overrun(
+                        m1_res,
+                        self.backend,
+                        turns_elapsed=turns_elapsed,
+                        solved_nodes=solved_now,
+                        open_nodes=open_now,
+                        logistics_bus=self.logistics_bus,
+                    )
                 if prior is not None:
                     loc_outcome.repair_rounds_used += prior.repair_rounds_used
                     loc_outcome.focal_3d_escalations += prior.focal_3d_escalations
@@ -1450,11 +1596,31 @@ class FiveModulePyramidMind:
                 if root_verified:
                     break
 
-        # 5. Root-Gated M5 Final Delivery (plus M2 output_liaison wake)
-        m2_out_dispatch = self.m2.plan_and_dispatch(m1_res, ["output_liaison"], self.backend) if root_verified else {}
-        if not root_verified and allow_partial_delivery:
-            m5_pkg = None
-        else:
+        # 5. M5 Final Delivery (M4 -> M5 direct on PASS; M2 output_liaison -> M5 Solved-vs-Open on FAIL)
+        if root_verified:
+            self.logistics_bus.route_and_send(
+                sender=MODULE_M4,
+                candidate_receiver=MODULE_M5,
+                kind="root_verified_handoff",
+                rcg_links=[ont_res.root_id] if ont_res.root_id else [],
+                payload={
+                    "root_name": root_name,
+                    "root_verified": True,
+                    "verified_nodes": len(node_outcomes),
+                },
+                plain_summary=(
+                    f"Testing Lab verified all {len(node_outcomes)} nodes for {root_name}; "
+                    f"routing directly to Final Delivery (M5)."
+                ),
+                urgency_llm=0.95,
+            )
+            m2_out_dispatch = self.m2.plan_and_dispatch(
+                m1_res,
+                ["output_liaison"],
+                self.backend,
+                logistics_bus=self.logistics_bus,
+                turns_elapsed=turns_elapsed,
+            )
             m5_pkg = self.m5.deliver(
                 root_name=root_name,
                 assembled_code=assembled_code,
@@ -1464,10 +1630,35 @@ class FiveModulePyramidMind:
                 backend=self.backend,
                 node_outcomes=node_outcomes,
             )
+            m5_delivered = True
+            delivery_mode = "verified_full"
+        else:
+            esc_reason = str(r_report or "").strip() or (
+                overrun_escalation.get("escalation_reason", "") if overrun_escalation else "Root verification incomplete."
+            )
+            m2_out_dispatch = self.m2.plan_and_dispatch(
+                m1_res,
+                ["output_liaison"],
+                self.backend,
+                logistics_bus=self.logistics_bus,
+                turns_elapsed=turns_elapsed,
+                escalation_reason=esc_reason,
+            )
+            m5_pkg = self.m5.deliver_solved_vs_open(
+                root_name=root_name,
+                assembled_code=assembled_code,
+                required_symbols=required_symbols,
+                backend=self.backend,
+                node_outcomes=node_outcomes,
+                escalation_reason=esc_reason,
+            )
+            m5_delivered = True
+            delivery_mode = "solved_vs_open_escalation"
+
         if hasattr(self.bridge, "git_axis"):
             self.bridge.current_commit_sha = self.bridge.git_axis.commit_stage_transition(
                 "m5_done",
-                {"root_name": root_name, "root_verified": bool(root_verified)},
+                {"root_name": root_name, "root_verified": bool(root_verified), "delivery_mode": delivery_mode},
             )
         mindseye_telemetry: Dict[str, Any] = {}
         if hasattr(self.bridge, "record_mindseye_run_telemetry"):
@@ -1489,7 +1680,16 @@ class FiveModulePyramidMind:
                 pass_rate=pass_rate,
                 repair_efficiency=repair_eff,
             )
-        _emit("m5_done", {"root_verified": bool(root_verified), "delivered": m5_pkg is not None})
+        _export_stage_artifacts(m1_data=m1_res, ont_data=ont_res)
+        _emit(
+            "m5_done",
+            {
+                "root_verified": bool(root_verified),
+                "delivered": m5_delivered,
+                "delivery_mode": delivery_mode,
+                "messages_count": len(self.logistics_bus.messages),
+            },
+        )
 
         return FiveModuleMindResult(
             m1_result=m1_res,
@@ -1502,4 +1702,8 @@ class FiveModulePyramidMind:
             m5_package=m5_pkg,
             m2_output_dispatch=m2_out_dispatch,
             mindseye_telemetry=mindseye_telemetry,
+            logistics_bus=self.logistics_bus,
+            messages_count=len(self.logistics_bus.messages),
+            m5_delivered=m5_delivered,
+            delivery_mode=delivery_mode,
         )
