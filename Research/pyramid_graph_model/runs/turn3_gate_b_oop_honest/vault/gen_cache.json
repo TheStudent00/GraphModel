@@ -762,5 +762,270 @@
       "syntax_error": ""
     },
     "elapsed_ms": 17938.45
+  },
+  "5cd8d5c5e4f6ad73e46f33ec40d17faa1e3da2c0fc34057f646b84b65c6e0652": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n        if operator == '==':\n            return left_operand == right_operand\n        elif operator == '!=':\n            return left_operand != right_operand\n        elif operator == '<':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand < right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '<=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand <= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand > right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand >= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == 'IN':\n            if isinstance(right_operand, (list, tuple)):\n                return left_operand in right_operand\n            else:\n                raise QueryEvalError('invalid_in_target')\n        else:\n            raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_00526",
+      "latent://L_00351",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00508",
+      "latent://L_00509",
+      "latent://L_00510",
+      "latent://L_00511",
+      "latent://L_00513"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00526": 1.5,
+      "latent://L_00351": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00508": 1.692145,
+      "latent://L_00509": 1.811648,
+      "latent://L_00510": 1.884125,
+      "latent://L_00511": 2.913971,
+      "latent://L_00513": 2.797202
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        92,
+        1.069517
+      ],
+      [
+        92,
+        212,
+        0.525997
+      ],
+      [
+        212,
+        332,
+        0.594237
+      ],
+      [
+        332,
+        452,
+        0.633464
+      ],
+      [
+        452,
+        980,
+        1.069517
+      ],
+      [
+        980,
+        1100,
+        1.069517
+      ],
+      [
+        1100,
+        1220,
+        1.02862
+      ],
+      [
+        1220,
+        1531,
+        0.405465
+      ],
+      [
+        1531,
+        1645,
+        0.405465
+      ],
+      [
+        1645,
+        1873,
+        0.182322
+      ],
+      [
+        1873,
+        2102,
+        0.182322
+      ],
+      [
+        2102,
+        2386,
+        0.182322
+      ],
+      [
+        2386,
+        2659,
+        0.182322
+      ],
+      [
+        2659,
+        2927,
+        0.182322
+      ],
+      [
+        2927,
+        3165,
+        0.182322
+      ],
+      [
+        3165,
+        3438,
+        0.182322
+      ],
+      [
+        3438,
+        3707,
+        0.182322
+      ],
+      [
+        3707,
+        3803,
+        0.0
+      ],
+      [
+        3803,
+        3880,
+        0.182322
+      ],
+      [
+        3880,
+        3987,
+        0.0
+      ],
+      [
+        3987,
+        4096,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n        if operator == '==':\n            return left_operand == right_operand\n        elif operator == '!=':\n            return left_operand != right_operand\n        elif operator == '<':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand < right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '<=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand <= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand > right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == '>=':\n            if isinstance(left_operand, (int, float)) and isinstance(right_operand, (int, float)):\n                return left_operand >= right_operand\n            elif isinstance(left_operand, str) and isinstance(right_operand, str):\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n        elif operator == 'IN':\n            if isinstance(right_operand, (list, tuple)):\n                return left_operand in right_operand\n            else:\n                raise QueryEvalError('invalid_in_target')\n        else:\n            raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 32372.72
+  },
+  "1e6d7a6a5afc71c0b61cb268688893e21e387150103521211d64c5bc968c56e6": {
+    "text": "```yaml\nroot_cause: \"Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)\"\nco_node_contract_alignment: \n  - parse_query: \"Function responsible for parsing the query into tokens.\"\n  - validate_tokens: \"Function responsible for validating the tokens.\"\n  - resolve_operands: \"Function responsible for resolving operands.\"\nimplicated_nodes: \n  - evaluate_expression\n  - tokenize_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00529",
+      "latent://L_00351",
+      "latent://L_00348",
+      "latent://L_00349"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00529": 1.0,
+      "latent://L_00351": 1.414103,
+      "latent://L_00348": 1.414103,
+      "latent://L_00349": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3659,
+        0.346495
+      ],
+      [
+        3659,
+        3834,
+        0.0
+      ],
+      [
+        3834,
+        3911,
+        0.346495
+      ],
+      [
+        3911,
+        3988,
+        0.642355
+      ],
+      [
+        3988,
+        4065,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 7917.51
   }
 }
