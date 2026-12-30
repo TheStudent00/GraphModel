@@ -1,0 +1,28 @@
+{
+  "107bbc952524860d00beb65401a6cdb6c320235559e0316ba32e698139397a7e": {
+    "text": "```yaml\nnode_name: mini_query_dsl\nlevel: 0\nrequired_symbols: ['QuerySyntaxError', 'QueryEvalError', 'tokenize_query', 'evaluate_query']\nsub_nodes:\n  - name: QuerySyntaxError\n    kind: exception\n    in_file: true\n    is_dense: false\n    estimated_lines: 3\n    summary: Exception subclass of ValueError raised for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"class QuerySyntaxError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: QueryEvalError\n    kind: exception\n    in_file: true\n    is_dense: false\n    estimated_lines: 3\n    summary: Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.\n    signature: \"class QueryEvalError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: tokenize_query\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 40\n    summary: Tokenizes a query string into a list of tuples containing token type and value.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs: [{name: query, type: str, description: Query string to tokenize}]\n    outputs: [{name: tokens, type: \"list[tuple[str, object]]\", description: List of token tuples}]\n    dependencies: [tokenize_query_helper]\n    co_node_contracts: {tokenize_query_helper: \"Accepts a query string and returns a list of token tuples\"}\n\n  - name: evaluate_query\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 50\n    summary: Evaluates a query against a record dictionary, returning a boolean result.\n    signature: \"def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\"\n    inputs: \n      - {name: query, type: str, description: Query string to evaluate}\n      - {name: record, type: dict, description: Record dictionary to evaluate against}\n      - {name: strict, type: bool, description: Flag to enforce strict evaluation}\n    outputs: [{name: result, type: bool, description: Boolean result of query evaluation}]\n    dependencies: [tokenize_query, evaluate_query_helper]\n    co_node_contracts: \n      - {tokenize_query: \"Accepts a query string and returns a list of token tuples\"}\n      - {evaluate_query_helper: \"Accepts token list, record, and strict flag, returns boolean result\"}\n\n  - name: tokenize_query_helper\n    kind: function\n    in_file: false\n    is_dense: true\n    estimated_lines: 30\n    summary: Helper function for tokenize_query to process individual tokens.\n    signature: \"def tokenize_query_helper(query: str) -> list[tuple[str, object]]:\"\n    inputs: [{name: query, type: str, description: Query string to tokenize}]\n    outputs: [{name: tokens, type: \"list[tuple[str, object]]\", description: List of token tuples}]\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: evaluate_query_helper\n    kind: function\n    in_file: false\n    is_dense: true\n    estimated_lines: 30\n    summary: Helper function for evaluate_query to process token list and record.\n    signature: \"def evaluate_query_helper(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool:\"",
+    "latent_ids_used": [
+      "latent://L_00114",
+      "latent://L_00335",
+      "latent://L_00231",
+      "latent://L_00259",
+      "latent://L_00263",
+      "latent://L_00260",
+      "latent://L_00264"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 52746.58,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00114": 1.0,
+      "latent://L_00335": 1.0,
+      "latent://L_00231": 1.0,
+      "latent://L_00259": 1.0,
+      "latent://L_00263": 1.0,
+      "latent://L_00260": 1.0,
+      "latent://L_00264": 1.0
+    },
+    "slice_span_tokens": []
+  }
+}
