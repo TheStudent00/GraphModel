@@ -464,5 +464,104 @@
       "latent://L_01162": 1.0
     },
     "slice_span_tokens": []
+  },
+  "28f9251c98814c828c3c9df4955d763c9bc913ffde88112ac0e276982af364df": {
+    "text": "```yaml\nnode_name: evaluate_query_helper\nkind: function\nlevel: 1\nin_file: false\nis_dense: true\nestimated_lines: 30\nsummary: Evaluates a query expression against a record, handling logical operators and comparisons.\nsignature: def evaluate_query_helper(tokens: list[tuple[str, object]], record: dict, strict: bool = True) -> bool\ninputs:\n  - name: tokens\n    type: list[tuple[str, object]]\n    description: List of tokenized query components.\n  - name: record\n    type: dict\n    description: Dictionary containing record data.\n  - name: strict\n    type: bool\n    description: Flag to enforce strict evaluation.\noutputs:\n  - name: result\n    type: bool\n    description: Boolean result of the query evaluation.\ndependencies:\n  - evaluate_and_expression\n  - evaluate_or_expression\n  - evaluate_not_expression\n  - evaluate_comparison\n  - evaluate_primary\nco_node_contracts:\n  - evaluate_and_expression: Takes a list of tokens and returns a boolean.\n  - evaluate_or_expression: Takes a list of tokens and returns a boolean.\n  - evaluate_not_expression: Takes a list of tokens and returns a boolean.\n  - evaluate_comparison: Takes a list of tokens and returns a boolean.\n  - evaluate_primary: Takes a list of tokens and returns a boolean.\n\nsub_nodes:\n  - name: evaluate_and_expression\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 15\n    summary: Evaluates an AND expression from tokens, short-circuiting on False.\n    signature: def evaluate_and_expression(tokens: list[tuple[str, object]], record: dict, strict: bool = True) -> bool\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: List of tokenized query components.\n      - name: record\n        type: dict\n        description: Dictionary containing record data.\n      - name: strict\n        type: bool\n        description: Flag to enforce strict evaluation.\n    outputs:\n      - name: result\n        type: bool\n        description: Boolean result of the AND expression.\n    dependencies:\n      - evaluate_expression\n    co_node_contracts:\n      - evaluate_expression: Takes a list of tokens and returns a boolean.\n\n  - name: evaluate_or_expression\n    kind: function\n    in_file: true\n    is_dense: true",
+    "latent_ids_used": [
+      "latent://L_01293",
+      "latent://L_00941",
+      "latent://L_00936",
+      "latent://L_01155",
+      "latent://L_01237",
+      "latent://L_01239",
+      "latent://L_01240",
+      "latent://L_01238"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01293": 1.0,
+      "latent://L_00941": 1.710897,
+      "latent://L_00936": 1.710897,
+      "latent://L_01155": 1.0,
+      "latent://L_01237": 1.0,
+      "latent://L_01239": 1.0,
+      "latent://L_01240": 1.0,
+      "latent://L_01238": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        231,
+        0.0
+      ],
+      [
+        231,
+        469,
+        0.0
+      ],
+      [
+        469,
+        709,
+        0.0
+      ],
+      [
+        709,
+        998,
+        0.537018
+      ],
+      [
+        998,
+        1269,
+        0.0
+      ],
+      [
+        1269,
+        1564,
+        0.537018
+      ],
+      [
+        1564,
+        1819,
+        0.0
+      ],
+      [
+        1819,
+        1900,
+        0.0
+      ],
+      [
+        1900,
+        2021,
+        0.0
+      ],
+      [
+        2021,
+        3596,
+        0.0
+      ],
+      [
+        3596,
+        3753,
+        0.0
+      ],
+      [
+        3753,
+        3928,
+        0.0
+      ],
+      [
+        3928,
+        3997,
+        0.0
+      ],
+      [
+        3997,
+        4066,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 36914.38
   }
 }
