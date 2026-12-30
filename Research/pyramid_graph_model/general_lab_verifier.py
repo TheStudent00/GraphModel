@@ -1293,6 +1293,7 @@ class GeneralLabVerifier:
         self.enable_oracle_audit = bool(enable_oracle_audit)
         self._test_cache: Dict[str, str] = {}
         self._audited_cache_keys: Set[str] = set()
+        self._audit_counts: Dict[str, int] = {}
 
     def _build_cache_key(
         self,
@@ -2047,6 +2048,14 @@ class GeneralLabVerifier:
             [node_name],
             run_probe_fn=run_probe_fn,
         )
+        audit_fail_sig = hashlib.sha256(
+            json.dumps(
+                [(f.test_name, f.error_type, f.expected, f.observed) for f in res.failures],
+                sort_keys=True,
+                default=repr,
+            ).encode("utf-8")
+        ).hexdigest()[:12] if res.failures else ""
+        audit_slot_key = f"{cache_key}::{audit_fail_sig}"
         if (
             self.enable_oracle_audit
             and not res.passed
@@ -2054,12 +2063,14 @@ class GeneralLabVerifier:
             and test_code_override is None
             and backend is not None
             and callable(getattr(backend, "generate", None))
-            and cache_key not in self._audited_cache_keys
+            and audit_slot_key not in self._audited_cache_keys
+            and self._audit_counts.get(cache_key, 0) < 2
             and res.failures
             and all(f.error_type in ("AssertionError", "ExpectedExceptionMissing") for f in res.failures)
             and any(f.test_name.startswith("IO_CASES[") for f in res.failures)
         ):
-            self._audited_cache_keys.add(cache_key)
+            self._audited_cache_keys.add(audit_slot_key)
+            self._audit_counts[cache_key] = self._audit_counts.get(cache_key, 0) + 1
             contra_indices, reasons = self.audit_contradictory_io_cases(
                 task_spec=task_spec,
                 target_node=node,
