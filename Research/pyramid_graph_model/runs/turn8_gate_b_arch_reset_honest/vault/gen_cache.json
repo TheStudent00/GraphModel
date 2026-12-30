@@ -5207,5 +5207,177 @@
       ]
     ],
     "elapsed_ms": 33611.57
+  },
+  "8409ebc1e3c63d3b1fce68cfc40d35e1c7bfd650ff35630308295786e94a0a52": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_operator(self, query: str, i: int) -> Tuple[str, str, int]:\n        operators = {'==': 'OP', '!=': 'OP', '<=': 'OP', '>=': 'OP', '<': 'OP', '>': 'OP', 'IN': 'OP', 'AND': 'AND', 'OR': 'OR', 'NOT': 'NOT'}\n        for op in operators:\n            if query.startswith(op, i):\n                return (operators[op], op, i + len(op))\n        raise QuerySyntaxError('bad_char')\n\n    def tokenize_ident(self, query: str, i: int, j: int) -> Tuple[str, str]:\n        ident = query[i:j]\n        if ident.lower() == 'true':\n            return ('BOOL', True)\n        elif ident.lower() == 'false':\n            return ('BOOL', False)\n        elif ident.lower() == 'null':\n            return ('NULL', None)\n        else:\n            return ('IDENT', ident)\n\ndef tokenize_query_helper(query: str) -> List[Tuple[str, Union[str, bool, None, int]]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '\"\\'':\n            j = query.find(char, i + 1)\n            if j == -1:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i\n            while j < len(query) and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            token_type, token_value = _TokenizeQueryHelperComponent().tokenize_ident(query, i, j)\n            tokens.append((token_type, token_value))\n            i = j\n            continue\n        if char in '()[]':\n            tokens.append(('LPAREN', '(') if char == '(' else ('RPAREN', ')') if char == ')' else ('LBRACKET', '[') if char == '[' else ('RBRACKET', ']'))\n            i += 1\n            continue\n        if char == ',':\n            tokens.append(('COMMA', ','))\n            i += 1\n            continue\n        token_type, token_value, i = _TokenizeQueryHelperComponent().tokenize_operator(query, i)\n        tokens.append((token_type, token_value))\n        continue\n        raise QuerySyntaxError('bad_char')\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01749",
+      "latent://L_03180",
+      "latent://L_03181",
+      "latent://L_03182",
+      "latent://L_03183",
+      "latent://L_03184",
+      "latent://L_01284",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01155",
+      "latent://L_01195",
+      "latent://L_01908",
+      "latent://L_01909",
+      "latent://L_01910",
+      "latent://L_01911",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01325",
+      "latent://L_01327",
+      "latent://L_01331",
+      "latent://L_01329",
+      "latent://L_01335",
+      "latent://L_01336",
+      "latent://L_01312",
+      "latent://L_01314",
+      "latent://L_01334",
+      "latent://L_01318",
+      "latent://L_01332"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01749": 0.9,
+      "latent://L_03180": 1.45,
+      "latent://L_03181": 1.25,
+      "latent://L_03182": 1.25,
+      "latent://L_03183": 1.25,
+      "latent://L_03184": 1.25,
+      "latent://L_01284": 1.0,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01155": 1.0,
+      "latent://L_01195": 1.0,
+      "latent://L_01908": 2.0,
+      "latent://L_01909": 2.0,
+      "latent://L_01910": 2.0,
+      "latent://L_01911": 2.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01325": 1.0,
+      "latent://L_01327": 1.0,
+      "latent://L_01331": 1.0,
+      "latent://L_01329": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01336": 1.0,
+      "latent://L_01312": 1.0,
+      "latent://L_01314": 1.0,
+      "latent://L_01334": 1.0,
+      "latent://L_01318": 1.0,
+      "latent://L_01332": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        1056,
+        -0.105361
+      ],
+      [
+        1056,
+        1520,
+        0.693147
+      ],
+      [
+        1520,
+        1978,
+        0.693147
+      ],
+      [
+        1978,
+        2438,
+        0.693147
+      ],
+      [
+        2438,
+        2514,
+        0.371564
+      ],
+      [
+        2514,
+        2608,
+        0.223144
+      ],
+      [
+        2608,
+        2706,
+        0.223144
+      ],
+      [
+        2706,
+        2804,
+        0.223144
+      ],
+      [
+        2804,
+        2902,
+        0.223144
+      ],
+      [
+        2902,
+        2985,
+        0.0
+      ],
+      [
+        2985,
+        3106,
+        0.0
+      ],
+      [
+        3106,
+        3209,
+        0.0
+      ],
+      [
+        3209,
+        4784,
+        0.0
+      ],
+      [
+        4784,
+        4952,
+        0.0
+      ],
+      [
+        4952,
+        5010,
+        0.0
+      ],
+      [
+        5010,
+        5095,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_operator(self, query: str, i: int) -> Tuple[str, str, int]:\n        operators = {'==': 'OP', '!=': 'OP', '<=': 'OP', '>=': 'OP', '<': 'OP', '>': 'OP', 'IN': 'OP', 'AND': 'AND', 'OR': 'OR', 'NOT': 'NOT'}\n        for op in operators:\n            if query.startswith(op, i):\n                return (operators[op], op, i + len(op))\n        raise QuerySyntaxError('bad_char')\n\n    def tokenize_ident(self, query: str, i: int, j: int) -> Tuple[str, str]:\n        ident = query[i:j]\n        if ident.lower() == 'true':\n            return ('BOOL', True)\n        elif ident.lower() == 'false':\n            return ('BOOL', False)\n        elif ident.lower() == 'null':\n            return ('NULL', None)\n        else:\n            return ('IDENT', ident)\n\ndef tokenize_query_helper(query: str) -> List[Tuple[str, Union[str, bool, None, int]]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '\"\\'':\n            j = query.find(char, i + 1)\n            if j == -1:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i\n            while j < len(query) and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            token_type, token_value = _TokenizeQueryHelperComponent().tokenize_ident(query, i, j)\n            tokens.append((token_type, token_value))\n            i = j\n            continue\n        if char in '()[]':\n            tokens.append(('LPAREN', '(') if char == '(' else ('RPAREN', ')') if char == ')' else ('LBRACKET', '[') if char == '[' else ('RBRACKET', ']'))\n            i += 1\n            continue\n        if char == ',':\n            tokens.append(('COMMA', ','))\n            i += 1\n            continue\n        token_type, token_value, i = _TokenizeQueryHelperComponent().tokenize_operator(query, i)\n        tokens.append((token_type, token_value))\n        continue\n        raise QuerySyntaxError('bad_char')\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 56280.7
   }
 }
