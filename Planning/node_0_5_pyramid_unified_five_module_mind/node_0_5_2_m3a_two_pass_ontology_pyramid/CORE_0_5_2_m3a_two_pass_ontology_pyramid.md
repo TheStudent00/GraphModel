@@ -1,0 +1,84 @@
+---
+id: graph_model.pyramid_unified_five_module_mind.m3a_two_pass_ontology_pyramid
+level: 2
+status: draft
+settled_by: project-lead
+supersedes: null
+designation: code (module)
+node:
+    name: m3a_two_pass_ontology_pyramid
+    path: Planning/node_0_5_pyramid_unified_five_module_mind/node_0_5_2_m3a_two_pass_ontology_pyramid/CORE_0_5_2_m3a_two_pass_ontology_pyramid.md
+super_node:
+    name: pyramid_unified_five_module_mind
+    path: ../CORE_0_5_pyramid_unified_five_module_mind.md
+sub_nodes:
+    - name: _m3a_up_instruction
+      designation: code (function)
+      in_file: true
+    - name: _m3a_down_instruction
+      designation: code (function)
+      in_file: true
+    - name: _normalize_subnode_entries
+      designation: code (function)
+      in_file: true
+    - name: M3ATwoPassOntologyPyramid
+      designation: code (class)
+      in_file: true
+    - name: _expand_branch_pass1
+      designation: code (method)
+      in_file: true
+    - name: _pass2_way_down
+      designation: code (method)
+      in_file: true
+    - name: diagnose_node_failure_pyramid
+      designation: code (method)
+      in_file: true
+---
+
+# CORE 0_5_2 — m3a_two_pass_ontology_pyramid
+
+## metadata
+
+- **id:** graph_model.pyramid_unified_five_module_mind.m3a_two_pass_ontology_pyramid
+- **level:** 2
+- **status:** draft
+- **designation:** code (module)
+- **settled_by:** project-lead
+- **supersedes:** null
+
+## super_node
+
+- [pyramid_unified_five_module_mind](../CORE_0_5_pyramid_unified_five_module_mind.md)
+
+## sub_nodes
+
+- _m3a_up_instruction — code (function) *(in_file: true)*
+- _m3a_down_instruction — code (function) *(in_file: true)*
+- _normalize_subnode_entries — code (function) *(in_file: true)*
+- M3ATwoPassOntologyPyramid — code (class) *(in_file: true)*
+- _expand_branch_pass1 — code (method) *(in_file: true)*
+- _pass2_way_down — code (method) *(in_file: true)*
+- diagnose_node_failure_pyramid — code (method) *(in_file: true)*
+
+## definition
+
+Two-Pass Ontology Pyramid planner and structural failure diagnoser (`Research/pyramid_graph_model/m3a_two_pass_ontology_pyramid.py`). Replaces ad-hoc external DFS planning with a two-pass neural Pyramid: `Pass 1` seeds top-level components from `M1` section handles and expands dense branches through scoped local sub-pyramids, while `Pass 2` performs side-by-side upward re-clustering and downward settling into cohesive `20`–`40`-line `sub_nodes` with aligned `co-node` contracts ready for deterministic `RCG 1` PlanPlan emission and bottom-up wave synthesis.
+
+## prompt_and_lexical_invariants
+
+1. **Canonical `V6` / `B3` / `E4b` Mix Instructions:** Every `mix_batch` operation inside `M3A` (Pass-1 apex down, seed bind, dense sub-pyramid up/down, Pass-2 re-cluster up, cleanup apex, settle down, diagnosis, and resplit sub-pyramid) routes through `_m3a_up_instruction` and `_m3a_down_instruction`, which delegate directly to `unified_up_instruction` / `unified_down_instruction` in `lossless_trinity_pyramid` (`[0_5_0]`). Zero `"summary"` / `"summarize"` / `"summaries"` wording appears anywhere.
+2. **Pure Plain-English LLM Prompts & Backward-Compatible Parsing:** All system and user prompts (`_PASS1_BOUNDARY_SYS`, `_PASS2_SETTLE_SYS`, `_DIAG_SYS`, root/branch/repair/settle/diagnosis/resplit prompts) strip `100%` of internal PlanPlan and pipeline jargon (`sub_nodes`, `in_file`, `is_dense`, `co_node_contracts`, `Phase-4`, `Pass-2`, `super_node`, `co-node`). Prompts use lean plain-English YAML keys (`parts`, `needs_subparts`, `description`, `shared_interfaces`, `needs_redesign`) while `_normalize_subnode_entries` and parsers accept both plain-English and legacy keys seamlessly. Prompts never ask the model for `in_file: false`; the deterministic PlanPlan writer assigns folder vs. `in_file: true` per `PROTOCOL.md §1`.
+3. **Zero Concrete Placeholder Leaks:** Prompt schema blocks use strictly abstract angle-bracket placeholders (e.g., `<helper_name>: "<input -> output contract>"`) rather than concrete illustrative identifier names that a 14B model can copy verbatim into `shared_interfaces`.
+
+## structural_correctness_invariants
+
+1. **Single Top-Level Entry Per Required Symbol:** `Pass 1` allocates exactly one top-level component per required function or class in the specification and forbids inventing duplicate top-level wrapper or `*_helper` mirrors alongside an already-declared entry point; internal helper steps belong inside their owning component.
+2. **Non-Recursive Branch Expansion & `co-node` Dependency Deduplication:** During `_expand_branch_pass1`, every branch prompt is scoped strictly to that component's own contract. If a proposed `sub_node` shares a name with an already-declared top-level `co-node` or any enclosing `super_node` along its path, the planner deterministically drops the redundant `sub_node` and adds a dependency edge to the existing node rather than duplicating or renaming it into a composite alias that breaks downstream callers and tests.
+3. **Mandatory Complete Callable Signatures:** Every planned function or method must carry a complete, typed, non-empty parameter signature matching its inputs and outputs (rejecting or repairing bare zero-argument placeholders on parameterized helpers before settling).
+4. **Enforced Pass-2 Merge Pruning:** When `_pass2_way_down` accepts `merge_groups` collapsing helper sets back into an owning component, it deterministically prunes every superseded nested `sub_node` from the final node registry and re-points all remaining dependency edges to the surviving target node so ghost nested duplicates never survive into `stage_03_m3a_plan.json`.
+
+## co_node_boundaries
+
+- **Upstream Premises:** `M1` section/apex latent handles, concepts, and `M2` operational brief from `lossless_trinity_pyramid` (`[0_5_0]`); front-door context from `two_rcg_bridge` (`[0_5_1]`).
+- **Co-Nodes:** Supplies settled component specs, dependency waves, and aligned `co-node` contracts to `m3b_todo_depth_pyramid` (`[0_5_3]`), `m3c_test_author_pyramid` (`[0_5_4]`), `per_node_lab_verifier` (`[0_5_5]`), and `m5_delivery_and_logistics` (`[0_5_7]`, `planplan_rcg1_compiler`).
+- **Downstream Dependents:** Produces the exact node DAG executed bottom-up by `five_module_pyramid_mind` (`[0_5_8]`) and provides advisory structural failure diagnosis (`diagnose_node_failure_pyramid`, kept strictly separate from sacred `Rung 0` `M4` witnesses).
