@@ -5055,5 +5055,157 @@
       ]
     ],
     "elapsed_ms": 8530.42
+  },
+  "ceaf86ee23245299e212ecc24767ecdcb7d344cbecbdb23f62579714495d3b66": {
+    "text": "### Repair Report\n\n#### Root Cause\nThe root cause of the failures in the `tokenize_query_helper` function is that it incorrectly nests tuples for operators, resulting in an unexpected structure. Specifically, operators are being returned as `(('OP', '>'), '>')` instead of `('OP', '>')`. This mismatch causes the function to fail assertions and raise `QuerySyntaxError` in some cases. Additionally, the function does not handle certain tokens like `LBRACKET`, `RBRACKET`, `COMMA`, `LPAREN`, `RPAREN`, `AND`, `OR`, `NOT`, `BOOL`, and `NULL` correctly, leading to further errors.\n\n#### Coordinated Code Changes\nTo fix these issues, the following coordinated code changes are needed:\n\n1. **Correct Operator Tokenization:**\n   - Ensure that operators are returned as `('OP', 'operator')` without additional nesting. This involves modifying the logic that processes operators to avoid wrapping them in extra tuples.\n\n2. **Handle Additional Tokens:**\n   - Add logic to handle and tokenize additional tokens such as `LBRACKET`, `RBRACKET`, `COMMA`, `LPAREN`, `RPAREN`, `AND`, `OR`, `NOT`, `BOOL`, and `NULL`.\n\n3. **Refactor Tokenization Logic:**\n   - Refactor the tokenization logic to ensure that all token types are correctly identified and returned in the expected format.\n\n4. **Error Handling:**\n   - Ensure that the function raises `QuerySyntaxError` for unrecognized characters and handles unclosed strings properly.\n\nHere is a summary of the changes needed:\n\n```python\ndef tokenize_query_helper(query: str) -> List[Tuple[str, Union[str, bool, None, int]]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    \n    tokens = []\n    i = 0\n    while i < len(query):\n        char",
+    "latent_ids_used": [
+      "latent://L_01749",
+      "latent://L_03180",
+      "latent://L_03181",
+      "latent://L_03182",
+      "latent://L_03183",
+      "latent://L_03184",
+      "latent://L_01284",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01155",
+      "latent://L_01195",
+      "latent://L_01908",
+      "latent://L_01909",
+      "latent://L_01910",
+      "latent://L_01911",
+      "latent://L_01165",
+      "latent://L_01203",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01335",
+      "latent://L_01336",
+      "latent://L_01166",
+      "latent://L_01318",
+      "latent://L_01314",
+      "latent://L_01204",
+      "latent://L_01312"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01749": 0.9,
+      "latent://L_03180": 1.45,
+      "latent://L_03181": 1.25,
+      "latent://L_03182": 1.25,
+      "latent://L_03183": 1.25,
+      "latent://L_03184": 1.25,
+      "latent://L_01284": 1.0,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01155": 1.0,
+      "latent://L_01195": 1.0,
+      "latent://L_01908": 2.0,
+      "latent://L_01909": 2.0,
+      "latent://L_01910": 2.0,
+      "latent://L_01911": 2.0,
+      "latent://L_01165": 1.0,
+      "latent://L_01203": 1.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01336": 1.0,
+      "latent://L_01166": 1.0,
+      "latent://L_01318": 1.0,
+      "latent://L_01314": 1.0,
+      "latent://L_01204": 1.0,
+      "latent://L_01312": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        1056,
+        -0.105361
+      ],
+      [
+        1056,
+        1520,
+        0.693147
+      ],
+      [
+        1520,
+        1978,
+        0.693147
+      ],
+      [
+        1978,
+        2438,
+        0.693147
+      ],
+      [
+        2438,
+        2514,
+        0.371564
+      ],
+      [
+        2514,
+        2608,
+        0.223144
+      ],
+      [
+        2608,
+        2706,
+        0.223144
+      ],
+      [
+        2706,
+        2804,
+        0.223144
+      ],
+      [
+        2804,
+        2902,
+        0.223144
+      ],
+      [
+        2902,
+        2985,
+        0.0
+      ],
+      [
+        2985,
+        3106,
+        0.0
+      ],
+      [
+        3106,
+        3209,
+        0.0
+      ],
+      [
+        3209,
+        4784,
+        0.0
+      ],
+      [
+        4784,
+        4952,
+        0.0
+      ],
+      [
+        4952,
+        5117,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 33611.57
   }
 }
