@@ -21288,5 +21288,387 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "aedc191ca0c41e2e708e05e7f0b617764d1b354baa85291d4a434c54942ba389": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": ['\"John\" == name'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"John\"), (\"OP\", \"==\"), (\"IDENT\", \"name\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.status IN [\\\"active\\\", \\\"inactive\\\"]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"NOT user.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"IDENT\", \"user\"), (\"IDENT\", \"active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"(user.age > 30) AND (user.name == 'John')\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"AND\", \"AND\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John' OR user.status IN ['active', 'inactive']\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"",
+    "latent_ids_used": [
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 42334.92,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "482e83ddd50568845daae3abf412d9ed955f90d061fce399996515b450e3ad22": {
+    "text": "```yaml\nroot_cause: \"unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\"\nco_node_contract_alignment: \n  - split_query_into_tokens\n  - categorize_tokens\n  - handle_special_cases\nimplicated_nodes: \n  - tokenize_query_validate_tokens\n  - tokenize_input\n  - validate_tokens\n  - split_query_into_tokens_categorize_tokens\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_06956",
+      "latent://L_03877",
+      "latent://L_04405",
+      "latent://L_03875"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_06956": 1.0,
+      "latent://L_03877": 1.414103,
+      "latent://L_04405": 1.900952,
+      "latent://L_03875": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3659,
+        0.346495
+      ],
+      [
+        3659,
+        3806,
+        0.0
+      ],
+      [
+        3806,
+        3879,
+        0.642355
+      ],
+      [
+        3879,
+        3957,
+        0.642355
+      ],
+      [
+        3957,
+        4037,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 3352.29
+  },
+  "1838620042124ef69dd147310cca6a390dc5e62aa4886e1becc8420f59ed2407": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_07052",
+      "latent://L_06957",
+      "latent://L_03877",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_06980",
+      "latent://L_06981",
+      "latent://L_06982"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_07052": 1.4,
+      "latent://L_06957": 0.8,
+      "latent://L_03877": 1.0,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_06980": 2.0,
+      "latent://L_06981": 2.0,
+      "latent://L_06982": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        104,
+        -0.223144
+      ],
+      [
+        104,
+        274,
+        0.693147
+      ],
+      [
+        274,
+        439,
+        0.693147
+      ],
+      [
+        439,
+        702,
+        0.693147
+      ],
+      [
+        702,
+        1181,
+        0.336472
+      ],
+      [
+        1181,
+        1299,
+        0.336472
+      ],
+      [
+        1299,
+        1527,
+        0.0
+      ],
+      [
+        1527,
+        1756,
+        0.0
+      ],
+      [
+        1756,
+        2007,
+        0.0
+      ],
+      [
+        2007,
+        2277,
+        0.0
+      ],
+      [
+        2277,
+        2567,
+        0.0
+      ],
+      [
+        2567,
+        2817,
+        0.0
+      ],
+      [
+        2817,
+        3055,
+        0.0
+      ],
+      [
+        3055,
+        3317,
+        0.0
+      ],
+      [
+        3317,
+        3565,
+        0.0
+      ],
+      [
+        3565,
+        3812,
+        0.0
+      ],
+      [
+        3812,
+        3908,
+        0.0
+      ],
+      [
+        3908,
+        3985,
+        0.0
+      ],
+      [
+        3985,
+        4092,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 570.79
+  },
+  "874c37249b717b3d8387ef63a2403aefa89e37a29c819727ffe742a2db642e2f": {
+    "text": "NO_OP",
+    "latent_ids_used": [
+      "latent://L_07053",
+      "latent://L_06957",
+      "latent://L_03877",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_06980",
+      "latent://L_06981",
+      "latent://L_06982"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_07053": 1.4,
+      "latent://L_06957": 0.8,
+      "latent://L_03877": 1.0,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_06980": 2.0,
+      "latent://L_06981": 2.0,
+      "latent://L_06982": 2.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        104,
+        -0.223144
+      ],
+      [
+        104,
+        274,
+        0.693147
+      ],
+      [
+        274,
+        439,
+        0.693147
+      ],
+      [
+        439,
+        702,
+        0.693147
+      ],
+      [
+        702,
+        1181,
+        0.336472
+      ],
+      [
+        1181,
+        1299,
+        0.336472
+      ],
+      [
+        1299,
+        1527,
+        0.0
+      ],
+      [
+        1527,
+        1756,
+        0.0
+      ],
+      [
+        1756,
+        2007,
+        0.0
+      ],
+      [
+        2007,
+        2277,
+        0.0
+      ],
+      [
+        2277,
+        2567,
+        0.0
+      ],
+      [
+        2567,
+        2817,
+        0.0
+      ],
+      [
+        2817,
+        3055,
+        0.0
+      ],
+      [
+        3055,
+        3317,
+        0.0
+      ],
+      [
+        3317,
+        3565,
+        0.0
+      ],
+      [
+        3565,
+        3812,
+        0.0
+      ],
+      [
+        3812,
+        3908,
+        0.0
+      ],
+      [
+        3908,
+        3985,
+        0.0
+      ],
+      [
+        3985,
+        4092,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 568.72
   }
 }
