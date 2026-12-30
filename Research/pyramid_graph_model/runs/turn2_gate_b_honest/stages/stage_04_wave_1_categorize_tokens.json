@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+  "symbol_name": "categorize_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+    "symbol_name": "categorize_tokens",
+    "passed": true,
+    "code": "from typing import List, Tuple\n\ndef categorize_tokens(tokens: list[str]) -> list[tuple[str, object]]:\n    tokenized_query = []\n    i = 0\n    while True:\n        _step_5 = len(tokens)\n        _wcond_1 = bool(i < _step_5)\n        if not _wcond_1:\n            break\n        token = tokens[i].strip()\n        if not token:\n            i += 1\n            continue\n        if token in ('(', ')', '[', ']', ','):\n            tokenized_query.append((token, token))\n        elif token in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n            tokenized_query.append(('OP', token))\n        elif token[0] in ('\"', \"'\"):\n            if token[0] != token[-1]:\n                raise QuerySyntaxError('unclosed_string')\n            tokenized_query.append(('STRING', token[1:-1]))\n        else:\n            _step_3 = token.isdigit()\n            _cond_2 = bool(_step_3)\n            if not _cond_2:\n                _cond_2 = bool(token[0] == '-')\n                if _cond_2:\n                    _step_4 = token[1:].isdigit()\n                    _cond_2 = bool(_step_4)\n            if _cond_2:\n                _step_1 = int(token)\n                tokenized_query.append(('NUMBER', _step_1))\n            elif token in ('true', 'True'):\n                tokenized_query.append(('BOOL', True))\n            elif token in ('false', 'False'):\n                tokenized_query.append(('BOOL', False))\n            elif token in ('null', 'None'):\n                tokenized_query.append(('NULL', None))\n            elif token in ('AND', 'OR', 'NOT'):\n                tokenized_query.append((token, token))\n            else:\n                _step_2 = token.isidentifier()\n                _cond_1 = bool(_step_2)\n                if not _cond_1:\n                    _cond_1 = bool('.' in token)\n                if _cond_1:\n                    tokenized_query.append(('IDENT', token))\n                else:\n                    raise QuerySyntaxError('bad_char')\n        i += 1\n    return tokenized_query\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.categorize_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.categorize_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=216 pyramid_zoom=6/216 (savings=97.22%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+        "symbol_name": "categorize_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+        "symbol_name": "categorize_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=216 pyramid_zoom=6/216 (savings=97.22%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.categorize_tokens",
+            "symbol_name": "categorize_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple\n\ndef categorize_tokens(tokens: list[str]) -> list[tuple[str, object]]:\n    tokenized_query = []\n    i = 0\n    while True:\n        _step_5 = len(tokens)\n        _wcond_1 = bool(i < _step_5)\n        if not _wcond_1:\n            break\n        token = tokens[i].strip()\n        if not token:\n            i += 1\n            continue\n        if token in ('(', ')', '[', ']', ','):\n            tokenized_query.append((token, token))\n        elif token in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n            tokenized_query.append(('OP', token))\n        elif token[0] in ('\"', \"'\"):\n            if token[0] != token[-1]:\n                raise QuerySyntaxError('unclosed_string')\n            tokenized_query.append(('STRING', token[1:-1]))\n        else:\n            _step_3 = token.isdigit()\n            _cond_2 = bool(_step_3)\n            if not _cond_2:\n                _cond_2 = bool(token[0] == '-')\n                if _cond_2:\n                    _step_4 = token[1:].isdigit()\n                    _cond_2 = bool(_step_4)\n            if _cond_2:\n                _step_1 = int(token)\n                tokenized_query.append(('NUMBER', _step_1))\n            elif token in ('true', 'True'):\n                tokenized_query.append(('BOOL', True))\n            elif token in ('false', 'False'):\n                tokenized_query.append(('BOOL', False))\n            elif token in ('null', 'None'):\n                tokenized_query.append(('NULL', None))\n            elif token in ('AND', 'OR', 'NOT'):\n                tokenized_query.append((token, token))\n            else:\n                _step_2 = token.isidentifier()\n                _cond_1 = bool(_step_2)\n                if not _cond_1:\n                    _cond_1 = bool('.' in token)\n                if _cond_1:\n                    tokenized_query.append(('IDENT', token))\n                else:\n                    raise QuerySyntaxError('bad_char')\n        i += 1\n    return tokenized_query\n"
+}
