@@ -1,0 +1,492 @@
+{
+  "wave_index": 4,
+  "node_id": "mini_query_dsl.evaluate_query",
+  "symbol_name": "evaluate_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query",
+    "symbol_name": "evaluate_query",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any, Dict\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+        "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+        "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+        "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+        "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+        "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+        "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query::contract": 21837,
+          "mini_query_dsl.evaluate_query::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=114 pyramid_zoom=6/114 (savings=94.74%) rcg_msgs=23\nfault_targets=['evaluate_query', 'tokenize_query'] maxsat_retracted=['rung2_cand_c4_evaluate_query'] kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.25,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+        ],
+        "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+          }
+        ],
+        "failure_witnesses": [
+          "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+        ],
+        "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+        ],
+        "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+            "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+            "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+        ],
+        "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_query): 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query",
+            "symbol_name": "evaluate_query",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+            ],
+            "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_query): 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query",
+            "symbol_name": "evaluate_query",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+              }
+            ],
+            "failure_witnesses": [
+              "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+            ],
+            "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_query): 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query",
+            "symbol_name": "evaluate_query",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+            ],
+            "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query",
+        "symbol_name": "evaluate_query",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_query): 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query",
+            "symbol_name": "evaluate_query",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r1",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r2",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query::r3",
+                "constraint": "LabMismatch: 0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside class _EvaluateQueryComponent",
+                "co_node_contract_alignment": "[{'tokenize_query': 'PASS'}, {'QuerySyntaxError': 'PASS'}, {'QueryEvalError': 'PASS'}, {'_EvaluateQueryComponent': 'FAIL'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 184)"
+            ],
+            "verdict_note": "0/2 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_query: Unresolved self.resolve_operands_validate_tokens() call inside class `_EvaluateQueryComponent` (line 182); Unresolved self.resolve_o",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Any, Dict\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n"
+}
