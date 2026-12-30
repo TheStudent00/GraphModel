@@ -1,0 +1,492 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+  "symbol_name": "tokenize_query_validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+    "symbol_name": "tokenize_query_validate_tokens",
+    "passed": false,
+    "code": "def tokenize_query_validate_tokens(query: str) -> None:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _step_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    try:\n        tokens = tokenize_query(query)\n    except QuerySyntaxError as e:\n        raise e\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+        "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+        "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3",
+        "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.validate_tokens::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.validate_tokens::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.validate_tokens::contract": 21837,
+          "mini_query_dsl.tokenize_query.validate_tokens::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=269 pyramid_zoom=6/269 (savings=97.77%) rcg_msgs=34\nfault_targets=['tokenize_query_validate_tokens', 'tokenize_input', 'validate_tokens', 'split_query_into_tokens_categorize_tokens'] maxsat_retracted=['rung2_cand_c4_tokenize_query_validate_tokens'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.25,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+        ],
+        "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=256 pyramid_zoom=6/256 (savings=97.66%) rcg_msgs=34\nfault_targ",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+          }
+        ],
+        "failure_witnesses": [
+          "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+        ],
+        "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=257 pyramid_zoom=6/257 (savings=97.67%) rcg_msgs=34\nfault_targ",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+        ],
+        "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=268 pyramid_zoom=6/268 (savings=97.76%) rcg_msgs=34\nfault_targ",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+            "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+        ],
+        "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=269 pyramid_zoom=6/269 (savings=97.77%) rcg_msgs=34\nfault_targ",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (tokenize_query_validate_tokens): NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+            "symbol_name": "tokenize_query_validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+            ],
+            "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=256 pyramid_zoom=6/256 (savings=97.66%) rcg_msgs=34\nfault_targ",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (tokenize_query_validate_tokens): NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+            "symbol_name": "tokenize_query_validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+              }
+            ],
+            "failure_witnesses": [
+              "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+            ],
+            "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=257 pyramid_zoom=6/257 (savings=97.67%) rcg_msgs=34\nfault_targ",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (tokenize_query_validate_tokens): NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+            "symbol_name": "tokenize_query_validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+            ],
+            "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=268 pyramid_zoom=6/268 (savings=97.76%) rcg_msgs=34\nfault_targ",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+        "symbol_name": "tokenize_query_validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (tokenize_query_validate_tokens): NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.validate_tokens",
+            "symbol_name": "tokenize_query_validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "unbound identifier(s) tokenize_query in tokenize_query_validate_tokens",
+                "co_node_contract_alignment": "['split_query_into_tokens', 'categorize_tokens', 'handle_special_cases']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.validate_tokens::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens"
+            ],
+            "verdict_note": "NameError: unbound identifier(s) tokenize_query in tokenize_query_validate_tokens\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=269 pyramid_zoom=6/269 (savings=97.77%) rcg_msgs=34\nfault_targ",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def tokenize_query_validate_tokens(query: str) -> None:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _step_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    try:\n        tokens = tokenize_query(query)\n    except QuerySyntaxError as e:\n        raise e\n"
+}
