@@ -599,5 +599,168 @@
       "syntax_error": ""
     },
     "elapsed_ms": 27541.12
+  },
+  "5b64435d21d7179319e85a382e09187a454b203ec4bb8bff5faa205f83617d71": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Dict, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        resolved_tokens = []\n        for token_type, token_value in tokens:\n            if token_type == 'IDENT':\n                try:\n                    value = self._resolve_identifier(token_value, record)\n                except QueryEvalError as e:\n                    raise QueryEvalError(f'missing_field:{token_value}') from e\n                resolved_tokens.append(('IDENT', value))\n            else:\n                resolved_tokens.append((token_type, token_value))\n        return resolved_tokens\n\n    def _resolve_identifier(self, identifier: str, record: dict) -> object:\n        keys = identifier.split('.')\n        value = record\n        for key in keys:\n            if isinstance(value, dict) and key in value:\n                value = value[key]\n            else:\n                raise QueryEvalError(f'missing_field:{identifier}')\n        return value\n```",
+    "latent_ids_used": [
+      "latent://L_00491",
+      "latent://L_00350",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00467",
+      "latent://L_00468",
+      "latent://L_00469",
+      "latent://L_00470",
+      "latent://L_00471",
+      "latent://L_00472",
+      "latent://L_00474"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00491": 1.5,
+      "latent://L_00350": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00467": 2.310312,
+      "latent://L_00468": 1.691489,
+      "latent://L_00469": 1.735494,
+      "latent://L_00470": 1.789205,
+      "latent://L_00471": 1.753851,
+      "latent://L_00472": 3.393007,
+      "latent://L_00474": 3.084305
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        142,
+        1.221717
+      ],
+      [
+        142,
+        262,
+        0.837383
+      ],
+      [
+        262,
+        382,
+        0.525609
+      ],
+      [
+        382,
+        502,
+        0.551292
+      ],
+      [
+        502,
+        622,
+        0.581771
+      ],
+      [
+        622,
+        839,
+        0.561814
+      ],
+      [
+        839,
+        959,
+        0.561814
+      ],
+      [
+        959,
+        1079,
+        1.221717
+      ],
+      [
+        1079,
+        1199,
+        1.126326
+      ],
+      [
+        1199,
+        1511,
+        0.405465
+      ],
+      [
+        1511,
+        1625,
+        0.405465
+      ],
+      [
+        1625,
+        1853,
+        0.182322
+      ],
+      [
+        1853,
+        2088,
+        0.182322
+      ],
+      [
+        2088,
+        2358,
+        0.182322
+      ],
+      [
+        2358,
+        2641,
+        0.182322
+      ],
+      [
+        2641,
+        2879,
+        0.182322
+      ],
+      [
+        2879,
+        3152,
+        0.182322
+      ],
+      [
+        3152,
+        3399,
+        0.182322
+      ],
+      [
+        3399,
+        3638,
+        0.182322
+      ],
+      [
+        3638,
+        3734,
+        0.0
+      ],
+      [
+        3734,
+        3812,
+        0.182322
+      ],
+      [
+        3812,
+        3919,
+        0.0
+      ],
+      [
+        3919,
+        4028,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Dict, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        resolved_tokens = []\n        for token_type, token_value in tokens:\n            if token_type == 'IDENT':\n                try:\n                    value = self._resolve_identifier(token_value, record)\n                except QueryEvalError as e:\n                    raise QueryEvalError(f'missing_field:{token_value}') from e\n                resolved_tokens.append(('IDENT', value))\n            else:\n                resolved_tokens.append((token_type, token_value))\n        return resolved_tokens\n\n    def _resolve_identifier(self, identifier: str, record: dict) -> object:\n        keys = identifier.split('.')\n        value = record\n        for key in keys:\n            if isinstance(value, dict) and key in value:\n                value = value[key]\n            else:\n                raise QueryEvalError(f'missing_field:{identifier}')\n        return value",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 17938.45
   }
 }

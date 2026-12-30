@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
+  "symbol_name": "resolve_operands",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
+    "symbol_name": "resolve_operands",
+    "passed": true,
+    "code": "from typing import List, Tuple, Dict, Union\n\ndef resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n    resolved_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            try:\n                value = self._resolve_identifier(token_value, record)\n            except QueryEvalError as e:\n                raise QueryEvalError(f'missing_field:{token_value}') from e\n            resolved_tokens.append(('IDENT', value))\n        else:\n            resolved_tokens.append((token_type, token_value))\n    return resolved_tokens\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.resolve_operands::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.resolve_operands::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `resolve_operands` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=76 pyramid_zoom=6/76 (savings=92.11%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
+        "symbol_name": "resolve_operands",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
+        "symbol_name": "resolve_operands",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `resolve_operands` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=76 pyramid_zoom=6/76 (savings=92.11%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
+            "symbol_name": "resolve_operands",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Dict, Union\n\ndef resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n    resolved_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            try:\n                value = self._resolve_identifier(token_value, record)\n            except QueryEvalError as e:\n                raise QueryEvalError(f'missing_field:{token_value}') from e\n            resolved_tokens.append(('IDENT', value))\n        else:\n            resolved_tokens.append((token_type, token_value))\n    return resolved_tokens\n"
+}
