@@ -3568,5 +3568,613 @@
       ]
     ],
     "elapsed_ms": 52307.45
+  },
+  "2b4d8895775fe9367c6c26fcbbe0c78792b6e86575e38bb0f2cdeb7b63f7b5b4": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_operator(self, query: str, index: int) -> Tuple[str, object, int]:\n        operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n        if index >= len(query):\n            raise QuerySyntaxError('unexpected_end_of_query')\n        for op, token_type in operators.items():\n            if query.startswith(op, index):\n                return (token_type, op, index + len(op))\n        raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_01540",
+      "latent://L_01288",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01116",
+      "latent://L_01513",
+      "latent://L_01514",
+      "latent://L_01515",
+      "latent://L_01516",
+      "latent://L_01517",
+      "latent://L_01518",
+      "latent://L_01519",
+      "latent://L_01520",
+      "latent://L_01521",
+      "latent://L_01522",
+      "latent://L_01169",
+      "latent://L_01155",
+      "latent://L_01245",
+      "latent://L_01247",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01323",
+      "latent://L_01321",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01325",
+      "latent://L_01327",
+      "latent://L_01331",
+      "latent://L_01329",
+      "latent://L_01335",
+      "latent://L_01322",
+      "latent://L_01312",
+      "latent://L_01246",
+      "latent://L_01170",
+      "latent://L_01332",
+      "latent://L_01248"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01540": 1.5,
+      "latent://L_01288": 1.2,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01116": 1.0,
+      "latent://L_01513": 1.812873,
+      "latent://L_01514": 1.844412,
+      "latent://L_01515": 2.286196,
+      "latent://L_01516": 2.011855,
+      "latent://L_01517": 2.140423,
+      "latent://L_01518": 2.163841,
+      "latent://L_01519": 2.183238,
+      "latent://L_01520": 2.98045,
+      "latent://L_01521": 3.304491,
+      "latent://L_01522": 2.774767,
+      "latent://L_01169": 1.0,
+      "latent://L_01155": 1.0,
+      "latent://L_01245": 1.0,
+      "latent://L_01247": 1.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01323": 1.0,
+      "latent://L_01321": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01325": 1.0,
+      "latent://L_01327": 1.0,
+      "latent://L_01331": 1.0,
+      "latent://L_01329": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01322": 1.0,
+      "latent://L_01312": 1.0,
+      "latent://L_01246": 1.0,
+      "latent://L_01170": 1.0,
+      "latent://L_01332": 1.0,
+      "latent://L_01248": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        98,
+        0.594913
+      ],
+      [
+        98,
+        196,
+        0.612161
+      ],
+      [
+        196,
+        294,
+        0.826889
+      ],
+      [
+        294,
+        392,
+        0.699057
+      ],
+      [
+        392,
+        490,
+        0.761003
+      ],
+      [
+        490,
+        588,
+        0.771885
+      ],
+      [
+        588,
+        686,
+        0.780809
+      ],
+      [
+        686,
+        784,
+        1.092074
+      ],
+      [
+        784,
+        882,
+        1.195282
+      ],
+      [
+        882,
+        980,
+        1.020567
+      ],
+      [
+        980,
+        1072,
+        0.405465
+      ],
+      [
+        1072,
+        1155,
+        0.0
+      ],
+      [
+        1155,
+        1248,
+        0.182322
+      ],
+      [
+        1248,
+        1351,
+        0.0
+      ],
+      [
+        1351,
+        1456,
+        0.0
+      ],
+      [
+        1456,
+        1566,
+        0.0
+      ],
+      [
+        1566,
+        3141,
+        0.0
+      ],
+      [
+        3141,
+        3283,
+        0.0
+      ],
+      [
+        3283,
+        3416,
+        0.0
+      ],
+      [
+        3416,
+        3474,
+        0.0
+      ],
+      [
+        3474,
+        3559,
+        0.0
+      ],
+      [
+        3559,
+        3663,
+        0.0
+      ],
+      [
+        3663,
+        3736,
+        0.0
+      ],
+      [
+        3736,
+        3810,
+        0.0
+      ],
+      [
+        3810,
+        3893,
+        0.0
+      ],
+      [
+        3893,
+        4003,
+        0.0
+      ],
+      [
+        4003,
+        4087,
+        0.0
+      ],
+      [
+        4087,
+        4162,
+        0.0
+      ],
+      [
+        4162,
+        4242,
+        0.0
+      ],
+      [
+        4242,
+        4322,
+        0.0
+      ],
+      [
+        4322,
+        4403,
+        0.0
+      ],
+      [
+        4403,
+        4489,
+        0.0
+      ],
+      [
+        4489,
+        4571,
+        0.0
+      ],
+      [
+        4571,
+        4650,
+        0.0
+      ],
+      [
+        4650,
+        4719,
+        0.0
+      ],
+      [
+        4719,
+        4788,
+        0.0
+      ],
+      [
+        4788,
+        4857,
+        0.0
+      ],
+      [
+        4857,
+        4926,
+        0.0
+      ],
+      [
+        4926,
+        4995,
+        0.0
+      ],
+      [
+        4995,
+        5064,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_operator(self, query: str, index: int) -> Tuple[str, object, int]:\n        operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n        if index >= len(query):\n            raise QuerySyntaxError('unexpected_end_of_query')\n        for op, token_type in operators.items():\n            if query.startswith(op, index):\n                return (token_type, op, index + len(op))\n        raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 17655.81
+  },
+  "9aa9374fa24ff3ddf0120bc36aacf402c950afc37fe173a686ab97df5f0ceb2f": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_identifiers(self, query: str) -> list[tuple[str, object]]:\n        pass\n\n    def combine_tokens(self, identifiers: list[tuple[str, object]], operators: list[tuple[str, object]], string_literals: list[tuple[str, object]]) -> list[tuple[str, object]]:\n        pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_ident(self, token: str) -> tuple[str, object]:\n        pass\n\n    def tokenize_number(self, token: str) -> tuple[str, object]:\n        pass\n\n    def tokenize_string(self, token: str) -> tuple[str, object]:\n        pass\n\ndef tokenize_query(query: str) -> list[tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef tokenize_operator(self, query: str, index: int) -> tuple[str, object, int]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n    if index >= len(query):\n        raise QuerySyntaxError('empty_query')\n    for op, token_type in operators.items():\n        if query.startswith(op, index):\n            return (token_type, op, index + len(op))\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_01542",
+      "latent://L_01513",
+      "latent://L_01514",
+      "latent://L_01515",
+      "latent://L_01516",
+      "latent://L_01517",
+      "latent://L_01518",
+      "latent://L_01519",
+      "latent://L_01520",
+      "latent://L_01521",
+      "latent://L_01522",
+      "latent://L_01288",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01116",
+      "latent://L_01169",
+      "latent://L_01155",
+      "latent://L_01245",
+      "latent://L_01187",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01323",
+      "latent://L_01321",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01325",
+      "latent://L_01327",
+      "latent://L_01331",
+      "latent://L_01329",
+      "latent://L_01335",
+      "latent://L_01322",
+      "latent://L_01170",
+      "latent://L_01332",
+      "latent://L_01312",
+      "latent://L_01246",
+      "latent://L_01188"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01542": 1.25,
+      "latent://L_01513": 1.812873,
+      "latent://L_01514": 1.844412,
+      "latent://L_01515": 2.286196,
+      "latent://L_01516": 2.011855,
+      "latent://L_01517": 2.140423,
+      "latent://L_01518": 2.163841,
+      "latent://L_01519": 2.183238,
+      "latent://L_01520": 2.98045,
+      "latent://L_01521": 3.304491,
+      "latent://L_01522": 2.774767,
+      "latent://L_01288": 1.2,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01116": 1.0,
+      "latent://L_01169": 1.0,
+      "latent://L_01155": 1.0,
+      "latent://L_01245": 1.0,
+      "latent://L_01187": 1.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01323": 1.0,
+      "latent://L_01321": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01325": 1.0,
+      "latent://L_01327": 1.0,
+      "latent://L_01331": 1.0,
+      "latent://L_01329": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01322": 1.0,
+      "latent://L_01170": 1.0,
+      "latent://L_01332": 1.0,
+      "latent://L_01312": 1.0,
+      "latent://L_01246": 1.0,
+      "latent://L_01188": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        98,
+        0.594913
+      ],
+      [
+        98,
+        196,
+        0.612161
+      ],
+      [
+        196,
+        294,
+        0.826889
+      ],
+      [
+        294,
+        392,
+        0.699057
+      ],
+      [
+        392,
+        490,
+        0.761003
+      ],
+      [
+        490,
+        588,
+        0.771885
+      ],
+      [
+        588,
+        686,
+        0.780809
+      ],
+      [
+        686,
+        784,
+        1.092074
+      ],
+      [
+        784,
+        882,
+        1.195282
+      ],
+      [
+        882,
+        980,
+        1.020567
+      ],
+      [
+        980,
+        1093,
+        0.223144
+      ],
+      [
+        1093,
+        1176,
+        0.0
+      ],
+      [
+        1176,
+        1269,
+        0.182322
+      ],
+      [
+        1269,
+        1372,
+        0.0
+      ],
+      [
+        1372,
+        1477,
+        0.0
+      ],
+      [
+        1477,
+        1587,
+        0.0
+      ],
+      [
+        1587,
+        3162,
+        0.0
+      ],
+      [
+        3162,
+        3304,
+        0.0
+      ],
+      [
+        3304,
+        3407,
+        0.0
+      ],
+      [
+        3407,
+        3465,
+        0.0
+      ],
+      [
+        3465,
+        3550,
+        0.0
+      ],
+      [
+        3550,
+        3654,
+        0.0
+      ],
+      [
+        3654,
+        3727,
+        0.0
+      ],
+      [
+        3727,
+        3801,
+        0.0
+      ],
+      [
+        3801,
+        3884,
+        0.0
+      ],
+      [
+        3884,
+        3994,
+        0.0
+      ],
+      [
+        3994,
+        4078,
+        0.0
+      ],
+      [
+        4078,
+        4153,
+        0.0
+      ],
+      [
+        4153,
+        4233,
+        0.0
+      ],
+      [
+        4233,
+        4313,
+        0.0
+      ],
+      [
+        4313,
+        4394,
+        0.0
+      ],
+      [
+        4394,
+        4480,
+        0.0
+      ],
+      [
+        4480,
+        4562,
+        0.0
+      ],
+      [
+        4562,
+        4641,
+        0.0
+      ],
+      [
+        4641,
+        4710,
+        0.0
+      ],
+      [
+        4710,
+        4779,
+        0.0
+      ],
+      [
+        4779,
+        4848,
+        0.0
+      ],
+      [
+        4848,
+        4917,
+        0.0
+      ],
+      [
+        4917,
+        4986,
+        0.0
+      ],
+      [
+        4986,
+        5055,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_identifiers(self, query: str) -> list[tuple[str, object]]:\n        pass\n\n    def combine_tokens(self, identifiers: list[tuple[str, object]], operators: list[tuple[str, object]], string_literals: list[tuple[str, object]]) -> list[tuple[str, object]]:\n        pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_ident(self, token: str) -> tuple[str, object]:\n        pass\n\n    def tokenize_number(self, token: str) -> tuple[str, object]:\n        pass\n\n    def tokenize_string(self, token: str) -> tuple[str, object]:\n        pass\n\ndef tokenize_query(query: str) -> list[tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\ndef tokenize_operator(self, query: str, index: int) -> tuple[str, object, int]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n    if index >= len(query):\n        raise QuerySyntaxError('empty_query')\n    for op, token_type in operators.items():\n        if query.startswith(op, index):\n            return (token_type, op, index + len(op))\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 28535.86
   }
 }
