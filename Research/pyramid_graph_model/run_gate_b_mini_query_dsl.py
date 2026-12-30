@@ -254,6 +254,9 @@ def _eval_full_task_on_tower(
             if "TOWER_VERIFY_JSON_END" in payload_str:
                 payload_str = payload_str.split("TOWER_VERIFY_JSON_END", 1)[0].strip()
             parsed, _ = json.JSONDecoder().raw_decode(payload_str)
+            parsed["tower_rc"] = int(rc)
+            if err.strip():
+                parsed["tower_stderr"] = err.strip()[-1500:]
             passed = bool(parsed.get("passed"))
             report = str(parsed.get("report") or f"{parsed.get('pass_count', 0)}/{parsed.get('total_count', 10)} PASS")
             return passed, report, parsed
@@ -263,6 +266,8 @@ def _eval_full_task_on_tower(
         "total_count": 10,
         "passed_tests": [],
         "failed_tests": [],
+        "tower_rc": int(rc),
+        "tower_stderr": err.strip()[-1500:],
         "report": f"Tower runner produced no JSON (rc={rc}): {combined[-500:]}",
     }
     return False, fallback["report"], fallback
@@ -407,8 +412,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
             "stage_checkpoint_dir": stages_dir,
             "resume_from_stage": args.resume_from_stage,
             "reuse_saved_failed_waves": bool(args.reuse_all_saved_waves),
-            "leaf_probe_runner": _run_tower_quick_probe,
+            "leaf_probe_runner": None,
         }
+        if "run_dir" in run_sig_params:
+            run_kwargs["run_dir"] = run_dir
         if "stop_after" in run_sig_params:
             run_kwargs["stop_after"] = args.stop_after
         res = mind.run(task.task_spec, **run_kwargs)
@@ -577,6 +584,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         print(f"Checkpoint A summary saved to: {_safe_rel_path(ckpt_path)}")
         return
 
+    # Save assembled module artifact strictly after mind.run(...) completes, then run post-hoc Tower grading.
+    assembled_path = run_dir / "assembled_code.py"
+    assembled_path.write_text(str(res.assembled_code or ""), encoding="utf-8")
+
     # Final authoritative blind Tower evaluation on res.assembled_code (post-hoc only).
     final_ok, final_report, final_eval = _eval_full_task_on_tower(
         res.assembled_code,
@@ -588,6 +599,26 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     total_count = int(final_eval.get("total_count", 10))
     passed_tests = list(final_eval.get("passed_tests") or [])
     failed_tests = list(final_eval.get("failed_tests") or [])
+    fail_detail_by_test: Dict[str, str] = {}
+    failure_tracebacks: List[str] = []
+    for rep_ln in str(final_report or "").splitlines():
+        st = rep_ln.strip()
+        if st.startswith("FAIL ") and ":" in st:
+            t_nm = st[5:].split(":", 1)[0].strip()
+            fail_detail_by_test[t_nm] = st
+            failure_tracebacks.append(st)
+        elif any(tok in st for tok in ("STRUCTURAL_ERROR:", "Traceback", "Error:")):
+            failure_tracebacks.append(st)
+    if final_eval.get("tower_stderr"):
+        failure_tracebacks.append(f"TOWER_STDERR: {final_eval['tower_stderr']}")
+    per_test_results: Dict[str, Dict[str, str]] = {}
+    for t_nm in passed_tests:
+        per_test_results[t_nm] = {"status": "PASS", "detail": "passed"}
+    for t_nm in failed_tests:
+        per_test_results[t_nm] = {
+            "status": "FAIL",
+            "detail": fail_detail_by_test.get(t_nm, "failed"),
+        }
     depth_breakdown = {
         tier: {
             "passed": [t for t in tnames if t in passed_tests],
@@ -615,10 +646,18 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         "total_count": total_count,
         "passed_tests": passed_tests,
         "failed_tests": failed_tests,
+        "per_test_results": per_test_results,
+        "failure_tracebacks": failure_tracebacks,
         "depth_tier_breakdown": depth_breakdown,
         "final_report": final_report,
         "monolithic_debug_calls": int(res.monolithic_debug_calls),
-        "m5_delivered": res.m5_package is not None,
+        "m5_delivered": bool(getattr(res, "m5_delivered", res.m5_package is not None)),
+        "m5_delivery_status": str(getattr(res, "m5_delivery_status", "") or ""),
+        "m5_report_json_path": _safe_rel_path(Path(res.m5_report_json_path)) if getattr(res, "m5_report_json_path", None) else None,
+        "m5_report_md_path": _safe_rel_path(Path(res.m5_report_md_path)) if getattr(res, "m5_report_md_path", None) else None,
+        "m5_boundary_audit": dict(getattr(res, "m5_boundary_audit", None) or {}),
+        "general_lab_summary": dict(getattr(res, "general_lab_summary", None) or {}),
+        "assembled_code_path": _safe_rel_path(assembled_path),
         "ontology_stats": {
             "levels_reached": ont_stats.levels_reached,
             "pass1_draft_nodes": ont_stats.pass1_draft_nodes,
