@@ -196,7 +196,13 @@ class M3CTestAuthorPyramid:
             if isinstance(res, dict):
                 prior = str(res.get("prior_notes_block") or res.get("prior_notes") or "").strip()
                 lids = _dedup_ids([str(x) for x in (res.get("latent_ids") or ())])
-                raw_hits = res.get("front_door_glossary_hits") or res.get("glossary_hits") or res.get("glossary_matches") or ()
+                raw_hits = (
+                    res.get("front_door_glossary_hits")
+                    or res.get("glossary_hits")
+                    or res.get("glossary_matches")
+                    or res.get("matched_glossary")
+                    or ()
+                )
                 hits = list(dict.fromkeys(
                     (str(x.get("term") or x.get("name") or "") if isinstance(x, dict) else str(x)).strip()
                     for x in raw_hits

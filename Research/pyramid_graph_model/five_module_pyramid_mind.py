@@ -66,6 +66,7 @@ from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (
     M3BTodoDepthPyramid,
     _prune_redefined_dependencies,
 )
+from Research.pyramid_graph_model.m3c_test_author_pyramid import M3CTestAuthorPyramid
 from Research.pyramid_graph_model.m5_delivery_report import M5DeliveryReportGenerator
 from Research.pyramid_graph_model.per_node_lab_verifier import (
     NodeVerificationOutcome,
@@ -117,6 +118,7 @@ class FiveModuleMindResult:
     m5_report_md_path: Optional[str] = None
     m5_boundary_audit: Dict[str, Any] = field(default_factory=dict)
     general_lab_summary: Dict[str, Any] = field(default_factory=dict)
+    conflict_reports: List[Dict[str, Any]] = field(default_factory=list)
 
 
 def _extract_ast_signature_stubs(code_str: str) -> Dict[str, str]:
@@ -425,6 +427,8 @@ class M5FinalDeliveryModule:
         monolithic_debug_calls: int,
         backend: Any,
         node_outcomes: Dict[str, NodeVerificationOutcome],
+        bridge: Optional[TwoRCGBridge] = None,
+        conflict_reports: Sequence[Dict[str, Any]] = (),
     ) -> M5DeliveryPackage:
         """Package final verified module ONLY when root verification passed with zero monolithic debug."""
         if not root_verified:
@@ -449,15 +453,23 @@ class M5FinalDeliveryModule:
         if missing:
             raise RuntimeError(f"M5FinalDeliveryModule blocked: missing required symbols {missing}")
 
+        conflict_list = [
+            c.to_dict() if hasattr(c, "to_dict") else dict(c)
+            for c in (conflict_reports or ())
+        ]
         summary_txt = sanitize_planplan_text(
             f"Final verified delivery for {root_name}: symbols={sorted(defined)}, "
-            f"nodes={len(node_outcomes)}, repairs={sum(o.repair_rounds_used for o in node_outcomes.values())}"
+            f"components={len(node_outcomes)}, repairs={sum(o.repair_rounds_used for o in node_outcomes.values())}"
+        )
+        context_txt = sanitize_planplan_text(
+            f"Final verified delivery for {root_name} with {len(defined)} verified symbol(s)."
         )
         trinity_out = self.trinity.step(
             assembled_code,
             backend,
             state_text=summary_txt,
-            context_text=f"root={root_name} verified=True",
+            context_text=context_txt,
+            bridge=bridge,
         )
         apex = trinity_out["apex_handle"]
         apex_lid = str(apex.get("latent_id") if isinstance(apex, dict) else getattr(apex, "latent_id", ""))
@@ -472,6 +484,7 @@ class M5FinalDeliveryModule:
                 "total_repairs": sum(o.repair_rounds_used for o in node_outcomes.values()),
                 "focal_3d_escalations": sum(o.focal_3d_escalations for o in node_outcomes.values()),
                 "monolithic_debug_calls": monolithic_debug_calls,
+                "conflict_reports": conflict_list,
             },
         )
 
@@ -484,6 +497,8 @@ class M5FinalDeliveryModule:
         backend: Any,
         node_outcomes: Dict[str, NodeVerificationOutcome],
         escalation_reason: str = "",
+        bridge: Optional[TwoRCGBridge] = None,
+        conflict_reports: Sequence[Dict[str, Any]] = (),
     ) -> M5DeliveryPackage:
         """Package a transparent Solved-vs-Open escalation report when full root verification is not yet achieved."""
         solved_symbols = sorted(o.symbol_name for o in node_outcomes.values() if o.passed)
@@ -498,16 +513,24 @@ class M5FinalDeliveryModule:
             for o in node_outcomes.values()
             if not o.passed
         }
+        conflict_list = [
+            c.to_dict() if hasattr(c, "to_dict") else dict(c)
+            for c in (conflict_reports or ())
+        ]
         summary_txt = sanitize_planplan_text(
             f"Solved-vs-Open escalation report for {root_name}: "
             f"solved={solved_symbols}, open={open_symbols}, reason={escalation_reason[:160]}"
+        )
+        context_txt = sanitize_planplan_text(
+            f"Escalation report for {root_name}: {len(solved_symbols)} verified, {len(open_symbols)} still open."
         )
         step_text = assembled_code.strip() or summary_txt
         trinity_out = self.trinity.step(
             step_text,
             backend,
             state_text=summary_txt,
-            context_text=f"root={root_name} verified=False escalation=True",
+            context_text=context_txt,
+            bridge=bridge,
         )
         apex = trinity_out["apex_handle"]
         apex_lid = str(apex.get("latent_id") if isinstance(apex, dict) else getattr(apex, "latent_id", ""))
@@ -526,6 +549,7 @@ class M5FinalDeliveryModule:
                 "total_nodes_open": len(open_symbols),
                 "total_repairs": sum(o.repair_rounds_used for o in node_outcomes.values()),
                 "focal_3d_escalations": sum(o.focal_3d_escalations for o in node_outcomes.values()),
+                "conflict_reports": conflict_list,
             },
         )
 
@@ -542,6 +566,7 @@ class FiveModulePyramidMind:
         m2: Optional[M2OperationsCoordinatingModule] = None,
         m3a: Optional[M3ATwoPassOntologyPyramid] = None,
         m3b: Optional[M3BTodoDepthPyramid] = None,
+        m3c: Optional[M3CTestAuthorPyramid] = None,
         m4_lab: Optional[M4LabToolset] = None,
         verifier: Optional[PerNodeLabVerifier] = None,
         m5: Optional[M5FinalDeliveryModule] = None,
@@ -556,8 +581,9 @@ class FiveModulePyramidMind:
             else M3ATwoPassOntologyPyramid(backend, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
         )
         self.m3b = m3b if m3b is not None else M3BTodoDepthPyramid(recurrent_steps=2)
+        self.m3c = m3c if m3c is not None else M3CTestAuthorPyramid(recurrent_steps=2)
         self.m4_lab = m4_lab if m4_lab is not None else M4LabToolset(circuit=bridge.circuit)
-        self.verifier = verifier if verifier is not None else PerNodeLabVerifier()
+        self.verifier = verifier if verifier is not None else PerNodeLabVerifier(m3c_author=self.m3c)
         self.m5 = m5 if m5 is not None else M5FinalDeliveryModule()
         self.logistics_bus: Optional[MindLogisticsBus] = None
 
@@ -1001,6 +1027,20 @@ class FiveModulePyramidMind:
             for lh in (getattr(svc_pyr, "leaf_handles", None) or [])
             if _latent_id_of(lh)
         ]
+        m1_svc = m1_res.get("service_pyramid") or svc_pyr
+        m1_section_handles = (
+            getattr(m1_svc, "section_handles", None)
+            or getattr(m1_svc, "leaf_handles", None)
+            or []
+        )
+        m1_section_latent_ids = [_latent_id_of(sh) for sh in m1_section_handles if _latent_id_of(sh)]
+        if not m1_section_latent_ids and m1_apex_id:
+            m1_section_latent_ids = [m1_apex_id]
+        m1_spec_sections = [
+            str(sec.get("text", "") if isinstance(sec, dict) else sec)
+            for sec in (getattr(m1_svc, "sections", None) or ())
+            if str(sec.get("text", "") if isinstance(sec, dict) else sec).strip()
+        ]
         grounding_latent_ids = [lid for lid in [m1_apex_id, *m1_leaf_ids[:2]] if lid]
         task_spec_full = str(m1_res.get("task_spec_full") or task_spec or "")
         _emit(
@@ -1056,6 +1096,7 @@ class FiveModulePyramidMind:
                 ["coder_liaison", "lab_liaison"],
                 self.backend,
                 logistics_bus=self.logistics_bus,
+                bridge=self.bridge,
             )
             if m2_ckpt_path is not None:
                 _atomic_write_json(m2_ckpt_path, m2_dispatch)
@@ -1063,10 +1104,12 @@ class FiveModulePyramidMind:
         raw_coder_order = dict((m2_dispatch.get("work_orders") or {}).get("coder_liaison") or {})
         clean_coder_order, _ = strip_eta_from_payload(raw_coder_order)
         clean_coder_ctx_raw, _ = strip_eta_from_text(
-            f"M2 Coder Work Order: title={clean_coder_order.get('title', root_name)}; "
-            f"objective={clean_coder_order.get('objective', '')}; "
-            f"entrypoints={clean_coder_order.get('entrypoints', [])}; "
-            f"requirements={clean_coder_order.get('requirements', [])}"
+            sanitize_planplan_text(
+                f"Implementation Work Order for {clean_coder_order.get('title', root_name)}: "
+                f"goal={clean_coder_order.get('objective', '')}; "
+                f"entrypoints={clean_coder_order.get('entrypoints', [])}; "
+                f"requirements={clean_coder_order.get('requirements', [])}"
+            )
         )
         m2_coder_context = clean_coder_ctx_raw.strip()
         m2_lab_order = dict((m2_dispatch.get("work_orders") or {}).get("lab_liaison") or {})
@@ -1195,13 +1238,13 @@ class FiveModulePyramidMind:
                     excerpt_txt = excerpts[0][:800] if excerpts else ""
                     rehydrate_node_items.append(
                         {
-                            "text": (
-                                f"PlanPlanNode {n.node_id} ({n.kind})\n"
+                            "text": sanitize_planplan_text(
+                                f"Component {n.node_id} ({n.kind})\n"
                                 f"signature: {n.signature}\n"
                                 f"inputs: {json.dumps(n.inputs)}\n"
                                 f"outputs: {json.dumps(n.outputs)}\n"
                                 f"summary: {n.summary}\n"
-                                f"co_node_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}\n"
+                                f"related_contracts: {json.dumps(n.co_node_contracts, sort_keys=True)}\n"
                                 f"spec_excerpt: {excerpt_txt}"
                             ),
                             "tag": f"rehydrate:{n.node_id}",
@@ -1634,6 +1677,9 @@ class FiveModulePyramidMind:
                 task_spec=task_spec_full,
                 logistics_bus=self.logistics_bus,
                 co_node_specs=co_node_specs,
+                m3c_author=self.m3c,
+                section_latent_ids=m1_section_latent_ids,
+                spec_sections=m1_spec_sections,
                 forbidden_ancestors=forbidden_ancestors,
                 allowed_self_methods=allowed_self_methods,
                 target_method_name=target_method_name,
@@ -1831,6 +1877,8 @@ class FiveModulePyramidMind:
             ex for exs in examples_map.values() for ex in (exs or ())
         ] or None
 
+        assembled_conflicts: List[Dict[str, Any]] = []
+
         def _run_assembled_verification(cand_code: str, *, emit_bus: bool = True) -> Tuple[bool, str, Optional[Any]]:
             if root_checks_fn is not None:
                 ok_v, rep_v = root_checks_fn(cand_code)
@@ -1840,11 +1888,15 @@ class FiveModulePyramidMind:
                 cand_code,
                 task_spec=task_spec_full,
                 backend=self.backend,
+                bridge=self.bridge,
                 m4_lab_toolset=self.m4_lab,
                 worked_examples=flat_worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
                 leaf_probe_runner=None,
                 logistics_bus=self.logistics_bus if emit_bus else None,
+                m3c_author=self.m3c,
+                section_latent_ids=m1_section_latent_ids,
+                spec_sections=m1_spec_sections,
             )
             if emit_bus:
                 _adjudicate_and_apply_proposals(v_res.propose_global_updates)
@@ -1859,8 +1911,13 @@ class FiveModulePyramidMind:
                 r_ok, r_report, _ = _run_assembled_verification(assembled_code, emit_bus=True)
                 root_verified = bool(r_ok)
         elif non_root_nodes and (all_nodes_passed or allow_partial_delivery):
-            r_ok, r_report, _ = _run_assembled_verification(assembled_code, emit_bus=True)
-            root_verified = bool(r_ok and all_nodes_passed)
+            r_ok, r_report, r_verdict = _run_assembled_verification(assembled_code, emit_bus=True)
+            if r_verdict is not None and getattr(r_verdict, "conflict_reports", None):
+                assembled_conflicts = [
+                    c.to_dict() if hasattr(c, "to_dict") else dict(c)
+                    for c in r_verdict.conflict_reports
+                ]
+            root_verified = bool(r_ok and all_nodes_passed and not assembled_conflicts)
         assembled_round_reports.append(
             {"round": 0, "passed": bool(root_verified), "report": str(r_report)[:800]}
         )
@@ -1997,6 +2054,9 @@ class FiveModulePyramidMind:
                     prior_certainty_u=float(prior.certainty_u) if prior is not None else 0.0,
                     incoming_failure_report=str(r_report or ""),
                     co_node_specs=target_co_specs,
+                    m3c_author=self.m3c,
+                    section_latent_ids=m1_section_latent_ids,
+                    spec_sections=m1_spec_sections,
                     forbidden_ancestors=target_forbidden_anc,
                     allowed_self_methods=loc_allowed_self,
                     target_method_name=loc_target_method,
@@ -2025,7 +2085,11 @@ class FiveModulePyramidMind:
                     {**verified_code_by_id, target_nid: loc_outcome.code},
                     nodes_by_id=rep_nodes_map,
                 )
-                cand_r_ok, cand_r_report, _ = _run_assembled_verification(cand_assembled, emit_bus=True)
+                cand_r_ok, cand_r_report, cand_r_verdict = _run_assembled_verification(cand_assembled, emit_bus=True)
+                cand_conflicts = [
+                    c.to_dict() if hasattr(c, "to_dict") else dict(c)
+                    for c in (getattr(cand_r_verdict, "conflict_reports", ()) or ())
+                ] if cand_r_verdict is not None else []
                 cand_root_progress = _parse_check_progress(bool(cand_r_ok), cand_r_report)
                 cand_all_nodes_passed = all(
                     o.passed for o in {**node_outcomes, target_nid: loc_outcome}.values()
@@ -2033,13 +2097,14 @@ class FiveModulePyramidMind:
                 cand_root_verified = (
                     bool(cand_r_ok)
                     if root_checks_fn is not None
-                    else bool(cand_r_ok and cand_all_nodes_passed)
+                    else bool(cand_r_ok and cand_all_nodes_passed and not cand_conflicts)
                 )
                 if own_ok and (cand_root_verified or cand_root_progress >= prev_root_progress):
                     node_outcomes[target_nid] = loc_outcome
                     verified_code_by_id[target_nid] = loc_outcome.code
                     assembled_code = cand_assembled
                     r_report = cand_r_report
+                    assembled_conflicts = cand_conflicts
                     root_verified = cand_root_verified
                     prev_root_progress = cand_root_progress
                 if (not loc_outcome.passed or not root_verified) and overrun_escalation is None:
@@ -2091,6 +2156,34 @@ class FiveModulePyramidMind:
                     f"{r_report}\nMissing required symbol(s): {_missing_req}".strip()
                 )
 
+        all_conflicts: List[Dict[str, Any]] = []
+        seen_conflict_keys: Set[str] = set()
+        raw_conflict_items: List[Any] = []
+        for _out in node_outcomes.values():
+            raw_conflict_items.extend(getattr(_out, "conflict_reports", ()) or ())
+        raw_conflict_items.extend(assembled_conflicts)
+        for _rc in raw_conflict_items:
+            _cd = _rc.to_dict() if hasattr(_rc, "to_dict") else (dict(_rc) if isinstance(_rc, dict) else {})
+            if not _cd:
+                continue
+            _ck = json.dumps(
+                [
+                    _cd.get("node_id"),
+                    _cd.get("node_name"),
+                    _cd.get("test_name"),
+                    _cd.get("error_type"),
+                    _cd.get("m3b_actual"),
+                    _cd.get("m3c_expected"),
+                ],
+                sort_keys=True,
+                default=str,
+            )
+            if _ck not in seen_conflict_keys:
+                seen_conflict_keys.add(_ck)
+                all_conflicts.append(_cd)
+        if all_conflicts:
+            root_verified = False
+
         esc_reason = ""
         if root_verified:
             self.logistics_bus.route_and_send(
@@ -2115,6 +2208,7 @@ class FiveModulePyramidMind:
                 self.backend,
                 logistics_bus=self.logistics_bus,
                 turns_elapsed=turns_elapsed,
+                bridge=self.bridge,
             )
             m5_pkg = self.m5.deliver(
                 root_name=root_name,
@@ -2124,12 +2218,20 @@ class FiveModulePyramidMind:
                 monolithic_debug_calls=monolithic_debug_calls,
                 backend=self.backend,
                 node_outcomes=node_outcomes,
+                bridge=self.bridge,
+                conflict_reports=all_conflicts,
             )
             m5_delivered = True
             delivery_mode = "verified_full"
         else:
             esc_reason = str(r_report or "").strip() or (
-                overrun_escalation.get("escalation_reason", "") if overrun_escalation else "Root verification incomplete."
+                f"Flagged {len(all_conflicts)} Builder vs. Test Author value conflict(s)."
+                if all_conflicts
+                else (
+                    overrun_escalation.get("escalation_reason", "")
+                    if overrun_escalation
+                    else "Root verification incomplete."
+                )
             )
             m2_out_dispatch = self.m2.plan_and_dispatch(
                 m1_res,
@@ -2138,6 +2240,7 @@ class FiveModulePyramidMind:
                 logistics_bus=self.logistics_bus,
                 turns_elapsed=turns_elapsed,
                 escalation_reason=esc_reason,
+                bridge=self.bridge,
             )
             m5_pkg = self.m5.deliver_solved_vs_open(
                 root_name=root_name,
@@ -2146,6 +2249,8 @@ class FiveModulePyramidMind:
                 backend=self.backend,
                 node_outcomes=node_outcomes,
                 escalation_reason=esc_reason,
+                bridge=self.bridge,
+                conflict_reports=all_conflicts,
             )
             m5_delivered = True
             delivery_mode = "solved_vs_open_escalation"
@@ -2187,6 +2292,7 @@ class FiveModulePyramidMind:
             "logistics_bus": self.logistics_bus,
             "escalation_reason": "" if root_verified else esc_reason,
             "m2_output_dispatch": m2_out_dispatch,
+            "conflict_reports": all_conflicts,
         }
         if eff_run_dir is not None:
             m5_report_obj, m5_json_p, m5_md_p = m5_reporter.generate_and_export(
@@ -2206,6 +2312,8 @@ class FiveModulePyramidMind:
             "total_nodes": len(node_outcomes),
             "passed_nodes": sum(1 for o in node_outcomes.values() if o.passed),
             "open_nodes": sum(1 for o in node_outcomes.values() if not o.passed),
+            "m4_llm_calls": 0,
+            "conflict_reports": all_conflicts,
             "per_node": {
                 nid: {
                     "symbol_name": o.symbol_name,
@@ -2229,6 +2337,7 @@ class FiveModulePyramidMind:
                 "m5_delivery_status": m5_report_obj.delivery_status,
                 "all_boundaries_held": bool(m5_boundary_audit_dict.get("all_boundaries_held")),
                 "messages_count": len(self.logistics_bus.messages),
+                "conflict_count": len(all_conflicts),
             },
         )
 
@@ -2252,4 +2361,5 @@ class FiveModulePyramidMind:
             m5_report_md_path=m5_md_path_str,
             m5_boundary_audit=m5_boundary_audit_dict,
             general_lab_summary=general_lab_summary,
+            conflict_reports=all_conflicts,
         )

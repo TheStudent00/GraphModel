@@ -89,6 +89,7 @@ class M5DeliveryReport:
     missing_required_symbols: List[str]
     boundary_audit: BoundaryAuditSummary
     message_summary: Dict[str, Any]
+    conflict_reports: List[Dict[str, Any]] = field(default_factory=list)
     timestamp: float = field(default_factory=time.time)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -232,6 +233,7 @@ def build_m5_delivery_report(
     required_symbols: Sequence[str] = (), assembled_code: str = "",
     logistics_bus: Optional[Any] = None, escalation_reason: str = "",
     delivery_trigger: Optional[str] = None, m2_output_dispatch: Optional[Dict[str, Any]] = None,
+    conflict_reports: Sequence[Dict[str, Any]] = (),
 ) -> M5DeliveryReport:
     """Build an always-run M5 delivery report covering verified vs open pieces and boundaries."""
     req_list = [str(sym) for sym in required_symbols]
@@ -277,22 +279,51 @@ def build_m5_delivery_report(
     verified_nodes.sort(key=lambda e: (e.symbol_name, e.node_id))
     open_nodes.sort(key=lambda e: (e.symbol_name, e.node_id))
 
-    is_clean_pass = bool(root_verified) and not open_nodes and not missing_symbols
+    conflict_list: List[Dict[str, Any]] = []
+    seen_conflict_keys: set[str] = set()
+    raw_conflicts: List[Any] = list(conflict_reports or ())
+    for outcome in (node_outcomes or {}).values():
+        raw_conflicts.extend(_as_mapping(outcome).get("conflict_reports") or ())
+    for raw_c in raw_conflicts:
+        c_dict = _as_mapping(raw_c)
+        if not c_dict:
+            continue
+        c_key = json.dumps(
+            [
+                c_dict.get("node_id"),
+                c_dict.get("node_name"),
+                c_dict.get("test_name"),
+                c_dict.get("error_type"),
+                c_dict.get("m3b_actual"),
+                c_dict.get("m3c_expected"),
+            ],
+            sort_keys=True,
+            default=str,
+        )
+        if c_key not in seen_conflict_keys:
+            seen_conflict_keys.add(c_key)
+            conflict_list.append(c_dict)
+
+    is_clean_pass = bool(root_verified) and not open_nodes and not missing_symbols and not conflict_list
     status = STATUS_VERIFIED_DELIVERED if is_clean_pass else STATUS_ESCALATED_SOLVED_VS_OPEN
     trigger = str(delivery_trigger) if delivery_trigger else (
         TRIGGER_M4_VERIFIED_PASS if status == STATUS_VERIFIED_DELIVERED else TRIGGER_M2_OUTPUT_LIAISON_ESCALATION
     )
     esc_text = str(escalation_reason or "").strip()
     if status == STATUS_ESCALATED_SOLVED_VS_OPEN and not esc_text:
-        esc_text = "Root verification did not pass across all required pieces."
+        if conflict_list:
+            esc_text = f"Detected {len(conflict_list)} Builder vs. Test Author value conflict(s)."
+        else:
+            esc_text = "Root verification did not pass across all required pieces."
 
     return M5DeliveryReport(
         root_name=str(root_name), delivery_status=status, delivery_trigger=trigger,
-        contact_directive=TERMINAL_CONTACT_DIRECTIVE, root_verified=bool(root_verified),
+        contact_directive=TERMINAL_CONTACT_DIRECTIVE, root_verified=bool(root_verified) and not conflict_list,
         escalation_reason=esc_text, verified_nodes=verified_nodes, open_nodes=open_nodes,
         total_tests_passed=total_passed, total_tests_run=total_run, required_symbols=req_list,
         missing_required_symbols=missing_symbols, boundary_audit=audit_logistics_boundaries(logistics_bus),
         message_summary=_build_message_summary(logistics_bus, m2_output_dispatch),
+        conflict_reports=conflict_list,
     )
 
 
@@ -324,6 +355,18 @@ def render_plain_english_report(report: M5DeliveryReport) -> str:
             lines.append(f"- `{e.symbol_name}` (`{e.node_id}`): {e.plain_reason}{fail_note}")
         if report.missing_required_symbols:
             lines.append("- Missing required symbols: " + ", ".join(f"`{s}`" for s in report.missing_required_symbols))
+
+    if report.conflict_reports:
+        lines.extend(["", "## Flagged Builder vs. Test Author Conflicts", ""])
+        for c in report.conflict_reports:
+            c_sym = str(c.get("node_name") or c.get("node_id") or "unknown")
+            c_test = str(c.get("test_name") or "test")
+            c_act = repr(c.get("m3b_actual"))
+            c_exp = repr(c.get("m3c_expected"))
+            c_status = str(c.get("status") or "CONFLICT_FLAGGED_M3B_VS_M3C")
+            lines.append(
+                f"- `{c_sym}` (`{c_test}`, `{c_status}`): Builder returned {c_act}, Test Author expected {c_exp}."
+            )
 
     eta_state = "PASS" if audit.zero_eta_leaks_to_m3 else "FAIL"
     m2_state = "PASS" if audit.m2_code_repair_intrusions == 0 else "FAIL"
