@@ -2281,17 +2281,17 @@ class TestPlanConformance(unittest.TestCase):
         self.assertIn("IO_CASES = [", extracted)
 
         # (b) _salvage_truncated_test_suite recovers complete leading IO_CASES from ~5KB truncated output
-        filler_text = "x" * 900
+        filler_text = "x" * 1300
         truncated_io = (
             "IO_CASES = [\n"
             "    {'fn': 'double_pos', 'args': [3], 'kwargs': {}, 'expected': 6},\n"
             "    {'fn': 'double_pos', 'args': [0], 'kwargs': {}, 'expected': 0},\n"
             "    {'fn': 'double_pos', 'args': [-2], 'kwargs': {}, 'expected_exc': 'ValueError'},\n"
-            f"    {{'fn': 'double_pos', 'args': [\"nested {{braces}} and [list]\", {filler_text!r}], 'kwargs': {{}}, 'expected': 0}},\n"
+            f"    {{'fn': 'double_pos', 'args': [\"nested {{braces}} \\\"q\\\" and [list]\", {filler_text!r}], 'kwargs': {{}}, 'expected': 0}},\n"
             f"    {{'fn': 'double_pos', 'args': [\"more {filler_text}\", {filler_text!r}], 'kwargs': {{}}, 'expected': 0}},\n"
             f"    {{'fn': 'double_pos', 'args': [\"cut_mid_dict_{filler_text}"
         )
-        self.assertGreater(len(truncated_io), 4096)
+        self.assertGreater(len(truncated_io), 5000)
         salvaged_io = _salvage_truncated_test_suite(truncated_io)
         self.assertTrue(salvaged_io, "Expected salvaged IO_CASES")
         ns_io: Dict[str, Any] = {}
