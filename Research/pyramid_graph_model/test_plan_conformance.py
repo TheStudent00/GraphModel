@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -39,6 +40,7 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     OntologyNodeSpec,
     TwoPassExpansionStats,
     _stages_compatible_for_merge,
+    compute_bottom_up_waves,
 )
 from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid
 from Research.pyramid_graph_model.m5_delivery_report import (
@@ -1674,6 +1676,333 @@ class TestPlanConformance(unittest.TestCase):
             self.assertTrue(v_ok.passed, v_ok.report)
             self.assertEqual(len(be_fwd2.generate_calls), 1)
             self.assertIn("1/1 PASS", v_ok.report)
+
+    def test_17_first_class_planplan_class_node_in_tree_and_rcg1(self) -> None:
+        from Research.pyramid_graph_model.five_module_pyramid_mind import _assemble_bottom_up_code
+
+        class _CountingZeroBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.encode_calls = 0
+                self.mix_calls = 0
+                self.generate_calls = 0
+
+            def encode_batch(self, items: List[Dict[str, Any]]) -> List[str]:
+                self.encode_calls += 1
+                return super().encode_batch(items)
+
+            def mix_batch(self, *args: Any, **kwargs: Any) -> Any:
+                self.mix_calls += 1
+                return super().mix_batch(*args, **kwargs)
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                self.generate_calls += 1
+                return super().generate(*args, **kwargs)
+
+        nodes: Dict[str, OntologyNodeSpec] = {
+            "root": OntologyNodeSpec(
+                node_id="root",
+                name="pkg_root",
+                kind="package",
+                addr="0",
+                level=0,
+                in_file=False,
+                super_node_id=None,
+                sub_node_ids=["n_exc", "n_alpha", "n_beta"],
+            ),
+            "n_exc": OntologyNodeSpec(
+                node_id="n_exc",
+                name="FormatError",
+                kind="exception",
+                addr="0_0",
+                level=1,
+                in_file=True,
+                super_node_id="root",
+                signature="class FormatError(ValueError):",
+                summary="Raised when an input item violates formatting rules.",
+            ),
+            "n_alpha": OntologyNodeSpec(
+                node_id="n_alpha",
+                name="parse_alpha",
+                kind="function",
+                addr="0_1",
+                level=1,
+                in_file=False,
+                super_node_id="root",
+                sub_node_ids=["n_a_split", "n_a_val"],
+                signature="def parse_alpha(raw: str) -> list[str]:",
+                inputs=[{"name": "raw", "type": "str"}],
+                outputs=[{"name": "items", "type": "list[str]"}],
+                dependencies=["n_a_split", "n_a_val"],
+                summary="Splits and validates raw text into normalized pieces.",
+            ),
+            "n_a_split": OntologyNodeSpec(
+                node_id="n_a_split",
+                name="split_items",
+                kind="function",
+                addr="0_1_0",
+                level=2,
+                in_file=True,
+                super_node_id="n_alpha",
+                signature="def split_items(raw: str) -> list[str]:",
+                inputs=[{"name": "raw", "type": "str"}],
+                outputs=[{"name": "parts", "type": "list[str]"}],
+                summary="Splits input string on whitespace boundaries cleanly.",
+            ),
+            "n_a_val": OntologyNodeSpec(
+                node_id="n_a_val",
+                name="validate_tokens",
+                kind="function",
+                addr="0_1_1",
+                level=2,
+                in_file=True,
+                super_node_id="n_alpha",
+                signature="def validate_tokens(parts: list[str]) -> list[str]:",
+                inputs=[{"name": "parts", "type": "list[str]"}],
+                outputs=[{"name": "clean", "type": "list[str]"}],
+                dependencies=["FormatError"],
+                summary="Validates and tags string parts produced by parse_alpha.",
+            ),
+            "n_beta": OntologyNodeSpec(
+                node_id="n_beta",
+                name="eval_beta",
+                kind="function",
+                addr="0_2",
+                level=1,
+                in_file=False,
+                super_node_id="root",
+                sub_node_ids=["n_b_val", "n_b_score"],
+                signature="def eval_beta(nums: list[int]) -> int:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "total", "type": "int"}],
+                dependencies=["n_b_val", "n_b_score"],
+                summary="Validates integer sequence and computes weighted score.",
+            ),
+            "n_b_val": OntologyNodeSpec(
+                node_id="n_b_val",
+                name="validate_tokens",
+                kind="function",
+                addr="0_2_0",
+                level=2,
+                in_file=True,
+                super_node_id="n_beta",
+                signature="def validate_tokens(nums: list[int]) -> list[int]:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "valid_nums", "type": "list[int]"}],
+                dependencies=["FormatError"],
+                summary="Ensures all numeric items are non-negative integers.",
+            ),
+            "n_b_score": OntologyNodeSpec(
+                node_id="n_b_score",
+                name="score_items",
+                kind="function",
+                addr="0_2_1",
+                level=2,
+                in_file=True,
+                super_node_id="n_beta",
+                signature="def score_items(nums: list[int]) -> int:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "total", "type": "int"}],
+                summary="Computes doubled sum across validated numbers.",
+            ),
+        }
+
+        be = _CountingZeroBackend()
+        m3a = M3ATwoPassOntologyPyramid(latent_backend=be)
+        encapsulated = m3a._apply_oop_class_encapsulation(
+            "root",
+            nodes,
+            required_symbols=("FormatError", "parse_alpha", "eval_beta"),
+        )
+
+        # (a) Component class exists as real first-class OntologyNodeSpec
+        self.assertIn("n_alpha__component_class", nodes)
+        self.assertIn("n_beta__component_class", nodes)
+        cls_alpha = nodes["n_alpha__component_class"]
+        cls_beta = nodes["n_beta__component_class"]
+        self.assertEqual(cls_alpha.name, "_ParseAlphaComponent")
+        self.assertEqual(cls_alpha.kind, "class")
+        self.assertEqual(cls_alpha.metadata.get("oop_role"), "component_class")
+        self.assertEqual(cls_alpha.super_node_id, "root")
+        self.assertFalse(cls_alpha.in_file)
+        self.assertIn(cls_alpha.node_id, nodes["root"].sub_node_ids)
+        self.assertEqual(encapsulated["_ParseAlphaComponent"].get("class_node_id"), cls_alpha.node_id)
+        self.assertIn("FormatError", cls_alpha.dependencies)
+
+        self.assertEqual(cls_beta.name, "_EvalBetaComponent")
+        self.assertEqual(cls_beta.kind, "class")
+        self.assertEqual(cls_beta.metadata.get("oop_role"), "component_class")
+        self.assertEqual(cls_beta.super_node_id, "root")
+        self.assertFalse(cls_beta.in_file)
+        self.assertIn(cls_beta.node_id, nodes["root"].sub_node_ids)
+        self.assertEqual(encapsulated["_EvalBetaComponent"].get("class_node_id"), cls_beta.node_id)
+
+        # (b) Method sub-nodes hang under cls_node.node_id and cls_node.sub_node_ids lists them
+        self.assertEqual(cls_alpha.sub_node_ids, ["n_a_split", "n_a_val"])
+        self.assertEqual(cls_beta.sub_node_ids, ["n_b_val", "n_b_score"])
+        for mid, expected_cls_id in (
+            ("n_a_split", cls_alpha.node_id),
+            ("n_a_val", cls_alpha.node_id),
+            ("n_b_val", cls_beta.node_id),
+            ("n_b_score", cls_beta.node_id),
+        ):
+            self.assertEqual(nodes[mid].super_node_id, expected_cls_id)
+            self.assertEqual(nodes[mid].kind, "method")
+            self.assertTrue(nodes[mid].in_file)
+
+        # (c) thin_wrapper top-level functions hang under root, depend on component class, and have 0 direct method sub_nodes
+        for fn_id, expected_cls_name in (
+            ("n_alpha", "_ParseAlphaComponent"),
+            ("n_beta", "_EvalBetaComponent"),
+        ):
+            fn_node = nodes[fn_id]
+            self.assertEqual(fn_node.super_node_id, "root")
+            self.assertEqual(fn_node.sub_node_ids, [])
+            self.assertTrue(fn_node.in_file)
+            self.assertEqual(fn_node.metadata.get("oop_role"), "thin_wrapper")
+            self.assertIn(expected_cls_name, fn_node.dependencies)
+
+        # (d) Topological waves order methods -> component_class -> thin_wrapper; 0-LLM M3B & M4 gates; clean assembly
+        waves = compute_bottom_up_waves(nodes)
+        wave_order = [nid for w in waves for nid in w]
+        pos = {nid: idx for idx, nid in enumerate(wave_order)}
+        self.assertLess(pos["n_a_split"], pos[cls_alpha.node_id])
+        self.assertLess(pos["n_a_val"], pos[cls_alpha.node_id])
+        self.assertLess(pos[cls_alpha.node_id], pos["n_alpha"])
+        self.assertLess(pos["n_b_val"], pos[cls_beta.node_id])
+        self.assertLess(pos["n_b_score"], pos[cls_beta.node_id])
+        self.assertLess(pos[cls_beta.node_id], pos["n_beta"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3b = M3BTodoDepthPyramid()
+            gv = GeneralLabVerifier(timeout_s=10.0)
+
+            exc_res = m3b.synthesize_node(nodes["n_exc"], be, bridge)
+            cls_alpha_res = m3b.synthesize_node(cls_alpha, be, bridge)
+            cls_beta_res = m3b.synthesize_node(cls_beta, be, bridge)
+            self.assertEqual(be.encode_calls, 0)
+            self.assertEqual(be.mix_calls, 0)
+            self.assertEqual(be.generate_calls, 0)
+            self.assertIn("class _ParseAlphaComponent:", cls_alpha_res.code)
+            self.assertIn("class _EvalBetaComponent:", cls_beta_res.code)
+
+            t0 = time.perf_counter()
+            v_alpha = gv.verify_node(cls_alpha, cls_alpha_res.code, task_spec="Verify _ParseAlphaComponent", backend=be)
+            v_beta = gv.verify_node(cls_beta, cls_beta_res.code, task_spec="Verify _EvalBetaComponent", backend=be)
+            dt = time.perf_counter() - t0
+            self.assertTrue(v_alpha.passed, v_alpha.report)
+            self.assertTrue(v_beta.passed, v_beta.report)
+            self.assertEqual(v_alpha.stage_reached, "component_class_fast_gate")
+            self.assertEqual(v_beta.stage_reached, "component_class_fast_gate")
+            self.assertEqual(be.generate_calls, 0)
+            self.assertLess(dt, 0.5)
+
+            code_by_id = {
+                "n_exc": exc_res.code,
+                "n_a_split": (
+                    "def split_items(self, raw: str) -> list[str]:\n"
+                    "    return [p for p in raw.strip().split() if p]\n"
+                ),
+                "n_a_val": (
+                    "def validate_tokens(self, parts: list[str]) -> list[str]:\n"
+                    "    if not parts:\n"
+                    "        raise FormatError('empty alpha')\n"
+                    "    return [f'ALPHA:{p.upper()}' for p in parts]\n"
+                ),
+                cls_alpha.node_id: cls_alpha_res.code,
+                "n_alpha": (
+                    "def parse_alpha(raw: str) -> list[str]:\n"
+                    "    comp = _ParseAlphaComponent()\n"
+                    "    parts = comp.split_items(raw)\n"
+                    "    return comp.validate_tokens(parts)\n"
+                ),
+                "n_b_val": (
+                    "def validate_tokens(self, nums: list[int]) -> list[int]:\n"
+                    "    if any(n < 0 for n in nums):\n"
+                    "        raise FormatError('negative beta')\n"
+                    "    return list(nums)\n"
+                ),
+                "n_b_score": (
+                    "def score_items(self, nums: list[int]) -> int:\n"
+                    "    return sum(n * 2 for n in nums)\n"
+                ),
+                cls_beta.node_id: cls_beta_res.code,
+                "n_beta": (
+                    "def eval_beta(nums: list[int]) -> int:\n"
+                    "    comp = _EvalBetaComponent()\n"
+                    "    checked = comp.validate_tokens(nums)\n"
+                    "    return comp.score_items(checked)\n"
+                ),
+            }
+            assembled = _assemble_bottom_up_code(wave_order, code_by_id, nodes_by_id=nodes)
+            self.assertEqual(assembled.count("class _ParseAlphaComponent:"), 1, assembled)
+            self.assertEqual(assembled.count("class _EvalBetaComponent:"), 1, assembled)
+            self.assertIn("    def split_items(self", assembled)
+            self.assertIn("    def validate_tokens(self", assembled)
+            self.assertIn("    def score_items(self", assembled)
+
+            # Fast gate also verifies combined deps_code + candidate_code cleanly
+            v_alpha_deps = gv.verify_node(
+                cls_alpha,
+                cls_alpha_res.code,
+                deps_code=assembled,
+                task_spec="Verify assembled _ParseAlphaComponent",
+                backend=be,
+            )
+            self.assertTrue(v_alpha_deps.passed, v_alpha_deps.report)
+            self.assertEqual(v_alpha_deps.stage_reached, "component_class_fast_gate")
+            self.assertEqual(be.generate_calls, 0)
+
+            oop_ok, oop_errs = run_oop_safety_gate(assembled, check_duplicate_top_level=True)
+            self.assertTrue(oop_ok, f"Expected 0 OOP violations, got: {oop_errs}\n{assembled}")
+            self.assertEqual(oop_errs, [])
+
+            ns: Dict[str, Any] = {}
+            exec(compile(assembled, "<assembled_first_class_oop>", "exec"), ns)
+            self.assertEqual(ns["parse_alpha"]("hi world"), ["ALPHA:HI", "ALPHA:WORLD"])
+            self.assertEqual(ns["eval_beta"]([2, 5]), 14)
+            with self.assertRaises(ns["FormatError"]):
+                ns["parse_alpha"]("   ")
+            with self.assertRaises(ns["FormatError"]):
+                ns["eval_beta"]([-1])
+
+            # (e) Real PlanPlan folder/CORE on disk + strict plan.sh check & hygiene pass with 0 errors/warnings
+            plan_dir = tpath / "PlanPlan"
+            core_files, check_files = m3a._emit_planplan_tree(plan_dir, "root", nodes)
+            self.assertTrue(core_files)
+            self.assertTrue(check_files)
+
+            alpha_cls_dir = plan_dir / f"node_{cls_alpha.addr}_parsealphacomponent"
+            alpha_cls_core = alpha_cls_dir / f"CORE_{cls_alpha.addr}_parsealphacomponent.md"
+            beta_cls_dir = plan_dir / f"node_{cls_beta.addr}_evalbetacomponent"
+            beta_cls_core = beta_cls_dir / f"CORE_{cls_beta.addr}_evalbetacomponent.md"
+            self.assertTrue(alpha_cls_core.is_file(), f"Missing {alpha_cls_core}")
+            self.assertTrue(beta_cls_core.is_file(), f"Missing {beta_cls_core}")
+            alpha_core_txt = alpha_cls_core.read_text(encoding="utf-8")
+            self.assertIn("designation: code (class)", alpha_core_txt)
+            self.assertIn("designation: code (method)", alpha_core_txt)
+
+            plan_sh = Path.home() / "VMs" / "vm_manager" / "mailbox" / "agent_memory_framework" / "plan.sh"
+            self.assertTrue(plan_sh.is_file(), f"Missing plan.sh at {plan_sh}")
+            chk = subprocess.run(
+                ["bash", str(plan_sh), "check", str(plan_dir), "--strict"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk.returncode, 0, f"plan.sh check --strict failed:\n{chk.stdout}\n{chk.stderr}")
+            self.assertIn("0 error(s), 0 warning(s)", chk.stdout)
+
+            hyg = subprocess.run(
+                ["bash", str(plan_sh), "hygiene", str(plan_dir), "--strict"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(hyg.returncode, 0, f"plan.sh hygiene --strict failed:\n{hyg.stdout}\n{hyg.stderr}")
+            self.assertIn("0 error(s), 0 warning(s)", hyg.stdout)
 
 
 if __name__ == "__main__":
