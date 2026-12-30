@@ -8445,5 +8445,409 @@
       "syntax_error": ""
     },
     "elapsed_ms": 25081.79
+  },
+  "6b2443edc58987624f70296b488f3a2a832fc48725632ba6557f1773d9c5d84b": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Dict, Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\n    def resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Resolve operands to their actual values from the record.\"\"\"\n        resolved = {}\n        for key, value in parsed.items():\n            if isinstance(value, str):\n                try:\n                    resolved[key] = self._resolve_identifier(value, record)\n                except KeyError as e:\n                    if strict:\n                        raise QueryEvalError(f'missing_field:{value}') from e\n                    else:\n                        resolved[key] = None\n            else:\n                resolved[key] = value\n        return resolved\n\n    def _resolve_identifier(self, identifier: str, record: Dict[str, Any]) -> Any:\n        keys = identifier.split('.')\n        current = record\n        for key in keys:\n            if key in current:\n                current = current[key]\n            else:\n                raise KeyError(key)\n        return current\n```",
+    "latent_ids_used": [
+      "latent://L_01389",
+      "latent://L_01316",
+      "latent://L_01320",
+      "latent://L_01321",
+      "latent://L_01322",
+      "latent://L_01324",
+      "latent://L_01328",
+      "latent://L_01329",
+      "latent://L_01330",
+      "latent://L_01334",
+      "latent://L_01337",
+      "latent://L_01338",
+      "latent://L_01339",
+      "latent://L_01343",
+      "latent://L_01353",
+      "latent://L_00933",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01389": 1.25,
+      "latent://L_01316": 1.696465,
+      "latent://L_01320": 1.093357,
+      "latent://L_01321": 1.172139,
+      "latent://L_01322": 1.117903,
+      "latent://L_01324": 2.86073,
+      "latent://L_01328": 2.388192,
+      "latent://L_01329": 2.387982,
+      "latent://L_01330": 2.392264,
+      "latent://L_01334": 2.31546,
+      "latent://L_01337": 2.420636,
+      "latent://L_01338": 2.425512,
+      "latent://L_01339": 2.419992,
+      "latent://L_01343": 2.377464,
+      "latent://L_01353": 2.388178,
+      "latent://L_00933": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        242,
+        1.051077
+      ],
+      [
+        242,
+        362,
+        0.528547
+      ],
+      [
+        362,
+        482,
+        0.089253
+      ],
+      [
+        482,
+        602,
+        0.15883
+      ],
+      [
+        602,
+        722,
+        0.111455
+      ],
+      [
+        722,
+        842,
+        1.051077
+      ],
+      [
+        842,
+        962,
+        0.870537
+      ],
+      [
+        962,
+        1082,
+        0.870449
+      ],
+      [
+        1082,
+        1202,
+        0.87224
+      ],
+      [
+        1202,
+        1322,
+        0.839608
+      ],
+      [
+        1322,
+        1442,
+        0.88403
+      ],
+      [
+        1442,
+        1722,
+        0.886043
+      ],
+      [
+        1722,
+        1842,
+        0.886043
+      ],
+      [
+        1842,
+        1962,
+        0.883764
+      ],
+      [
+        1962,
+        2082,
+        0.866034
+      ],
+      [
+        2082,
+        2202,
+        0.870531
+      ],
+      [
+        2202,
+        2326,
+        0.223144
+      ],
+      [
+        2326,
+        2561,
+        0.182322
+      ],
+      [
+        2561,
+        2799,
+        0.182322
+      ],
+      [
+        2799,
+        3040,
+        0.182322
+      ],
+      [
+        3040,
+        3136,
+        0.0
+      ],
+      [
+        3136,
+        3218,
+        0.182322
+      ],
+      [
+        3218,
+        3321,
+        0.0
+      ],
+      [
+        3321,
+        3424,
+        0.0
+      ],
+      [
+        3424,
+        3527,
+        0.0
+      ],
+      [
+        3527,
+        3634,
+        0.0
+      ],
+      [
+        3634,
+        3737,
+        0.0
+      ],
+      [
+        3737,
+        3846,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import Dict, Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\n    def resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Resolve operands to their actual values from the record.\"\"\"\n        resolved = {}\n        for key, value in parsed.items():\n            if isinstance(value, str):\n                try:\n                    resolved[key] = self._resolve_identifier(value, record)\n                except KeyError as e:\n                    if strict:\n                        raise QueryEvalError(f'missing_field:{value}') from e\n                    else:\n                        resolved[key] = None\n            else:\n                resolved[key] = value\n        return resolved\n\n    def _resolve_identifier(self, identifier: str, record: Dict[str, Any]) -> Any:\n        keys = identifier.split('.')\n        current = record\n        for key in keys:\n            if key in current:\n                current = current[key]\n            else:\n                raise KeyError(key)\n        return current",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 28268.79
+  },
+  "30d8c1c8bd61339c109e4564a7eacf2195842d77d840c31fa583c447f4908036": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Dict, Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\n    def resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Resolve operands to their actual values from the record.\"\"\"\n        resolved = {}\n        for key, value in parsed.items():\n            if isinstance(value, str):\n                if value in record:\n                    resolved[key] = record[value]\n                elif strict:\n                    raise QueryEvalError(f'missing_field:{value}')\n                else:\n                    resolved[key] = None\n            elif isinstance(value, dict):\n                resolved[key] = self.resolve_operands_2(value, record)\n            else:\n                resolved[key] = value\n        return resolved\n```",
+    "latent_ids_used": [
+      "latent://L_01390",
+      "latent://L_01316",
+      "latent://L_01320",
+      "latent://L_01321",
+      "latent://L_01322",
+      "latent://L_01324",
+      "latent://L_01328",
+      "latent://L_01329",
+      "latent://L_01330",
+      "latent://L_01334",
+      "latent://L_01337",
+      "latent://L_01338",
+      "latent://L_01339",
+      "latent://L_01343",
+      "latent://L_01353",
+      "latent://L_00933",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01390": 1.25,
+      "latent://L_01316": 1.696465,
+      "latent://L_01320": 1.093357,
+      "latent://L_01321": 1.172139,
+      "latent://L_01322": 1.117903,
+      "latent://L_01324": 2.86073,
+      "latent://L_01328": 2.388192,
+      "latent://L_01329": 2.387982,
+      "latent://L_01330": 2.392264,
+      "latent://L_01334": 2.31546,
+      "latent://L_01337": 2.420636,
+      "latent://L_01338": 2.425512,
+      "latent://L_01339": 2.419992,
+      "latent://L_01343": 2.377464,
+      "latent://L_01353": 2.388178,
+      "latent://L_00933": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        242,
+        1.051077
+      ],
+      [
+        242,
+        362,
+        0.528547
+      ],
+      [
+        362,
+        482,
+        0.089253
+      ],
+      [
+        482,
+        602,
+        0.15883
+      ],
+      [
+        602,
+        722,
+        0.111455
+      ],
+      [
+        722,
+        842,
+        1.051077
+      ],
+      [
+        842,
+        962,
+        0.870537
+      ],
+      [
+        962,
+        1082,
+        0.870449
+      ],
+      [
+        1082,
+        1202,
+        0.87224
+      ],
+      [
+        1202,
+        1322,
+        0.839608
+      ],
+      [
+        1322,
+        1442,
+        0.88403
+      ],
+      [
+        1442,
+        1722,
+        0.886043
+      ],
+      [
+        1722,
+        1842,
+        0.886043
+      ],
+      [
+        1842,
+        1962,
+        0.883764
+      ],
+      [
+        1962,
+        2082,
+        0.866034
+      ],
+      [
+        2082,
+        2202,
+        0.870531
+      ],
+      [
+        2202,
+        2326,
+        0.223144
+      ],
+      [
+        2326,
+        2561,
+        0.182322
+      ],
+      [
+        2561,
+        2799,
+        0.182322
+      ],
+      [
+        2799,
+        3040,
+        0.182322
+      ],
+      [
+        3040,
+        3136,
+        0.0
+      ],
+      [
+        3136,
+        3218,
+        0.182322
+      ],
+      [
+        3218,
+        3321,
+        0.0
+      ],
+      [
+        3321,
+        3424,
+        0.0
+      ],
+      [
+        3424,
+        3527,
+        0.0
+      ],
+      [
+        3527,
+        3634,
+        0.0
+      ],
+      [
+        3634,
+        3737,
+        0.0
+      ],
+      [
+        3737,
+        3846,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import Dict, Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\n    def resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Resolve operands to their actual values from the record.\"\"\"\n        resolved = {}\n        for key, value in parsed.items():\n            if isinstance(value, str):\n                if value in record:\n                    resolved[key] = record[value]\n                elif strict:\n                    raise QueryEvalError(f'missing_field:{value}')\n                else:\n                    resolved[key] = None\n            elif isinstance(value, dict):\n                resolved[key] = self.resolve_operands_2(value, record)\n            else:\n                resolved[key] = value\n        return resolved",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 24962.72
   }
 }
