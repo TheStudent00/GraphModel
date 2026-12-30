@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+  "symbol_name": "evaluate_expression",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+    "symbol_name": "evaluate_expression",
+    "passed": true,
+    "code": "def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n    if operator == '==':\n        return left_operand == right_operand\n    elif operator == '!=':\n        return left_operand != right_operand\n    elif operator == '<':\n        _step_3 = isinstance(left_operand, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right_operand, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left_operand < right_operand\n        else:\n            _step_1 = isinstance(left_operand, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right_operand, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left_operand, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right_operand, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left_operand <= right_operand\n        else:\n            _step_5 = isinstance(left_operand, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right_operand, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        _step_11 = isinstance(left_operand, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right_operand, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left_operand > right_operand\n        else:\n            _step_9 = isinstance(left_operand, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right_operand, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left_operand, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right_operand, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left_operand >= right_operand\n        else:\n            _step_13 = isinstance(left_operand, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right_operand, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right_operand, (list, tuple))\n        if _step_17:\n            return left_operand in right_operand\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('unknown_operator')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.evaluate_expression::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.evaluate_expression::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `evaluate_expression` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=99 pyramid_zoom=6/99 (savings=93.94%) rcg_msgs=4\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `evaluate_expression` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=99 pyramid_zoom=6/99 (savings=93.94%) rcg_msgs=4\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+            "symbol_name": "evaluate_expression",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n    if operator == '==':\n        return left_operand == right_operand\n    elif operator == '!=':\n        return left_operand != right_operand\n    elif operator == '<':\n        _step_3 = isinstance(left_operand, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right_operand, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left_operand < right_operand\n        else:\n            _step_1 = isinstance(left_operand, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right_operand, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left_operand, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right_operand, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left_operand <= right_operand\n        else:\n            _step_5 = isinstance(left_operand, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right_operand, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>':\n        _step_11 = isinstance(left_operand, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right_operand, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left_operand > right_operand\n        else:\n            _step_9 = isinstance(left_operand, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right_operand, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left_operand, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right_operand, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left_operand >= right_operand\n        else:\n            _step_13 = isinstance(left_operand, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right_operand, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        _step_17 = isinstance(right_operand, (list, tuple))\n        if _step_17:\n            return left_operand in right_operand\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('unknown_operator')\n"
+}
