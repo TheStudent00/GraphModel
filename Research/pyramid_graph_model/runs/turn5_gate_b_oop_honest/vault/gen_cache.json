@@ -4570,5 +4570,197 @@
       "syntax_error": ""
     },
     "elapsed_ms": 6565.45
+  },
+  "42b61f57701ee47433416347a2b09362986de625b40ea8a78b17d8b0b7890fa6": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query_step3(validated_tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    final_tokens = []\n    for token_type, token_value in validated_tokens:\n        if token_type == 'STRING':\n            final_tokens.append(('STRING', token_value.strip('\"')))\n        elif token_type == 'NUMBER':\n            final_tokens.append(('NUMBER', int(token_value)))\n        elif token_type == 'IDENT':\n            final_tokens.append(('IDENT', token_value))\n        elif token_type == 'OP':\n            final_tokens.append(('OP', token_value))\n        elif token_type == 'LPAREN':\n            final_tokens.append(('LPAREN', token_value))\n        elif token_type == 'RPAREN':\n            final_tokens.append(('RPAREN', token_value))\n        elif token_type == 'LBRACKET':\n            final_tokens.append(('LBRACKET', token_value))\n        elif token_type == 'RBRACKET':\n            final_tokens.append(('RBRACKET', token_value))\n        elif token_type == 'COMMA':\n            final_tokens.append(('COMMA', token_value))\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return final_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01306",
+      "latent://L_01257",
+      "latent://L_01258",
+      "latent://L_01259",
+      "latent://L_01260",
+      "latent://L_01261",
+      "latent://L_01262",
+      "latent://L_01263",
+      "latent://L_01264",
+      "latent://L_01268",
+      "latent://L_01269",
+      "latent://L_01270",
+      "latent://L_01271",
+      "latent://L_01272",
+      "latent://L_01276",
+      "latent://L_01088",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01306": 1.25,
+      "latent://L_01257": 1.705522,
+      "latent://L_01258": 1.110656,
+      "latent://L_01259": 1.109998,
+      "latent://L_01260": 1.239194,
+      "latent://L_01261": 1.235661,
+      "latent://L_01262": 3.046357,
+      "latent://L_01263": 3.217722,
+      "latent://L_01264": 2.874526,
+      "latent://L_01268": 1.055638,
+      "latent://L_01269": 1.046769,
+      "latent://L_01270": 2.423772,
+      "latent://L_01271": 2.40426,
+      "latent://L_01272": 2.45246,
+      "latent://L_01276": 2.384842,
+      "latent://L_01088": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        239,
+        1.168674
+      ],
+      [
+        239,
+        359,
+        0.533871
+      ],
+      [
+        359,
+        479,
+        0.104951
+      ],
+      [
+        479,
+        599,
+        0.104358
+      ],
+      [
+        599,
+        719,
+        0.214461
+      ],
+      [
+        719,
+        839,
+        0.211606
+      ],
+      [
+        839,
+        959,
+        1.113946
+      ],
+      [
+        959,
+        1079,
+        1.168674
+      ],
+      [
+        1079,
+        1199,
+        1.055888
+      ],
+      [
+        1199,
+        1319,
+        0.054145
+      ],
+      [
+        1319,
+        1439,
+        0.045708
+      ],
+      [
+        1439,
+        1559,
+        0.885325
+      ],
+      [
+        1559,
+        1679,
+        0.877242
+      ],
+      [
+        1679,
+        2334,
+        0.897092
+      ],
+      [
+        2334,
+        2454,
+        0.897092
+      ],
+      [
+        2454,
+        2574,
+        0.869133
+      ],
+      [
+        2574,
+        2698,
+        0.223144
+      ],
+      [
+        2698,
+        2927,
+        0.182322
+      ],
+      [
+        2927,
+        3187,
+        0.182322
+      ],
+      [
+        3187,
+        3428,
+        0.182322
+      ],
+      [
+        3428,
+        3524,
+        0.0
+      ],
+      [
+        3524,
+        3604,
+        0.182322
+      ],
+      [
+        3604,
+        3707,
+        0.0
+      ],
+      [
+        3707,
+        3814,
+        0.0
+      ],
+      [
+        3814,
+        3917,
+        0.0
+      ],
+      [
+        3917,
+        4026,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query_step3(validated_tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    final_tokens = []\n    for token_type, token_value in validated_tokens:\n        if token_type == 'STRING':\n            final_tokens.append(('STRING', token_value.strip('\"')))\n        elif token_type == 'NUMBER':\n            final_tokens.append(('NUMBER', int(token_value)))\n        elif token_type == 'IDENT':\n            final_tokens.append(('IDENT', token_value))\n        elif token_type == 'OP':\n            final_tokens.append(('OP', token_value))\n        elif token_type == 'LPAREN':\n            final_tokens.append(('LPAREN', token_value))\n        elif token_type == 'RPAREN':\n            final_tokens.append(('RPAREN', token_value))\n        elif token_type == 'LBRACKET':\n            final_tokens.append(('LBRACKET', token_value))\n        elif token_type == 'RBRACKET':\n            final_tokens.append(('RBRACKET', token_value))\n        elif token_type == 'COMMA':\n            final_tokens.append(('COMMA', token_value))\n        else:\n            raise QuerySyntaxError('unknown_token_type')\n    return final_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 21806.25
   }
 }
