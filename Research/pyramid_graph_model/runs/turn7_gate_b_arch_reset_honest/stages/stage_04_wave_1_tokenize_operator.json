@@ -1,0 +1,89 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+  "symbol_name": "tokenize_operator",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+    "symbol_name": "tokenize_operator",
+    "passed": true,
+    "code": "def tokenize_operator(self, query: str, index: int) -> tuple[str, object, int]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n    _step_1 = len(query)\n    if index >= _step_1:\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for op in operators:\n        _step_3 = query.startswith(op, index)\n        if _step_3:\n            _step_2 = len(op)\n            return (operators[op], op, index + _step_2)\n    raise QuerySyntaxError('bad_char')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query_helper.tokenize_operator::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query_helper.tokenize_operator::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_operator` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=86 pyramid_zoom=6/86 (savings=93.02%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "is_non_crashing_value_mismatch": false,
+    "conflict_reports": [],
+    "m4_llm_calls": 0,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+        "symbol_name": "tokenize_operator",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+        "symbol_name": "tokenize_operator",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_operator` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=86 pyramid_zoom=6/86 (savings=93.02%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+            "symbol_name": "tokenize_operator",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def tokenize_operator(self, query: str, index: int) -> tuple[str, object, int]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), 'IN': ('OP', 'IN'), 'AND': ('AND', 'AND'), 'OR': ('OR', 'OR'), 'NOT': ('NOT', 'NOT')}\n    _step_1 = len(query)\n    if index >= _step_1:\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for op in operators:\n        _step_3 = query.startswith(op, index)\n        if _step_3:\n            _step_2 = len(op)\n            return (operators[op], op, index + _step_2)\n    raise QuerySyntaxError('bad_char')\n"
+}
