@@ -14,5 +14,168 @@
       "latent://L_03012": 1.0
     },
     "slice_span_tokens": []
+  },
+  "a93f806eab4792bacf4fc053b5cff7f41692d5269e4090f157aed766764a67dd": {
+    "text": "```yaml\nnode_name: tokenize_query\nnode_kind: function\nnode_addr: 0_0\nlevel: 1\nis_subpyramid: true\nsub_nodes:\n  - name: split_query_into_tokens\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: Splits the input query string into tokens based on whitespace and operators.\n    signature: \"def split_query_into_tokens(query: str) -> list[str]:\"\n    inputs:\n      - name: query\n        type: str\n        description: The input query string to be tokenized.\n    outputs:\n      - name: tokens\n        type: list[str]\n        description: A list of tokens extracted from the query string.\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: identify_token_types\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: Identifies the type of each token (e.g., operand, operator, parenthesis).\n    signature: \"def identify_token_types(tokens: list[str]) -> list[tuple[str, object]]:\"\n    inputs:\n      - name: tokens\n        type: list[str]\n        description: A list of tokens extracted from the query string.\n    outputs:\n      - name: tokenized_query\n        type: list[tuple[str, object]]\n        description: A list of tuples where each tuple contains the token type and its value.\n    dependencies:\n      - split_query_into_tokens\n    co_node_contracts:\n      - tokens: list[str]\n\n  - name: validate_token_sequence\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: Validates the sequence of tokens for syntax errors.\n    signature: \"def validate_token_sequence(tokenized_query: list[tuple[str, object]]) -> None:\"\n    inputs:\n      - name: tokenized_query\n        type: list[tuple[str, object]]\n        description: A list of tuples where each tuple contains the token type and its value.\n    outputs: []\n    dependencies:\n      - identify_token_types\n    co_node_contracts:\n      - tokenized_query: list[tuple[str, object]]\n\n  - name: handle_unmatched_parentheses\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 15\n    summary",
+    "latent_ids_used": [
+      "latent://L_03021",
+      "latent://L_02695",
+      "latent://L_02700"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03021": 1.0,
+      "latent://L_02695": 1.710897,
+      "latent://L_02700": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        139,
+        0.0
+      ],
+      [
+        139,
+        287,
+        0.0
+      ],
+      [
+        287,
+        429,
+        0.0
+      ],
+      [
+        429,
+        571,
+        0.0
+      ],
+      [
+        571,
+        735,
+        0.0
+      ],
+      [
+        735,
+        932,
+        0.537018
+      ],
+      [
+        932,
+        1125,
+        0.0
+      ],
+      [
+        1125,
+        1304,
+        0.0
+      ],
+      [
+        1304,
+        1507,
+        0.537018
+      ],
+      [
+        1507,
+        1688,
+        0.0
+      ],
+      [
+        1688,
+        1874,
+        0.0
+      ],
+      [
+        1874,
+        2050,
+        0.0
+      ],
+      [
+        2050,
+        2223,
+        0.0
+      ],
+      [
+        2223,
+        2398,
+        0.0
+      ],
+      [
+        2398,
+        2560,
+        0.0
+      ],
+      [
+        2560,
+        2742,
+        0.0
+      ],
+      [
+        2742,
+        2902,
+        0.0
+      ],
+      [
+        2902,
+        3110,
+        0.0
+      ],
+      [
+        3110,
+        3266,
+        0.0
+      ],
+      [
+        3266,
+        3447,
+        0.0
+      ],
+      [
+        3447,
+        3615,
+        0.0
+      ],
+      [
+        3615,
+        3769,
+        0.0
+      ],
+      [
+        3769,
+        3844,
+        0.0
+      ],
+      [
+        3844,
+        3921,
+        0.0
+      ],
+      [
+        3921,
+        3998,
+        0.0
+      ],
+      [
+        3998,
+        4091,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 19142.19
+  },
+  "9a3b078620c00375689ebffc99320d1cab5c029c5815fb3f51db9495d848130a": {
+    "text": "```yaml\nsub_nodes:\n  - name: validate_token_sequence\n    summary: Validates the sequence of tokens for syntax errors, raising QuerySyntaxError if any are found.\n    signature: \"def validate_token_sequence(tokenized_query: list[tuple[str, object]]) -> None:\"\n    inputs: \n      - name: tokenized_query, type: list[tuple[str, object]], description: A list of token tuples from the query.\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: handle_unmatched_parentheses\n    summary: Checks for unmatched parentheses in the tokenized query and raises QuerySyntaxError if found.\n    signature: \"def handle_unmatched_parentheses(tokenized_query: list[tuple[str, object]]) -> None:\"\n    inputs: \n      - name: tokenized_query, type: list[tuple[str, object]], description: A list of token tuples from the query.\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n```",
+    "latent_ids_used": [
+      "latent://L_03021"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 5710.86,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03021": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
