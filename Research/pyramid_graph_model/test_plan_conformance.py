@@ -2542,7 +2542,12 @@ class TestPlanConformance(unittest.TestCase):
         """Pillar 1: outgoing prompt templates & rendered strings across all 7 modules use plain English only."""
         import rcg_epistemic_engine as rcg_ee
         from Research.pyramid_graph_model import m3c_test_author_pyramid as m3c_mod
-        from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessMultiBasisPyramid
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import (
+            LosslessMultiBasisPyramid,
+            format_templated_leaf_section,
+            unified_down_instruction,
+            unified_up_instruction,
+        )
         from Research.pyramid_graph_model.m3b_todo_depth_pyramid import find_open_todo_slots
         from Research.pyramid_graph_model.rcg_input_certainty import (
             evaluate_multi_axis_input_certainty,
@@ -2631,7 +2636,9 @@ class TestPlanConformance(unittest.TestCase):
             self.assertIsInstance(ids_chk, list)
         captured_texts.extend(
             [
-                ("trinity.default_prompts", json.dumps(LosslessMultiBasisPyramid._DEFAULT_STAGE_PROMPTS)),
+                ("trinity.up_instruction", unified_up_instruction("m1", "stage")),
+                ("trinity.down_instruction", unified_down_instruction("m1", "stage")),
+                ("trinity.leaf_template", format_templated_leaf_section("def add_one(x: int) -> int:\n    return x + 1", 0, 1, "m1")),
                 ("m3c.up_instruction", m3c_mod._UP_INSTRUCTION),
                 ("m3c.down_instruction", m3c_mod._DOWN_INSTRUCTION),
                 ("m3c.emit_system", m3c_mod._EMIT_SYSTEM),
@@ -2776,7 +2783,7 @@ class TestPlanConformance(unittest.TestCase):
 
             # Direct check on glossary, @rcg/... link, WarmHeader, and RCG 2 KV handles
             direct_fd = bridge.attach_core_front_door_context(
-                "Enforce StrictTokenRule and @rcg/token_guard.", backend=be
+                "Enforce StrictTokenRule and @rcg/token_guard cleanly.", backend=be
             )
             self.assertIn("Prior Notes & Definitions:", direct_fd["prior_notes_block"])
             self.assertIn("StrictTokenRule", direct_fd["prior_notes_block"])
@@ -3023,7 +3030,7 @@ class TestPlanConformance(unittest.TestCase):
         # Single-section direct (with duplicate retry exercised)
         art_single = m3c.author_tests_for_node(
             "Clamp negative ints to 0.", node_clamp, backend=be_m3c,
-            section_latent_ids=[sec_ids[0]], spec_sections=["Sec 0"], force_regenerate=True,
+            section_latent_ids=[sec_ids[0]], spec_sections=(), force_regenerate=True,
         )
         self.assertEqual(art_single.reprojected_raw_sections, 0)
         self.assertFalse(art_single.used_pyramid)
@@ -3189,16 +3196,23 @@ class TestPlanConformance(unittest.TestCase):
                 self.encode_calls.append(list(items))
                 return super().encode_batch(items)
 
-            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> List[Dict[str, Any]]:
+            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> List[Any]:
                 self.mix_ops.extend(ops)
                 res = super().mix_batch(ops)
                 # Ensure handle ids stay traceable by role name
-                out: List[Dict[str, Any]] = []
+                out: List[Any] = []
                 for idx, (op, r) in enumerate(zip(ops, res)):
                     role = str(op.get("role") or f"op_{idx}")
                     lid = f"lat_{role}_{idx}"
-                    self.local_handles[lid] = r
-                    out.append({**r, "latent_id": lid})
+                    sig64 = r.get("sig64", [0.0] * 64) if isinstance(r, dict) else getattr(r, "sig64", [0.0] * 64)
+                    if not isinstance(r, dict) and hasattr(r, "latent_id"):
+                        r.latent_id = lid
+                        self.local_handles[lid] = r
+                        out.append(r)
+                    else:
+                        d = {**(r if isinstance(r, dict) else {}), "latent_id": lid, "sig64": sig64, "text": ""}
+                        self.local_handles[lid] = d
+                        out.append(d)
                 return out
 
             def generate(
