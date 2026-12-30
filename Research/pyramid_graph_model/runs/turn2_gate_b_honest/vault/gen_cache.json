@@ -18758,5 +18758,404 @@
       "syntax_error": ""
     },
     "elapsed_ms": 4182.59
+  },
+  "6ce8abfcfb6d655adfca8e00d65796276ede7d2c5f7ee3b5780306fbde7336ee": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\ndef handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    pass\n```",
+    "latent_ids_used": [
+      "latent://L_06371",
+      "latent://L_06317",
+      "latent://L_06318",
+      "latent://L_06319",
+      "latent://L_06320",
+      "latent://L_06321",
+      "latent://L_06322",
+      "latent://L_06323",
+      "latent://L_06324",
+      "latent://L_06325",
+      "latent://L_06326",
+      "latent://L_06327",
+      "latent://L_06333",
+      "latent://L_06334",
+      "latent://L_06335",
+      "latent://L_06339",
+      "latent://L_06277",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_06371": 1.25,
+      "latent://L_06317": 1.749451,
+      "latent://L_06318": 1.12134,
+      "latent://L_06319": 1.117668,
+      "latent://L_06320": 1.164157,
+      "latent://L_06321": 1.174893,
+      "latent://L_06322": 1.173406,
+      "latent://L_06323": 1.176693,
+      "latent://L_06324": 1.128291,
+      "latent://L_06325": 1.170025,
+      "latent://L_06326": 2.867688,
+      "latent://L_06327": 2.909613,
+      "latent://L_06333": 2.414124,
+      "latent://L_06334": 2.408796,
+      "latent://L_06335": 2.412186,
+      "latent://L_06339": 2.365116,
+      "latent://L_06277": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        243,
+        1.06802
+      ],
+      [
+        243,
+        363,
+        0.559302
+      ],
+      [
+        363,
+        483,
+        0.114524
+      ],
+      [
+        483,
+        603,
+        0.111244
+      ],
+      [
+        603,
+        723,
+        0.151997
+      ],
+      [
+        723,
+        843,
+        0.161177
+      ],
+      [
+        843,
+        963,
+        0.159911
+      ],
+      [
+        963,
+        1083,
+        0.162708
+      ],
+      [
+        1083,
+        1203,
+        0.120704
+      ],
+      [
+        1203,
+        1323,
+        0.157025
+      ],
+      [
+        1323,
+        1443,
+        1.053506
+      ],
+      [
+        1443,
+        1563,
+        1.06802
+      ],
+      [
+        1563,
+        1683,
+        0.881336
+      ],
+      [
+        1683,
+        1803,
+        0.879127
+      ],
+      [
+        1803,
+        1923,
+        0.880533
+      ],
+      [
+        1923,
+        2195,
+        0.223144
+      ],
+      [
+        2195,
+        2315,
+        0.860827
+      ],
+      [
+        2315,
+        2439,
+        0.223144
+      ],
+      [
+        2439,
+        2689,
+        0.182322
+      ],
+      [
+        2689,
+        2930,
+        0.182322
+      ],
+      [
+        2930,
+        3026,
+        0.0
+      ],
+      [
+        3026,
+        3108,
+        0.182322
+      ],
+      [
+        3108,
+        3211,
+        0.0
+      ],
+      [
+        3211,
+        3314,
+        0.0
+      ],
+      [
+        3314,
+        3417,
+        0.0
+      ],
+      [
+        3417,
+        3524,
+        0.0
+      ],
+      [
+        3524,
+        3627,
+        0.0
+      ],
+      [
+        3627,
+        3736,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\ndef handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\"\"\"\n    pass",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import List, Tuple"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 2711.58
+  },
+  "5af5f9ef71acbf9b44e5f490cb4617c003f2f19c9e181a4b5c03fbea0e1c08a0": {
+    "text": "```python\ndef handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    # Check for malformed tokens, bad operators, or unmatched parentheses\n    open_parentheses = 0\n    open_brackets = 0\n\n    for token_type, token_value in tokens:\n        if token_type == \"LPAREN\":\n            open_parentheses += 1\n        elif token_type == \"RPAREN\":\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError(\"unmatched_paren\")\n        elif token_type == \"LBRACKET\":\n            open_brackets += 1\n        elif token_type == \"RBRACKET\":\n            open_brackets -= 1\n            if open_brackets < 0:\n                raise QuerySyntaxError(\"unmatched_bracket\")\n        elif token_type == \"OP\":\n            if token_value not in (\"==\", \"!=\", \"<\", \"<=\", \">\", \">=\", \"IN\"):\n                raise QuerySyntaxError(\"bad_operator\")\n\n    if open_parentheses != 0:\n        raise QuerySyntaxError(\"unmatched_paren\")\n    if open_brackets != 0:\n        raise QuerySyntaxError(\"unmatched_bracket\")\n```",
+    "latent_ids_used": [
+      "latent://L_06371",
+      "latent://L_06317",
+      "latent://L_06318",
+      "latent://L_06319",
+      "latent://L_06320",
+      "latent://L_06321",
+      "latent://L_06322",
+      "latent://L_06323",
+      "latent://L_06324",
+      "latent://L_06325",
+      "latent://L_06326",
+      "latent://L_06327",
+      "latent://L_06333",
+      "latent://L_06334",
+      "latent://L_06335",
+      "latent://L_06339",
+      "latent://L_06277",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": false,
+    "temperature": 0.25,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_06371": 1.25,
+      "latent://L_06317": 1.749451,
+      "latent://L_06318": 1.12134,
+      "latent://L_06319": 1.117668,
+      "latent://L_06320": 1.164157,
+      "latent://L_06321": 1.174893,
+      "latent://L_06322": 1.173406,
+      "latent://L_06323": 1.176693,
+      "latent://L_06324": 1.128291,
+      "latent://L_06325": 1.170025,
+      "latent://L_06326": 2.867688,
+      "latent://L_06327": 2.909613,
+      "latent://L_06333": 2.414124,
+      "latent://L_06334": 2.408796,
+      "latent://L_06335": 2.412186,
+      "latent://L_06339": 2.365116,
+      "latent://L_06277": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        243,
+        1.06802
+      ],
+      [
+        243,
+        363,
+        0.559302
+      ],
+      [
+        363,
+        483,
+        0.114524
+      ],
+      [
+        483,
+        603,
+        0.111244
+      ],
+      [
+        603,
+        723,
+        0.151997
+      ],
+      [
+        723,
+        843,
+        0.161177
+      ],
+      [
+        843,
+        963,
+        0.159911
+      ],
+      [
+        963,
+        1083,
+        0.162708
+      ],
+      [
+        1083,
+        1203,
+        0.120704
+      ],
+      [
+        1203,
+        1323,
+        0.157025
+      ],
+      [
+        1323,
+        1443,
+        1.053506
+      ],
+      [
+        1443,
+        1563,
+        1.06802
+      ],
+      [
+        1563,
+        1683,
+        0.881336
+      ],
+      [
+        1683,
+        1803,
+        0.879127
+      ],
+      [
+        1803,
+        1923,
+        0.880533
+      ],
+      [
+        1923,
+        2195,
+        0.223144
+      ],
+      [
+        2195,
+        2315,
+        0.860827
+      ],
+      [
+        2315,
+        2439,
+        0.223144
+      ],
+      [
+        2439,
+        2689,
+        0.182322
+      ],
+      [
+        2689,
+        2930,
+        0.182322
+      ],
+      [
+        2930,
+        3026,
+        0.0
+      ],
+      [
+        3026,
+        3108,
+        0.182322
+      ],
+      [
+        3108,
+        3211,
+        0.0
+      ],
+      [
+        3211,
+        3314,
+        0.0
+      ],
+      [
+        3314,
+        3417,
+        0.0
+      ],
+      [
+        3417,
+        3524,
+        0.0
+      ],
+      [
+        3524,
+        3627,
+        0.0
+      ],
+      [
+        3627,
+        3736,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 10873.32
   }
 }
