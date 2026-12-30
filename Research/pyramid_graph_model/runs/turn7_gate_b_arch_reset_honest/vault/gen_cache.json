@@ -203,5 +203,127 @@
       "latent://L_00264": 1.0
     },
     "slice_span_tokens": []
+  },
+  "e978ce74ca6ddb6ed4f4458da495befbe77370e2f18750123d6f7e4b2c34627f": {
+    "text": "```yaml\nnode_name: evaluate_query\nkind: function\nlevel: 1\nin_file: false\nis_dense: true\nestimated_lines: 30\nsummary: Evaluates a query against a record, handling logical operators and comparisons.\nsignature: def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\ninputs:\n  - name: query\n    type: str\n    description: The query string to evaluate.\n  - name: record\n    type: dict\n    description: The record against which to evaluate the query.\n  - name: strict\n    type: bool\n    description: Whether to raise an error for missing fields.\noutputs:\n  - name: result\n    type: bool\n    description: The result of evaluating the query.\ndependencies:\n  - tokenize_query\n  - evaluate_expression\n  - evaluate_comparison\n  - evaluate_logical_expression\nco_node_contracts:\n  - tokenize_query: \n      inputs:\n        - name: query\n          type: str\n          description: The query string to tokenize.\n      outputs:\n        - name: tokens\n          type: list[tuple[str, object]]\n          description: A list of tokenized tuples.\n  - evaluate_expression:\n      inputs:\n        - name: tokens\n          type: list[tuple[str, object]]\n          description: The list of tokenized tuples.\n        - name: record\n          type: dict\n          description: The record against which to evaluate the query.\n        - name: strict\n          type: bool\n          description: Whether to raise an error for missing fields.\n      outputs:\n        - name: result\n          type: bool\n          description: The result of evaluating the expression.\n  - evaluate_comparison:\n      inputs:\n        - name: left_operand\n          type: object\n          description: The left operand of the comparison.\n        - name: operator\n          type: str\n          description: The comparison operator.\n        - name: right_operand\n          type: object\n          description: The right operand of the comparison.\n        - name: record\n          type: dict\n          description: The record against which to evaluate the query.\n        - name: strict\n          type: bool\n          description: Whether to raise an error for missing fields.\n      outputs:\n        - name: result\n          type: bool\n          description: The result of the comparison.\n  - evaluate_logical_expression:\n      inputs:\n        - name: tokens\n          type: list",
+    "latent_ids_used": [
+      "latent://L_00355",
+      "latent://L_00017",
+      "latent://L_00012",
+      "latent://L_00231",
+      "latent://L_00259",
+      "latent://L_00313",
+      "latent://L_00315",
+      "latent://L_00325",
+      "latent://L_00316",
+      "latent://L_00314",
+      "latent://L_00260",
+      "latent://L_00326"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00355": 1.0,
+      "latent://L_00017": 1.710897,
+      "latent://L_00012": 1.710897,
+      "latent://L_00231": 1.0,
+      "latent://L_00259": 1.0,
+      "latent://L_00313": 1.0,
+      "latent://L_00315": 1.0,
+      "latent://L_00325": 1.0,
+      "latent://L_00316": 1.0,
+      "latent://L_00314": 1.0,
+      "latent://L_00260": 1.0,
+      "latent://L_00326": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        231,
+        0.0
+      ],
+      [
+        231,
+        465,
+        0.0
+      ],
+      [
+        465,
+        754,
+        0.537018
+      ],
+      [
+        754,
+        1025,
+        0.0
+      ],
+      [
+        1025,
+        1320,
+        0.537018
+      ],
+      [
+        1320,
+        1414,
+        0.0
+      ],
+      [
+        1414,
+        1534,
+        0.0
+      ],
+      [
+        1534,
+        1654,
+        0.0
+      ],
+      [
+        1654,
+        3229,
+        0.0
+      ],
+      [
+        3229,
+        3338,
+        0.0
+      ],
+      [
+        3338,
+        3495,
+        0.0
+      ],
+      [
+        3495,
+        3670,
+        0.0
+      ],
+      [
+        3670,
+        3803,
+        0.0
+      ],
+      [
+        3803,
+        3872,
+        0.0
+      ],
+      [
+        3872,
+        3941,
+        0.0
+      ],
+      [
+        3941,
+        4010,
+        0.0
+      ],
+      [
+        4010,
+        4079,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 37330.43
   }
 }
