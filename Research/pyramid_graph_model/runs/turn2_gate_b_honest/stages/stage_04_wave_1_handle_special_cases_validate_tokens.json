@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens",
+  "symbol_name": "handle_special_cases_validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens",
+    "symbol_name": "handle_special_cases_validate_tokens",
+    "passed": true,
+    "code": "def handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    # Check for malformed tokens, bad operators, or unmatched parentheses\n    open_parentheses = 0\n    open_brackets = 0\n\n    for token_type, token_value in tokens:\n        if token_type == \"LPAREN\":\n            open_parentheses += 1\n        elif token_type == \"RPAREN\":\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError(\"unmatched_paren\")\n        elif token_type == \"LBRACKET\":\n            open_brackets += 1\n        elif token_type == \"RBRACKET\":\n            open_brackets -= 1\n            if open_brackets < 0:\n                raise QuerySyntaxError(\"unmatched_bracket\")\n        elif token_type == \"OP\":\n            if token_value not in (\"==\", \"!=\", \"<\", \"<=\", \">\", \">=\", \"IN\"):\n                raise QuerySyntaxError(\"bad_operator\")\n\n    if open_parentheses != 0:\n        raise QuerySyntaxError(\"unmatched_paren\")\n    if open_brackets != 0:\n        raise QuerySyntaxError(\"unmatched_bracket\")\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=252 pyramid_zoom=6/252 (savings=97.62%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens",
+        "symbol_name": "handle_special_cases_validate_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens",
+        "symbol_name": "handle_special_cases_validate_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=252 pyramid_zoom=6/252 (savings=97.62%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_special_cases_validate_tokens",
+            "symbol_name": "handle_special_cases_validate_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    # Check for malformed tokens, bad operators, or unmatched parentheses\n    open_parentheses = 0\n    open_brackets = 0\n\n    for token_type, token_value in tokens:\n        if token_type == \"LPAREN\":\n            open_parentheses += 1\n        elif token_type == \"RPAREN\":\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError(\"unmatched_paren\")\n        elif token_type == \"LBRACKET\":\n            open_brackets += 1\n        elif token_type == \"RBRACKET\":\n            open_brackets -= 1\n            if open_brackets < 0:\n                raise QuerySyntaxError(\"unmatched_bracket\")\n        elif token_type == \"OP\":\n            if token_value not in (\"==\", \"!=\", \"<\", \"<=\", \">\", \">=\", \"IN\"):\n                raise QuerySyntaxError(\"bad_operator\")\n\n    if open_parentheses != 0:\n        raise QuerySyntaxError(\"unmatched_paren\")\n    if open_brackets != 0:\n        raise QuerySyntaxError(\"unmatched_bracket\")\n"
+}
