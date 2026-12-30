@@ -1,0 +1,605 @@
+{
+  "root_id": "mini_query_dsl",
+  "total_nodes_count": 14,
+  "non_blank_contracts_count": 13,
+  "nodes": [
+    {
+      "node_id": "mini_query_dsl",
+      "name": "mini_query_dsl",
+      "kind": "package",
+      "level": 0,
+      "in_file": false,
+      "signature": "",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Root package for mini_query_dsl",
+      "sub_node_ids": [
+        "mini_query_dsl.querysyntaxerror",
+        "mini_query_dsl.queryevalerror",
+        "mini_query_dsl.tokenize_query",
+        "mini_query_dsl.evaluate_query",
+        "mini_query_dsl.tokenize_query_helper",
+        "mini_query_dsl.evaluate_query_helper",
+        "mini_query_dsl.tokenize_query_helper__component_class"
+      ]
+    },
+    {
+      "node_id": "mini_query_dsl.querysyntaxerror",
+      "name": "QuerySyntaxError",
+      "kind": "exception",
+      "level": 1,
+      "in_file": true,
+      "signature": "class QuerySyntaxError(ValueError)",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Exception subclass of ValueError raised for malformed tokens, bad operators, or unmatched parentheses.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.queryevalerror",
+      "name": "QueryEvalError",
+      "kind": "exception",
+      "level": 1,
+      "in_file": true,
+      "signature": "class QueryEvalError(ValueError)",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query",
+      "name": "tokenize_query",
+      "kind": "function",
+      "level": 1,
+      "in_file": false,
+      "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "tokens"
+        },
+        {
+          "name": "type",
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "type": "Query string to tokenize}"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "\"list[tuple[str"
+        },
+        {
+          "name": "object]]\"",
+          "type": "Any"
+        },
+        {
+          "name": "description",
+          "type": "List of token tuples}"
+        }
+      ],
+      "dependencies": [
+        "tokenize_query_helper"
+      ],
+      "co_node_contracts": {
+        "mini_query_dsl.tokenize_query_helper": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query_helper",
+          "consumer_id": "mini_query_dsl.tokenize_query",
+          "producer_name": "tokenize_query_helper",
+          "consumer_name": "tokenize_query",
+          "port": "{name",
+          "aligned_type": "tokens",
+          "producer_signature": "def tokenize_query_helper(query: str) -> list[tuple[str, object]]:",
+          "consumer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "producer_output_desc": "Helper function for tokenize_query to process individual tokens.",
+          "consumer_input_desc": "Tokenizes a query string into a list of tuples containing token type and value.",
+          "shared_format_rule": "{name: tokens; producer=Helper function for tokenize_query to process individual tokens.; consumer=Tokenizes a query string into a list of tuples containing token type and value."
+        },
+        "mini_query_dsl.evaluate_query": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "producer_name": "tokenize_query",
+          "consumer_name": "evaluate_query",
+          "port": "{name",
+          "aligned_type": "List[Tuple[str, Any]]",
+          "producer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "producer_output_desc": "Tokenizes a query string into a list of tuples containing token type and value.",
+          "consumer_input_desc": "Query string to evaluate}",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Tokenizes a query string into a list of tuples containing token type and value.; consumer=Query string to evaluate}"
+        }
+      },
+      "summary": "Tokenizes a query string into a list of tuples containing token type and value.",
+      "sub_node_ids": [
+        "mini_query_dsl.tokenize_query.tokenize_identifiers",
+        "mini_query_dsl.tokenize_query.combine_tokens"
+      ]
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query",
+      "name": "evaluate_query",
+      "kind": "function",
+      "level": 1,
+      "in_file": true,
+      "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]",
+          "description": "Query string to evaluate}"
+        },
+        {
+          "name": "{name",
+          "type": "dict",
+          "description": "Record dictionary to evaluate against}"
+        },
+        {
+          "name": "{name",
+          "type": "bool",
+          "description": "Flag to enforce strict evaluation}"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "result"
+        },
+        {
+          "name": "type",
+          "type": "bool"
+        },
+        {
+          "name": "description",
+          "type": "Boolean result of query evaluation}"
+        }
+      ],
+      "dependencies": [
+        "tokenize_query",
+        "evaluate_query_helper"
+      ],
+      "co_node_contracts": {
+        "{tokenize_query": {
+          "agreement": "\"Accepts a query string and returns a list of token tuples\"}"
+        },
+        "{evaluate_query_helper": {
+          "agreement": "\"Accepts token list, record, and strict flag, returns boolean result\"}"
+        },
+        "mini_query_dsl.tokenize_query": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "producer_name": "tokenize_query",
+          "consumer_name": "evaluate_query",
+          "port": "{name",
+          "aligned_type": "List[Tuple[str, Any]]",
+          "producer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "producer_output_desc": "Tokenizes a query string into a list of tuples containing token type and value.",
+          "consumer_input_desc": "Query string to evaluate}",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Tokenizes a query string into a list of tuples containing token type and value.; consumer=Query string to evaluate}"
+        },
+        "mini_query_dsl.evaluate_query_helper": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.evaluate_query_helper",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "producer_name": "evaluate_query_helper",
+          "consumer_name": "evaluate_query",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]",
+          "producer_signature": "def evaluate_query_helper(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool:",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "producer_output_desc": "Helper function to evaluate a list of tokens against a record dictionary.; Evaluates an AND expression from tokens, short-circuiting on False.",
+          "consumer_input_desc": "Query string to evaluate}",
+          "shared_format_rule": "result: List[Tuple[str, Any]]; producer=Helper function to evaluate a list of tokens against a record dictionary.; Evaluates an AND expression from tokens, short-circuiting on False.; consumer=Query string to evaluate}"
+        }
+      },
+      "summary": "Evaluates a query against a record dictionary, returning a boolean result.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper",
+      "name": "tokenize_query_helper",
+      "kind": "function",
+      "level": 1,
+      "in_file": true,
+      "signature": "def tokenize_query_helper(query: str) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "tokens"
+        },
+        {
+          "name": "type",
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "type": "Query string to tokenize}"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "tokens"
+        },
+        {
+          "name": "type",
+          "type": "\"list[tuple[str"
+        },
+        {
+          "name": "object]]\"",
+          "type": "Any"
+        },
+        {
+          "name": "description",
+          "type": "List of token tuples}"
+        }
+      ],
+      "dependencies": [
+        "_TokenizeQueryHelperComponent"
+      ],
+      "co_node_contracts": {
+        "mini_query_dsl.tokenize_query": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query_helper",
+          "consumer_id": "mini_query_dsl.tokenize_query",
+          "producer_name": "tokenize_query_helper",
+          "consumer_name": "tokenize_query",
+          "port": "{name",
+          "aligned_type": "tokens",
+          "producer_signature": "def tokenize_query_helper(query: str) -> list[tuple[str, object]]:",
+          "consumer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "producer_output_desc": "Helper function for tokenize_query to process individual tokens.",
+          "consumer_input_desc": "Tokenizes a query string into a list of tuples containing token type and value.",
+          "shared_format_rule": "{name: tokens; producer=Helper function for tokenize_query to process individual tokens.; consumer=Tokenizes a query string into a list of tuples containing token type and value."
+        },
+        "mini_query_dsl.tokenize_query_helper__component_class": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query_helper__component_class",
+          "consumer_id": "mini_query_dsl.tokenize_query_helper",
+          "producer_name": "_TokenizeQueryHelperComponent",
+          "consumer_name": "tokenize_query_helper",
+          "port": "{name",
+          "aligned_type": "tokens",
+          "producer_signature": "class _TokenizeQueryHelperComponent:",
+          "consumer_signature": "def tokenize_query_helper(query: str) -> list[tuple[str, object]]:",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for tokenize_query_helper.",
+          "consumer_input_desc": "Helper function for tokenize_query to process individual tokens.",
+          "shared_format_rule": "{name: tokens; producer=Internal OOP component class encapsulating helper methods for tokenize_query_helper.; consumer=Helper function for tokenize_query to process individual tokens."
+        }
+      },
+      "summary": "Helper function for tokenize_query to process individual tokens.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.evaluate_query_helper",
+      "name": "evaluate_query_helper",
+      "kind": "function",
+      "level": 1,
+      "in_file": true,
+      "signature": "def evaluate_query_helper(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool:",
+      "inputs": [
+        {
+          "name": "tokens",
+          "type": "list[tuple[str, object]]",
+          "description": "A list of tuples representing tokens and their values."
+        },
+        {
+          "name": "record",
+          "type": "dict",
+          "description": "The record dictionary to evaluate the query against."
+        },
+        {
+          "name": "strict",
+          "type": "Any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "List[Tuple[str, Any]]"
+        }
+      ],
+      "dependencies": [
+        "evaluate_expression"
+      ],
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.evaluate_query_helper",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "producer_name": "evaluate_query_helper",
+          "consumer_name": "evaluate_query",
+          "port": "result",
+          "aligned_type": "List[Tuple[str, Any]]",
+          "producer_signature": "def evaluate_query_helper(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool:",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "producer_output_desc": "Helper function to evaluate a list of tokens against a record dictionary.; Evaluates an AND expression from tokens, short-circuiting on False.",
+          "consumer_input_desc": "Query string to evaluate}",
+          "shared_format_rule": "result: List[Tuple[str, Any]]; producer=Helper function to evaluate a list of tokens against a record dictionary.; Evaluates an AND expression from tokens, short-circuiting on False.; consumer=Query string to evaluate}"
+        }
+      },
+      "summary": "Helper function to evaluate a list of tokens against a record dictionary.; Evaluates an AND expression from tokens, short-circuiting on False.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.tokenize_identifiers",
+      "name": "tokenize_query",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "The query string to tokenize."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tokens",
+          "type": "list[tuple[str, object]]",
+          "description": "List of tokenized identifiers and literals."
+        },
+        {
+          "name": "tokens",
+          "type": "list[tuple[str, object]]",
+          "description": "List of tokenized operators and parentheses."
+        },
+        {
+          "name": "tokens",
+          "type": "list[tuple[str, object]]",
+          "description": "List of tokenized string literals."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Tokenizes identifiers and literals from the query string.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query.combine_tokens",
+      "name": "combine_tokens",
+      "kind": "function",
+      "level": 2,
+      "in_file": true,
+      "signature": "def combine_tokens(identifiers: list[tuple[str, object]], operators: list[tuple[str, object]], string_literals: list[tuple[str, object]]) -> list[tuple[str, object]]:",
+      "inputs": [
+        {
+          "name": "identifiers",
+          "type": "list[tuple[str, object]]",
+          "description": "List of identifier tokens."
+        },
+        {
+          "name": "operators",
+          "type": "list[tuple[str, object]]"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "List[Tuple[str, Any]]"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Combines identifiers, operators, and string literals into a single list of tokens.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+      "name": "tokenize_ident",
+      "kind": "method",
+      "level": 2,
+      "in_file": true,
+      "signature": "def tokenize_ident(self, token: str) -> tuple[str, object]:",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "str",
+          "description": "The identifier string to tokenize."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token_type",
+          "type": "str",
+          "description": "The type of the token, always \"IDENT\"."
+        },
+        {
+          "name": "token_value",
+          "type": "str",
+          "description": "The resolved value of the identifier."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Tokenizes an identifier, handling nested field access.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_number",
+      "name": "tokenize_number",
+      "kind": "method",
+      "level": 2,
+      "in_file": true,
+      "signature": "def tokenize_number(self, token: str) -> tuple[str, object]:",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "str",
+          "description": "The number string to tokenize."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token_type",
+          "type": "str",
+          "description": "The type of the token, either \"NUMBER\" or \"FLOAT\"."
+        },
+        {
+          "name": "token_value",
+          "type": "object",
+          "description": "The numeric value of the token."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Tokenizes a number, handling both integers and floats.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_string",
+      "name": "tokenize_string",
+      "kind": "method",
+      "level": 2,
+      "in_file": true,
+      "signature": "def tokenize_string(self, token: str) -> tuple[str, object]:",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "str",
+          "description": "The string to tokenize."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token_type",
+          "type": "str",
+          "description": "The type of the token, always \"STRING\"."
+        },
+        {
+          "name": "token_value",
+          "type": "str",
+          "description": "The string value of the token."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Tokenizes a string, handling both single and double quotes.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_operator",
+      "name": "tokenize_operator",
+      "kind": "method",
+      "level": 2,
+      "in_file": true,
+      "signature": "def tokenize_operator(self, query: str, index: int) -> tuple[str, object, int]:",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "str",
+          "description": "The query string to tokenize."
+        },
+        {
+          "name": "index",
+          "type": "int",
+          "description": "The current index in the query string."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token_type",
+          "type": "str",
+          "description": "The type of the token (e.g., \"OP\")."
+        },
+        {
+          "name": "token_value",
+          "type": "object",
+          "description": "The value of the token (e.g., \"==\")."
+        },
+        {
+          "name": "new_index",
+          "type": "int",
+          "description": "The new index after tokenizing the operator."
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {},
+      "summary": "Tokenizes a single operator from the query string.",
+      "sub_node_ids": []
+    },
+    {
+      "node_id": "mini_query_dsl.tokenize_query_helper__component_class",
+      "name": "_TokenizeQueryHelperComponent",
+      "kind": "class",
+      "level": 1,
+      "in_file": false,
+      "signature": "class _TokenizeQueryHelperComponent:",
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "tokens"
+        },
+        {
+          "name": "type",
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "type": "Query string to tokenize}"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "tokens"
+        },
+        {
+          "name": "type",
+          "type": "\"list[tuple[str"
+        },
+        {
+          "name": "object]]\"",
+          "type": "Any"
+        },
+        {
+          "name": "description",
+          "type": "List of token tuples}"
+        }
+      ],
+      "dependencies": [],
+      "co_node_contracts": {
+        "mini_query_dsl.tokenize_query_helper": {
+          "contract_type": "data_flow",
+          "producer_id": "mini_query_dsl.tokenize_query_helper__component_class",
+          "consumer_id": "mini_query_dsl.tokenize_query_helper",
+          "producer_name": "_TokenizeQueryHelperComponent",
+          "consumer_name": "tokenize_query_helper",
+          "port": "{name",
+          "aligned_type": "tokens",
+          "producer_signature": "class _TokenizeQueryHelperComponent:",
+          "consumer_signature": "def tokenize_query_helper(query: str) -> list[tuple[str, object]]:",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for tokenize_query_helper.",
+          "consumer_input_desc": "Helper function for tokenize_query to process individual tokens.",
+          "shared_format_rule": "{name: tokens; producer=Internal OOP component class encapsulating helper methods for tokenize_query_helper.; consumer=Helper function for tokenize_query to process individual tokens."
+        }
+      },
+      "summary": "Internal OOP component class encapsulating helper methods for tokenize_query_helper.",
+      "sub_node_ids": [
+        "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "mini_query_dsl.tokenize_query_helper.tokenize_number",
+        "mini_query_dsl.tokenize_query_helper.tokenize_string",
+        "mini_query_dsl.tokenize_query_helper.tokenize_operator"
+      ]
+    }
+  ]
+}
