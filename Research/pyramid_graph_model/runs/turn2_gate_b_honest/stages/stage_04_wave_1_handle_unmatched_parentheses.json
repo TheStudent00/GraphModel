@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses",
+  "symbol_name": "handle_unmatched_parentheses",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses",
+    "symbol_name": "handle_unmatched_parentheses",
+    "passed": true,
+    "code": "from typing import List, Tuple, Dict, Any\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    open_parentheses = 0\n    for token_type, _ in tokens:\n        if token_type == 'LPAREN':\n            open_parentheses += 1\n        elif token_type == 'RPAREN':\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parentheses != 0:\n        raise QuerySyntaxError('unmatched_paren')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=254 pyramid_zoom=6/254 (savings=97.64%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses",
+        "symbol_name": "handle_unmatched_parentheses",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses",
+        "symbol_name": "handle_unmatched_parentheses",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=254 pyramid_zoom=6/254 (savings=97.64%) rcg_msgs=1\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.handle_special_cases.handle_unmatched_parentheses",
+            "symbol_name": "handle_unmatched_parentheses",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Dict, Any\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    open_parentheses = 0\n    for token_type, _ in tokens:\n        if token_type == 'LPAREN':\n            open_parentheses += 1\n        elif token_type == 'RPAREN':\n            open_parentheses -= 1\n            if open_parentheses < 0:\n                raise QuerySyntaxError('unmatched_paren')\n    if open_parentheses != 0:\n        raise QuerySyntaxError('unmatched_paren')\n"
+}
