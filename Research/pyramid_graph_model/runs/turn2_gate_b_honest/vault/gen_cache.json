@@ -132,5 +132,139 @@
       "latent://L_03873": 1.0
     },
     "slice_span_tokens": []
+  },
+  "e9d53a9c5b498ecbd243a454f74c20bb34da7d02dabcfab9bd92ae62282c85e0": {
+    "text": "```yaml\nsuper_node: input_analysis.service\nnode: evaluate_query\nnode_addr: 0_1\nlevel: 1\nis_subpyramid: true\nsub_nodes:\n  - name: parse_query\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: Tokenizes and parses the query string into a structured format.\n    signature: \"def parse_query(query: str) -> list[tuple[str, object]]\"\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be parsed.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tokenized tuples representing the query.\n    dependencies:\n      - tokenize_query\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n\n  - name: validate_tokens\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: Validates the parsed tokens for syntax and compatibility.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples to validate.\n    outputs: []\n    dependencies:\n      - QuerySyntaxError\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n\n  - name: evaluate_expression\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 30\n    summary: Evaluates the parsed and validated query against a record.\n    signature: \"def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples representing the query.\n      - name: record\n        type: dict\n        description: The record against which the query is evaluated.\n      - name: strict\n        type: bool\n        description: Flag to enforce strict evaluation.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of the query evaluation.\n    dependencies:\n      - QueryEvalError\n    co_node_contracts:\n      - tokens: list[tuple[str, object]]\n      - record:",
+    "latent_ids_used": [
+      "latent://L_03882",
+      "latent://L_03543",
+      "latent://L_03548"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03882": 1.0,
+      "latent://L_03543": 1.710897,
+      "latent://L_03548": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.0
+      ],
+      [
+        226,
+        461,
+        0.0
+      ],
+      [
+        461,
+        690,
+        0.0
+      ],
+      [
+        690,
+        919,
+        0.0
+      ],
+      [
+        919,
+        1170,
+        0.0
+      ],
+      [
+        1170,
+        1454,
+        0.537018
+      ],
+      [
+        1454,
+        1734,
+        0.0
+      ],
+      [
+        1734,
+        2000,
+        0.0
+      ],
+      [
+        2000,
+        2290,
+        0.537018
+      ],
+      [
+        2290,
+        2558,
+        0.0
+      ],
+      [
+        2558,
+        2831,
+        0.0
+      ],
+      [
+        2831,
+        3094,
+        0.0
+      ],
+      [
+        3094,
+        3354,
+        0.0
+      ],
+      [
+        3354,
+        3616,
+        0.0
+      ],
+      [
+        3616,
+        3865,
+        0.0
+      ],
+      [
+        3865,
+        3958,
+        0.0
+      ],
+      [
+        3958,
+        4050,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 18986.75
+  },
+  "695ec6973230ef8e627398370882db37c0916fe5132a804eb9871b671a6f3d29": {
+    "text": "```yaml\nsub_nodes:\n  - name: validate_tokens\n    summary: Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs: \n      - name: tokens, type: list[tuple[str, object]], description: List of token tuples from the query.\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n```",
+    "latent_ids_used": [
+      "latent://L_03882"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 2651.37,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03882": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "78870605ef8836b6bdb7b0477f31b9f426edcb4b9bab50b284c0b2ca8a7715b5": {
+    "text": "```yaml\nroot_id: mini_query_dsl\nrequired_symbols: ['QuerySyntaxError', 'QueryEvalError', 'tokenize_query', 'evaluate_query']\ndraft_nodes:\n  - mini_query_dsl | package | () -> () | Root package for mini_query_dsl\n  - tokenize_query | def tokenize_query(query: str) -> list[tuple[str, object]]: | (query:str) -> (tokens:list[tuple[str, object]]) | Tokenizes a query string into a list of tuples containing token type and value.\n  - evaluate_query | def evaluate_query(query: str, record: dict, strict: bool = True) -> bool: | (query:str, record:dict, strict:bool) -> (result:bool) | Evaluates a query against a record dictionary, returning a boolean result.\n  - QuerySyntaxError | class QuerySyntaxError(ValueError) | () -> () | Exception raised for malformed tokens, bad operators, or unmatched parentheses.\n  - QueryEvalError | class QueryEvalError(ValueError) | () -> () | Exception raised for missing required fields or incompatible comparison operand types.\n  - split_query_into_tokens | def split_query_into_tokens(query: str) -> list[str] | (query:str) -> (tokens:list[str]) | Splits the input query string into tokens based on whitespace and special characters.\n  - categorize_tokens | def categorize_tokens(tokens: list[str]) -> list[tuple[str, object]] | (tokens:list[str]) -> (tokenized_query:list[tuple[str, object]]) | Categorizes each token into its corresponding type (e.g., \"LPAREN\", \"NUMBER\", \"STRING\").\n  - handle_special_cases | def handle_special_cases(tokenized_query: list[tuple[str, object]]) -> list[tuple[str, object]] | (tokenized_query:list[tuple[str, object]]) -> (processed_query:list[tuple[str, object]]) | Handles special cases such as quoted strings and comparison operators.\n  - validate_tokens | def validate_tokens(tokens: list[tuple[str, object]]) -> None | (tokens:list[tuple[str, object]]) -> (result:None) | Validates tokens for malformed tokens, bad operators, or unmatched parentheses.\n  - parse_query | def parse_query(query: str) -> list[tuple[str, object]] | (query:str) -> (tokens:list[tuple[str, object]]) | Tokenizes and parses the query string into a structured format.\n  - evaluate_expression | def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool) -> bool | (tokens:list[tuple[str, object]], record:dict, strict:bool) -> (result:bool) | Evaluates the parsed and validated query against a record.\n\nmerge_groups:\n  - split_query_into_tokens\n  - categorize_tokens\n  - handle_special_cases\n  - validate_tokens\n\nconode_contracts:\n  - tokenize_query: (query:str) -> (tokens:list[tuple[str, object]])\n  - evaluate_query: (query:str, record:dict, strict:bool) -> (result:bool)\n  - QuerySyntaxError: () -> ()\n  - QueryEvalError: () -> ()\n  - parse_query: (query:str) -> (tokens:list[tuple[str, object]])\n  - evaluate_expression: (tokens:list[tuple[str, object]], record:dict, strict:bool) -> (result:bool)\n```",
+    "latent_ids_used": [
+      "latent://L_03893",
+      "latent://L_03894"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 18422.63,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03893": 1.0,
+      "latent://L_03894": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
