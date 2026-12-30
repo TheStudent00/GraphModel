@@ -417,5 +417,144 @@
       "syntax_error": ""
     },
     "elapsed_ms": 39186.44
+  },
+  "1c2bbc3705b4415db47a7866f99b3ec5584c60c17e205e7746810c1cd4147c15": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": ['\"active\" == \"True\"'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"active\"), (\"OP\", \"==\"), (\"STRING\", \"True\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.status IN [\\\"active\\\", \\\"inactive\\\"]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John' AND user.status == 'active'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John' AND user.status == 'active'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"active\")]\n    },\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 OR user.name == 'John' AND user.status == 'active'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"OR\", \"OR\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user\"), (\"OP\", \"==\"), (\"STRING\", \"active\")]\n    }\n]\n\ndef test_tokenize_query():\n    assert tokenize_query(\"user.age > 30\") == [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    assert tokenize_query('\"active\" == \"True\"') == [(\"STRING\", \"active\"), (\"OP\", \"==\"), (\"STRING\", \"True\")]\n\ndef test_tokenize_query_errors():\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query('\"active\" == \"True')\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query(\"user.age > 30@\")\n```",
+    "latent_ids_used": [
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 58192.58,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "1e42c10bad672df1c1da7872bf007ea06c384586647249b462f2ab1c7b1635ce": {
+    "text": "```yaml\nroot_cause: \"tokenize_query is not callable\"\nco_node_contract_alignment: \n  - evaluate_query\n  - QuerySyntaxError\n  - QueryEvalError\n  - _EvaluateQueryComponent\n  - parse_query\nimplicated_nodes: \n  - tokenize_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00424",
+      "latent://L_00342",
+      "latent://L_00347",
+      "latent://L_00336"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00424": 1.0,
+      "latent://L_00342": 1.414103,
+      "latent://L_00347": 1.414103,
+      "latent://L_00336": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3075,
+        0.642355
+      ],
+      [
+        3075,
+        3323,
+        0.642355
+      ],
+      [
+        3323,
+        3575,
+        0.642355
+      ],
+      [
+        3575,
+        3652,
+        0.642355
+      ],
+      [
+        3652,
+        3745,
+        0.346495
+      ],
+      [
+        3745,
+        3837,
+        0.346495
+      ],
+      [
+        3837,
+        3910,
+        0.0
+      ],
+      [
+        3910,
+        3987,
+        0.0
+      ],
+      [
+        3987,
+        4067,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 6082.29
   }
 }
