@@ -915,7 +915,12 @@ class TestPlanConformance(unittest.TestCase):
                     else "def double_add(x: int) -> int:\n    return 0\n"
                 )
             )
-            mind2 = FiveModulePyramidMind(backend=backend2, bridge=bridge2, m3b=m3b2)
+            mind2 = FiveModulePyramidMind(
+                backend=backend2,
+                bridge=bridge2,
+                m3b=m3b2,
+                verifier=PerNodeLabVerifier(enable_mechanical_leaf_solver=False),
+            )
             res2 = mind2.run(
                 spec,
                 root_name="mini_calc",
