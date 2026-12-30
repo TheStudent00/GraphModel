@@ -1410,18 +1410,21 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(nodes["n_b_val"].metadata.get("oop_method_name"), "validate_tokens")
 
         # (2) Zero-LLM fast path on exception nodes in both M3B and M4
-        m3b = M3BTodoDepthPyramid(latent_backend=be)
-        exc_res = m3b.synthesize_node(nodes["n_exc"], task_spec="Define FormatError")
-        self.assertEqual(be.encode_calls, 0)
-        self.assertEqual(be.mix_calls, 0)
-        self.assertEqual(be.generate_calls, 0)
-        self.assertIn("class FormatError(ValueError):", exc_res.code)
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m3b = M3BTodoDepthPyramid()
+            exc_res = m3b.synthesize_node(nodes["n_exc"], be, bridge)
+            self.assertEqual(be.encode_calls, 0)
+            self.assertEqual(be.mix_calls, 0)
+            self.assertEqual(be.generate_calls, 0)
+            self.assertIn("class FormatError(ValueError):", exc_res.code)
 
-        gv = GeneralLabVerifier(timeout_s=10.0)
-        exc_verdict = gv.verify_node(nodes["n_exc"], exc_res.code, task_spec="Define FormatError", backend=be)
-        self.assertTrue(exc_verdict.passed, exc_verdict.report)
-        self.assertEqual(exc_verdict.stage_reached, "exception_fast_gate")
-        self.assertEqual(be.generate_calls, 0)
+            gv = GeneralLabVerifier(timeout_s=10.0)
+            exc_verdict = gv.verify_node(nodes["n_exc"], exc_res.code, task_spec="Define FormatError", backend=be)
+            self.assertTrue(exc_verdict.passed, exc_verdict.report)
+            self.assertEqual(exc_verdict.stage_reached, "exception_fast_gate")
+            self.assertEqual(be.generate_calls, 0)
 
         # (3) _assemble_bottom_up_code renders indented class blocks + thin wrappers with zero shadowing
         code_by_id = {
@@ -1482,22 +1485,22 @@ class TestPlanConformance(unittest.TestCase):
             ns["eval_beta"]([-1])
 
         # (5) Bounded resplits enforce max_total_resplit_nodes=6 and max_resplit_depth=1 before LLM calls
-        m3a._nodes = dict(nodes)
+        ont_stub = SimpleNamespace(nodes=dict(nodes), wave_order=list(wave_order))
         m3a._resplit_nodes_added = 6
         added_at_cap = m3a.expand_node_subpyramid_in_place(
+            ont_stub,
             "n_a_split",
-            task_spec="Split text",
-            diagnosis="Needs smaller step",
+            spec_text="Split text",
         )
         self.assertEqual(added_at_cap, [])
         self.assertEqual(be.generate_calls, 0)
 
         m3a._resplit_nodes_added = 0
-        nodes["n_a_split"].metadata["resplit_depth"] = 1
+        ont_stub.nodes["n_a_split"].metadata["resplit_depth"] = 1
         added_at_depth = m3a.expand_node_subpyramid_in_place(
+            ont_stub,
             "n_a_split",
-            task_spec="Split text",
-            diagnosis="Needs deeper step",
+            spec_text="Split text",
         )
         self.assertEqual(added_at_depth, [])
         self.assertEqual(be.generate_calls, 0)
