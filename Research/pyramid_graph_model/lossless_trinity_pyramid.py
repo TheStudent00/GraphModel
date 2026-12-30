@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import ast
+import csv
 import hashlib
+import io
+import json
 import math
 import os
 import re
@@ -115,9 +119,10 @@ def unified_up_instruction(module_identity: str = "", stage_label: str = "") -> 
     """Return lexical-pure plain-English UP instruction without raw internal jargon."""
     del module_identity, stage_label
     instr = (
-        "Combine the smaller parts and related sections below into one clear summary of the whole. "
-        "Keep every exact rule, name, number, operator, error condition, and function signature intact "
-        "without extra commentary."
+        "Distill the crucial facts, rules, and higher-level structure from the smaller parts and "
+        "related sections below so they can be carried upward and infused back into each part. "
+        "Keep every exact rule, name, number, operator, error condition, and function signature "
+        "intact without extra commentary."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_up_instruction")
     return instr
@@ -127,9 +132,9 @@ def unified_down_instruction(module_identity: str = "", stage_label: str = "") -
     """Return lexical-pure plain-English DOWN instruction without raw internal jargon."""
     del module_identity, stage_label
     instr = (
-        "Update your notes for this specific part using the bigger-picture summary and the notes from "
-        "related parts. Keep every verified rule, name, number, operator, error condition, and function "
-        "signature in this part, and bring in any constraints from the whole that affect it."
+        "Update your notes for this specific part by infusing the bigger-picture structure and "
+        "relevant constraints from related parts. Keep every verified rule, name, number, operator, "
+        "error condition, and function signature in this part intact."
     )
     rcg_ee.assert_lexical_purity(instr, context_label="unified_down_instruction")
     return instr
@@ -813,6 +818,207 @@ def _is_lexical_pure(text: str) -> bool:
         return False
 
 
+_FENCED_BLOCK_RE = re.compile(r"```([A-Za-z0-9_-]*)[ \t]*\n(.*?)```", re.DOTALL)
+_EXAMPLES_HDR_RE = re.compile(r"^\s*(?:#{1,6}\s*(?:Worked\s+)?Examples?\b.*|(?:Worked\s+)?Examples?\s*:.*)$", re.IGNORECASE)
+_CALL_EXAMPLE_RE = re.compile(
+    r"^\s*(?:[-*]\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)\s*(->|=>|==|=|:|\braises?\b)\s*(.+?)\s*$"
+)
+_EXT_DATA_FILE_RE = re.compile(
+    r'(?:^|[\s`"\'(])((?:[A-Za-z]:)?(?:\./|\.\./|/)?[A-Za-z0-9_./-]+\.(?:jsonl|json|csv))(?=$|[\s`"\'),;:])'
+)
+
+
+def _normalize_example_cases(parsed: Any, default_sym: str = "") -> Tuple[Dict[str, List[Dict[str, Any]]], int]:
+    """Normalize parsed JSON/Python/CSV structures into worked_examples_by_symbol."""
+    by_sym: Dict[str, List[Dict[str, Any]]] = {}
+    items: List[Tuple[str, Dict[str, Any]]] = []
+    row_count = 0
+
+    if isinstance(parsed, dict):
+        if any(k in parsed for k in ("fn", "fn_name", "symbol", "function")):
+            items.append((default_sym, parsed))
+            row_count = 1
+        elif any(isinstance(parsed.get(k), list) for k in ("examples", "cases", "rows")):
+            for k in ("examples", "cases", "rows"):
+                if isinstance(parsed.get(k), list):
+                    row_count = len(parsed[k])
+                    for el in parsed[k]:
+                        if isinstance(el, dict):
+                            items.append((default_sym, el))
+                    break
+        else:
+            for sym_k, val in parsed.items():
+                if isinstance(val, list):
+                    row_count += len(val)
+                    for el in val:
+                        if isinstance(el, dict):
+                            items.append((str(sym_k), el))
+    elif isinstance(parsed, list):
+        row_count = len(parsed)
+        for el in parsed:
+            if isinstance(el, dict):
+                items.append((default_sym, el))
+
+    for fallback_sym, item in items:
+        sym = str(item.get("fn") or item.get("fn_name") or item.get("symbol") or item.get("function") or fallback_sym or "").strip()
+        if not sym:
+            continue
+        if "args" in item:
+            raw_args = item.get("args")
+            args = list(raw_args) if isinstance(raw_args, (list, tuple)) else ([] if raw_args is None else [raw_args])
+            kwargs = dict(item.get("kwargs") or {}) if isinstance(item.get("kwargs"), dict) else {}
+        elif "inputs" in item or "input" in item:
+            inp = item["inputs"] if "inputs" in item else item["input"]
+            if isinstance(inp, (list, tuple)):
+                args = list(inp)
+                kwargs = dict(item.get("kwargs") or {}) if isinstance(item.get("kwargs"), dict) else {}
+            elif isinstance(inp, dict):
+                args, kwargs = [], dict(inp)
+            else:
+                args = [inp]
+                kwargs = dict(item.get("kwargs") or {}) if isinstance(item.get("kwargs"), dict) else {}
+        elif isinstance(item.get("kwargs"), dict):
+            args, kwargs = [], dict(item["kwargs"])
+        else:
+            continue
+
+        case: Dict[str, Any] = {"fn": sym, "args": args, "kwargs": kwargs}
+        if item.get("expected_exc"):
+            case["expected_exc"] = str(item["expected_exc"]).strip()
+        elif "expected" in item or "output" in item:
+            exp = item["expected"] if "expected" in item else item["output"]
+            if isinstance(exp, dict) and exp.get("__type__") == "exception":
+                case["expected_exc"] = str(exp.get("exc_type") or "Exception")
+            else:
+                case["expected"] = exp
+        else:
+            continue
+        by_sym.setdefault(sym, []).append(case)
+    return by_sym, row_count
+
+
+def _parse_structured_text_cases(raw_text: str, fmt: str) -> Tuple[Dict[str, List[Dict[str, Any]]], int, bool]:
+    """Parse raw text in json/jsonl/csv/python/markdown_examples format into normalized cases."""
+    txt = str(raw_text or "").strip()
+    if not txt:
+        return {}, 0, False
+    fmt_low = fmt.lower()
+
+    if fmt_low == "csv":
+        rows = list(csv.DictReader(io.StringIO(txt)))
+        if not rows:
+            return {}, 0, False
+        decoded_rows: List[Dict[str, Any]] = []
+        for row in rows:
+            d_row: Dict[str, Any] = {}
+            for k, v in row.items():
+                if k is None:
+                    continue
+                vs = str(v or "").strip()
+                if vs.startswith(("[", "{")) or vs in ("true", "false", "null"):
+                    try:
+                        d_row[k] = json.loads(vs)
+                        continue
+                    except Exception:
+                        pass
+                if k in ("expected", "output") and re.fullmatch(r"-?\d+(?:\.\d+)?", vs):
+                    d_row[k] = float(vs) if "." in vs else int(vs)
+                else:
+                    d_row[k] = vs
+            decoded_rows.append(d_row)
+        sym_map, cnt = _normalize_example_cases(decoded_rows)
+        return sym_map, cnt, True
+
+    if fmt_low in ("json", "jsonl", "data", "examples"):
+        if fmt_low != "jsonl":
+            for loader in (json.loads, ast.literal_eval):
+                try:
+                    parsed = loader(txt)
+                    if isinstance(parsed, (dict, list)):
+                        sym_map, cnt = _normalize_example_cases(parsed)
+                        return sym_map, max(cnt, 1 if isinstance(parsed, dict) else len(parsed)), True
+                except Exception:
+                    pass
+        jl_rows: List[Any] = []
+        for ln in txt.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            try:
+                jl_rows.append(json.loads(s))
+            except Exception:
+                jl_rows = []
+                break
+        if jl_rows:
+            sym_map, cnt = _normalize_example_cases(jl_rows)
+            return sym_map, cnt, True
+        return {}, 0, False
+
+    if fmt_low == "python":
+        try:
+            tree = ast.parse(txt)
+            val_node: Optional[ast.AST] = None
+            if len(tree.body) == 1 and isinstance(tree.body[0], ast.Expr):
+                val_node = tree.body[0].value
+            elif len(tree.body) == 1 and isinstance(tree.body[0], ast.Assign):
+                val_node = tree.body[0].value
+            if val_node is not None:
+                parsed = ast.literal_eval(val_node)
+                if isinstance(parsed, (dict, list)):
+                    sym_map, cnt = _normalize_example_cases(parsed)
+                    return sym_map, cnt, bool(sym_map)
+        except Exception:
+            pass
+        return {}, 0, False
+
+    if fmt_low == "markdown_examples":
+        by_sym: Dict[str, List[Dict[str, Any]]] = {}
+        cnt = 0
+        for ln in txt.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith("{") and s.endswith("}"):
+                try:
+                    parsed = json.loads(s)
+                    s_map, n_r = _normalize_example_cases(parsed)
+                    for k, v in s_map.items():
+                        by_sym.setdefault(k, []).extend(v)
+                    cnt += n_r
+                    continue
+                except Exception:
+                    pass
+            cm = _CALL_EXAMPLE_RE.match(ln)
+            if not cm:
+                continue
+            sym, arg_src, sep, rhs = cm.group(1), cm.group(2), cm.group(3), cm.group(4).strip()
+            try:
+                call_expr = ast.parse(f"_f({arg_src})", mode="eval").body
+                if not isinstance(call_expr, ast.Call):
+                    continue
+                args = [ast.literal_eval(a) for a in call_expr.args]
+                kwargs = {kw.arg: ast.literal_eval(kw.value) for kw in call_expr.keywords if kw.arg}
+                case: Dict[str, Any] = {"fn": sym, "args": args, "kwargs": kwargs}
+                exc_m = re.match(r"^(?:raises?\s+)?([A-Za-z_][A-Za-z0-9_]*)\b", rhs)
+                if sep.lower().startswith("raise") or re.match(r"^raises?\s+[A-Za-z_]", rhs, re.IGNORECASE):
+                    if exc_m:
+                        case["expected_exc"] = exc_m.group(1)
+                    else:
+                        continue
+                else:
+                    try:
+                        case["expected"] = ast.literal_eval(rhs)
+                    except Exception:
+                        case["expected"] = json.loads(rhs)
+                by_sym.setdefault(sym, []).append(case)
+                cnt += 1
+            except Exception:
+                continue
+        return by_sym, cnt, bool(by_sym)
+
+    return {}, 0, False
+
+
 class M1InputAnalysisModule:
     """M1 Input Analysis: @rcg/@rcg/glossary scan + Trinity Pyramid + zero-call replay cache."""
 
@@ -833,13 +1039,156 @@ class M1InputAnalysisModule:
         self._replay_cache: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
 
     @staticmethod
+    def _extract_verbatim_data_artifacts(
+        task_spec: str,
+    ) -> Tuple[List[Dict[str, Any]], Dict[str, List[Dict[str, Any]]]]:
+        """Deterministically isolate inline structured blocks, markdown examples, and external data files."""
+        src = str(task_spec or "")
+        artifacts: List[Dict[str, Any]] = []
+        aggregated: Dict[str, List[Dict[str, Any]]] = {}
+        seen_cases: Dict[str, Set[str]] = {}
+        used_slugs: Set[str] = set()
+        fenced_spans: List[Tuple[int, int]] = []
+
+        def _alloc_slug(raw_label: str) -> str:
+            base = _slugify_concept(raw_label, fallback="data_artifact")
+            cand, idx = base, 2
+            while cand in used_slugs:
+                cand = f"{base}_{idx}"
+                idx += 1
+            used_slugs.add(cand)
+            return cand
+
+        def _merge_sym_map(sym_map: Dict[str, List[Dict[str, Any]]]) -> None:
+            for sym, cases in sym_map.items():
+                bucket = seen_cases.setdefault(sym, set())
+                dest = aggregated.setdefault(sym, [])
+                for c in cases:
+                    sig = json.dumps(c, sort_keys=True, default=str)
+                    if sig not in bucket:
+                        bucket.add(sig)
+                        dest.append(c)
+
+        # (a1) Inline fenced data/example blocks
+        for idx, m in enumerate(_FENCED_BLOCK_RE.finditer(src), 1):
+            fenced_spans.append((m.start(), m.end()))
+            tag = (m.group(1) or "").strip().lower()
+            body = (m.group(2) or "").strip()
+            if tag not in ("json", "jsonl", "examples", "data", "csv", "python", ""):
+                continue
+            fmt = tag if tag else "python"
+            sym_map, row_count, ok = _parse_structured_text_cases(body, fmt)
+            if not ok or (fmt == "python" and not sym_map):
+                continue
+            slug = _alloc_slug(f"inline_{fmt}_{idx}")
+            _merge_sym_map(sym_map)
+            artifacts.append({
+                "node_id": f"@rcg/input_analysis/data/{slug}",
+                "name": slug,
+                "kind": "inline_data",
+                "format": fmt,
+                "description": f"Inline {fmt} data block ({row_count} row(s))",
+                "file_path": None,
+                "raw_text": body[:2000],
+                "row_count": row_count,
+                "worked_examples_by_symbol": sym_map,
+            })
+
+        # (a2) Explicit Examples / Worked Examples markdown sections outside fenced blocks
+        masked = list(src)
+        for s_i, e_i in fenced_spans:
+            for p_i in range(s_i, e_i):
+                if masked[p_i] != "\n":
+                    masked[p_i] = " "
+        masked_lines = "".join(masked).splitlines()
+        ln_idx = 0
+        ex_sec_idx = 0
+        while ln_idx < len(masked_lines):
+            if _EXAMPLES_HDR_RE.match(masked_lines[ln_idx]):
+                block_lines: List[str] = []
+                j = ln_idx + 1
+                while j < len(masked_lines):
+                    nxt = masked_lines[j]
+                    if _HEADING_RE.match(nxt):
+                        break
+                    if not nxt.strip() and block_lines and j + 1 < len(masked_lines):
+                        peek = masked_lines[j + 1].strip()
+                        if peek and not peek.startswith(("-", "*", "{")) and not _CALL_EXAMPLE_RE.match(peek):
+                            break
+                    block_lines.append(nxt)
+                    j += 1
+                raw_sec = "\n".join(block_lines).strip()
+                sym_map, row_count, ok = _parse_structured_text_cases(raw_sec, "markdown_examples")
+                if ok and sym_map:
+                    ex_sec_idx += 1
+                    slug = _alloc_slug(f"worked_examples_{ex_sec_idx}")
+                    _merge_sym_map(sym_map)
+                    artifacts.append({
+                        "node_id": f"@rcg/input_analysis/data/{slug}",
+                        "name": slug,
+                        "kind": "inline_data",
+                        "format": "markdown_examples",
+                        "description": f"Markdown worked examples section ({row_count} case(s))",
+                        "file_path": None,
+                        "raw_text": raw_sec[:2000],
+                        "row_count": row_count,
+                        "worked_examples_by_symbol": sym_map,
+                    })
+                ln_idx = j
+            else:
+                ln_idx += 1
+
+        # (b) External .json / .jsonl / .csv data file paths
+        seen_paths: Set[str] = set()
+        for pm in _EXT_DATA_FILE_RE.finditer(src):
+            fp = pm.group(1).strip()
+            if not fp or fp in seen_paths:
+                continue
+            seen_paths.add(fp)
+            fmt = Path(fp).suffix.lstrip(".").lower() or "json"
+            sym_map: Dict[str, List[Dict[str, Any]]] = {}
+            row_count = 0
+            raw_preview = ""
+            readable = False
+            try:
+                p = Path(fp)
+                if p.is_file():
+                    raw_preview = p.read_text(encoding="utf-8", errors="replace")[:524288]
+                    readable = True
+                    sym_map, row_count, _ = _parse_structured_text_cases(raw_preview, fmt)
+            except OSError:
+                readable = False
+            slug = _alloc_slug(f"file_{Path(fp).stem}")
+            _merge_sym_map(sym_map)
+            status_note = f"{row_count} row(s)" if readable else "referenced path"
+            artifacts.append({
+                "node_id": f"@rcg/input_analysis/data/{slug}",
+                "name": slug,
+                "kind": "external_file",
+                "format": fmt,
+                "description": f"External {fmt} data file {fp} ({status_note})",
+                "file_path": fp,
+                "raw_text": raw_preview[:2000],
+                "row_count": row_count,
+                "worked_examples_by_symbol": sym_map,
+            })
+
+        return artifacts, aggregated
+
+    @staticmethod
     def _extract_overview_and_concepts(
         task_spec: str,
     ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Tuple[str, str]]]:
-        """Deterministically extract overview, named concepts, and glossary pairs with zero truncation."""
-        lines = (task_spec or "").splitlines()
+        """Deterministically extract overview, named concepts, glossary pairs, and isolated data artifacts."""
+        data_artifacts, worked_examples_by_symbol = M1InputAnalysisModule._extract_verbatim_data_artifacts(task_spec)
+        data_raw_bodies = {str(a.get("raw_text") or "").strip() for a in data_artifacts if a.get("kind") == "inline_data" and a.get("raw_text")}
+        cleaned_spec = _FENCED_BLOCK_RE.sub(
+            lambda m: "" if (m.group(2) or "").strip()[:2000] in data_raw_bodies else m.group(0),
+            task_spec or "",
+        )
+        lines = cleaned_spec.splitlines()
         non_empty = [ln.strip() for ln in lines if ln.strip()]
-        entrypoints = _extract_entrypoints(task_spec or "")
+        entrypoints = _extract_entrypoints(cleaned_spec)
 
         requirements: List[str] = []
         concepts: List[Dict[str, Any]] = []
@@ -1004,6 +1353,8 @@ class M1InputAnalysisModule:
             "requirements": list(dict.fromkeys(requirements)),
             "entrypoints": entrypoints,
             "concept_count": len(concepts),
+            "data_artifacts": data_artifacts,
+            "worked_examples_by_symbol": worked_examples_by_symbol,
         }
         return overview, concepts, glossary_pairs
 
@@ -1034,10 +1385,15 @@ class M1InputAnalysisModule:
                 return {**cached, "cache_hit": True}
 
         overview, concept_nodes, glossary_pairs = self._extract_overview_and_concepts(task_spec)
+        data_artifacts: List[Dict[str, Any]] = list(overview.get("data_artifacts") or [])
+        worked_examples_by_symbol: Dict[str, List[Dict[str, Any]]] = dict(overview.get("worked_examples_by_symbol") or {})
         registered_glossary_terms: List[Dict[str, Any]] = []
         for term, defn in glossary_pairs:
             if _is_lexical_pure(f"{term} {defn}"):
                 registered_glossary_terms.append(bridge.register_glossary_term(term, defn, backend=None))
+        registered_data_artifacts: List[Dict[str, Any]] = []
+        for art in data_artifacts:
+            registered_data_artifacts.append(bridge.register_data_artifact(art, backend=None))
 
         scan = bridge.scan_input_glossary_and_rcg_matches(task_spec, backend=backend)
         trinity_out = self.trinity.step(
@@ -1176,24 +1532,30 @@ class M1InputAnalysisModule:
         if write_rcg1:
             rcg1_plan_path = bridge.write_rcg1_planplan_tree(all_m1_specs, plan_subdir="Planning")
 
+        data_artifact_ids = [str(a["node_id"]) for a in data_artifacts if isinstance(a, dict) and a.get("node_id")]
         handoff_message: Optional[Dict[str, Any]] = None
         if logistics_bus is not None:
+            handoff_payload: Dict[str, Any] = {
+                "overview": overview,
+                "concept_ids": concept_ids,
+                "section_ids": section_ids,
+                "input_certainty": {
+                    "mean_composite_u": input_certainty["mean_composite_u"],
+                    "rung_band": overview_cert.rung_band,
+                    "action_directive": overview_cert.action_directive,
+                },
+                "task_spec_chars": len(task_spec),
+            }
+            if data_artifacts:
+                handoff_payload["data_artifacts"] = data_artifacts
+            if worked_examples_by_symbol:
+                handoff_payload["worked_examples_by_symbol"] = worked_examples_by_symbol
             msg = logistics_bus.route_and_send(
                 sender=MODULE_M1,
                 candidate_receiver=MODULE_M2,
                 kind="m1_handoff",
-                rcg_links=["@rcg/input_analysis/overview", *concept_ids],
-                payload={
-                    "overview": overview,
-                    "concept_ids": concept_ids,
-                    "section_ids": section_ids,
-                    "input_certainty": {
-                        "mean_composite_u": input_certainty["mean_composite_u"],
-                        "rung_band": overview_cert.rung_band,
-                        "action_directive": overview_cert.action_directive,
-                    },
-                    "task_spec_chars": len(task_spec),
-                },
+                rcg_links=["@rcg/input_analysis/overview", *concept_ids, *data_artifact_ids],
+                payload=handoff_payload,
                 plain_summary=(
                     f"Input analysis completed for '{overview['title']}' with "
                     f"{len(concept_nodes)} concept nodes and mean certainty {input_certainty['mean_composite_u']:.2f}."
@@ -1213,6 +1575,9 @@ class M1InputAnalysisModule:
             "task_spec_chars": len(task_spec),
             "overview": overview,
             "concept_nodes": concept_nodes,
+            "data_artifacts": data_artifacts,
+            "worked_examples_by_symbol": worked_examples_by_symbol,
+            "registered_data_artifacts": registered_data_artifacts,
             "input_certainty": input_certainty,
             "registered_glossary_terms": registered_glossary_terms,
             "registered_connectors": registered_connectors,
