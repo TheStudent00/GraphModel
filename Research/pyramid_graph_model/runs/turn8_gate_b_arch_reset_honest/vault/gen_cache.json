@@ -4448,5 +4448,207 @@
       "syntax_error": ""
     },
     "elapsed_ms": 14586.03
+  },
+  "ba29600d80014a58025cac290808bf846fe1092df24fc58961b985daef636d5b": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": ['\"John\" == name'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"John\"), (\"OP\", \"==\"), (\"IDENT\", \"name\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"status IN [\\\"active\\\", \\\"inactive\\\"]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"STRING\", \"active\"), (\"COMMA\", \",\"), (\"STRING\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"(age > 30) OR (name == \\\"John\\\")\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"NOT active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"IDENT\", \"active\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.profile.active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user.profile.active\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"true AND false\"],\n        \"kwargs\": {},\n        \"expected\": [(\"BOOL\", True), (\"AND\", \"AND\"), (\"BOOL\", False)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"null\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NULL\", None)]\n    }\n]\n\ndef test_tokenize_query_helper():\n    for case in IO_CASES:\n        result = tokenize_query_helper(case[\"args\"][0])\n        assert result == case[\"expected\"], f\"Test failed for input {case['args'][0]}. Expected {case['expected']}, got {result}\"\n\ndef test_tokenize_query_helper_errors():\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query_helper('\"John')\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query_helper(\"user@age > 30\")\n    with pytest.raises(QuerySyntaxError, match=\"empty_query\"):\n        tokenize_query_helper(\"\")\n```",
+    "latent_ids_used": [
+      "latent://L_01284",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01116",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01335",
+      "latent://L_01320",
+      "latent://L_01318",
+      "latent://L_01316",
+      "latent://L_01314",
+      "latent://L_01312",
+      "latent://L_01336"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 42350.23,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01284": 1.0,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01116": 1.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01320": 1.0,
+      "latent://L_01318": 1.0,
+      "latent://L_01316": 1.0,
+      "latent://L_01314": 1.0,
+      "latent://L_01312": 1.0,
+      "latent://L_01336": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "ca934211b7bee3130ab4500b048a764eee632aa7f61dbf2eafe0b27140c80275": {
+    "text": "```yaml\nroot_cause: \"The function `tokenize_query_helper` is not implemented or does not return the expected tokenized query structure.\"\nco_node_contract_alignment: \"The function `tokenize_query_helper` is expected to tokenize a query string into a list of tuples representing tokens, but it is not returning any output, resulting in a failure to match the expected tokenized structure.\"\nimplicated_nodes: \n  - tokenize_query_helper\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_01630",
+      "latent://L_01284",
+      "latent://L_01260",
+      "latent://L_01261",
+      "latent://L_01155",
+      "latent://L_01205",
+      "latent://L_01207",
+      "latent://L_01217",
+      "latent://L_01219",
+      "latent://L_01239",
+      "latent://L_01195",
+      "latent://L_01206",
+      "latent://L_01240",
+      "latent://L_01218",
+      "latent://L_01208",
+      "latent://L_01196",
+      "latent://L_01220"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01630": 1.0,
+      "latent://L_01284": 1.608986,
+      "latent://L_01260": 1.900952,
+      "latent://L_01261": 1.900952,
+      "latent://L_01155": 1.0,
+      "latent://L_01205": 1.0,
+      "latent://L_01207": 1.0,
+      "latent://L_01217": 1.0,
+      "latent://L_01219": 1.0,
+      "latent://L_01239": 1.0,
+      "latent://L_01195": 1.0,
+      "latent://L_01206": 1.0,
+      "latent://L_01240": 1.0,
+      "latent://L_01218": 1.0,
+      "latent://L_01208": 1.0,
+      "latent://L_01196": 1.0,
+      "latent://L_01220": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        231,
+        0.642355
+      ],
+      [
+        231,
+        520,
+        0.642355
+      ],
+      [
+        520,
+        614,
+        0.642355
+      ],
+      [
+        614,
+        708,
+        0.642355
+      ],
+      [
+        708,
+        829,
+        0.475604
+      ],
+      [
+        829,
+        904,
+        0.0
+      ],
+      [
+        904,
+        973,
+        0.0
+      ],
+      [
+        973,
+        1071,
+        0.0
+      ],
+      [
+        1071,
+        2646,
+        0.0
+      ],
+      [
+        2646,
+        2838,
+        0.0
+      ],
+      [
+        2838,
+        3009,
+        0.0
+      ],
+      [
+        3009,
+        3129,
+        0.0
+      ],
+      [
+        3129,
+        3272,
+        0.0
+      ],
+      [
+        3272,
+        3447,
+        0.0
+      ],
+      [
+        3447,
+        3615,
+        0.0
+      ],
+      [
+        3615,
+        3684,
+        0.0
+      ],
+      [
+        3684,
+        3753,
+        0.0
+      ],
+      [
+        3753,
+        3822,
+        0.0
+      ],
+      [
+        3822,
+        3891,
+        0.0
+      ],
+      [
+        3891,
+        3960,
+        0.0
+      ],
+      [
+        3960,
+        4029,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 8585.19
   }
 }
