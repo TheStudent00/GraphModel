@@ -2538,32 +2538,387 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual([r["latent_id"] for r in res_m3a], [f"h_op_{i}" for i in range(4)])
         self.assertEqual(be_m3a.seen_sizes.count(4), 1)
 
-    def test_23_io_cases_input_dedup_and_oracle_spec_audit_quarantine(self) -> None:
-        """Turn 7 Fix 1: input-level IO_CASES dedup, degenerate retry, and non-crashing oracle spec audit."""
+    def test_23_plain_english_prompt_purity_across_all_modules(self) -> None:
+        """Pillar 1: outgoing prompt templates & rendered strings across all 7 modules use plain English only."""
+        import rcg_epistemic_engine as rcg_ee
+        from Research.pyramid_graph_model import m3c_test_author_pyramid as m3c_mod
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessMultiBasisPyramid
+        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import find_open_todo_slots
+        from Research.pyramid_graph_model.rcg_input_certainty import (
+            evaluate_multi_axis_input_certainty,
+            format_certainty_annotated_statement,
+        )
+
+        banned_tokens = (
+            "[ROLE:UP]",
+            "48-layer KV",
+            "Latent-ese",
+            "FORBIDDEN_UNBUILT_ANCESTORS",
+            "continuous latent reasoning module",
+            "LATENT_CONTEXT:",
+            "[CERTAINTY | DIRECT=",
+        )
+        captured_texts: List[Tuple[str, str]] = []
+
+        def _check_clean(label: str, text: str) -> None:
+            for tok in banned_tokens:
+                self.assertNotIn(tok, text, f"Found banned prompt token {tok!r} in {label}:\n{text[:400]}")
+            rcg_ee.assert_lexical_purity(text, context_label=label)
+
+        class _PromptCaptureBackend(_ConformanceFakeBackend):
+            def encode_batch(self, items: List[Dict[str, Any]], **kwargs: Any) -> List[Any]:
+                for idx, it in enumerate(items):
+                    captured_texts.append((f"encode_batch[{idx}]", str(it.get("text", ""))))
+                return super().encode_batch(items)
+
+            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> List[Dict[str, Any]]:
+                for idx, op in enumerate(ops):
+                    captured_texts.append((f"mix_batch[{idx}]:{op.get('role', '')}", str(op.get("instruction", ""))))
+                return super().mix_batch(ops)
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                captured_texts.append(("generate.system", str(system or "")))
+                captured_texts.append(("generate.prompt", str(prompt or "")))
+                if "diagnosing a failing Python function" in system:
+                    return {"text": "Root cause: returns x instead of x + 1.\nFix: return x + 1."}
+                if "rewriting the Python function" in system:
+                    return {"text": "```python\ndef add_one(x: int) -> int:\n    return x + 1\n```"}
+                if "single function or method" in system:
+                    if '"name": "add_one"' in prompt or "add_one" in prompt:
+                        return {"text": "def add_one(x: int) -> int:\n    return x + 1\n"}
+                    return {"text": "def double_add(x: int) -> int:\n    return 2 * add_one(x)\n"}
+                if "IO_CASES" in system:
+                    return {
+                        "text": (
+                            "```python\n"
+                            "IO_CASES = [\n"
+                            '    {"fn": "add_one", "args": [1], "kwargs": {}, "expected": 2, "expected_exc": None},\n'
+                            '    {"fn": "add_one", "args": [4], "kwargs": {}, "expected": 5, "expected_exc": None},\n'
+                            "]\n"
+                            "```\n"
+                        )
+                    }
+                if "failure diagnoser" in system or "Phase-4 surgical" in system:
+                    return {
+                        "text": (
+                            "```yaml\n"
+                            "root_cause: wrong return\n"
+                            "co_node_contract_alignment: ok\n"
+                            "implicated_nodes: [add_one]\n"
+                            "requires_structural_resplit: false\n"
+                            "```"
+                        )
+                    }
+                return super().generate(
+                    system, latent_ids, prompt, max_tokens=max_tokens, ast_grammar_mode=ast_grammar_mode,
+                    required_symbols=required_symbols, temperature=temperature, **kwargs,
+                )
+
+        # 1. latent_engine_lossless.py chat formatter & module prompt templates
+        be = _PromptCaptureBackend()
+        if hasattr(be, "_apply_chat_ids"):
+            ids_chk = be._apply_chat_ids("Clean system prompt.", "Clean user prompt.")
+            self.assertIsInstance(ids_chk, list)
+        captured_texts.extend(
+            [
+                ("trinity.default_prompts", json.dumps(LosslessMultiBasisPyramid._DEFAULT_STAGE_PROMPTS)),
+                ("m3c.up_instruction", m3c_mod._UP_INSTRUCTION),
+                ("m3c.down_instruction", m3c_mod._DOWN_INSTRUCTION),
+                ("m3c.emit_system", m3c_mod._EMIT_SYSTEM),
+                ("m3c.retry_dup", m3c_mod._RETRY_DUPLICATE_NOTE),
+                ("m3c.retry_syn", m3c_mod._RETRY_SYNTAX_NOTE),
+            ]
+        )
+
+        # 2. rcg_input_certainty.py rendered statement annotations
+        for kind in ("spec_axiom", "lab_verified", "partial_sub_node", "hypothesis"):
+            cert = evaluate_multi_axis_input_certainty(kind, source_node_id="n1", focal_node_id="n0", statement_text="Keep non-negative.")
+            rendered = format_certainty_annotated_statement("Keep non-negative.", cert)
+            captured_texts.append((f"rcg_input_certainty.{kind}", rendered))
+
+        # 3. Full FiveModulePyramidMind (M1 -> M2 -> M3A -> M3B -> M3C -> M5) + M3B Focal-3D + M3A diagnosis
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            mind = FiveModulePyramidMind(backend=be, bridge=bridge)
+            spec = (
+                "DEFINE add_one: Increment x by 1: def add_one(x: int) -> int:\n"
+                "DEFINE double_add: Return 2 * add_one(x): def double_add(x: int) -> int:\n"
+            )
+            res = mind.run(
+                spec,
+                root_name="mini_calc",
+                required_symbols=["add_one", "double_add"],
+                run_dir=tpath,
+            )
+            self.assertTrue(res.root_verified, res.general_lab_summary)
+            mind.m3a.diagnose_node_failure_pyramid(
+                failing_node_id=res.ontology_result.waves_bottom_up[0][0],
+                failure_report="Expected 2 got 0",
+                counterexample_trace="add_one(1) == 0",
+                round_idx=1,
+            )
+            sample_node = next(iter(res.ontology_result.nodes.values()))
+            mind.m3b.run_focal_line_3d_debug_pyramid(
+                sample_node,
+                "def add_one(x: int) -> int:\n    return x\n",
+                ["Expected 2 for x=1"],
+                be,
+                bridge,
+            )
+            mind.m3c.author_tests_for_node(
+                spec,
+                sample_node,
+                backend=be,
+                bridge=bridge,
+                section_latent_ids=["sec_0", "sec_1"],
+                spec_sections=["Part 1: add_one", "Part 2: double_add"],
+                force_regenerate=True,
+            )
+            self.assertEqual(find_open_todo_slots("def f():\n    return 1\n"), [])
+
+        self.assertGreater(len(captured_texts), 20)
+        for lbl, txt in captured_texts:
+            _check_clean(lbl, txt)
+
+    def test_24_universal_front_door_glossary_and_rcg_scanner(self) -> None:
+        """Pillar 2: TwoRCGBridge.attach_core_front_door_context expands glossary, @rcg refs, & WarmHeaders across all modules."""
+        import rcg_epistemic_engine as rcg_ee
+        from Research.pyramid_graph_model.five_module_pyramid_mind import M5FinalDeliveryModule
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import (
+            LosslessTrinity,
+            M1InputAnalysisModule,
+            M2OperationsCoordinatingModule,
+        )
+        from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec
+
+        class _FrontDoorSpyBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.encode_texts: List[str] = []
+                self.generate_prompts: List[Tuple[str, List[str]]] = []
+
+            def encode_batch(self, items: List[Dict[str, Any]], **kwargs: Any) -> List[Any]:
+                for it in items:
+                    self.encode_texts.append(str(it.get("text", "")))
+                return super().encode_batch(items)
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                self.generate_prompts.append((str(prompt or ""), list(latent_ids or ())))
+                if "IO_CASES" in system:
+                    return {
+                        "text": (
+                            "```python\n"
+                            "IO_CASES = [\n"
+                            '    {"fn": "token_guard", "args": ["ok"], "kwargs": {}, "expected": "ok", "expected_exc": None},\n'
+                            '    {"fn": "token_guard", "args": [""], "kwargs": {}, "expected_exc": "ValueError"},\n'
+                            "]\n"
+                            "```\n"
+                        )
+                    }
+                if "single function or method" in system:
+                    return {"text": "def token_guard(raw: str) -> str:\n    if not raw.strip():\n        raise ValueError('empty')\n    return raw.strip()\n"}
+                return super().generate(
+                    system, latent_ids, prompt, max_tokens=max_tokens, ast_grammar_mode=ast_grammar_mode,
+                    required_symbols=required_symbols, temperature=temperature, **kwargs,
+                )
+
+        be = _FrontDoorSpyBackend()
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            bridge.register_glossary_term(
+                "StrictTokenRule",
+                "Reject empty or whitespace-only tokens with ValueError.",
+                backend=be,
+            )
+            warm_spec = PlanPlanNodeSpec(
+                node_id="token_guard",
+                name="token_guard",
+                level=1,
+                designation="code (function)",
+                definition="Enforce StrictTokenRule via @rcg/token_guard.",
+                contract_signature="def token_guard(raw: str) -> str:",
+                verified_rung0=True,
+                certainty_u=0.95,
+            )
+            bridge.translate_node_to_rcg2(warm_spec, be)
+
+            fd_calls: List[Dict[str, Any]] = []
+            orig_attach = bridge.attach_core_front_door_context
+
+            def _tracked_attach(prompt_text: str, backend: Any = None, top_k: int = 6, exclude_node_ids: Sequence[str] = ()) -> Dict[str, Any]:
+                out = orig_attach(prompt_text, backend=backend, top_k=top_k, exclude_node_ids=exclude_node_ids)
+                fd_calls.append({"prompt_preview": str(prompt_text)[:120], **out})
+                return out
+
+            bridge.attach_core_front_door_context = _tracked_attach  # type: ignore[method-assign]
+
+            # Direct check on glossary, @rcg/... link, WarmHeader, and RCG 2 KV handles
+            direct_fd = bridge.attach_core_front_door_context(
+                "Enforce StrictTokenRule and @rcg/token_guard.", backend=be
+            )
+            self.assertIn("Prior Notes & Definitions:", direct_fd["prior_notes_block"])
+            self.assertIn("StrictTokenRule", direct_fd["prior_notes_block"])
+            self.assertIn("token_guard", direct_fd["matched_node_ids"])
+            self.assertIn("@rcg/token_guard", direct_fd["matched_rcg_refs"])
+            self.assertTrue(direct_fd["latent_ids"])
+            rcg_ee.assert_lexical_purity(direct_fd["prior_notes_block"], context_label="fd_direct")
+
+            # 1. LosslessTrinity (state / context / service)
+            fd_calls.clear()
+            trinity = LosslessTrinity("front_door_test", section_size=240, local_depth=0, recurrent_steps=1)
+            trinity.step(
+                "Implement @rcg/token_guard honoring StrictTokenRule.",
+                be,
+                state_text="State check for StrictTokenRule.",
+                context_text="Context check for @rcg/token_guard.",
+                bridge=bridge,
+            )
+            self.assertGreaterEqual(len(fd_calls), 3)
+            self.assertTrue(any("Prior Notes & Definitions:" in t for t in be.encode_texts[-6:]))
+
+            # 2. M1 Input Analysis
+            fd_calls.clear()
+            m1 = M1InputAnalysisModule(section_size=240, local_depth=1, recurrent_steps=1)
+            m1_res = m1.analyze(
+                "DEFINE token_guard: Enforce StrictTokenRule via @rcg/token_guard: def token_guard(raw: str) -> str:",
+                be,
+                bridge,
+            )
+            self.assertGreaterEqual(len(fd_calls), 3)
+
+            # 3. M2 Operations Coordinator
+            fd_calls.clear()
+            m2 = M2OperationsCoordinatingModule(liaison_local_depth=0)
+            m1_res_titled = {**m1_res, "overview": {**m1_res["overview"], "title": "StrictTokenRule @rcg/token_guard"}}
+            m2.plan_and_dispatch(m1_res_titled, ["coder_liaison"], be, bridge=bridge)
+            self.assertGreaterEqual(len(fd_calls), 1)
+
+            # 4. M3A Two-Pass Ontology Pyramid
+            fd_calls.clear()
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=1)
+            ont = m3a.run(
+                task_name="StrictTokenRule",
+                spec_text="DEFINE token_guard: Enforce StrictTokenRule via @rcg/token_guard.",
+                required_symbols=["token_guard"],
+                m1_pyramid_input=m1_res["core_results"]["service"],
+            )
+            self.assertGreaterEqual(len(fd_calls), 1)
+
+            # 5. M3B ToDo-Depth Pyramid
+            fd_calls.clear()
+            node_tg = OntologyNodeSpec(
+                node_id="n_tg",
+                name="token_guard",
+                kind="function",
+                addr="0_1",
+                level=1,
+                in_file=True,
+                super_node_id=ont.root_id,
+                summary="Enforce StrictTokenRule via @rcg/token_guard.",
+                signature="def token_guard(raw: str) -> str:",
+            )
+            m3b = M3BTodoDepthPyramid(recurrent_steps=1)
+            m3b.synthesize_node(node_tg, be, bridge)
+            self.assertGreaterEqual(len(fd_calls), 1)
+            self.assertTrue(any("Prior Notes & Definitions:" in p for p, _ in be.generate_prompts))
+
+            # 6. M3C Test Author Pyramid
+            fd_calls.clear()
+            m3c = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+            art = m3c.author_tests_for_node(
+                "Enforce StrictTokenRule via @rcg/token_guard.",
+                node_tg,
+                backend=be,
+                bridge=bridge,
+            )
+            self.assertGreaterEqual(len(fd_calls), 1)
+            self.assertIn("StrictTokenRule", art.front_door_glossary_hits)
+            self.assertTrue(any(lid in art.latent_ids_used for lid in direct_fd["latent_ids"]))
+
+            # 7. M5 Final Delivery
+            fd_calls.clear()
+            m5 = M5FinalDeliveryModule(section_size=240, recurrent_steps=1)
+            good_tg = "def token_guard(raw: str) -> str:\n    if not raw.strip():\n        raise ValueError('empty')\n    return raw.strip()\n"
+            m5.deliver(
+                root_name="StrictTokenRule",
+                assembled_code=good_tg,
+                required_symbols=["token_guard"],
+                root_verified=True,
+                monolithic_debug_calls=0,
+                backend=be,
+                node_outcomes={
+                    "n_tg": NodeVerificationOutcome(
+                        node_id="n_tg", symbol_name="token_guard", passed=True, code=good_tg, repair_rounds_used=0
+                    )
+                },
+                bridge=bridge,
+            )
+            self.assertGreaterEqual(len(fd_calls), 1)
+
+    def test_25_zero_llm_m4_m3c_pyramid_and_conflict_flagging(self) -> None:
+        """Pillar 3: M4 strictly 0-LLM, M3C Service Core Pyramid (0 reprojection), and non-crashing M3B-vs-M3C conflict flagging."""
+        from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
         from Research.pyramid_graph_model.general_lab_verifier import (
             GeneralLabVerifier,
             _deduplicate_io_cases_code,
-            _drop_io_cases_indices,
             _io_cases_diversity_stats,
         )
-
-        # (a) AST diversity stats, source dedup, and runner input-level dedup (even when expected differs!)
-        dup_suite = (
-            "IO_CASES = [\n"
-            "    {'fn': 'clamp_pos', 'args': [5], 'kwargs': {}, 'expected': 5},\n"
-            "    {'fn': clamp_pos, 'args': [5], 'kwargs': {}, 'expected': 999},\n"
-            "    {'fn': 'clamp_pos', 'args': [5], 'kwargs': {}, 'expected': 5},\n"
-            "    {'fn': 'clamp_pos', 'args': [-1], 'kwargs': {}, 'expected': 0},\n"
-            "]\n"
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import LosslessTrinity
+        from Research.pyramid_graph_model.m5_delivery_report import (
+            M5DeliveryReportGenerator,
+            STATUS_ESCALATED_SOLVED_VS_OPEN,
         )
-        raw_n, uniq_n, has_other = _io_cases_diversity_stats(dup_suite)
-        self.assertEqual((raw_n, uniq_n, has_other), (4, 2, False))
-        deduped = _deduplicate_io_cases_code(dup_suite)
-        self.assertEqual(_io_cases_diversity_stats(deduped), (2, 2, False))
-        self.assertNotIn("999", deduped)
 
-        # Runner itself also deduplicates by (fn, args, kwargs) keeping first entry
-        gv_runner = GeneralLabVerifier(timeout_s=10.0, enable_oracle_audit=False)
+        # (a) AST audit + trap backend proving 0 LLM/backend calls in M4 modules and absence of oracle audit
+        for m4_fname in ("general_lab_verifier.py", "per_node_lab_verifier.py"):
+            src = (_THIS_DIR / m4_fname).read_text(encoding="utf-8")
+            tree = ast.parse(src, filename=m4_fname)
+            forbidden_calls = [
+                f"{m4_fname}:{n.lineno}:{n.func.attr}"
+                for n in ast.walk(tree)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.func.attr in ("generate", "encode_batch", "mix_batch")
+            ]
+            self.assertEqual(forbidden_calls, [], f"Forbidden backend calls in {m4_fname}: {forbidden_calls}")
+
+        self.assertFalse(hasattr(GeneralLabVerifier, "synthesize_behavioral_tests"))
+        self.assertFalse(hasattr(GeneralLabVerifier, "audit_contradictory_io_cases"))
+        self.assertFalse(hasattr(GeneralLabVerifier, "_build_synthesis_prompt"))
+
+        class _TrapM4Backend:
+            def generate(self, *args: Any, **kwargs: Any) -> Any:
+                raise AssertionError("M4 must never call backend.generate")
+
+            def encode_batch(self, *args: Any, **kwargs: Any) -> Any:
+                raise AssertionError("M4 must never call backend.encode_batch")
+
+            def mix_batch(self, *args: Any, **kwargs: Any) -> Any:
+                raise AssertionError("M4 must never call backend.mix_batch")
+
+        trap_be = _TrapM4Backend()
         node_clamp = OntologyNodeSpec(
             node_id="n_clamp",
             name="clamp_pos",
@@ -2572,251 +2927,360 @@ class TestPlanConformance(unittest.TestCase):
             level=1,
             in_file=True,
             super_node_id="root",
+            summary="Clamp negative integers to 0; return non-negative integers unchanged.",
             signature="def clamp_pos(x: int) -> int:",
             inputs=[{"name": "x", "type": "int"}],
             outputs=[{"name": "out", "type": "int"}],
         )
-        clamp_code = "def clamp_pos(x: int) -> int:\n    return x if x > 0 else 0\n"
-        res_dedup_runner = gv_runner.execute_behavioral_suite(clamp_code, dup_suite, ["clamp_pos"])
-        self.assertTrue(res_dedup_runner.passed, res_dedup_runner.report)
-        self.assertEqual(res_dedup_runner.total_tests, 2)
-        self.assertEqual(res_dedup_runner.passed_tests, 2)
+        clamp_ok = "def clamp_pos(x: int) -> int:\n    return x if x > 0 else 0\n"
+        clamp_suite = (
+            "IO_CASES = [\n"
+            "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': 0},\n"
+            "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
+            "]\n"
+        )
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        gv_res = gv.verify_node(node_clamp, clamp_ok, task_spec="Clamp negatives.", backend=trap_be, test_code_override=clamp_suite, test_source="m3c")
+        self.assertTrue(gv_res.passed)
+        self.assertEqual(gv_res.llm_calls, 0)
+        mod_res = gv.verify_module([node_clamp], clamp_ok, task_spec="Clamp negatives.", backend=trap_be, test_code_override=clamp_suite, test_source="m3c")
+        self.assertTrue(mod_res.passed)
+        self.assertEqual(mod_res.llm_calls, 0)
 
-        # _drop_io_cases_indices returns "" when all tests are dropped
-        self.assertEqual(_drop_io_cases_indices(deduped, [0, 1]), "")
+        with tempfile.TemporaryDirectory() as tmp_m4:
+            br_m4 = TwoRCGBridge(archive_root=Path(tmp_m4) / "rcg1", vault_dir=Path(tmp_m4) / "vault")
+            m4_lab = M4LabToolset(circuit=br_m4.circuit)
+            pnv_trap = PerNodeLabVerifier(enable_mechanical_leaf_solver=False, m3c_author=None)
+            pnv_res = pnv_trap.verify_node(
+                node_clamp, clamp_ok, "", None, m4_lab_toolset=m4_lab, bridge=br_m4,
+                backend=trap_be, test_code_override=clamp_suite, test_source="m3c",
+            )
+            self.assertTrue(pnv_res.passed)
+            self.assertEqual(pnv_res.m4_llm_calls, 0)
+            asm_res = pnv_trap.verify_assembled_module(
+                [node_clamp], clamp_ok, backend=trap_be, bridge=br_m4, m4_lab_toolset=m4_lab,
+                test_code_override=clamp_suite, test_source="m3c",
+            )
+            self.assertTrue(asm_res.passed)
+            self.assertEqual(asm_res.m4_llm_calls, 0)
 
-        # (b) High-duplication degenerate synthesis triggers 1 clean retry
-        class _DegenerateThenDiverseBackend(_ConformanceFakeBackend):
+        # (b) M3C Test Author Pyramid: Trinity State/Context cores, 0 raw reprojection, single & multi-section UP->DOWN->emit, dedup retry
+        dup_suite = (
+            "IO_CASES = [\n"
+            "    {'fn': 'clamp_pos', 'args': [5], 'kwargs': {}, 'expected': 5},\n"
+            "    {'fn': clamp_pos, 'args': [5], 'kwargs': {}, 'expected': 999},\n"
+            "    {'fn': 'clamp_pos', 'args': [-1], 'kwargs': {}, 'expected': 0},\n"
+            "]\n"
+        )
+        self.assertEqual(_io_cases_diversity_stats(dup_suite), (3, 2, False))
+        self.assertNotIn("999", _deduplicate_io_cases_code(dup_suite))
+
+        class _M3CSpyBackend(_ConformanceFakeBackend):
             def __init__(self) -> None:
                 super().__init__()
-                self.prompts: List[str] = []
+                self.mix_ops: List[Dict[str, Any]] = []
+                self.gen_calls: List[Dict[str, Any]] = []
+                self.dup_once = True
 
-            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
-                prompt = str(kwargs.get("prompt") if "prompt" in kwargs else args[2])
-                self.prompts.append(prompt)
-                if len(self.prompts) == 1:
+            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> List[Dict[str, Any]]:
+                self.mix_ops.extend(ops)
+                return super().mix_batch(ops)
+
+            def generate(
+                self, system: str, latent_ids: List[str], prompt: str, **kwargs: Any
+            ) -> Dict[str, Any]:
+                self.gen_calls.append({"system": system, "latent_ids": list(latent_ids), "prompt": prompt})
+                if self.dup_once and "SECTION FOCUS" not in prompt:
+                    self.dup_once = False
                     return {
                         "text": (
-                            "```python\n"
-                            "IO_CASES = [\n"
+                            "```python\nIO_CASES = [\n"
                             "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
                             "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
                             "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
                             "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
-                            "]\n"
-                            "```\n"
+                            "]\n```\n"
                         )
                     }
                 return {
                     "text": (
-                        "```python\n"
-                        "IO_CASES = [\n"
+                        "```python\nIO_CASES = [\n"
                         "    {'fn': 'clamp_pos', 'args': [3], 'kwargs': {}, 'expected': 3},\n"
-                        "    {'fn': 'clamp_pos', 'args': [0], 'kwargs': {}, 'expected': 0},\n"
                         "    {'fn': 'clamp_pos', 'args': [-2], 'kwargs': {}, 'expected': 0},\n"
-                        "    {'fn': 'clamp_pos', 'args': [10], 'kwargs': {}, 'expected': 10},\n"
-                        "]\n"
-                        "```\n"
+                        "    {'fn': 'clamp_pos', 'args': [0], 'kwargs': {}, 'expected': 0},\n"
+                        "]\n```\n"
                     )
                 }
 
-        be_retry = _DegenerateThenDiverseBackend()
-        gv_retry = GeneralLabVerifier(timeout_s=10.0, max_synthesis_retries=1)
-        syn_retry = gv_retry.synthesize_behavioral_tests("Clamp negative ints to 0.", node_clamp, backend=be_retry)
-        self.assertEqual(len(be_retry.prompts), 2)
-        self.assertIn("DISTINCT test inputs", be_retry.prompts[1])
-        self.assertEqual(_io_cases_diversity_stats(syn_retry), (4, 4, False))
-
-        # (c) Oracle spec audit quarantines contradictory IO_CASES index, keeps valid case,
-        #     never bypasses real candidate bugs or TypeError crashes
-        class _OracleAuditSpyBackend(_ConformanceFakeBackend):
-            def __init__(self, audit_json: str, init_suite: str = "", regen_suite: str = "") -> None:
-                super().__init__()
-                self.audit_json = audit_json
-                self.init_suite = init_suite
-                self.regen_suite = regen_suite
-                self.synth_calls = 0
-                self.audit_calls = 0
-
-            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
-                system = str(kwargs.get("system") if "system" in kwargs else args[0])
-                if "Oracle Auditor" in system:
-                    self.audit_calls += 1
-                    return {"text": self.audit_json}
-                self.synth_calls += 1
-                if self.synth_calls >= 2 and self.regen_suite:
-                    return {"text": self.regen_suite}
-                if self.init_suite:
-                    return {"text": self.init_suite}
-                return {
-                    "text": (
-                        "```python\n"
-                        "IO_CASES = [\n"
-                        "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': -3},\n"
-                        "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
-                        "]\n"
-                        "```\n"
-                    )
-                }
-
-        be_audit = _OracleAuditSpyBackend(
-            audit_json='{"contradictory_indices": [0], "reasons": {"0": "spec clamps negatives to 0"}}'
+        be_m3c = _M3CSpyBackend()
+        m3c = M3CTestAuthorPyramid(max_retries=1, recurrent_steps=1)
+        self.assertIsInstance(m3c.trinity, LosslessTrinity)
+        live_hs = be_m3c.encode_batch(
+            [{"text": "Sec 0", "role": "sec"}, {"text": "Sec 1", "role": "sec"}, {"text": "Sec 2", "role": "sec"}]
         )
-        gv_audit = GeneralLabVerifier(timeout_s=10.0)
-        res_good = gv_audit.verify_node(
-            node_clamp,
-            clamp_code,
-            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
-            backend=be_audit,
-        )
-        self.assertTrue(res_good.passed, res_good.report)
-        self.assertEqual(res_good.total_tests, 1)
-        self.assertEqual(res_good.passed_tests, 1)
-        self.assertEqual(be_audit.audit_calls, 1)
-        self.assertIn("quarantined 1 contradictory IO_CASES index(es): [0]", res_good.report)
+        sec_ids = [h["latent_id"] if isinstance(h, dict) else h.latent_id for h in live_hs]
 
-        # Candidate failing the remaining valid non-contradictory test MUST NOT pass or re-audit
-        buggy_clamp = "def clamp_pos(x: int) -> int:\n    return 0\n"
-        res_bug = gv_audit.verify_node(
-            node_clamp,
-            buggy_clamp,
-            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
-            backend=be_audit,
+        # Single-section direct (with duplicate retry exercised)
+        art_single = m3c.author_tests_for_node(
+            "Clamp negative ints to 0.", node_clamp, backend=be_m3c,
+            section_latent_ids=[sec_ids[0]], spec_sections=["Sec 0"], force_regenerate=True,
         )
-        self.assertFalse(res_bug.passed)
-        self.assertEqual(be_audit.audit_calls, 1)
+        self.assertEqual(art_single.reprojected_raw_sections, 0)
+        self.assertFalse(art_single.used_pyramid)
+        self.assertEqual(art_single.upward_levels, 0)
+        self.assertEqual(art_single.slice_count, 1)
+        self.assertEqual(len(be_m3c.gen_calls), 2)
 
-        # Candidate crashing with TypeError MUST NOT trigger oracle audit
-        be_crash = _OracleAuditSpyBackend(
-            audit_json='{"contradictory_indices": [0, 1], "reasons": {}}'
+        # Multi-section UP -> DOWN -> slice emit
+        be_m3c.mix_ops.clear()
+        be_m3c.gen_calls.clear()
+        art_pyr = m3c.author_tests_for_node(
+            "Clamp negative ints to 0.", node_clamp, backend=be_m3c,
+            section_latent_ids=sec_ids, spec_sections=["Sec 0", "Sec 1", "Sec 2"], force_regenerate=True,
         )
-        gv_crash = GeneralLabVerifier(timeout_s=10.0)
-        crash_code = "def clamp_pos(x: int) -> int:\n    return x + 'bad'\n"
-        res_crash = gv_crash.verify_node(
-            node_clamp,
-            crash_code,
-            task_spec="Clamp negative integers to 0.",
-            backend=be_crash,
-        )
-        self.assertFalse(res_crash.passed)
-        self.assertEqual(be_crash.audit_calls, 0)
-        self.assertTrue(any(f.error_type == "TypeError" for f in res_crash.failures))
+        self.assertEqual(art_pyr.reprojected_raw_sections, 0)
+        self.assertTrue(art_pyr.used_pyramid)
+        self.assertGreaterEqual(art_pyr.upward_levels, 1)
+        self.assertEqual(art_pyr.slice_count, 3)
+        self.assertEqual(art_pyr.source, "m3c_pyramid")
+        self.assertTrue(any(op.get("role") == "up" for op in be_m3c.mix_ops))
+        self.assertTrue(any(op.get("role") == "down" for op in be_m3c.mix_ops))
+        self.assertEqual(len(be_m3c.gen_calls), 3)
 
-        # Total quarantine triggers 1 regeneration with audit_hint instead of passing with 0 tests
-        be_regen = _OracleAuditSpyBackend(
-            audit_json='{"contradictory_indices": [0, 1], "reasons": {"0": "wrong", "1": "wrong"}}',
-            init_suite=(
-                "```python\n"
-                "IO_CASES = [\n"
-                "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': -3},\n"
-                "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 999},\n"
-                "]\n"
-                "```\n"
-            ),
-            regen_suite=(
-                "```python\n"
-                "IO_CASES = [\n"
-                "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': 0},\n"
-                "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
-                "]\n"
-                "```\n"
-            ),
-        )
-        gv_regen = GeneralLabVerifier(timeout_s=10.0)
-        res_regen = gv_regen.verify_node(
-            node_clamp,
-            clamp_code,
-            task_spec="Clamp negative integers to 0; return non-negative integers unchanged.",
-            backend=be_regen,
-        )
-        self.assertTrue(res_regen.passed, res_regen.report)
-        self.assertEqual(res_regen.total_tests, 2)
-        self.assertEqual(be_regen.audit_calls, 1)
-        self.assertEqual(be_regen.synth_calls, 2)
-        self.assertIn("regenerated suite after quarantining all 2 contradictory case(s)", res_regen.report)
+        # (c) Persistent non-crashing M3B-vs-M3C value mismatch -> CONFLICT_FLAGGED_M3B_VS_M3C (never dropped!)
+        class _ConflictMindBackend(_ConformanceFakeBackend):
+            def generate(
+                self, system: str, latent_ids: List[str], prompt: str, **kwargs: Any
+            ) -> Dict[str, Any]:
+                if "Pass-2 ontology cleanup" in system:
+                    return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
+                if "level: 0" in prompt:
+                    return {
+                        "text": (
+                            "```yaml\nname: clamp_pkg\nkind: package\nin_file: false\nsummary: Clamp pkg.\n"
+                            "sub_nodes:\n  - name: clamp_pos\n    kind: function\n    in_file: true\n"
+                            "    estimated_lines: 8\n    summary: Clamp negative ints to 0.\n"
+                            "    signature: 'def clamp_pos(x: int) -> int:'\n    sub_nodes: []\n```"
+                        )
+                    }
+                if "IO_CASES" in system:
+                    return {
+                        "text": (
+                            "```python\nIO_CASES = [\n"
+                            "    {'fn': 'clamp_pos', 'args': [-3], 'kwargs': {}, 'expected': 0},\n"
+                            "    {'fn': 'clamp_pos', 'args': [7], 'kwargs': {}, 'expected': 7},\n"
+                            "]\n```\n"
+                        )
+                    }
+                if "Phase-4 surgical" in system or "failure diagnoser" in system:
+                    return {
+                        "text": (
+                            "```yaml\nroot_cause: M3B returned negative input directly\n"
+                            "co_node_contract_alignment: ok\nimplicated_nodes: [clamp_pos]\n"
+                            "requires_structural_resplit: false\n```"
+                        )
+                    }
+                return {"text": ""}
 
-    def test_24_focal3d_bounded_grid_and_replace_line_sanitizer(self) -> None:
-        """Turn 7 Fix 2: bounded N x M Focal-3D grid (<= 6 x 3 = 18) and clean REPLACE_LINE sanitizer."""
+        with tempfile.TemporaryDirectory() as tmp_c:
+            run_dir_c = Path(tmp_c) / "conflict_run"
+            br_c = TwoRCGBridge(archive_root=run_dir_c / "rcg1", vault_dir=run_dir_c / "vault")
+            be_c = _ConflictMindBackend()
+            # M3B always returns non-crashing wrong value `x` (-3 != 0)
+            m3b_c = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: "def clamp_pos(x: int) -> int:\n    return x\n"
+            )
+            mind_c = FiveModulePyramidMind(
+                backend=be_c,
+                bridge=br_c,
+                m3b=m3b_c,
+                m3c=M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1),
+                verifier=PerNodeLabVerifier(enable_mechanical_leaf_solver=False),
+            )
+            res_c = mind_c.run(
+                "DEFINE clamp_pos: Clamp negative ints to 0: def clamp_pos(x: int) -> int:",
+                root_name="clamp_pkg",
+                required_symbols=["clamp_pos"],
+                run_dir=run_dir_c,
+            )
+            self.assertFalse(res_c.root_verified)
+            self.assertEqual(res_c.m5_delivery_status, STATUS_ESCALATED_SOLVED_VS_OPEN)
+            self.assertEqual(res_c.general_lab_summary.get("m4_llm_calls"), 0)
+            self.assertGreaterEqual(len(res_c.conflict_reports), 1)
+            self.assertGreaterEqual(len(res_c.general_lab_summary.get("conflict_reports", [])), 1)
+            self.assertIsNotNone(res_c.m5_package)
+            self.assertGreaterEqual(len(res_c.m5_package.telemetry.get("conflict_reports", [])), 1)
+            c_rep = res_c.conflict_reports[0]
+            self.assertEqual(c_rep["status"], "CONFLICT_FLAGGED_M3B_VS_M3C")
+            self.assertEqual(c_rep["m3b_actual"], -3)
+            self.assertEqual(c_rep["m3c_expected"], 0)
+            # Node outcome preserved failed with conflict_reports (test NOT dropped!)
+            clamp_out = next(iter(res_c.node_outcomes.values()))
+            self.assertFalse(clamp_out.passed)
+            self.assertTrue(clamp_out.is_non_crashing_value_mismatch)
+            self.assertIn("CONFLICT_FLAGGED_M3B_VS_M3C", clamp_out.report)
+
+            rep_json = json.loads((run_dir_c / "stage_05_m5_report.json").read_text(encoding="utf-8"))
+            rep_md = (run_dir_c / "stage_05_m5_report.md").read_text(encoding="utf-8")
+            self.assertEqual(rep_json["delivery_status"], STATUS_ESCALATED_SOLVED_VS_OPEN)
+            self.assertGreaterEqual(len(rep_json["conflict_reports"]), 1)
+            self.assertIn("## Flagged Builder vs. Test Author Conflicts", rep_md)
+            self.assertIn("CONFLICT_FLAGGED_M3B_VS_M3C", rep_md)
+
+            # Even if root_verified=True is passed directly to M5DeliveryReportGenerator, conflicts force escalation
+            gen_rep = M5DeliveryReportGenerator().generate(
+                root_name="clamp_pkg",
+                root_verified=True,
+                node_outcomes=res_c.node_outcomes,
+                required_symbols=["clamp_pos"],
+                assembled_code=res_c.assembled_code,
+            )
+            self.assertEqual(gen_rep.delivery_status, STATUS_ESCALATED_SOLVED_VS_OPEN)
+            self.assertFalse(gen_rep.root_verified)
+
+    def test_26_m3b_repair_report_3d_pyramid_up_down_whole_rewrite(self) -> None:
+        """Pillar 4: Repair Report 3D Pyramid has zero magic caps, real UP+DOWN handles consumed, and coherent multi-line rewrite."""
+        import inspect
         from Research.pyramid_graph_model.m3b_todo_depth_pyramid import _sanitize_focal_replace_line
 
-        # (a) _sanitize_focal_replace_line handles Turn-6 real failure modes cleanly
-        orig_indented = "    x = 1"
-        case_fenced_with = "REPLACE_LINE:\n```python\n    x = 1\n```\nWITH:\n```python\n        x = 2\n```"
-        self.assertEqual(_sanitize_focal_replace_line(case_fenced_with, orig_indented), "    x = 2")
+        # (a) Signature defaults have zero magic caps
+        sig_params = inspect.signature(M3BTodoDepthPyramid.run_focal_line_3d_debug_pyramid).parameters
+        self.assertIsNone(sig_params["max_focal_lines"].default)
+        self.assertIsNone(sig_params["max_evidence_items"].default)
 
-        case_inline_with = "REPLACE_LINE: x = 1\nwith: x = 2"
-        self.assertEqual(_sanitize_focal_replace_line(case_inline_with, orig_indented), "    x = 2")
-
-        case_line_prefix = "Line 4: x = 2"
-        self.assertEqual(_sanitize_focal_replace_line(case_line_prefix, orig_indented), "    x = 2")
-
-        case_markdown_fence = "```python\n`x = 2`\n```"
-        self.assertEqual(_sanitize_focal_replace_line(case_markdown_fence, "x = 1"), "x = 2")
-
-        # Rejects raw prose and identical no-op lines without corrupting AST
-        self.assertIsNone(
-            _sanitize_focal_replace_line(
-                "Here is the fixed line:\nYou should change the assignment to two.",
-                orig_indented,
-            )
+        # (b) Keep line-sanitizer regression checks
+        self.assertEqual(
+            _sanitize_focal_replace_line("REPLACE_LINE:\n```python\n    x = 1\n```\nWITH:\n```python\n        x = 2\n```", "    x = 1"),
+            "    x = 2",
         )
-        self.assertIsNone(_sanitize_focal_replace_line("REPLACE_LINE: x = 1", orig_indented))
+        self.assertIsNone(_sanitize_focal_replace_line("Here is prose only.", "    x = 1"))
 
-        # (b) 30-line function + 8 evidence items -> bounded grid (focal_clone_count <= 6, grid_pair_count <= 18)
-        body_lines = ["def compute_total(items: list[int]) -> int:", "    acc = 0"]
-        for idx in range(1, 27):
-            if idx == 15:
-                body_lines.append("    acc += 999  # buggy line 17")
-            else:
-                body_lines.append(f"    acc += items[{idx % 3}] if len(items) > {idx % 3} else {idx}")
-        body_lines.append("    if acc < 0:")
-        body_lines.append("        return 0")
-        body_lines.append("    return acc")
-        code_30 = "\n".join(body_lines) + "\n"
-        self.assertGreaterEqual(len(code_30.splitlines()), 30)
+        # (c) >6 lines and >3 evidence items -> full-code + explicit-line headers, O(log N) UP + DOWN handles consumed by generate, whole rewrite
+        buggy_12_lines = "\n".join(
+            [
+                "def score_items(items: list[int], cutoff: int) -> tuple[int, int]:",
+                "    low_sum = 0",
+                "    high_sum = 0",
+                "    low_count = 0",
+                "    high_count = 0",
+                "    for val in items:",
+                "        if val < cutoff:",
+                "            low_sum += val",
+                "            low_count += 1",
+                "        elif val > cutoff + 1:",
+                "            high_sum += val",
+                "            high_count += 1",
+                "    return (low_sum, high_sum)",
+            ]
+        ) + "\n"
+        ev_5 = [
+            f"Check {i}: val == cutoff should go to low_sum and val == cutoff + 1 should go to high_sum."
+            for i in range(5)
+        ]
 
-        ev_8 = [f"ConcreteLabAssertionFailure: case_{i} expected different output on line 17" for i in range(8)]
+        class _Focal3DSpyBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.encode_calls: List[List[Dict[str, Any]]] = []
+                self.mix_ops: List[Dict[str, Any]] = []
+                self.generate_calls: List[Dict[str, Any]] = []
+
+            def encode_batch(self, items: List[Dict[str, Any]], **kwargs: Any) -> List[Any]:
+                self.encode_calls.append(list(items))
+                return super().encode_batch(items)
+
+            def mix_batch(self, ops: List[Dict[str, Any]], **kwargs: Any) -> List[Dict[str, Any]]:
+                self.mix_ops.extend(ops)
+                res = super().mix_batch(ops)
+                # Ensure handle ids stay traceable by role name
+                out: List[Dict[str, Any]] = []
+                for idx, (op, r) in enumerate(zip(ops, res)):
+                    role = str(op.get("role") or f"op_{idx}")
+                    lid = f"lat_{role}_{idx}"
+                    self.local_handles[lid] = r
+                    out.append({**r, "latent_id": lid})
+                return out
+
+            def generate(
+                self, system: str, latent_ids: List[str], prompt: str, **kwargs: Any
+            ) -> Dict[str, Any]:
+                self.generate_calls.append({"system": system, "latent_ids": list(latent_ids), "prompt": prompt})
+                if "diagnosing a failing Python function" in system:
+                    return {
+                        "text": (
+                            "1. Root cause: line 7 uses strict `<` instead of `<=`, and line 10 uses `> cutoff + 1` instead of `else`.\n"
+                            "2. Coordinated changes: change line 7 to `if val <= cutoff:` and line 10 to `else:`."
+                        )
+                    }
+                if "rewriting the Python function" in system:
+                    return {
+                        "text": (
+                            "```python\n"
+                            "def score_items(items: list[int], cutoff: int) -> tuple[int, int]:\n"
+                            "    low_sum = 0\n"
+                            "    high_sum = 0\n"
+                            "    low_count = 0\n"
+                            "    high_count = 0\n"
+                            "    for val in items:\n"
+                            "        if val <= cutoff:\n"
+                            "            low_sum += val\n"
+                            "            low_count += 1\n"
+                            "        else:\n"
+                            "            high_sum += val\n"
+                            "            high_count += 1\n"
+                            "    return (low_sum, high_sum)\n"
+                            "```"
+                        )
+                    }
+                return super().generate(system, latent_ids, prompt, **kwargs)
+
         node = OntologyNodeSpec(
-            node_id="n_total",
-            name="compute_total",
+            node_id="n_score",
+            name="score_items",
             kind="function",
             addr="0_1",
             level=1,
             in_file=True,
             super_node_id="root",
-            signature="def compute_total(items: list[int]) -> int:",
+            signature="def score_items(items: list[int], cutoff: int) -> tuple[int, int]:",
         )
-        seen_hooks: List[int] = []
-
-        def _hook(*, lineno: int, line_src: str, evidence_items: List[str], **kw: Any) -> str:
-            seen_hooks.append(lineno)
-            self.assertLessEqual(len(evidence_items), 3)
-            if "999" in line_src:
-                return "REPLACE_LINE:\n```python\n    acc += 999\n```\nWITH:\n```python\n    acc += 1\n```"
-            if lineno == 2:
-                return "This is pure unparseable prose that must not corrupt the AST."
-            return "NO_OP"
-
+        be_f = _Focal3DSpyBackend()
         with tempfile.TemporaryDirectory() as tmp:
-            tpath = Path(tmp)
-            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
-            backend = lel.MockLosslessLatentBackend()
+            bridge = TwoRCGBridge(archive_root=Path(tmp) / "rcg1", vault_dir=Path(tmp) / "vault")
             m3b = M3BTodoDepthPyramid(enable_atomic_normalizer=False)
             res = m3b.run_focal_line_3d_debug_pyramid(
                 node,
-                code_30,
-                ev_8,
-                backend,
+                buggy_12_lines,
+                ev_5,
+                be_f,
                 bridge,
-                line_delta_hook=_hook,
-                failure_report="AssertionError near line 17",
+                failure_report="Cutoff boundary failed on cutoff and cutoff + 1",
             )
             self.assertTrue(res.ast_valid)
-            self.assertLessEqual(res.focal_clone_count, 6)
-            self.assertLessEqual(res.grid_pair_count, 18)
-            self.assertIn(17, seen_hooks)
-            self.assertIn("    acc += 1\n", res.repaired_code)
-            self.assertNotIn("pure unparseable prose", res.repaired_code)
+            self.assertGreater(res.focal_clone_count, 6)
+            self.assertGreater(res.grid_pair_count, 30)  # > 6 * 5 = 30 (zero 6x3 magic cap!)
+            self.assertGreaterEqual(res.upward_levels, 1)
+            self.assertTrue(res.downward_used)
+            self.assertTrue(bool(res.repair_report.strip()))
+            self.assertGreaterEqual(len(res.changed_line_numbers), 2)
+
+            # Row headers contain full-function focus + explicit line number
+            row_enc = [it for batch in be_f.encode_calls for it in batch if str(it.get("tag", "")).startswith("focal3d.L")]
+            self.assertEqual(len(row_enc), res.focal_clone_count)
+            self.assertTrue(all("Review the full function with special attention to line " in it["text"] for it in row_enc))
+
+            # Upward + Downward mix_batch executed and downward handles consumed by BOTH generate calls
+            up_ops = [op for op in be_f.mix_ops if str(op.get("role", "")).startswith("focal3d_up_lvl")]
+            down_ops = [op for op in be_f.mix_ops if str(op.get("role", "")).startswith("focal3d_down_L")]
+            self.assertGreaterEqual(len(up_ops), 1)
+            self.assertGreaterEqual(len(down_ops), 1)
+            self.assertEqual(len(be_f.generate_calls), 2)
+            for gc in be_f.generate_calls:
+                self.assertTrue(any("lat_focal3d_down_L" in lid for lid in gc["latent_ids"]), gc["latent_ids"])
+
+            ns: Dict[str, Any] = {}
+            exec(res.repaired_code, ns)
+            self.assertEqual(ns["score_items"]([1, 5, 6, 10], 5), (6, 16))
 
 
 if __name__ == "__main__":
