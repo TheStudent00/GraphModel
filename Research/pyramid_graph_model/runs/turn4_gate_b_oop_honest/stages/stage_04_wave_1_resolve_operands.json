@@ -6,7 +6,7 @@
     "node_id": "mini_query_dsl.evaluate_query.resolve_operands",
     "symbol_name": "resolve_operands",
     "passed": false,
-    "code": "def resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n\n    class QuerySyntaxError(ValueError):\n        pass\n\n    class QueryEvalError(ValueError):\n        pass\n\n    def tokenize_query(query: str) -> list[tuple[str, object]]:\n        pass\n\n    class _EvaluateQueryComponent:\n\n        def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n            pass\n\n    class EvaluateQueryComponent(_EvaluateQueryComponent):\n\n        def resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n            _step_1 = isinstance(record, dict)\n            _step_3 = isinstance(record, dict)\n            if not _step_3:\n                raise QueryEvalError('invalid_record')\n            resolved_tokens = []\n            i = 0\n            for token_type, token_value in tokens:\n                _step_2 = len(tokens)\n                _wcond_1 = bool(i < _step_2)\n                if not _wcond_1:\n                    break\n                token_type, token_value = tokens[i]\n                if token_type == 'IDENT':\n                    try:\n                        value = self.resolve_identifier(token_value, record)\n                    except KeyError as e:\n                        raise QueryEvalError(f'missing_field:{token_value}')\n                    resolved_tokens.append(('IDENT', value))\n                elif token_type in ('STRING', 'NUMBER', 'BOOL', 'NULL'):\n                    resolved_tokens.append((token_type, token_value))\n                    pass\n                elif token_type == 'RPAREN':\n                    pass\n                elif token_type == 'LBRACKET':\n                    pass\n                elif token_type == 'RBRACKET':\n                    pass\n                elif token_type == 'COMMA':\n                    pass\n                elif token_type == 'OP':\n                    pass\n                else:\n                    raise QuerySyntaxError('unknown_token')\n                i += 1\n            return resolved_tokens\n\n        def resolve_identifier(self, identifier: str, record: dict) -> object:\n            keys = identifier.split('.')\n            value = record\n            for key in keys:\n                if key not in value:\n                    raise KeyError(key)\n                value = value[key]\n            return value\n\ndef resolve_identifier(self, identifier: str, record: dict) -> object:\n    keys = identifier.split('.')\n    value = record\n    for key in keys:\n        _step_1 = isinstance(value, dict)\n        _cond_1 = bool(_step_1)\n        if _cond_1:\n            _cond_1 = bool(key in value)\n        if _cond_1:\n            value = value[key]\n        else:\n            raise QueryEvalError(f'missing_field:{identifier}')\n    return value\n",
+    "code": "class placeholder_list(list):\n\n    def __init__(self):\n        _step_3 = super()\n        _step_2 = _step_3.__init__()\n        _step_1 = _step_2.__init__()\n        L6: _step_1.__init__()\n\ndef resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    self.resolve_operands_validate_tokens(tokens)\n    return_placeholder = placeholder_list()\n    return self.resolve_operands_validate_tokens(tokens)\n",
     "repair_rounds_used": 3,
     "focal_3d_escalations": 2,
     "copy_inertia_strikes": 0,
@@ -15,37 +15,37 @@
     "negative_constraints": [
       {
         "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-        "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+        "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
         "certainty_u": 1.0
       },
       {
         "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-        "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+        "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
         "certainty_u": 1.0
       },
       {
         "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3",
-        "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+        "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
         "certainty_u": 1.0
       }
     ],
     "diagnoses": [
       {
         "round_idx": 1,
-        "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-        "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+        "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+        "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
         "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
       },
       {
         "round_idx": 2,
-        "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-        "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+        "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+        "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
         "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
       },
       {
         "round_idx": 3,
-        "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-        "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'evaluate_expression': 'Function responsible for evaluating the expression.'}, {'QueryEvalError': 'Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.'}]",
+        "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
+        "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
         "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3"
       }
     ],
@@ -59,7 +59,7 @@
           "mini_query_dsl.evaluate_query.resolve_operands::contract"
         ],
         "stiffness_weights": {
-          "mini_query_dsl.evaluate_query.resolve_operands::contract": 21837,
+          "mini_query_dsl.evaluate_query.resolve_operands::contract": 9121,
           "mini_query_dsl.evaluate_query.resolve_operands::fault_r3": 218370
         }
       },
@@ -67,7 +67,7 @@
         "mode": "host_continuum_fallback"
       }
     },
-    "report": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=86 pyramid_zoom=6/86 (savings=93.02%) rcg_msgs=12\nfault_targets=['resolve_operands', 'resolve_identifier', 'tokenize_query'] maxsat_retracted=['rung2_cand_c4_resolve_operands'] kv_gains_nodes=6 extracted_worked_examples=none",
+    "report": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 13)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=98 pyramid_zoom=6/98 (savings=93.88%) rcg_msgs=18\nfault_targets=['resolve_operands', 'tokenize_query'] maxsat_retracted=['rung2_cand_c4_resolve_operands'] kv_gains_nodes=5 extracted_worked_examples=none",
     "certainty_u": 0.25,
     "propose_global_updates": [
       {
@@ -81,22 +81,22 @@
         "negative_constraints": [
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           }
         ],
         "diagnoses": [
           {
             "round_idx": 1,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
           }
         ],
         "failure_witnesses": [
-          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)"
+          "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar"
         ],
-        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=78 pyramid_zoom=6/78",
+        "verdict_note": "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FE",
         "solver_proven": false,
         "winning_solver": "",
         "pool_passed": 0,
@@ -113,33 +113,33 @@
         "negative_constraints": [
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           },
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           }
         ],
         "diagnoses": [
           {
             "round_idx": 1,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
           },
           {
             "round_idx": 2,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
           }
         ],
         "failure_witnesses": [
-          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)"
+          "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar"
         ],
-        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=79 pyramid_zoom=6/7",
+        "verdict_note": "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FE",
         "solver_proven": false,
         "winning_solver": "",
         "pool_passed": 0,
@@ -156,44 +156,44 @@
         "negative_constraints": [
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           },
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           },
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
             "certainty_u": 1.0
           }
         ],
         "diagnoses": [
           {
             "round_idx": 1,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
           },
           {
             "round_idx": 2,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
           },
           {
             "round_idx": 3,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'evaluate_expression': 'Function responsible for evaluating the expression.'}, {'QueryEvalError': 'Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.'}]",
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3"
           }
         ],
         "failure_witnesses": [
-          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)"
+          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)"
         ],
-        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=85 pyramid_zoom=6/8",
+        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=98 py",
         "solver_proven": false,
         "winning_solver": "",
         "pool_passed": 0,
@@ -210,44 +210,44 @@
         "negative_constraints": [
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           },
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+            "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
             "certainty_u": 1.0
           },
           {
             "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3",
-            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+            "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
             "certainty_u": 1.0
           }
         ],
         "diagnoses": [
           {
             "round_idx": 1,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
           },
           {
             "round_idx": 2,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+            "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
           },
           {
             "round_idx": 3,
-            "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'evaluate_expression': 'Function responsible for evaluating the expression.'}, {'QueryEvalError': 'Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.'}]",
+            "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
+            "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
             "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3"
           }
         ],
         "failure_witnesses": [
-          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)"
+          "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 13)"
         ],
-        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=86 pyramid_zoom=6/8",
+        "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call insi",
         "solver_proven": false,
         "winning_solver": "",
         "pool_passed": 0,
@@ -263,7 +263,7 @@
         "symbol_name": "resolve_operands",
         "passed": false,
         "certainty_u": 0.45,
-        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+        "evidence": "ConcreteLabAssertionFailure (resolve_operands): ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
         "propose_global_updates": [
           {
             "source_module": "laboratory",
@@ -276,22 +276,22 @@
             "negative_constraints": [
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               }
             ],
             "diagnoses": [
               {
                 "round_idx": 1,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
               }
             ],
             "failure_witnesses": [
-              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)"
+              "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar"
             ],
-            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=78 pyramid_zoom=6/78",
+            "verdict_note": "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FE",
             "solver_proven": false,
             "winning_solver": "",
             "pool_passed": 0,
@@ -307,7 +307,7 @@
         "symbol_name": "resolve_operands",
         "passed": false,
         "certainty_u": 0.45,
-        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+        "evidence": "ConcreteLabAssertionFailure (resolve_operands): ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
         "propose_global_updates": [
           {
             "source_module": "laboratory",
@@ -320,33 +320,33 @@
             "negative_constraints": [
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               },
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               }
             ],
             "diagnoses": [
               {
                 "round_idx": 1,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
               },
               {
                 "round_idx": 2,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
               }
             ],
             "failure_witnesses": [
-              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)"
+              "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar"
             ],
-            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=79 pyramid_zoom=6/7",
+            "verdict_note": "ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FE",
             "solver_proven": false,
             "winning_solver": "",
             "pool_passed": 0,
@@ -362,7 +362,7 @@
         "symbol_name": "resolve_operands",
         "passed": false,
         "certainty_u": 0.45,
-        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
         "propose_global_updates": [
           {
             "source_module": "laboratory",
@@ -375,44 +375,44 @@
             "negative_constraints": [
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               },
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               },
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
                 "certainty_u": 1.0
               }
             ],
             "diagnoses": [
               {
                 "round_idx": 1,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
               },
               {
                 "round_idx": 2,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
               },
               {
                 "round_idx": 3,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'evaluate_expression': 'Function responsible for evaluating the expression.'}, {'QueryEvalError': 'Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.'}]",
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3"
               }
             ],
             "failure_witnesses": [
-              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)"
+              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)"
             ],
-            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=85 pyramid_zoom=6/8",
+            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=98 py",
             "solver_proven": false,
             "winning_solver": "",
             "pool_passed": 0,
@@ -428,7 +428,7 @@
         "symbol_name": "resolve_operands",
         "passed": false,
         "certainty_u": 0.45,
-        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)",
+        "evidence": "ConcreteLabAssertionFailure (resolve_operands): OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 13)",
         "propose_global_updates": [
           {
             "source_module": "laboratory",
@@ -441,44 +441,44 @@
             "negative_constraints": [
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               },
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+                "constraint": "LabMismatch: ConcreteLabAssertionFailure (resolve_operands): Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=17\nfault_tar",
                 "certainty_u": 1.0
               },
               {
                 "id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3",
-                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
+                "constraint": "LabMismatch: OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
                 "certainty_u": 1.0
               }
             ],
             "diagnoses": [
               {
                 "round_idx": 1,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 6)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r1"
               },
               {
                 "round_idx": 2,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError']",
+                "root_cause": "Composer resolve_operands MUST call verified sub_node resolve_operands_validate_tokens(...) instead of inlining or returning a constant!",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r2"
               },
               {
                 "round_idx": 3,
-                "root_cause": "Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 33)",
-                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'evaluate_expression': 'Function responsible for evaluating the expression.'}, {'QueryEvalError': 'Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.'}]",
+                "root_cause": "Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 10)",
+                "co_node_contract_alignment": "['parse_query', 'validate_tokens', 'evaluate_expression', 'QueryEvalError', 'resolve_operands_validate_tokens', 'normalize_operands', 'check_compatibility']",
                 "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.resolve_operands::r3"
               }
             ],
             "failure_witnesses": [
-              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)"
+              "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 13)"
             ],
-            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_identifier() call inside method `resolve_operands` (line 34)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=86 pyramid_zoom=6/8",
+            "verdict_note": "OOPSafetyGateError in resolve_operands: Unresolved self.resolve_operands_validate_tokens() call inside method `resolve_operands` (line 11); Unresolved self.resolve_operands_validate_tokens() call insi",
             "solver_proven": false,
             "winning_solver": "",
             "pool_passed": 0,
@@ -488,5 +488,5 @@
       }
     ]
   },
-  "code": "def resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n\n    class QuerySyntaxError(ValueError):\n        pass\n\n    class QueryEvalError(ValueError):\n        pass\n\n    def tokenize_query(query: str) -> list[tuple[str, object]]:\n        pass\n\n    class _EvaluateQueryComponent:\n\n        def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n            pass\n\n    class EvaluateQueryComponent(_EvaluateQueryComponent):\n\n        def resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n            _step_1 = isinstance(record, dict)\n            _step_3 = isinstance(record, dict)\n            if not _step_3:\n                raise QueryEvalError('invalid_record')\n            resolved_tokens = []\n            i = 0\n            for token_type, token_value in tokens:\n                _step_2 = len(tokens)\n                _wcond_1 = bool(i < _step_2)\n                if not _wcond_1:\n                    break\n                token_type, token_value = tokens[i]\n                if token_type == 'IDENT':\n                    try:\n                        value = self.resolve_identifier(token_value, record)\n                    except KeyError as e:\n                        raise QueryEvalError(f'missing_field:{token_value}')\n                    resolved_tokens.append(('IDENT', value))\n                elif token_type in ('STRING', 'NUMBER', 'BOOL', 'NULL'):\n                    resolved_tokens.append((token_type, token_value))\n                    pass\n                elif token_type == 'RPAREN':\n                    pass\n                elif token_type == 'LBRACKET':\n                    pass\n                elif token_type == 'RBRACKET':\n                    pass\n                elif token_type == 'COMMA':\n                    pass\n                elif token_type == 'OP':\n                    pass\n                else:\n                    raise QuerySyntaxError('unknown_token')\n                i += 1\n            return resolved_tokens\n\n        def resolve_identifier(self, identifier: str, record: dict) -> object:\n            keys = identifier.split('.')\n            value = record\n            for key in keys:\n                if key not in value:\n                    raise KeyError(key)\n                value = value[key]\n            return value\n\ndef resolve_identifier(self, identifier: str, record: dict) -> object:\n    keys = identifier.split('.')\n    value = record\n    for key in keys:\n        _step_1 = isinstance(value, dict)\n        _cond_1 = bool(_step_1)\n        if _cond_1:\n            _cond_1 = bool(key in value)\n        if _cond_1:\n            value = value[key]\n        else:\n            raise QueryEvalError(f'missing_field:{identifier}')\n    return value\n"
+  "code": "class placeholder_list(list):\n\n    def __init__(self):\n        _step_3 = super()\n        _step_2 = _step_3.__init__()\n        _step_1 = _step_2.__init__()\n        L6: _step_1.__init__()\n\ndef resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    self.resolve_operands_validate_tokens(tokens)\n    return_placeholder = placeholder_list()\n    return self.resolve_operands_validate_tokens(tokens)\n"
 }
