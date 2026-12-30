@@ -81,6 +81,7 @@ from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
 from Research.pyramid_graph_model.general_lab_verifier import (
     BehavioralVerificationResult,
     GeneralLabVerifier,
+    is_component_class_node,
     is_exception_node,
     run_oop_safety_gate,
     run_structural_contract_gate,
@@ -1184,11 +1185,15 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             )
 
         isolated_code = str(node_code or "").strip() + "\n"
-        eval_code = _hoist_future_imports(
-            f"{assembled_deps_code.rstrip()}\n\n{isolated_code}"
-            if str(assembled_deps_code or "").strip()
-            else isolated_code
-        )
+        deps_src = str(assembled_deps_code or "").strip()
+        if is_component_class_node(node) and deps_src and node_name in _extract_defined_names(deps_src):
+            eval_code = _hoist_future_imports(deps_src + "\n")
+        else:
+            eval_code = _hoist_future_imports(
+                f"{deps_src}\n\n{isolated_code}"
+                if deps_src
+                else isolated_code
+            )
         extra_known_globals = _extract_defined_names(assembled_deps_code)
         eff_forbidden_ancestors = _compute_forbidden_ancestors(
             node,
@@ -1206,6 +1211,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             test_code_override is not None
             or worked_examples
             or is_exception_node(node)
+            or is_component_class_node(node)
             or (backend is not None and str(task_spec or "").strip())
         ):
             effective_checks_fn = self.general_verifier.build_node_check_fn(

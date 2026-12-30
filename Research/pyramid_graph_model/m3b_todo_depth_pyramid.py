@@ -1544,6 +1544,34 @@ class M3BTodoDepthPyramid:
                 line_count=len(clean_exc_code.splitlines()),
             )
 
+        node_meta = getattr(node, "metadata", None) or {}
+        oop_role = str(node_meta.get("oop_role") or "").strip() if isinstance(node_meta, dict) else ""
+        if oop_role == "component_class" and self.code_generator_hook is None:
+            clean_cls_code = (
+                f'class {node.name}:\n    """{exc_doc}"""\n    pass\n'
+                if exc_doc
+                else f"class {node.name}:\n    pass\n"
+            )
+            ast.parse(clean_cls_code)
+            return M3BSynthesisResult(
+                node_id=node.node_id,
+                symbol_name=node.name,
+                code=clean_cls_code,
+                ast_valid=True,
+                open_slots_remaining=0,
+                todo_rounds_used=0,
+                amplified_sections=[],
+                damped_sections=[],
+                relevance_gains={},
+                latent_gains={},
+                downward_slot_latent_ids=[],
+                mechanical_solved_slots=[],
+                delegated_sub_nodes=[],
+                bypassed_sub_nodes=[],
+                apex_latent_id=str(getattr(node, "latent_id", "") or f"cls_{node.name}"),
+                line_count=len(clean_cls_code.splitlines()),
+            )
+
         section_0, cand_sections = self.build_candidate_context_sections(
             node,
             bridge,

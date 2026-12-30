@@ -104,6 +104,13 @@ def is_exception_node(node: Any) -> bool:
     return kind == "exception" or name.endswith(("Error", "Exception"))
 
 
+def is_component_class_node(node: Any) -> bool:
+    """Return True when `node` represents an internal OOP component class container."""
+    meta = _spec_attr(node, "metadata", None)
+    oop_role = str(meta.get("oop_role") or "").strip() if isinstance(meta, dict) else ""
+    return oop_role == "component_class"
+
+
 def is_internal_helper_node(node: Any) -> bool:
     """Return True for OOP methods or level>=2 internal helpers without public entrypoint flags."""
     kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
@@ -1303,11 +1310,107 @@ class GeneralLabVerifier:
             report=f"EXCEPTION_FAST_PASS (1/1): `{node_name}` subclasses {base_nm} and instantiates cleanly (0 LLM calls)",
         )
 
+    def _verify_component_class_fast(
+        self,
+        node_name: str,
+        candidate_code: str,
+        *,
+        deps_code: str = "",
+        forbidden_ancestors: Sequence[str] = (),
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
+    ) -> BehavioralVerificationResult:
+        """Zero-LLM AST + OOP safety gate for internal `oop_role == 'component_class'` nodes."""
+        cand_src = str(candidate_code or "").strip()
+        try:
+            cand_tree = ast.parse(cand_src)
+        except SyntaxError as exc:
+            msg = f"SyntaxError in `{node_name}`: {exc}"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="component_class_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: {msg}",
+            )
+
+        cls_defs = [
+            stmt
+            for stmt in cand_tree.body
+            if isinstance(stmt, ast.ClassDef) and stmt.name == node_name
+        ]
+        if not cls_defs:
+            msg = f"Missing class definition `{node_name}`"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="component_class_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: {msg}",
+            )
+
+        deps_src = str(deps_code or "").strip()
+        check_src = cand_src
+        if deps_src:
+            try:
+                deps_tree = ast.parse(deps_src)
+                deps_has_cls = any(
+                    isinstance(stmt, ast.ClassDef) and stmt.name == node_name
+                    for stmt in deps_tree.body
+                )
+            except SyntaxError:
+                deps_has_cls = False
+            cand_is_stub_container = (
+                len(cand_tree.body) == 1
+                and isinstance(cand_tree.body[0], ast.ClassDef)
+                and cand_tree.body[0].name == node_name
+                and all(_is_stub_stmt(st) for st in cand_tree.body[0].body)
+            )
+            if deps_has_cls and cand_is_stub_container:
+                check_src = deps_src
+            else:
+                check_src = f"{deps_src}\n\n{cand_src}"
+
+        oop_ok, oop_errs = run_oop_safety_gate(
+            check_src,
+            forbidden_ancestors=forbidden_ancestors,
+            check_duplicate_top_level=True,
+            allowed_self_methods=allowed_self_methods,
+            target_method_name=target_method_name,
+        )
+        if not oop_ok:
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="component_class_fast_gate",
+                passed_tests=0,
+                total_tests=max(1, len(oop_errs)),
+                structural_ok=False,
+                structural_errors=list(oop_errs),
+                report=(
+                    f"0/{max(1, len(oop_errs))} PASS: component class `{node_name}` "
+                    f"failed OOP safety gate: {'; '.join(oop_errs)}"
+                ),
+            )
+
+        return BehavioralVerificationResult(
+            passed=True,
+            stage_reached="component_class_fast_gate",
+            passed_tests=1,
+            total_tests=1,
+            structural_ok=True,
+            report=f"COMPONENT_CLASS_FAST_PASS (1/1): `{node_name}` passed AST and OOP safety gates (0 LLM calls)",
+        )
+
     def verify_node(
         self,
         node: Any,
         candidate_code: str,
         *,
+        deps_code: str = "",
         task_spec: str = "",
         backend: Any = None,
         co_node_specs: Sequence[Any] = (),
@@ -1323,6 +1426,16 @@ class GeneralLabVerifier:
     ) -> BehavioralVerificationResult:
         """Run Stage 1 structural+OOP gate + optional Stage 2/3 behavioral verification for a single node."""
         node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
+        if is_component_class_node(node) and test_code_override is None:
+            return self._verify_component_class_fast(
+                node_name,
+                candidate_code,
+                deps_code=deps_code,
+                forbidden_ancestors=forbidden_ancestors,
+                allowed_self_methods=allowed_self_methods,
+                target_method_name=target_method_name,
+            )
+
         struct_ok, struct_errs = run_structural_contract_gate(candidate_code, [node])
         oop_ok, oop_errs = run_oop_safety_gate(
             candidate_code,

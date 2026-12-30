@@ -1152,7 +1152,12 @@ def collapse_single_subnode_wrappers(
             if pid not in nodes or pid == root_id:
                 continue
             p_node = nodes[pid]
-            if p_node.level < 1 or p_node.kind.lower() == "package":
+            p_role = (
+                str((p_node.metadata or {}).get("oop_role") or "").strip()
+                if isinstance(p_node.metadata, dict)
+                else ""
+            )
+            if p_node.level < 1 or p_node.kind.lower() == "package" or p_role == "component_class":
                 continue
             live_subs = [cid for cid in p_node.sub_node_ids if cid in nodes]
             if len(live_subs) != 1:
@@ -1257,6 +1262,27 @@ def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str
         nid: _classify_pipeline_stage(nodes[nid], super_node=nodes.get(nodes[nid].super_node_id or ""))
         for nid in nodes
     }
+    oop_role_of: Dict[str, str] = {
+        nid: (
+            str((n.metadata or {}).get("oop_role") or "").strip()
+            if isinstance(n.metadata, dict)
+            else ""
+        )
+        for nid, n in nodes.items()
+    }
+    for nid, n in nodes.items():
+        if oop_role_of.get(nid) == "component_class":
+            cls_nm = str(n.name or "").strip()
+            meta = n.metadata if isinstance(n.metadata, dict) else {}
+            wrapper_id = str(meta.get("oop_wrapper_node_id") or "").strip()
+            for mid, mnode in nodes.items():
+                if mid == nid:
+                    continue
+                m_meta = mnode.metadata if isinstance(mnode.metadata, dict) else {}
+                if cls_nm and str(m_meta.get("oop_owner_class") or "").strip() == cls_nm:
+                    preds[nid].add(mid)
+            if wrapper_id and wrapper_id in nodes and wrapper_id != nid:
+                preds[wrapper_id].add(nid)
     producer_leaf_ids = [
         nid for nid in non_exc_leaves if stage_of[nid] in ("parse", "lookup", "compare", "transform")
     ]
@@ -1266,6 +1292,8 @@ def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str
         if stage_of[nid] == "eval" and producer_leaf_ids:
             for pid in producer_leaf_ids:
                 if pid != nid:
+                    if oop_role_of.get(nid) == "method" and oop_role_of.get(pid) == "thin_wrapper":
+                        continue
                     preds[nid].add(pid)
 
     layer: Dict[str, int] = {nid: 0 for nid in nodes}
@@ -2654,6 +2682,8 @@ class M3ATwoPassOntologyPyramid:
             if kind_l in ("class", "dataclass"):
                 if not isinstance(n.metadata, dict):
                     n.metadata = {}
+                if n.metadata.get("oop_role") == "component_class":
+                    continue
                 sig_l = str(n.signature or "").lower()
                 sum_l = str(n.summary or "").lower()
                 if kind_l == "dataclass" or "dataclass" in sig_l or "dataclass" in sum_l or bool(n.inputs) or "field" in sum_l:
@@ -2662,6 +2692,7 @@ class M3ATwoPassOntologyPyramid:
                     n.metadata.setdefault("oop_role", "shared_class")
 
         encapsulated: Dict[str, Dict[str, Any]] = {}
+        created_or_updated = False
         top_fns = [
             n
             for n in nodes.values()
@@ -2672,6 +2703,7 @@ class M3ATwoPassOntologyPyramid:
         for fn in top_fns:
             if not isinstance(fn.metadata, dict):
                 fn.metadata = {}
+            cls_node_id = f"{fn.node_id}__component_class"
             direct_helpers: List[OntologyNodeSpec] = []
             for cid in fn.sub_node_ids:
                 h = nodes.get(cid)
@@ -2682,7 +2714,17 @@ class M3ATwoPassOntologyPyramid:
                     direct_helpers.append(h)
 
             preset_cls = str(fn.metadata.get("oop_component_class") or "").strip()
-            if len(direct_helpers) < 2 and not preset_cls:
+            existing_cls_node = nodes.get(cls_node_id)
+            if not direct_helpers and preset_cls and existing_cls_node is not None:
+                for cid in existing_cls_node.sub_node_ids:
+                    h = nodes.get(cid)
+                    if h is None:
+                        continue
+                    h_kind = str(h.kind or "").strip().lower()
+                    if h_kind not in ("exception", "class", "dataclass") and h.name not in req_set:
+                        direct_helpers.append(h)
+
+            if len(direct_helpers) < 2 and not (preset_cls and direct_helpers):
                 continue
 
             if preset_cls:
@@ -2696,10 +2738,6 @@ class M3ATwoPassOntologyPyramid:
                         suffix += 1
                     cls_name = f"{base_cls}_{suffix}"
             used_class_names.add(cls_name)
-
-            fn.metadata["oop_role"] = "thin_wrapper"
-            fn.metadata["oop_component_class"] = cls_name
-            fn.metadata["oop_entry_method"] = "run"
 
             # Recursively collect direct helpers and any resplit non-exception/non-class sub_nodes
             ordered_helpers: List[OntologyNodeSpec] = []
@@ -2752,13 +2790,122 @@ class M3ATwoPassOntologyPyramid:
                 h.signature = _rewrite_signature_as_method(h.signature, m_name)
                 method_map[h.node_id] = m_name
 
+            own_method_refs: Set[str] = {
+                fn.node_id,
+                fn.name,
+                cls_node_id,
+                cls_name,
+                "self",
+                "",
+            }
+            for h in ordered_helpers:
+                h_meta = h.metadata if isinstance(h.metadata, dict) else {}
+                own_method_refs.update(
+                    {
+                        h.node_id,
+                        h.name,
+                        str(h_meta.get("oop_flat_name") or ""),
+                        str(h_meta.get("oop_method_name") or ""),
+                    }
+                )
+            own_method_refs.discard("")
+
+            cls_deps: List[str] = []
+            for h in ordered_helpers:
+                for dep in h.dependencies:
+                    dep_s = str(dep or "").strip()
+                    if dep_s and dep_s not in own_method_refs and dep_s not in cls_deps:
+                        cls_deps.append(dep_s)
+
+            direct_helper_ids = [h.node_id for h in direct_helpers]
+            cls_summary = f"Internal OOP component class encapsulating helper methods for {fn.name}."
+            cls_meta_update = {
+                "oop_role": "component_class",
+                "oop_wrapper_node_id": fn.node_id,
+                "oop_wrapper_name": fn.name,
+                "oop_entry_method": "run",
+            }
+            if existing_cls_node is None:
+                nodes[cls_node_id] = OntologyNodeSpec(
+                    node_id=cls_node_id,
+                    addr=f"{fn.addr}_cls",
+                    name=cls_name,
+                    kind="class",
+                    level=1,
+                    super_node_id=root_id,
+                    in_file=False,
+                    is_dense=False,
+                    estimated_lines=max(8, min(40, len(direct_helpers) * 6)),
+                    sig64=compute_key_sig64(f"{cls_name}:class:{fn.name}"),
+                    recurrent_steps=self.recurrent_steps,
+                    summary=cls_summary,
+                    signature=f"class {cls_name}:",
+                    inputs=list(fn.inputs),
+                    outputs=list(fn.outputs),
+                    sub_node_ids=list(direct_helper_ids),
+                    dependencies=cls_deps,
+                    status="pending",
+                    metadata=dict(cls_meta_update),
+                )
+            else:
+                existing_cls_node.name = cls_name
+                existing_cls_node.kind = "class"
+                existing_cls_node.in_file = False
+                existing_cls_node.is_dense = False
+                existing_cls_node.super_node_id = root_id
+                existing_cls_node.sub_node_ids = list(direct_helper_ids)
+                existing_cls_node.signature = f"class {cls_name}:"
+                existing_cls_node.summary = cls_summary
+                existing_cls_node.inputs = list(fn.inputs)
+                existing_cls_node.outputs = list(fn.outputs)
+                existing_cls_node.dependencies = cls_deps
+                if not isinstance(existing_cls_node.metadata, dict):
+                    existing_cls_node.metadata = {}
+                existing_cls_node.metadata.update(cls_meta_update)
+
+            direct_id_set = set(direct_helper_ids)
+            direct_ref_set: Set[str] = set(direct_id_set)
+            for h in direct_helpers:
+                h.super_node_id = cls_node_id
+                h_meta = h.metadata if isinstance(h.metadata, dict) else {}
+                direct_ref_set.add(h.name)
+                flat_nm = str(h_meta.get("oop_flat_name") or "").strip()
+                if flat_nm:
+                    direct_ref_set.add(flat_nm)
+
+            fn.sub_node_ids = [cid for cid in fn.sub_node_ids if cid not in direct_id_set]
+            fn.in_file = len(fn.sub_node_ids) == 0
+            new_fn_deps: List[str] = []
+            for dep in fn.dependencies:
+                dep_s = str(dep or "").strip()
+                if not dep_s:
+                    continue
+                mapped_dep = cls_name if dep_s in direct_ref_set else dep_s
+                if mapped_dep not in new_fn_deps:
+                    new_fn_deps.append(mapped_dep)
+            if cls_name not in new_fn_deps and cls_node_id not in new_fn_deps:
+                new_fn_deps.append(cls_name)
+            fn.dependencies = new_fn_deps
+
+            fn.metadata["oop_role"] = "thin_wrapper"
+            fn.metadata["oop_component_class"] = cls_name
+            fn.metadata["oop_component_class_node_id"] = cls_node_id
+            fn.metadata["oop_entry_method"] = "run"
+
             encapsulated[cls_name] = {
+                "class_node_id": cls_node_id,
                 "wrapper_id": fn.node_id,
                 "wrapper_name": fn.name,
                 "entry_method": "run",
                 "method_ids": [h.node_id for h in ordered_helpers],
                 "methods": method_map,
             }
+            created_or_updated = True
+
+        if created_or_updated:
+            self._relink_tree(root_id, nodes)
+            for n in nodes.values():
+                n.in_file = len(n.sub_node_ids) == 0
 
         return encapsulated
 
@@ -3062,6 +3209,30 @@ class M3ATwoPassOntologyPyramid:
                 return "CHECK_0.md"
             return f"CHECK_{node.addr}_{_slugify(node.name)}.md"
 
+        def _plan_id(node: OntologyNodeSpec) -> str:
+            slug = _slugify(node.name)
+            raw_id = str(node.node_id or "").strip()
+            if (
+                re.fullmatch(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*", raw_id)
+                and raw_id.split(".")[-1] == slug
+            ):
+                return raw_id
+            if node.level == 0 or not node.super_node_id or node.super_node_id not in nodes:
+                return slug
+            return f"{_plan_id(nodes[node.super_node_id])}.{slug}"
+
+        def _designation_for(node: OntologyNodeSpec) -> str:
+            if node.level == 0:
+                return "code (package)"
+            k = str(node.kind or "").strip().lower()
+            if k in ("class", "dataclass", "exception"):
+                return "code (class)"
+            if k == "method":
+                return "code (method)"
+            if k == "function":
+                return "code (function)"
+            return "code (module)"
+
         def _write_node(node: OntologyNodeSpec) -> None:
             if node.in_file:
                 return  # Atomic leaves live inside their super_node's CORE frontmatter only
@@ -3071,6 +3242,8 @@ class M3ATwoPassOntologyPyramid:
             check_name = _check_filename(node)
             core_path = folder / core_name
             check_path = folder / check_name
+            plan_id = _plan_id(node)
+            designation = _designation_for(node)
             rel_within_repo = (
                 core_path.resolve().relative_to(git_root).as_posix()
                 if git_root is not None
@@ -3080,12 +3253,12 @@ class M3ATwoPassOntologyPyramid:
             # Build frontmatter
             fm_lines = [
                 "---",
-                f"id: {node.node_id}",
+                f"id: {plan_id}",
                 f"level: {node.level}",
                 "status: draft",
                 "settled_by: m3a-two-pass-ontology",
                 "supersedes: null",
-                f"designation: {'code (package)' if node.level == 0 else 'code (module)'}",
+                f"designation: {designation}",
                 "node:",
                 f"    name: {_slugify(node.name)}",
                 f"    path: {rel_within_repo}",
@@ -3116,15 +3289,16 @@ class M3ATwoPassOntologyPyramid:
                     cnode = nodes[cid]
                     cslug = _slugify(cnode.name)
                     if cnode.in_file:
+                        c_desig = _designation_for(cnode)
                         fm_lines.extend(
                             [
                                 f"    - name: {cslug}",
-                                "      designation: code (module)",
+                                f"      designation: {c_desig}",
                                 "      in_file: true",
                             ]
                         )
                         sub_md_lines.append(
-                            f"- {cslug} *(in_file: true)* — {sanitize_planplan_text(cnode.summary)} (`{cnode.node_id}`)"
+                            f"- {cslug} *(in_file: true)* — {sanitize_planplan_text(cnode.summary)} (`{_plan_id(cnode)}`)"
                         )
                     else:
                         sub_rel = f"node_{cnode.addr}_{cslug}/CORE_{cnode.addr}_{cslug}.md"
@@ -3135,7 +3309,7 @@ class M3ATwoPassOntologyPyramid:
                             ]
                         )
                         sub_md_lines.append(
-                            f"- [{cslug}]({sub_rel}) — {sanitize_planplan_text(cnode.summary)} (`{cnode.node_id}`)"
+                            f"- [{cslug}]({sub_rel}) — {sanitize_planplan_text(cnode.summary)} (`{_plan_id(cnode)}`)"
                         )
             else:
                 fm_lines.append("sub_nodes: []")
@@ -3157,10 +3331,10 @@ class M3ATwoPassOntologyPyramid:
                     "",
                     "## metadata",
                     "",
-                    f"- **id:** {node.node_id}",
+                    f"- **id:** {plan_id}",
                     f"- **level:** {node.level}",
                     "- **status:** draft",
-                    f"- **designation:** {'code (package)' if node.level == 0 else 'code (module)'}",
+                    f"- **designation:** {designation}",
                     "- **settled_by:** m3a-two-pass-ontology",
                     "- **supersedes:** null",
                     "",
@@ -3174,7 +3348,7 @@ class M3ATwoPassOntologyPyramid:
                     "",
                     "## scope",
                     "",
-                    f"Node `{node.node_id}` ({node.kind}): {sanitize_planplan_text(node.summary)}.",
+                    f"Node `{plan_id}` ({node.kind}): {sanitize_planplan_text(node.summary)}.",
                     "",
                 ]
             )
@@ -3186,12 +3360,12 @@ class M3ATwoPassOntologyPyramid:
                 "\n".join(
                     [
                         "---",
-                        f"id: {node.node_id}.check",
+                        f"id: {plan_id}.check",
                         "---",
                         "",
-                        f"# CHECK — {node.node_id}",
+                        f"# CHECK — {plan_id}",
                         "",
-                        f"1. Confirm `{node.node_id}` settled structure, `sub_nodes`, and `co-node` contracts match specification.",
+                        f"1. Confirm `{plan_id}` settled structure, `sub_nodes`, and `co-node` contracts match specification.",
                         "",
                     ]
                 )
@@ -3202,7 +3376,7 @@ class M3ATwoPassOntologyPyramid:
             prog_path = folder / "PROGRESS.md"
             prog_path.write_text(
                 sanitize_planplan_text(
-                    f"# PROGRESS — {node.node_id}\n\n- Settled in M3A Two-Pass Ontology Pyramid (`draft`).\n"
+                    f"# PROGRESS — {plan_id}\n\n- Settled in M3A Two-Pass Ontology Pyramid (`draft`).\n"
                 ),
                 encoding="utf-8",
             )
@@ -3210,7 +3384,7 @@ class M3ATwoPassOntologyPyramid:
             dash_path = folder / "DASHBOARD.md"
             dash_path.write_text(
                 sanitize_planplan_text(
-                    f"# DASHBOARD — {node.node_id}\n\n- Status: `draft`\n- Sub-nodes: {len(node.sub_node_ids)}\n"
+                    f"# DASHBOARD — {plan_id}\n\n- Status: `draft`\n- Sub-nodes: {len(node.sub_node_ids)}\n"
                 ),
                 encoding="utf-8",
             )

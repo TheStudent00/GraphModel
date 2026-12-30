@@ -330,6 +330,11 @@ def _assemble_bottom_up_code(
                 class_order.append(owner_cls)
                 methods_by_class[owner_cls] = []
             methods_by_class[owner_cls].append((nid, spec, body_src))
+        elif oop_role == "component_class":
+            cls_name = str(getattr(spec, "name", "") or "").strip()
+            if cls_name and cls_name not in methods_by_class:
+                class_order.append(cls_name)
+                methods_by_class[cls_name] = []
         elif kind_l in ("exception", "dataclass", "class") or oop_role in ("shared_dataclass", "shared_class"):
             exc_dc_items.append(body_src)
         else:
@@ -1493,8 +1498,21 @@ class FiveModulePyramidMind:
                 verified_code_by_id,
                 nodes_by_id=live_ontology_nodes,
             )
+            sub_id_candidates: List[str] = list(target_n.sub_node_ids)
+            t_meta = getattr(target_n, "metadata", None) or {}
+            if isinstance(t_meta, dict) and str(t_meta.get("oop_role") or "").strip() == "thin_wrapper":
+                comp_nid = str(t_meta.get("oop_component_class_node_id") or "").strip()
+                comp_node = (
+                    (live_ontology_nodes.get(comp_nid) or ont_res.nodes.get(comp_nid))
+                    if comp_nid
+                    else None
+                )
+                if comp_node is not None:
+                    for m_cid in comp_node.sub_node_ids:
+                        if m_cid not in sub_id_candidates:
+                            sub_id_candidates.append(m_cid)
             direct_subs: List[OntologyNodeSpec] = []
-            for cid in target_n.sub_node_ids:
+            for cid in sub_id_candidates:
                 cnode = live_ontology_nodes.get(cid) or ont_res.nodes.get(cid)
                 if cnode is not None:
                     if cid in verified_code_by_id:
