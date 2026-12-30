@@ -1,0 +1,204 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+  "symbol_name": "tokenize_ident",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+    "symbol_name": "tokenize_ident",
+    "passed": true,
+    "code": "def tokenize_ident(self, token: str) -> tuple[str, object]:\n    if '.' in token:\n        return ('IDENT', token)\n    else:\n        _step_8 = token.lower()\n        if _step_8 == 'true':\n            return ('BOOL', True)\n        else:\n            _step_7 = token.lower()\n            if _step_7 == 'false':\n                return ('BOOL', False)\n            else:\n                _step_5 = token.lower()\n                _cond_1 = bool(_step_5 == 'null')\n                if not _cond_1:\n                    _step_6 = token.lower()\n                    _cond_1 = bool(_step_6 == 'none')\n                if _cond_1:\n                    return ('NULL', None)\n                else:\n                    _step_4 = token.upper()\n                    if _step_4 == 'AND':\n                        return ('AND', 'AND')\n                    else:\n                        _step_3 = token.upper()\n                        if _step_3 == 'OR':\n                            return ('OR', 'OR')\n                        else:\n                            _step_2 = token.upper()\n                            if _step_2 == 'NOT':\n                                return ('NOT', 'NOT')\n                            else:\n                                _step_1 = token.upper()\n                                if _step_1 == 'IN':\n                                    return ('OP', 'IN')\n                                else:\n                                    return ('IDENT', token)\n",
+    "repair_rounds_used": 1,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1",
+        "constraint": "LabMismatch: NameError: unbound identifier(s) re in tokenize_ident",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.",
+        "co_node_contract_alignment": "The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query_helper.tokenize_ident::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query_helper.tokenize_ident::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_ident` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=True rcg_headers=82 pyramid_zoom=7/82 (savings=91.46%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "is_non_crashing_value_mismatch": false,
+    "conflict_reports": [],
+    "m4_llm_calls": 0,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) re in tokenize_ident",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.",
+            "co_node_contract_alignment": "The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "NameError: unbound identifier(s) re in tokenize_ident"
+        ],
+        "verdict_note": "NameError: unbound identifier(s) re in tokenize_ident\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=81 pyramid_zoom=6/81 (savings=92.59%) rcg_msgs=7\nfault_targets=['tokenize_ident', 'tokeniz",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1",
+            "constraint": "LabMismatch: NameError: unbound identifier(s) re in tokenize_ident",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.",
+            "co_node_contract_alignment": "The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1"
+          }
+        ],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 1 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (tokenize_ident): NameError: unbound identifier(s) re in tokenize_ident",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+            "symbol_name": "tokenize_ident",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) re in tokenize_ident",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.",
+                "co_node_contract_alignment": "The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "NameError: unbound identifier(s) re in tokenize_ident"
+            ],
+            "verdict_note": "NameError: unbound identifier(s) re in tokenize_ident\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=81 pyramid_zoom=6/81 (savings=92.59%) rcg_msgs=7\nfault_targets=['tokenize_ident', 'tokeniz",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_ident` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=True rcg_headers=82 pyramid_zoom=7/82 (savings=91.46%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+            "symbol_name": "tokenize_ident",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1",
+                "constraint": "LabMismatch: NameError: unbound identifier(s) re in tokenize_ident",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.",
+                "co_node_contract_alignment": "The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query_helper.tokenize_ident::r1"
+              }
+            ],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 1 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def tokenize_ident(self, token: str) -> tuple[str, object]:\n    if '.' in token:\n        return ('IDENT', token)\n    else:\n        _step_8 = token.lower()\n        if _step_8 == 'true':\n            return ('BOOL', True)\n        else:\n            _step_7 = token.lower()\n            if _step_7 == 'false':\n                return ('BOOL', False)\n            else:\n                _step_5 = token.lower()\n                _cond_1 = bool(_step_5 == 'null')\n                if not _cond_1:\n                    _step_6 = token.lower()\n                    _cond_1 = bool(_step_6 == 'none')\n                if _cond_1:\n                    return ('NULL', None)\n                else:\n                    _step_4 = token.upper()\n                    if _step_4 == 'AND':\n                        return ('AND', 'AND')\n                    else:\n                        _step_3 = token.upper()\n                        if _step_3 == 'OR':\n                            return ('OR', 'OR')\n                        else:\n                            _step_2 = token.upper()\n                            if _step_2 == 'NOT':\n                                return ('NOT', 'NOT')\n                            else:\n                                _step_1 = token.upper()\n                                if _step_1 == 'IN':\n                                    return ('OP', 'IN')\n                                else:\n                                    return ('IDENT', token)\n"
+}
