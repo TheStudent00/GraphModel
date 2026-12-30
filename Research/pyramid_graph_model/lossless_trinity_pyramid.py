@@ -635,9 +635,59 @@ class LosslessTrinity:
 _HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*$")
 _NUMBERED_SEC_RE = re.compile(r"^\s*(\d+(?:\.\d+)*)[.)]\s+(.+?)\s*$")
 _SYMBOL_DEF_RE = re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\([^)]*\))?")
+_DEFINE_LINE_RE = re.compile(r"^\s*DEFINE\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$")
+_REQUIRED_SYMS_RE = re.compile(r"^\s*REQUIRED_SYMBOLS\s*:\s*(.+)$")
 _RULE_LINE_RE = re.compile(r"^\s*(?:[-*]\s*)?(Rule|Contract|Invariant|Requirement)\s*:\s*(.+)$", re.IGNORECASE)
 _GLOSSARY_COLON_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*([A-Za-z_][A-Za-z0-9_ .-]{1,40})\*\*|`([A-Za-z_][A-Za-z0-9_.-]{1,40})`|([A-Za-z_][A-Za-z0-9_]{2,40}))\s*(?::|-|=)\s+(.+)$")
-_ENTRYPOINT_RE = re.compile(r"(?:[A-Za-z0-9_./-]+\.py|@rcg(?:/[A-Za-z0-9_.-]+)+|\bdef\s+[A-Za-z_][A-Za-z0-9_]*|\bclass\s+[A-Za-z_][A-Za-z0-9_]*)")
+_ENTRYPOINT_RE = re.compile(r"(?:[A-Za-z0-9_./-]+\.py|@rcg(?:/[A-Za-z0-9_.-]+)+)")
+_OBJECTIVE_SKIP_RE = re.compile(r"^\s*(?:DEFINE\s+[A-Za-z_]|REQUIRED_SYMBOLS\s*:|===|(?:async\s+)?(?:def|class)\s+|[-*]\s+|\d+[.)]\s+)")
+_SPEC_GROUNDING_DECL_RE = re.compile(
+    r"(?:\bDEFINE\s+[A-Za-z_][A-Za-z0-9_]*\s*:|\bREQUIRED_SYMBOLS\s*:|(?:async\s+)?\b(?:def|class)\s+[A-Za-z_][A-Za-z0-9_]*\s*[:(]|->\s*[A-Za-z_\[])"
+)
+_SPEC_GROUNDING_RULE_RE = re.compile(
+    r"(?:\braise\s+[A-Za-z_][A-Za-z0-9_]*|\b(?:Rule|Contract|Invariant|Requirement)\s*:|\b(?:must|shall|never|always|invariant|otherwise)\b|`[^`]+`|(?:==|!=|<=|>=))",
+    re.IGNORECASE,
+)
+
+
+def _has_spec_grounding(text: str) -> bool:
+    """Return True when text contains explicit declarations, signatures, types, or normative spec rules."""
+    src = str(text or "")
+    return bool(_SPEC_GROUNDING_DECL_RE.search(src) or _SPEC_GROUNDING_RULE_RE.search(src))
+
+
+def _truncate_title(raw: str, max_len: int = 80) -> str:
+    """Normalize whitespace and bound title length cleanly at a word boundary."""
+    clean = re.sub(r"\s+", " ", str(raw or "").lstrip("#").strip()).rstrip(":").strip()
+    if not clean:
+        return "Untitled Task Specification"
+    if len(clean) <= max_len:
+        return clean
+    clipped = clean[: max_len - 3].rsplit(" ", 1)[0].rstrip(",;:")
+    if not clipped:
+        clipped = clean[: max_len - 3]
+    return f"{clipped}..."
+
+
+def _extract_entrypoints(task_spec: str) -> List[str]:
+    """Extract entrypoint symbols from REQUIRED_SYMBOLS, DEFINE, def/class, and file/@rcg refs."""
+    entrypoints: List[str] = []
+    for raw_line in (task_spec or "").splitlines():
+        req_m = _REQUIRED_SYMS_RE.match(raw_line)
+        if req_m:
+            for tok in re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", req_m.group(1)):
+                entrypoints.append(tok)
+        def_m = _DEFINE_LINE_RE.match(raw_line)
+        if def_m:
+            entrypoints.append(def_m.group(1))
+        sym_m = _SYMBOL_DEF_RE.match(raw_line)
+        if sym_m:
+            entrypoints.append(sym_m.group(2))
+    for inline_m in re.finditer(r"(?:^|\b)(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)\s*[:(]", task_spec or ""):
+        entrypoints.append(inline_m.group(1))
+    for path_ref in _ENTRYPOINT_RE.findall(task_spec or ""):
+        entrypoints.append(path_ref)
+    return list(dict.fromkeys(entrypoints))
 
 
 def _slugify_concept(label: str, fallback: str = "concept") -> str:
@@ -679,7 +729,7 @@ class M1InputAnalysisModule:
         """Deterministically extract overview, named concepts, and glossary pairs with zero truncation."""
         lines = (task_spec or "").splitlines()
         non_empty = [ln.strip() for ln in lines if ln.strip()]
-        title = non_empty[0].lstrip("#").strip() if non_empty else "Untitled Task Specification"
+        entrypoints = _extract_entrypoints(task_spec or "")
 
         requirements: List[str] = []
         concepts: List[Dict[str, Any]] = []
@@ -697,6 +747,19 @@ class M1InputAnalysisModule:
             used_slugs.add(cand)
             return cand
 
+        def _finalize_heading(heading_rec: Optional[Dict[str, Any]]) -> None:
+            if heading_rec is None:
+                return
+            lbl_low = str(heading_rec.get("title") or "").lower()
+            grounded = (
+                "rule" in lbl_low
+                or "contract" in lbl_low
+                or _has_spec_grounding(str(heading_rec.get("definition") or ""))
+            )
+            heading_rec["source_kind"] = "spec_axiom" if grounded else "partial_sub_node"
+            heading_rec["is_spec_locked"] = grounded
+            concepts.append(heading_rec)
+
         current_heading: Optional[Dict[str, Any]] = None
         for raw_line in lines:
             stripped = raw_line.strip()
@@ -706,11 +769,11 @@ class M1InputAnalysisModule:
             h_match = _HEADING_RE.match(raw_line)
             n_match = _NUMBERED_SEC_RE.match(raw_line) if not h_match else None
             s_match = _SYMBOL_DEF_RE.match(raw_line)
+            d_match = _DEFINE_LINE_RE.match(raw_line)
             r_match = _RULE_LINE_RE.match(raw_line)
 
             if h_match or n_match:
-                if current_heading is not None:
-                    concepts.append(current_heading)
+                _finalize_heading(current_heading)
                 heading_label = (h_match.group(2) if h_match else n_match.group(2)).strip()
                 slug = _unique_slug(heading_label)
                 current_heading = {
@@ -728,6 +791,27 @@ class M1InputAnalysisModule:
 
             if current_heading is not None:
                 current_heading["definition"] = f"{current_heading['definition']}\n{stripped}"
+
+            if d_match:
+                sym_name, sym_body = d_match.group(1), d_match.group(2).strip()
+                slug = _unique_slug(sym_name)
+                body_low = sym_body.lower()
+                desig = "code (class)" if any(k in body_low for k in ("exception", "subclass", "class ")) else "code (function)"
+                sig_m = re.search(rf"({re.escape(sym_name)}\([^)]*\)(?:\s*->\s*[^.\n`]+)?)", sym_body)
+                concepts.append({
+                    "node_id": f"@rcg/input_analysis/concept/{slug}",
+                    "slug": slug,
+                    "name": slug,
+                    "title": sym_name,
+                    "designation": desig,
+                    "definition": stripped,
+                    "contract_signature": sig_m.group(1).strip() if sig_m else stripped,
+                    "source_kind": "spec_axiom",
+                    "is_spec_locked": True,
+                })
+                if sym_name.lower() not in seen_terms:
+                    seen_terms.add(sym_name.lower())
+                    glossary_pairs.append((sym_name, sym_body))
 
             if s_match:
                 kind_kw, sym_name, sym_sig = s_match.group(1), s_match.group(2), (s_match.group(3) or "")
@@ -774,11 +858,24 @@ class M1InputAnalysisModule:
                     seen_terms.add(term.lower())
                     glossary_pairs.append((term, defn))
 
-        if current_heading is not None:
-            concepts.append(current_heading)
+        _finalize_heading(current_heading)
+
+        heading_line = next((ln for ln in non_empty if _HEADING_RE.match(ln)), "")
+        objective_line = next((ln for ln in non_empty if not _OBJECTIVE_SKIP_RE.match(ln)), "")
+        if heading_line:
+            title = _truncate_title(heading_line, 80)
+        elif objective_line:
+            title = _truncate_title(objective_line, 80)
+        elif entrypoints:
+            title = _truncate_title(f"Specification defining {', '.join(entrypoints)}", 80)
+        elif non_empty:
+            title = _truncate_title(non_empty[0], 80)
+        else:
+            title = "Untitled Task Specification"
 
         if not concepts:
             slug = _unique_slug("primary_task_contract")
+            fallback_grounded = bool(requirements) or bool(entrypoints) or _has_spec_grounding(task_spec or "")
             concepts.append({
                 "node_id": f"@rcg/input_analysis/concept/{slug}",
                 "slug": slug,
@@ -787,11 +884,10 @@ class M1InputAnalysisModule:
                 "designation": "grouping",
                 "definition": task_spec,
                 "contract_signature": "",
-                "source_kind": "spec_axiom" if requirements else "partial_sub_node",
-                "is_spec_locked": bool(requirements),
+                "source_kind": "spec_axiom" if fallback_grounded else "partial_sub_node",
+                "is_spec_locked": fallback_grounded,
             })
 
-        entrypoints = list(dict.fromkeys(_ENTRYPOINT_RE.findall(task_spec or "")))
         overview = {
             "title": title,
             "summary": task_spec,
@@ -845,12 +941,13 @@ class M1InputAnalysisModule:
             prior_latent_ids=scan["latent_ids"],
         )
 
+        spec_grounded = bool(overview["requirements"]) or bool(overview["entrypoints"]) or _has_spec_grounding(task_spec)
         overview_cert = evaluate_multi_axis_input_certainty(
-            "spec_axiom" if overview["requirements"] else "partial_sub_node",
+            "spec_axiom" if spec_grounded else "partial_sub_node",
             source_node_id="@rcg/input_analysis/overview",
             focal_node_id="@rcg/input_analysis/overview",
             circuit=bridge.circuit,
-            is_spec_locked=bool(overview["requirements"]),
+            is_spec_locked=spec_grounded,
             statement_text=task_spec,
             current_commit_sha=bridge.current_commit_sha,
         )
@@ -890,11 +987,13 @@ class M1InputAnalysisModule:
         section_specs: List[PlanPlanNodeSpec] = []
         for i, sec in enumerate(svc_res.sections):
             sid = section_ids[i]
+            sec_grounded = _has_spec_grounding(sec)
             s_cert = evaluate_multi_axis_input_certainty(
-                "partial_sub_node",
+                "spec_axiom" if sec_grounded else "partial_sub_node",
                 source_node_id=sid,
                 focal_node_id="@rcg/input_analysis/overview",
                 circuit=bridge.circuit,
+                is_spec_locked=sec_grounded,
                 statement_text=sec,
                 current_commit_sha=bridge.current_commit_sha,
             )

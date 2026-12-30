@@ -25,6 +25,7 @@ import inspect
 import json
 import math
 import re
+import shutil
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -742,25 +743,66 @@ def _normalize_m1_view(
     )
 
 
+_INLINE_IO_FIELD_RE = re.compile(r",\s*(type|description)\s*:\s*", re.IGNORECASE)
+
+
+def _parse_inline_io_spec(raw_text: str) -> Dict[str, Any]:
+    """Parse `'name, type: T, description: D'` or `'name: T'` into a normalized I/O dict."""
+    text = str(raw_text or "").strip()
+    matches = list(_INLINE_IO_FIELD_RE.finditer(text))
+    if not matches:
+        if ":" in text:
+            nm, _, tp = text.partition(":")
+            return {"name": nm.strip(), "type": tp.strip() or "Any"}
+        return {"name": text, "type": "Any"}
+
+    name_part = text[: matches[0].start()].strip()
+    typ = "Any"
+    desc = ""
+    if ":" in name_part:
+        nm_only, _, tp_only = name_part.partition(":")
+        name_part = nm_only.strip()
+        if tp_only.strip():
+            typ = tp_only.strip()
+    for idx, m in enumerate(matches):
+        key = m.group(1).lower()
+        val_start = m.end()
+        val_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        val = text[val_start:val_end].strip()
+        if key == "type" and val:
+            typ = val
+        elif key == "description" and val:
+            desc = val
+    rec: Dict[str, Any] = {"name": name_part or "arg", "type": typ or "Any"}
+    if desc:
+        rec["description"] = desc
+    return rec
+
+
 def _norm_io_list(raw: Any) -> List[Dict[str, Any]]:
     if not isinstance(raw, list):
         return []
     out: List[Dict[str, Any]] = []
     for idx, item in enumerate(raw):
         if isinstance(item, dict):
-            name = str(item.get("name") or f"arg_{idx}")
-            typ = str(item.get("type") or "Any")
+            raw_name = str(item.get("name") or f"arg_{idx}")
+            parsed = _parse_inline_io_spec(raw_name) if _INLINE_IO_FIELD_RE.search(raw_name) else None
+            name = parsed["name"] if parsed is not None else raw_name
+            raw_typ = str(item.get("type") or "").strip()
+            if parsed is not None and (not raw_typ or raw_typ == "Any"):
+                typ = str(parsed.get("type") or "Any")
+            else:
+                typ = raw_typ or (str(parsed.get("type")) if parsed is not None else "Any")
             rec: Dict[str, Any] = {"name": name, "type": typ}
-            desc = str(item.get("description") or "").strip()
+            desc = str(item.get("description") or (parsed.get("description") if parsed is not None else "") or "").strip()
             if desc:
                 rec["description"] = desc
             out.append(rec)
         elif isinstance(item, str):
-            if ":" in item:
-                nm, _, tp = item.partition(":")
-                out.append({"name": nm.strip(), "type": tp.strip() or "Any"})
-            else:
-                out.append({"name": item.strip(), "type": "Any"})
+            parsed = _parse_inline_io_spec(item)
+            if not parsed["name"]:
+                parsed["name"] = f"arg_{idx}"
+            out.append(parsed)
     return out
 
 
@@ -2441,6 +2483,14 @@ class M3ATwoPassOntologyPyramid:
     ) -> Dict[str, Dict[str, Any]]:
         alignments: Dict[str, Dict[str, Any]] = {}
 
+        def _declared_sig_input_types(node: OntologyNodeSpec) -> Dict[str, str]:
+            sig_ins, _ = _extract_signature_io_fallback(node.signature)
+            return {
+                str(inp.get("name") or ""): _canonical_type(str(inp.get("type") or "Any"))
+                for inp in sig_ins
+                if str(inp.get("name") or "")
+            }
+
         # Apply explicit Pass-2 YAML contract overrides if provided
         if isinstance(explicit_contracts, list):
             for item in explicit_contracts:
@@ -2459,7 +2509,10 @@ class M3ATwoPassOntologyPyramid:
                 else:
                     p_node.outputs.append({"name": "result", "type": ctype})
                 if c_node.inputs:
-                    c_node.inputs[0]["type"] = ctype
+                    c_sig_types = _declared_sig_input_types(c_node)
+                    first_sig_type = c_sig_types.get(str(c_node.inputs[0].get("name") or ""), "Any")
+                    if first_sig_type == "Any" or _types_compatible(ctype, first_sig_type):
+                        c_node.inputs[0]["type"] = ctype
                 else:
                     c_node.inputs.append({"name": "value", "type": ctype})
                 if pid not in c_node.dependencies and p_node.name not in c_node.dependencies:
@@ -2467,6 +2520,7 @@ class M3ATwoPassOntologyPyramid:
 
         # Reconcile producer -> consumer dependencies across all branches
         for cid, c_node in nodes.items():
+            c_sig_types = _declared_sig_input_types(c_node)
             for dep_ref in list(c_node.dependencies):
                 pid = self._resolve_node_id(nodes, dep_ref)
                 if not pid or pid == cid:
@@ -2494,12 +2548,19 @@ class M3ATwoPassOntologyPyramid:
 
                 p_type = _canonical_type(p_out["type"])
                 c_type = _canonical_type(matched_in["type"])
-                canonical_type = p_type if p_type != "Any" else c_type
-                if not _types_compatible(p_type, c_type):
-                    # Lock producer's rich concrete type if consumer had weaker/mismatched type
-                    canonical_type = p_type if (p_type != "Any" and ("Tuple" in p_type or len(p_type) >= len(c_type))) else c_type
-                p_out["type"] = canonical_type
-                matched_in["type"] = canonical_type
+                sig_t = c_sig_types.get(str(matched_in.get("name") or ""), "Any")
+                if sig_t != "Any" and not _types_compatible(p_type, sig_t):
+                    # Preserve consumer's explicit concrete signature annotation (e.g., query: str)
+                    matched_in["type"] = sig_t
+                    canonical_type = p_type if p_type != "Any" else sig_t
+                    p_out["type"] = canonical_type
+                else:
+                    canonical_type = p_type if p_type != "Any" else c_type
+                    if not _types_compatible(p_type, c_type):
+                        # Lock producer's rich concrete type if consumer had weaker/mismatched type
+                        canonical_type = p_type if (p_type != "Any" and ("Tuple" in p_type or len(p_type) >= len(c_type))) else c_type
+                    p_out["type"] = canonical_type
+                    matched_in["type"] = canonical_type
 
                 contract_key = f"{p_node.name}->{c_node.name}"
                 contract_rec = {
@@ -2631,6 +2692,9 @@ class M3ATwoPassOntologyPyramid:
     ) -> Tuple[List[str], List[str]]:
         """Emit a strict PlanPlan tree (CORE_*.md, CHECK_*.md, PROGRESS.md) on disk."""
         plan_dir.mkdir(parents=True, exist_ok=True)
+        for stale_sub in list(plan_dir.iterdir()):
+            if stale_sub.is_dir() and stale_sub.name.startswith("node_"):
+                shutil.rmtree(stale_sub)
         resolved_plan = plan_dir.resolve()
         git_root: Optional[Path] = None
         for cand in [resolved_plan, *resolved_plan.parents]:
