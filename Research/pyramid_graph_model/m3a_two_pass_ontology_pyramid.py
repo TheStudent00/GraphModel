@@ -1321,10 +1321,25 @@ def _stages_compatible_for_merge(
     n1: OntologyNodeSpec,
     n2: OntologyNodeSpec,
     super_node: Optional[OntologyNodeSpec] = None,
+    *,
+    allow_micro_fold: bool = False,
 ) -> bool:
     """Return True only when two sub_nodes have substantive contracts, same stage, compatible I/O, and non-disjoint dependencies."""
-    if not _has_substantive_contract(n1) or not _has_substantive_contract(n2):
+    if _is_placeholder_summary(n1.summary, n1.name) or _is_placeholder_summary(n2.summary, n2.name):
         return False
+    sub1 = _has_substantive_contract(n1)
+    sub2 = _has_substantive_contract(n2)
+    if not (sub1 and sub2):
+        # In explicit Pass-2 merge_groups, allow folding a <12-line micro-helper with a
+        # real non-placeholder summary into a contracted node of the same stage.
+        if not allow_micro_fold:
+            return False
+        micro1 = int(n1.estimated_lines or 25) < 12 and n1.kind != "exception"
+        micro2 = int(n2.estimated_lines or 25) < 12 and n2.kind != "exception"
+        c1_any = bool(n1.outputs or n1.inputs or n1.signature)
+        c2_any = bool(n2.outputs or n2.inputs or n2.signature)
+        if not ((c1_any and micro2) or (c2_any and micro1)):
+            return False
     s1 = _classify_pipeline_stage(n1, super_node=super_node)
     s2 = _classify_pipeline_stage(n2, super_node=super_node)
     if s1 != s2:
@@ -2293,11 +2308,24 @@ class M3ATwoPassOntologyPyramid:
             if len(bucket) < 2:
                 continue
             sup_obj = nodes.get(sup_key) if sup_key else None
-            # Filter compatible pairs when stage is `other`.
-            anchor = nodes[bucket[0]]
+            # Anchor on the node with the richest contract (or target_name) so micro-helpers fold cleanly into it.
+            target_resolved = self._resolve_node_id(nodes, target_name) if target_name else None
+            if target_resolved in bucket:
+                anchor_id = target_resolved
+            else:
+                anchor_id = max(
+                    bucket,
+                    key=lambda nid: (
+                        int(bool(nodes[nid].outputs or nodes[nid].inputs)),
+                        int(bool(nodes[nid].signature)),
+                        int(nodes[nid].estimated_lines or 0),
+                    ),
+                )
+            anchor = nodes[anchor_id]
             compat_ids = [
                 nid for nid in bucket
-                if nid == bucket[0] or _stages_compatible_for_merge(anchor, nodes[nid], super_node=sup_obj)
+                if nid == anchor_id
+                or _stages_compatible_for_merge(anchor, nodes[nid], super_node=sup_obj, allow_micro_fold=True)
             ]
             if len(compat_ids) < 2:
                 continue
@@ -2489,7 +2517,12 @@ class M3ATwoPassOntologyPyramid:
 
         return alignments
 
-    def _register_rcg2(self, nodes: Dict[str, OntologyNodeSpec]) -> None:
+    def _register_rcg2(
+        self,
+        nodes: Dict[str, OntologyNodeSpec],
+        *,
+        skip_bridge_if_live: bool = False,
+    ) -> None:
         bridge_spec_cls: Any = None
         if self.rcg_bridge is not None and hasattr(self.rcg_bridge, "translate_node_to_rcg2"):
             try:
@@ -2527,6 +2560,10 @@ class M3ATwoPassOntologyPyramid:
                     "latent_id": n.latent_id,
                 },
             )
+            if skip_bridge_if_live and n.latent_id:
+                is_live_fn = getattr(self.rcg_bridge, "_is_handle_live", None)
+                if callable(is_live_fn) and is_live_fn(n.latent_id, self.latent_backend):
+                    continue
             if self.rcg_bridge is not None:
                 if hasattr(self.rcg_bridge, "translate_node_to_rcg2") and bridge_spec_cls is not None:
                     try:
@@ -3246,7 +3283,7 @@ class M3ATwoPassOntologyPyramid:
         self._nodes = dict(ontology_result.nodes)
         self._last_root_id = ontology_result.root_id
         if register_rcg2 and self._nodes:
-            self._register_rcg2(self._nodes)
+            self._register_rcg2(self._nodes, skip_bridge_if_live=True)
 
     def apply_verdict_proposal(self, proposal: Dict[str, Any]) -> Dict[str, Any]:
         """Safely apply an approved MindsEye/verdict update to `self._nodes` and `self.rcg_circuit.headers`."""

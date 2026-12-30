@@ -370,6 +370,76 @@ class MindLogisticsBus:
         self.inboxes.setdefault(receiver, []).append(msg)
         return msg
 
+    def send(
+        self,
+        msg_or_sender: Any = None,
+        candidate_receiver: Optional[str] = None,
+        *,
+        sender: Optional[str] = None,
+        receiver: Optional[str] = None,
+        msg_type: Optional[str] = None,
+        kind: str = "service",
+        payload: Optional[Dict[str, Any]] = None,
+        plain_summary: str = "",
+        rcg_links: Sequence[str] = (),
+        urgency_llm: float = 0.85,
+        owner_score: Optional[float] = None,
+        section_text: str = "",
+        liaison: Optional[str] = None,
+        force_direct: bool = False,
+    ) -> Message:
+        """Duck-type compatible `send`/`route_message` wrapper forwarding through `route_and_send`."""
+        if isinstance(msg_or_sender, dict):
+            msg_dict = dict(msg_or_sender)
+            src = str(msg_dict.get("sender") or sender or MODULE_M4)
+            dst = str(msg_dict.get("receiver") or receiver or candidate_receiver or MODULE_M2)
+            m_kind = str(msg_dict.get("msg_type") or msg_dict.get("kind") or msg_type or kind)
+            nid = str(msg_dict.get("node_id") or "")
+            sym = str(msg_dict.get("symbol_name") or "")
+            ev = str(msg_dict.get("evidence") or "")
+            links = list(rcg_links) or ([f"@rcg/{nid}"] if nid else [])
+            summary = plain_summary or f"{m_kind} for {sym or nid}: {ev[:160]}".strip(": ")
+            return self.route_and_send(
+                src,
+                dst,
+                payload=msg_dict,
+                plain_summary=summary,
+                rcg_links=links,
+                urgency_llm=urgency_llm,
+                owner_score=owner_score,
+                section_text=section_text or ev,
+                kind=m_kind,
+                liaison=liaison,
+                force_direct=force_direct,
+            )
+
+        src = str(sender or msg_or_sender or MODULE_M4)
+        dst = str(receiver or candidate_receiver or MODULE_M2)
+        m_kind = str(msg_type or kind)
+        p_dict = dict(payload or {})
+        nid = str(p_dict.get("node_id") or "")
+        sym = str(p_dict.get("symbol_name") or "")
+        ev = str(p_dict.get("evidence") or "")
+        links = list(rcg_links) or ([f"@rcg/{nid}"] if nid else [])
+        summary = plain_summary or f"{m_kind} for {sym or nid}: {ev[:160]}".strip(": ")
+        return self.route_and_send(
+            src,
+            dst,
+            payload=p_dict,
+            plain_summary=summary,
+            rcg_links=links,
+            urgency_llm=urgency_llm,
+            owner_score=owner_score,
+            section_text=section_text or ev,
+            kind=m_kind,
+            liaison=liaison,
+            force_direct=force_direct,
+        )
+
+    def route_message(self, *args: Any, **kwargs: Any) -> Message:
+        """Alias for `send(...)` preserving `route_and_send` invariants."""
+        return self.send(*args, **kwargs)
+
     def drain_inbox(self, receiver: str) -> List[Message]:
         """Pop and return all queued messages for *receiver*."""
         rec_norm = normalize_module_id(receiver)
@@ -384,25 +454,43 @@ class MindLogisticsBus:
 
     def propose_global(
         self,
-        proposer: str,
-        target_aor: str,
-        target_node_id: str,
-        action: str,
-        payload: Dict[str, Any],
+        proposer: Any,
+        target_aor: Optional[str] = None,
+        target_node_id: Optional[str] = None,
+        action: Optional[str] = None,
+        payload: Optional[Dict[str, Any]] = None,
         *,
         evidence_links: Sequence[str] = (),
         auto_adjudicate: bool = False,
         adjudicator: Optional[Callable[[MindsEyeProposal], Tuple[bool, str]]] = None,
     ) -> MindsEyeProposal:
         """Submit a global RCG state proposal to MindsEye with asymmetric clearance guard."""
-        proposer_norm = normalize_module_id(proposer)
+        if isinstance(proposer, dict) and target_aor is None:
+            raw_prop = dict(proposer)
+            proposer_val = str(raw_prop.get("source_module") or raw_prop.get("proposer") or MODULE_M4)
+            target_aor_val = str(raw_prop.get("target_aor") or "rcg_global")
+            target_nid_val = str(raw_prop.get("node_id") or raw_prop.get("target_node_id") or "")
+            action_val = str(
+                raw_prop.get("action")
+                or ("verify_and_clear" if bool(raw_prop.get("verified")) else "record_lab_verdict")
+            )
+            payload_val = raw_prop
+            ev_list = [str(x) for x in evidence_links] or ([f"@rcg/{target_nid_val}"] if target_nid_val else [])
+        else:
+            proposer_val = str(proposer)
+            target_aor_val = str(target_aor or "rcg_global")
+            target_nid_val = str(target_node_id or "")
+            action_val = str(action or "record_lab_verdict")
+            payload_val = dict(payload or {})
+            ev_list = [str(x) for x in evidence_links]
+
+        proposer_norm = normalize_module_id(proposer_val)
         self._tick += 1
         pid = f"prop_{self._tick:04d}_{proposer_norm}"
-        ev_list = [str(x) for x in evidence_links]
         status = "pending"
         note = ""
 
-        if action == "verify_and_clear" and proposer_norm not in (MODULE_M4, MODULE_MINDSEYE):
+        if action_val == "verify_and_clear" and proposer_norm not in (MODULE_M4, MODULE_MINDSEYE):
             status = "rejected"
             note = (
                 f"Asymmetric clearance rejected: action 'verify_and_clear' requires "
@@ -412,10 +500,10 @@ class MindLogisticsBus:
             tmp = MindsEyeProposal(
                 proposal_id=pid,
                 proposer=proposer_norm,
-                target_aor=str(target_aor),
-                target_node_id=str(target_node_id),
-                action=str(action),
-                payload=copy.deepcopy(dict(payload or {})),
+                target_aor=target_aor_val,
+                target_node_id=target_nid_val,
+                action=action_val,
+                payload=copy.deepcopy(payload_val),
                 evidence_links=ev_list,
                 tick=self._tick,
             )
@@ -428,10 +516,10 @@ class MindLogisticsBus:
         proposal = MindsEyeProposal(
             proposal_id=pid,
             proposer=proposer_norm,
-            target_aor=str(target_aor),
-            target_node_id=str(target_node_id),
-            action=str(action),
-            payload=copy.deepcopy(dict(payload or {})),
+            target_aor=target_aor_val,
+            target_node_id=target_nid_val,
+            action=action_val,
+            payload=copy.deepcopy(payload_val),
             evidence_links=ev_list,
             status=status,
             adjudicator_note=note,
@@ -511,28 +599,18 @@ class MindLogisticsBus:
             return "Submitted directly to Shared Memory Custodian (MindsEye) for adjudication."
         return f"Routed via {msg.routed_via}."
 
-    def export_transcript(
-        self,
-        out_dir: Path | str,
-        *,
-        json_name: str = "stage_messages.json",
-        md_name: str = "stage_messages_transcript.md",
-    ) -> Tuple[Path, Path]:
-        """Write structured JSON and plain-English Markdown transcripts to *out_dir*."""
-        out_path = Path(out_dir)
-        os.makedirs(out_path, exist_ok=True)
-        json_path = out_path / json_name
-        md_path = out_path / md_name
-
-        payload = {
+    def export_messages(self) -> Dict[str, Any]:
+        """Return structured JSON-serializable log of all routed messages and proposals."""
+        return {
             "total_messages": len(self.messages),
             "total_proposals": len(self.proposals),
             "current_tau": round(self.current_tau(), 4),
             "messages": [m.to_dict() for m in self.messages],
             "proposals": [p.to_dict() for p in self.proposals],
         }
-        json_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
+    def render_plain_transcript(self) -> str:
+        """Render a plain-English Markdown transcript of all messages and proposals."""
         lines: List[str] = [
             "# Inter-Module Communication Transcript",
             "",
@@ -576,5 +654,29 @@ class MindLogisticsBus:
             lines.append(f"- **Adjudicator note**: {p.adjudicator_note or '(pending review)'}")
             lines.append("")
 
-        md_path.write_text("\n".join(lines), encoding="utf-8")
+        return "\n".join(lines)
+
+    def write_transcript(self, md_path: Path | str) -> Path:
+        """Write plain-English Markdown transcript directly to *md_path*."""
+        out_file = Path(md_path)
+        os.makedirs(out_file.parent, exist_ok=True)
+        out_file.write_text(self.render_plain_transcript(), encoding="utf-8")
+        return out_file
+
+    def export_transcript(
+        self,
+        out_dir: Path | str,
+        *,
+        json_name: str = "stage_messages.json",
+        md_name: str = "stage_messages_transcript.md",
+    ) -> Tuple[Path, Path]:
+        """Write structured JSON and plain-English Markdown transcripts to *out_dir*."""
+        out_path = Path(out_dir)
+        os.makedirs(out_path, exist_ok=True)
+        json_path = out_path / json_name
+        md_path = out_path / md_name
+
+        payload = self.export_messages()
+        json_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+        md_path.write_text(self.render_plain_transcript(), encoding="utf-8")
         return json_path, md_path
