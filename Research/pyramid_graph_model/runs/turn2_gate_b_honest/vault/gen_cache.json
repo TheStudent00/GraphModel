@@ -5391,5 +5391,144 @@
       "syntax_error": ""
     },
     "elapsed_ms": 32576.59
+  },
+  "682ec8ba69c5433039f558dc6e0cca920d78ee602ea862e731323bbacccbe990": {
+    "text": "```python\nIO_CASES = [\n    # Normal input\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"IDENT\", \"user\"),\n            (\"OP\", \">\"),\n            (\"NUMBER\", 30),\n            (\"AND\", \"AND\"),\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"==\"),\n            (\"STRING\", \"John\")\n        ]\n    },\n    # Empty query\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"   \"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"empty_query\")\n    },\n    # Unclosed string\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.name == 'John\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unclosed_string\")\n    },\n    # Bad character\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.name == @John\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"bad_char\")\n    },\n    # Valid list literal\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.tier IN ['gold', 'platinum']\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"IN\"),\n            (\"LBRACKET\", \"[\"),\n            (\"STRING\", \"gold\"),\n            (\"COMMA\", \",\"),\n            (\"STRING\", \"platinum\"),\n            (\"RBRACKET\", \"]\")\n        ]\n    },\n    # Empty list literal\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.tier IN []\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"IN\"),\n            (\"LBRACKET\", \"[\"),\n            (\"RBRACKET\", \"]\")\n        ]\n    },\n    # Invalid list literal (non-literal elements)\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.tier IN [user.name]\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"bad_char\")\n    },\n    # Parentheses\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"(user.age > 30) OR (user.name == 'John')\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"LPAREN\", \"(\"),\n            (\"IDENT\", \"user\"),\n            (\"OP\", \">\"),\n            (\"NUMBER\", 30),\n            (\"RPAREN\", \")\"),\n            (\"OR\", \"OR\"),\n            (\"LPAREN\", \"(\"),\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"==\"),\n            (\"STRING\", \"John\"),\n            (\"RPAREN\", \")\")\n        ]\n    },\n    # Unmatched parentheses\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"(user.age > 30 OR user.name == 'John\"],\n        \"kwargs\": {},\n        \"expected_exc\": QuerySyntaxError(\"unmatched_paren\")\n    },\n    # Boolean literals\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.active == true AND user.admin == false\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"==\"),\n            (\"BOOL\", True),\n            (\"AND\", \"AND\"),\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"==\"),\n            (\"BOOL\", False)\n        ]\n    },\n    # Null literal\n    {\n        \"fn\": tokenize_query,\n        \"args\": [\"user.profile == null\"],\n        \"kwargs\": {},\n        \"expected\": [\n            (\"IDENT\", \"user\"),\n            (\"OP\", \"==\"),\n            (\"NULL\", None)\n        ]\n    }\n]\n\ndef test_tokenize_query_normal():\n    query = \"user.age > 30 AND user.name == 'John'\"\n    expected = [\n        (\"IDENT\", \"user\"),\n        (\"OP\", \">\"),\n        (\"NUMBER\", 30),\n        (\"AND\", \"AND\"),\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"==\"),\n        (\"STRING\", \"John\")\n    ]\n    assert tokenize_query(query) == expected\n\ndef test_tokenize_query_empty():\n    query = \"   \"\n    with pytest.raises(QuerySyntaxError, match=\"empty_query\"):\n        tokenize_query(query)\n\ndef test_tokenize_query_unclosed_string():\n    query = \"user.name == 'John\"\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query(query)\n\ndef test_tokenize_query_bad_char():\n    query = \"user.name == @John\"\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query(query)\n\ndef test_tokenize_query_valid_list():\n    query = \"user.tier IN ['gold', 'platinum']\"\n    expected = [\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"IN\"),\n        (\"LBRACKET\", \"[\"),\n        (\"STRING\", \"gold\"),\n        (\"COMMA\", \",\"),\n        (\"STRING\", \"platinum\"),\n        (\"RBRACKET\", \"]\")\n    ]\n    assert tokenize_query(query) == expected\n\ndef test_tokenize_query_empty_list():\n    query = \"user.tier IN []\"\n    expected = [\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"IN\"),\n        (\"LBRACKET\", \"[\"),\n        (\"RBRACKET\", \"]\")\n    ]\n    assert tokenize_query(query) == expected\n\ndef test_tokenize_query_invalid_list():\n    query = \"user.tier IN [user.name]\"\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query(query)\n\ndef test_tokenize_query_parentheses():\n    query = \"(user.age > 30) OR (user.name == 'John')\"\n    expected = [\n        (\"LPAREN\", \"(\"),\n        (\"IDENT\", \"user\"),\n        (\"OP\", \">\"),\n        (\"NUMBER\", 30),\n        (\"RPAREN\", \")\"),\n        (\"OR\", \"OR\"),\n        (\"LPAREN\", \"(\"),\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"==\"),\n        (\"STRING\", \"John\"),\n        (\"RPAREN\", \")\")\n    ]\n    assert tokenize_query(query) == expected\n\ndef test_tokenize_query_unmatched_parentheses():\n    query = \"(user.age > 30 OR user.name == 'John\"\n    with pytest.raises(QuerySyntaxError, match=\"unmatched_paren\"):\n        tokenize_query(query)\n\ndef test_tokenize_query_boolean_literals():\n    query = \"user.active == true AND user.admin == false\"\n    expected = [\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"==\"),\n        (\"BOOL\", True),\n        (\"AND\", \"AND\"),\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"==\"),\n        (\"BOOL\", False)\n    ]\n    assert tokenize_query(query) == expected\n\ndef test_tokenize_query_null_literal():\n    query = \"user.profile == null\"\n    expected = [\n        (\"IDENT\", \"user\"),\n        (\"OP\", \"==\"),\n        (\"NULL\", None)\n    ]\n    assert tokenize_query(query) == expected\n```",
+    "latent_ids_used": [
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 39180.28,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "14b4f8b63168d144b8c7ab1129cf3a70dc4aa48a720d6c54c78d31f996f5f04a": {
+    "text": "```yaml\nroot_cause: \"NameError: name 'tokenize_query' is not defined\"\nco_node_contract_alignment: \n  - tokenize_input\n  - split_query_into_tokens_categorize_tokens\n  - split_query_into_tokens_handle_special_cases\n  - split_query_into_tokens\nimplicated_nodes: \n  - tokenize_input\n  - validate_tokens\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_04553",
+      "latent://L_04407",
+      "latent://L_04406",
+      "latent://L_04408"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_04553": 1.0,
+      "latent://L_04407": 1.414103,
+      "latent://L_04406": 1.900952,
+      "latent://L_04408": 1.414103
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3655,
+        0.642355
+      ],
+      [
+        3655,
+        3734,
+        0.346495
+      ],
+      [
+        3734,
+        3814,
+        0.642355
+      ],
+      [
+        3814,
+        3899,
+        0.346495
+      ],
+      [
+        3899,
+        3983,
+        0.0
+      ],
+      [
+        3983,
+        4064,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 3258.04
   }
 }
