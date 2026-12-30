@@ -168,6 +168,7 @@ class M3CTestAuthorPyramid:
             recurrent_steps=self.recurrent_steps,
         )
         self._test_cache: Dict[str, M3CTestSuiteArtifact] = {}
+        self._node_suite_cache: Dict[str, M3CTestSuiteArtifact] = {}
 
     @staticmethod
     def _filter_live_handles(candidate_ids: Sequence[str], backend: Any, *, has_raw_fallback: bool = False) -> List[str]:
@@ -388,6 +389,8 @@ class M3CTestAuthorPyramid:
         )
         if combined_code:
             self._test_cache[cache_key] = artifact
+            spec_digest = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()[:16]
+            self._node_suite_cache[f"{spec_digest}::{node_name}"] = artifact
         return artifact
 
     def author_tests_for_module(
@@ -403,21 +406,50 @@ class M3CTestAuthorPyramid:
             if str(_spec_attr(n, "kind", "") or "").lower() != "package" and int(_spec_attr(n, "level", 1) or 0) > 0
         ]
         eff_nodes = non_root or nodes_list
-        primary_node = next(
-            (n for n in eff_nodes if not is_exception_node(n) and not is_component_class_node(n)),
-            eff_nodes[0] if eff_nodes else {"node_id": "module::root", "name": "module"},
-        )
-        art = self.author_tests_for_node(
-            task_spec, primary_node, backend=backend, bridge=bridge, co_node_specs=eff_nodes,
-            worked_examples=worked_examples, section_latent_ids=section_latent_ids,
-            spec_sections=spec_sections, grounding_latent_ids=grounding_latent_ids,
-            allow_helper_synthesis=True, force_regenerate=force_regenerate,
-        )
+        testable = [
+            n for n in eff_nodes
+            if not is_exception_node(n)
+            and not is_component_class_node(n)
+            and (not is_internal_helper_node(n) or worked_examples)
+        ]
+        if not testable:
+            primary_node = next(
+                (n for n in eff_nodes if not is_exception_node(n) and not is_component_class_node(n)),
+                eff_nodes[0] if eff_nodes else {"node_id": "module::root", "name": "module"},
+            )
+            testable = [primary_node]
+        spec_digest = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()[:16]
+        arts: List[M3CTestSuiteArtifact] = []
+        for tn in testable:
+            tn_name = str(_spec_attr(tn, "name", "") or "").strip() or "node"
+            cached = None if force_regenerate else self._node_suite_cache.get(f"{spec_digest}::{tn_name}")
+            if cached is not None and cached.test_code:
+                arts.append(cached)
+            else:
+                arts.append(
+                    self.author_tests_for_node(
+                        task_spec, tn, backend=backend, bridge=bridge, co_node_specs=eff_nodes,
+                        worked_examples=worked_examples, section_latent_ids=section_latent_ids,
+                        spec_sections=spec_sections, grounding_latent_ids=grounding_latent_ids,
+                        allow_helper_synthesis=(len(testable) == 1), force_regenerate=force_regenerate,
+                    )
+                )
+        combined = _combine_test_slices([a.test_code for a in arts if a.test_code])
         root_node = next(
             (n for n in nodes_list if str(_spec_attr(n, "kind", "") or "").lower() == "package" or int(_spec_attr(n, "level", 1) or 0) == 0),
             None,
         )
-        if root_node is not None:
-            art.node_id = str(_spec_attr(root_node, "node_id", "") or "module::root")
-            art.node_name = str(_spec_attr(root_node, "name", "") or "assembled_module")
-        return art
+        mod_id = str(_spec_attr(root_node, "node_id", "") or "module::root") if root_node is not None else (arts[0].node_id if arts else "module::root")
+        mod_name = str(_spec_attr(root_node, "name", "") or "assembled_module") if root_node is not None else (arts[0].node_name if arts else "assembled_module")
+        return M3CTestSuiteArtifact(
+            node_id=mod_id,
+            node_name=mod_name,
+            test_code=combined,
+            source=arts[0].source if arts else "m3c_module",
+            used_pyramid=any(a.used_pyramid for a in arts),
+            upward_levels=max((a.upward_levels for a in arts), default=0),
+            slice_count=sum(a.slice_count for a in arts),
+            reprojected_raw_sections=sum(a.reprojected_raw_sections for a in arts),
+            front_door_glossary_hits=list(dict.fromkeys(h for a in arts for h in a.front_door_glossary_hits)),
+            latent_ids_used=_dedup_ids([lid for a in arts for lid in a.latent_ids_used]),
+        )
