@@ -283,9 +283,12 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
             )
             scan_ms = (time.perf_counter() - t0) * 1000.0
             self.assertLess(scan_ms, 10.0)
-            self.assertIn("Prior Notes & Definitions:", fd["prior_notes_block"])
-            self.assertIn("- Definition of BoundGuard:", fd["prior_notes_block"])
-            self.assertIn("- Prior note (slice_guard):", fd["prior_notes_block"])
+            self.assertIn("--- PRIOR NOTES & DEFINITIONS ---", fd["prior_notes_block"])
+            self.assertIn("Defined Terms:", fd["prior_notes_block"])
+            self.assertIn("- BoundGuard:", fd["prior_notes_block"])
+            self.assertIn("[slice_guard]", fd["prior_notes_block"])
+            self.assertIn("confidence:", fd["prior_notes_block"])
+            self.assertIn("foundational", fd["prior_notes_block"])
             self.assertIn("slice_guard", fd["matched_node_ids"])
             self.assertIn("@rcg/slice_guard", fd["matched_rcg_refs"])
             rcg_ee.assert_lexical_purity(fd["prior_notes_block"], context_label="front_door_block")
@@ -314,7 +317,7 @@ class Phase1TrinityPyramidTests(unittest.TestCase):
             for core_name in ("state", "context", "service"):
                 self.assertIn(core_name, step_out["front_door_scans"])
                 tmpl0 = step_out["core_results"][core_name].templated_sections[0]
-                self.assertIn("Prior Notes & Definitions:", tmpl0)
+                self.assertIn("--- PRIOR NOTES & DEFINITIONS ---", tmpl0)
                 rcg_ee.assert_lexical_purity(tmpl0, context_label=f"trinity.{core_name}.tmpl0")
 
             up_s = unified_up_instruction("front_door_unit", "UP")

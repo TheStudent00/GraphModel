@@ -1565,14 +1565,30 @@ class M3BTodoDepthPyramid:
                 prompt_text,
                 backend=backend,
                 exclude_node_ids=list(exclude_node_ids),
+                source_node_id="@rcg/m3b",
             )
         except TypeError:
             try:
-                res = attach_fn(prompt_text, backend)
+                res = attach_fn(
+                    prompt_text,
+                    backend=backend,
+                    exclude_node_ids=list(exclude_node_ids),
+                )
+            except TypeError:
+                try:
+                    res = attach_fn(prompt_text, backend)
+                except Exception:
+                    return prompt_text, merged_ids
             except Exception:
                 return prompt_text, merged_ids
         except Exception:
             return prompt_text, merged_ids
+
+        def _hdr_prefix(blk: str) -> str:
+            s = blk.lstrip()
+            if s.startswith("--- PRIOR NOTES & DEFINITIONS ---") or s.startswith("Prior Notes & Definitions:"):
+                return ""
+            return "--- PRIOR NOTES & DEFINITIONS ---\n"
 
         enriched_text = prompt_text
         extra_ids: List[str] = []
@@ -1581,12 +1597,12 @@ class M3BTodoDepthPyramid:
             enriched_val = res.get("enriched_text") or res.get("prompt") or res.get("text")
             if isinstance(enriched_val, str) and enriched_val.strip():
                 if prompt_text and prompt_text not in enriched_val:
-                    header = "" if enriched_val.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                    header = _hdr_prefix(enriched_val)
                     enriched_text = f"{header}{enriched_val.rstrip()}\n\n{prompt_text}"
                 else:
                     enriched_text = enriched_val
             elif isinstance(notes_val, str) and notes_val.strip():
-                header = "" if notes_val.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                header = _hdr_prefix(notes_val)
                 enriched_text = f"{header}{notes_val.rstrip()}\n\n{prompt_text}"
             raw_ids = res.get("latent_ids") or []
             if isinstance(raw_ids, (list, tuple)):
@@ -1594,7 +1610,7 @@ class M3BTodoDepthPyramid:
         elif isinstance(res, tuple) and len(res) >= 1:
             if isinstance(res[0], str) and res[0].strip():
                 if prompt_text and prompt_text not in res[0]:
-                    header = "" if res[0].lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                    header = _hdr_prefix(res[0])
                     enriched_text = f"{header}{res[0].rstrip()}\n\n{prompt_text}"
                 else:
                     enriched_text = res[0]
@@ -1602,7 +1618,7 @@ class M3BTodoDepthPyramid:
                 extra_ids = [str(x).strip() for x in res[1] if str(x).strip()]
         elif isinstance(res, str) and res.strip():
             if prompt_text and prompt_text not in res:
-                header = "" if res.lstrip().startswith("Prior Notes & Definitions:") else "Prior Notes & Definitions:\n"
+                header = _hdr_prefix(res)
                 enriched_text = f"{header}{res.rstrip()}\n\n{prompt_text}"
             else:
                 enriched_text = res

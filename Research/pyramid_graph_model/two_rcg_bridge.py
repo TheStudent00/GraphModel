@@ -54,6 +54,90 @@ from Research.pyramid_graph_model.rcg_connectors import (  # noqa: E402
 
 _ID_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 _RCG_REF_RE = re.compile(r"@rcg(?:/[A-Za-z0-9_.-]+)+")
+_SCANNER_STOP_LABELS: Set[str] = {
+    "goal", "section", "note", "notes", "example", "examples", "input", "output",
+    "inputs", "outputs", "instruction", "instructions", "rule", "rules",
+    "prior notes", "defined terms", "target", "purpose", "signature",
+    "module identity", "relation to prior notes", "needs verification",
+    "conflict", "error", "warning", "status", "result", "results",
+    "return", "returns", "args", "arguments", "parameters", "params",
+    "http", "https", "url", "uri", "todo", "summary", "description",
+    "context", "state", "service", "step", "wave", "pass", "phase",
+    "format", "kind", "name", "type", "value", "key", "path", "file",
+    "line", "lines", "code", "test", "tests", "case", "cases", "check",
+    "checks", "reason", "detail", "details", "requirement", "requirements",
+    "constraint", "constraints", "contract", "contracts", "interface",
+    "interfaces", "definition", "definitions", "term", "terms", "scope",
+    "source", "ref", "refs", "hint", "tip", "important", "caution",
+    "true", "false", "none", "target specification", "related items",
+    "function interface", "broader context", "section to update",
+    "prior working notes", "worked examples",
+}
+_PAT_SCOPED_OVERRIDE = re.compile(
+    r"^\s*(?:[-*]\s*)?(?:For|In|Under)\s+([@A-Za-z0-9_./ -]{2,48}?)(?:\s+mode|\s+scope)?\s*,\s*"
+    r"`?([A-Za-z_][A-Za-z0-9_.-]{1,40})`?\s*(?:means|is defined as|:)\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
+_PAT_DEFINE_EXPLICIT = re.compile(
+    r"^\s*(?:[-*]\s*)?DEFINE\s+`?([A-Za-z_][A-Za-z0-9_.-]{1,40})`?\s*(?::|as)\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
+_PAT_WALRUS_DEF = re.compile(
+    r"^\s*(?:[-*]\s*)?`?([A-Za-z_][A-Za-z0-9_.-]{1,40})`?\s*:=\s*(.+?)\s*$"
+)
+_PAT_BOLD_COLON = re.compile(
+    r"^\s*(?:[-*]\s*)?\*\*([A-Za-z_][A-Za-z0-9_ .-]{1,40}?)\*\*\s*:\s*(.+?)\s*$"
+)
+_PAT_BACKTICK_DEF = re.compile(
+    r"^\s*(?:[-*]\s*)?`([A-Za-z_][A-Za-z0-9_.-]{1,40})`\s*(?::|=)\s*(.+?)\s*$"
+)
+_PAT_NL_DEF = re.compile(
+    r"^\s*(?:[-*]\s*)?`?([A-Za-z_][A-Za-z0-9_.-]{1,40})`?\s+(?:is defined as|means)\s+(.+?)\s*$",
+    re.IGNORECASE,
+)
+_PAT_IDENT_COLON = re.compile(
+    r"^\s*(?:[-*]\s*)?([A-Z][A-Za-z0-9_.-]{1,40}|[a-z][a-z0-9_]*_[a-z0-9_]+)\s*:\s*(.+?)\s*$"
+)
+_PAT_PY_SIG = re.compile(
+    r"^\s*(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]{1,40})(\([^)]*\)(?:\s*->\s*[^:\n]+)?)\s*:\s*(?:#\s*(.+))?$"
+)
+
+
+def _strip_prior_notes_header(raw_text: str) -> str:
+    """Remove any leading or embedded Prior Notes & Definitions block so the scanner never re-ingests its own output."""
+    text = str(raw_text or "")
+    if "--- PRIOR NOTES & DEFINITIONS ---" not in text and "Prior Notes & Definitions:" not in text:
+        return text
+    out_lines: List[str] = []
+    in_prior_block = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not in_prior_block:
+            if stripped == "--- PRIOR NOTES & DEFINITIONS ---" or stripped.startswith("Prior Notes & Definitions:"):
+                in_prior_block = True
+                continue
+            out_lines.append(line)
+        else:
+            if stripped == "--- Section Text ---":
+                in_prior_block = False
+                out_lines.append(line)
+                continue
+            if not stripped:
+                in_prior_block = False
+                continue
+            if (
+                stripped.startswith("Treat the notes below")
+                or stripped.startswith("(Prior working knowledge")
+                or stripped in ("Defined Terms:", "Prior Notes:", "Prior Notes")
+                or stripped.startswith("- ")
+                or stripped.startswith("* ")
+            ):
+                continue
+            in_prior_block = False
+            out_lines.append(line)
+    return "\n".join(out_lines).strip()
+
+
 _VALID_PLANPLAN_DESIGNATIONS: Set[str] = {
     "grouping",
     "code (package)",
@@ -231,6 +315,8 @@ class TwoRCGBridge:
         self.circuit = ActiveRCGCircuit(alpha=self.alpha, num_rungs=self.num_rungs)
         self.epistemic = rcg_ee.RCGEpistemicEngine()
         self._rcg2_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+        self._scoped_glossary: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        self._glossary_latent_cache: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
         self._glossary_latents: Dict[str, Dict[str, Any]] = {}
         self._node_latent_ids: Dict[str, str] = {}
         self._data_artifact_symbols: Dict[str, Set[str]] = {}
@@ -862,17 +948,160 @@ class TwoRCGBridge:
         term: str,
         definition: str,
         backend: Any = None,
+        scope_node_id: str = "@rcg/global",
+        source_node_id: str = "@rcg/input_analysis",
     ) -> Dict[str, Any]:
-        """Store a scoped @rcg/glossary term and optionally encode its RCG 2 latent handle."""
-        rcg_ee.assert_lexical_purity(f"{term} {definition}", context_label="register_glossary_term")
-        self.epistemic.upsert_glossary_term(term, definition, scope_node_id="@rcg/global", source_node_id="@rcg/input_analysis")
-        rec: Dict[str, Any] = {"term": term.strip(), "definition": definition.strip(), "latent_id": None}
-        if backend is not None:
-            h = backend.encode_batch([{"text": f"Definition of {term}: {definition}", "tag": f"glossary.{term}"}], max_vecs=0)[0]
-            rec["latent_id"] = str(h.latent_id)
-            rec["sig64"] = list(getattr(h, "sig64", []))
-        self._glossary_latents[term.strip().lower()] = rec
+        """Store a scoped @rcg/glossary term and optionally encode its deduplicated RCG 2 latent handle."""
+        term_clean = term.strip()
+        defn_clean = definition.strip()
+        if not term_clean or not defn_clean:
+            raise ValueError("Glossary term and definition must be non-empty.")
+        scope_clean = (scope_node_id or "@rcg/global").strip() or "@rcg/global"
+        src_clean = (source_node_id or "@rcg/input_analysis").strip() or "@rcg/input_analysis"
+        rcg_ee.assert_lexical_purity(f"{term_clean} {defn_clean}", context_label="register_glossary_term")
+
+        term_key = term_clean.lower()
+        if scope_clean == "@rcg/global":
+            self.epistemic.upsert_glossary_term(
+                term_clean,
+                defn_clean,
+                scope_node_id="@rcg/global",
+                source_node_id=src_clean,
+            )
+
+        ckey = (term_key, scope_clean, defn_clean)
+        cached = self._glossary_latent_cache.get(ckey)
+        latent_id: Optional[str] = None
+        sig64: List[float] = []
+        if cached is not None and (
+            backend is None
+            or (cached.get("latent_id") and self._is_handle_live(str(cached["latent_id"]), backend))
+        ):
+            latent_id = cached.get("latent_id")
+            sig64 = list(cached.get("sig64") or [])
+        elif backend is not None:
+            scope_suffix = f" (scope: {scope_clean})" if scope_clean != "@rcg/global" else ""
+            h = backend.encode_batch(
+                [{"text": f"Definition of {term_clean}{scope_suffix}: {defn_clean}", "tag": f"glossary.{term_clean}"}],
+                max_vecs=0,
+            )[0]
+            latent_id = str(getattr(h, "latent_id", None) if not isinstance(h, dict) else h.get("latent_id"))
+            sig64 = list(getattr(h, "sig64", []) if not isinstance(h, dict) else (h.get("sig64") or []))
+
+        rec: Dict[str, Any] = {
+            "term": term_clean,
+            "definition": defn_clean,
+            "scope": scope_clean,
+            "source": src_clean,
+            "latent_id": latent_id,
+            "sig64": sig64,
+        }
+        self._scoped_glossary.setdefault(scope_clean, {})[term_key] = rec
+        self._glossary_latent_cache[ckey] = rec
+        if scope_clean == "@rcg/global":
+            self._glossary_latents[term_key] = rec
         return rec
+
+    def extract_and_register_glossary_definitions(
+        self,
+        raw_text: str,
+        *,
+        scope_node_id: str = "@rcg/global",
+        source_node_id: str = "@rcg/scanner",
+        backend: Any = None,
+    ) -> List[Dict[str, Any]]:
+        """Deterministically extract and register explicit/NL/signature definitions in <1ms without LLM calls."""
+        default_scope = (scope_node_id or "@rcg/global").strip() or "@rcg/global"
+        src_clean = (source_node_id or "@rcg/scanner").strip() or "@rcg/scanner"
+        stripped_text = _strip_prior_notes_header(raw_text)
+        if not stripped_text.strip():
+            return []
+
+        ingested: List[Dict[str, Any]] = []
+        for line in stripped_text.splitlines():
+            if not line.strip():
+                continue
+            extracted: Optional[Tuple[str, str, str, bool]] = None
+
+            m1 = _PAT_SCOPED_OVERRIDE.match(line)
+            if m1:
+                raw_scope = m1.group(1).strip()
+                if raw_scope.startswith("@rcg/"):
+                    eff_scope = raw_scope
+                else:
+                    slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", raw_scope).strip("_").lower()
+                    eff_scope = f"@rcg/scope/{slug}" if slug else default_scope
+                extracted = (m1.group(2), m1.group(3), eff_scope, False)
+            else:
+                for pat in (_PAT_DEFINE_EXPLICIT, _PAT_WALRUS_DEF, _PAT_BOLD_COLON, _PAT_BACKTICK_DEF):
+                    m2 = pat.match(line)
+                    if m2:
+                        extracted = (m2.group(1), m2.group(2), default_scope, False)
+                        break
+
+            if extracted is None:
+                m3 = _PAT_NL_DEF.match(line)
+                if m3:
+                    extracted = (m3.group(1), m3.group(2), default_scope, False)
+
+            if extracted is None:
+                m4 = _PAT_IDENT_COLON.match(line)
+                if m4:
+                    extracted = (m4.group(1), m4.group(2), default_scope, False)
+
+            if extracted is None:
+                m5 = _PAT_PY_SIG.match(line)
+                if m5:
+                    sym = m5.group(1).strip()
+                    sig = m5.group(2).strip()
+                    cmt = (m5.group(3) or "").strip()
+                    sig_defn = f"{sym}{sig}" + (f" — {cmt}" if cmt else "")
+                    extracted = (sym, sig_defn, default_scope, True)
+
+            if extracted is None:
+                continue
+
+            raw_term, raw_defn, eff_scope, is_sig = extracted
+            term_clean = raw_term.strip().strip("`*")
+            defn_clean = raw_defn.strip()
+            tkey = term_clean.lower()
+            if (
+                not term_clean
+                or not defn_clean
+                or tkey in _SCANNER_STOP_LABELS
+                or len(term_clean) < 2
+                or len(defn_clean) < 3
+                or term_clean.startswith("@rcg")
+                or tkey.startswith("http")
+                or defn_clean.startswith("//")
+            ):
+                continue
+
+            existing = self._scoped_glossary.get(eff_scope, {}).get(tkey)
+            if existing is None and eff_scope == "@rcg/global":
+                existing = self.epistemic.glossary_terms.get(tkey)
+            if is_sig and existing is not None and len(str(existing.get("definition", ""))) >= len(defn_clean):
+                continue
+
+            if (
+                existing is not None
+                and str(existing.get("definition", "")) == defn_clean
+                and (backend is None or (existing.get("latent_id") and self._is_handle_live(str(existing["latent_id"]), backend)))
+            ):
+                continue
+
+            try:
+                rec = self.register_glossary_term(
+                    term_clean,
+                    defn_clean,
+                    backend=backend,
+                    scope_node_id=eff_scope,
+                    source_node_id=src_clean,
+                )
+            except ValueError:
+                continue
+            ingested.append(rec)
+        return ingested
 
     def register_data_artifact(
         self,
@@ -976,12 +1205,58 @@ class TwoRCGBridge:
         raw_text: str,
         backend: Any = None,
         top_k: int = 6,
+        scope_node_id: str = "@rcg/global",
     ) -> Dict[str, Any]:
-        """Read-only M1 scanner matching @rcg/* refs, glossary terms, and WarmHeader nodes."""
-        rcg_refs = sorted(set(_RCG_REF_RE.findall(raw_text or "")))
-        glossary_matches = self.epistemic.match_glossary_terms(raw_text or "", max_terms=max(1, int(top_k)))
-        q_sig64 = compute_key_sig64(raw_text or "empty")
-        q_tokens = set(_ID_TOKEN_RE.findall(raw_text or ""))
+        """Read-only scope-aware M1 scanner matching @rcg/* refs, glossary terms, and WarmHeader nodes."""
+        text = raw_text or ""
+        eff_scope = (scope_node_id or "@rcg/global").strip() or "@rcg/global"
+        rcg_refs = sorted(set(_RCG_REF_RE.findall(text)))
+        cap = max(1, int(top_k))
+
+        # Collect eligible glossary terms: @rcg/global base, overlaid by matching narrower scopes only.
+        eligible: Dict[str, Dict[str, Any]] = {}
+        for tkey, rec in self.epistemic.glossary_terms.items():
+            eligible[tkey] = {
+                "term": rec["term"],
+                "definition": rec["definition"],
+                "scope": "@rcg/global",
+                "is_scoped_override": False,
+            }
+        for tkey, rec in self._scoped_glossary.get("@rcg/global", {}).items():
+            eligible[tkey] = {
+                "term": rec["term"],
+                "definition": rec["definition"],
+                "scope": "@rcg/global",
+                "is_scoped_override": False,
+            }
+        if eff_scope != "@rcg/global":
+            matching_scopes = [
+                sc
+                for sc in self._scoped_glossary
+                if sc != "@rcg/global" and (sc == eff_scope or eff_scope.startswith(sc.rstrip("/") + "/"))
+            ]
+            matching_scopes.sort(key=len)
+            for sc in matching_scopes:
+                for tkey, rec in self._scoped_glossary[sc].items():
+                    eligible[tkey] = {
+                        "term": rec["term"],
+                        "definition": rec["definition"],
+                        "scope": sc,
+                        "is_scoped_override": True,
+                    }
+
+        glossary_matches: List[Dict[str, Any]] = []
+        if text and eligible:
+            for item in eligible.values():
+                term = str(item["term"])
+                pat = rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_])"
+                if re.search(pat, text, re.IGNORECASE):
+                    glossary_matches.append(dict(item))
+                    if len(glossary_matches) >= cap:
+                        break
+
+        q_sig64 = compute_key_sig64(text or "empty")
+        q_tokens = set(_ID_TOKEN_RE.findall(text))
 
         scored_nodes: List[Tuple[float, str]] = []
         for nid, hdr in self.vault.headers.items():
@@ -997,14 +1272,18 @@ class TwoRCGBridge:
             if score > 0.12 or ref_bonus > 0.0 or sym_bonus > 0.0:
                 scored_nodes.append((score, nid))
         scored_nodes.sort(key=lambda x: (-x[0], x[1]))
-        matched_node_ids = [nid for _, nid in scored_nodes[: max(1, int(top_k))]]
+        matched_node_ids = [nid for _, nid in scored_nodes[:cap]]
 
         latent_ids: List[str] = []
         latent_gains: Dict[str, float] = {}
         if backend is not None:
-            for term, _defn in glossary_matches:
-                grec = self._glossary_latents.get(term.strip().lower())
-                if grec and grec.get("latent_id") and self._is_handle_live(grec["latent_id"], backend):
+            for gm in glossary_matches:
+                tkey = str(gm["term"]).strip().lower()
+                sc = str(gm["scope"])
+                grec = self._scoped_glossary.get(sc, {}).get(tkey)
+                if grec is None and sc == "@rcg/global":
+                    grec = self._glossary_latents.get(tkey)
+                if grec and grec.get("latent_id") and self._is_handle_live(str(grec["latent_id"]), backend):
                     lid = str(grec["latent_id"])
                     if lid not in latent_gains:
                         latent_ids.append(lid)
@@ -1018,7 +1297,7 @@ class TwoRCGBridge:
 
         return {
             "rcg_refs": rcg_refs,
-            "glossary_matches": [{"term": t, "definition": d} for t, d in glossary_matches],
+            "glossary_matches": glossary_matches,
             "matched_node_ids": matched_node_ids,
             "latent_ids": latent_ids,
             "latent_gains": latent_gains,
@@ -1030,11 +1309,34 @@ class TwoRCGBridge:
         backend: Any = None,
         top_k: int = 6,
         exclude_node_ids: Sequence[str] = (),
+        ingest_definitions: bool = True,
+        scope_node_id: str = "@rcg/global",
+        source_node_id: str = "@rcg/scanner",
     ) -> Dict[str, Any]:
-        """Scan prompt text in <1ms and prepend plain-English prior notes and glossary definitions."""
+        """Scan prompt text in <1ms, auto-ingest definitions, and prepend canonical E4b prior notes."""
         raw_prompt = str(prompt_text or "")
+        already_prefixed = (
+            raw_prompt.lstrip().startswith("--- PRIOR NOTES & DEFINITIONS ---")
+            or raw_prompt.lstrip().startswith("Prior Notes & Definitions:")
+        )
+        body_for_scan = _strip_prior_notes_header(raw_prompt)
+        if ingest_definitions:
+            ingested = self.extract_and_register_glossary_definitions(
+                body_for_scan,
+                scope_node_id=scope_node_id,
+                source_node_id=source_node_id,
+                backend=backend,
+            )
+        else:
+            ingested = []
+
         excluded = {str(x) for x in (exclude_node_ids or ()) if x}
-        scan = self.scan_input_glossary_and_rcg_matches(raw_prompt, backend=backend, top_k=top_k)
+        scan = self.scan_input_glossary_and_rcg_matches(
+            body_for_scan or raw_prompt,
+            backend=backend,
+            top_k=top_k,
+            scope_node_id=scope_node_id,
+        )
 
         matched_node_ids: List[str] = []
         seen_nids: Set[str] = set()
@@ -1057,28 +1359,62 @@ class TwoRCGBridge:
                         matched_node_ids.append(nid_s)
 
         lines: List[str] = []
+        glossary_lines: List[str] = []
         for g in scan.get("glossary_matches", []):
             t = str(g.get("term", "")).strip()
             d = str(g.get("definition", "")).strip()
             if t and d:
-                lines.append(f"- Definition of {t}: {d}")
+                scope_tag = f" [scope: {g['scope']}]" if g.get("is_scoped_override") else ""
+                glossary_lines.append(f"- {t}{scope_tag}: {d}")
+        if glossary_lines:
+            lines.append("Defined Terms:")
+            lines.extend(glossary_lines)
 
+        note_lines: List[str] = []
         for nid in matched_node_ids:
             hdr = self.vault.headers.get(nid)
+            ep_st = self.epistemic.nodes.get(nid)
             summary = str(getattr(hdr, "anchor_summary", "") or "").strip() if hdr is not None else ""
-            if summary:
-                lines.append(f"- Prior note ({nid}): {summary}")
+            if not summary and ep_st is not None:
+                summary = str(getattr(ep_st, "summary", "") or "").strip()
+            if not summary:
+                continue
+            cert_raw = getattr(ep_st, "effective_certainty", None) if ep_st is not None else getattr(hdr, "certainty_u", 0.5)
+            cert = float(0.5 if cert_raw is None else cert_raw)
+            role_lbl = (
+                "foundational"
+                if (cert >= 0.80 or (ep_st is not None and ep_st.blast_radius >= 0.55))
+                else ("unverified draft" if cert < 0.50 else "working note")
+            )
+            is_disputed = bool(
+                (ep_st is not None and getattr(ep_st, "needs_reevaluation", False))
+                or (hdr is not None and (getattr(hdr, "disputed", False) or getattr(hdr, "needs_verification", False)))
+            )
+            if is_disputed:
+                reason = ""
+                if ep_st is not None and isinstance(getattr(ep_st, "flags", None), dict):
+                    reason = str(ep_st.flags.get("needs_reevaluation") or "").strip()
+                if not reason and hdr is not None:
+                    reason = str(getattr(hdr, "dispute_reason", "") or "").strip()
+                disp_lbl = f", disputed — needs verification: {reason}" if reason else ", disputed — needs verification"
+            else:
+                disp_lbl = ""
+            clean_id = re.sub(r"^@?rcg/+", "", nid).strip("/") or nid
+            note_lines.append(f"- [{clean_id}] (confidence: {cert:.2f}, {role_lbl}{disp_lbl}): {summary}")
+        if note_lines:
+            lines.append("Prior Notes:")
+            lines.extend(note_lines)
 
         if not lines:
             prior_notes_block = ""
             enriched_text = raw_prompt
         else:
-            prior_notes_block = "Prior Notes & Definitions:\n" + "\n".join(lines)
+            prior_notes_block = "--- PRIOR NOTES & DEFINITIONS ---\n" + "\n".join(lines)
             try:
                 rcg_ee.assert_lexical_purity(prior_notes_block, context_label="attach_core_front_door_context")
             except ValueError:
                 prior_notes_block = rcg_ee._sanitize_for_rcg(prior_notes_block)
-            if raw_prompt.lstrip().startswith("Prior Notes & Definitions:"):
+            if already_prefixed:
                 enriched_text = raw_prompt
             elif raw_prompt:
                 enriched_text = f"{prior_notes_block}\n\n{raw_prompt}"
@@ -1093,4 +1429,6 @@ class TwoRCGBridge:
             "matched_node_ids": matched_node_ids,
             "latent_ids": list(scan.get("latent_ids", [])),
             "latent_gains": dict(scan.get("latent_gains", {})),
+            "ingested_glossary": ingested,
+            "scope_node_id": scope_node_id,
         }

@@ -199,11 +199,15 @@ class M3CTestAuthorPyramid:
         hook = getattr(bridge, "attach_core_front_door_context", None)
         if callable(hook):
             try:
-                res = hook(prompt_text, backend=backend)
+                res = hook(prompt_text, backend=backend, source_node_id="@rcg/m3c")
             except TypeError:
-                res = hook(prompt_text)
+                try:
+                    res = hook(prompt_text, backend=backend)
+                except TypeError:
+                    res = hook(prompt_text)
             if isinstance(res, dict):
                 prior = str(res.get("prior_notes_block") or res.get("prior_notes") or "").strip()
+                enriched = str(res.get("enriched_text") or "").strip()
                 lids = _dedup_ids([str(x) for x in (res.get("latent_ids") or ())])
                 raw_hits = (
                     res.get("front_door_glossary_hits")
@@ -217,7 +221,8 @@ class M3CTestAuthorPyramid:
                     for x in raw_hits
                     if (str(x.get("term") or x.get("name") or "") if isinstance(x, dict) else str(x)).strip()
                 ))
-                return (f"{prior}\n\n{prompt_text}" if prior else prompt_text), lids, hits
+                out_prompt = enriched or (f"{prior}\n\n{prompt_text}" if prior else prompt_text)
+                return out_prompt, lids, hits
         scan_fn = getattr(bridge, "scan_input_glossary_and_rcg_matches", None)
         if callable(scan_fn):
             scan = scan_fn(prompt_text, backend=backend)

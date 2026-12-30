@@ -1641,7 +1641,22 @@ class M3ATwoPassOntologyPyramid:
                 out_text,
                 backend=self.latent_backend,
                 exclude_node_ids=exclude_node_ids,
+                source_node_id="@rcg/m3a",
             )
+        except TypeError:
+            try:
+                res = fn(
+                    out_text,
+                    backend=self.latent_backend,
+                    exclude_node_ids=exclude_node_ids,
+                )
+            except TypeError:
+                try:
+                    res = fn(out_text, backend=self.latent_backend)
+                except Exception:
+                    return out_text, out_latents
+            except Exception:
+                return out_text, out_latents
         except Exception:
             return out_text, out_latents
         if isinstance(res, dict):

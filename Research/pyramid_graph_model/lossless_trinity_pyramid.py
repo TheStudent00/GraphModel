@@ -245,14 +245,15 @@ def _merge_front_door_prior(
     prior_s = str(prior_rcg_summary or "").strip()
     block = str(front_door_scan.get("prior_notes_block", "") or "").strip()
     if block and prior_s:
-        header = "Prior Notes & Definitions:"
-        skip_headers = {header, _PRIOR_NOTES_CANON_HDR, _PRIOR_NOTES_E4B_CAVEAT}
+        header = _PRIOR_NOTES_CANON_HDR
+        legacy_hdr = "Prior Notes & Definitions:"
+        skip_headers = {header, legacy_hdr, _PRIOR_NOTES_E4B_CAVEAT, "Defined Terms:", "Prior Notes:"}
         block_lines = [ln.strip() for ln in block.splitlines() if ln.strip() and ln.strip() not in skip_headers]
         existing_lines = {ln.strip() for ln in prior_s.splitlines() if ln.strip()}
         new_lines = [ln for ln in block_lines if ln not in existing_lines]
         if not new_lines:
             merged_summary = prior_s
-        elif prior_s.startswith(header) or prior_s.startswith(_PRIOR_NOTES_CANON_HDR):
+        elif prior_s.startswith(header) or prior_s.startswith(legacy_hdr):
             merged_summary = prior_s + "\n" + "\n".join(new_lines)
         else:
             merged_summary = f"{header}\n" + "\n".join(new_lines) + f"\n{prior_s}"
@@ -555,17 +556,33 @@ class LosslessMultiBasisPyramid:
         relevance_scorer: Optional[Callable[[str, str, Any, Any], float]] = None,
         bridge: Any = None,
         exclude_node_ids: Sequence[str] = (),
+        scope_node_id: str = "@rcg/global",
+        source_node_id: str = "",
     ) -> LosslessPyramidResult:
         """Execute multi-basis 48-layer KV Pyramid forward + downward pass."""
         t0 = time.perf_counter()
         eff_prior_summary = prior_rcg_summary
         eff_prior_latent_ids = list(prior_latent_ids)
         if bridge is not None and hasattr(bridge, "attach_core_front_door_context"):
-            fd_scan = bridge.attach_core_front_door_context(
-                text,
-                backend=backend,
-                exclude_node_ids=exclude_node_ids,
+            eff_scope = (scope_node_id or "@rcg/global").strip() or "@rcg/global"
+            head_tok = self.tag_prefix.split(".")[0] if self.tag_prefix else ""
+            eff_source = source_node_id.strip() or (
+                f"@rcg/{head_tok}" if re.match(r"^[A-Za-z0-9_.-]+$", head_tok) else "@rcg/scanner"
             )
+            try:
+                fd_scan = bridge.attach_core_front_door_context(
+                    text,
+                    backend=backend,
+                    exclude_node_ids=exclude_node_ids,
+                    scope_node_id=eff_scope,
+                    source_node_id=eff_source,
+                )
+            except TypeError:
+                fd_scan = bridge.attach_core_front_door_context(
+                    text,
+                    backend=backend,
+                    exclude_node_ids=exclude_node_ids,
+                )
             eff_prior_summary, eff_prior_latent_ids = _merge_front_door_prior(
                 eff_prior_summary,
                 eff_prior_latent_ids,
@@ -773,6 +790,8 @@ class LosslessTrinity:
         evidence_sections: Optional[Sequence[str]] = None,
         bridge: Any = None,
         exclude_node_ids: Sequence[str] = (),
+        scope_node_id: str = "@rcg/global",
+        source_node_id: str = "",
     ) -> Dict[str, Any]:
         """Run State, Context, and Service Cores and return 48-layer apex + leaf handles."""
         front_door_scans: Dict[str, Dict[str, Any]] = {}
@@ -787,12 +806,25 @@ class LosslessTrinity:
             "service": list(prior_latent_ids),
         }
         if bridge is not None and hasattr(bridge, "attach_core_front_door_context"):
+            eff_scope = (scope_node_id or "@rcg/global").strip() or "@rcg/global"
+            eff_source = source_node_id.strip() or (
+                f"@rcg/{self.module_name}" if re.match(r"^[A-Za-z0-9_.-]+$", self.module_name) else "@rcg/scanner"
+            )
             for core_name, core_text in (("state", state_text), ("context", context_text), ("service", service_text)):
-                fd_scan = bridge.attach_core_front_door_context(
-                    core_text,
-                    backend=backend,
-                    exclude_node_ids=exclude_node_ids,
-                )
+                try:
+                    fd_scan = bridge.attach_core_front_door_context(
+                        core_text,
+                        backend=backend,
+                        exclude_node_ids=exclude_node_ids,
+                        scope_node_id=eff_scope,
+                        source_node_id=eff_source,
+                    )
+                except TypeError:
+                    fd_scan = bridge.attach_core_front_door_context(
+                        core_text,
+                        backend=backend,
+                        exclude_node_ids=exclude_node_ids,
+                    )
                 front_door_scans[core_name] = fd_scan
                 merged_summary, merged_lids = _merge_front_door_prior(
                     prior_rcg_summary,
@@ -1473,7 +1505,18 @@ class M1InputAnalysisModule:
         registered_glossary_terms: List[Dict[str, Any]] = []
         for term, defn in glossary_pairs:
             if _is_lexical_pure(f"{term} {defn}"):
-                registered_glossary_terms.append(bridge.register_glossary_term(term, defn, backend=None))
+                try:
+                    registered_glossary_terms.append(
+                        bridge.register_glossary_term(
+                            term,
+                            defn,
+                            backend=backend,
+                            scope_node_id="@rcg/global",
+                            source_node_id="@rcg/input_analysis",
+                        )
+                    )
+                except TypeError:
+                    registered_glossary_terms.append(bridge.register_glossary_term(term, defn, backend=backend))
         registered_data_artifacts: List[Dict[str, Any]] = []
         for art in data_artifacts:
             registered_data_artifacts.append(bridge.register_data_artifact(art, backend=None))

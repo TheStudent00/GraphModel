@@ -2795,7 +2795,7 @@ class TestPlanConformance(unittest.TestCase):
             direct_fd = bridge.attach_core_front_door_context(
                 "Enforce StrictTokenRule and @rcg/token_guard cleanly.", backend=be
             )
-            self.assertIn("Prior Notes & Definitions:", direct_fd["prior_notes_block"])
+            self.assertIn("--- PRIOR NOTES & DEFINITIONS ---", direct_fd["prior_notes_block"])
             self.assertIn("StrictTokenRule", direct_fd["prior_notes_block"])
             self.assertIn("token_guard", direct_fd["matched_node_ids"])
             self.assertIn("@rcg/token_guard", direct_fd["matched_rcg_refs"])
@@ -2813,7 +2813,7 @@ class TestPlanConformance(unittest.TestCase):
                 bridge=bridge,
             )
             self.assertGreaterEqual(len(fd_calls), 3)
-            self.assertTrue(any("Prior Notes & Definitions:" in t for t in be.encode_texts[-6:]))
+            self.assertTrue(any("--- PRIOR NOTES & DEFINITIONS ---" in t for t in be.encode_texts[-6:]))
 
             # 2. M1 Input Analysis
             fd_calls.clear()
@@ -2859,7 +2859,7 @@ class TestPlanConformance(unittest.TestCase):
             m3b = M3BTodoDepthPyramid(recurrent_steps=1)
             m3b.synthesize_node(node_tg, be, bridge)
             self.assertGreaterEqual(len(fd_calls), 1)
-            self.assertTrue(any("Prior Notes & Definitions:" in p for p, _ in be.generate_prompts))
+            self.assertTrue(any("--- PRIOR NOTES & DEFINITIONS ---" in p for p, _ in be.generate_prompts))
 
             # 6. M3C Test Author Pyramid
             fd_calls.clear()
