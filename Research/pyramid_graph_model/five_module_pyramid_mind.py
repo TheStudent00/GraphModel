@@ -1440,13 +1440,47 @@ class FiveModulePyramidMind:
                     co_specs.append(spec_hit)
             return co_specs
 
+        def _collect_oop_self_scope(
+            target_n: OntologyNodeSpec,
+            nodes_map: Optional[Dict[str, OntologyNodeSpec]] = None,
+        ) -> Tuple[List[str], Optional[str]]:
+            meta = getattr(target_n, "metadata", None)
+            if not isinstance(meta, dict):
+                meta = {}
+            owner_cls = str(meta.get("oop_owner_class") or getattr(target_n, "owner_class", "") or "").strip()
+            if not owner_cls:
+                return [], None
+            target_m = str(meta.get("oop_method_name") or getattr(target_n, "name", "") or "").strip() or None
+            allowed: List[str] = []
+            seen_m: Set[str] = set()
+            if target_m:
+                seen_m.add(target_m)
+                allowed.append(target_m)
+            source_nodes = nodes_map if nodes_map is not None else (self.m3a.list_nodes() or dict(ont_res.nodes))
+            for n in source_nodes.values():
+                n_meta = getattr(n, "metadata", None)
+                if not isinstance(n_meta, dict):
+                    n_meta = {}
+                n_owner = str(n_meta.get("oop_owner_class") or getattr(n, "owner_class", "") or "").strip()
+                if n_owner == owner_cls:
+                    m_nm = str(n_meta.get("oop_method_name") or getattr(n, "name", "") or "").strip()
+                    if m_nm and m_nm not in seen_m:
+                        seen_m.add(m_nm)
+                        allowed.append(m_nm)
+            return allowed, target_m
+
         def _resolve_check_fn(target_n: OntologyNodeSpec, target_nid: str) -> Optional[Callable[..., Tuple[bool, str]]]:
             cfn = checks_map.get(target_n.name)
             if cfn is None and (target_n.name == root_name or target_nid == ont_res.root_id):
                 cfn = root_checks_fn
             if cfn is None and not str(task_spec_full or "").strip() and not examples_map.get(target_n.name):
+                allowed_self, target_method = _collect_oop_self_scope(target_n)
                 cfn = synthesize_spec_driven_leaf_check(
-                    target_n, task_spec_full, run_probe_fn=leaf_probe_runner
+                    target_n,
+                    task_spec_full,
+                    run_probe_fn=leaf_probe_runner,
+                    allowed_self_methods=allowed_self,
+                    target_method_name=target_method,
                 )
             return cfn
 
@@ -1542,6 +1576,9 @@ class FiveModulePyramidMind:
                     return out_over
                 syn_code_clean = stub_fallback.strip()
             check_fn = _resolve_check_fn(target_n, target_nid)
+            allowed_self_methods, target_method_name = _collect_oop_self_scope(
+                target_n, live_ontology_nodes
+            )
             self.logistics_bus.route_and_send(
                 sender=MODULE_M3,
                 candidate_receiver=MODULE_M4,
@@ -1580,6 +1617,8 @@ class FiveModulePyramidMind:
                 logistics_bus=self.logistics_bus,
                 co_node_specs=co_node_specs,
                 forbidden_ancestors=forbidden_ancestors,
+                allowed_self_methods=allowed_self_methods,
+                target_method_name=target_method_name,
             )
             _adjudicate_and_apply_proposals(out.propose_global_updates)
             turns_elapsed += 1 + int(out.repair_rounds_used)
@@ -1679,9 +1718,20 @@ class FiveModulePyramidMind:
                 if nid in resumed_wave_outcomes:
                     outcome = resumed_wave_outcomes[nid]
                     check_fn = _resolve_check_fn(node, nid)
+                    resumed_live_nodes = self.m3a.list_nodes() or dict(ont_res.nodes)
+                    resumed_allowed_self, resumed_target_method = _collect_oop_self_scope(
+                        node, resumed_live_nodes
+                    )
                     if check_fn is None and not reuse_saved_failed_waves:
                         check_fn = synthesize_spec_driven_leaf_check(
-                            node, task_spec_full, run_probe_fn=leaf_probe_runner
+                            node,
+                            task_spec_full,
+                            run_probe_fn=leaf_probe_runner,
+                            backend=self.backend if str(task_spec_full or "").strip() else None,
+                            general_verifier=self.verifier.general_verifier,
+                            co_node_specs=_collect_co_node_specs(node),
+                            allowed_self_methods=resumed_allowed_self,
+                            target_method_name=resumed_target_method,
                         )
                     recheck_ok = True
                     if check_fn is not None and not reuse_saved_failed_waves:
@@ -1903,6 +1953,9 @@ class FiveModulePyramidMind:
                 loc_extra_ctx = _extract_aligned_spec_excerpts(target_node, ont_res.nodes, max_sections=2)
                 if m2_coder_context:
                     loc_extra_ctx = [m2_coder_context, *loc_extra_ctx]
+                loc_allowed_self, loc_target_method = _collect_oop_self_scope(
+                    target_node, rep_nodes_map
+                )
                 loc_outcome = self.verifier.verify_and_repair_node(
                     target_node,
                     target_code,
@@ -1927,6 +1980,8 @@ class FiveModulePyramidMind:
                     incoming_failure_report=str(r_report or ""),
                     co_node_specs=target_co_specs,
                     forbidden_ancestors=target_forbidden_anc,
+                    allowed_self_methods=loc_allowed_self,
+                    target_method_name=loc_target_method,
                 )
                 _adjudicate_and_apply_proposals(loc_outcome.propose_global_updates)
                 turns_elapsed += 1 + int(loc_outcome.repair_rounds_used)

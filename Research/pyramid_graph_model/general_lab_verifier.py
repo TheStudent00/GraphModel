@@ -107,7 +107,9 @@ def is_exception_node(node: Any) -> bool:
 def is_internal_helper_node(node: Any) -> bool:
     """Return True for OOP methods or level>=2 internal helpers without public entrypoint flags."""
     kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
-    owner_class = str(_spec_attr(node, "owner_class", "") or "").strip()
+    meta = _spec_attr(node, "metadata", None)
+    meta_owner = str(meta.get("oop_owner_class") or "").strip() if isinstance(meta, dict) else ""
+    owner_class = str(_spec_attr(node, "owner_class", "") or meta_owner).strip()
     level = int(_spec_attr(node, "level", 1) or 0)
     is_public = bool(_spec_attr(node, "is_public_entrypoint", False)) or bool(
         _spec_attr(node, "is_entrypoint", False)
@@ -157,6 +159,8 @@ def run_oop_safety_gate(
     *,
     forbidden_ancestors: Sequence[str] = (),
     check_duplicate_top_level: bool = True,
+    allowed_self_methods: Optional[Sequence[str]] = None,
+    target_method_name: Optional[str] = None,
 ) -> Tuple[bool, List[str]]:
     """Zero-LLM AST gate catching duplicate top-level defs, unresolved self.<attr>() calls, and circular calls."""
     src = str(candidate_code or "")
@@ -166,6 +170,14 @@ def run_oop_safety_gate(
         return False, [f"SyntaxError: {exc}"]
 
     errors: List[str] = []
+    allowed_set: Set[str] = {
+        str(x).strip() for x in (allowed_self_methods or ()) if str(x).strip()
+    }
+    eff_target: Optional[str] = (
+        str(target_method_name).strip()
+        if target_method_name is not None and str(target_method_name).strip()
+        else None
+    )
 
     if check_duplicate_top_level:
         seen: Dict[str, int] = {}
@@ -181,6 +193,39 @@ def run_oop_safety_gate(
     module_classes: Dict[str, ast.ClassDef] = {
         s.name: s for s in tree.body if isinstance(s, ast.ClassDef)
     }
+    all_class_methods: Set[str] = {
+        st.name
+        for cls in module_classes.values()
+        for st in cls.body
+        if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+
+    for stmt in tree.body:
+        if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        pos_args = list(stmt.args.posonlyargs) + list(stmt.args.args)
+        if not (pos_args and pos_args[0].arg == "self"):
+            continue
+        if eff_target is not None and stmt.name != eff_target:
+            continue
+        standalone_valid_attrs: Set[str] = set(allowed_set) | {stmt.name} | all_class_methods
+        for sub in ast.walk(stmt):
+            if isinstance(sub, ast.Assign):
+                for tgt in sub.targets:
+                    _collect_self_attr_targets(tgt, standalone_valid_attrs)
+            elif isinstance(sub, (ast.AnnAssign, ast.AugAssign)):
+                _collect_self_attr_targets(sub.target, standalone_valid_attrs)
+        for node in ast.walk(stmt):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "self"
+            ):
+                if node.func.attr not in standalone_valid_attrs:
+                    errors.append(
+                        f"Unresolved self.{node.func.attr}() call inside method `{stmt.name}` (line {node.lineno})"
+                    )
 
     def _lineage(cls_node: ast.ClassDef) -> Tuple[List[ast.ClassDef], bool]:
         lineage: List[ast.ClassDef] = []
@@ -216,7 +261,7 @@ def run_oop_safety_gate(
         if has_dynamic_getattr:
             continue
 
-        valid_attrs: Set[str] = set()
+        valid_attrs: Set[str] = set(allowed_set)
         for c in lineage:
             for st in c.body:
                 if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -235,6 +280,8 @@ def run_oop_safety_gate(
 
         for st in cls.body:
             if not isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if eff_target is not None and st.name != eff_target:
                 continue
             for node in ast.walk(st):
                 if (
@@ -358,12 +405,16 @@ def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any])
 
     errors: List[str] = []
     for spec in node_specs:
-        sym = str(_spec_attr(spec, "name", "") or "").strip()
-        if not sym:
+        raw_sym = str(_spec_attr(spec, "name", "") or "").strip()
+        if not raw_sym:
             continue
         kind = str(_spec_attr(spec, "kind", "") or "").strip().lower()
-        owner_cls = str(_spec_attr(spec, "owner_class", "") or "").strip()
+        meta = _spec_attr(spec, "metadata", None)
+        meta_owner = str(meta.get("oop_owner_class") or "").strip() if isinstance(meta, dict) else ""
+        meta_method = str(meta.get("oop_method_name") or "").strip() if isinstance(meta, dict) else ""
+        owner_cls = str(_spec_attr(spec, "owner_class", "") or meta_owner).strip()
         is_method = kind == "method" or bool(owner_cls)
+        sym = (meta_method or raw_sym) if is_method else raw_sym
         is_exc = kind == "exception" or sym.endswith(("Error", "Exception"))
         defn: Optional[ast.AST] = None
         if is_method:
@@ -465,6 +516,14 @@ def _clean_synthesized_test_code(raw_code: str) -> str:
     return "\n".join(kept).strip()
 
 
+def _is_testcase_base(base: ast.expr) -> bool:
+    if isinstance(base, ast.Name):
+        return base.id == "TestCase"
+    if isinstance(base, ast.Attribute):
+        return base.attr == "TestCase"
+    return False
+
+
 def _is_valid_test_suite_ast(test_code: str) -> bool:
     if not str(test_code or "").strip():
         return False
@@ -480,6 +539,14 @@ def _is_valid_test_suite_ast(test_code: str) -> bool:
                 if isinstance(tgt, ast.Name) and tgt.id == "IO_CASES":
                     if isinstance(stmt.value, (ast.List, ast.Tuple)) and len(stmt.value.elts) > 0:
                         return True
+        if isinstance(stmt, ast.ClassDef) and any(_is_testcase_base(b) for b in stmt.bases):
+            if any(
+                isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith("test_")
+                for m in stmt.body
+            ):
+                return True
+        if isinstance(stmt, ast.Assert):
+            return True
     return False
 
 
@@ -540,7 +607,7 @@ def _make_runner_script(candidate_code: str, test_code: str, target_symbols: Seq
         "test_code": str(test_code or ""),
         "target_symbols": [str(s) for s in target_symbols if str(s)],
     }
-    return f"""import ast, inspect, json, math, traceback
+    return f"""import ast, inspect, json, math, traceback, unittest
 from types import SimpleNamespace
 
 PAYLOAD = json.loads({json.dumps(json.dumps(payload))})
@@ -622,9 +689,9 @@ if sym_failures:
 
 test_ns = dict(ns)
 test_ns["__name__"] = "test_suite"
+test_ns.setdefault("unittest", unittest)
 try:
     test_tree = ast.parse(TEST_CODE)
-    exec(compile(TEST_CODE, "<lab_tests>", "exec"), test_ns)
 except Exception as exc:
     _emit({{
         "passed": False, "stage_reached": "test_exec", "passed_tests": 0, "total_tests": 1,
@@ -633,104 +700,187 @@ except Exception as exc:
     }})
     raise SystemExit(0)
 
+has_io_assign = any(
+    isinstance(st, ast.Assign)
+    and any(isinstance(t, ast.Name) and t.id == "IO_CASES" for t in st.targets)
+    for st in test_tree.body
+)
+has_fn_defs = any(
+    isinstance(st, ast.FunctionDef) and st.name.startswith("test_")
+    for st in test_tree.body
+)
+has_cls_defs = any(
+    isinstance(st, ast.ClassDef)
+    and any(isinstance(m, ast.FunctionDef) and m.name.startswith("test_") for m in st.body)
+    for st in test_tree.body
+)
+has_top_asserts = any(isinstance(st, ast.Assert) for st in test_tree.body)
+wrap_top_asserts = has_top_asserts and not (has_io_assign or has_fn_defs or has_cls_defs)
+
 passed_tests = 0
 total_tests = 0
 failures = []
 io_witness_rows = []
 seen_w = set()
 
-for idx, case in enumerate(test_ns.get("IO_CASES") or []):
-    if not isinstance(case, dict):
-        continue
-    total_tests += 1
-    fn_name = str(case.get("fn") or PRIMARY_SYM)
-    args = list(case.get("args") or ())
-    kwargs = dict(case.get("kwargs") or {{}})
-    exp_exc = case.get("expected_exc")
-    exp_val = case.get("expected")
-    tname = f"IO_CASES[{{idx}}]:{{fn_name}}"
-    fn = ns.get(fn_name)
-    if not callable(fn):
-        failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
-        continue
-    obs_val = None
-    obs_exc = None
-    tb_txt = ""
-    case_ok = False
-    try:
-        obs_val = fn(*args, **kwargs)
-        if exp_exc:
-            msg = f"Expected exception {{exp_exc}}, got {{obs_val!r}}"
-            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "ExpectedExceptionMissing", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected_exc": exp_exc, "observed": _enc(obs_val)}})
-        elif _strict_eq(obs_val, exp_val):
-            case_ok = True
-            passed_tests += 1
-        else:
-            msg = f"Expected {{exp_val!r}}, observed {{obs_val!r}}"
-            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "AssertionError", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "observed": _enc(obs_val)}})
-    except Exception as exc:
-        obs_exc = type(exc).__name__
-        tb_txt = traceback.format_exc()
-        if exp_exc and (obs_exc == exp_exc or any(b.__name__ == exp_exc for b in type(exc).__mro__)):
-            case_ok = True
-            passed_tests += 1
-        else:
-            msg = f"Expected {{('exception ' + str(exp_exc)) if exp_exc else repr(exp_val)}}, got {{obs_exc}}: {{exc}}"
-            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": obs_exc, "message": msg, "traceback": tb_txt, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed_exc": obs_exc}})
-    w_key = (fn_name, repr(args), repr(kwargs))
-    if w_key not in seen_w:
-        seen_w.add(w_key)
-        io_witness_rows.append({{"fn_name": fn_name, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed": _enc(obs_val), "observed_exc": obs_exc, "passed": case_ok, "origin": "general_lab_io"}})
-
-defined_test_fns = [
-    st.name for st in test_tree.body
-    if isinstance(st, ast.FunctionDef) and st.name.startswith("test_")
-]
-for tname in defined_test_fns:
-    tfn = test_ns.get(tname)
-    if not callable(tfn):
-        continue
+if wrap_top_asserts:
     total_tests += 1
     try:
-        sig = inspect.signature(tfn)
-        req_pos = [p for p in sig.parameters.values() if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)]
-        if len(req_pos) == 1:
-            tfn(SimpleNamespace(**ns))
-        else:
-            tfn()
+        exec(compile(TEST_CODE, "<lab_tests>", "exec"), test_ns)
         passed_tests += 1
     except Exception as exc:
-        failures.append({{"test_name": tname, "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}})
+        failures.append({{
+            "test_name": "test_top_level_asserts",
+            "target_symbol": PRIMARY_SYM,
+            "error_type": type(exc).__name__,
+            "message": str(exc) or f"{{type(exc).__name__}} in test_top_level_asserts",
+            "traceback": traceback.format_exc(),
+        }})
+else:
+    try:
+        exec(compile(TEST_CODE, "<lab_tests>", "exec"), test_ns)
+    except Exception as exc:
+        _emit({{
+            "passed": False, "stage_reached": "test_exec", "passed_tests": 0, "total_tests": 1,
+            "failures": [{{"test_name": "test_suite_exec", "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}}],
+            "io_witness_rows": [],
+        }})
+        raise SystemExit(0)
 
-for st in test_tree.body:
-    if not (isinstance(st, ast.FunctionDef) and st.name.startswith("test_")):
-        continue
-    for sub in ast.walk(st):
-        if isinstance(sub, ast.Assert) and isinstance(sub.test, ast.Compare) and len(sub.test.ops) == 1 and len(sub.test.comparators) == 1:
-            op = sub.test.ops[0]
-            if not isinstance(op, (ast.Eq, ast.Is)):
-                continue
-            call = sub.test.left
-            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in ns and not call.keywords):
-                continue
-            try:
-                lit_args = [ast.literal_eval(a) for a in call.args]
-                lit_exp = ast.literal_eval(sub.test.comparators[0])
-            except Exception:
-                continue
-            w_key = (call.func.id, repr(lit_args), repr({{}}))
-            if w_key in seen_w:
-                continue
+    for idx, case in enumerate(test_ns.get("IO_CASES") or []):
+        if not isinstance(case, dict):
+            continue
+        total_tests += 1
+        fn_name = str(case.get("fn") or PRIMARY_SYM)
+        args = list(case.get("args") or ())
+        kwargs = dict(case.get("kwargs") or {{}})
+        exp_exc = case.get("expected_exc")
+        exp_val = case.get("expected")
+        tname = f"IO_CASES[{{idx}}]:{{fn_name}}"
+        fn = ns.get(fn_name)
+        if not callable(fn):
+            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
+            continue
+        obs_val = None
+        obs_exc = None
+        tb_txt = ""
+        case_ok = False
+        try:
+            obs_val = fn(*args, **kwargs)
+            if exp_exc:
+                msg = f"Expected exception {{exp_exc}}, got {{obs_val!r}}"
+                failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "ExpectedExceptionMissing", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected_exc": exp_exc, "observed": _enc(obs_val)}})
+            elif _strict_eq(obs_val, exp_val):
+                case_ok = True
+                passed_tests += 1
+            else:
+                msg = f"Expected {{exp_val!r}}, observed {{obs_val!r}}"
+                failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "AssertionError", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "observed": _enc(obs_val)}})
+        except Exception as exc:
+            obs_exc = type(exc).__name__
+            tb_txt = traceback.format_exc()
+            if exp_exc and (obs_exc == exp_exc or any(b.__name__ == exp_exc for b in type(exc).__mro__)):
+                case_ok = True
+                passed_tests += 1
+            else:
+                msg = f"Expected {{('exception ' + str(exp_exc)) if exp_exc else repr(exp_val)}}, got {{obs_exc}}: {{exc}}"
+                failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": obs_exc, "message": msg, "traceback": tb_txt, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed_exc": obs_exc}})
+        w_key = (fn_name, repr(args), repr(kwargs))
+        if w_key not in seen_w:
             seen_w.add(w_key)
-            obs_v = None
-            obs_e = None
-            ok_w = False
-            try:
-                obs_v = ns[call.func.id](*lit_args)
-                ok_w = _strict_eq(obs_v, lit_exp)
-            except Exception as exc:
-                obs_e = type(exc).__name__
-            io_witness_rows.append({{"fn_name": call.func.id, "args": _enc(lit_args), "kwargs": {{}}, "expected": _enc(lit_exp), "expected_exc": None, "observed": _enc(obs_v), "observed_exc": obs_e, "passed": ok_w, "origin": "general_lab_assert"}})
+            io_witness_rows.append({{"fn_name": fn_name, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed": _enc(obs_val), "observed_exc": obs_exc, "passed": case_ok, "origin": "general_lab_io"}})
+
+    defined_test_fns = [
+        st.name for st in test_tree.body
+        if isinstance(st, ast.FunctionDef) and st.name.startswith("test_")
+    ]
+    for tname in defined_test_fns:
+        tfn = test_ns.get(tname)
+        if not callable(tfn):
+            continue
+        total_tests += 1
+        try:
+            sig = inspect.signature(tfn)
+            req_pos = [p for p in sig.parameters.values() if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)]
+            if len(req_pos) == 1:
+                tfn(SimpleNamespace(**ns))
+            else:
+                tfn()
+            passed_tests += 1
+        except Exception as exc:
+            failures.append({{"test_name": tname, "target_symbol": PRIMARY_SYM, "error_type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}})
+
+    defined_tc_classes = [
+        st.name for st in test_tree.body
+        if isinstance(st, ast.ClassDef)
+    ]
+    for cname in defined_tc_classes:
+        cls_obj = test_ns.get(cname)
+        if not (isinstance(cls_obj, type) and issubclass(cls_obj, unittest.TestCase)):
+            continue
+        cls_suite = unittest.TestLoader().loadTestsFromTestCase(cls_obj)
+        suite_res = unittest.TestResult()
+        cls_suite.run(suite_res)
+        raw_errs = list(suite_res.failures) + list(suite_res.errors)
+        failed_case_ids = set()
+        for failed_case, tb_str in raw_errs:
+            failed_case_ids.add(id(failed_case))
+            mname = getattr(failed_case, "_testMethodName", "") or str(failed_case)
+            tname = f"{{cname}}.{{mname}}"
+            lines = [ln for ln in str(tb_str or "").strip().splitlines() if ln.strip()]
+            last_ln = lines[-1] if lines else "unittest failure"
+            err_type = last_ln.split(":", 1)[0].strip() if ":" in last_ln else "AssertionError"
+            msg = last_ln.split(":", 1)[1].strip() if ":" in last_ln else last_ln
+            failures.append({{
+                "test_name": tname,
+                "target_symbol": PRIMARY_SYM,
+                "error_type": err_type,
+                "message": msg,
+                "traceback": str(tb_str or ""),
+            }})
+        run_count = int(suite_res.testsRun)
+        if run_count == 0 and raw_errs:
+            run_count = len(failed_case_ids)
+        total_tests += run_count
+        passed_tests += max(0, run_count - len(failed_case_ids))
+
+_assert_nodes = []
+for st in test_tree.body:
+    if isinstance(st, ast.Assert):
+        _assert_nodes.append(st)
+    elif isinstance(st, ast.FunctionDef) and st.name.startswith("test_"):
+        _assert_nodes.extend(sub for sub in ast.walk(st) if isinstance(sub, ast.Assert))
+    elif isinstance(st, ast.ClassDef):
+        for m in st.body:
+            if isinstance(m, ast.FunctionDef) and m.name.startswith("test_"):
+                _assert_nodes.extend(sub for sub in ast.walk(m) if isinstance(sub, ast.Assert))
+
+for sub in _assert_nodes:
+    if isinstance(sub.test, ast.Compare) and len(sub.test.ops) == 1 and len(sub.test.comparators) == 1:
+        op = sub.test.ops[0]
+        if not isinstance(op, (ast.Eq, ast.Is)):
+            continue
+        call = sub.test.left
+        if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in ns and not call.keywords):
+            continue
+        try:
+            lit_args = [ast.literal_eval(a) for a in call.args]
+            lit_exp = ast.literal_eval(sub.test.comparators[0])
+        except Exception:
+            continue
+        w_key = (call.func.id, repr(lit_args), repr({{}}))
+        if w_key in seen_w:
+            continue
+        seen_w.add(w_key)
+        obs_v = None
+        obs_e = None
+        ok_w = False
+        try:
+            obs_v = ns[call.func.id](*lit_args)
+            ok_w = _strict_eq(obs_v, lit_exp)
+        except Exception as exc:
+            obs_e = type(exc).__name__
+        io_witness_rows.append({{"fn_name": call.func.id, "args": _enc(lit_args), "kwargs": {{}}, "expected": _enc(lit_exp), "expected_exc": None, "observed": _enc(obs_v), "observed_exc": obs_e, "passed": ok_w, "origin": "general_lab_assert"}})
 
 _emit({{
     "passed": total_tests > 0 and len(failures) == 0,
@@ -1168,12 +1318,17 @@ class GeneralLabVerifier:
         force_regenerate: bool = False,
         forbidden_ancestors: Sequence[str] = (),
         allow_helper_llm_synthesis: bool = False,
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
     ) -> BehavioralVerificationResult:
         """Run Stage 1 structural+OOP gate + optional Stage 2/3 behavioral verification for a single node."""
         node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
         struct_ok, struct_errs = run_structural_contract_gate(candidate_code, [node])
         oop_ok, oop_errs = run_oop_safety_gate(
-            candidate_code, forbidden_ancestors=forbidden_ancestors
+            candidate_code,
+            forbidden_ancestors=forbidden_ancestors,
+            allowed_self_methods=allowed_self_methods,
+            target_method_name=target_method_name,
         )
         if not struct_ok or not oop_ok:
             combined_errs = list(struct_errs) + list(oop_errs)
@@ -1318,6 +1473,8 @@ class GeneralLabVerifier:
         test_code_override: Optional[str] = None,
         forbidden_ancestors: Sequence[str] = (),
         allow_helper_llm_synthesis: bool = False,
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
     ) -> Callable[[str, Optional[str]], Tuple[bool, str]]:
         """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
 
@@ -1325,7 +1482,10 @@ class GeneralLabVerifier:
             if isolated_code is not None and str(isolated_code).strip():
                 iso_ok, iso_errs = run_structural_contract_gate(isolated_code, [node])
                 iso_oop_ok, iso_oop_errs = run_oop_safety_gate(
-                    isolated_code, forbidden_ancestors=forbidden_ancestors
+                    isolated_code,
+                    forbidden_ancestors=forbidden_ancestors,
+                    allowed_self_methods=allowed_self_methods,
+                    target_method_name=target_method_name,
                 )
                 if not iso_ok or not iso_oop_ok:
                     node_name = str(_spec_attr(node, "name", "") or "node")
@@ -1343,6 +1503,8 @@ class GeneralLabVerifier:
                 test_code_override=test_code_override,
                 forbidden_ancestors=forbidden_ancestors,
                 allow_helper_llm_synthesis=allow_helper_llm_synthesis,
+                allowed_self_methods=allowed_self_methods,
+                target_method_name=target_method_name,
             )
             return res.passed, res.report
 

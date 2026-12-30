@@ -445,6 +445,59 @@ def _invoke_node_checks(
     return node_checks_fn(eval_code)
 
 
+def _resolve_oop_self_scope(
+    node: Any,
+    *,
+    m3a_engine: Any = None,
+    co_node_specs: Sequence[Any] = (),
+    allowed_self_methods: Sequence[str] = (),
+    target_method_name: Optional[str] = None,
+) -> Tuple[List[str], Optional[str]]:
+    """Derive allowed `self.<method>` names and scoped target method name without mutating M3A."""
+    meta = getattr(node, "metadata", None)
+    if not isinstance(meta, dict):
+        meta = {}
+    owner_cls = str(meta.get("oop_owner_class") or getattr(node, "owner_class", "") or "").strip()
+    eff_target: Optional[str] = (
+        str(target_method_name).strip()
+        if target_method_name is not None and str(target_method_name).strip()
+        else None
+    )
+    if eff_target is None and (owner_cls or str(getattr(node, "kind", "") or "").strip().lower() == "method"):
+        eff_target = str(meta.get("oop_method_name") or getattr(node, "name", "") or "").strip() or None
+
+    allowed: List[str] = []
+    seen: Set[str] = set()
+
+    def _add(nm: str) -> None:
+        s = str(nm or "").strip()
+        if s and s not in seen:
+            seen.add(s)
+            allowed.append(s)
+
+    for m in allowed_self_methods or ():
+        _add(m)
+    if owner_cls:
+        if eff_target:
+            _add(eff_target)
+        candidate_specs: List[Any] = list(co_node_specs or ())
+        if m3a_engine is not None and callable(getattr(m3a_engine, "list_nodes", None)):
+            try:
+                live = m3a_engine.list_nodes() or {}
+                if isinstance(live, dict):
+                    candidate_specs.extend(live.values())
+            except Exception:
+                pass
+        for spec in candidate_specs:
+            s_meta = getattr(spec, "metadata", None)
+            if not isinstance(s_meta, dict):
+                s_meta = {}
+            s_owner = str(s_meta.get("oop_owner_class") or getattr(spec, "owner_class", "") or "").strip()
+            if s_owner == owner_cls:
+                _add(str(s_meta.get("oop_method_name") or getattr(spec, "name", "") or ""))
+    return allowed, eff_target
+
+
 def synthesize_spec_driven_leaf_check(
     node: OntologyNodeSpec | PlanPlanNodeSpec,
     task_spec: str,
@@ -457,8 +510,16 @@ def synthesize_spec_driven_leaf_check(
     grounding_latent_ids: Sequence[str] = (),
     test_code_override: Optional[str] = None,
     forbidden_ancestors: Sequence[str] = (),
+    allowed_self_methods: Sequence[str] = (),
+    target_method_name: Optional[str] = None,
 ) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
     """Synthesize a structural or behavioral check callable for an isolated node."""
+    eff_allowed_self, eff_target_method = _resolve_oop_self_scope(
+        node,
+        co_node_specs=co_node_specs,
+        allowed_self_methods=allowed_self_methods,
+        target_method_name=target_method_name,
+    )
     if backend is not None or general_verifier is not None or test_code_override is not None or worked_examples:
         gv = general_verifier or GeneralLabVerifier()
         return gv.build_node_check_fn(
@@ -471,6 +532,8 @@ def synthesize_spec_driven_leaf_check(
             run_probe_fn=run_probe_fn,
             test_code_override=test_code_override,
             forbidden_ancestors=forbidden_ancestors,
+            allowed_self_methods=eff_allowed_self,
+            target_method_name=eff_target_method,
         )
     del task_spec
     node_name = str(getattr(node, "name", "") or "").strip()
@@ -549,6 +612,8 @@ def synthesize_spec_driven_leaf_check(
             _isolated_code if (_isolated_code is not None and str(_isolated_code).strip()) else eval_code,
             forbidden_ancestors=forbidden_ancestors,
             check_duplicate_top_level=True,
+            allowed_self_methods=eff_allowed_self,
+            target_method_name=eff_target_method,
         )
         if not oop_ok:
             return False, f"0/1 PASS: OOP safety gate failed for {node_name}: {'; '.join(oop_errs)}"
@@ -1082,6 +1147,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         test_code_override: Optional[str] = None,
         tried_witness_shas: Optional[Set[str]] = None,
         forbidden_ancestors: Sequence[str] = (),
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
     ) -> LabVerdict:
         """Execute one pure-M4 verification pass without mutating M3A/M3B or RCG globals."""
         node_id = str(getattr(node, "node_id", "") or "")
@@ -1128,6 +1195,12 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             extra_known_globals,
             forbidden_ancestors=forbidden_ancestors,
         )
+        eff_allowed_self, eff_target_method = _resolve_oop_self_scope(
+            node,
+            co_node_specs=co_node_specs or direct_sub_nodes,
+            allowed_self_methods=allowed_self_methods,
+            target_method_name=target_method_name,
+        )
         effective_checks_fn = node_checks_fn
         if effective_checks_fn is None and (
             test_code_override is not None
@@ -1145,6 +1218,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 run_probe_fn=leaf_probe_runner,
                 test_code_override=test_code_override,
                 forbidden_ancestors=eff_forbidden_ancestors,
+                allowed_self_methods=eff_allowed_self,
+                target_method_name=eff_target_method,
             )
 
         def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
@@ -1159,6 +1234,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 isolated_code,
                 forbidden_ancestors=eff_forbidden_ancestors,
                 check_duplicate_top_level=True,
+                allowed_self_methods=eff_allowed_self,
+                target_method_name=eff_target_method,
             )
             if not oop_ok:
                 return False, f"OOPSafetyGateError in {node_name}: {'; '.join(oop_errs)}"
@@ -1447,6 +1524,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         grounding_latent_ids: Sequence[str] = (),
         test_code_override: Optional[str] = None,
         forbidden_ancestors: Sequence[str] = (),
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
     ) -> LabVerdict:
         """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero M3A/M3B coupling."""
         return self._verify_single_round(
@@ -1472,6 +1551,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             grounding_latent_ids=grounding_latent_ids,
             test_code_override=test_code_override,
             forbidden_ancestors=forbidden_ancestors,
+            allowed_self_methods=allowed_self_methods,
+            target_method_name=target_method_name,
         )
 
     def verify_and_repair_node(
@@ -1503,6 +1584,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         co_node_specs: Sequence[Any] = (),
         test_code_override: Optional[str] = None,
         forbidden_ancestors: Sequence[str] = (),
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         if prior_passed and (
@@ -1598,6 +1681,13 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         best_code = current_node_code
         best_progress: Optional[Tuple[int, int, int]] = None
         tried_witness_shas: Set[str] = set()
+        eff_allowed_self, eff_target_method = _resolve_oop_self_scope(
+            node,
+            m3a_engine=m3a_engine,
+            co_node_specs=co_node_specs or direct_sub_nodes,
+            allowed_self_methods=allowed_self_methods,
+            target_method_name=target_method_name,
+        )
         eff_node_checks_fn = node_checks_fn
         if eff_node_checks_fn is None and (
             test_code_override is not None
@@ -1615,6 +1705,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 run_probe_fn=leaf_probe_runner,
                 test_code_override=test_code_override,
                 forbidden_ancestors=eff_forbidden_ancestors,
+                allowed_self_methods=eff_allowed_self,
+                target_method_name=eff_target_method,
             )
 
         def _build_eval_code(isolated: str) -> str:
@@ -1645,6 +1737,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 cand_isolated,
                 forbidden_ancestors=eff_forbidden_ancestors,
                 check_duplicate_top_level=True,
+                allowed_self_methods=eff_allowed_self,
+                target_method_name=eff_target_method,
             )
             if cand_unbound:
                 cand_ok = False
@@ -1687,6 +1781,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 test_code_override=test_code_override,
                 tried_witness_shas=tried_witness_shas,
                 forbidden_ancestors=eff_forbidden_ancestors,
+                allowed_self_methods=eff_allowed_self,
+                target_method_name=eff_target_method,
             )
             last_report = verdict.report
             last_belief_rev = verdict.belief_revision
