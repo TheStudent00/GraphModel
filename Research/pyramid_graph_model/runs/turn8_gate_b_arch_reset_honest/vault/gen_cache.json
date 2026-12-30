@@ -4650,5 +4650,281 @@
       ]
     ],
     "elapsed_ms": 8585.19
+  },
+  "c8d9fe7595c7e1800b296c08ce64e9c1a5964b55e9b9c4a25bbe6c9fc4fb398e": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_ident(self, token: str) -> Tuple[str, Union[str, bool, None]]:\n        if token.lower() == 'true':\n            return ('BOOL', True)\n        elif token.lower() == 'false':\n            return ('BOOL', False)\n        elif token.lower() == 'null' or token.lower() == 'none':\n            return ('NULL', None)\n        elif token.upper() == 'AND':\n            return ('AND', 'AND')\n        elif token.upper() == 'OR':\n            return ('OR', 'OR')\n        elif token.upper() == 'NOT':\n            return ('NOT', 'NOT')\n        elif token.upper() == 'IN':\n            return ('OP', 'IN')\n        else:\n            return ('IDENT', token)\n\n    def tokenize_number(self, token: str) -> Tuple[str, int]:\n        return ('NUMBER', int(token))\n\n    def tokenize_string(self, token: str) -> Tuple[str, str]:\n        return ('STRING', token.strip('\"\\''))\n\n    def tokenize_operator(self, query: str, index: int) -> Tuple[str, str, int]:\n        operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), '(': ('LPAREN', '('), ')': ('RPAREN', ')'), '[': ('LBRACKET', '['), ']': ('RBRACKET', ']'), ',': ('COMMA', ',')}\n        for op, (token_type, token_value) in operators.items():\n            if query.startswith(op, index):\n                return (token_type, token_value, index + len(op))\n        raise QuerySyntaxError('bad_char')\n\ndef tokenize_query_helper(query: str) -> List[Tuple[str, Union[str, bool, None, int]]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '\"\\'':\n            j = query.find(char, i + 1)\n            if j == -1:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i\n            while j < len(query) and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            tokens.append(_TokenizeQueryHelperComponent().tokenize_ident(query[i:j]))\n            i = j\n            continue\n        token_type, token_value, i = _TokenizeQueryHelperComponent().tokenize_operator(query, i)\n        tokens.append((token_type, token_value))\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01745",
+      "latent://L_01284",
+      "latent://L_01038",
+      "latent://L_01115",
+      "latent://L_01116",
+      "latent://L_01670",
+      "latent://L_01671",
+      "latent://L_01672",
+      "latent://L_01673",
+      "latent://L_01674",
+      "latent://L_01675",
+      "latent://L_01676",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_01681",
+      "latent://L_01682",
+      "latent://L_01683",
+      "latent://L_01684",
+      "latent://L_01686",
+      "latent://L_01707",
+      "latent://L_01177",
+      "latent://L_01155",
+      "latent://L_01245",
+      "latent://L_01247",
+      "latent://L_01307",
+      "latent://L_01315",
+      "latent://L_01319",
+      "latent://L_01311",
+      "latent://L_01309",
+      "latent://L_01313",
+      "latent://L_01333",
+      "latent://L_01317",
+      "latent://L_01335",
+      "latent://L_01336",
+      "latent://L_01246",
+      "latent://L_01312",
+      "latent://L_01334",
+      "latent://L_01178",
+      "latent://L_01248"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01745": 1.5,
+      "latent://L_01284": 1.2,
+      "latent://L_01038": 1.0,
+      "latent://L_01115": 1.0,
+      "latent://L_01116": 1.0,
+      "latent://L_01670": 1.932507,
+      "latent://L_01671": 1.892852,
+      "latent://L_01672": 1.302785,
+      "latent://L_01673": 1.272919,
+      "latent://L_01674": 1.476518,
+      "latent://L_01675": 1.251151,
+      "latent://L_01676": 1.435724,
+      "latent://L_01677": 1.468995,
+      "latent://L_01678": 1.472202,
+      "latent://L_01679": 1.416315,
+      "latent://L_01680": 1.366912,
+      "latent://L_01681": 1.451731,
+      "latent://L_01682": 3.069125,
+      "latent://L_01683": 3.084974,
+      "latent://L_01684": 2.759327,
+      "latent://L_01686": 1.127589,
+      "latent://L_01707": 2.44292,
+      "latent://L_01177": 1.0,
+      "latent://L_01155": 1.0,
+      "latent://L_01245": 1.0,
+      "latent://L_01247": 1.0,
+      "latent://L_01307": 1.0,
+      "latent://L_01315": 1.0,
+      "latent://L_01319": 1.0,
+      "latent://L_01311": 1.0,
+      "latent://L_01309": 1.0,
+      "latent://L_01313": 1.0,
+      "latent://L_01333": 1.0,
+      "latent://L_01317": 1.0,
+      "latent://L_01335": 1.0,
+      "latent://L_01336": 1.0,
+      "latent://L_01246": 1.0,
+      "latent://L_01312": 1.0,
+      "latent://L_01334": 1.0,
+      "latent://L_01178": 1.0,
+      "latent://L_01248": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        98,
+        0.658818
+      ],
+      [
+        98,
+        196,
+        0.638085
+      ],
+      [
+        196,
+        294,
+        0.264504
+      ],
+      [
+        294,
+        392,
+        0.241313
+      ],
+      [
+        392,
+        490,
+        0.389687
+      ],
+      [
+        490,
+        588,
+        0.224064
+      ],
+      [
+        588,
+        686,
+        0.361669
+      ],
+      [
+        686,
+        784,
+        0.384578
+      ],
+      [
+        784,
+        882,
+        0.386759
+      ],
+      [
+        882,
+        980,
+        0.348058
+      ],
+      [
+        980,
+        1078,
+        0.312554
+      ],
+      [
+        1078,
+        1176,
+        0.372757
+      ],
+      [
+        1176,
+        1274,
+        1.121393
+      ],
+      [
+        1274,
+        1372,
+        1.126543
+      ],
+      [
+        1372,
+        1470,
+        1.014987
+      ],
+      [
+        1470,
+        1568,
+        0.120082
+      ],
+      [
+        1568,
+        1666,
+        0.893194
+      ],
+      [
+        1666,
+        1758,
+        0.405465
+      ],
+      [
+        1758,
+        1841,
+        0.0
+      ],
+      [
+        1841,
+        1962,
+        0.182322
+      ],
+      [
+        1962,
+        2065,
+        0.0
+      ],
+      [
+        2065,
+        2170,
+        0.0
+      ],
+      [
+        2170,
+        2631,
+        0.0
+      ],
+      [
+        2631,
+        4206,
+        0.0
+      ],
+      [
+        4206,
+        4348,
+        0.0
+      ],
+      [
+        4348,
+        4481,
+        0.0
+      ],
+      [
+        4481,
+        4539,
+        0.0
+      ],
+      [
+        4539,
+        4624,
+        0.0
+      ],
+      [
+        4624,
+        4728,
+        0.0
+      ],
+      [
+        4728,
+        4801,
+        0.0
+      ],
+      [
+        4801,
+        4875,
+        0.0
+      ],
+      [
+        4875,
+        4958,
+        0.0
+      ],
+      [
+        4958,
+        5033,
+        0.0
+      ],
+      [
+        5033,
+        5113,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Union\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryHelperComponent:\n\n    def tokenize_ident(self, token: str) -> Tuple[str, Union[str, bool, None]]:\n        if token.lower() == 'true':\n            return ('BOOL', True)\n        elif token.lower() == 'false':\n            return ('BOOL', False)\n        elif token.lower() == 'null' or token.lower() == 'none':\n            return ('NULL', None)\n        elif token.upper() == 'AND':\n            return ('AND', 'AND')\n        elif token.upper() == 'OR':\n            return ('OR', 'OR')\n        elif token.upper() == 'NOT':\n            return ('NOT', 'NOT')\n        elif token.upper() == 'IN':\n            return ('OP', 'IN')\n        else:\n            return ('IDENT', token)\n\n    def tokenize_number(self, token: str) -> Tuple[str, int]:\n        return ('NUMBER', int(token))\n\n    def tokenize_string(self, token: str) -> Tuple[str, str]:\n        return ('STRING', token.strip('\"\\''))\n\n    def tokenize_operator(self, query: str, index: int) -> Tuple[str, str, int]:\n        operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>'), '(': ('LPAREN', '('), ')': ('RPAREN', ')'), '[': ('LBRACKET', '['), ']': ('RBRACKET', ']'), ',': ('COMMA', ',')}\n        for op, (token_type, token_value) in operators.items():\n            if query.startswith(op, index):\n                return (token_type, token_value, index + len(op))\n        raise QuerySyntaxError('bad_char')\n\ndef tokenize_query_helper(query: str) -> List[Tuple[str, Union[str, bool, None, int]]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '\"\\'':\n            j = query.find(char, i + 1)\n            if j == -1:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i\n            while j < len(query) and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            tokens.append(_TokenizeQueryHelperComponent().tokenize_ident(query[i:j]))\n            i = j\n            continue\n        token_type, token_value, i = _TokenizeQueryHelperComponent().tokenize_operator(query, i)\n        tokens.append((token_type, token_value))\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 57493.84
   }
 }
