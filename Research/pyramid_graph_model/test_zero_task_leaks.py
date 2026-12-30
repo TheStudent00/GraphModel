@@ -21,10 +21,12 @@ _SKIP_FILES = frozenset(
 REQUIRED_ENGINE_FILES: Tuple[str, ...] = (
     "atomic_line_normalizer.py",
     "five_module_pyramid_mind.py",
+    "general_lab_verifier.py",
     "leaf_solver_witness_bridge.py",
     "lossless_trinity_pyramid.py",
     "m3a_two_pass_ontology_pyramid.py",
     "m3b_todo_depth_pyramid.py",
+    "m5_delivery_report.py",
     "mind_logistics.py",
     "per_node_lab_verifier.py",
     "rcg_connectors.py",
