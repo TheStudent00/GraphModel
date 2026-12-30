@@ -163,5 +163,45 @@
       ]
     ],
     "elapsed_ms": 37664.75
+  },
+  "31737fc2303baa1a10d6cb385f843b29aa8aa719618a2ecff2c83e3f5bd4e2a3": {
+    "text": "```yaml\nsub_nodes:\n  - name: tokenize_query\n    summary: Tokenizes a query string into a list of tuples representing tokens and their values.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be tokenized.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tuples where each tuple contains a token type and its corresponding value.\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: evaluate_query\n    summary: Evaluates a query against a record dictionary based on the provided query string.\n    signature: \"def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\"\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be evaluated.\n      - name: record\n        type: dict\n        description: The record dictionary to evaluate the query against.\n      - name: strict\n        type: bool\n        description: A flag indicating whether to raise an error for missing fields.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of the query evaluation.\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: QuerySyntaxError\n    summary: Exception subclass of ValueError raised for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"class QuerySyntaxError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: QueryEvalError\n    summary: Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.\n    signature: \"class QueryEvalError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: combine_tokens\n    summary: Combines identifiers, operators, and string literals into a single list of tokens.\n    signature: \"def combine_tokens(identifiers: list[tuple[str, object]], operators: list[tuple[str, object]], string_literals: list[tuple[str, object]]) -> list[tuple[str, object]]:\"\n    inputs:\n      - name: identifiers\n        type: list[tuple[str, object]]\n        description: List of identifier tokens.\n      - name: operators\n        type: list[tuple[str, object]]\n        description",
+    "latent_ids_used": [
+      "latent://L_00346",
+      "latent://L_00229",
+      "latent://L_00239",
+      "latent://L_00237",
+      "latent://L_00231",
+      "latent://L_00257",
+      "latent://L_00261",
+      "latent://L_00263",
+      "latent://L_00240",
+      "latent://L_00232",
+      "latent://L_00258",
+      "latent://L_00262",
+      "latent://L_00238",
+      "latent://L_00264"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 35876.78,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00346": 1.0,
+      "latent://L_00229": 1.0,
+      "latent://L_00239": 1.0,
+      "latent://L_00237": 1.0,
+      "latent://L_00231": 1.0,
+      "latent://L_00257": 1.0,
+      "latent://L_00261": 1.0,
+      "latent://L_00263": 1.0,
+      "latent://L_00240": 1.0,
+      "latent://L_00232": 1.0,
+      "latent://L_00258": 1.0,
+      "latent://L_00262": 1.0,
+      "latent://L_00238": 1.0,
+      "latent://L_00264": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
