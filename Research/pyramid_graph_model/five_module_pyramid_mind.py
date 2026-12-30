@@ -147,6 +147,48 @@ def _latent_id_of(handle: Any) -> str:
     return str(getattr(handle, "latent_id", None) or getattr(handle, "id", None) or "")
 
 
+def _resolve_node_m3c_sections(
+    target_node: Any,
+    nodes_by_id: Dict[str, Any],
+    *,
+    m1_apex_id: str = "",
+) -> Tuple[List[str], List[str]]:
+    """Resolve node-scoped M3C section latent handles and summaries without raw M1 chunk fan-out."""
+    sub_lids: List[str] = []
+    sub_summaries: List[str] = []
+    seen_lids: Set[str] = set()
+    for cid in getattr(target_node, "sub_node_ids", None) or ():
+        sub = nodes_by_id.get(cid)
+        if sub is None:
+            continue
+        sub_kind = str(getattr(sub, "kind", "") or "").strip().lower()
+        sub_meta = getattr(sub, "metadata", None)
+        sub_oop_role = (
+            str(sub_meta.get("oop_role") or "").strip().lower()
+            if isinstance(sub_meta, dict)
+            else ""
+        )
+        if sub_kind == "exception" or sub_oop_role == "component_class":
+            continue
+        sub_lid = str(getattr(sub, "latent_id", "") or "").strip()
+        if not sub_lid or sub_lid in seen_lids:
+            continue
+        seen_lids.add(sub_lid)
+        sub_lids.append(sub_lid)
+        sub_name = str(getattr(sub, "name", "") or "").strip()
+        sub_desc = str(
+            getattr(sub, "summary", "") or getattr(sub, "definition", "") or ""
+        ).strip()
+        sub_summaries.append(f"{sub_name}: {sub_desc}".strip(": "))
+    if len(sub_lids) >= 2:
+        return sub_lids, sub_summaries
+    target_lid = str(getattr(target_node, "latent_id", "") or "").strip()
+    if target_lid:
+        return [target_lid], []
+    apex = str(m1_apex_id or "").strip()
+    return ([apex], []) if apex else ([], [])
+
+
 def _assemble_bottom_up_code(
     wave_order_ids: Sequence[str],
     code_by_id: Dict[str, str],
@@ -1657,6 +1699,11 @@ class FiveModulePyramidMind:
                 ),
                 urgency_llm=0.9,
             )
+            node_sec_ids, node_sec_texts = _resolve_node_m3c_sections(
+                target_n,
+                live_ontology_nodes,
+                m1_apex_id=m1_apex_id,
+            )
             out = self.verifier.verify_and_repair_node(
                 target_n,
                 syn_code_clean,
@@ -1678,8 +1725,8 @@ class FiveModulePyramidMind:
                 logistics_bus=self.logistics_bus,
                 co_node_specs=co_node_specs,
                 m3c_author=self.m3c,
-                section_latent_ids=m1_section_latent_ids,
-                spec_sections=m1_spec_sections,
+                section_latent_ids=node_sec_ids,
+                spec_sections=node_sec_texts,
                 forbidden_ancestors=forbidden_ancestors,
                 allowed_self_methods=allowed_self_methods,
                 target_method_name=target_method_name,
@@ -1883,6 +1930,24 @@ class FiveModulePyramidMind:
             if root_checks_fn is not None:
                 ok_v, rep_v = root_checks_fn(cand_code)
                 return bool(ok_v), str(rep_v or ""), None
+            module_logical_section_ids: List[str] = []
+            seen_mod_lids: Set[str] = set()
+            for nr in non_root_nodes:
+                nr_kind = str(getattr(nr, "kind", "") or "").strip().lower()
+                nr_meta = getattr(nr, "metadata", None)
+                nr_role = (
+                    str(nr_meta.get("oop_role") or "").strip().lower()
+                    if isinstance(nr_meta, dict)
+                    else ""
+                )
+                if nr_kind == "exception" or nr_role == "component_class":
+                    continue
+                nr_lid = str(getattr(nr, "latent_id", "") or "").strip()
+                if nr_lid and nr_lid not in seen_mod_lids:
+                    seen_mod_lids.add(nr_lid)
+                    module_logical_section_ids.append(nr_lid)
+            if not module_logical_section_ids and m1_apex_id:
+                module_logical_section_ids = [m1_apex_id]
             v_res = self.verifier.verify_assembled_module(
                 non_root_nodes,
                 cand_code,
@@ -1895,8 +1960,8 @@ class FiveModulePyramidMind:
                 leaf_probe_runner=None,
                 logistics_bus=self.logistics_bus if emit_bus else None,
                 m3c_author=self.m3c,
-                section_latent_ids=m1_section_latent_ids,
-                spec_sections=m1_spec_sections,
+                section_latent_ids=module_logical_section_ids,
+                spec_sections=[],
             )
             if emit_bus:
                 _adjudicate_and_apply_proposals(v_res.propose_global_updates)
@@ -2031,6 +2096,11 @@ class FiveModulePyramidMind:
                 loc_allowed_self, loc_target_method = _collect_oop_self_scope(
                     target_node, rep_nodes_map
                 )
+                loc_sec_ids, loc_sec_texts = _resolve_node_m3c_sections(
+                    target_node,
+                    rep_nodes_map,
+                    m1_apex_id=m1_apex_id,
+                )
                 loc_outcome = self.verifier.verify_and_repair_node(
                     target_node,
                     target_code,
@@ -2055,8 +2125,8 @@ class FiveModulePyramidMind:
                     incoming_failure_report=str(r_report or ""),
                     co_node_specs=target_co_specs,
                     m3c_author=self.m3c,
-                    section_latent_ids=m1_section_latent_ids,
-                    spec_sections=m1_spec_sections,
+                    section_latent_ids=loc_sec_ids,
+                    spec_sections=loc_sec_texts,
                     forbidden_ancestors=target_forbidden_anc,
                     allowed_self_methods=loc_allowed_self,
                     target_method_name=loc_target_method,

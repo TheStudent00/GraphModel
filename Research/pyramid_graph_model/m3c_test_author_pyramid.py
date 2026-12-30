@@ -257,6 +257,12 @@ class M3CTestAuthorPyramid:
             parts.append(f"PROVIDED EXAMPLES:\n{json.dumps(list(worked_examples), indent=2, default=str)}")
         if forb:
             parts.append(f"Do not call or reference these later-stage functions yet: {', '.join(forb)}.")
+        target_name = str(t_info["name"] or "").strip() or "target"
+        target_sig = str(t_info["signature"] or target_name).strip()
+        parts.append(
+            f"Write Python unit tests ONLY for {target_name} ({target_sig}); "
+            f"every test must target {target_name} directly and never test a different function name."
+        )
         parts.append("Emit only a concise ```python ... ``` block containing 5 to 8 short IO_CASES dicts and 1 to 2 compact def test_*(): functions.")
         return "\n\n".join(parts)
 
@@ -426,11 +432,14 @@ class M3CTestAuthorPyramid:
             if cached is not None and cached.test_code:
                 arts.append(cached)
             else:
+                tn_lid = str(_spec_attr(tn, "latent_id", "") or "").strip()
+                tn_sec_ids = [tn_lid] if tn_lid else section_latent_ids
+                tn_spec_secs = () if tn_lid else spec_sections
                 arts.append(
                     self.author_tests_for_node(
                         task_spec, tn, backend=backend, bridge=bridge, co_node_specs=eff_nodes,
-                        worked_examples=worked_examples, section_latent_ids=section_latent_ids,
-                        spec_sections=spec_sections, grounding_latent_ids=grounding_latent_ids,
+                        worked_examples=worked_examples, section_latent_ids=tn_sec_ids,
+                        spec_sections=tn_spec_secs, grounding_latent_ids=grounding_latent_ids,
                         allow_helper_synthesis=(len(testable) == 1), force_regenerate=force_regenerate,
                     )
                 )

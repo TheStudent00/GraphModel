@@ -3296,6 +3296,253 @@ class TestPlanConformance(unittest.TestCase):
             exec(res.repaired_code, ns)
             self.assertEqual(ns["score_items"]([1, 5, 6, 10], 5), (6, 16))
 
+    def test_27_m3c_node_scoped_sections_never_fanout_over_raw_m1_chunks(self) -> None:
+        """M3C section scoping uses node/sub-node logical sections (1 handle on leaf/thin_wrapper, never 38 raw M1 chunks)."""
+        import rcg_epistemic_engine as rcg_ee
+        from Research.pyramid_graph_model.five_module_pyramid_mind import _resolve_node_m3c_sections
+
+        m1_apex_id = "lat_m1_apex"
+        raw_m1_chunk_ids = [f"lat_m1_chunk_{i}" for i in range(38)]
+        nodes_by_id: Dict[str, Any] = {
+            f"chunk_{i}": OntologyNodeSpec(
+                node_id=f"chunk_{i}",
+                name=f"chunk_{i}",
+                kind="function",
+                addr=f"0.{i + 10}",
+                level=1,
+                in_file=True,
+                super_node_id="root",
+                latent_id=raw_m1_chunk_ids[i],
+            )
+            for i in range(38)
+        }
+
+        leaf_node = OntologyNodeSpec(
+            node_id="n_leaf",
+            name="parse_token",
+            kind="function",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            latent_id="lat_leaf_parse_token",
+            signature="def parse_token(raw: str) -> str:",
+            summary="Parse one token cleanly.",
+        )
+        nodes_by_id["n_leaf"] = leaf_node
+
+        thin_wrapper = OntologyNodeSpec(
+            node_id="n_wrapper",
+            name="normalize_entry",
+            kind="function",
+            addr="0.2",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            sub_node_ids=["n_comp_cls"],
+            latent_id="lat_thin_wrapper",
+            signature="def normalize_entry(raw: str) -> str:",
+            metadata={"oop_role": "thin_wrapper"},
+        )
+        comp_cls = OntologyNodeSpec(
+            node_id="n_comp_cls",
+            name="NormalizerComponent",
+            kind="class",
+            addr="0.2.1",
+            level=2,
+            in_file=False,
+            super_node_id="n_wrapper",
+            latent_id="lat_comp_cls",
+            metadata={"oop_role": "component_class"},
+        )
+        nodes_by_id["n_wrapper"] = thin_wrapper
+        nodes_by_id["n_comp_cls"] = comp_cls
+
+        sub1 = OntologyNodeSpec(
+            node_id="n_sub1",
+            name="split_parts",
+            kind="helper",
+            addr="0.3.1",
+            level=2,
+            in_file=True,
+            super_node_id="n_comp",
+            latent_id="lat_sub_1",
+            summary="Split raw text into parts.",
+        )
+        sub2 = OntologyNodeSpec(
+            node_id="n_sub2",
+            name="join_parts",
+            kind="helper",
+            addr="0.3.2",
+            level=2,
+            in_file=True,
+            super_node_id="n_comp",
+            latent_id="lat_sub_2",
+            summary="Join validated parts.",
+        )
+        sub_exc = OntologyNodeSpec(
+            node_id="n_sub_exc",
+            name="BadPartError",
+            kind="exception",
+            addr="0.3.3",
+            level=2,
+            in_file=True,
+            super_node_id="n_comp",
+            latent_id="lat_sub_exc",
+            summary="Raised on bad part.",
+        )
+        composite_node = OntologyNodeSpec(
+            node_id="n_comp",
+            name="transform_parts",
+            kind="function",
+            addr="0.3",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            sub_node_ids=["n_sub1", "n_sub2", "n_sub_exc"],
+            latent_id="lat_composite",
+            signature="def transform_parts(raw: str) -> str:",
+        )
+        nodes_by_id.update({"n_sub1": sub1, "n_sub2": sub2, "n_sub_exc": sub_exc, "n_comp": composite_node})
+
+        leaf_lids, leaf_secs = _resolve_node_m3c_sections(leaf_node, nodes_by_id, m1_apex_id=m1_apex_id)
+        self.assertEqual(leaf_lids, ["lat_leaf_parse_token"])
+        self.assertEqual(leaf_secs, [])
+
+        wrap_lids, wrap_secs = _resolve_node_m3c_sections(thin_wrapper, nodes_by_id, m1_apex_id=m1_apex_id)
+        self.assertEqual(wrap_lids, ["lat_thin_wrapper"])
+        self.assertEqual(wrap_secs, [])
+
+        comp_lids, comp_secs = _resolve_node_m3c_sections(composite_node, nodes_by_id, m1_apex_id=m1_apex_id)
+        self.assertEqual(comp_lids, ["lat_sub_1", "lat_sub_2"])
+        self.assertEqual(
+            comp_secs,
+            ["split_parts: Split raw text into parts.", "join_parts: Join validated parts."],
+        )
+
+        class _M3CSpyBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.generate_calls: List[Dict[str, Any]] = []
+                self.local_handles[m1_apex_id] = {"latent_id": m1_apex_id}
+                self.local_handles["lat_leaf_parse_token"] = {"latent_id": "lat_leaf_parse_token"}
+                for cid in raw_m1_chunk_ids:
+                    self.local_handles[cid] = {"latent_id": cid}
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                self.generate_calls.append({"system": system, "latent_ids": list(latent_ids), "prompt": prompt})
+                return {
+                    "text": (
+                        "```python\n"
+                        "IO_CASES = [\n"
+                        '    {"fn": "parse_token", "args": [" abc "], "kwargs": {}, "expected": "abc", "expected_exc": None},\n'
+                        "]\n"
+                        "def test_parse_token_smoke():\n"
+                        "    assert parse_token(' xyz ') == 'xyz'\n"
+                        "```"
+                    )
+                }
+
+        spy_be = _M3CSpyBackend()
+        m3c = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        art = m3c.author_tests_for_node(
+            "DEFINE parse_token: Strip surrounding whitespace from a token.",
+            leaf_node,
+            backend=spy_be,
+            section_latent_ids=leaf_lids,
+            spec_sections=leaf_secs,
+            grounding_latent_ids=[m1_apex_id],
+        )
+        self.assertEqual(len(spy_be.generate_calls), 1)
+        self.assertFalse(art.used_pyramid)
+        self.assertEqual(art.slice_count, 1)
+        gc = spy_be.generate_calls[0]
+        self.assertIn("lat_leaf_parse_token", gc["latent_ids"])
+        self.assertIn(m1_apex_id, gc["latent_ids"])
+        self.assertIn("Write Python unit tests ONLY for parse_token (def parse_token(raw: str) -> str:)", gc["prompt"])
+        self.assertIn("every test must target parse_token directly and never test a different function name.", gc["prompt"])
+        rcg_ee.assert_lexical_purity(gc["prompt"], context_label="test_27_m3c_prompt")
+
+        # author_tests_for_module also scopes uncached node to its own latent_id instead of 38 raw M1 chunks
+        spy_be_mod = _M3CSpyBackend()
+        m3c_mod = M3CTestAuthorPyramid(max_retries=0, recurrent_steps=1)
+        mod_art = m3c_mod.author_tests_for_module(
+            "DEFINE parse_token: Strip surrounding whitespace from a token.",
+            [leaf_node],
+            backend=spy_be_mod,
+            section_latent_ids=raw_m1_chunk_ids,
+            spec_sections=[f"raw chunk {i}" for i in range(38)],
+            grounding_latent_ids=[m1_apex_id],
+        )
+        self.assertEqual(len(spy_be_mod.generate_calls), 1)
+        self.assertEqual(mod_art.slice_count, 1)
+
+    def test_28_m3a_disambiguates_child_colliding_with_required_symbol(self) -> None:
+        """M3A disambiguates a deeper sub_node whose name collides with a required top-level symbol."""
+        with tempfile.TemporaryDirectory() as tmp:
+            bridge = TwoRCGBridge(archive_root=Path(tmp) / "rcg1", vault_dir=Path(tmp) / "vault")
+            m3a = M3ATwoPassOntologyPyramid(
+                rcg_circuit=bridge.circuit,
+                rcg_bridge=bridge,
+                latent_backend=_ConformanceFakeBackend(),
+            )
+            root_n = OntologyNodeSpec(
+                node_id="mini_query_dsl",
+                name="mini_query_dsl",
+                kind="package",
+                addr="0",
+                level=0,
+                in_file=False,
+                super_node_id=None,
+                sub_node_ids=["mini_query_dsl.tokenize_query"],
+            )
+            parent_n = OntologyNodeSpec(
+                node_id="mini_query_dsl.tokenize_query",
+                name="tokenize_query",
+                kind="function",
+                addr="0_1",
+                level=1,
+                in_file=False,
+                super_node_id="mini_query_dsl",
+                signature="def tokenize_query(query: str) -> list[str]:",
+                dependencies=["tokenize_query"],
+                sub_node_ids=["mini_query_dsl.tokenize_query.tokenize_identifiers"],
+            )
+            child_n = OntologyNodeSpec(
+                node_id="mini_query_dsl.tokenize_query.tokenize_identifiers",
+                name="tokenize_query",
+                kind="helper",
+                addr="0_1_0",
+                level=2,
+                in_file=True,
+                super_node_id="mini_query_dsl.tokenize_query",
+                signature="def tokenize_query(text: str, pos: int) -> tuple[str, int]:",
+            )
+            nodes = {
+                root_n.node_id: root_n,
+                parent_n.node_id: parent_n,
+                child_n.node_id: child_n,
+            }
+            renames = m3a._disambiguate_colliding_helper_names(
+                nodes,
+                required_symbols=["tokenize_query"],
+            )
+            self.assertEqual(parent_n.name, "tokenize_query")
+            self.assertIn("def tokenize_query(", parent_n.signature)
+            self.assertEqual(child_n.name, "tokenize_identifiers")
+            self.assertRegex(child_n.name, r"^[A-Za-z_][A-Za-z0-9_]*$")
+            self.assertIn("def tokenize_identifiers(", child_n.signature)
+            self.assertNotEqual(parent_n.name, child_n.name)
+            self.assertEqual(renames, {"mini_query_dsl.tokenize_query.tokenize_identifiers": "tokenize_identifiers"})
+            self.assertIn("tokenize_identifiers", parent_n.dependencies)
+            self.assertNotIn("tokenize_query", parent_n.dependencies)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -2728,23 +2728,36 @@ class M3ATwoPassOntologyPyramid:
         renamed: Dict[str, str] = {}
         for old_name in sorted(groups):
             group = groups[old_name]
-            if len(group) < 2 or old_name in req_set:
+            if len(group) < 2:
                 continue
             ordered = sorted(group, key=lambda n: (n.level, n.addr, n.node_id))
-            for node in ordered:
+            is_req_collision = old_name in req_set
+            primary_node = ordered[0]
+            nodes_to_rename = ordered[1:] if is_req_collision else ordered
+            for node in nodes_to_rename:
                 super_node = nodes.get(node.super_node_id) if node.super_node_id else None
-                raw_prefix = str(getattr(super_node, "name", "") or "").strip()
-                prefix = re.sub(r"[^A-Za-z0-9_]+", "_", raw_prefix).strip("_")
-                if prefix and not old_name.startswith(f"{prefix}_"):
-                    base_name = f"{prefix}_{old_name}"
+                raw_nid = str(node.node_id or "").strip()
+                tail_slug = raw_nid.rsplit(".", 1)[-1] if "." in raw_nid else ""
+                if (
+                    tail_slug
+                    and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tail_slug)
+                    and tail_slug != old_name
+                    and tail_slug not in used_names
+                ):
+                    candidate = tail_slug
                 else:
-                    base_name = old_name
-                candidate = base_name
-                if candidate == old_name or candidate in used_names:
-                    suffix = 2
-                    while f"{base_name}_{suffix}" in used_names or f"{base_name}_{suffix}" == old_name:
-                        suffix += 1
-                    candidate = f"{base_name}_{suffix}"
+                    raw_prefix = str(getattr(super_node, "name", "") or "").strip()
+                    prefix = re.sub(r"[^A-Za-z0-9_]+", "_", raw_prefix).strip("_")
+                    if prefix and not old_name.startswith(f"{prefix}_"):
+                        base_name = f"{prefix}_{old_name}"
+                    else:
+                        base_name = old_name
+                    candidate = base_name
+                    if candidate == old_name or candidate in used_names:
+                        suffix = 2
+                        while f"{base_name}_{suffix}" in used_names or f"{base_name}_{suffix}" == old_name:
+                            suffix += 1
+                        candidate = f"{base_name}_{suffix}"
                 used_names.add(candidate)
                 if candidate == old_name:
                     continue
@@ -2757,14 +2770,24 @@ class M3ATwoPassOntologyPyramid:
                         node.signature,
                     )
 
-                # Update dependencies on the super_node and sibling sub_nodes under the same super_node
+                # Update dependencies on the super_node and sibling sub_nodes without altering primary required node
                 holders: List[OntologyNodeSpec] = []
                 if super_node is not None:
                     holders.append(super_node)
                 for other in nodes.values():
-                    if other.node_id == node.node_id:
+                    if other.node_id == node.node_id or other is super_node:
                         continue
-                    if other.super_node_id == node.super_node_id or node.node_id in other.co_node_ids:
+                    if is_req_collision and other.node_id == primary_node.node_id:
+                        continue
+                    explicit_link = (
+                        node.node_id in other.co_node_ids
+                        or node.node_id in other.sub_node_ids
+                    )
+                    same_parent_other_branch = (
+                        other.super_node_id == node.super_node_id
+                        and (not is_req_collision or primary_node.super_node_id != node.super_node_id)
+                    )
+                    if explicit_link or same_parent_other_branch:
                         holders.append(other)
                 for holder in holders:
                     if holder.dependencies:
