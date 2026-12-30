@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility",
+  "symbol_name": "check_compatibility",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility",
+    "symbol_name": "check_compatibility",
+    "passed": true,
+    "code": "from typing import List, Tuple\n\ndef check_compatibility(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Checks compatibility of comparison operand types and raises QueryEvalError if incompatible.\"\"\"\n    for i, (token_type, token_value) in enumerate(tokens):\n        _cond_4 = bool(token_type == 'OP')\n        if _cond_4:\n            _cond_4 = bool(token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'))\n        if _cond_4:\n            _cond_1 = bool(i == 0)\n            if not _cond_1:\n                _step_1 = len(tokens)\n                _cond_1 = bool(i == _step_1 - 1)\n            if _cond_1:\n                raise QuerySyntaxError('trailing_tokens')\n            left_type = tokens[i - 1][0]\n            right_type = tokens[i + 1][0]\n            if token_value in ('==', '!='):\n                _cond_2 = bool(left_type != right_type)\n                if _cond_2:\n                    _step_2 = left_type == 'BOOL'\n                    if _step_2:\n                        _step_2 = right_type == 'NUMBER'\n                    _cond_2 = bool(not _step_2)\n                if _cond_2:\n                    _step_3 = left_type == 'NUMBER'\n                    if _step_3:\n                        _step_3 = right_type == 'BOOL'\n                    _cond_2 = bool(not _step_3)\n                if _cond_2:\n                    raise QueryEvalError('incompatible_types')\n            elif token_value in ('<', '<=', '>', '>='):\n                _cond_3 = bool(left_type not in ('NUMBER', 'STRING'))\n                if not _cond_3:\n                    _cond_3 = bool(right_type not in ('NUMBER', 'STRING'))\n                if not _cond_3:\n                    _cond_3 = bool(left_type == 'BOOL')\n                    if not _cond_3:\n                        _cond_3 = bool(right_type == 'BOOL')\n                if _cond_3:\n                    raise QueryEvalError('incompatible_types')\n            elif token_value == 'IN':\n                if right_type != 'LIST':\n                    raise QueryEvalError('invalid_in_target')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `check_compatibility` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility",
+        "symbol_name": "check_compatibility",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility",
+        "symbol_name": "check_compatibility",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `check_compatibility` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=93 pyramid_zoom=6/93 (savings=93.55%) rcg_msgs=3\nfault_targets=none maxsat_retracted=none kv_gains_nodes=5 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.resolve_operands.check_compatibility",
+            "symbol_name": "check_compatibility",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple\n\ndef check_compatibility(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Checks compatibility of comparison operand types and raises QueryEvalError if incompatible.\"\"\"\n    for i, (token_type, token_value) in enumerate(tokens):\n        _cond_4 = bool(token_type == 'OP')\n        if _cond_4:\n            _cond_4 = bool(token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'))\n        if _cond_4:\n            _cond_1 = bool(i == 0)\n            if not _cond_1:\n                _step_1 = len(tokens)\n                _cond_1 = bool(i == _step_1 - 1)\n            if _cond_1:\n                raise QuerySyntaxError('trailing_tokens')\n            left_type = tokens[i - 1][0]\n            right_type = tokens[i + 1][0]\n            if token_value in ('==', '!='):\n                _cond_2 = bool(left_type != right_type)\n                if _cond_2:\n                    _step_2 = left_type == 'BOOL'\n                    if _step_2:\n                        _step_2 = right_type == 'NUMBER'\n                    _cond_2 = bool(not _step_2)\n                if _cond_2:\n                    _step_3 = left_type == 'NUMBER'\n                    if _step_3:\n                        _step_3 = right_type == 'BOOL'\n                    _cond_2 = bool(not _step_3)\n                if _cond_2:\n                    raise QueryEvalError('incompatible_types')\n            elif token_value in ('<', '<=', '>', '>='):\n                _cond_3 = bool(left_type not in ('NUMBER', 'STRING'))\n                if not _cond_3:\n                    _cond_3 = bool(right_type not in ('NUMBER', 'STRING'))\n                if not _cond_3:\n                    _cond_3 = bool(left_type == 'BOOL')\n                    if not _cond_3:\n                        _cond_3 = bool(right_type == 'BOOL')\n                if _cond_3:\n                    raise QueryEvalError('incompatible_types')\n            elif token_value == 'IN':\n                if right_type != 'LIST':\n                    raise QueryEvalError('invalid_in_target')\n"
+}

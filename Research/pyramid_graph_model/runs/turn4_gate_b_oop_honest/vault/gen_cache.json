@@ -7606,5 +7606,193 @@
       "syntax_error": ""
     },
     "elapsed_ms": 6607.83
+  },
+  "a84c287e04f06208f823073c834da5a800ce035ec844711d583e48d61163f084": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple\n\ndef check_compatibility(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Checks compatibility of comparison operand types and raises QueryEvalError if incompatible.\"\"\"\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP' and token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n            if i == 0 or i == len(tokens) - 1:\n                raise QuerySyntaxError('trailing_tokens')\n            left_type = tokens[i - 1][0]\n            right_type = tokens[i + 1][0]\n            if token_value in ('==', '!='):\n                if left_type != right_type and (not (left_type == 'BOOL' and right_type == 'NUMBER')) and (not (left_type == 'NUMBER' and right_type == 'BOOL')):\n                    raise QueryEvalError('incompatible_types')\n            elif token_value in ('<', '<=', '>', '>='):\n                if (left_type not in ('NUMBER', 'STRING') or right_type not in ('NUMBER', 'STRING')) or (left_type == 'BOOL' or right_type == 'BOOL'):\n                    raise QueryEvalError('incompatible_types')\n            elif token_value == 'IN':\n                if right_type != 'LIST':\n                    raise QueryEvalError('invalid_in_target')\n```",
+    "latent_ids_used": [
+      "latent://L_01208",
+      "latent://L_01162",
+      "latent://L_01166",
+      "latent://L_01167",
+      "latent://L_01168",
+      "latent://L_01169",
+      "latent://L_01170",
+      "latent://L_01171",
+      "latent://L_01175",
+      "latent://L_01176",
+      "latent://L_01177",
+      "latent://L_01181",
+      "latent://L_00995",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01208": 1.25,
+      "latent://L_01162": 1.677299,
+      "latent://L_01166": 1.124192,
+      "latent://L_01167": 1.130367,
+      "latent://L_01168": 1.145068,
+      "latent://L_01169": 3.069701,
+      "latent://L_01170": 2.821043,
+      "latent://L_01171": 2.859954,
+      "latent://L_01175": 2.412106,
+      "latent://L_01176": 2.417034,
+      "latent://L_01177": 2.40854,
+      "latent://L_01181": 2.324306,
+      "latent://L_00995": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        243,
+        1.12158
+      ],
+      [
+        243,
+        363,
+        0.517185
+      ],
+      [
+        363,
+        483,
+        0.117065
+      ],
+      [
+        483,
+        603,
+        0.122542
+      ],
+      [
+        603,
+        723,
+        0.135464
+      ],
+      [
+        723,
+        843,
+        1.12158
+      ],
+      [
+        843,
+        963,
+        1.037107
+      ],
+      [
+        963,
+        1083,
+        1.050806
+      ],
+      [
+        1083,
+        1382,
+        0.223144
+      ],
+      [
+        1382,
+        1502,
+        0.8805
+      ],
+      [
+        1502,
+        1622,
+        0.882541
+      ],
+      [
+        1622,
+        1742,
+        0.879021
+      ],
+      [
+        1742,
+        1972,
+        0.843421
+      ],
+      [
+        1972,
+        2092,
+        0.843421
+      ],
+      [
+        2092,
+        2216,
+        0.223144
+      ],
+      [
+        2216,
+        2449,
+        0.182322
+      ],
+      [
+        2449,
+        2722,
+        0.182322
+      ],
+      [
+        2722,
+        2982,
+        0.182322
+      ],
+      [
+        2982,
+        3253,
+        0.182322
+      ],
+      [
+        3253,
+        3494,
+        0.182322
+      ],
+      [
+        3494,
+        3590,
+        0.0
+      ],
+      [
+        3590,
+        3670,
+        0.182322
+      ],
+      [
+        3670,
+        3773,
+        0.0
+      ],
+      [
+        3773,
+        3880,
+        0.0
+      ],
+      [
+        3880,
+        3983,
+        0.0
+      ],
+      [
+        3983,
+        4092,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple\n\ndef check_compatibility(self, tokens: List[Tuple[str, object]]) -> None:\n    \"\"\"Checks compatibility of comparison operand types and raises QueryEvalError if incompatible.\"\"\"\n    for i, (token_type, token_value) in enumerate(tokens):\n        if token_type == 'OP' and token_value in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n            if i == 0 or i == len(tokens) - 1:\n                raise QuerySyntaxError('trailing_tokens')\n            left_type = tokens[i - 1][0]\n            right_type = tokens[i + 1][0]\n            if token_value in ('==', '!='):\n                if left_type != right_type and (not (left_type == 'BOOL' and right_type == 'NUMBER')) and (not (left_type == 'NUMBER' and right_type == 'BOOL')):\n                    raise QueryEvalError('incompatible_types')\n            elif token_value in ('<', '<=', '>', '>='):\n                if (left_type not in ('NUMBER', 'STRING') or right_type not in ('NUMBER', 'STRING')) or (left_type == 'BOOL' or right_type == 'BOOL'):\n                    raise QueryEvalError('incompatible_types')\n            elif token_value == 'IN':\n                if right_type != 'LIST':\n                    raise QueryEvalError('invalid_in_target')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import List, Tuple"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 21683.74
   }
 }
