@@ -577,21 +577,11 @@ def _is_testcase_base(base: ast.expr) -> bool:
     return False
 
 
-def _is_valid_test_suite_ast(test_code: str) -> bool:
-    if not str(test_code or "").strip():
-        return False
-    try:
-        tree = ast.parse(test_code)
-    except SyntaxError:
-        return False
+def _has_non_io_tests(tree: ast.Module) -> bool:
+    """Return True when `tree` defines `test_*` functions, `TestCase` classes, or top-level `assert`."""
     for stmt in tree.body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name.startswith("test_"):
             return True
-        if isinstance(stmt, ast.Assign):
-            for tgt in stmt.targets:
-                if isinstance(tgt, ast.Name) and tgt.id == "IO_CASES":
-                    if isinstance(stmt.value, (ast.List, ast.Tuple)) and len(stmt.value.elts) > 0:
-                        return True
         if isinstance(stmt, ast.ClassDef) and any(_is_testcase_base(b) for b in stmt.bases):
             if any(
                 isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith("test_")
@@ -600,6 +590,24 @@ def _is_valid_test_suite_ast(test_code: str) -> bool:
                 return True
         if isinstance(stmt, ast.Assert):
             return True
+    return False
+
+
+def _is_valid_test_suite_ast(test_code: str) -> bool:
+    if not str(test_code or "").strip():
+        return False
+    try:
+        tree = ast.parse(test_code)
+    except SyntaxError:
+        return False
+    if _has_non_io_tests(tree):
+        return True
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign):
+            for tgt in stmt.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "IO_CASES":
+                    if isinstance(stmt.value, (ast.List, ast.Tuple)) and len(stmt.value.elts) > 0:
+                        return True
     return False
 
 
@@ -707,6 +715,179 @@ def _salvage_truncated_test_suite(raw_code: str) -> str:
         if trimmed and _is_valid_test_suite_ast(trimmed):
             return trimmed
     return ""
+
+
+def _find_io_cases_assign(tree: ast.Module) -> Optional[Tuple[ast.Assign, ast.List | ast.Tuple]]:
+    """Return the last top-level `IO_CASES = [...]` assignment and its sequence node, if present."""
+    found: Optional[Tuple[ast.Assign, ast.List | ast.Tuple]] = None
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id == "IO_CASES" for t in stmt.targets):
+                if isinstance(stmt.value, (ast.List, ast.Tuple)):
+                    found = (stmt, stmt.value)
+    return found
+
+
+def _io_case_ast_input_key(elt: ast.expr) -> str:
+    """Return canonical AST key over `(fn, args, kwargs)` for input-level deduplication."""
+    if not isinstance(elt, ast.Dict) or any(k is None for k in elt.keys):
+        return ast.dump(elt)
+    fn_key = ""
+    args_key = "args:[]"
+    kwargs_key = "kwargs:{}"
+    for k_node, v_node in zip(elt.keys, elt.values):
+        if not (isinstance(k_node, ast.Constant) and isinstance(k_node.value, str)):
+            continue
+        k_str = k_node.value
+        if k_str == "fn":
+            if isinstance(v_node, ast.Constant) and isinstance(v_node.value, str):
+                fn_key = f"fn:{v_node.value}"
+            elif isinstance(v_node, ast.Name):
+                fn_key = f"fn:{v_node.id}"
+            else:
+                fn_key = f"fn_ast:{ast.dump(v_node)}"
+        elif k_str == "args":
+            if isinstance(v_node, (ast.List, ast.Tuple)):
+                args_key = "args:[" + ",".join(ast.dump(x) for x in v_node.elts) + "]"
+            else:
+                args_key = f"args_ast:{ast.dump(v_node)}"
+        elif k_str == "kwargs":
+            if isinstance(v_node, ast.Dict) and all(
+                isinstance(kk, ast.Constant) and isinstance(kk.value, str) for kk in v_node.keys
+            ):
+                pairs = sorted(
+                    (kk.value, ast.dump(vv))  # type: ignore[union-attr]
+                    for kk, vv in zip(v_node.keys, v_node.values)
+                )
+                kwargs_key = "kwargs:{" + ",".join(f"{k!r}:{v}" for k, v in pairs) + "}"
+            else:
+                kwargs_key = f"kwargs_ast:{ast.dump(v_node)}"
+    return f"{fn_key}|{args_key}|{kwargs_key}"
+
+
+def _io_cases_diversity_stats(test_code: str) -> Tuple[int, int, bool]:
+    """Return `(raw_count, unique_input_count, has_other_tests)` for a synthesized suite."""
+    src = str(test_code or "").strip()
+    if not src:
+        return (0, 0, False)
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return (0, 0, False)
+    has_other = _has_non_io_tests(tree)
+    found = _find_io_cases_assign(tree)
+    if found is None:
+        return (0, 0, has_other)
+    _, seq_node = found
+    raw_count = len(seq_node.elts)
+    uniq_keys = {_io_case_ast_input_key(elt) for elt in seq_node.elts}
+    return (raw_count, len(uniq_keys), has_other)
+
+
+def _replace_ast_node_span(source: str, node: ast.AST, replacement: str) -> Optional[str]:
+    """Replace `node`'s line/column byte span inside `source` with `replacement`."""
+    lineno = getattr(node, "lineno", None)
+    col_offset = getattr(node, "col_offset", None)
+    end_lineno = getattr(node, "end_lineno", None)
+    end_col_offset = getattr(node, "end_col_offset", None)
+    if None in (lineno, col_offset, end_lineno, end_col_offset):
+        return None
+    lines = source.splitlines(keepends=True)
+    if not (1 <= lineno <= end_lineno <= len(lines)):
+        return None
+    start_line_bytes = lines[lineno - 1].encode("utf-8")
+    end_line_bytes = lines[end_lineno - 1].encode("utf-8")
+    prefix = "".join(lines[: lineno - 1]) + start_line_bytes[:col_offset].decode("utf-8", errors="replace")
+    suffix = end_line_bytes[end_col_offset:].decode("utf-8", errors="replace") + "".join(lines[end_lineno:])
+    return prefix + replacement + suffix
+
+
+def _drop_io_cases_indices(test_code: str, drop_indices: Sequence[int]) -> str:
+    """Deterministically drop 0-based `drop_indices` from `IO_CASES = [...]` in `test_code`."""
+    src = str(test_code or "")
+    if not src.strip():
+        return ""
+    drop_set = {int(i) for i in drop_indices if int(i) >= 0}
+    if not drop_set:
+        return src
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return src
+    found = _find_io_cases_assign(tree)
+    if found is None:
+        return src
+    assign_stmt, seq_node = found
+    kept_elts = [elt for idx, elt in enumerate(seq_node.elts) if idx not in drop_set]
+    if len(kept_elts) == len(seq_node.elts):
+        return src
+
+    if not kept_elts:
+        if len(assign_stmt.targets) == 1:
+            updated = _replace_ast_node_span(src, assign_stmt, "")
+        else:
+            empty_lit = "()" if isinstance(seq_node, ast.Tuple) else "[]"
+            updated = _replace_ast_node_span(src, seq_node, empty_lit)
+        if updated is None:
+            return ""
+        updated = re.sub(r"\n{3,}", "\n\n", updated).strip()
+        return updated if _is_valid_test_suite_ast(updated) else ""
+
+    elt_segs: List[str] = []
+    for elt in kept_elts:
+        seg = ast.get_source_segment(src, elt)
+        if seg is None or not seg.strip():
+            seg = ast.unparse(elt)
+        elt_segs.append(seg.strip())
+
+    if isinstance(seq_node, ast.Tuple):
+        if len(elt_segs) == 1:
+            seq_src = f"(\n    {elt_segs[0]},\n)"
+        else:
+            seq_src = "(\n    " + ",\n    ".join(elt_segs) + ",\n)"
+    else:
+        seq_src = "[\n    " + ",\n    ".join(elt_segs) + ",\n]"
+
+    updated = _replace_ast_node_span(src, seq_node, seq_src)
+    if updated is not None and _is_valid_test_suite_ast(updated):
+        return updated
+
+    unparsed_segs = [ast.unparse(elt) for elt in kept_elts]
+    if isinstance(seq_node, ast.Tuple):
+        seq_fallback = f"({unparsed_segs[0]},)" if len(unparsed_segs) == 1 else "(" + ", ".join(unparsed_segs) + ")"
+    else:
+        seq_fallback = "[\n    " + ",\n    ".join(unparsed_segs) + ",\n]"
+    updated_fb = _replace_ast_node_span(src, seq_node, seq_fallback)
+    if updated_fb is not None and _is_valid_test_suite_ast(updated_fb):
+        return updated_fb
+    return src
+
+
+def _deduplicate_io_cases_code(test_code: str) -> str:
+    """Remove duplicate-input `IO_CASES` entries while preserving surrounding statements."""
+    src = str(test_code or "")
+    if not src.strip():
+        return src
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return src
+    found = _find_io_cases_assign(tree)
+    if found is None:
+        return src
+    _, seq_node = found
+    seen_keys: Set[str] = set()
+    dup_indices: List[int] = []
+    for idx, elt in enumerate(seq_node.elts):
+        k = _io_case_ast_input_key(elt)
+        if k in seen_keys:
+            dup_indices.append(idx)
+        else:
+            seen_keys.add(k)
+    if not dup_indices:
+        return src
+    deduped = _drop_io_cases_indices(src, dup_indices)
+    return deduped if (deduped and _is_valid_test_suite_ast(deduped)) else src
 
 
 def _worked_examples_to_io_cases(target_name: str, worked_examples: Sequence[Dict[str, Any]]) -> str:
@@ -931,7 +1112,7 @@ else:
         kwargs = dict(case.get("kwargs") or {{}})
         exp_exc = _norm_exc_name(case.get("expected_exc"))
         exp_val = case.get("expected")
-        dedup_key = (fn_name, repr(args), repr(kwargs), repr(exp_val), exp_exc)
+        dedup_key = (fn_name, repr(args), repr(kwargs))
         if dedup_key in seen_io_cases:
             continue
         seen_io_cases.add(dedup_key)
@@ -1100,10 +1281,18 @@ def _decode_runner_val(raw: Any) -> Any:
 class GeneralLabVerifier:
     """Task-agnostic three-stage behavioral test synthesizer and isolated executor."""
 
-    def __init__(self, *, timeout_s: float = 15.0, max_synthesis_retries: int = 1) -> None:
+    def __init__(
+        self,
+        *,
+        timeout_s: float = 15.0,
+        max_synthesis_retries: int = 1,
+        enable_oracle_audit: bool = True,
+    ) -> None:
         self.timeout_s = float(timeout_s)
         self.max_synthesis_retries = max(0, int(max_synthesis_retries))
+        self.enable_oracle_audit = bool(enable_oracle_audit)
         self._test_cache: Dict[str, str] = {}
+        self._audited_cache_keys: Set[str] = set()
 
     def _build_cache_key(
         self,
@@ -1217,6 +1406,7 @@ class GeneralLabVerifier:
         force_regenerate: bool = False,
         forbidden_ancestors: Sequence[str] = (),
         allow_helper_llm_synthesis: bool = False,
+        audit_hint: str = "",
     ) -> str:
         """Synthesize behavioral `IO_CASES` + `test_*` code via backend or `worked_examples`."""
         cache_key = self._build_cache_key(
@@ -1238,31 +1428,53 @@ class GeneralLabVerifier:
 
         synthesized = ""
         if backend is not None and callable(getattr(backend, "generate", None)):
-            system, prompt = self._build_synthesis_prompt(
+            system, base_prompt = self._build_synthesis_prompt(
                 task_spec,
                 target_node,
                 co_node_specs,
                 forbidden_ancestors=forbidden_ancestors,
             )
+            prompt = (
+                f"{base_prompt}\n\nSPEC AUDIT CAUTION:\n{str(audit_hint).strip()}"
+                if str(audit_hint or "").strip()
+                else base_prompt
+            )
             lids = self._resolve_latent_ids(backend, grounding_latent_ids, f"{target_name}: {task_spec}")
+            retry_note = ""
             for attempt in range(self.max_synthesis_retries + 1):
-                cur_prompt = prompt if attempt == 0 else (
-                    f"{prompt}\n\nRetry: previous output had invalid syntax or was truncated. "
-                    "Emit ONLY 5 short, concise IO_CASES dicts (under 50 lines total) in a ```python ... ``` block."
-                )
+                cur_prompt = prompt if attempt == 0 else f"{prompt}\n\n{retry_note}"
                 try:
                     raw = backend.generate(system=system, latent_ids=lids, prompt=cur_prompt, max_tokens=1600, temperature=0.0)
                 except TypeError:
                     raw = backend.generate(system, lids, cur_prompt)
                 txt = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
                 cand = _clean_synthesized_test_code(_extract_fenced_python(txt))
+                valid_cand = ""
                 if _is_valid_test_suite_ast(cand):
-                    synthesized = cand
+                    valid_cand = cand
+                else:
+                    salvaged = _salvage_truncated_test_suite(cand)
+                    if salvaged and _is_valid_test_suite_ast(salvaged):
+                        valid_cand = salvaged
+                if valid_cand:
+                    raw_n, uniq_n, has_other = _io_cases_diversity_stats(valid_cand)
+                    if (
+                        raw_n >= 4
+                        and not has_other
+                        and (uniq_n < 3 or (uniq_n / raw_n) < 0.6)
+                        and attempt < self.max_synthesis_retries
+                    ):
+                        retry_note = (
+                            "Previous output repeated identical IO_CASES entries. "
+                            "Emit 5 to 8 DISTINCT test inputs (zero duplicates) strictly matching every rule in the specification."
+                        )
+                        continue
+                    synthesized = _deduplicate_io_cases_code(valid_cand) if raw_n > uniq_n else valid_cand
                     break
-                salvaged = _salvage_truncated_test_suite(cand)
-                if salvaged and _is_valid_test_suite_ast(salvaged):
-                    synthesized = salvaged
-                    break
+                retry_note = (
+                    "Retry: previous output had invalid syntax or was truncated. "
+                    "Emit ONLY 5 short, concise IO_CASES dicts (under 50 lines total) in a ```python ... ``` block."
+                )
 
         if not synthesized and worked_examples:
             synthesized = _worked_examples_to_io_cases(target_name, worked_examples)
@@ -1270,6 +1482,133 @@ class GeneralLabVerifier:
         if synthesized:
             self._test_cache[cache_key] = synthesized
         return synthesized
+
+    def audit_contradictory_io_cases(
+        self,
+        task_spec: str,
+        target_node: Any,
+        co_node_specs: Sequence[Any],
+        test_code: str,
+        failures: Sequence[TestCaseFailure],
+        backend: Any,
+        grounding_latent_ids: Sequence[str] = (),
+    ) -> Tuple[List[int], Dict[int, str]]:
+        """Audit non-crashing `IO_CASES` mismatches against the exact contract/spec."""
+        del co_node_specs, test_code
+        if backend is None or not callable(getattr(backend, "generate", None)) or not failures:
+            return ([], {})
+
+        allowed_err_types = ("AssertionError", "ExpectedExceptionMissing")
+        if any(getattr(f, "error_type", "") not in allowed_err_types for f in failures):
+            return ([], {})
+
+        qualifying: List[Tuple[int, TestCaseFailure]] = []
+        for f in failures:
+            tname = str(getattr(f, "test_name", "") or "")
+            m_idx = re.match(r"^IO_CASES\[(\d+)\]:", tname)
+            if m_idx is not None:
+                qualifying.append((int(m_idx.group(1)), f))
+        if not qualifying:
+            return ([], {})
+
+        t_info = {
+            "name": _spec_attr(target_node, "name", ""),
+            "kind": _spec_attr(target_node, "kind", ""),
+            "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
+            "inputs": _spec_attr(target_node, "inputs", []),
+            "outputs": _spec_attr(target_node, "outputs", []),
+            "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
+        }
+        failing_payload: List[Dict[str, Any]] = []
+        valid_indices: Set[int] = set()
+        for idx, fail in qualifying:
+            valid_indices.add(idx)
+            failing_payload.append(
+                {
+                    "index": idx,
+                    "fn": fail.target_symbol,
+                    "args": fail.args,
+                    "kwargs": fail.kwargs,
+                    "test_expected": fail.expected,
+                    "test_expected_exc": fail.expected_exc,
+                    "candidate_observed": fail.observed,
+                    "candidate_observed_exc": fail.observed_exc,
+                }
+            )
+
+        system = (
+            "You are the M4 Laboratory Test Oracle Auditor. Compare each failing synthesized IO_CASES "
+            "expectation against the exact specification and contract. Determine whether the TEST expectation "
+            "itself contradicts the specification (TEST_CONTRADICTS_SPEC) or the CANDIDATE implementation is "
+            "wrong (CANDIDATE_BUG). Reply ONLY with valid JSON: "
+            '{"contradictory_indices": [int, ...], "reasons": {"<idx>": "<short reason>"}}.'
+        )
+        spec_header = "HELPER NODE CONTRACT" if is_internal_helper_node(target_node) else "TASK SPECIFICATION"
+        spec_body = (
+            json.dumps(t_info, indent=2, default=str)
+            if is_internal_helper_node(target_node) and not str(task_spec or "").strip()
+            else str(task_spec or "").strip()
+        )
+        prompt = (
+            f"{spec_header}:\n{spec_body}\n\n"
+            f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
+            f"FAILING IO_CASES:\n{json.dumps(failing_payload, indent=2, default=str)}"
+        )
+        lids = self._resolve_latent_ids(
+            backend, grounding_latent_ids, f"oracle_audit:{t_info['name']}:{task_spec}"
+        )
+        try:
+            raw = backend.generate(system=system, latent_ids=lids, prompt=prompt, max_tokens=600, temperature=0.0)
+        except TypeError:
+            raw = backend.generate(system, lids, prompt)
+        raw_txt = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
+        clean_txt = raw_txt.strip()
+        fenced = re.findall(r"```(?:json)?\s*\n(.*?)```", clean_txt, flags=re.DOTALL | re.IGNORECASE)
+        if fenced:
+            clean_txt = fenced[-1].strip()
+        parsed: Optional[Dict[str, Any]] = None
+        try:
+            obj = json.loads(clean_txt)
+            if isinstance(obj, dict):
+                parsed = obj
+        except Exception:
+            lbrace = clean_txt.find("{")
+            rbrace = clean_txt.rfind("}")
+            if lbrace != -1 and rbrace > lbrace:
+                try:
+                    obj = json.loads(clean_txt[lbrace : rbrace + 1])
+                    if isinstance(obj, dict):
+                        parsed = obj
+                except Exception:
+                    parsed = None
+        if not parsed:
+            return ([], {})
+
+        raw_indices = parsed.get("contradictory_indices")
+        if not isinstance(raw_indices, list) or not raw_indices:
+            return ([], {})
+        out_indices: List[int] = []
+        seen_idx: Set[int] = set()
+        for item in raw_indices:
+            if isinstance(item, bool):
+                continue
+            try:
+                idx_val = int(item)
+            except (TypeError, ValueError):
+                continue
+            if idx_val in valid_indices and idx_val not in seen_idx:
+                seen_idx.add(idx_val)
+                out_indices.append(idx_val)
+        if not out_indices:
+            return ([], {})
+        raw_reasons = parsed.get("reasons")
+        out_reasons: Dict[int, str] = {}
+        if isinstance(raw_reasons, dict):
+            for idx_val in out_indices:
+                r_val = raw_reasons.get(str(idx_val), raw_reasons.get(idx_val))
+                if r_val is not None and str(r_val).strip():
+                    out_reasons[idx_val] = str(r_val).strip()
+        return (out_indices, out_reasons)
 
     def execute_behavioral_suite(
         self,
@@ -1694,12 +2033,89 @@ class GeneralLabVerifier:
                 structural_ok=True,
                 report="STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)",
             )
-        return self.execute_behavioral_suite(
+        cache_key = self._build_cache_key(
+            task_spec,
+            node,
+            co_node_specs,
+            worked_examples,
+            forbidden_ancestors=forbidden_ancestors,
+            allow_helper_llm_synthesis=allow_helper_llm_synthesis,
+        )
+        res = self.execute_behavioral_suite(
             candidate_code,
             test_code,
             [node_name],
             run_probe_fn=run_probe_fn,
         )
+        if (
+            self.enable_oracle_audit
+            and not res.passed
+            and res.structural_ok
+            and test_code_override is None
+            and backend is not None
+            and callable(getattr(backend, "generate", None))
+            and cache_key not in self._audited_cache_keys
+            and res.failures
+            and all(f.error_type in ("AssertionError", "ExpectedExceptionMissing") for f in res.failures)
+            and any(f.test_name.startswith("IO_CASES[") for f in res.failures)
+        ):
+            self._audited_cache_keys.add(cache_key)
+            contra_indices, reasons = self.audit_contradictory_io_cases(
+                task_spec=task_spec,
+                target_node=node,
+                co_node_specs=co_node_specs,
+                test_code=test_code,
+                failures=res.failures,
+                backend=backend,
+                grounding_latent_ids=grounding_latent_ids,
+            )
+            if contra_indices:
+                sorted_contra = sorted(set(contra_indices))
+                pruned = _drop_io_cases_indices(test_code, sorted_contra)
+                if pruned and _is_valid_test_suite_ast(pruned):
+                    self._test_cache[cache_key] = pruned
+                    res = self.execute_behavioral_suite(
+                        candidate_code,
+                        pruned,
+                        [node_name],
+                        run_probe_fn=run_probe_fn,
+                    )
+                    note = f"[oracle_audit: quarantined {len(sorted_contra)} contradictory IO_CASES index(es): {sorted_contra}]"
+                    res.report = f"{note}\n{res.report}" if res.report else note
+                else:
+                    reason_summary = "; ".join(
+                        f"idx {i}: {reasons[i]}" if i in reasons else f"idx {i}"
+                        for i in sorted_contra
+                    )
+                    audit_hint = (
+                        "Previous synthesized IO_CASES contradicted the specification "
+                        f"({reason_summary}). Re-read the exact contract rules and emit non-contradictory IO_CASES."
+                    )
+                    regen_code = self.synthesize_behavioral_tests(
+                        task_spec,
+                        node,
+                        backend=backend,
+                        co_node_specs=co_node_specs,
+                        worked_examples=worked_examples,
+                        grounding_latent_ids=grounding_latent_ids,
+                        force_regenerate=True,
+                        forbidden_ancestors=forbidden_ancestors,
+                        allow_helper_llm_synthesis=allow_helper_llm_synthesis,
+                        audit_hint=audit_hint,
+                    )
+                    if regen_code and _is_valid_test_suite_ast(regen_code):
+                        res = self.execute_behavioral_suite(
+                            candidate_code,
+                            regen_code,
+                            [node_name],
+                            run_probe_fn=run_probe_fn,
+                        )
+                        note = (
+                            f"[oracle_audit: regenerated suite after quarantining all "
+                            f"{len(sorted_contra)} contradictory case(s)]"
+                        )
+                        res.report = f"{note}\n{res.report}" if res.report else note
+        return res
 
     def verify_module(
         self,
