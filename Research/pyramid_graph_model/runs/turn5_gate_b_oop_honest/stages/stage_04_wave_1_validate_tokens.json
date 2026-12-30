@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+  "symbol_name": "validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+    "symbol_name": "validate_tokens",
+    "passed": true,
+    "code": "def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    if tokens[-1][0] not in ('RPAREN', 'RBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_1 = token_value.startswith('\"')\n            if _step_1:\n                _step_1 = token_value.endswith('\"')\n            _cond_1 = bool(not _step_1)\n            if _cond_1:\n                _step_2 = token_value.startswith(\"'\")\n                if _step_2:\n                    _step_2 = token_value.endswith(\"'\")\n                _cond_1 = bool(not _step_2)\n            if _cond_1:\n                raise QuerySyntaxError('unclosed_string')\n        elif token_type == 'NUMBER':\n            _step_3 = isinstance(token_value, int)\n            if not _step_3:\n                raise QuerySyntaxError('invalid_number')\n        elif token_type == 'BOOL':\n            if token_value not in (True, False):\n                raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'NULL':\n            if token_value is not None:\n                raise QuerySyntaxError('invalid_null')\n        elif token_type == 'OP':\n            if token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('invalid_operator')\n        elif token_type == 'IDENT':\n            _step_4 = isinstance(token_value, str)\n            _cond_2 = bool(not _step_4)\n            if not _cond_2:\n                _step_5 = token_value.isidentifier()\n                _cond_2 = bool(not _step_5)\n            if _cond_2:\n                raise QuerySyntaxError('invalid_identifier')\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            continue\n        else:\n            raise QuerySyntaxError('bad_char')\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.validate_tokens::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.validate_tokens::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=202 pyramid_zoom=6/202 (savings=97.03%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `validate_tokens` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=202 pyramid_zoom=6/202 (savings=97.03%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=6 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    if tokens[-1][0] not in ('RPAREN', 'RBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_1 = token_value.startswith('\"')\n            if _step_1:\n                _step_1 = token_value.endswith('\"')\n            _cond_1 = bool(not _step_1)\n            if _cond_1:\n                _step_2 = token_value.startswith(\"'\")\n                if _step_2:\n                    _step_2 = token_value.endswith(\"'\")\n                _cond_1 = bool(not _step_2)\n            if _cond_1:\n                raise QuerySyntaxError('unclosed_string')\n        elif token_type == 'NUMBER':\n            _step_3 = isinstance(token_value, int)\n            if not _step_3:\n                raise QuerySyntaxError('invalid_number')\n        elif token_type == 'BOOL':\n            if token_value not in (True, False):\n                raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'NULL':\n            if token_value is not None:\n                raise QuerySyntaxError('invalid_null')\n        elif token_type == 'OP':\n            if token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('invalid_operator')\n        elif token_type == 'IDENT':\n            _step_4 = isinstance(token_value, str)\n            _cond_2 = bool(not _step_4)\n            if not _cond_2:\n                _step_5 = token_value.isidentifier()\n                _cond_2 = bool(not _step_5)\n            if _cond_2:\n                raise QuerySyntaxError('invalid_identifier')\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            continue\n        else:\n            raise QuerySyntaxError('bad_char')\n"
+}

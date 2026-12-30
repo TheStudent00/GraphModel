@@ -9126,5 +9126,184 @@
       "syntax_error": ""
     },
     "elapsed_ms": 6135.45
+  },
+  "fdb9f1a0dbf00b2781766bc49628ea71d9f0e4864006579c76d4f97b3bd38948": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    if tokens[-1][0] not in ('RPAREN', 'RBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            if not (token_value.startswith('\"') and token_value.endswith('\"')) and (not (token_value.startswith(\"'\") and token_value.endswith(\"'\"))):\n                raise QuerySyntaxError('unclosed_string')\n        elif token_type == 'NUMBER':\n            if not isinstance(token_value, int):\n                raise QuerySyntaxError('invalid_number')\n        elif token_type == 'BOOL':\n            if token_value not in (True, False):\n                raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'NULL':\n            if token_value is not None:\n                raise QuerySyntaxError('invalid_null')\n        elif token_type == 'OP':\n            if token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('invalid_operator')\n        elif token_type == 'IDENT':\n            if not isinstance(token_value, str) or not token_value.isidentifier():\n                raise QuerySyntaxError('invalid_identifier')\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            continue\n        else:\n            raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_02106",
+      "latent://L_02075",
+      "latent://L_02076",
+      "latent://L_02077",
+      "latent://L_02078",
+      "latent://L_02079",
+      "latent://L_02080",
+      "latent://L_02081",
+      "latent://L_02082",
+      "latent://L_02083",
+      "latent://L_02084",
+      "latent://L_00349",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02106": 1.25,
+      "latent://L_02075": 2.423975,
+      "latent://L_02076": 1.866119,
+      "latent://L_02077": 1.80389,
+      "latent://L_02078": 1.852775,
+      "latent://L_02079": 1.865872,
+      "latent://L_02080": 1.833537,
+      "latent://L_02081": 1.848607,
+      "latent://L_02082": 3.151609,
+      "latent://L_02083": 2.936693,
+      "latent://L_02084": 3.034592,
+      "latent://L_00349": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        137,
+        1.147913
+      ],
+      [
+        137,
+        257,
+        0.885409
+      ],
+      [
+        257,
+        377,
+        0.623861
+      ],
+      [
+        377,
+        497,
+        0.589945
+      ],
+      [
+        497,
+        617,
+        0.616685
+      ],
+      [
+        617,
+        737,
+        0.623729
+      ],
+      [
+        737,
+        857,
+        0.606247
+      ],
+      [
+        857,
+        1057,
+        0.614432
+      ],
+      [
+        1057,
+        1177,
+        0.614432
+      ],
+      [
+        1177,
+        1297,
+        1.147913
+      ],
+      [
+        1297,
+        1417,
+        1.077284
+      ],
+      [
+        1417,
+        1537,
+        1.110077
+      ],
+      [
+        1537,
+        1890,
+        0.223144
+      ],
+      [
+        1890,
+        2014,
+        0.223144
+      ],
+      [
+        2014,
+        2243,
+        0.182322
+      ],
+      [
+        2243,
+        2513,
+        0.182322
+      ],
+      [
+        2513,
+        2786,
+        0.182322
+      ],
+      [
+        2786,
+        3035,
+        0.182322
+      ],
+      [
+        3035,
+        3330,
+        0.182322
+      ],
+      [
+        3330,
+        3571,
+        0.182322
+      ],
+      [
+        3571,
+        3667,
+        0.0
+      ],
+      [
+        3667,
+        3744,
+        0.182322
+      ],
+      [
+        3744,
+        3851,
+        0.0
+      ],
+      [
+        3851,
+        3954,
+        0.0
+      ],
+      [
+        3954,
+        4063,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef validate_tokens(self, tokens: list[tuple[str, object]]) -> None:\n    if not tokens:\n        raise QuerySyntaxError('empty_query')\n    if tokens[-1][0] not in ('RPAREN', 'RBRACKET', 'COMMA'):\n        raise QuerySyntaxError('trailing_tokens')\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            if not (token_value.startswith('\"') and token_value.endswith('\"')) and (not (token_value.startswith(\"'\") and token_value.endswith(\"'\"))):\n                raise QuerySyntaxError('unclosed_string')\n        elif token_type == 'NUMBER':\n            if not isinstance(token_value, int):\n                raise QuerySyntaxError('invalid_number')\n        elif token_type == 'BOOL':\n            if token_value not in (True, False):\n                raise QuerySyntaxError('invalid_boolean')\n        elif token_type == 'NULL':\n            if token_value is not None:\n                raise QuerySyntaxError('invalid_null')\n        elif token_type == 'OP':\n            if token_value not in ('==', '!=', '<', '<=', '>', '>=', 'IN'):\n                raise QuerySyntaxError('invalid_operator')\n        elif token_type == 'IDENT':\n            if not isinstance(token_value, str) or not token_value.isidentifier():\n                raise QuerySyntaxError('invalid_identifier')\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA'):\n            continue\n        else:\n            raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 27249.12
   }
 }
