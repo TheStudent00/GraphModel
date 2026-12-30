@@ -1,0 +1,89 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+  "symbol_name": "tokenize_ident",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+    "symbol_name": "tokenize_ident",
+    "passed": true,
+    "code": "def tokenize_ident(self, token: str) -> tuple[str, object]:\n    _step_1 = isinstance(token, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = token.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    _step_3 = token.startswith('\"')\n    _cond_2 = bool(_step_3)\n    if _cond_2:\n        _step_4 = token.endswith('\"')\n        _cond_2 = bool(_step_4)\n    if not _cond_2:\n        _step_5 = token.startswith(\"'\")\n        _cond_2 = bool(_step_5)\n        if _cond_2:\n            _step_6 = token.endswith(\"'\")\n            _cond_2 = bool(_step_6)\n    if _cond_2:\n        if token[0] != token[-1]:\n            raise QuerySyntaxError('unclosed_string')\n        return ('STRING', token[1:-1])\n    _step_8 = token.isdigit()\n    _cond_3 = bool(_step_8)\n    if not _cond_3:\n        _step_9 = token.startswith('-')\n        _cond_3 = bool(_step_9)\n        if _cond_3:\n            _step_10 = token[1:].isdigit()\n            _cond_3 = bool(_step_10)\n    if _cond_3:\n        _step_7 = int(token)\n        return ('NUMBER', _step_7)\n    _step_11 = token.lower()\n    if _step_11 == 'true':\n        return ('BOOL', True)\n    _step_12 = token.lower()\n    if _step_12 == 'false':\n        return ('BOOL', False)\n    _step_13 = token.lower()\n    if _step_13 == 'null':\n        return ('NULL', None)\n    _step_14 = token.upper()\n    if _step_14 == 'AND':\n        return ('AND', 'AND')\n    _step_15 = token.upper()\n    if _step_15 == 'OR':\n        return ('OR', 'OR')\n    _step_16 = token.upper()\n    if _step_16 == 'NOT':\n        return ('NOT', 'NOT')\n    _step_17 = token.upper()\n    if _step_17 == 'IN':\n        return ('OP', 'IN')\n    return ('IDENT', token)\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query_helper.tokenize_ident::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query_helper.tokenize_ident::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_ident` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=83 pyramid_zoom=6/83 (savings=92.77%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "is_non_crashing_value_mismatch": false,
+    "conflict_reports": [],
+    "m4_llm_calls": 0,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+        "symbol_name": "tokenize_ident",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_OOP_PASS (1/1): internal helper `tokenize_ident` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=83 pyramid_zoom=6/83 (savings=92.77%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=4 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query_helper.tokenize_ident",
+            "symbol_name": "tokenize_ident",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "def tokenize_ident(self, token: str) -> tuple[str, object]:\n    _step_1 = isinstance(token, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = token.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    _step_3 = token.startswith('\"')\n    _cond_2 = bool(_step_3)\n    if _cond_2:\n        _step_4 = token.endswith('\"')\n        _cond_2 = bool(_step_4)\n    if not _cond_2:\n        _step_5 = token.startswith(\"'\")\n        _cond_2 = bool(_step_5)\n        if _cond_2:\n            _step_6 = token.endswith(\"'\")\n            _cond_2 = bool(_step_6)\n    if _cond_2:\n        if token[0] != token[-1]:\n            raise QuerySyntaxError('unclosed_string')\n        return ('STRING', token[1:-1])\n    _step_8 = token.isdigit()\n    _cond_3 = bool(_step_8)\n    if not _cond_3:\n        _step_9 = token.startswith('-')\n        _cond_3 = bool(_step_9)\n        if _cond_3:\n            _step_10 = token[1:].isdigit()\n            _cond_3 = bool(_step_10)\n    if _cond_3:\n        _step_7 = int(token)\n        return ('NUMBER', _step_7)\n    _step_11 = token.lower()\n    if _step_11 == 'true':\n        return ('BOOL', True)\n    _step_12 = token.lower()\n    if _step_12 == 'false':\n        return ('BOOL', False)\n    _step_13 = token.lower()\n    if _step_13 == 'null':\n        return ('NULL', None)\n    _step_14 = token.upper()\n    if _step_14 == 'AND':\n        return ('AND', 'AND')\n    _step_15 = token.upper()\n    if _step_15 == 'OR':\n        return ('OR', 'OR')\n    _step_16 = token.upper()\n    if _step_16 == 'NOT':\n        return ('NOT', 'NOT')\n    _step_17 = token.upper()\n    if _step_17 == 'IN':\n        return ('OP', 'IN')\n    return ('IDENT', token)\n"
+}
