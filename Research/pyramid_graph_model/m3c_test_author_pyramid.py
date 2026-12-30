@@ -30,21 +30,13 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_THIS_DIR), str(_DEFAULT_DEP
 
 import rcg_epistemic_engine as rcg_ee  # noqa: E402
 from Research.pyramid_graph_model.general_lab_verifier import (  # noqa: E402
-    _clean_synthesized_test_code,
-    _deduplicate_io_cases_code,
-    _extract_fenced_python,
-    _io_cases_diversity_stats,
-    _is_valid_test_suite_ast,
-    _salvage_truncated_test_suite,
-    _spec_attr,
-    _worked_examples_to_io_cases,
-    is_component_class_node,
-    is_exception_node,
-    is_internal_helper_node,
+    _clean_synthesized_test_code, _deduplicate_io_cases_code, _extract_fenced_python,
+    _io_cases_diversity_stats, _is_valid_test_suite_ast, _salvage_truncated_test_suite,
+    _spec_attr, _worked_examples_to_io_cases, is_component_class_node,
+    is_exception_node, is_internal_helper_node,
 )
 from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # noqa: E402
-    LosslessMultiBasisPyramid,
-    LosslessTrinity,
+    LosslessMultiBasisPyramid, LosslessTrinity,
 )
 
 _UP_INSTRUCTION = (
@@ -74,12 +66,9 @@ _RETRY_SYNTAX_NOTE = (
     "Retry: previous output had invalid syntax or was truncated. "
     "Emit only 5 short, concise IO_CASES dicts (under 50 lines total) in a ```python ... ``` block."
 )
-
 for _tpl_name, _tpl_text in (
-    ("m3c_up_instruction", _UP_INSTRUCTION),
-    ("m3c_down_instruction", _DOWN_INSTRUCTION),
-    ("m3c_emit_system", _EMIT_SYSTEM),
-    ("m3c_retry_duplicate", _RETRY_DUPLICATE_NOTE),
+    ("m3c_up_instruction", _UP_INSTRUCTION), ("m3c_down_instruction", _DOWN_INSTRUCTION),
+    ("m3c_emit_system", _EMIT_SYSTEM), ("m3c_retry_duplicate", _RETRY_DUPLICATE_NOTE),
     ("m3c_retry_syntax", _RETRY_SYNTAX_NOTE),
 ):
     rcg_ee.assert_lexical_purity(_tpl_text, context_label=_tpl_name)
@@ -127,7 +116,6 @@ def _combine_test_slices(slices: Sequence[str]) -> str:
         return ""
     if len(valid_slices) == 1:
         return valid_slices[0] + "\n"
-
     io_elts, imports, body_blocks = [], [], []
     seen_imports: Set[str] = set()
     seen_names: Set[str] = set()
@@ -157,16 +145,13 @@ def _combine_test_slices(slices: Sequence[str]) -> str:
                 body_blocks.append(ast.unparse(stmt))
             else:
                 body_blocks.append(ast.unparse(stmt))
-
     parts = [p for p in (
         "\n".join(imports) if imports else "",
         ("IO_CASES = [\n    " + ",\n    ".join(io_elts) + ",\n]") if io_elts else "",
         "\n\n".join(body_blocks) if body_blocks else "",
     ) if p.strip()]
     combined = "\n\n".join(parts).strip()
-    if combined and _is_valid_test_suite_ast(combined):
-        return combined + "\n"
-    return max(valid_slices, key=len) + "\n"
+    return (combined + "\n") if (combined and _is_valid_test_suite_ast(combined)) else (max(valid_slices, key=len) + "\n")
 
 
 class M3CTestAuthorPyramid:
@@ -185,9 +170,7 @@ class M3CTestAuthorPyramid:
         self._test_cache: Dict[str, M3CTestSuiteArtifact] = {}
 
     @staticmethod
-    def _filter_live_handles(
-        candidate_ids: Sequence[str], backend: Any, *, has_raw_fallback: bool = False
-    ) -> List[str]:
+    def _filter_live_handles(candidate_ids: Sequence[str], backend: Any, *, has_raw_fallback: bool = False) -> List[str]:
         cleaned = _dedup_ids(candidate_ids)
         if not cleaned or backend is None:
             return []
@@ -197,9 +180,7 @@ class M3CTestAuthorPyramid:
             return [lid for lid in cleaned if lid in local_h or (isinstance(store, dict) and lid in store)]
         if isinstance(store, dict) and store:
             return [lid for lid in cleaned if lid in store]
-        if isinstance(local_h, dict) and has_raw_fallback:
-            return []
-        return cleaned
+        return [] if (isinstance(local_h, dict) and has_raw_fallback) else cleaned
 
     @staticmethod
     def _apply_front_door(prompt_text: str, bridge: Any, backend: Any) -> Tuple[str, List[str], List[str]]:
@@ -208,60 +189,52 @@ class M3CTestAuthorPyramid:
             return prompt_text, [], []
         hook = getattr(bridge, "attach_core_front_door_context", None)
         if callable(hook):
-            res = hook(prompt_text, backend=backend) if "backend" in getattr(hook, "__code__", object()).co_varnames else hook(prompt_text)
+            try:
+                res = hook(prompt_text, backend=backend)
+            except TypeError:
+                res = hook(prompt_text)
             if isinstance(res, dict):
-                prior_notes = str(res.get("prior_notes_block") or res.get("prior_notes") or "").strip()
+                prior = str(res.get("prior_notes_block") or res.get("prior_notes") or "").strip()
                 lids = _dedup_ids([str(x) for x in (res.get("latent_ids") or ())])
                 raw_hits = res.get("front_door_glossary_hits") or res.get("glossary_hits") or res.get("glossary_matches") or ()
                 hits = list(dict.fromkeys(
-                    (str(item.get("term") or item.get("name") or "") if isinstance(item, dict) else str(item)).strip()
-                    for item in raw_hits
-                    if (str(item.get("term") or item.get("name") or "") if isinstance(item, dict) else str(item)).strip()
+                    (str(x.get("term") or x.get("name") or "") if isinstance(x, dict) else str(x)).strip()
+                    for x in raw_hits
+                    if (str(x.get("term") or x.get("name") or "") if isinstance(x, dict) else str(x)).strip()
                 ))
-                return (f"{prior_notes}\n\n{prompt_text}" if prior_notes else prompt_text), lids, hits
-
+                return (f"{prior}\n\n{prompt_text}" if prior else prompt_text), lids, hits
         scan_fn = getattr(bridge, "scan_input_glossary_and_rcg_matches", None)
         if callable(scan_fn):
             scan = scan_fn(prompt_text, backend=backend)
             if isinstance(scan, dict):
-                matches = list(scan.get("glossary_matches") or ())
-                hits = [str(m.get("term") or "").strip() for m in matches if isinstance(m, dict) and m.get("term")]
-                note_lines = [f"- {m['term']}: {m.get('definition', '')}" for m in matches if isinstance(m, dict) and m.get("term")]
-                prior_notes = "Key definitions:\n" + "\n".join(note_lines) if note_lines else ""
+                matches = [m for m in (scan.get("glossary_matches") or ()) if isinstance(m, dict) and m.get("term")]
+                hits = [str(m["term"]).strip() for m in matches]
+                prior = ("Key definitions:\n" + "\n".join(f"- {m['term']}: {m.get('definition', '')}" for m in matches)) if matches else ""
                 lids = _dedup_ids([str(x) for x in (scan.get("latent_ids") or ())])
-                return (f"{prior_notes}\n\n{prompt_text}" if prior_notes else prompt_text), lids, hits
+                return (f"{prior}\n\n{prompt_text}" if prior else prompt_text), lids, hits
         return prompt_text, [], []
 
     @staticmethod
     def _build_emit_prompt(
-        task_spec: str,
-        target_node: Any,
-        co_node_specs: Sequence[Any],
-        *,
+        task_spec: str, target_node: Any, co_node_specs: Sequence[Any], *,
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
-        forbidden_symbols: Sequence[str] = (),
-        section_focus: str = "",
-        slice_index: Optional[int] = None,
-        total_slices: Optional[int] = None,
+        forbidden_symbols: Sequence[str] = (), section_focus: str = "",
+        slice_index: Optional[int] = None, total_slices: Optional[int] = None,
     ) -> str:
         t_info = {
-            "name": _spec_attr(target_node, "name", ""),
-            "kind": _spec_attr(target_node, "kind", ""),
+            "name": _spec_attr(target_node, "name", ""), "kind": _spec_attr(target_node, "kind", ""),
             "signature": _spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", ""),
-            "inputs": _spec_attr(target_node, "inputs", []),
-            "outputs": _spec_attr(target_node, "outputs", []),
+            "inputs": _spec_attr(target_node, "inputs", []), "outputs": _spec_attr(target_node, "outputs", []),
             "dependencies": _spec_attr(target_node, "dependencies", []),
             "summary": _spec_attr(target_node, "summary", "") or _spec_attr(target_node, "definition", ""),
         }
         related = [
             {
-                "name": _spec_attr(c, "name", ""),
-                "kind": _spec_attr(c, "kind", ""),
+                "name": _spec_attr(c, "name", ""), "kind": _spec_attr(c, "kind", ""),
                 "signature": _spec_attr(c, "signature", "") or _spec_attr(c, "contract_signature", ""),
                 "summary": _spec_attr(c, "summary", "") or _spec_attr(c, "definition", ""),
             }
-            for c in co_node_specs
-            if str(_spec_attr(c, "name", "") or "").strip()
+            for c in co_node_specs if str(_spec_attr(c, "name", "") or "").strip()
         ]
         forb = [str(s).strip() for s in forbidden_symbols if str(s).strip()]
         parts: List[str] = []
@@ -277,15 +250,10 @@ class M3CTestAuthorPyramid:
             parts.append(f"PROVIDED EXAMPLES:\n{json.dumps(list(worked_examples), indent=2, default=str)}")
         if forb:
             parts.append(f"Do not call or reference these later-stage functions yet: {', '.join(forb)}.")
-        parts.append(
-            "Emit only a concise ```python ... ``` block containing 5 to 8 short IO_CASES dicts "
-            "and 1 to 2 compact def test_*(): functions."
-        )
+        parts.append("Emit only a concise ```python ... ``` block containing 5 to 8 short IO_CASES dicts and 1 to 2 compact def test_*(): functions.")
         return "\n\n".join(parts)
 
-    def _emit_single_slice(
-        self, prompt_text: str, latent_ids: Sequence[str], backend: Any, bridge: Any
-    ) -> Tuple[str, List[str], List[str]]:
+    def _emit_single_slice(self, prompt_text: str, latent_ids: Sequence[str], backend: Any, bridge: Any) -> Tuple[str, List[str], List[str]]:
         full_prompt, fd_lids, fd_hits = self._apply_front_door(prompt_text, bridge, backend)
         lids = _dedup_ids([*latent_ids, *fd_lids]) or ["m3c_test_spec"]
         retry_note = ""
@@ -313,56 +281,31 @@ class M3CTestAuthorPyramid:
 
     def _run_service_core_pyramid(self, section_ids: Sequence[str], backend: Any) -> Tuple[List[str], int]:
         """Fold >1 section handles upward in O(log N) rounds, then push apex down to leaves."""
-        cur = list(section_ids)
-        upward_levels = 0
+        cur, upward_levels = list(section_ids), 0
         while len(cur) > 1:
             ops = [
-                {
-                    "role": "up",
-                    "instruction": _UP_INSTRUCTION,
-                    "inputs": [cur[i], cur[i + 1]],
-                    "anchor_id": cur[i],
-                    "max_vecs": 0,
-                    "recurrent_steps": self.recurrent_steps,
-                }
+                {"role": "up", "instruction": _UP_INSTRUCTION, "inputs": [cur[i], cur[i + 1]],
+                 "anchor_id": cur[i], "max_vecs": 0, "recurrent_steps": self.recurrent_steps}
                 for i in range(0, len(cur) - 1, 2)
             ]
             carry = [cur[-1]] if len(cur) % 2 == 1 else []
-            mixed = LosslessMultiBasisPyramid._chunked_mix_batch(backend, ops, max_chunk_ops=2)
-            cur = [_handle_id(h) for h in mixed] + carry
+            cur = [_handle_id(h) for h in LosslessMultiBasisPyramid._chunked_mix_batch(backend, ops, max_chunk_ops=2)] + carry
             upward_levels += 1
-
         global_apex_id = cur[0]
         down_ops = [
-            {
-                "role": "down",
-                "instruction": _DOWN_INSTRUCTION,
-                "inputs": [global_apex_id, sec_id],
-                "anchor_id": sec_id,
-                "max_vecs": 0,
-                "recurrent_steps": self.recurrent_steps,
-            }
+            {"role": "down", "instruction": _DOWN_INSTRUCTION, "inputs": [global_apex_id, sec_id],
+             "anchor_id": sec_id, "max_vecs": 0, "recurrent_steps": self.recurrent_steps}
             for sec_id in section_ids
         ]
         down_handles = LosslessMultiBasisPyramid._chunked_mix_batch(backend, down_ops, max_chunk_ops=2)
-        leaf_ids = [_handle_id(h) or sec_id for h, sec_id in zip(down_handles, section_ids)]
-        return leaf_ids, upward_levels
+        return [_handle_id(h) or sec_id for h, sec_id in zip(down_handles, section_ids)], upward_levels
 
     def author_tests_for_node(
-        self,
-        task_spec: str,
-        target_node: Any,
-        *,
-        backend: Any = None,
-        bridge: Any = None,
-        co_node_specs: Sequence[Any] = (),
-        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
-        section_latent_ids: Sequence[str] = (),
-        spec_sections: Sequence[str] = (),
-        grounding_latent_ids: Sequence[str] = (),
-        forbidden_symbols: Sequence[str] = (),
-        allow_helper_synthesis: bool = False,
-        force_regenerate: bool = False,
+        self, task_spec: str, target_node: Any, *, backend: Any = None, bridge: Any = None,
+        co_node_specs: Sequence[Any] = (), worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        section_latent_ids: Sequence[str] = (), spec_sections: Sequence[str] = (),
+        grounding_latent_ids: Sequence[str] = (), forbidden_symbols: Sequence[str] = (),
+        allow_helper_synthesis: bool = False, force_regenerate: bool = False,
     ) -> M3CTestSuiteArtifact:
         """Author behavioral unit tests for a single target node using M3C."""
         node_id = str(_spec_attr(target_node, "node_id", "") or "")
@@ -372,21 +315,13 @@ class M3CTestAuthorPyramid:
         if is_internal_helper_node(target_node) and not worked_examples and not allow_helper_synthesis:
             return M3CTestSuiteArtifact(node_id=node_id, node_name=node_name, test_code="", source="skipped_internal_helper")
 
-        key_blob = json.dumps(
-            {
-                "spec": str(task_spec or ""),
-                "name": node_name,
-                "sig": str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or ""),
-                "co": [str(_spec_attr(c, "name", "") or "") for c in co_node_specs],
-                "wx": list(worked_examples or ()),
-                "sec_ids": list(section_latent_ids),
-                "secs": list(spec_sections),
-                "forb": sorted(str(x) for x in forbidden_symbols),
-                "helper": bool(allow_helper_synthesis),
-            },
-            sort_keys=True,
-            default=repr,
-        )
+        key_blob = json.dumps({
+            "spec": str(task_spec or ""), "name": node_name,
+            "sig": str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or ""),
+            "co": [str(_spec_attr(c, "name", "") or "") for c in co_node_specs], "wx": list(worked_examples or ()),
+            "sec_ids": list(section_latent_ids), "secs": list(spec_sections),
+            "forb": sorted(str(x) for x in forbidden_symbols), "helper": bool(allow_helper_synthesis),
+        }, sort_keys=True, default=repr)
         cache_key = hashlib.sha256(key_blob.encode("utf-8")).hexdigest()[:24]
         if not force_regenerate and cache_key in self._test_cache:
             return self._test_cache[cache_key]
@@ -402,7 +337,6 @@ class M3CTestAuthorPyramid:
         live_sec_ids = self._filter_live_handles(section_latent_ids, backend, has_raw_fallback=bool(raw_secs))
         live_grounding_ids = self._filter_live_handles(grounding_latent_ids, backend)
         reprojected = 0
-
         if not live_sec_ids:
             encode_texts = raw_secs or ([str(task_spec).strip()] if str(task_spec or "").strip() else [node_name])
             enc_fn = getattr(backend, "encode_batch", None)
@@ -419,22 +353,15 @@ class M3CTestAuthorPyramid:
 
         slice_texts = raw_secs if len(raw_secs) == len(live_sec_ids) else [""] * len(live_sec_ids)
         used_pyramid = len(live_sec_ids) > 1 and callable(getattr(backend, "mix_batch", None))
-        leaf_ids, upward_levels = (
-            self._run_service_core_pyramid(live_sec_ids, backend) if used_pyramid else (list(live_sec_ids), 0)
-        )
+        leaf_ids, upward_levels = self._run_service_core_pyramid(live_sec_ids, backend) if used_pyramid else (list(live_sec_ids), 0)
 
         slice_codes, all_lids, all_hits = [], [], []
         total_slices = len(leaf_ids)
         for idx, (leaf_id, sec_hint) in enumerate(zip(leaf_ids, slice_texts)):
             prompt_txt = self._build_emit_prompt(
-                task_spec,
-                target_node,
-                co_node_specs,
-                worked_examples=worked_examples,
-                forbidden_symbols=forbidden_symbols,
-                section_focus=sec_hint,
-                slice_index=idx if total_slices > 1 else None,
-                total_slices=total_slices if total_slices > 1 else None,
+                task_spec, target_node, co_node_specs, worked_examples=worked_examples,
+                forbidden_symbols=forbidden_symbols, section_focus=sec_hint,
+                slice_index=idx if total_slices > 1 else None, total_slices=total_slices if total_slices > 1 else None,
             )
             code, used_lids, hits = self._emit_single_slice(prompt_txt, [leaf_id, *live_grounding_ids], backend, bridge)
             if code:
@@ -447,17 +374,10 @@ class M3CTestAuthorPyramid:
         if not combined_code and worked_examples:
             combined_code = _worked_examples_to_io_cases(node_name, worked_examples)
             source = "worked_examples_fallback" if combined_code else source
-
         artifact = M3CTestSuiteArtifact(
-            node_id=node_id,
-            node_name=node_name,
-            test_code=combined_code,
-            source=source,
-            used_pyramid=used_pyramid,
-            upward_levels=upward_levels,
-            slice_count=total_slices,
-            reprojected_raw_sections=reprojected,
-            front_door_glossary_hits=list(dict.fromkeys(all_hits)),
+            node_id=node_id, node_name=node_name, test_code=combined_code, source=source,
+            used_pyramid=used_pyramid, upward_levels=upward_levels, slice_count=total_slices,
+            reprojected_raw_sections=reprojected, front_door_glossary_hits=list(dict.fromkeys(all_hits)),
             latent_ids_used=_dedup_ids(all_lids),
         )
         if combined_code:
@@ -465,25 +385,16 @@ class M3CTestAuthorPyramid:
         return artifact
 
     def author_tests_for_module(
-        self,
-        task_spec: str,
-        target_nodes: Sequence[Any],
-        *,
-        backend: Any = None,
-        bridge: Any = None,
-        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
-        section_latent_ids: Sequence[str] = (),
-        spec_sections: Sequence[str] = (),
-        grounding_latent_ids: Sequence[str] = (),
+        self, task_spec: str, target_nodes: Sequence[Any], *, backend: Any = None, bridge: Any = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None, section_latent_ids: Sequence[str] = (),
+        spec_sections: Sequence[str] = (), grounding_latent_ids: Sequence[str] = (),
         force_regenerate: bool = False,
     ) -> M3CTestSuiteArtifact:
         """Author module-level integration tests across all target nodes."""
         nodes_list = list(target_nodes or ())
         non_root = [
-            n
-            for n in nodes_list
-            if str(_spec_attr(n, "kind", "") or "").lower() != "package"
-            and int(_spec_attr(n, "level", 1) or 0) > 0
+            n for n in nodes_list
+            if str(_spec_attr(n, "kind", "") or "").lower() != "package" and int(_spec_attr(n, "level", 1) or 0) > 0
         ]
         eff_nodes = non_root or nodes_list
         primary_node = next(
@@ -491,25 +402,13 @@ class M3CTestAuthorPyramid:
             eff_nodes[0] if eff_nodes else {"node_id": "module::root", "name": "module"},
         )
         art = self.author_tests_for_node(
-            task_spec,
-            primary_node,
-            backend=backend,
-            bridge=bridge,
-            co_node_specs=eff_nodes,
-            worked_examples=worked_examples,
-            section_latent_ids=section_latent_ids,
-            spec_sections=spec_sections,
-            grounding_latent_ids=grounding_latent_ids,
-            allow_helper_synthesis=True,
-            force_regenerate=force_regenerate,
+            task_spec, primary_node, backend=backend, bridge=bridge, co_node_specs=eff_nodes,
+            worked_examples=worked_examples, section_latent_ids=section_latent_ids,
+            spec_sections=spec_sections, grounding_latent_ids=grounding_latent_ids,
+            allow_helper_synthesis=True, force_regenerate=force_regenerate,
         )
         root_node = next(
-            (
-                n
-                for n in nodes_list
-                if str(_spec_attr(n, "kind", "") or "").lower() == "package"
-                or int(_spec_attr(n, "level", 1) or 0) == 0
-            ),
+            (n for n in nodes_list if str(_spec_attr(n, "kind", "") or "").lower() == "package" or int(_spec_attr(n, "level", 1) or 0) == 0),
             None,
         )
         if root_node is not None:
