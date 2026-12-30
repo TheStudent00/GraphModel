@@ -4644,5 +4644,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "7a195426e01c2382029ea267cbed83dd97d2508e760f51b20389ca226ae0d423": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": ['\"hello world\"'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"hello world\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"42\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NUMBER\", 42)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"-10\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NUMBER\", -10)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"'hello world'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"hello world\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": ['\"unclosed'],\n        \"kwargs\": {},\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"42a\"],\n        \"kwargs\": {},\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"true\"],\n        \"kwargs\": {},\n        \"expected\": [(\"BOOL\", True)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"null\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NULL\", None)]\n    }\n]\n\ndef test_tokenize_string():\n    assert tokenize_query_helper('\"hello world\"') == [(\"STRING\", \"hello world\")]\n    assert tokenize_query_helper(\"'hello world'\") == [(\"STRING\", \"hello world\")]\n\ndef test_tokenize_number():\n    assert tokenize_query_helper(\"42\") == [(\"NUMBER\", 42)]\n    assert tokenize_query_helper(\"-10\") == [(\"NUMBER\", -10)]\n```",
+    "latent_ids_used": [
+      "latent://L_00831",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 28519.08,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00831": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
