@@ -1249,6 +1249,259 @@ class TestPlanConformance(unittest.TestCase):
         self.assertEqual(len(spy.generate_calls), 1)
         self.assertGreaterEqual(res_pub.passed_tests, 2)
 
+    def test_14_end_to_end_oop_encapsulation_assembly_safety_and_bounds(self) -> None:
+        from Research.pyramid_graph_model.five_module_pyramid_mind import _assemble_bottom_up_code
+        from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid
+
+        class _CountingZeroCheckBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.encode_calls = 0
+                self.mix_calls = 0
+                self.generate_calls = 0
+
+            def encode_batch(self, items: List[Dict[str, Any]]) -> List[str]:
+                self.encode_calls += 1
+                return super().encode_batch(items)
+
+            def mix_batch(self, *args: Any, **kwargs: Any) -> Any:
+                self.mix_calls += 1
+                return super().mix_batch(*args, **kwargs)
+
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                self.generate_calls += 1
+                return super().generate(*args, **kwargs)
+
+        # (1) M3A _apply_oop_class_encapsulation isolates colliding helper names into component classes
+        nodes: Dict[str, OntologyNodeSpec] = {
+            "root": OntologyNodeSpec(
+                node_id="root",
+                name="pkg_root",
+                kind="package",
+                addr="0",
+                level=0,
+                in_file=False,
+                super_node_id=None,
+                sub_node_ids=["n_exc", "n_alpha", "n_beta"],
+            ),
+            "n_exc": OntologyNodeSpec(
+                node_id="n_exc",
+                name="FormatError",
+                kind="exception",
+                addr="0.1",
+                level=1,
+                in_file=True,
+                super_node_id="root",
+                signature="class FormatError(ValueError):",
+                summary="Raised when an input item violates formatting rules.",
+            ),
+            "n_alpha": OntologyNodeSpec(
+                node_id="n_alpha",
+                name="parse_alpha",
+                kind="function",
+                addr="0.2",
+                level=1,
+                in_file=True,
+                super_node_id="root",
+                sub_node_ids=["n_a_split", "n_a_val"],
+                signature="def parse_alpha(raw: str) -> list[str]:",
+                inputs=[{"name": "raw", "type": "str"}],
+                outputs=[{"name": "items", "type": "list[str]"}],
+                dependencies=["n_a_split", "n_a_val"],
+                summary="Splits and validates raw text into normalized pieces.",
+            ),
+            "n_a_split": OntologyNodeSpec(
+                node_id="n_a_split",
+                name="split_items",
+                kind="function",
+                addr="0.2.1",
+                level=2,
+                in_file=True,
+                super_node_id="n_alpha",
+                signature="def split_items(raw: str) -> list[str]:",
+                inputs=[{"name": "raw", "type": "str"}],
+                outputs=[{"name": "parts", "type": "list[str]"}],
+                summary="Splits input string on whitespace boundaries cleanly.",
+            ),
+            "n_a_val": OntologyNodeSpec(
+                node_id="n_a_val",
+                name="validate_tokens",
+                kind="function",
+                addr="0.2.2",
+                level=2,
+                in_file=True,
+                super_node_id="n_alpha",
+                signature="def validate_tokens(parts: list[str]) -> list[str]:",
+                inputs=[{"name": "parts", "type": "list[str]"}],
+                outputs=[{"name": "clean", "type": "list[str]"}],
+                summary="Validates and tags string parts produced by parse_alpha.",
+            ),
+            "n_beta": OntologyNodeSpec(
+                node_id="n_beta",
+                name="eval_beta",
+                kind="function",
+                addr="0.3",
+                level=1,
+                in_file=True,
+                super_node_id="root",
+                sub_node_ids=["n_b_val", "n_b_score"],
+                signature="def eval_beta(nums: list[int]) -> int:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "total", "type": "int"}],
+                dependencies=["n_b_val", "n_b_score"],
+                summary="Validates integer sequence and computes weighted score.",
+            ),
+            "n_b_val": OntologyNodeSpec(
+                node_id="n_b_val",
+                name="validate_tokens",
+                kind="function",
+                addr="0.3.1",
+                level=2,
+                in_file=True,
+                super_node_id="n_beta",
+                signature="def validate_tokens(nums: list[int]) -> list[int]:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "valid_nums", "type": "list[int]"}],
+                summary="Ensures all numeric items are non-negative integers.",
+            ),
+            "n_b_score": OntologyNodeSpec(
+                node_id="n_b_score",
+                name="score_items",
+                kind="function",
+                addr="0.3.2",
+                level=2,
+                in_file=True,
+                super_node_id="n_beta",
+                signature="def score_items(nums: list[int]) -> int:",
+                inputs=[{"name": "nums", "type": "list[int]"}],
+                outputs=[{"name": "total", "type": "int"}],
+                summary="Computes doubled sum across validated numbers.",
+            ),
+        }
+
+        be = _CountingZeroCheckBackend()
+        m3a = M3ATwoPassOntologyPyramid(
+            latent_backend=be,
+            max_resplit_children=3,
+            max_resplit_depth=1,
+            max_total_resplit_nodes=6,
+        )
+        m3a._apply_oop_class_encapsulation(
+            "root",
+            nodes,
+            required_symbols=("FormatError", "parse_alpha", "eval_beta"),
+        )
+
+        self.assertEqual(nodes["n_alpha"].metadata.get("oop_role"), "thin_wrapper")
+        self.assertEqual(nodes["n_alpha"].metadata.get("oop_component_class"), "_ParseAlphaComponent")
+        self.assertEqual(nodes["n_beta"].metadata.get("oop_role"), "thin_wrapper")
+        self.assertEqual(nodes["n_beta"].metadata.get("oop_component_class"), "_EvalBetaComponent")
+
+        for nid, expected_cls in (
+            ("n_a_split", "_ParseAlphaComponent"),
+            ("n_a_val", "_ParseAlphaComponent"),
+            ("n_b_val", "_EvalBetaComponent"),
+            ("n_b_score", "_EvalBetaComponent"),
+        ):
+            self.assertEqual(nodes[nid].kind, "method")
+            self.assertEqual(nodes[nid].metadata.get("oop_owner_class"), expected_cls)
+            self.assertIn("(self", nodes[nid].signature)
+        self.assertEqual(nodes["n_a_val"].metadata.get("oop_method_name"), "validate_tokens")
+        self.assertEqual(nodes["n_b_val"].metadata.get("oop_method_name"), "validate_tokens")
+
+        # (2) Zero-LLM fast path on exception nodes in both M3B and M4
+        m3b = M3BTodoDepthPyramid(latent_backend=be)
+        exc_res = m3b.synthesize_node(nodes["n_exc"], task_spec="Define FormatError")
+        self.assertEqual(be.encode_calls, 0)
+        self.assertEqual(be.mix_calls, 0)
+        self.assertEqual(be.generate_calls, 0)
+        self.assertIn("class FormatError(ValueError):", exc_res.code)
+
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        exc_verdict = gv.verify_node(nodes["n_exc"], exc_res.code, task_spec="Define FormatError", backend=be)
+        self.assertTrue(exc_verdict.passed, exc_verdict.report)
+        self.assertEqual(exc_verdict.stage_reached, "exception_fast_gate")
+        self.assertEqual(be.generate_calls, 0)
+
+        # (3) _assemble_bottom_up_code renders indented class blocks + thin wrappers with zero shadowing
+        code_by_id = {
+            "n_exc": exc_res.code,
+            "n_a_split": (
+                "def split_items(self, raw: str) -> list[str]:\n"
+                "    return [p for p in raw.strip().split() if p]\n"
+            ),
+            "n_a_val": (
+                "def validate_tokens(self, parts: list[str]) -> list[str]:\n"
+                "    if not parts:\n"
+                "        raise FormatError('empty alpha')\n"
+                "    return [f'ALPHA:{p.upper()}' for p in parts]\n"
+            ),
+            "n_alpha": (
+                "def parse_alpha(raw: str) -> list[str]:\n"
+                "    comp = _ParseAlphaComponent()\n"
+                "    parts = comp.split_items(raw)\n"
+                "    return comp.validate_tokens(parts)\n"
+            ),
+            "n_b_val": (
+                "def validate_tokens(self, nums: list[int]) -> list[int]:\n"
+                "    if any(n < 0 for n in nums):\n"
+                "        raise FormatError('negative beta')\n"
+                "    return list(nums)\n"
+            ),
+            "n_b_score": (
+                "def score_items(self, nums: list[int]) -> int:\n"
+                "    return sum(n * 2 for n in nums)\n"
+            ),
+            "n_beta": (
+                "def eval_beta(nums: list[int]) -> int:\n"
+                "    comp = _EvalBetaComponent()\n"
+                "    checked = comp.validate_tokens(nums)\n"
+                "    return comp.score_items(checked)\n"
+            ),
+        }
+        wave_order = ["n_exc", "n_a_split", "n_a_val", "n_b_val", "n_b_score", "n_alpha", "n_beta"]
+        assembled = _assemble_bottom_up_code(wave_order, code_by_id, nodes_by_id=nodes)
+
+        self.assertIn("class _ParseAlphaComponent:", assembled)
+        self.assertIn("class _EvalBetaComponent:", assembled)
+        self.assertNotIn("\ndef validate_tokens(", assembled)
+
+        # (4) M4 OOP AST safety gate passes assembled OOP module with 0 violations
+        oop_ok, oop_errs = run_oop_safety_gate(assembled, check_duplicate_top_level=True)
+        self.assertTrue(oop_ok, f"Expected 0 OOP violations, got: {oop_errs}\n{assembled}")
+        self.assertEqual(oop_errs, [])
+
+        # Execute assembled module and confirm both identical method names coexist with zero shadowing
+        ns: Dict[str, Any] = {}
+        exec(compile(assembled, "<assembled_oop_e2e>", "exec"), ns)
+        self.assertEqual(ns["parse_alpha"]("hi world"), ["ALPHA:HI", "ALPHA:WORLD"])
+        self.assertEqual(ns["eval_beta"]([2, 5]), 14)
+        with self.assertRaises(ns["FormatError"]):
+            ns["parse_alpha"]("   ")
+        with self.assertRaises(ns["FormatError"]):
+            ns["eval_beta"]([-1])
+
+        # (5) Bounded resplits enforce max_total_resplit_nodes=6 and max_resplit_depth=1 before LLM calls
+        m3a._nodes = dict(nodes)
+        m3a._resplit_nodes_added = 6
+        added_at_cap = m3a.expand_node_subpyramid_in_place(
+            "n_a_split",
+            task_spec="Split text",
+            diagnosis="Needs smaller step",
+        )
+        self.assertEqual(added_at_cap, [])
+        self.assertEqual(be.generate_calls, 0)
+
+        m3a._resplit_nodes_added = 0
+        nodes["n_a_split"].metadata["resplit_depth"] = 1
+        added_at_depth = m3a.expand_node_subpyramid_in_place(
+            "n_a_split",
+            task_spec="Split text",
+            diagnosis="Needs deeper step",
+        )
+        self.assertEqual(added_at_depth, [])
+        self.assertEqual(be.generate_calls, 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
