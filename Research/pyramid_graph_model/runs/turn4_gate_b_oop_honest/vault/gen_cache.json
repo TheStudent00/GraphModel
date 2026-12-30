@@ -6907,5 +6907,355 @@
       "syntax_error": ""
     },
     "elapsed_ms": 33171.3
+  },
+  "7f1a3abe21ecd4aec8372e8e8768bb2980af47b34eb3a9271c3e2bc3c30443a0": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n        normalized_tokens = []\n        for token_type, token_value in tokens:\n            if token_type == 'STRING':\n                normalized_tokens.append((token_type, str(token_value)))\n            elif token_type == 'NUMBER':\n                normalized_tokens.append((token_type, int(token_value)))\n            elif token_type == 'BOOL':\n                normalized_tokens.append((token_type, bool(token_value)))\n            elif token_type == 'NULL':\n                normalized_tokens.append((token_type, None))\n            elif token_type == 'IDENT':\n                normalized_tokens.append((token_type, str(token_value)))\n            else:\n                raise QuerySyntaxError(f'unknown_token_type:{token_type}')\n        return normalized_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_01134",
+      "latent://L_00994",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_01092",
+      "latent://L_01095",
+      "latent://L_01096",
+      "latent://L_01097",
+      "latent://L_01098",
+      "latent://L_01100",
+      "latent://L_01104",
+      "latent://L_01105",
+      "latent://L_01106",
+      "latent://L_01110"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01134": 1.5,
+      "latent://L_00994": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_01092": 1.665687,
+      "latent://L_01095": 1.131088,
+      "latent://L_01096": 1.15726,
+      "latent://L_01097": 1.156825,
+      "latent://L_01098": 2.878346,
+      "latent://L_01100": 2.852175,
+      "latent://L_01104": 2.436934,
+      "latent://L_01105": 2.457512,
+      "latent://L_01106": 2.446886,
+      "latent://L_01110": 2.415488
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        249,
+        1.057216
+      ],
+      [
+        249,
+        369,
+        0.510238
+      ],
+      [
+        369,
+        489,
+        0.12318
+      ],
+      [
+        489,
+        609,
+        0.146055
+      ],
+      [
+        609,
+        729,
+        0.145679
+      ],
+      [
+        729,
+        849,
+        1.057216
+      ],
+      [
+        849,
+        969,
+        1.048082
+      ],
+      [
+        969,
+        1284,
+        0.405465
+      ],
+      [
+        1284,
+        1404,
+        0.890741
+      ],
+      [
+        1404,
+        1524,
+        0.899149
+      ],
+      [
+        1524,
+        1644,
+        0.894816
+      ],
+      [
+        1644,
+        1919,
+        0.405465
+      ],
+      [
+        1919,
+        2039,
+        0.881901
+      ],
+      [
+        2039,
+        2153,
+        0.405465
+      ],
+      [
+        2153,
+        2381,
+        0.182322
+      ],
+      [
+        2381,
+        2665,
+        0.182322
+      ],
+      [
+        2665,
+        2933,
+        0.182322
+      ],
+      [
+        2933,
+        3206,
+        0.182322
+      ],
+      [
+        3206,
+        3501,
+        0.182322
+      ],
+      [
+        3501,
+        3597,
+        0.0
+      ],
+      [
+        3597,
+        3677,
+        0.182322
+      ],
+      [
+        3677,
+        3784,
+        0.0
+      ],
+      [
+        3784,
+        3887,
+        0.0
+      ],
+      [
+        3887,
+        3996,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n        normalized_tokens = []\n        for token_type, token_value in tokens:\n            if token_type == 'STRING':\n                normalized_tokens.append((token_type, str(token_value)))\n            elif token_type == 'NUMBER':\n                normalized_tokens.append((token_type, int(token_value)))\n            elif token_type == 'BOOL':\n                normalized_tokens.append((token_type, bool(token_value)))\n            elif token_type == 'NULL':\n                normalized_tokens.append((token_type, None))\n            elif token_type == 'IDENT':\n                normalized_tokens.append((token_type, str(token_value)))\n            else:\n                raise QuerySyntaxError(f'unknown_token_type:{token_type}')\n        return normalized_tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15766.04
+  },
+  "a64742eee3404c11dc7a24ec635e3362ea25fc93de14d13b2556abaecb9332f6": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\nclass placeholder_list(list):\n\n    def __init__(self):\n        super().__init__()\n\ndef normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    'ToDo: implement normalize_operands completely per specification'\n    return_placeholder = placeholder_list()\n    return return_placeholder\n```",
+    "latent_ids_used": [
+      "latent://L_01136",
+      "latent://L_01092",
+      "latent://L_01095",
+      "latent://L_01096",
+      "latent://L_01097",
+      "latent://L_01098",
+      "latent://L_01100",
+      "latent://L_01104",
+      "latent://L_01105",
+      "latent://L_01106",
+      "latent://L_01110",
+      "latent://L_00994",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01136": 1.25,
+      "latent://L_01092": 1.665687,
+      "latent://L_01095": 1.131088,
+      "latent://L_01096": 1.15726,
+      "latent://L_01097": 1.156825,
+      "latent://L_01098": 2.878346,
+      "latent://L_01100": 2.852175,
+      "latent://L_01104": 2.436934,
+      "latent://L_01105": 2.457512,
+      "latent://L_01106": 2.446886,
+      "latent://L_01110": 2.415488,
+      "latent://L_00994": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        249,
+        1.057216
+      ],
+      [
+        249,
+        369,
+        0.510238
+      ],
+      [
+        369,
+        489,
+        0.12318
+      ],
+      [
+        489,
+        609,
+        0.146055
+      ],
+      [
+        609,
+        729,
+        0.145679
+      ],
+      [
+        729,
+        849,
+        1.057216
+      ],
+      [
+        849,
+        969,
+        1.048082
+      ],
+      [
+        969,
+        1284,
+        0.223144
+      ],
+      [
+        1284,
+        1404,
+        0.890741
+      ],
+      [
+        1404,
+        1524,
+        0.899149
+      ],
+      [
+        1524,
+        1644,
+        0.894816
+      ],
+      [
+        1644,
+        1919,
+        0.223144
+      ],
+      [
+        1919,
+        2039,
+        0.881901
+      ],
+      [
+        2039,
+        2163,
+        0.223144
+      ],
+      [
+        2163,
+        2391,
+        0.182322
+      ],
+      [
+        2391,
+        2675,
+        0.182322
+      ],
+      [
+        2675,
+        2943,
+        0.182322
+      ],
+      [
+        2943,
+        3216,
+        0.182322
+      ],
+      [
+        3216,
+        3511,
+        0.182322
+      ],
+      [
+        3511,
+        3607,
+        0.0
+      ],
+      [
+        3607,
+        3687,
+        0.182322
+      ],
+      [
+        3687,
+        3794,
+        0.0
+      ],
+      [
+        3794,
+        3897,
+        0.0
+      ],
+      [
+        3897,
+        4006,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import Any, List, Tuple\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    pass\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    pass\n\nclass placeholder_list(list):\n\n    def __init__(self):\n        super().__init__()\n\ndef normalize_operands(self, tokens: List[Tuple[str, object]]) -> List[Tuple[str, Any]]:\n    \"\"\"Pending ToDo skeleton.\"\"\"\n    'ToDo: implement normalize_operands completely per specification'\n    return_placeholder = placeholder_list()\n    return return_placeholder",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [
+        "from typing import Any, List, Tuple"
+      ],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 12551.53
   }
 }
