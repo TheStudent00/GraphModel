@@ -20234,5 +20234,228 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "c40a6e7b7d593f190b23d7ec5cbfc9998af17f103c0a660f43aeb01a228dc1b3": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('PUNCT', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', char + '='))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '!='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n    tokens = handle_special_cases(tokens)\n\n    def parse_expr(index: int) -> Tuple[bool, int]:\n        value, index = parse_and_expr(index)\n        while index < len(tokens) and tokens[index][0] == 'OR':\n            _, index = parse_and_expr(index + 1)\n            if value:\n                return (True, index)\n        return (value, index)\n\n    def parse_and_expr(index: int) -> Tuple[bool, int]:\n        value, index = parse_not_expr(index)\n        while index < len(tokens) and tokens[index][0] == 'AND':\n            _, index = parse_not_expr(index + 1)\n            if not value:\n                return (False, index)\n        return (value, index)\n\n    def parse_not_expr(index: int) -> Tuple[bool, int]:\n        if index < len(tokens) and tokens[index][0] == 'NOT':\n            value, index = parse_primary(index + 1)\n            return (not value, index)\n        return parse_primary(index)\n\n    def parse_primary(index: int) -> Tuple[bool, int]:\n        if index < len(tokens) and tokens[index][0] == 'LPAREN':\n            value, index = parse_expr(index + 1)\n            if index < len(tokens) and tokens[index][0] == 'RPAREN':\n                return (value, index + 1)\n            raise QuerySyntaxError('unmatched_paren')\n        if index < len(tokens) and tokens[index][0] == 'BOOL':\n            return (tokens[index][1], index + 1)\n        if index < len(tokens) and tokens[index][0] == 'NULL':\n            if strict:\n                raise QueryEvalError('non_boolean_atom')\n            return (False, index + 1)\n        if index < len(tokens) and tokens[index][0] == 'IDENT':\n            value = record.get(tokens[index][1])\n            if value is None:\n                if strict:\n                    raise QueryEvalError('non_boolean_atom')\n                return False\n            if isinstance(value, bool):\n                return (value, index + 1)\n            raise QueryEvalError('non_boolean_atom')\n        raise QuerySyntaxError('bad_char')\n    value, index = parse_expr(0)\n    if index < len(tokens):\n        raise QuerySyntaxError('trailing_tokens')\n    return value\n\ndef handle_special_cases(tokenized_query: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    handle_special_cases_validate_tokens(tokenized_query)\n    tokenized_query = normalize_operators(tokenized_query)\n    handle_unmatched_parentheses(tokenized_query)\n    handle_special_operands(tokenized_query)\n    return tokenized_query\n\ndef handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    pass\n\ndef normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    return tokens\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    pass\n\ndef handle_special_operands(tokens: List[Tuple[str, object]]) -> None:\n    pass\n```",
+    "latent_ids_used": [
+      "latent://L_06766",
+      "latent://L_06276",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_06676",
+      "latent://L_06677",
+      "latent://L_06678",
+      "latent://L_06679",
+      "latent://L_06680",
+      "latent://L_06681",
+      "latent://L_06682",
+      "latent://L_06683",
+      "latent://L_06684",
+      "latent://L_06685",
+      "latent://L_06686",
+      "latent://L_06687",
+      "latent://L_06688",
+      "latent://L_06689",
+      "latent://L_06690",
+      "latent://L_06691",
+      "latent://L_06692",
+      "latent://L_06693",
+      "latent://L_06695",
+      "latent://L_06696",
+      "latent://L_06697",
+      "latent://L_06701"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_06766": 1.5,
+      "latent://L_06276": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_06676": 1.517751,
+      "latent://L_06677": 1.475395,
+      "latent://L_06678": 1.448243,
+      "latent://L_06679": 1.441464,
+      "latent://L_06680": 1.03577,
+      "latent://L_06681": 1.036236,
+      "latent://L_06682": 1.082142,
+      "latent://L_06683": 1.088955,
+      "latent://L_06684": 1.078056,
+      "latent://L_06685": 1.095716,
+      "latent://L_06686": 1.043448,
+      "latent://L_06687": 1.084719,
+      "latent://L_06688": 1.14705,
+      "latent://L_06689": 1.092321,
+      "latent://L_06690": 1.1115,
+      "latent://L_06691": 1.117305,
+      "latent://L_06692": 2.837896,
+      "latent://L_06693": 2.806134,
+      "latent://L_06695": 2.308216,
+      "latent://L_06696": 2.302664,
+      "latent://L_06697": 2.304706,
+      "latent://L_06701": 2.286998
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        780,
+        1.043063
+      ],
+      [
+        780,
+        900,
+        0.41723
+      ],
+      [
+        900,
+        1020,
+        0.388926
+      ],
+      [
+        1020,
+        1140,
+        0.370351
+      ],
+      [
+        1140,
+        1260,
+        0.365659
+      ],
+      [
+        1260,
+        1380,
+        0.035145
+      ],
+      [
+        1380,
+        1500,
+        0.035595
+      ],
+      [
+        1500,
+        1620,
+        0.078942
+      ],
+      [
+        1620,
+        1740,
+        0.085219
+      ],
+      [
+        1740,
+        1860,
+        0.075159
+      ],
+      [
+        1860,
+        1980,
+        0.091408
+      ],
+      [
+        1980,
+        2100,
+        0.042531
+      ],
+      [
+        2100,
+        2220,
+        0.081321
+      ],
+      [
+        2220,
+        2340,
+        0.137193
+      ],
+      [
+        2340,
+        2460,
+        0.088305
+      ],
+      [
+        2460,
+        2580,
+        0.10571
+      ],
+      [
+        2580,
+        2700,
+        0.11092
+      ],
+      [
+        2700,
+        2820,
+        1.043063
+      ],
+      [
+        2820,
+        2940,
+        1.031808
+      ],
+      [
+        2940,
+        3060,
+        0.836475
+      ],
+      [
+        3060,
+        3180,
+        0.834067
+      ],
+      [
+        3180,
+        3300,
+        0.834953
+      ],
+      [
+        3300,
+        3420,
+        0.82724
+      ],
+      [
+        3420,
+        3534,
+        0.405465
+      ],
+      [
+        3534,
+        3630,
+        0.0
+      ],
+      [
+        3630,
+        3702,
+        0.182322
+      ],
+      [
+        3702,
+        3809,
+        0.0
+      ],
+      [
+        3809,
+        3912,
+        0.0
+      ],
+      [
+        3912,
+        4021,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any, Dict\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',;':\n            tokens.append(('PUNCT', char))\n            i += 1\n            continue\n        if char in '<>':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', char + '='))\n                i += 2\n            else:\n                tokens.append(('OP', char))\n                i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '!':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '!='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while j < n and query[j] != quote:\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n            continue\n        j = i + 1\n        while j < n and (query[j].isalnum() or query[j] in '_.'):\n            j += 1\n        word = query[i:j]\n        if word.lower() in ('true', 'false'):\n            tokens.append(('BOOL', word.lower() == 'true'))\n        elif word.lower() in ('null', 'none'):\n            tokens.append(('NULL', None))\n        elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n            tokens.append((word.upper(), word.upper()))\n        else:\n            tokens.append(('IDENT', word))\n        i = j\n    return tokens\n\ndef evaluate_query(query: str, record: Dict[str, Any], strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n    tokens = handle_special_cases(tokens)\n\n    def parse_expr(index: int) -> Tuple[bool, int]:\n        value, index = parse_and_expr(index)\n        while index < len(tokens) and tokens[index][0] == 'OR':\n            _, index = parse_and_expr(index + 1)\n            if value:\n                return (True, index)\n        return (value, index)\n\n    def parse_and_expr(index: int) -> Tuple[bool, int]:\n        value, index = parse_not_expr(index)\n        while index < len(tokens) and tokens[index][0] == 'AND':\n            _, index = parse_not_expr(index + 1)\n            if not value:\n                return (False, index)\n        return (value, index)\n\n    def parse_not_expr(index: int) -> Tuple[bool, int]:\n        if index < len(tokens) and tokens[index][0] == 'NOT':\n            value, index = parse_primary(index + 1)\n            return (not value, index)\n        return parse_primary(index)\n\n    def parse_primary(index: int) -> Tuple[bool, int]:\n        if index < len(tokens) and tokens[index][0] == 'LPAREN':\n            value, index = parse_expr(index + 1)\n            if index < len(tokens) and tokens[index][0] == 'RPAREN':\n                return (value, index + 1)\n            raise QuerySyntaxError('unmatched_paren')\n        if index < len(tokens) and tokens[index][0] == 'BOOL':\n            return (tokens[index][1], index + 1)\n        if index < len(tokens) and tokens[index][0] == 'NULL':\n            if strict:\n                raise QueryEvalError('non_boolean_atom')\n            return (False, index + 1)\n        if index < len(tokens) and tokens[index][0] == 'IDENT':\n            value = record.get(tokens[index][1])\n            if value is None:\n                if strict:\n                    raise QueryEvalError('non_boolean_atom')\n                return False\n            if isinstance(value, bool):\n                return (value, index + 1)\n            raise QueryEvalError('non_boolean_atom')\n        raise QuerySyntaxError('bad_char')\n    value, index = parse_expr(0)\n    if index < len(tokens):\n        raise QuerySyntaxError('trailing_tokens')\n    return value\n\ndef handle_special_cases(tokenized_query: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    handle_special_cases_validate_tokens(tokenized_query)\n    tokenized_query = normalize_operators(tokenized_query)\n    handle_unmatched_parentheses(tokenized_query)\n    handle_special_operands(tokenized_query)\n    return tokenized_query\n\ndef handle_special_cases_validate_tokens(tokens: List[Tuple[str, object]]) -> None:\n    pass\n\ndef normalize_operators(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    return tokens\n\ndef handle_unmatched_parentheses(tokens: List[Tuple[str, object]]) -> None:\n    pass\n\ndef handle_special_operands(tokens: List[Tuple[str, object]]) -> None:\n    pass",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 62076.21
   }
 }
