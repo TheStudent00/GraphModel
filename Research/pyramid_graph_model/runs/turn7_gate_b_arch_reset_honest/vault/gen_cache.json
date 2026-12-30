@@ -5460,5 +5460,57 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "12f02425cbe9d80c1892175321b2be898d7dfa235cef02c477b19685382ac837": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"user.age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": ['\"Alice\" == name'],\n        \"kwargs\": {},\n        \"expected\": [(\"STRING\", \"Alice\"), (\"OP\", \"==\"), (\"IDENT\", \"name\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"age IN [25, 30, 35]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"NOT active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"IDENT\", \"active\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"(age > 30) AND (name == 'Bob')\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"AND\", \"AND\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"age > 30 AND name == 'Bob'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"age > 30 AND name == 'Bob' AND active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"AND\", \"AND\"), (\"IDENT\", \"active\")]\n    },\n    {\n        \"fn\": \"tokenize_query_helper\",\n        \"args\": [\"age > 30 AND name == 'Bob' AND active\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"AND\", \"AND\"), (\"IDENT\", \"active\")]\n    }\n]\n\ndef test_tokenize_query_helper():\n    assert tokenize_query_helper(\"user.age > 30\") == [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    assert tokenize_query_helper('\"Alice\" == name') == [(\"STRING\", \"Alice\"), (\"OP\", \"==\"), (\"IDENT\", \"name\")]\n    assert tokenize_query_helper(\"age IN [25, 30, 35]\") == [(\"IDENT\", \"age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"RBRACKET\", \"]\")]\n    assert tokenize_query_helper(\"NOT active\") == [(\"NOT\", \"NOT\"), (\"IDENT\", \"active\")]\n    assert tokenize_query_helper(\"(age > 30) AND (name == 'Bob')\") == [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"AND\", \"AND\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"RPAREN\", \")\")]\n    assert tokenize_query_helper(\"age > 30 AND name == 'Bob'\") == [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\")]\n    assert tokenize_query_helper(\"age > 30 AND name == 'Bob' AND active\") == [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"AND\", \"AND\"), (\"IDENT\", \"active\")]\n    assert tokenize_query_helper(\"age > 30 AND name == 'Bob' AND active\") == [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Bob\"), (\"AND\", \"AND\"), (\"IDENT\", \"active\")]\n\ndef test_tokenize_query_helper_errors():\n    with pytest.raises(QuerySyntaxError, match=\"bad_char\"):\n        tokenize_query_helper(\"age @ 30\")\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query_helper('\"Alice == name')\n    with pytest.raises(QuerySyntaxError, match=\"empty_query\"):\n        tokenize_query_helper(\"\")\n    with pytest.raises(QuerySyntaxError, match=\"empty_query\"):\n        tokenize_query_helper(\"   \")\n```",
+    "latent_ids_used": [
+      "latent://L_00846",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00231",
+      "latent://L_00305",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00306"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 84631.35,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00846": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00231": 1.0,
+      "latent://L_00305": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00306": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
