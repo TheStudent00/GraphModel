@@ -445,5 +445,198 @@
       "latent://L_00308": 1.0
     },
     "slice_span_tokens": []
+  },
+  "bce4f768c8c424c3217c9c0efb264543f4b3a7250840718f982b595c75c5cc06": {
+    "text": "```yaml\ncomponent: resolve_value\nkind: function\nlevel: 2\nneeds_subparts: true\nestimated_lines: 30\ndescription: Coordinates the resolution of query expressions by delegating to helper functions.\nsignature: def resolve_value(query: str, record: dict, strict: bool = True) -> bool:\ninputs:\n  - name: query\n    type: str\n    description: The query expression to evaluate.\n  - name: record\n    type: dict\n    description: The record against which the query is evaluated.\n  - name: strict\n    type: bool\n    description: Whether to raise an error for missing fields or return False.\noutputs:\n  - name: result\n    type: bool\n    description: The result of evaluating the query expression.\ndependencies:\n  - tokenize_query\n  - evaluate_expression\nshared_interfaces:\n  - helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n\nparts:\n  - name: tokenize_query\n    kind: function\n    needs_subparts: false\n    estimated_lines: 25\n    description: Tokenizes the query expression into a list of (tag, value) tuples.\n    signature: def tokenize_query(query: str) -> list[tuple[str, object]]:\n    inputs:\n      - name: query\n        type: str\n        description: The query expression to tokenize.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized (tag, value) tuples.\n    dependencies: []\n    shared_interfaces: []\n\n  - name: evaluate_expression\n    kind: function\n    needs_subparts: false\n    estimated_lines: 25\n    description: Evaluates the tokenized query expression against the record.\n    signature: def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool = True) -> bool:\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized (tag, value) tuples.\n      - name: record\n        type: dict\n        description: The record against which the query is evaluated.\n      - name: strict\n        type: bool\n        description: Whether to raise an error for missing fields or return False.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of evaluating the query expression.\n    dependencies:\n      - resolve",
+    "latent_ids_used": [
+      "latent://L_00407",
+      "latent://L_00084",
+      "latent://L_00079",
+      "latent://L_00383",
+      "latent://L_00384",
+      "latent://L_00277",
+      "latent://L_00335",
+      "latent://L_00351",
+      "latent://L_00359",
+      "latent://L_00361",
+      "latent://L_00371",
+      "latent://L_00373",
+      "latent://L_00362",
+      "latent://L_00372",
+      "latent://L_00336",
+      "latent://L_00360",
+      "latent://L_00374",
+      "latent://L_00352"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00407": 1.0,
+      "latent://L_00084": 1.710897,
+      "latent://L_00079": 1.710897,
+      "latent://L_00383": 1.0,
+      "latent://L_00384": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00335": 1.0,
+      "latent://L_00351": 1.0,
+      "latent://L_00359": 1.0,
+      "latent://L_00361": 1.0,
+      "latent://L_00371": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00362": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00336": 1.0,
+      "latent://L_00360": 1.0,
+      "latent://L_00374": 1.0,
+      "latent://L_00352": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        268,
+        0.537018
+      ],
+      [
+        268,
+        536,
+        0.537018
+      ],
+      [
+        536,
+        834,
+        0.0
+      ],
+      [
+        834,
+        841,
+        0.0
+      ],
+      [
+        841,
+        865,
+        0.0
+      ],
+      [
+        865,
+        2440,
+        0.0
+      ],
+      [
+        2440,
+        2587,
+        0.0
+      ],
+      [
+        2587,
+        2714,
+        0.0
+      ],
+      [
+        2714,
+        2871,
+        0.0
+      ],
+      [
+        2871,
+        3046,
+        0.0
+      ],
+      [
+        3046,
+        3179,
+        0.0
+      ],
+      [
+        3179,
+        3314,
+        0.0
+      ],
+      [
+        3314,
+        3418,
+        0.0
+      ],
+      [
+        3418,
+        3522,
+        0.0
+      ],
+      [
+        3522,
+        3626,
+        0.0
+      ],
+      [
+        3626,
+        3730,
+        0.0
+      ],
+      [
+        3730,
+        3834,
+        0.0
+      ],
+      [
+        3834,
+        3938,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 37424.74
+  },
+  "04e3f6fc5266fe3c193ab3f30da9f349f3e876ccc85712a0a7c1b20144e873e0": {
+    "text": "```yaml\nmerge_groups:\n  - target_name: tokenize_query\n    sources:\n      - tokenize_query\n      - tokenize_parentheses\n      - tokenize_operators\n      - tokenize_literals\n    estimated_lines: 40\n\n  - target_name: evaluate_query\n    sources:\n      - evaluate_query\n      - evaluate_expression\n    estimated_lines: 40\n\nshared_interfaces:\n  - producer: tokenize_query\n    consumer: evaluate_query\n    shared_type: list[tuple[str, object]]\n```",
+    "latent_ids_used": [
+      "latent://L_00418",
+      "latent://L_00419",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00006",
+      "latent://L_00382",
+      "latent://L_00275",
+      "latent://L_00285",
+      "latent://L_00281",
+      "latent://L_00279",
+      "latent://L_00277",
+      "latent://L_00301",
+      "latent://L_00303",
+      "latent://L_00302",
+      "latent://L_00280",
+      "latent://L_00278",
+      "latent://L_00286",
+      "latent://L_00304",
+      "latent://L_00282"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 8055.3,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00418": 1.0,
+      "latent://L_00419": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00006": 1.0,
+      "latent://L_00382": 1.0,
+      "latent://L_00275": 1.0,
+      "latent://L_00285": 1.0,
+      "latent://L_00281": 1.0,
+      "latent://L_00279": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00301": 1.0,
+      "latent://L_00303": 1.0,
+      "latent://L_00302": 1.0,
+      "latent://L_00280": 1.0,
+      "latent://L_00278": 1.0,
+      "latent://L_00286": 1.0,
+      "latent://L_00304": 1.0,
+      "latent://L_00282": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
