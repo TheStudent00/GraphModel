@@ -123,8 +123,8 @@ def _infer_structural_density(
     name_s = str(raw_name or "").strip()
     if kind_l in _LEAF_DEFAULT_KINDS or name_s.endswith(("Error", "Exception")):
         return False, 4
-    if kind_l in ("exception", "constant", "variable"):
-        return False, 4
+    if kind_l in ("exception", "constant", "variable", "dataclass"):
+        return False, 12 if kind_l == "dataclass" else 4
     spec_str = str(spec_text or "")
     spec_l = spec_str.lower()
     numbered_rules = len(re.findall(r"(?m)^\s*\d+\.\s+", spec_str))
@@ -165,6 +165,9 @@ _PASS1_BOUNDARY_SYS = (
     "Use ONLY PlanPlan lexicon (super_node, node, sub_node, co-node). "
     "Preserve every required_symbol, and choose globally unique helper names across "
     "different super_nodes/functions so flat-module emission has zero name collisions. "
+    "Use kind: dataclass (or class) at module level for shared data-contract structures, "
+    "and cohesive helper sub_nodes under a super_node function (which Pass-2 groups into "
+    "class-scoped methods with zero name collisions). "
     "Mark atomic units with in_file: true and dense multi-stage branches with "
     "is_dense: true. EVERY sub_nodes item MUST include: "
     "name, kind, in_file, is_dense, estimated_lines, summary (substantive >= 6 words "
@@ -1411,6 +1414,65 @@ def _stages_compatible_for_merge(
     return True
 
 
+def _to_pascal_case(name: str) -> str:
+    """Convert a snake_case or mixed identifier into PascalCase."""
+    parts = [p for p in re.split(r"[^A-Za-z0-9]+", str(name or "").strip()) if p]
+    out: List[str] = []
+    for part in parts:
+        sub_parts = re.findall(r"[A-Z]+(?=[A-Z][a-z]|$)|[A-Z]?[a-z]+|[0-9]+", part)
+        if sub_parts:
+            out.extend(sp[:1].upper() + sp[1:] for sp in sub_parts)
+        else:
+            out.append(part[:1].upper() + part[1:])
+    return "".join(out) or "Component"
+
+
+def _rewrite_signature_as_method(signature: str, method_name: str) -> str:
+    """Rewrite a Python `def` signature to `def <method_name>(self, ...):` preserving annotations/defaults."""
+    clean_name = str(method_name or "step").strip() or "step"
+    sig_s = str(signature or "").strip()
+    if not sig_s or "def " not in sig_s:
+        return f"def {clean_name}(self):"
+    prefix_async = "async " if re.match(r"^\s*async\s+def\b", sig_s) else ""
+    probe = sig_s if sig_s.endswith(":") else f"{sig_s}:"
+    try:
+        mod = ast.parse(f"{probe}\n    pass\n")
+        if mod.body and isinstance(mod.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
+            fn_ast = mod.body[0]
+            fn_ast.name = clean_name
+            pos_args = fn_ast.args.posonlyargs
+            reg_args = fn_ast.args.args
+            has_self = (bool(pos_args) and pos_args[0].arg == "self") or (
+                not pos_args and bool(reg_args) and reg_args[0].arg == "self"
+            )
+            if not has_self:
+                self_arg = ast.arg(arg="self", annotation=None)
+                if pos_args:
+                    pos_args.insert(0, self_arg)
+                else:
+                    reg_args.insert(0, self_arg)
+            fn_ast.body = [ast.Pass()]
+            ast.fix_missing_locations(mod)
+            return ast.unparse(mod).splitlines()[0]
+    except SyntaxError:
+        pass
+    rewritten = re.sub(
+        r"^(\s*(?:async\s+)?def\s+)[A-Za-z_][A-Za-z0-9_]*",
+        rf"\g<1>{clean_name}",
+        probe,
+    )
+    if "(" in rewritten and not re.search(r"\(\s*self\b", rewritten):
+        open_idx = rewritten.find("(")
+        after = rewritten[open_idx + 1 :].lstrip()
+        if after.startswith(")"):
+            rewritten = f"{rewritten[: open_idx + 1]}self{rewritten[open_idx + 1 :]}"
+        else:
+            rewritten = f"{rewritten[: open_idx + 1]}self, {rewritten[open_idx + 1 :]}"
+    if prefix_async and not rewritten.lstrip().startswith("async "):
+        rewritten = f"async {rewritten.lstrip()}"
+    return rewritten
+
+
 class M3ATwoPassOntologyPyramid:
     """Two-Pass Pyramid Ontology Engine replacing blind external DFS."""
 
@@ -1422,6 +1484,9 @@ class M3ATwoPassOntologyPyramid:
         safety_max_depth: int = 16,
         safety_max_nodes: int = 128,
         recurrent_steps: int = 4,
+        max_resplit_children: int = 3,
+        max_resplit_depth: int = 1,
+        max_total_resplit_nodes: int = 6,
     ) -> None:
         self.latent_backend = latent_backend
         self.rcg_circuit = rcg_circuit if rcg_circuit is not None else ActiveRCGCircuit()
@@ -1429,6 +1494,10 @@ class M3ATwoPassOntologyPyramid:
         self.safety_max_depth = max(3, int(safety_max_depth))
         self.safety_max_nodes = max(16, int(safety_max_nodes))
         self.recurrent_steps = max(1, int(recurrent_steps))
+        self.max_resplit_children = max(1, int(max_resplit_children))
+        self.max_resplit_depth = max(0, int(max_resplit_depth))
+        self.max_total_resplit_nodes = max(0, int(max_total_resplit_nodes))
+        self._resplit_nodes_added: int = 0
         self._nodes: Dict[str, OntologyNodeSpec] = {}
         self._last_root_id: Optional[str] = None
 
@@ -1450,6 +1519,7 @@ class M3ATwoPassOntologyPyramid:
     ) -> TwoPassOntologyResult:
         """Execute Pass 1 (seeding + dense sub-pyramids) and Pass 2 (cleanup + RCG/PlanPlan)."""
         del m4_toolset  # M3A ontology runs purely in M3 without executing M4 solvers
+        self._resplit_nodes_added = 0
         req_syms = [str(s) for s in (required_symbols or []) if str(s).strip()]
         self._active_spec_text = str(spec_text or "")
         ckpt_dir = Path(stage_checkpoint_dir) if stage_checkpoint_dir is not None else None
@@ -2308,8 +2378,9 @@ class M3ATwoPassOntologyPyramid:
             protected_subnode_names=(explicit_contract_names & merge_target_names),
         )
 
-        # 4. Disambiguate colliding helper names and align co-node I/O & contract schemas
+        # 4. Disambiguate colliding helper names, apply OOP class encapsulation, and align co-node I/O & contract schemas
         self._disambiguate_colliding_helper_names(nodes, required_symbols=req_syms)
+        self._apply_oop_class_encapsulation(root_id, nodes, required_symbols=req_syms)
         conode_alignments = self._align_conode_contracts(
             nodes, settle_doc.get("conode_contracts"), stats
         )
@@ -2559,6 +2630,138 @@ class M3ATwoPassOntologyPyramid:
                 renamed[node.node_id] = candidate
         return renamed
 
+    def _apply_oop_class_encapsulation(
+        self,
+        root_id: str,
+        nodes: Dict[str, OntologyNodeSpec],
+        required_symbols: Sequence[str] = (),
+    ) -> Dict[str, Dict[str, Any]]:
+        """Group multi-helper top-level functions into internal OOP component classes + thin wrappers."""
+        req_set = {str(s).strip() for s in required_symbols if str(s).strip()}
+        used_class_names: Set[str] = {
+            str(n.name).strip() for n in nodes.values() if getattr(n, "name", None)
+        }
+        for n in nodes.values():
+            meta = n.metadata if isinstance(n.metadata, dict) else {}
+            for k in ("oop_component_class", "oop_owner_class"):
+                val = str(meta.get(k) or "").strip()
+                if val:
+                    used_class_names.add(val)
+
+        # Preserve shared data-contract classes at module top level
+        for n in nodes.values():
+            kind_l = str(n.kind or "").strip().lower()
+            if kind_l in ("class", "dataclass"):
+                if not isinstance(n.metadata, dict):
+                    n.metadata = {}
+                sig_l = str(n.signature or "").lower()
+                sum_l = str(n.summary or "").lower()
+                if kind_l == "dataclass" or "dataclass" in sig_l or "dataclass" in sum_l or bool(n.inputs) or "field" in sum_l:
+                    n.metadata["oop_role"] = "shared_dataclass"
+                else:
+                    n.metadata.setdefault("oop_role", "shared_class")
+
+        encapsulated: Dict[str, Dict[str, Any]] = {}
+        top_fns = [
+            n
+            for n in nodes.values()
+            if n.super_node_id == root_id and str(n.kind or "").strip().lower() == "function"
+        ]
+        top_fns.sort(key=lambda n: (n.level, n.addr, n.node_id))
+
+        for fn in top_fns:
+            if not isinstance(fn.metadata, dict):
+                fn.metadata = {}
+            direct_helpers: List[OntologyNodeSpec] = []
+            for cid in fn.sub_node_ids:
+                h = nodes.get(cid)
+                if h is None:
+                    continue
+                h_kind = str(h.kind or "").strip().lower()
+                if h_kind not in ("exception", "class", "dataclass") and h.name not in req_set:
+                    direct_helpers.append(h)
+
+            preset_cls = str(fn.metadata.get("oop_component_class") or "").strip()
+            if len(direct_helpers) < 2 and not preset_cls:
+                continue
+
+            if preset_cls:
+                cls_name = preset_cls
+            else:
+                base_cls = f"_{_to_pascal_case(fn.name)}Component"
+                cls_name = base_cls
+                if cls_name in used_class_names:
+                    suffix = 2
+                    while f"{base_cls}_{suffix}" in used_class_names:
+                        suffix += 1
+                    cls_name = f"{base_cls}_{suffix}"
+            used_class_names.add(cls_name)
+
+            fn.metadata["oop_role"] = "thin_wrapper"
+            fn.metadata["oop_component_class"] = cls_name
+            fn.metadata["oop_entry_method"] = "run"
+
+            # Recursively collect direct helpers and any resplit non-exception/non-class sub_nodes
+            ordered_helpers: List[OntologyNodeSpec] = []
+            seen_hids: Set[str] = set()
+            stack: List[OntologyNodeSpec] = list(direct_helpers)
+            while stack:
+                cur_h = stack.pop(0)
+                if cur_h.node_id in seen_hids:
+                    continue
+                seen_hids.add(cur_h.node_id)
+                ordered_helpers.append(cur_h)
+                for sub_cid in cur_h.sub_node_ids:
+                    sub_n = nodes.get(sub_cid)
+                    if sub_n is None or sub_n.node_id in seen_hids:
+                        continue
+                    sub_kind = str(sub_n.kind or "").strip().lower()
+                    if sub_kind not in ("exception", "class", "dataclass") and sub_n.name not in req_set:
+                        stack.append(sub_n)
+
+            used_methods_in_cls: Set[str] = set()
+            method_map: Dict[str, str] = {}
+            fn_prefix = f"{fn.name}_"
+            for h in ordered_helpers:
+                if not isinstance(h.metadata, dict):
+                    h.metadata = {}
+                existing_m = str(h.metadata.get("oop_method_name") or "").strip()
+                if existing_m:
+                    base_m = existing_m
+                else:
+                    raw_h = str(h.name or "").strip()
+                    if raw_h.startswith(fn_prefix) and len(raw_h) > len(fn_prefix):
+                        cand_strip = raw_h[len(fn_prefix) :]
+                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", cand_strip):
+                            raw_h = cand_strip
+                    base_m = raw_h or "step"
+
+                m_name = base_m
+                if m_name in used_methods_in_cls:
+                    m_idx = 2
+                    while f"{base_m}_{m_idx}" in used_methods_in_cls:
+                        m_idx += 1
+                    m_name = f"{base_m}_{m_idx}"
+                used_methods_in_cls.add(m_name)
+
+                h.metadata.setdefault("oop_flat_name", h.name)
+                h.kind = "method"
+                h.metadata["oop_role"] = "method"
+                h.metadata["oop_owner_class"] = cls_name
+                h.metadata["oop_method_name"] = m_name
+                h.signature = _rewrite_signature_as_method(h.signature, m_name)
+                method_map[h.node_id] = m_name
+
+            encapsulated[cls_name] = {
+                "wrapper_id": fn.node_id,
+                "wrapper_name": fn.name,
+                "entry_method": "run",
+                "method_ids": [h.node_id for h in ordered_helpers],
+                "methods": method_map,
+            }
+
+        return encapsulated
+
     def _align_conode_contracts(
         self,
         nodes: Dict[str, OntologyNodeSpec],
@@ -2742,6 +2945,7 @@ class M3ATwoPassOntologyPyramid:
                 certainty=0.8 if n.in_file else 0.65,
                 status="pending",
                 metadata={
+                    **dict(n.metadata or {}),
                     "addr": n.addr,
                     "name": n.name,
                     "kind": n.kind,
@@ -3169,6 +3373,14 @@ class M3ATwoPassOntologyPyramid:
         if target is None or target.kind == "exception" or target.name.endswith(("Error", "Exception")):
             return []
 
+        cur_depth = int((target.metadata or {}).get("resplit_depth", 0) or 0)
+        if cur_depth >= self.max_resplit_depth or self._resplit_nodes_added >= self.max_total_resplit_nodes:
+            return []
+        remaining_budget = max(0, self.max_total_resplit_nodes - self._resplit_nodes_added)
+        cap_children = min(self.max_resplit_children, remaining_budget)
+        if cap_children < 1:
+            return []
+
         target.in_file = False
         target.is_dense = True
         m1 = _normalize_m1_view(
@@ -3270,9 +3482,10 @@ class M3ATwoPassOntologyPyramid:
         last_failure_reason = ""
         for attempt in range(2):
             ontology_result.stats.external_boundary_decodes += 1
+            count_hint = f"at most {cap_children} (1-{cap_children})" if cap_children < 2 else f"at most {cap_children} (2-{cap_children})"
             retry_note = (
                 f"\nPREVIOUS ATTEMPT FAILED ({last_failure_reason}). "
-                "You MUST emit 2-4 fresh distinct helper sub_nodes NOT in forbidden_names or existing_names!\n"
+                f"You MUST emit {count_hint} fresh distinct helper sub_nodes NOT in forbidden_names or existing_names!\n"
                 if attempt > 0
                 else ""
             )
@@ -3283,7 +3496,7 @@ class M3ATwoPassOntologyPyramid:
                 f"forbidden_names (DO NOT reuse): {sorted(forbidden_names)}\n"
                 f"existing_names (avoid repeating): {sorted(base_existing_names)}\n"
                 f"{retry_note}"
-                f"Decompose {target.name} into 2-4 distinct cohesive in_file: true helper sub_nodes "
+                f"Decompose {target.name} into {count_hint} distinct cohesive in_file: true helper sub_nodes "
                 f"(20-35 lines each, each owning one cohesive responsibility); do NOT set in_file: true on {target.name} itself.\n"
                 "EVERY sub_node MUST provide: name, kind, in_file, summary (>= 6 words), signature, "
                 "inputs, outputs, dependencies, co_node_contracts.\n"
@@ -3341,11 +3554,11 @@ class M3ATwoPassOntologyPyramid:
                 if cp["kind"] in _NON_LEAF_KINDS:
                     cp["kind"] = "function"
                 cand_entries.append(cp)
-                if len(cand_entries) >= 4:
+                if len(cand_entries) >= cap_children:
                     break
 
             if cand_entries:
-                filtered_entries = cand_entries
+                filtered_entries = cand_entries[:cap_children]
                 break
             last_failure_reason = "all candidate sub_nodes collided with forbidden_names or existing_names"
 
@@ -3354,18 +3567,19 @@ class M3ATwoPassOntologyPyramid:
             target.is_dense = False
             return []
 
+        filtered_entries = filtered_entries[:cap_children]
         if any(_validate_entry_contract(e) for e in filtered_entries):
             filtered_entries = self._repair_incomplete_entries(
                 filtered_entries,
                 parent_name=target.name,
                 parent_latent_id=target.latent_id,
                 spec_text=spec_text or target.summary,
-            )
+            )[:cap_children]
 
         prev_spec = getattr(self, "_active_spec_text", "")
         prev_max_nodes = self.safety_max_nodes
         self._active_spec_text = ""
-        self.safety_max_nodes = max(self.safety_max_nodes, len(nodes) + 4)
+        self.safety_max_nodes = max(self.safety_max_nodes, len(nodes) + cap_children)
         try:
             added_ids = self._attach_draft_children(
                 parent_node=target,
@@ -3396,6 +3610,49 @@ class M3ATwoPassOntologyPyramid:
         renamed_nodes = self._disambiguate_colliding_helper_names(
             nodes, required_symbols=required_symbols
         )
+        target_meta = target.metadata if isinstance(target.metadata, dict) else {}
+        inherited_owner_cls = str(
+            target_meta.get("oop_owner_class") or target_meta.get("oop_component_class") or ""
+        ).strip()
+        existing_cls_methods: Set[str] = set()
+        if inherited_owner_cls:
+            for existing_n in nodes.values():
+                if existing_n.node_id in added_ids:
+                    continue
+                em = existing_n.metadata if isinstance(existing_n.metadata, dict) else {}
+                if str(em.get("oop_owner_class") or "").strip() == inherited_owner_cls:
+                    m_existing = str(em.get("oop_method_name") or "").strip()
+                    if m_existing:
+                        existing_cls_methods.add(m_existing)
+
+        for cid in added_ids:
+            cnode = nodes[cid]
+            if not isinstance(cnode.metadata, dict):
+                cnode.metadata = {}
+            cnode.metadata["resplit_depth"] = cur_depth + 1
+            if inherited_owner_cls:
+                raw_sub = str(cnode.name or "").strip()
+                t_prefix = f"{target.name}_"
+                if raw_sub.startswith(t_prefix) and len(raw_sub) > len(t_prefix):
+                    cand_sub = raw_sub[len(t_prefix) :]
+                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", cand_sub):
+                        raw_sub = cand_sub
+                base_m = raw_sub or "sub_step"
+                m_name = base_m
+                if m_name in existing_cls_methods:
+                    m_idx = 2
+                    while f"{base_m}_{m_idx}" in existing_cls_methods:
+                        m_idx += 1
+                    m_name = f"{base_m}_{m_idx}"
+                existing_cls_methods.add(m_name)
+                cnode.metadata.setdefault("oop_flat_name", cnode.name)
+                cnode.kind = "method"
+                cnode.metadata["oop_role"] = "method"
+                cnode.metadata["oop_owner_class"] = inherited_owner_cls
+                cnode.metadata["oop_method_name"] = m_name
+                cnode.signature = _rewrite_signature_as_method(cnode.signature, m_name)
+
+        self._resplit_nodes_added += len(added_ids)
         new_aligns = self._align_conode_contracts(nodes, [], ontology_result.stats)
         ontology_result.conode_alignments.update(new_aligns)
         self._nodes = nodes
