@@ -20,6 +20,7 @@ ontology engine operating in continuous 48-layer KV latent space:
 
 from __future__ import annotations
 
+import ast
 import inspect
 import json
 import math
@@ -162,7 +163,15 @@ _PASS1_BOUNDARY_SYS = (
     "Latent-ese states. Emit ONLY compact YAML (no prose outside YAML, no <think>). "
     "Use ONLY PlanPlan lexicon (super_node, node, sub_node, co-node). "
     "Preserve every required_symbol. Mark atomic units with in_file: true and dense "
-    "multi-stage branches with is_dense: true."
+    "multi-stage branches with is_dense: true. EVERY sub_nodes item MUST include: "
+    "name, kind, in_file, is_dense, estimated_lines, summary (substantive >= 6 words "
+    "stating inputs, behavior, and return value; NEVER a 2-word placeholder like "
+    "'Component foo'), signature (exact Python `def ...(...) -> ...:` or `class ...:`), "
+    "inputs (list of {name, type, description}; [] ONLY if signature takes 0 args), "
+    "outputs (non-empty list of {name, type, description}), dependencies (list of helper/"
+    "co-node names called or relied on), and co_node_contracts (dict or list of explicit "
+    "shared data/token/format agreements with co-nodes such as exact tuple/dict shapes, "
+    "tag names, and error conventions)."
 )
 
 _PASS2_SETTLE_SYS = (
@@ -741,7 +750,11 @@ def _norm_io_list(raw: Any) -> List[Dict[str, Any]]:
         if isinstance(item, dict):
             name = str(item.get("name") or f"arg_{idx}")
             typ = str(item.get("type") or "Any")
-            out.append({"name": name, "type": typ})
+            rec: Dict[str, Any] = {"name": name, "type": typ}
+            desc = str(item.get("description") or "").strip()
+            if desc:
+                rec["description"] = desc
+            out.append(rec)
         elif isinstance(item, str):
             if ":" in item:
                 nm, _, tp = item.partition(":")
@@ -749,6 +762,141 @@ def _norm_io_list(raw: Any) -> List[Dict[str, Any]]:
             else:
                 out.append({"name": item.strip(), "type": "Any"})
     return out
+
+
+def _norm_conode_contracts(raw: Any) -> Dict[str, Dict[str, Any]]:
+    """Normalize dict, list-of-dicts, or list-of-strings co_node_contracts into a dict of dicts."""
+    out: Dict[str, Dict[str, Any]] = {}
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            ks = str(k or "").strip()
+            if not ks:
+                continue
+            out[ks] = dict(v) if isinstance(v, dict) else {"agreement": str(v)}
+    elif isinstance(raw, list):
+        for idx, item in enumerate(raw):
+            if isinstance(item, dict):
+                key = str(
+                    item.get("co_node")
+                    or item.get("peer")
+                    or item.get("target")
+                    or item.get("partner")
+                    or item.get("name")
+                    or item.get("producer")
+                    or item.get("consumer")
+                    or f"contract_{idx}"
+                ).strip()
+                out[key] = dict(item)
+            elif isinstance(item, str) and item.strip():
+                txt = item.strip()
+                if ":" in txt:
+                    k_part, _, v_part = txt.partition(":")
+                    key = k_part.strip() or f"contract_{idx}"
+                    out[key] = {"agreement": v_part.strip() or txt}
+                else:
+                    out[f"contract_{idx}"] = {"agreement": txt}
+    return out
+
+
+def _is_placeholder_summary(summary: str, name: str = "") -> bool:
+    """Return True if summary is empty, < 5 words, boilerplate placeholder, or merely repeats name."""
+    s = str(summary or "").strip()
+    if not s:
+        return True
+    if s.startswith("Component ") or s.startswith("Required specification symbol "):
+        return True
+    words = [w for w in re.split(r"\s+", s) if w]
+    if len(words) < 5:
+        return True
+    name_s = str(name or "").strip().lower()
+    if name_s:
+        if s.lower() == name_s:
+            return True
+        sum_tokens = set(re.findall(r"[a-z0-9_]+", s.lower()))
+        name_tokens = {name_s} | set(re.findall(r"[a-z0-9]+", name_s))
+        if sum_tokens and sum_tokens <= name_tokens:
+            return True
+    return False
+
+
+def _extract_signature_io_fallback(
+    signature: str,
+) -> Tuple[List[Dict[str, str]], List[Dict[str, str]]]:
+    """AST-parse a Python `def ...:` signature string to extract parameter and return I/O specs."""
+    sig_s = str(signature or "").strip()
+    if not sig_s or "def " not in sig_s:
+        return [], []
+    if not sig_s.endswith(":"):
+        sig_s = f"{sig_s}:"
+    try:
+        mod = ast.parse(f"{sig_s}\n    pass")
+    except SyntaxError:
+        return [], []
+    if not mod.body or not isinstance(mod.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return [], []
+    fn = mod.body[0]
+    inputs: List[Dict[str, str]] = []
+    pos_args = list(getattr(fn.args, "posonlyargs", [])) + list(fn.args.args)
+    for arg in pos_args:
+        if arg.arg in ("self", "cls") and arg.annotation is None:
+            continue
+        typ = _canonical_type(ast.unparse(arg.annotation)) if arg.annotation is not None else "Any"
+        inputs.append({"name": arg.arg, "type": typ})
+    if fn.args.vararg is not None:
+        va = fn.args.vararg
+        typ = _canonical_type(ast.unparse(va.annotation)) if va.annotation is not None else "Any"
+        inputs.append({"name": f"*{va.arg}", "type": typ})
+    for arg in fn.args.kwonlyargs:
+        typ = _canonical_type(ast.unparse(arg.annotation)) if arg.annotation is not None else "Any"
+        inputs.append({"name": arg.arg, "type": typ})
+    if fn.args.kwarg is not None:
+        ka = fn.args.kwarg
+        typ = _canonical_type(ast.unparse(ka.annotation)) if ka.annotation is not None else "Any"
+        inputs.append({"name": f"**{ka.arg}", "type": typ})
+    outputs: List[Dict[str, str]] = []
+    if fn.returns is not None:
+        outputs.append({"name": "result", "type": _canonical_type(ast.unparse(fn.returns))})
+    return inputs, outputs
+
+
+def _validate_entry_contract(entry: Dict[str, Any]) -> List[str]:
+    """Return list of missing or defective contract fields on a Pass-1 sub_node entry."""
+    name = str(entry.get("name") or "").strip()
+    kind = str(entry.get("kind") or "function").strip().lower()
+    summary = str(entry.get("summary") or "").strip()
+    signature = str(entry.get("signature") or "").strip()
+    in_file = bool(entry.get("in_file", False))
+    is_dense = bool(entry.get("is_dense", False))
+
+    defects: List[str] = []
+    if _is_placeholder_summary(summary, name):
+        defects.append("placeholder_summary")
+
+    is_grouping_only = (not in_file) and is_dense and (not signature)
+    if kind == "exception" or is_grouping_only:
+        return defects
+
+    if not signature or "(...)" in signature:
+        defects.append("missing_signature")
+    norm_in = _norm_io_list(entry.get("inputs"))
+    zero_arg = bool(re.search(r"\(\s*\)", signature))
+    if not norm_in and not zero_arg:
+        defects.append("missing_inputs")
+    norm_out = _norm_io_list(entry.get("outputs"))
+    if not norm_out:
+        defects.append("missing_outputs")
+    return defects
+
+
+def _has_substantive_contract(node: OntologyNodeSpec) -> bool:
+    """Return True iff node has a non-placeholder summary and substantive I/O or exception contract."""
+    if _is_placeholder_summary(node.summary, node.name):
+        return False
+    if node.kind == "exception":
+        return True
+    sig_s = str(node.signature or "")
+    has_zero_arg = ("()" in sig_s) or bool(re.search(r"\(\s*\)", sig_s))
+    return bool(node.outputs) and (bool(node.inputs) or has_zero_arg)
 
 
 def _normalize_subnode_entries(doc_or_list: Any) -> List[Dict[str, Any]]:
@@ -797,6 +945,9 @@ def _normalize_subnode_entries(doc_or_list: Any) -> List[Dict[str, Any]]:
             or item.get("definition")
             or ""
         ).strip()
+        cp["co_node_contracts"] = _norm_conode_contracts(
+            item.get("co_node_contracts") or item.get("conode_contracts")
+        )
         normalized.append(cp)
     return normalized
 
@@ -1171,22 +1322,33 @@ def _stages_compatible_for_merge(
     n2: OntologyNodeSpec,
     super_node: Optional[OntologyNodeSpec] = None,
 ) -> bool:
-    """Return True only when two sub_nodes share the same pipeline stage (and compatible I/O when `other`)."""
+    """Return True only when two sub_nodes have substantive contracts, same stage, compatible I/O, and non-disjoint dependencies."""
+    if not _has_substantive_contract(n1) or not _has_substantive_contract(n2):
+        return False
     s1 = _classify_pipeline_stage(n1, super_node=super_node)
     s2 = _classify_pipeline_stage(n2, super_node=super_node)
     if s1 != s2:
         return False
-    if s1 == "other":
-        in1 = [_canonical_type(str(i.get("type", "Any"))) for i in (n1.inputs or [])]
-        in2 = [_canonical_type(str(i.get("type", "Any"))) for i in (n2.inputs or [])]
-        out1 = [_canonical_type(str(o.get("type", "Any"))) for o in (n1.outputs or [])]
-        out2 = [_canonical_type(str(o.get("type", "Any"))) for o in (n2.outputs or [])]
-        if in1 and in2 and len(in1) != len(in2):
-            return False
-        if any(not _types_compatible(a, b) for a, b in zip(in1, in2) if a != "Any" and b != "Any"):
-            return False
-        if out1 and out2 and any(not _types_compatible(a, b) for a, b in zip(out1, out2) if a != "Any" and b != "Any"):
-            return False
+    if int(n1.estimated_lines or 25) + int(n2.estimated_lines or 25) > 70:
+        return False
+    deps1 = {str(d).strip() for d in (n1.dependencies or []) if str(d).strip()}
+    deps2 = {str(d).strip() for d in (n2.dependencies or []) if str(d).strip()}
+    if deps1 and deps2 and deps1.isdisjoint(deps2):
+        return False
+    in1 = [_canonical_type(str(i.get("type", "Any"))) for i in (n1.inputs or [])]
+    in2 = [_canonical_type(str(i.get("type", "Any"))) for i in (n2.inputs or [])]
+    out1 = [_canonical_type(str(o.get("type", "Any"))) for o in (n1.outputs or [])]
+    out2 = [_canonical_type(str(o.get("type", "Any"))) for o in (n2.outputs or [])]
+    if in1 and in2 and len(in1) != len(in2):
+        return False
+    if any(not _types_compatible(a, b) for a, b in zip(in1, in2) if a != "Any" and b != "Any"):
+        return False
+    if out1 and out2 and any(not _types_compatible(a, b) for a, b in zip(out1, out2) if a != "Any" and b != "Any"):
+        return False
+    has_concrete_1 = any(t != "Any" for t in (in1 + out1))
+    has_concrete_2 = any(t != "Any" for t in (in2 + out2))
+    if not has_concrete_1 and not has_concrete_2:
+        return False
     return True
 
 
@@ -1287,7 +1449,20 @@ class M3ATwoPassOntologyPyramid:
                     f"node_name: {root_name}\nnode_addr: 0\nlevel: 0\n"
                     f"required_symbols: {req_syms}\n"
                     "Emit YAML with summary and sub_nodes (name, kind, in_file, is_dense, "
-                    "estimated_lines, summary, signature, inputs, outputs, dependencies)."
+                    "estimated_lines, summary, signature, inputs, outputs, dependencies, "
+                    "co_node_contracts). Follow this schema:\n"
+                    "sub_nodes:\n"
+                    "  - name: example_fn\n"
+                    "    kind: function\n"
+                    "    in_file: true\n"
+                    "    is_dense: false\n"
+                    "    estimated_lines: 24\n"
+                    "    summary: Parse raw input tokens into normalized AST nodes and validate structure.\n"
+                    "    signature: \"def example_fn(raw: str) -> List[Tuple[str, str]]:\"\n"
+                    "    inputs: [{name: raw, type: str, description: Raw input expression string}]\n"
+                    "    outputs: [{name: tokens, type: \"List[Tuple[str, str]]\", description: Normalized token list}]\n"
+                    "    dependencies: [helper_validate]\n"
+                    "    co_node_contracts: {helper_validate: \"Accepts non-empty str and yields (tag, lexeme) tuples\"}"
                 ),
                 max_tokens=768,
                 ast_grammar_mode=False,
@@ -1310,7 +1485,19 @@ class M3ATwoPassOntologyPyramid:
             )
 
             draft_nodes = {root_id: root_node}
-            seed_entries = self._extract_seed_entries(_normalize_subnode_entries(root_yaml), req_syms, spec_text)
+            seed_entries = self._extract_seed_entries(
+                _normalize_subnode_entries(root_yaml),
+                req_syms,
+                spec_text,
+                parent_name=root_name,
+                parent_latent_id=root_latent_id,
+            )
+            seed_entries = self._repair_incomplete_entries(
+                seed_entries,
+                parent_name=root_name,
+                parent_latent_id=root_latent_id,
+                spec_text=spec_text,
+            )
             self._attach_draft_children(
                 parent_node=root_node,
                 entries=seed_entries,
@@ -1465,11 +1652,105 @@ class M3ATwoPassOntologyPyramid:
             conode_alignments=conode_alignments,
         )
 
+    def _repair_incomplete_entries(
+        self,
+        entries: List[Dict[str, Any]],
+        parent_name: str,
+        parent_latent_id: str,
+        spec_text: str,
+    ) -> List[Dict[str, Any]]:
+        """Bounded 1-retry contract repair for Pass-1 sub_node entries with missing/defective fields."""
+        if not entries:
+            return entries
+        repaired = [dict(e) for e in entries]
+        defective: List[Tuple[int, str, List[str]]] = []
+        for idx, entry in enumerate(repaired):
+            defects = _validate_entry_contract(entry)
+            if defects:
+                defective.append((idx, str(entry.get("name") or f"sub_{idx}"), defects))
+        if not defective:
+            return repaired
+
+        if self.latent_backend is not None and hasattr(self.latent_backend, "generate"):
+            defect_lines = "\n".join(
+                f"  - name: {nm}, missing_or_defective: {defs}, current_signature: {repaired[idx].get('signature', '')!r}"
+                for idx, nm, defs in defective
+            )
+            repair_prompt = (
+                f"super_node: {parent_name}\n"
+                f"Repair ONLY the incomplete contract fields for these sub_nodes:\n"
+                f"{defect_lines}\n"
+                f"spec_excerpt:\n{str(spec_text or '')[:800]}\n"
+                "Emit YAML sub_nodes with complete substantive summary (>= 6 words), exact Python "
+                "signature, inputs ([{name, type, description}]), outputs ([{name, type, description}]), "
+                "dependencies, and co_node_contracts:\n"
+                "sub_nodes:\n"
+                "  - name: <node_name>\n"
+                "    summary: <substantive >= 6 words describing inputs, behavior, and return value>\n"
+                "    signature: \"def <node_name>(arg: Type) -> RetType:\"\n"
+                "    inputs: [{name: arg, type: Type, description: Input meaning}]\n"
+                "    outputs: [{name: result, type: RetType, description: Return value meaning}]\n"
+                "    dependencies: []\n"
+                "    co_node_contracts: {}"
+            )
+            try:
+                rep_gen = _call_generate(
+                    self.latent_backend,
+                    system=_PASS1_BOUNDARY_SYS,
+                    latent_ids=[parent_latent_id] if parent_latent_id else [],
+                    prompt=repair_prompt,
+                    max_tokens=512,
+                    ast_grammar_mode=False,
+                )
+                rep_doc = _parse_yaml_doc(str((rep_gen or {}).get("text", "")))
+                by_name = {
+                    str(it.get("name") or "").strip().lower(): it
+                    for it in _normalize_subnode_entries(rep_doc)
+                    if str(it.get("name") or "").strip()
+                }
+                for idx, nm, _ in defective:
+                    patch = by_name.get(nm.strip().lower())
+                    if not patch:
+                        continue
+                    target_entry = repaired[idx]
+                    p_sum = str(patch.get("summary") or "").strip()
+                    if p_sum and not _is_placeholder_summary(p_sum, nm):
+                        target_entry["summary"] = p_sum
+                    p_sig = str(patch.get("signature") or "").strip()
+                    if p_sig and "(...)" not in p_sig:
+                        target_entry["signature"] = p_sig
+                    if _norm_io_list(patch.get("inputs")):
+                        target_entry["inputs"] = patch["inputs"]
+                    if _norm_io_list(patch.get("outputs")):
+                        target_entry["outputs"] = patch["outputs"]
+                    if patch.get("dependencies"):
+                        target_entry["dependencies"] = patch["dependencies"]
+                    p_cc = _norm_conode_contracts(patch.get("co_node_contracts"))
+                    if p_cc:
+                        merged_cc = dict(_norm_conode_contracts(target_entry.get("co_node_contracts")))
+                        merged_cc.update(p_cc)
+                        target_entry["co_node_contracts"] = merged_cc
+            except Exception:
+                pass
+
+        for idx, nm, _ in defective:
+            entry = repaired[idx]
+            sig = str(entry.get("signature") or "").strip()
+            if sig and (not _norm_io_list(entry.get("inputs")) or not _norm_io_list(entry.get("outputs"))):
+                fb_in, fb_out = _extract_signature_io_fallback(sig)
+                if not _norm_io_list(entry.get("inputs")) and fb_in:
+                    entry["inputs"] = fb_in
+                if not _norm_io_list(entry.get("outputs")) and fb_out:
+                    entry["outputs"] = fb_out
+        return repaired
+
     def _extract_seed_entries(
         self,
         raw_subs: Any,
         req_syms: Sequence[str],
         spec_text: str,
+        parent_name: str = "root",
+        parent_latent_id: str = "",
     ) -> List[Dict[str, Any]]:
         entries: List[Dict[str, Any]] = []
         seen_names: Set[str] = set()
@@ -1481,23 +1762,46 @@ class M3ATwoPassOntologyPyramid:
             if nm in spec_sigs:
                 cp["signature"] = spec_sigs[nm]
             entries.append(cp)
+        injected_entries: List[Dict[str, Any]] = []
         for sym in req_syms:
             if sym in seen_names:
                 continue
             is_exc = sym.endswith("Error") or sym.endswith("Exception")
+            extracted_sig = spec_sigs.get(sym, "")
+            if not extracted_sig and not is_exc and spec_text:
+                m_sig = re.search(
+                    rf"def\s+{re.escape(sym)}\([^)]*\)(?:\s*->\s*[^:\n]+)?",
+                    spec_text,
+                )
+                if m_sig:
+                    extracted_sig = m_sig.group(0).strip()
+                    if not extracted_sig.endswith(":"):
+                        extracted_sig = f"{extracted_sig}:"
             default_sig = f"class {sym}(ValueError)" if is_exc else f"def {sym}(...)"
-            entries.append(
-                {
-                    "name": sym,
-                    "kind": "exception" if is_exc else "subsystem",
-                    "in_file": is_exc,
-                    "is_dense": (not is_exc) and ("eval" in sym.lower() or len(spec_text) > 120),
-                    "estimated_lines": 6 if is_exc else 36,
-                    "summary": f"Required specification symbol {sym}",
-                    "signature": spec_sigs.get(sym, default_sig),
-                }
-            )
+            inj = {
+                "name": sym,
+                "kind": "exception" if is_exc else "subsystem",
+                "in_file": is_exc,
+                "is_dense": (not is_exc) and ("eval" in sym.lower() or len(spec_text) > 120),
+                "estimated_lines": 6 if is_exc else 36,
+                "summary": f"Required specification symbol {sym}",
+                "signature": extracted_sig or default_sig,
+            }
+            entries.append(inj)
+            injected_entries.append(inj)
             seen_names.add(sym)
+        if injected_entries and self.latent_backend is not None and hasattr(self.latent_backend, "generate"):
+            repaired_inj = self._repair_incomplete_entries(
+                injected_entries,
+                parent_name=parent_name,
+                parent_latent_id=parent_latent_id,
+                spec_text=spec_text,
+            )
+            by_inj_name = {str(it.get("name") or "").strip(): it for it in repaired_inj}
+            for idx, e in enumerate(entries):
+                nm = str(e.get("name") or "").strip()
+                if nm in by_inj_name and e.get("summary", "").startswith("Required specification symbol "):
+                    entries[idx] = by_inj_name[nm]
         return entries
 
     def _align_m1_sections(
@@ -1578,6 +1882,7 @@ class M3ATwoPassOntologyPyramid:
                 signature=str(entry.get("signature") or ""),
                 inputs=_norm_io_list(entry.get("inputs")),
                 outputs=_norm_io_list(entry.get("outputs")),
+                co_node_contracts=_norm_conode_contracts(entry.get("co_node_contracts")),
                 dependencies=[str(d) for d in (entry.get("dependencies") or []) if str(d).strip()],
                 pass1_origin_ids=[nid],
             )
@@ -1675,12 +1980,19 @@ class M3ATwoPassOntologyPyramid:
         node.latent_id = branch_lid
 
         stats.external_boundary_decodes += 1
+        contract_req_note = (
+            "EVERY sub_node MUST include: name, kind, in_file, is_dense, estimated_lines, "
+            "summary (>= 6 words stating inputs, behavior, and return value), signature (exact Python def/class), "
+            "inputs ([{name, type, description}]), outputs (non-empty [{name, type, description}]), "
+            "dependencies, and co_node_contracts."
+        )
         sub_prompt_instruction = (
             f"Decompose {node.name} into 2-4 cohesive in_file: true helper sub_nodes "
             f"(20-35 lines each, each owning one cohesive responsibility) "
-            f"with exact Python def signatures; do NOT set in_file: true on {node.name} itself when is_subpyramid is true!"
+            f"with exact Python def signatures; do NOT set in_file: true on {node.name} itself when is_subpyramid is true!\n"
+            f"{contract_req_note}"
             if is_subpyramid
-            else "Emit YAML with in_file, summary, and sub_nodes."
+            else f"Emit YAML with in_file, summary, and sub_nodes.\n{contract_req_note}"
         )
         gen = _call_generate(
             self.latent_backend,
@@ -1703,11 +2015,19 @@ class M3ATwoPassOntologyPyramid:
         if not raw_subs:
             return []
         node_name_l = node.name.strip().lower()
-        return [
+        filtered_subs = [
             dict(s)
             for s in raw_subs
             if str(s.get("name", "")).strip().lower() != node_name_l
         ]
+        if any(_validate_entry_contract(e) for e in filtered_subs):
+            filtered_subs = self._repair_incomplete_entries(
+                filtered_subs,
+                parent_name=node.name,
+                parent_latent_id=branch_lid,
+                spec_text=getattr(self, "_active_spec_text", ""),
+            )
+        return filtered_subs
 
     def _run_dense_subpyramid(
         self,
