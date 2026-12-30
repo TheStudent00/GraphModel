@@ -1,0 +1,492 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+  "symbol_name": "evaluate_expression",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+    "symbol_name": "evaluate_expression",
+    "passed": false,
+    "code": "from typing import List, Tuple\n\ndef evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n    if operator == '==':\n        return left_operand == right_operand\n    elif operator == '!=':\n        return left_operand != right_operand\n    elif operator == '<':\n        _step_3 = isinstance(left_operand, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right_operand, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left_operand < right_operand\n        else:\n            _step_1 = isinstance(left_operand, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right_operand, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left_operand, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right_operand, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left_operand <= right_operand\n        else:\n            _step_5 = isinstance(left_operand, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right_operand, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_11 = isinstance(left_operand, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right_operand, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left_operand > right_operand\n        else:\n            _step_9 = isinstance(left_operand, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right_operand, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left_operand, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right_operand, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left_operand >= right_operand\n        else:\n            _step_13 = isinstance(left_operand, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right_operand, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right_operand, (list, tuple)):\n            return left_operand in right_operand\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('bad_char')\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+        "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+        "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3",
+        "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+        "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+        "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+        "co_node_contract_alignment": "[{'parse_query': '\"validate_tokens\" is a required co-node but not present in the provided co-nodes list.'}, {'validate_tokens': '\"resolve_operands\" is a required co-node but not present in the provided co-nodes list.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.evaluate_expression::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.evaluate_expression::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.evaluate_expression::contract": 21837,
+          "mini_query_dsl.evaluate_query.evaluate_expression::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=153 pyramid_zoom=6/153 (savings=96.08%) rcg_msgs=12\nfault_targets=['evaluate_expression', 'tokenize_query'] maxsat_retracted=['rung2_cand_c4_evaluate_expression'] kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.25,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+        ],
+        "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 pass",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+        ],
+        "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 pass",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': '\"validate_tokens\" is a required co-node but not present in the provided co-nodes list.'}, {'validate_tokens': '\"resolve_operands\" is a required co-node but not present in the provided co-nodes list.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+        ],
+        "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 pass",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3",
+            "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+            "co_node_contract_alignment": "[{'parse_query': '\"validate_tokens\" is a required co-node but not present in the provided co-nodes list.'}, {'validate_tokens': '\"resolve_operands\" is a required co-node but not present in the provided co-nodes list.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+        ],
+        "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 pass",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression): 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+            "symbol_name": "evaluate_expression",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+            ],
+            "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 pass",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression): 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+            "symbol_name": "evaluate_expression",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+            ],
+            "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 pass",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression): 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+            "symbol_name": "evaluate_expression",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': '\"validate_tokens\" is a required co-node but not present in the provided co-nodes list.'}, {'validate_tokens': '\"resolve_operands\" is a required co-node but not present in the provided co-nodes list.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+            ],
+            "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 pass",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+        "symbol_name": "evaluate_expression",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression): 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression",
+            "symbol_name": "evaluate_expression",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3",
+                "constraint": "LabMismatch: 0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': 'Function responsible for parsing the query into tokens.'}, {'validate_tokens': 'Function responsible for validating the tokens.'}, {'resolve_operands': 'Function responsible for resolving operands.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Unresolved self._resolve_identifier() call inside class _EvaluateQueryComponent (line 59)",
+                "co_node_contract_alignment": "[{'parse_query': '\"validate_tokens\" is a required co-node but not present in the provided co-nodes list.'}, {'validate_tokens': '\"resolve_operands\" is a required co-node but not present in the provided co-nodes list.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)"
+            ],
+            "verdict_note": "0/1 PASS: Stage 1 gate (oop_safety_gate) failed for evaluate_expression: Unresolved self._resolve_identifier() call inside class `_EvaluateQueryComponent` (line 59)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 pass",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple\n\ndef evaluate_expression(self, left_operand: object, operator: str, right_operand: object) -> bool:\n    if operator == '==':\n        return left_operand == right_operand\n    elif operator == '!=':\n        return left_operand != right_operand\n    elif operator == '<':\n        _step_3 = isinstance(left_operand, (int, float))\n        _cond_2 = bool(_step_3)\n        if _cond_2:\n            _step_4 = isinstance(right_operand, (int, float))\n            _cond_2 = bool(_step_4)\n        if _cond_2:\n            return left_operand < right_operand\n        else:\n            _step_1 = isinstance(left_operand, str)\n            _cond_1 = bool(_step_1)\n            if _cond_1:\n                _step_2 = isinstance(right_operand, str)\n                _cond_1 = bool(_step_2)\n            if _cond_1:\n                return left_operand < right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '<=':\n        _step_7 = isinstance(left_operand, (int, float))\n        _cond_4 = bool(_step_7)\n        if _cond_4:\n            _step_8 = isinstance(right_operand, (int, float))\n            _cond_4 = bool(_step_8)\n        if _cond_4:\n            return left_operand <= right_operand\n        else:\n            _step_5 = isinstance(left_operand, str)\n            _cond_3 = bool(_step_5)\n            if _cond_3:\n                _step_6 = isinstance(right_operand, str)\n                _cond_3 = bool(_step_6)\n            if _cond_3:\n                return left_operand <= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_11 = isinstance(left_operand, (int, float))\n        _cond_6 = bool(_step_11)\n        if _cond_6:\n            _step_12 = isinstance(right_operand, (int, float))\n            _cond_6 = bool(_step_12)\n        if _cond_6:\n            return left_operand > right_operand\n        else:\n            _step_9 = isinstance(left_operand, str)\n            _cond_5 = bool(_step_9)\n            if _cond_5:\n                _step_10 = isinstance(right_operand, str)\n                _cond_5 = bool(_step_10)\n            if _cond_5:\n                return left_operand > right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == '>=':\n        _step_15 = isinstance(left_operand, (int, float))\n        _cond_8 = bool(_step_15)\n        if _cond_8:\n            _step_16 = isinstance(right_operand, (int, float))\n            _cond_8 = bool(_step_16)\n        if _cond_8:\n            return left_operand >= right_operand\n        else:\n            _step_13 = isinstance(left_operand, str)\n            _cond_7 = bool(_step_13)\n            if _cond_7:\n                _step_14 = isinstance(right_operand, str)\n                _cond_7 = bool(_step_14)\n            if _cond_7:\n                return left_operand >= right_operand\n            else:\n                raise QueryEvalError('incompatible_types')\n    elif operator == 'IN':\n        if isinstance(right_operand, (list, tuple)):\n            return left_operand in right_operand\n        else:\n            raise QueryEvalError('invalid_in_target')\n    else:\n        raise QuerySyntaxError('bad_char')\n"
+}
