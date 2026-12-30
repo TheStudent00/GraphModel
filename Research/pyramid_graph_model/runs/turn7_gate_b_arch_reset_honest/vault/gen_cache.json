@@ -1368,5 +1368,378 @@
       "syntax_error": ""
     },
     "elapsed_ms": 7764.41
+  },
+  "d6936b340e07693053e8831732fc0bf8b9899e047bf1f98cc31feba2917b27de": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_ident(self, token: str) -> tuple[str, object]:\n    if not isinstance(token, str) or not token.strip():\n        raise QuerySyntaxError('empty_query')\n    if token.startswith('\"') and token.endswith('\"') or (token.startswith(\"'\") and token.endswith(\"'\")):\n        if token[0] != token[-1]:\n            raise QuerySyntaxError('unclosed_string')\n        return ('STRING', token[1:-1])\n    if token.isdigit() or (token.startswith('-') and token[1:].isdigit()):\n        return ('NUMBER', int(token))\n    if token.lower() == 'true':\n        return ('BOOL', True)\n    elif token.lower() == 'false':\n        return ('BOOL', False)\n    elif token.lower() == 'null':\n        return ('NULL', None)\n    elif token == 'AND':\n        return ('AND', 'AND')\n    elif token == 'OR':\n        return ('OR', 'OR')\n    elif token == 'NOT':\n        return ('NOT', 'NOT')\n    elif token == 'IN':\n        return ('OP', 'IN')\n    if re.match('^[A-Za-z_][A-Za-z0-9_.]*$', token):\n        return ('IDENT', token)\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_00493",
+      "latent://L_00471",
+      "latent://L_00472",
+      "latent://L_00473",
+      "latent://L_00474",
+      "latent://L_00475",
+      "latent://L_00476",
+      "latent://L_00361",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00235",
+      "latent://L_00231",
+      "latent://L_00257",
+      "latent://L_00297",
+      "latent://L_00267",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00401",
+      "latent://L_00403",
+      "latent://L_00407",
+      "latent://L_00405",
+      "latent://L_00409",
+      "latent://L_00388",
+      "latent://L_00402",
+      "latent://L_00236",
+      "latent://L_00268",
+      "latent://L_00258",
+      "latent://L_00298"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00493": 1.25,
+      "latent://L_00471": 1.394201,
+      "latent://L_00472": 1.410928,
+      "latent://L_00473": 1.561998,
+      "latent://L_00474": 1.453971,
+      "latent://L_00475": 2.797006,
+      "latent://L_00476": 2.925677,
+      "latent://L_00361": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00235": 1.0,
+      "latent://L_00231": 1.0,
+      "latent://L_00257": 1.0,
+      "latent://L_00297": 1.0,
+      "latent://L_00267": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00401": 1.0,
+      "latent://L_00403": 1.0,
+      "latent://L_00407": 1.0,
+      "latent://L_00405": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00402": 1.0,
+      "latent://L_00236": 1.0,
+      "latent://L_00268": 1.0,
+      "latent://L_00258": 1.0,
+      "latent://L_00298": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        98,
+        0.332321
+      ],
+      [
+        98,
+        196,
+        0.344248
+      ],
+      [
+        196,
+        294,
+        0.445966
+      ],
+      [
+        294,
+        392,
+        0.374298
+      ],
+      [
+        392,
+        490,
+        1.02855
+      ],
+      [
+        490,
+        588,
+        1.073526
+      ],
+      [
+        588,
+        701,
+        0.223144
+      ],
+      [
+        701,
+        784,
+        0.0
+      ],
+      [
+        784,
+        877,
+        0.182322
+      ],
+      [
+        877,
+        980,
+        0.0
+      ],
+      [
+        980,
+        1085,
+        0.0
+      ],
+      [
+        1085,
+        1181,
+        0.0
+      ],
+      [
+        1181,
+        2756,
+        0.0
+      ],
+      [
+        2756,
+        2857,
+        0.0
+      ],
+      [
+        2857,
+        2996,
+        0.0
+      ],
+      [
+        2996,
+        3099,
+        0.0
+      ],
+      [
+        3099,
+        3157,
+        0.0
+      ],
+      [
+        3157,
+        3242,
+        0.0
+      ],
+      [
+        3242,
+        3346,
+        0.0
+      ],
+      [
+        3346,
+        3419,
+        0.0
+      ],
+      [
+        3419,
+        3493,
+        0.0
+      ],
+      [
+        3493,
+        3576,
+        0.0
+      ],
+      [
+        3576,
+        3656,
+        0.0
+      ],
+      [
+        3656,
+        3736,
+        0.0
+      ],
+      [
+        3736,
+        3817,
+        0.0
+      ],
+      [
+        3817,
+        3903,
+        0.0
+      ],
+      [
+        3903,
+        3985,
+        0.0
+      ],
+      [
+        3985,
+        4064,
+        0.0
+      ],
+      [
+        4064,
+        4133,
+        0.0
+      ],
+      [
+        4133,
+        4202,
+        0.0
+      ],
+      [
+        4202,
+        4271,
+        0.0
+      ],
+      [
+        4271,
+        4340,
+        0.0
+      ],
+      [
+        4340,
+        4409,
+        0.0
+      ],
+      [
+        4409,
+        4478,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef tokenize_ident(self, token: str) -> tuple[str, object]:\n    if not isinstance(token, str) or not token.strip():\n        raise QuerySyntaxError('empty_query')\n    if token.startswith('\"') and token.endswith('\"') or (token.startswith(\"'\") and token.endswith(\"'\")):\n        if token[0] != token[-1]:\n            raise QuerySyntaxError('unclosed_string')\n        return ('STRING', token[1:-1])\n    if token.isdigit() or (token.startswith('-') and token[1:].isdigit()):\n        return ('NUMBER', int(token))\n    if token.lower() == 'true':\n        return ('BOOL', True)\n    elif token.lower() == 'false':\n        return ('BOOL', False)\n    elif token.lower() == 'null':\n        return ('NULL', None)\n    elif token == 'AND':\n        return ('AND', 'AND')\n    elif token == 'OR':\n        return ('OR', 'OR')\n    elif token == 'NOT':\n        return ('NOT', 'NOT')\n    elif token == 'IN':\n        return ('OP', 'IN')\n    if re.match('^[A-Za-z_][A-Za-z0-9_.]*$', token):\n        return ('IDENT', token)\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 24406.53
+  },
+  "2cdab128708b61fc71ec4e7a8488fae05482b6c5de496bf05d130f87799b4a32": {
+    "text": "```yaml\nroot_cause: \"The function `tokenize_ident` references an unbound identifier `re`, which is not defined within the function or its enclosing scope.\"\nco_node_contract_alignment: \"The function `tokenize_ident` is expected to tokenize identifiers, but it relies on the `re` module without importing it.\"\nimplicated_nodes: [\"tokenize_ident\"]\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_00495",
+      "latent://L_00361",
+      "latent://L_00362",
+      "latent://L_00363"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00495": 1.0,
+      "latent://L_00361": 1.414103,
+      "latent://L_00362": 1.414103,
+      "latent://L_00363": 1.414103
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        231,
+        0.346495
+      ],
+      [
+        231,
+        471,
+        0.346495
+      ],
+      [
+        471,
+        705,
+        0.346495
+      ],
+      [
+        705,
+        939,
+        0.346495
+      ],
+      [
+        939,
+        1228,
+        0.346495
+      ],
+      [
+        1228,
+        1503,
+        0.346495
+      ],
+      [
+        1503,
+        1781,
+        0.346495
+      ],
+      [
+        1781,
+        2069,
+        0.346495
+      ],
+      [
+        2069,
+        2324,
+        0.346495
+      ],
+      [
+        2324,
+        2592,
+        0.346495
+      ],
+      [
+        2592,
+        2857,
+        0.346495
+      ],
+      [
+        2857,
+        3124,
+        0.346495
+      ],
+      [
+        3124,
+        3378,
+        0.346495
+      ],
+      [
+        3378,
+        3652,
+        0.346495
+      ],
+      [
+        3652,
+        3745,
+        0.346495
+      ],
+      [
+        3745,
+        3838,
+        0.346495
+      ],
+      [
+        3838,
+        3931,
+        0.346495
+      ],
+      [
+        3931,
+        4020,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 6853.65
   }
 }
