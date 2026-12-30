@@ -242,5 +242,156 @@
       "latent://L_00284": 1.0
     },
     "slice_span_tokens": []
+  },
+  "6fe8210453c1d6cecba55bf5f8aff88c07075e7b725fd02880e4d4babbb894d9": {
+    "text": "```yaml\ncomponent: evaluate_query\nkind: function\nlevel: 1\nneeds_subparts: true\nestimated_lines: 30\ndescription: Coordinates evaluation of a query against a record.\nsignature: def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\ninputs:\n  - name: query\n    type: str\n    description: The query string to evaluate.\n  - name: record\n    type: dict\n    description: The record against which to evaluate the query.\n  - name: strict\n    type: bool\n    description: Whether to raise an error for missing fields.\noutputs:\n  - name: result\n    type: bool\n    description: The result of the query evaluation.\ndependencies:\n  - tokenize_query\n  - evaluate_expression\nshared_interfaces:\n  - helper_validate: \"Accepts non-empty str and yields (tag, value) tuples\"\n\nparts:\n  - name: tokenize_query\n    kind: function\n    needs_subparts: false\n    estimated_lines: 25\n    description: Tokenizes the query string into a list of (tag, value) tuples.\n    signature: def tokenize_query(query: str) -> list[tuple[str, object]]:\n    inputs:\n      - name: query\n        type: str\n        description: The query string to tokenize.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: List of tokenized (tag, value) tuples.\n    dependencies: []\n    shared_interfaces: []\n\n  - name: evaluate_expression\n    kind: function\n    needs_subparts: false\n    estimated_lines: 25\n    description: Evaluates a tokenized expression against a record.\n    signature: def evaluate_expression(tokens: list[tuple[str, object]], record: dict, strict: bool = True) -> bool:\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized (tag, value) tuples.\n      - name: record\n        type: dict\n        description: The record against which to evaluate the expression.\n      - name: strict\n        type: bool\n        description: Whether to raise an error for missing fields.\n    outputs:\n      - name: result\n        type: bool\n        description: The result of the expression evaluation.\n    dependencies: []\n    shared_interfaces: []\n\n  - name: resolve_value\n    kind: function",
+    "latent_ids_used": [
+      "latent://L_00402",
+      "latent://L_00086",
+      "latent://L_00084",
+      "latent://L_00005",
+      "latent://L_00383",
+      "latent://L_00384",
+      "latent://L_00285",
+      "latent://L_00277",
+      "latent://L_00305",
+      "latent://L_00361",
+      "latent://L_00365",
+      "latent://L_00367",
+      "latent://L_00371",
+      "latent://L_00306",
+      "latent://L_00286",
+      "latent://L_00362",
+      "latent://L_00366",
+      "latent://L_00372",
+      "latent://L_00368"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00402": 1.0,
+      "latent://L_00086": 1.710897,
+      "latent://L_00084": 1.710897,
+      "latent://L_00005": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00384": 1.0,
+      "latent://L_00285": 1.0,
+      "latent://L_00277": 1.0,
+      "latent://L_00305": 1.0,
+      "latent://L_00361": 1.0,
+      "latent://L_00365": 1.0,
+      "latent://L_00367": 1.0,
+      "latent://L_00371": 1.0,
+      "latent://L_00306": 1.0,
+      "latent://L_00286": 1.0,
+      "latent://L_00362": 1.0,
+      "latent://L_00366": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00368": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        268,
+        0.537018
+      ],
+      [
+        268,
+        536,
+        0.537018
+      ],
+      [
+        536,
+        759,
+        0.0
+      ],
+      [
+        759,
+        1059,
+        0.0
+      ],
+      [
+        1059,
+        1087,
+        0.0
+      ],
+      [
+        1087,
+        1094,
+        0.0
+      ],
+      [
+        1094,
+        1118,
+        0.0
+      ],
+      [
+        1118,
+        1219,
+        0.0
+      ],
+      [
+        1219,
+        2794,
+        0.0
+      ],
+      [
+        2794,
+        2903,
+        0.0
+      ],
+      [
+        2903,
+        3078,
+        0.0
+      ],
+      [
+        3078,
+        3192,
+        0.0
+      ],
+      [
+        3192,
+        3334,
+        0.0
+      ],
+      [
+        3334,
+        3467,
+        0.0
+      ],
+      [
+        3467,
+        3571,
+        0.0
+      ],
+      [
+        3571,
+        3675,
+        0.0
+      ],
+      [
+        3675,
+        3779,
+        0.0
+      ],
+      [
+        3779,
+        3883,
+        0.0
+      ],
+      [
+        3883,
+        3987,
+        0.0
+      ],
+      [
+        3987,
+        4091,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 36772.66
   }
 }
