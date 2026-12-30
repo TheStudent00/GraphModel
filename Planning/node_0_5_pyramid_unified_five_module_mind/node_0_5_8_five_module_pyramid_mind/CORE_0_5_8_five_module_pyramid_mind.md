@@ -1,0 +1,66 @@
+---
+id: graph_model.pyramid_unified_five_module_mind.five_module_pyramid_mind
+level: 2
+status: draft
+settled_by: project-lead
+supersedes: null
+designation: code (module)
+node:
+    name: five_module_pyramid_mind
+    path: Planning/node_0_5_pyramid_unified_five_module_mind/node_0_5_8_five_module_pyramid_mind/CORE_0_5_8_five_module_pyramid_mind.md
+super_node:
+    name: pyramid_unified_five_module_mind
+    path: ../CORE_0_5_pyramid_unified_five_module_mind.md
+sub_nodes:
+    - name: run_five_module_pipeline
+      designation: code (method)
+      in_file: true
+    - name: checkpoint_and_resume_stage
+      designation: code (method)
+      in_file: true
+    - name: audit_stage_intermediate_artifacts
+      designation: code (method)
+      in_file: true
+    - name: grade_post_hoc_held_out
+      designation: code (function)
+      in_file: true
+---
+
+# CORE 0_5_8 — five_module_pyramid_mind
+
+## metadata
+
+- **id:** graph_model.pyramid_unified_five_module_mind.five_module_pyramid_mind
+- **level:** 2
+- **status:** draft
+- **designation:** code (module)
+- **settled_by:** project-lead
+- **supersedes:** null
+
+## super_node
+
+- [pyramid_unified_five_module_mind](../CORE_0_5_pyramid_unified_five_module_mind.md)
+
+## sub_nodes
+
+- run_five_module_pipeline — code (method) *(in_file: true)*
+- checkpoint_and_resume_stage — code (method) *(in_file: true)*
+- audit_stage_intermediate_artifacts — code (method) *(in_file: true)*
+- grade_post_hoc_held_out — code (function) *(in_file: true)*
+
+## definition
+
+Top-level `M1..M5` Five-Module Pyramid Mind orchestrator (`Research/pyramid_graph_model/five_module_pyramid_mind.py`). Coordinates `M1` Input Analysis, `M2` Operations Coordinating & Liaisons, `M3A` Two-Pass Ontology Planning, bottom-up wave execution (`M3B` Code Building, `M3C` Test Authoring, zero-LLM `M4` Laboratory verification, on-escalation semantic compound-line simplification, AST-block 3D Repair Report diagnosis, and blamed `sub_node` repair), and zero-LLM `M5` Final Delivery with every-major-step stage checkpointing and mandatory intermediate-artifact quality auditing.
+
+## contracts_and_invariants
+
+1. **Honest Zero-Leak Execution:** `mind.run(...)` executes strictly with `node_checks_map={}` and `root_checks_fn=None` (zero held-out tests or task-specific hints anywhere inside engine modules). All held-out grading executes strictly post-hoc on Cloud Tower after `M5` assembly finishes.
+2. **Every-Major-Step Stage Checkpointing & Mid-Flow Resumption:** Persists complete inspectable raw artifacts at every boundary (`stage_01_m1`, `stage_02_m2`, `stage_03a_m3a_pass1`, `stage_03b_m3a_pass2`, `stage_04_wave_*`, `stage_05_m5`) alongside RCG 2 KV snapshots and `vault/gen_cache.json` so any run can be audited in high detail or resumed cleanly across Colab tunnel renewals.
+3. **Mandatory Intermediate-Artifact Quality Audit Gates:** Never rely on pass/fail counters alone. At every stage boundary, expose and inspect raw intermediate artifacts:
+   - `M1`: extracted glossary terms (zero harness metadata, intact multi-line colon definitions), concepts, isolated data artifacts, and live RCG 2 glossary handles.
+   - `M3A`: raw Pass-1 and Pass-2 YAML + settled plan (zero placeholder copies, zero duplicate or recursive `co-node` re-declarations, complete non-empty signatures, enforced Pass-2 merge pruning).
+   - `M3B`: raw saved code per wave (zero `_step_k`/`_cond_k` normalizer artifacts on Round 0, zero future imports, strict helper scoping).
+   - `M3C`: raw authored `IO_CASES` checked directly for spec fidelity and helper coverage.
+   - `M4`: raw diagnostic envelopes verifying `0` LLM calls and zero rubber-stamped behavioral helpers.
+   - `M5`: strict `0/0` PlanPlan RCG 1 emission and honest post-hoc Cloud Tower held-out grading.
+4. **Compute & Reporting Discipline:** Frozen `Qwen/Qwen2.5-Coder-14B-Instruct` runs exclusively on Colab GPU (explicitly reporting hardware and precision, e.g., `bfloat16` vs. `4bit-nf4-bfloat16`), deterministic test/grading suites run exclusively on Cloud Tower (`tower-submit`), and every benchmark reports the locked 6-column Markdown table (`Run | N | Pass % | Full | Part | Zero`).
