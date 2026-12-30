@@ -4404,5 +4404,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "c7c2458a115af17cfce8891a91c2f61af725262a02d97e16679a5401e2d3cc78": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"user.age > 30\"],\n        \"expected\": [(\"IDENT\", \"user\"), (\"OP\", \">\"), (\"NUMBER\", 30)]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": ['\"user.name\" == \"John\"'],\n        \"expected\": [(\"STRING\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"user.age IN [25, 30, 35]\"],\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"NUMBER\", 25), (\"COMMA\", \",\"), (\"NUMBER\", 30), (\"COMMA\", \",\"), (\"NUMBER\", 35), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"NOT user.active\"],\n        \"expected\": [(\"NOT\", \"NOT\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"user.age > 30 AND user.name == 'John'\"],\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"(user.age > 30) OR (user.name == 'John')\"],\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"user.age > 30 AND NOT user.active\"],\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"NOT\", \"NOT\"), (\"IDENT\", \"user.active\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"user.age > 30 AND user.name == 'John' AND user.active\"],\n        \"expected\": [(\"IDENT\", \"user.age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"user.name\"), (\"OP\", \"==\"), (\"STRING\", \"John\"), (\"AND\", \"AND\"), (\"IDENT\", \"user.active\")]\n    }\n]\n\ndef test_empty_query():\n    with pytest.raises(QuerySyntaxError, match=\"empty_query\"):\n        tokenize_query(\"\")\n\ndef test_unclosed_string():\n    with pytest.raises(QuerySyntaxError, match=\"unclosed_string\"):\n        tokenize_query('\"user.name == \"John')\n```",
+    "latent_ids_used": [
+      "latent://L_00826",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 46113.21,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00826": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
