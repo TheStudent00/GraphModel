@@ -2181,13 +2181,22 @@ class M3ATwoPassOntologyPyramid:
         settle_lid = _extract_handle_id(settle_mix, cleanup_apex)
 
         stats.external_boundary_decodes += 1
+        contract_summaries: List[str] = []
+        for n in draft_nodes.values():
+            ins_s = ", ".join(f"{i.get('name', '?')}:{i.get('type', 'Any')}" for i in (n.inputs or []))
+            outs_s = ", ".join(f"{o.get('name', '?')}:{o.get('type', 'Any')}" for o in (n.outputs or []))
+            contract_summaries.append(
+                f"  - {n.name} | {n.signature or n.kind} | ({ins_s}) -> ({outs_s}) | {str(n.summary or '')[:100]}"
+            )
         gen = _call_generate(
             self.latent_backend,
             system=_PASS2_SETTLE_SYS,
             latent_ids=[cleanup_apex, settle_lid],
             prompt=(
                 f"root_id: {root_id}\nrequired_symbols: {list(req_syms)}\n"
-                f"draft_node_names: {[n.name for n in draft_nodes.values()]}\n"
+                "draft_nodes:\n"
+                + "\n".join(contract_summaries)
+                + "\nNEVER merge nodes with blank contracts or distinct responsibilities. "
                 "Emit YAML with merge_groups and conode_contracts."
             ),
             max_tokens=768,
@@ -2481,6 +2490,18 @@ class M3ATwoPassOntologyPyramid:
         return alignments
 
     def _register_rcg2(self, nodes: Dict[str, OntologyNodeSpec]) -> None:
+        bridge_spec_cls: Any = None
+        if self.rcg_bridge is not None and hasattr(self.rcg_bridge, "translate_node_to_rcg2"):
+            try:
+                from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec as _PPNS
+                bridge_spec_cls = _PPNS
+            except ImportError:
+                try:
+                    from two_rcg_bridge import PlanPlanNodeSpec as _PPNS  # type: ignore[no-redef]
+                    bridge_spec_cls = _PPNS
+                except ImportError:
+                    bridge_spec_cls = None
+
         for nid, n in nodes.items():
             self.rcg_circuit.register_node(
                 node_id=nid,
@@ -2507,30 +2528,52 @@ class M3ATwoPassOntologyPyramid:
                 },
             )
             if self.rcg_bridge is not None:
-                for fn_name in ("register_rcg2_node", "register_node"):
-                    if hasattr(self.rcg_bridge, fn_name):
-                        try:
-                            getattr(self.rcg_bridge, fn_name)(nid, n)
-                        except TypeError:
-                            pass
-                        break
+                if hasattr(self.rcg_bridge, "translate_node_to_rcg2") and bridge_spec_cls is not None:
+                    try:
+                        spec = bridge_spec_cls(
+                            node_id=nid,
+                            name=n.name,
+                            level=n.level,
+                            designation=n.kind,
+                            in_file=n.in_file,
+                            super_node_id=n.super_node_id,
+                            sub_node_ids=list(n.sub_node_ids),
+                            co_node_ids=list(n.co_node_ids),
+                            definition=n.summary,
+                            contract_signature=n.signature,
+                            certainty_u=0.65,
+                        )
+                        res = self.rcg_bridge.translate_node_to_rcg2(spec, self.latent_backend)
+                        if isinstance(res, dict) and res.get("latent_id") and not n.latent_id:
+                            n.latent_id = str(res["latent_id"])
+                    except Exception:
+                        pass
+                else:
+                    for fn_name in ("register_rcg2_node", "register_node"):
+                        if hasattr(self.rcg_bridge, fn_name):
+                            try:
+                                getattr(self.rcg_bridge, fn_name)(nid, n)
+                            except TypeError:
+                                pass
+                            break
 
+        edge_nodes: Dict[str, OntologyNodeSpec] = {**self._nodes, **nodes}
         seen_edges: Set[Tuple[str, str, str]] = set()
         for nid, n in nodes.items():
-            if n.super_node_id and n.super_node_id in nodes:
+            if n.super_node_id and n.super_node_id in edge_nodes:
                 ek = (nid, n.super_node_id, "sub_node_of")
                 if ek not in seen_edges:
                     self.rcg_circuit.add_edge(*ek)
                     seen_edges.add(ek)
             for dep_ref in n.dependencies:
-                pid = self._resolve_node_id(nodes, dep_ref)
+                pid = self._resolve_node_id(edge_nodes, dep_ref)
                 if pid and pid != nid:
                     ek = (nid, pid, "calls")
                     if ek not in seen_edges:
                         self.rcg_circuit.add_edge(*ek)
                         seen_edges.add(ek)
             for co_id in n.co_node_ids:
-                if co_id in nodes and co_id != nid:
+                if co_id in edge_nodes and co_id != nid:
                     for a, b in ((nid, co_id), (co_id, nid)):
                         ek = (a, b, "co_node_of")
                         if ek not in seen_edges:
@@ -2969,54 +3012,119 @@ class M3ATwoPassOntologyPyramid:
         ontology_result.stats.latent_mix_calls += 1
         target.latent_id = _extract_handle_id(sub_apex, target.latent_id)
 
-        ontology_result.stats.external_boundary_decodes += 1
-        gen = _call_generate(
-            self.latent_backend,
-            system=_PASS1_BOUNDARY_SYS,
-            latent_ids=[target.latent_id] + ([diag_lid] if diag_lid else []) + aligned_handles[:2],
-            prompt=(
+        forbidden_names = {target.name.strip().lower()} | {
+            str(s).strip().lower() for s in required_symbols if str(s).strip()
+        }
+        base_existing_names = {n.name.strip().lower() for n in nodes.values()}
+        diag_rc = str(getattr(diagnosis, "root_cause", "") or "").strip()
+        diag_align = str(getattr(diagnosis, "co_node_contract_alignment", "") or "").strip()
+        diag_section = (
+            f"diagnosis_root_cause: {diag_rc}\n"
+            + (f"diagnosis_co_node_alignment: {diag_align}\n" if diag_align else "")
+            if diag_rc or diag_align
+            else ""
+        )
+
+        filtered_entries: List[Dict[str, Any]] = []
+        last_failure_reason = ""
+        for attempt in range(2):
+            ontology_result.stats.external_boundary_decodes += 1
+            retry_note = (
+                f"\nPREVIOUS ATTEMPT FAILED ({last_failure_reason}). "
+                "You MUST emit 2-4 fresh distinct helper sub_nodes NOT in forbidden_names or existing_names!\n"
+                if attempt > 0
+                else ""
+            )
+            resplit_prompt = (
                 f"node_name: {target.name}\nnode_kind: {target.kind}\n"
                 f"node_addr: {target.addr}\nlevel: {target.level}\n"
-                f"Decompose {target.name} into 2-4 cohesive in_file: true helper sub_nodes "
-                f"(20-35 lines each, each owning one cohesive responsibility) "
-                f"with exact Python def signatures; do NOT set in_file: true on {target.name} itself.\n"
-            ),
-            max_tokens=512,
-            ast_grammar_mode=False,
-        )
-        doc = _parse_yaml_doc(str(gen.get("text", "")))
-        raw_subs = _normalize_subnode_entries(doc)
-        if not raw_subs:
-            target.in_file = len(target.sub_node_ids) == 0
-            target.is_dense = False
-            return []
-
-        forbidden_names = {target.name.strip().lower()} | {str(s).strip().lower() for s in required_symbols if str(s).strip()}
-        existing_names = {n.name.strip().lower() for n in nodes.values()}
-        filtered_entries: List[Dict[str, Any]] = []
-        for item in raw_subs:
-            cname = str(item["name"]).strip()
-            cname_l = cname.lower()
-            if cname_l in forbidden_names or cname_l in existing_names:
+                f"{diag_section}"
+                f"forbidden_names (DO NOT reuse): {sorted(forbidden_names)}\n"
+                f"existing_names (avoid repeating): {sorted(base_existing_names)}\n"
+                f"{retry_note}"
+                f"Decompose {target.name} into 2-4 distinct cohesive in_file: true helper sub_nodes "
+                f"(20-35 lines each, each owning one cohesive responsibility); do NOT set in_file: true on {target.name} itself.\n"
+                "EVERY sub_node MUST provide: name, kind, in_file, summary (>= 6 words), signature, "
+                "inputs, outputs, dependencies, co_node_contracts.\n"
+                "sub_nodes:\n"
+                "  - name: helper_step\n"
+                "    kind: function\n"
+                "    in_file: true\n"
+                "    summary: Validate and normalize intermediate inputs before downstream evaluation.\n"
+                "    signature: \"def helper_step(items: List[str]) -> Dict[str, Any]:\"\n"
+                "    inputs: [{name: items, type: \"List[str]\", description: Tokenized items}]\n"
+                "    outputs: [{name: parsed, type: \"Dict[str, Any]\", description: Structured result}]\n"
+                "    dependencies: []\n"
+                "    co_node_contracts: {}"
+            )
+            gen = _call_generate(
+                self.latent_backend,
+                system=_PASS1_BOUNDARY_SYS,
+                latent_ids=[target.latent_id] + ([diag_lid] if diag_lid else []) + aligned_handles[:2],
+                prompt=resplit_prompt,
+                max_tokens=512,
+                ast_grammar_mode=False,
+            )
+            doc = _parse_yaml_doc(str(gen.get("text", "")))
+            raw_subs = _normalize_subnode_entries(doc)
+            if not raw_subs:
+                last_failure_reason = "YAML parsed 0 sub_nodes entries"
                 continue
-            existing_names.add(cname_l)
-            cp = dict(item)
-            cp["in_file"] = True
-            cp["is_dense"] = False
-            cp["kind"] = str(cp.get("kind") or "function").strip().lower()
-            if cp["kind"] in _NON_LEAF_KINDS:
-                cp["kind"] = "function"
-            filtered_entries.append(cp)
-            if len(filtered_entries) >= 4:
+
+            existing_names = set(base_existing_names)
+            cand_entries: List[Dict[str, Any]] = []
+            for item in raw_subs:
+                raw_name = str(item["name"]).strip()
+                cname = raw_name
+                cname_l = cname.lower()
+                if cname_l in forbidden_names:
+                    continue
+                if cname_l in existing_names:
+                    disambig = f"{target.name}_{raw_name}"
+                    if disambig.lower() in forbidden_names or disambig.lower() in existing_names:
+                        continue
+                    cname = disambig
+                    cname_l = cname.lower()
+                existing_names.add(cname_l)
+                cp = dict(item)
+                cp["name"] = cname
+                if cname != raw_name and cp.get("signature"):
+                    cp["signature"] = re.sub(
+                        rf"^def\s+{re.escape(raw_name)}\b",
+                        f"def {cname}",
+                        str(cp["signature"]),
+                    )
+                cp["in_file"] = True
+                cp["is_dense"] = False
+                cp["kind"] = str(cp.get("kind") or "function").strip().lower()
+                if cp["kind"] in _NON_LEAF_KINDS:
+                    cp["kind"] = "function"
+                cand_entries.append(cp)
+                if len(cand_entries) >= 4:
+                    break
+
+            if cand_entries:
+                filtered_entries = cand_entries
                 break
+            last_failure_reason = "all candidate sub_nodes collided with forbidden_names or existing_names"
 
         if not filtered_entries:
             target.in_file = len(target.sub_node_ids) == 0
             target.is_dense = False
             return []
 
+        if any(_validate_entry_contract(e) for e in filtered_entries):
+            filtered_entries = self._repair_incomplete_entries(
+                filtered_entries,
+                parent_name=target.name,
+                parent_latent_id=target.latent_id,
+                spec_text=spec_text or target.summary,
+            )
+
         prev_spec = getattr(self, "_active_spec_text", "")
+        prev_max_nodes = self.safety_max_nodes
         self._active_spec_text = ""
+        self.safety_max_nodes = max(self.safety_max_nodes, len(nodes) + 4)
         try:
             added_ids = self._attach_draft_children(
                 parent_node=target,
@@ -3029,6 +3137,7 @@ class M3ATwoPassOntologyPyramid:
             )
         finally:
             self._active_spec_text = prev_spec
+            self.safety_max_nodes = prev_max_nodes
 
         for cid in added_ids:
             cnode = nodes[cid]
@@ -3045,7 +3154,8 @@ class M3ATwoPassOntologyPyramid:
 
         new_aligns = self._align_conode_contracts(nodes, [], ontology_result.stats)
         ontology_result.conode_alignments.update(new_aligns)
-        self._register_rcg2(nodes)
+        self._nodes = nodes
+        self._register_rcg2({cid: nodes[cid] for cid in added_ids if cid in nodes})
         ontology_result.waves_bottom_up = self._compute_bottom_up_waves(nodes)
         ontology_result.stats.pass1_dense_subpyramids_spawned += 1
         ontology_result.stats.final_total_nodes = len(nodes)
@@ -3062,5 +3172,166 @@ class M3ATwoPassOntologyPyramid:
             ontology_result.core_files = core_files
             ontology_result.check_files = check_files
 
-        self._nodes = nodes
         return sorted(added_ids, key=lambda cid: (-nodes[cid].level, nodes[cid].addr))
+
+    # ---- Public M3A State-Update API ----
+
+    def get_node(self, node_id: str) -> Optional[OntologyNodeSpec]:
+        """Return the tracked `OntologyNodeSpec` for `node_id`, if present."""
+        return self._nodes.get(node_id)
+
+    def list_nodes(self) -> Dict[str, OntologyNodeSpec]:
+        """Return a shallow copy of the tracked node map."""
+        return dict(self._nodes)
+
+    def register_or_sync_node(
+        self,
+        node: OntologyNodeSpec,
+        register_in_circuit: bool = True,
+    ) -> OntologyNodeSpec:
+        """Store or update `node` in `self._nodes` and optionally synchronize RCG 2."""
+        self._nodes[node.node_id] = node
+        if register_in_circuit:
+            hdr = self.rcg_circuit.headers.get(node.node_id)
+            if hdr is not None and (hdr.is_sacred_rung0 or bool(hdr.metadata.get("verified_rung0"))):
+                return node
+            cert = float(node.metadata.get("certainty", 0.8 if node.in_file else 0.65))
+            status = node.status if node.status in ("pending", "solved", "partial", "falsified") else "pending"
+            merged_meta = {
+                "addr": node.addr,
+                "name": node.name,
+                "kind": node.kind,
+                "level": node.level,
+                "in_file": node.in_file,
+                "latent_id": node.latent_id,
+                "co_node_contracts": node.co_node_contracts,
+                **dict(node.metadata or {}),
+            }
+            self.rcg_circuit.register_node(
+                node_id=node.node_id,
+                designation="node",
+                text_for_sig=f"{node.name}:{node.kind}:{node.summary}",
+                key_sig64=node.sig64,
+                certainty=cert,
+                status=status,
+                metadata=merged_meta,
+                deep_payload={
+                    "summary": node.summary,
+                    "signature": node.signature,
+                    "inputs": node.inputs,
+                    "outputs": node.outputs,
+                    "latent_id": node.latent_id,
+                },
+            )
+            self._register_rcg2({node.node_id: node})
+            # Preserve status/certainty set above if _register_rcg2 reset them to pending
+            if node.node_id in self.rcg_circuit.headers:
+                synced_hdr = self.rcg_circuit.headers[node.node_id]
+                synced_hdr.status = status
+                synced_hdr.certainty = max(0.0, min(1.0, cert))
+                synced_hdr.metadata.update(merged_meta)
+        return node
+
+    def restore_ontology_state(
+        self,
+        ontology_result: TwoPassOntologyResult,
+        register_rcg2: bool = True,
+    ) -> None:
+        """Restore `self._nodes` and `_last_root_id` from a `TwoPassOntologyResult`."""
+        self._nodes = dict(ontology_result.nodes)
+        self._last_root_id = ontology_result.root_id
+        if register_rcg2 and self._nodes:
+            self._register_rcg2(self._nodes)
+
+    def apply_verdict_proposal(self, proposal: Dict[str, Any]) -> Dict[str, Any]:
+        """Safely apply an approved MindsEye/verdict update to `self._nodes` and `self.rcg_circuit.headers`."""
+        node_id = str(proposal.get("node_id") or "").strip()
+        if not node_id or node_id not in self._nodes:
+            return {"applied": False, "node_id": node_id, "reason": "unknown_node_id"}
+
+        node = self._nodes[node_id]
+        hdr = self.rcg_circuit.headers.get(node_id)
+
+        cur_vr0 = bool(node.metadata.get("verified_rung0")) or (
+            hdr is not None and (bool(hdr.metadata.get("verified_rung0")) or hdr.is_sacred_rung0)
+        )
+        cur_cert = float(
+            node.metadata.get("certainty", hdr.certainty if hdr is not None else 0.5)
+        )
+        force_override = bool(proposal.get("force_override", False))
+        approved_by = str(proposal.get("approved_by") or "").strip().lower()
+
+        is_downgrade = False
+        if proposal.get("verified_rung0") is False:
+            is_downgrade = True
+        if "status" in proposal and proposal["status"] is not None:
+            if str(proposal["status"]).strip() != "solved":
+                is_downgrade = True
+        if "certainty" in proposal and proposal["certainty"] is not None:
+            if float(proposal["certainty"]) < max(0.95, cur_cert):
+                is_downgrade = True
+
+        if cur_vr0 and is_downgrade and not (force_override and approved_by == "mindseye"):
+            return {
+                "applied": False,
+                "rejected": True,
+                "node_id": node_id,
+                "reason": "sacred_verified_rung0_protected",
+            }
+
+        if hdr is None:
+            hdr = self.rcg_circuit.register_node(
+                node_id=node_id,
+                designation="node",
+                text_for_sig=f"{node.name}:{node.kind}:{node.summary}",
+                key_sig64=node.sig64,
+                certainty=cur_cert,
+                status=node.status if node.status in ("pending", "solved", "partial", "falsified") else "pending",
+                metadata=dict(node.metadata or {}),
+            )
+
+        if "status" in proposal and proposal["status"] is not None:
+            new_status = str(proposal["status"]).strip()
+            node.status = new_status
+            if new_status in ("pending", "solved", "partial", "falsified"):
+                hdr.status = new_status
+                if new_status == "solved":
+                    hdr.mismatch_tension = 0.0
+                elif new_status == "falsified":
+                    hdr.mismatch_tension = max(hdr.mismatch_tension, 0.85)
+
+        if "latent_id" in proposal and proposal["latent_id"]:
+            lid = str(proposal["latent_id"]).strip()
+            node.latent_id = lid
+            node.metadata["latent_id"] = lid
+            hdr.metadata["latent_id"] = lid
+
+        if "certainty" in proposal and proposal["certainty"] is not None:
+            new_cert = max(0.0, min(1.0, float(proposal["certainty"])))
+            node.metadata["certainty"] = new_cert
+            hdr.certainty = new_cert
+
+        if "verified_rung0" in proposal and proposal["verified_rung0"] is not None:
+            vr0 = bool(proposal["verified_rung0"])
+            node.metadata["verified_rung0"] = vr0
+            hdr.metadata["verified_rung0"] = vr0
+
+        for list_key in ("callable_profiles", "negative_constraints", "diagnoses", "failure_witnesses"):
+            if list_key in proposal and proposal[list_key] is not None:
+                val = proposal[list_key]
+                items = list(val) if isinstance(val, list) else [val]
+                node.metadata[list_key] = list(items)
+                hdr.metadata[list_key] = list(items)
+
+        for scalar_key in ("solver_proven_solution", "winning_solver", "pool_passed", "pool_total", "approved_by"):
+            if scalar_key in proposal and proposal[scalar_key] is not None:
+                node.metadata[scalar_key] = proposal[scalar_key]
+                hdr.metadata[scalar_key] = proposal[scalar_key]
+
+        return {
+            "applied": True,
+            "node_id": node_id,
+            "status": node.status,
+            "certainty": float(node.metadata.get("certainty", hdr.certainty)),
+            "verified_rung0": bool(node.metadata.get("verified_rung0", False)),
+        }

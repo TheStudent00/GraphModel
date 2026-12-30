@@ -986,6 +986,334 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 pass
         return {"solved": False}
 
+    def _verify_single_round(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        node_code: str,
+        assembled_deps_code: str,
+        node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
+        *,
+        m4_lab_toolset: Any,
+        bridge: Optional[TwoRCGBridge] = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        direct_sub_nodes: Sequence[Any] = (),
+        round_idx: int = 0,
+        enable_mechanical_leaf_solver: Optional[bool] = None,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        logistics_bus: Any = None,
+        emit_bus: bool = True,
+        verified_shield: bool = False,
+        alpha: float = 1.0,
+        num_rungs: int = 7,
+        task_spec: str = "",
+    ) -> LabVerdict:
+        """Execute one pure-M4 verification pass without mutating M3A/M3B or RCG globals."""
+        node_id = str(getattr(node, "node_id", "") or "")
+        node_name = str(getattr(node, "name", "") or "")
+        if verified_shield:
+            msg_note = f"Verified-node shield active; preserved prior passing code for {node_name}."
+            proposal = _build_propose_global_update(
+                node,
+                certainty_u=1.0,
+                verified=True,
+                verdict_note=msg_note,
+                logistics_bus=logistics_bus if emit_bus else None,
+            )
+            outbound = _build_and_emit_lab_message(
+                receiver="delivery",
+                msg_type="LAB_PASS",
+                node_id=node_id,
+                symbol_name=node_name,
+                passed=True,
+                certainty_u=1.0,
+                evidence=msg_note,
+                propose_global_updates=[proposal],
+                logistics_bus=logistics_bus if emit_bus else None,
+            )
+            return LabVerdict(
+                node_id=node_id,
+                symbol_name=node_name,
+                passed=True,
+                report=msg_note,
+                certainty_u=1.0,
+                propose_global_updates=[proposal],
+                outbound_message=outbound,
+            )
+
+        isolated_code = str(node_code or "").strip() + "\n"
+        eval_code = _hoist_future_imports(
+            f"{assembled_deps_code.rstrip()}\n\n{isolated_code}"
+            if str(assembled_deps_code or "").strip()
+            else isolated_code
+        )
+        extra_known_globals = _extract_defined_names(assembled_deps_code)
+
+        def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
+            try:
+                ast.parse(isolated_code)
+            except SyntaxError as exc:
+                return False, f"SyntaxError: {exc} in {node_name}"
+            unbound_errs = _collect_unbound_names(isolated_code, extra_known_globals)
+            if unbound_errs:
+                return False, f"NameError: unbound identifier(s) {', '.join(unbound_errs)} in {node_name}"
+            deleg_err = _check_composer_ast_delegation(
+                isolated_code, node, direct_sub_nodes, assembled_deps_code
+            )
+            if deleg_err is not None:
+                return False, deleg_err
+            return _invoke_node_checks(node_checks_fn, eval_code, isolated_code)
+
+        ok, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(
+            eval_code,
+            base_tool_hook=_hook,
+            required_symbols=[node_name],
+            cycle_idx=round_idx + 1,
+            target_symbols=[node_name],
+            worked_examples_by_symbol=(
+                {node_name: list(worked_examples)} if worked_examples else None
+            ),
+        )
+
+        callable_profiles: List[Dict[str, Any]] = []
+        negative_constraints: List[Dict[str, Any]] = []
+        for mrun in details.get("mechanical_runs") or []:
+            for cp in mrun.get("callable_profiles") or []:
+                if cp not in callable_profiles:
+                    callable_profiles.append(cp)
+            for nc in mrun.get("negative_constraints") or []:
+                if nc not in negative_constraints:
+                    negative_constraints.append(nc)
+
+        hdr = None
+        if bridge is not None and getattr(bridge, "circuit", None) is not None:
+            hdrs = getattr(bridge.circuit, "headers", None)
+            if isinstance(hdrs, dict):
+                hdr = hdrs.get(node_id) or hdrs.get(f"node::{node_name}")
+        eff_alpha = float(getattr(bridge, "alpha", alpha)) if bridge is not None else float(alpha)
+        eff_rungs = int(getattr(bridge, "num_rungs", num_rungs)) if bridge is not None else int(num_rungs)
+        u_raw = float(getattr(hdr, "certainty", 0.92 if ok else 0.35))
+        u_cont = float(stepping_certainty_continuum(u_raw, alpha=eff_alpha, num_rungs=eff_rungs))
+        atoms = _make_belief_atoms(
+            node_id,
+            node_name,
+            ok,
+            u_cont,
+            round_idx,
+            enriched_report,
+        )
+        if z3 is not None:
+            last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
+        else:
+            stiffness = {
+                a.belief_id: continuous_stiffness_weight(
+                    a.certainty, alpha=eff_alpha, num_rungs=eff_rungs
+                )
+                for a in atoms
+            }
+            sorted_atoms = sorted(atoms, key=lambda a: stiffness[a.belief_id], reverse=True)
+            surviving = [sorted_atoms[0].belief_id] if sorted_atoms else []
+            retracted = [a.belief_id for a in sorted_atoms[1:]] if not ok else []
+            last_belief_rev = {
+                "revision_result": {
+                    "hard_consistent": True,
+                    "surviving_belief_ids": surviving,
+                    "retracted_belief_ids": retracted,
+                    "stiffness_weights": stiffness,
+                },
+                "circuit_revision": {"mode": "host_continuum_fallback"},
+            }
+
+        eff_enable_mech = (
+            self.enable_mechanical_leaf_solver
+            if enable_mechanical_leaf_solver is None
+            else bool(enable_mechanical_leaf_solver)
+        )
+        if not ok and round_idx == 0 and eff_enable_mech:
+            mech_res = self._try_mechanical_5solver_leaf_or_hole(
+                node,
+                isolated_code,
+                assembled_deps_code,
+                node_checks_fn,
+                bridge,
+                enriched_report,
+                leaf_probe_runner=leaf_probe_runner,
+                task_spec=task_spec,
+            )
+            if mech_res.get("solved") and str(mech_res.get("code") or "").strip():
+                mech_code = str(mech_res["code"])
+                win_solver = str(getattr(mech_res.get("res"), "winning_solver", "") or "5solver_board")
+                pool_p = int(getattr(mech_res.get("res"), "pool_passed", 0) or 0)
+                pool_t = int(getattr(mech_res.get("res"), "pool_total", 0) or 0)
+                callable_profiles.append(
+                    {
+                        "symbol": node_name,
+                        "origin": "mechanical_5solver_board",
+                        "winning_solver": win_solver,
+                        "pool_passed": pool_p,
+                        "pool_total": pool_t,
+                    }
+                )
+                mech_rep = str(mech_res.get("report") or enriched_report)
+                proposal = _build_propose_global_update(
+                    node,
+                    certainty_u=1.0,
+                    verified=True,
+                    callable_profiles=callable_profiles,
+                    negative_constraints=negative_constraints,
+                    verdict_note=f"Solved mechanically via 5-solver board ({win_solver}, {pool_p}/{pool_t}, 0 M3 calls).",
+                    solver_proven=True,
+                    winning_solver=win_solver,
+                    pool_passed=pool_p,
+                    pool_total=pool_t,
+                    logistics_bus=logistics_bus if emit_bus else None,
+                )
+                outbound = _build_and_emit_lab_message(
+                    receiver="delivery",
+                    msg_type="LAB_PASS",
+                    node_id=node_id,
+                    symbol_name=node_name,
+                    passed=True,
+                    certainty_u=1.0,
+                    evidence=mech_rep,
+                    propose_global_updates=[proposal],
+                    logistics_bus=logistics_bus if emit_bus else None,
+                )
+                return LabVerdict(
+                    node_id=node_id,
+                    symbol_name=node_name,
+                    passed=True,
+                    report=mech_rep,
+                    certainty_u=1.0,
+                    callable_profiles=callable_profiles,
+                    negative_constraints=negative_constraints,
+                    belief_revision=last_belief_rev,
+                    mechanical_solution_code=mech_code,
+                    mechanical_solver_name=win_solver,
+                    propose_global_updates=[proposal],
+                    outbound_message=outbound,
+                )
+
+        if ok:
+            cert = max(0.92, u_cont)
+            proposal = _build_propose_global_update(
+                node,
+                certainty_u=cert,
+                verified=True,
+                callable_profiles=callable_profiles,
+                negative_constraints=negative_constraints,
+                verdict_note=f"Passed isolated verification at round {round_idx}.",
+                logistics_bus=logistics_bus if emit_bus else None,
+            )
+            outbound = _build_and_emit_lab_message(
+                receiver="delivery",
+                msg_type="LAB_PASS",
+                node_id=node_id,
+                symbol_name=node_name,
+                passed=True,
+                certainty_u=cert,
+                evidence=enriched_report,
+                propose_global_updates=[proposal],
+                logistics_bus=logistics_bus if emit_bus else None,
+            )
+            return LabVerdict(
+                node_id=node_id,
+                symbol_name=node_name,
+                passed=True,
+                report=enriched_report,
+                certainty_u=cert,
+                callable_profiles=callable_profiles,
+                negative_constraints=negative_constraints,
+                belief_revision=last_belief_rev,
+                propose_global_updates=[proposal],
+                outbound_message=outbound,
+            )
+
+        bounded_report = "\n".join(str(enriched_report or "").splitlines()[:60])
+        ce_lines = [
+            ln
+            for ln in str(enriched_report or "").splitlines()
+            if any(tok in ln for tok in ("expected_io(", "AssertionError", "Error", "PASS:", "FAIL", "Missing ", "Expected "))
+        ][:8]
+        ce_trace = "\n".join(ce_lines) or bounded_report[:300]
+        concrete_lab_evidence = f"ConcreteLabAssertionFailure ({node_name}): {ce_trace}"
+        cert = min(0.45, u_cont)
+        proposal = _build_propose_global_update(
+            node,
+            certainty_u=cert,
+            verified=False,
+            callable_profiles=callable_profiles,
+            negative_constraints=negative_constraints,
+            failure_witnesses=[ce_trace],
+            verdict_note=bounded_report[:200],
+            logistics_bus=logistics_bus if emit_bus else None,
+        )
+        outbound = _build_and_emit_lab_message(
+            receiver="builder",
+            msg_type="LAB_FAIL",
+            node_id=node_id,
+            symbol_name=node_name,
+            passed=False,
+            certainty_u=cert,
+            evidence=concrete_lab_evidence,
+            propose_global_updates=[proposal],
+            logistics_bus=logistics_bus if emit_bus else None,
+        )
+        return LabVerdict(
+            node_id=node_id,
+            symbol_name=node_name,
+            passed=False,
+            report=enriched_report,
+            counterexample_trace=ce_trace,
+            concrete_evidence=concrete_lab_evidence,
+            certainty_u=cert,
+            callable_profiles=callable_profiles,
+            negative_constraints=negative_constraints,
+            belief_revision=last_belief_rev,
+            propose_global_updates=[proposal],
+            outbound_message=outbound,
+        )
+
+    def verify_node(
+        self,
+        node: OntologyNodeSpec | PlanPlanNodeSpec,
+        node_code: str,
+        assembled_deps_code: str,
+        node_checks_fn: Optional[Callable[..., Tuple[bool, str]]],
+        *,
+        m4_lab_toolset: Any,
+        bridge: Optional[TwoRCGBridge] = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        direct_sub_nodes: Sequence[Any] = (),
+        round_idx: int = 0,
+        enable_mechanical_leaf_solver: Optional[bool] = None,
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        logistics_bus: Any = None,
+        verified_shield: bool = False,
+        alpha: float = 1.0,
+        num_rungs: int = 7,
+        task_spec: str = "",
+    ) -> LabVerdict:
+        """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero M3A/M3B coupling."""
+        return self._verify_single_round(
+            node,
+            node_code,
+            assembled_deps_code,
+            node_checks_fn,
+            m4_lab_toolset=m4_lab_toolset,
+            bridge=bridge,
+            worked_examples=worked_examples,
+            direct_sub_nodes=direct_sub_nodes,
+            round_idx=round_idx,
+            enable_mechanical_leaf_solver=enable_mechanical_leaf_solver,
+            leaf_probe_runner=leaf_probe_runner,
+            logistics_bus=logistics_bus,
+            emit_bus=True,
+            verified_shield=verified_shield,
+            alpha=alpha,
+            num_rungs=num_rungs,
+            task_spec=task_spec,
+        )
+
     def verify_and_repair_node(
         self,
         node: OntologyNodeSpec | PlanPlanNodeSpec,
@@ -1008,8 +1336,52 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         enable_mechanical_leaf_solver: Optional[bool] = None,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         task_spec: str = "",
+        logistics_bus: Any = None,
+        prior_passed: bool = False,
+        prior_certainty_u: float = 0.0,
+        incoming_failure_report: str = "",
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
+        if prior_passed and (
+            float(prior_certainty_u) >= 0.99
+            or (
+                f"in {node.name}" not in str(incoming_failure_report or "")
+                and f"{node.name}(" not in str(incoming_failure_report or "")
+            )
+        ):
+            shielded_code = str(initial_code or "").strip() + "\n"
+            shield_cert = max(0.92, float(prior_certainty_u))
+            shield_note = "Verified-node shield active; preserved prior passing code."
+            shield_proposal = _build_propose_global_update(
+                node,
+                certainty_u=shield_cert,
+                verified=True,
+                verdict_note=shield_note,
+                logistics_bus=logistics_bus,
+            )
+            shield_msg = _build_and_emit_lab_message(
+                receiver="delivery",
+                msg_type="LAB_PASS",
+                node_id=node.node_id,
+                symbol_name=node.name,
+                passed=True,
+                certainty_u=shield_cert,
+                evidence=shield_note,
+                propose_global_updates=[shield_proposal],
+                logistics_bus=logistics_bus,
+            )
+            return NodeVerificationOutcome(
+                node_id=node.node_id,
+                symbol_name=node.name,
+                passed=True,
+                code=shielded_code,
+                repair_rounds_used=0,
+                report=shield_note,
+                certainty_u=shield_cert,
+                propose_global_updates=[shield_proposal],
+                outbound_messages=[shield_msg],
+            )
+
         current_node_code = str(initial_code or "").strip() + "\n"
         try:
             _parsed_init = ast.parse(current_node_code)
@@ -1035,13 +1407,12 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 f"{len(current_node_code.splitlines())} > {self.max_isolated_lines + 15} lines"
             )
 
-        if node.node_id not in m3a_engine._nodes and isinstance(node, OntologyNodeSpec):
-            m3a_engine._nodes[node.node_id] = node
-
         seen_shas: List[str] = [_code_sha(current_node_code)]
         callable_profiles: List[Dict[str, Any]] = []
         negative_constraints: List[Dict[str, Any]] = []
         diagnoses_list: List[Dict[str, Any]] = []
+        propose_global_updates: List[Dict[str, Any]] = []
+        outbound_messages: List[Dict[str, Any]] = []
         last_belief_rev: Dict[str, Any] = {}
         focal_3d_escalations = 0
         copy_inertia_strikes = 0
@@ -1064,15 +1435,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 if str(assembled_deps_code or "").strip()
                 else isolated
             )
-            future_lines: List[str] = []
-            body_lines: List[str] = []
-            for _ln in raw_eval.splitlines():
-                if _ln.strip().startswith("from __future__ import "):
-                    if _ln.strip() not in future_lines:
-                        future_lines.append(_ln.strip())
-                else:
-                    body_lines.append(_ln)
-            return ("\n".join(future_lines + body_lines).strip() + "\n") if (future_lines or body_lines) else ""
+            return _hoist_future_imports(raw_eval)
 
         def _is_non_regressing_candidate(cand_isolated: str) -> Tuple[bool, Optional[Tuple[int, int, int]]]:
             if not str(cand_isolated or "").strip():
@@ -1106,97 +1469,80 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 raise ValueError(
                     f"Node {node.name} exceeded isolated line budget ({self.max_isolated_lines})"
                 )
-            eval_code = _build_eval_code(current_node_code)
 
-            def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
-                unbound_errs = _collect_unbound_names(current_node_code, extra_known_globals)
-                if unbound_errs:
-                    return False, f"NameError: unbound identifier(s) {', '.join(unbound_errs)} in {node.name}"
-                deleg_err = _check_composer_ast_delegation(
-                    current_node_code, node, direct_sub_nodes, assembled_deps_code
-                )
-                if deleg_err is not None:
-                    return False, deleg_err
-                return _invoke_node_checks(node_checks_fn, eval_code, current_node_code)
-
-            ok, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(
-                eval_code,
-                base_tool_hook=_hook,
-                required_symbols=[node.name],
-                cycle_idx=round_idx + 1,
-                target_symbols=[node.name],
-                worked_examples_by_symbol=(
-                    {node.name: list(worked_examples)} if worked_examples else None
-                ),
+            verdict = self._verify_single_round(
+                node,
+                current_node_code,
+                assembled_deps_code,
+                node_checks_fn,
+                m4_lab_toolset=m4_lab_toolset,
+                bridge=bridge,
+                worked_examples=worked_examples,
+                direct_sub_nodes=direct_sub_nodes,
+                round_idx=round_idx,
+                enable_mechanical_leaf_solver=eff_enable_mech,
+                leaf_probe_runner=leaf_probe_runner,
+                logistics_bus=None,
+                emit_bus=False,
+                task_spec=task_spec,
             )
-            last_report = enriched_report
-            cur_prog = _parse_check_progress(ok, enriched_report, current_node_code, node.name)
-            if best_progress is None or ok or cur_prog >= best_progress:
-                best_code = current_node_code
+            last_report = verdict.report
+            last_belief_rev = verdict.belief_revision
+            for cp in verdict.callable_profiles:
+                if cp not in callable_profiles:
+                    callable_profiles.append(cp)
+            for nc in verdict.negative_constraints:
+                if nc not in negative_constraints:
+                    negative_constraints.append(nc)
+
+            cur_prog = _parse_check_progress(
+                verdict.passed, verdict.report, verdict.mechanical_solution_code or current_node_code, node.name
+            )
+            if best_progress is None or verdict.passed or cur_prog >= best_progress:
+                best_code = verdict.mechanical_solution_code or current_node_code
                 best_progress = cur_prog
 
-            # Harvest CallableProfile / NegativeConstraint from mechanical runs & circuit headers.
-            for mrun in details.get("mechanical_runs") or []:
-                for cp in mrun.get("callable_profiles") or []:
-                    if cp not in callable_profiles:
-                        callable_profiles.append(cp)
-                for nc in mrun.get("negative_constraints") or []:
-                    if nc not in negative_constraints:
-                        negative_constraints.append(nc)
-
-            hdr = bridge.circuit.headers.get(node.node_id) or bridge.circuit.headers.get(f"node::{node.name}")
-            u_raw = float(getattr(hdr, "certainty", 0.92 if ok else 0.35))
-            u_cont = float(stepping_certainty_continuum(u_raw, alpha=bridge.alpha, num_rungs=bridge.num_rungs))
-            atoms = _make_belief_atoms(
-                node.node_id,
-                node.name,
-                ok,
-                u_cont,
-                round_idx,
-                enriched_report,
-            )
-            if z3 is not None:
-                last_belief_rev = m4_lab_toolset.revise_beliefs(atoms)
-            else:
-                stiffness = {
-                    a.belief_id: continuous_stiffness_weight(
-                        a.certainty, alpha=bridge.alpha, num_rungs=bridge.num_rungs
-                    )
-                    for a in atoms
-                }
-                sorted_atoms = sorted(atoms, key=lambda a: stiffness[a.belief_id], reverse=True)
-                surviving = [sorted_atoms[0].belief_id] if sorted_atoms else []
-                retracted = [a.belief_id for a in sorted_atoms[1:]] if not ok else []
-                last_belief_rev = {
-                    "revision_result": {
-                        "hard_consistent": True,
-                        "surviving_belief_ids": surviving,
-                        "retracted_belief_ids": retracted,
-                        "stiffness_weights": stiffness,
-                    },
-                    "circuit_revision": {"mode": "host_continuum_fallback"},
-                }
-
-            if ok:
-                if hasattr(node, "status"):
-                    node.status = "verified"
-                _persist_node_state(
+            if verdict.passed:
+                is_mech = bool(verdict.mechanical_solution_code)
+                final_code = verdict.mechanical_solution_code or current_node_code
+                final_repairs = 0 if is_mech else repair_rounds_used
+                note = (
+                    f"Solved mechanically via 5-solver board ({verdict.mechanical_solver_name}, 0 M3 calls)."
+                    if is_mech
+                    else f"Passed isolated verification in {repair_rounds_used} repairs."
+                )
+                proposal = _build_propose_global_update(
                     node,
-                    bridge,
-                    backend,
-                    certainty_u=max(0.92, u_cont),
+                    certainty_u=verdict.certainty_u,
                     verified=True,
                     callable_profiles=callable_profiles,
                     negative_constraints=negative_constraints,
                     diagnoses=diagnoses_list,
-                    verdict_note=f"Passed isolated verification in {repair_rounds_used} repairs.",
+                    verdict_note=note,
+                    solver_proven=is_mech,
+                    winning_solver=verdict.mechanical_solver_name,
+                    logistics_bus=logistics_bus,
+                )
+                propose_global_updates.append(proposal)
+                outbound_messages.append(
+                    _build_and_emit_lab_message(
+                        receiver="delivery",
+                        msg_type="LAB_PASS",
+                        node_id=node.node_id,
+                        symbol_name=node.name,
+                        passed=True,
+                        certainty_u=verdict.certainty_u,
+                        evidence=verdict.report,
+                        propose_global_updates=[proposal],
+                        logistics_bus=logistics_bus,
+                    )
                 )
                 return NodeVerificationOutcome(
                     node_id=node.node_id,
                     symbol_name=node.name,
                     passed=True,
-                    code=current_node_code,
-                    repair_rounds_used=repair_rounds_used,
+                    code=final_code,
+                    repair_rounds_used=final_repairs,
                     focal_3d_escalations=focal_3d_escalations,
                     copy_inertia_strikes=copy_inertia_strikes,
                     resplit_requested=resplit_requested,
@@ -1204,135 +1550,104 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                     negative_constraints=negative_constraints,
                     diagnoses=diagnoses_list,
                     belief_revision=last_belief_rev,
-                    report=last_report,
-                    certainty_u=max(0.92, u_cont),
+                    report=verdict.report,
+                    certainty_u=verdict.certainty_u,
+                    propose_global_updates=propose_global_updates,
+                    outbound_messages=outbound_messages,
                 )
+
+            bounded_report = "\n".join(verdict.report.splitlines()[:60])
+            ce_trace = verdict.counterexample_trace
+            concrete_lab_evidence = verdict.concrete_evidence
 
             if round_idx >= int(max_repair_rounds):
-                break
-
-            if round_idx == 0 and eff_enable_mech:
-                mech_res = self._try_mechanical_5solver_leaf_or_hole(
+                proposal = _build_propose_global_update(
                     node,
-                    current_node_code,
-                    assembled_deps_code,
-                    node_checks_fn,
-                    bridge,
-                    enriched_report,
-                    leaf_probe_runner=leaf_probe_runner,
-                    task_spec=task_spec,
+                    certainty_u=verdict.certainty_u,
+                    verified=False,
+                    callable_profiles=callable_profiles,
+                    negative_constraints=negative_constraints,
+                    diagnoses=diagnoses_list,
+                    failure_witnesses=[ce_trace],
+                    verdict_note=bounded_report[:200],
+                    logistics_bus=logistics_bus,
                 )
-                if mech_res.get("solved") and str(mech_res.get("code") or "").strip():
-                    mech_code = str(mech_res["code"])
-                    win_solver = str(getattr(mech_res.get("res"), "winning_solver", "") or "5solver_board")
-                    pool_p = int(getattr(mech_res.get("res"), "pool_passed", 0) or 0)
-                    pool_t = int(getattr(mech_res.get("res"), "pool_total", 0) or 0)
-                    callable_profiles.append(
-                        {
-                            "symbol": node.name,
-                            "origin": "mechanical_5solver_board",
-                            "winning_solver": win_solver,
-                            "pool_passed": pool_p,
-                            "pool_total": pool_t,
-                        }
-                    )
-                    _persist_node_state(
-                        node,
-                        bridge,
-                        backend,
-                        certainty_u=1.0,
-                        verified=True,
-                        callable_profiles=callable_profiles,
-                        negative_constraints=negative_constraints,
-                        diagnoses=diagnoses_list,
-                        verdict_note=f"Solved mechanically via 5-solver board ({win_solver}, {pool_p}/{pool_t}, 0 M3 calls).",
-                    )
-                    return NodeVerificationOutcome(
+                propose_global_updates.append(proposal)
+                outbound_messages.append(
+                    _build_and_emit_lab_message(
+                        receiver="builder",
+                        msg_type="LAB_FAIL",
                         node_id=node.node_id,
                         symbol_name=node.name,
-                        passed=True,
-                        code=mech_code,
-                        repair_rounds_used=0,
-                        focal_3d_escalations=focal_3d_escalations,
-                        copy_inertia_strikes=copy_inertia_strikes,
-                        resplit_requested=resplit_requested,
-                        callable_profiles=callable_profiles,
-                        negative_constraints=negative_constraints,
-                        diagnoses=diagnoses_list,
-                        belief_revision=last_belief_rev,
-                        report=str(mech_res.get("report") or last_report),
-                        certainty_u=1.0,
+                        passed=False,
+                        certainty_u=verdict.certainty_u,
+                        evidence=concrete_lab_evidence,
+                        propose_global_updates=[proposal],
+                        logistics_bus=logistics_bus,
                     )
-                if mech_res.get("solver_proven_context"):
-                    local_extra_context_sections.insert(0, str(mech_res["solver_proven_context"]))
+                )
+                break
 
             repair_rounds_used += 1
-            bounded_report = "\n".join(enriched_report.splitlines()[:60])
-            ce_lines = [
-                ln
-                for ln in enriched_report.splitlines()
-                if any(tok in ln for tok in ("expected_io(", "AssertionError", "Error", "PASS:", "FAIL", "Missing ", "Expected "))
-            ][:8]
-            ce_trace = "\n".join(ce_lines) or bounded_report[:300]
-            concrete_lab_evidence = f"ConcreteLabAssertionFailure ({node.name}): {ce_trace}"
-
-            def _record_failure_witness_on_header() -> None:
-                if node.node_id in bridge.circuit.headers:
-                    hdr_meta = bridge.circuit.headers[node.node_id].metadata
-                    fw_list = list(hdr_meta.get("failure_witnesses") or [])
-                    if ce_trace not in fw_list:
-                        fw_list.append(ce_trace)
-                    hdr_meta["failure_witnesses"] = fw_list[-4:]
-
-            _record_failure_witness_on_header()
-
             diag: Optional[NodeFailureDiagnosis] = None
-            if node.node_id in m3a_engine._nodes:
-                if node.node_id not in m3a_engine.rcg_circuit.headers:
-                    m3a_engine.rcg_circuit.register_node(
-                        node_id=node.node_id,
-                        designation="node" if getattr(node, "in_file", True) else "super_node",
-                        text_for_sig=f"{node.name} {getattr(node, 'signature', '')}",
-                        certainty=0.55,
-                        status="pending",
+            if m3a_engine is not None:
+                has_fn = getattr(m3a_engine, "has_node", None)
+                if has_fn is None or has_fn(node.node_id):
+                    bounded_src = "\n".join(current_node_code.splitlines()[:55])
+                    try:
+                        diag = m3a_engine.diagnose_node_failure_pyramid(
+                            failing_node_id=node.node_id,
+                            failure_report=bounded_report,
+                            counterexample_trace=ce_trace,
+                            round_idx=repair_rounds_used,
+                            raw_source_dump=bounded_src,
+                        )
+                    except (KeyError, ValueError):
+                        diag = None
+                if diag is not None:
+                    if diag.requires_structural_resplit:
+                        resplit_requested = True
+                    diagnoses_list.append(
+                        {
+                            "round_idx": diag.round_idx,
+                            "root_cause": diag.root_cause,
+                            "co_node_contract_alignment": diag.co_node_contract_alignment,
+                            "negative_constraint_id": diag.negative_constraint_id,
+                        }
                     )
-                bounded_src = "\n".join(current_node_code.splitlines()[:55])
-                diag = m3a_engine.diagnose_node_failure_pyramid(
-                    failing_node_id=node.node_id,
-                    failure_report=bounded_report,
-                    counterexample_trace=ce_trace,
-                    round_idx=repair_rounds_used,
-                    raw_source_dump=bounded_src,
-                )
-                if diag.requires_structural_resplit:
-                    resplit_requested = True
-                diag_rec = {
-                    "round_idx": diag.round_idx,
-                    "root_cause": diag.root_cause,
-                    "co_node_contract_alignment": diag.co_node_contract_alignment,
-                    "negative_constraint_id": diag.negative_constraint_id,
-                }
-                diagnoses_list.append(diag_rec)
-                negative_constraints.append(
-                    {
-                        "id": diag.negative_constraint_id,
-                        "constraint": f"LabMismatch: {ce_trace}",
-                        "certainty_u": 1.0,
-                    }
-                )
+                    negative_constraints.append(
+                        {
+                            "id": diag.negative_constraint_id,
+                            "constraint": f"LabMismatch: {ce_trace}",
+                            "certainty_u": 1.0,
+                        }
+                    )
 
-            _persist_node_state(
+            proposal = _build_propose_global_update(
                 node,
-                bridge,
-                backend,
-                certainty_u=min(0.45, u_cont),
+                certainty_u=verdict.certainty_u,
                 verified=False,
                 callable_profiles=callable_profiles,
                 negative_constraints=negative_constraints,
                 diagnoses=diagnoses_list,
+                failure_witnesses=[ce_trace],
                 verdict_note=bounded_report[:200],
+                logistics_bus=logistics_bus,
             )
-            _record_failure_witness_on_header()
+            propose_global_updates.append(proposal)
+            outbound_messages.append(
+                _build_and_emit_lab_message(
+                    receiver="builder",
+                    msg_type="LAB_FAIL",
+                    node_id=node.node_id,
+                    symbol_name=node.name,
+                    passed=False,
+                    certainty_u=verdict.certainty_u,
+                    evidence=concrete_lab_evidence,
+                    propose_global_updates=[proposal],
+                    logistics_bus=logistics_bus,
+                )
+            )
 
             hit_copy_inertia = len(seen_shas) >= 2 and seen_shas[-1] == seen_shas[-2]
             if repair_rounds_used == 1 and not hit_copy_inertia:
@@ -1437,4 +1752,6 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             belief_revision=last_belief_rev,
             report=last_report,
             certainty_u=0.25,
+            propose_global_updates=propose_global_updates,
+            outbound_messages=outbound_messages,
         )
