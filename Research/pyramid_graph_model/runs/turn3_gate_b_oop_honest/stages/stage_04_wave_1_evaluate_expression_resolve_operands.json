@@ -1,0 +1,492 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+  "symbol_name": "evaluate_expression_resolve_operands",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+    "symbol_name": "evaluate_expression_resolve_operands",
+    "passed": false,
+    "code": "from typing import Dict, Any, List, Tuple\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\ndef resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any], strict: bool = True) -> Dict[str, Any]:\n    resolved = {}\n    for key, value in parsed.items():\n        if isinstance(value, str):\n            try:\n                resolved[key] = self._resolve_identifier(value, record)\n            except KeyError as e:\n                if strict:\n                    raise QueryEvalError(f\"missing_field:{value}\") from e\n                resolved[key] = None\n        else:\n            resolved[key] = value\n    return resolved\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+        "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+        "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3",
+        "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::contract": 21837,
+          "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=177 pyramid_zoom=6/177 (savings=96.61%) rcg_msgs=17\nfault_targets=['evaluate_expression_resolve_operands', 'tokenize_query', 'resolve_operands_2'] maxsat_retracted=['rung2_cand_c4_evaluate_expression_resolve_operands'] kv_gains_nodes=5 extracted_worked_examples=none",
+    "certainty_u": 0.25,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+        ],
+        "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=1",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+        ],
+        "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=1",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+        ],
+        "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=1",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3",
+            "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+            "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+        ],
+        "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=1",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression_resolve_operands): 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+            "symbol_name": "evaluate_expression_resolve_operands",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+            ],
+            "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=False rcg_headers=1",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression_resolve_operands): 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+            "symbol_name": "evaluate_expression_resolve_operands",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+            ],
+            "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=2 passed=False rcg_headers=1",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression_resolve_operands): 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+            "symbol_name": "evaluate_expression_resolve_operands",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+            ],
+            "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=3 passed=False rcg_headers=1",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+        "symbol_name": "evaluate_expression_resolve_operands",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (evaluate_expression_resolve_operands): 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands",
+            "symbol_name": "evaluate_expression_resolve_operands",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3",
+                "constraint": "LabMismatch: 0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': 'Not directly related to the missing symbol.'}, {'apply_comparison': 'Not directly related to the missing symbol.'}, {'evaluate_expression': 'Not directly related to the missing symbol.'}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "Missing top-level symbol `evaluate_expression_resolve_operands`",
+                "co_node_contract_alignment": "[{'validate_and_normalize': [{'Expected': 'Function to validate and normalize query components.'}, {'Found': 'Not specified in the provided context.'}]}, {'apply_comparison': [{'Expected': 'Function to apply comparison operations.'}, {'Found': 'Not specified in the provided context.'}]}, {'evaluate_expression': [{'Expected': 'Function to evaluate expressions.'}, {'Found': 'Not specified in the provided context.'}]}]",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.evaluate_expression.evaluate_expression_resolve_operands::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`"
+            ],
+            "verdict_note": "0/1 PASS: Structural/OOP gate failed for evaluate_expression_resolve_operands: Missing top-level symbol `evaluate_expression_resolve_operands`\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=1",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import Dict, Any, List, Tuple\n\nclass _EvaluateQueryComponent:\n\n    def validate_tokens(self, tokens: List[Tuple[str, object]]) -> None:\n        pass\n\n    def resolve_operands(self, tokens: List[Tuple[str, object]], record: dict) -> List[Tuple[str, object]]:\n        pass\n\n    def validate_and_normalize(self, items: List[str]) -> Dict[str, Any]:\n        pass\n\ndef resolve_operands_2(self, parsed: Dict[str, Any], record: Dict[str, Any], strict: bool = True) -> Dict[str, Any]:\n    resolved = {}\n    for key, value in parsed.items():\n        if isinstance(value, str):\n            try:\n                resolved[key] = self._resolve_identifier(value, record)\n            except KeyError as e:\n                if strict:\n                    raise QueryEvalError(f\"missing_field:{value}\") from e\n                resolved[key] = None\n        else:\n            resolved[key] = value\n    return resolved\n"
+}
