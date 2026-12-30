@@ -163,16 +163,18 @@ _PASS1_BOUNDARY_SYS = (
     "You are the M3A Pass-1 PlanPlan ontology seeder conditioned on 48-layer KV "
     "Latent-ese states. Emit ONLY compact YAML (no prose outside YAML, no <think>). "
     "Use ONLY PlanPlan lexicon (super_node, node, sub_node, co-node). "
-    "Preserve every required_symbol. Mark atomic units with in_file: true and dense "
-    "multi-stage branches with is_dense: true. EVERY sub_nodes item MUST include: "
+    "Preserve every required_symbol, and choose globally unique helper names across "
+    "different super_nodes/functions so flat-module emission has zero name collisions. "
+    "Mark atomic units with in_file: true and dense multi-stage branches with "
+    "is_dense: true. EVERY sub_nodes item MUST include: "
     "name, kind, in_file, is_dense, estimated_lines, summary (substantive >= 6 words "
     "stating inputs, behavior, and return value; NEVER a 2-word placeholder like "
     "'Component foo'), signature (exact Python `def ...(...) -> ...:` or `class ...:`), "
-    "inputs (list of {name, type, description}; [] ONLY if signature takes 0 args), "
-    "outputs (non-empty list of {name, type, description}), dependencies (list of helper/"
-    "co-node names called or relied on), and co_node_contracts (dict or list of explicit "
-    "shared data/token/format agreements with co-nodes such as exact tuple/dict shapes, "
-    "tag names, and error conventions)."
+    "inputs (list of {name, type, description}; [] ONLY if signature takes 0 args or "
+    "kind is exception), outputs (non-empty list of {name, type, description}; [] ONLY "
+    "for kind: exception), dependencies (list of helper/co-node names called or relied on), "
+    "and co_node_contracts (dict or list of explicit shared data-format agreements with "
+    "co-nodes, e.g. exact tuple/dict schemas, field/tag names, and error conventions)."
 )
 
 _PASS2_SETTLE_SYS = (
@@ -934,7 +936,7 @@ def _has_substantive_contract(node: OntologyNodeSpec) -> bool:
     """Return True iff node has a non-placeholder summary and substantive I/O or exception contract."""
     if _is_placeholder_summary(node.summary, node.name):
         return False
-    if node.kind == "exception":
+    if str(node.kind or "").strip().lower() == "exception":
         return True
     sig_s = str(node.signature or "")
     has_zero_arg = ("()" in sig_s) or bool(re.search(r"\(\s*\)", sig_s))
@@ -2306,7 +2308,8 @@ class M3ATwoPassOntologyPyramid:
             protected_subnode_names=(explicit_contract_names & merge_target_names),
         )
 
-        # 4. Align cross-branch co-node I/O signatures & contract types
+        # 4. Disambiguate colliding helper names and align co-node I/O & contract schemas
+        self._disambiguate_colliding_helper_names(nodes, required_symbols=req_syms)
         conode_alignments = self._align_conode_contracts(
             nodes, settle_doc.get("conode_contracts"), stats
         )
@@ -2475,6 +2478,87 @@ class M3ATwoPassOntologyPyramid:
     def _relink_tree(self, root_id: str, nodes: Dict[str, OntologyNodeSpec]) -> None:
         _relink_tree_nodes(root_id, nodes, preserve_existing_conodes=False)
 
+    def _disambiguate_colliding_helper_names(
+        self,
+        nodes: Dict[str, OntologyNodeSpec],
+        required_symbols: Sequence[str] = (),
+    ) -> Dict[str, str]:
+        """Rename colliding non-root Python identifiers deterministically using super_node prefixes."""
+        req_set = {str(s).strip() for s in required_symbols if str(s).strip()}
+        groups: Dict[str, List[OntologyNodeSpec]] = {}
+        used_names: Set[str] = set()
+        for node in nodes.values():
+            if node.name:
+                used_names.add(node.name)
+            kind_l = str(node.kind or "").strip().lower()
+            if kind_l in ("package", "module", "root") or node.super_node_id is None:
+                continue
+            if node.name and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", node.name):
+                groups.setdefault(node.name, []).append(node)
+
+        renamed: Dict[str, str] = {}
+        for old_name in sorted(groups):
+            group = groups[old_name]
+            if len(group) < 2 or old_name in req_set:
+                continue
+            ordered = sorted(group, key=lambda n: (n.level, n.addr, n.node_id))
+            for node in ordered:
+                super_node = nodes.get(node.super_node_id) if node.super_node_id else None
+                raw_prefix = str(getattr(super_node, "name", "") or "").strip()
+                prefix = re.sub(r"[^A-Za-z0-9_]+", "_", raw_prefix).strip("_")
+                if prefix and not old_name.startswith(f"{prefix}_"):
+                    base_name = f"{prefix}_{old_name}"
+                else:
+                    base_name = old_name
+                candidate = base_name
+                if candidate == old_name or candidate in used_names:
+                    suffix = 2
+                    while f"{base_name}_{suffix}" in used_names or f"{base_name}_{suffix}" == old_name:
+                        suffix += 1
+                    candidate = f"{base_name}_{suffix}"
+                used_names.add(candidate)
+                if candidate == old_name:
+                    continue
+
+                node.name = candidate
+                if node.signature:
+                    node.signature = re.sub(
+                        r"^(\s*(?:async\s+def|def|class)\s+)[A-Za-z_][A-Za-z0-9_]*",
+                        rf"\g<1>{candidate}",
+                        node.signature,
+                    )
+
+                # Update dependencies on the super_node and sibling sub_nodes under the same super_node
+                holders: List[OntologyNodeSpec] = []
+                if super_node is not None:
+                    holders.append(super_node)
+                for other in nodes.values():
+                    if other.node_id == node.node_id:
+                        continue
+                    if other.super_node_id == node.super_node_id or node.node_id in other.co_node_ids:
+                        holders.append(other)
+                for holder in holders:
+                    if holder.dependencies:
+                        holder.dependencies = [
+                            candidate if dep == old_name else dep
+                            for dep in holder.dependencies
+                        ]
+
+                # Update co_node_contracts references consistently across all nodes
+                for other in nodes.values():
+                    for rec in other.co_node_contracts.values():
+                        if not isinstance(rec, dict):
+                            continue
+                        if rec.get("producer_id") == node.node_id:
+                            rec["producer_name"] = candidate
+                            if rec.get("exception_class") == old_name:
+                                rec["exception_class"] = candidate
+                        if rec.get("consumer_id") == node.node_id:
+                            rec["consumer_name"] = candidate
+
+                renamed[node.node_id] = candidate
+        return renamed
+
     def _align_conode_contracts(
         self,
         nodes: Dict[str, OntologyNodeSpec],
@@ -2482,6 +2566,12 @@ class M3ATwoPassOntologyPyramid:
         stats: TwoPassExpansionStats,
     ) -> Dict[str, Dict[str, Any]]:
         alignments: Dict[str, Dict[str, Any]] = {}
+        explicit_notes: Dict[Tuple[str, str], str] = {}
+
+        # Exception nodes represent `class ...` definitions and never carry return outputs
+        for node in nodes.values():
+            if str(node.kind or "").strip().lower() == "exception":
+                node.outputs = []
 
         def _declared_sig_input_types(node: OntologyNodeSpec) -> Dict[str, str]:
             sig_ins, _ = _extract_signature_io_fallback(node.signature)
@@ -2502,8 +2592,21 @@ class M3ATwoPassOntologyPyramid:
                 cid = self._resolve_node_id(nodes, c_ref)
                 if not pid or not cid or pid == cid:
                     continue
-                ctype = _canonical_type(str(item.get("shared_type") or "Any"))
                 p_node, c_node = nodes[pid], nodes[cid]
+                if pid not in c_node.dependencies and p_node.name not in c_node.dependencies:
+                    c_node.dependencies.append(pid)
+                note = str(
+                    item.get("shared_format_rule")
+                    or item.get("description")
+                    or item.get("schema")
+                    or ""
+                ).strip()
+                if note:
+                    explicit_notes[(pid, cid)] = note
+                if str(p_node.kind or "").strip().lower() == "exception":
+                    p_node.outputs = []
+                    continue
+                ctype = _canonical_type(str(item.get("shared_type") or "Any"))
                 if p_node.outputs:
                     p_node.outputs[0]["type"] = ctype
                 else:
@@ -2515,8 +2618,6 @@ class M3ATwoPassOntologyPyramid:
                         c_node.inputs[0]["type"] = ctype
                 else:
                     c_node.inputs.append({"name": "value", "type": ctype})
-                if pid not in c_node.dependencies and p_node.name not in c_node.dependencies:
-                    c_node.dependencies.append(pid)
 
         # Reconcile producer -> consumer dependencies across all branches
         for cid, c_node in nodes.items():
@@ -2530,6 +2631,24 @@ class M3ATwoPassOntologyPyramid:
                     p_node.co_node_ids.append(cid)
                 if pid not in c_node.co_node_ids:
                     c_node.co_node_ids.append(pid)
+
+                if str(p_node.kind or "").strip().lower() == "exception":
+                    p_node.outputs = []
+                    contract_key = f"{p_node.name}->{c_node.name}"
+                    contract_rec = {
+                        "contract_type": "raises_exception",
+                        "exception_class": p_node.name,
+                        "producer_id": pid,
+                        "consumer_id": cid,
+                        "producer_name": p_node.name,
+                        "consumer_name": c_node.name,
+                        "description": str(p_node.summary or "").strip(),
+                    }
+                    p_node.co_node_contracts[cid] = dict(contract_rec)
+                    c_node.co_node_contracts[pid] = dict(contract_rec)
+                    alignments[contract_key] = contract_rec
+                    stats.pass2_conode_links_aligned += 1
+                    continue
 
                 # Match producer outputs against consumer inputs
                 p_out = p_node.outputs[0] if p_node.outputs else {"name": "result", "type": "Any"}
@@ -2562,14 +2681,32 @@ class M3ATwoPassOntologyPyramid:
                     p_out["type"] = canonical_type
                     matched_in["type"] = canonical_type
 
+                p_out_desc = str(p_out.get("description") or p_node.summary or "").strip()
+                c_in_desc = str(matched_in.get("description") or c_node.summary or "").strip()
+                exp_note = explicit_notes.get((pid, cid), "")
+                rule_parts = [f"{p_out['name']}: {canonical_type}"]
+                if exp_note:
+                    rule_parts.append(exp_note)
+                if p_out_desc:
+                    rule_parts.append(f"producer={p_out_desc}")
+                if c_in_desc:
+                    rule_parts.append(f"consumer={c_in_desc}")
+                shared_format_rule = "; ".join(rule_parts)
+
                 contract_key = f"{p_node.name}->{c_node.name}"
                 contract_rec = {
+                    "contract_type": "data_flow",
                     "producer_id": pid,
                     "consumer_id": cid,
                     "producer_name": p_node.name,
                     "consumer_name": c_node.name,
                     "port": p_out["name"],
                     "aligned_type": canonical_type,
+                    "producer_signature": str(p_node.signature or "").strip(),
+                    "consumer_signature": str(c_node.signature or "").strip(),
+                    "producer_output_desc": p_out_desc,
+                    "consumer_input_desc": c_in_desc,
+                    "shared_format_rule": shared_format_rule,
                 }
                 p_node.co_node_contracts[cid] = dict(contract_rec)
                 c_node.co_node_contracts[pid] = dict(contract_rec)
@@ -3256,12 +3393,16 @@ class M3ATwoPassOntologyPyramid:
             n.is_dense = False
             n.summary = sanitize_planplan_text(n.summary)
 
+        renamed_nodes = self._disambiguate_colliding_helper_names(
+            nodes, required_symbols=required_symbols
+        )
         new_aligns = self._align_conode_contracts(nodes, [], ontology_result.stats)
         ontology_result.conode_alignments.update(new_aligns)
         self._nodes = nodes
         if target.node_id not in self.rcg_circuit.headers:
             self.register_or_sync_node(target)
-        self._register_rcg2({cid: nodes[cid] for cid in added_ids if cid in nodes})
+        sync_ids = set(added_ids) | set(renamed_nodes.keys())
+        self._register_rcg2({cid: nodes[cid] for cid in sync_ids if cid in nodes})
         ontology_result.waves_bottom_up = self._compute_bottom_up_waves(nodes)
         ontology_result.stats.pass1_dense_subpyramids_spawned += 1
         ontology_result.stats.final_total_nodes = len(nodes)
