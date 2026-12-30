@@ -1,0 +1,519 @@
+"""Architectural plan-conformance test suite for `Research/pyramid_graph_model/` (zero LLM calls)."""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any, Dict, List
+
+_THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+_RESEARCH_DIR = _THIS_DIR.parent
+_REPO_ROOT = _RESEARCH_DIR.parent
+_DEPS_DIR = Path(
+    os.environ.get(
+        "GRAPHMODEL_DEPS_DIR",
+        str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs"),
+    )
+)
+for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import latent_engine_lossless as lel  # type: ignore[import-not-found]
+from Research.pyramid_graph_model.five_module_pyramid_mind import FiveModulePyramidMind
+from Research.pyramid_graph_model.lossless_trinity_pyramid import M1InputAnalysisModule
+from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
+    M3ATwoPassOntologyPyramid,
+    OntologyNodeSpec,
+    TwoPassExpansionStats,
+    _stages_compatible_for_merge,
+)
+from Research.pyramid_graph_model.m3b_todo_depth_pyramid import M3BTodoDepthPyramid
+from Research.pyramid_graph_model.mind_logistics import (
+    MODULE_M1,
+    MODULE_M2,
+    MODULE_M3,
+    MODULE_M4,
+    MODULE_M5,
+    MODULE_MINDSEYE,
+    MindLogisticsBus,
+)
+from Research.pyramid_graph_model.per_node_lab_verifier import (
+    NodeVerificationOutcome,
+    PerNodeLabVerifier,
+    select_repair_target_respecting_shield,
+    synthesize_spec_driven_leaf_check,
+)
+from Research.pyramid_graph_model.two_rcg_bridge import TwoRCGBridge
+
+
+def _attr_chain(node: ast.AST) -> str:
+    parts: List[str] = []
+    cur = node
+    while isinstance(cur, ast.Attribute):
+        parts.append(cur.attr)
+        cur = cur.value
+    if isinstance(cur, ast.Name):
+        parts.append(cur.id)
+    return ".".join(reversed(parts))
+
+
+def _find_forbidden_mutations(py_path: Path) -> List[str]:
+    """Return AST violations if `py_path` directly writes `._nodes` or `.*circuit.headers`."""
+    tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+    violations: List[str] = []
+
+    def _check_target(tgt: ast.AST, lineno: int) -> None:
+        base = tgt
+        while isinstance(base, ast.Subscript):
+            base = base.value
+        chain = _attr_chain(base)
+        if "._nodes" in chain or chain.endswith("_nodes"):
+            if "._nodes" in chain:
+                violations.append(f"{py_path.name}:{lineno}: forbidden write to {chain}")
+        if ".rcg_circuit.headers" in chain or ".circuit.headers" in chain:
+            violations.append(f"{py_path.name}:{lineno}: forbidden write to {chain}")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                _check_target(t, node.lineno)
+        elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
+            _check_target(node.target, node.lineno)
+        elif isinstance(node, ast.Delete):
+            for t in node.targets:
+                _check_target(t, node.lineno)
+    return violations
+
+
+class _ConformanceFakeBackend(lel.MockLosslessLatentBackend):
+    """Deterministic zero-LLM backend for Stop-After and full-pipeline conformance tests."""
+
+    def generate(
+        self,
+        system: str,
+        latent_ids: List[str],
+        prompt: str,
+        max_tokens: int = 3200,
+        ast_grammar_mode: bool = False,
+        required_symbols: Any = None,
+        temperature: float = 0.0,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
+        if "Pass-2 ontology cleanup" in system:
+            return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
+        if "level: 0" in prompt:
+            return {
+                "text": (
+                    "```yaml\n"
+                    "name: mini_calc\n"
+                    "kind: package\n"
+                    "in_file: false\n"
+                    "summary: Tiny calculator package orchestrating add_one and double_add.\n"
+                    "sub_nodes:\n"
+                    "  - name: add_one\n"
+                    "    kind: function\n"
+                    "    in_file: true\n"
+                    "    estimated_lines: 12\n"
+                    "    summary: Increment integer input by exactly one unit.\n"
+                    "    signature: 'def add_one(x: int) -> int:'\n"
+                    "    inputs:\n"
+                    "      - name: x\n"
+                    "        type: int\n"
+                    "        description: Input integer\n"
+                    "    outputs:\n"
+                    "      - name: value\n"
+                    "        type: int\n"
+                    "        description: Incremented integer\n"
+                    "    dependencies: []\n"
+                    "    co_node_contracts:\n"
+                    "      double_add: 'Provides incremented integer consumed by double_add'\n"
+                    "    sub_nodes: []\n"
+                    "  - name: double_add\n"
+                    "    kind: function\n"
+                    "    in_file: true\n"
+                    "    estimated_lines: 16\n"
+                    "    summary: Double add_one(x) to produce 2 * (x + 1).\n"
+                    "    signature: 'def double_add(x: int) -> int:'\n"
+                    "    inputs:\n"
+                    "      - name: x\n"
+                    "        type: int\n"
+                    "        description: Input integer\n"
+                    "    outputs:\n"
+                    "      - name: result\n"
+                    "        type: int\n"
+                    "        description: Doubled result\n"
+                    "    dependencies:\n"
+                    "      - add_one\n"
+                    "    co_node_contracts:\n"
+                    "      add_one: 'Calls add_one(x) and doubles the output'\n"
+                    "    sub_nodes: []\n"
+                    "```"
+                )
+            }
+        return {"text": "```yaml\nin_file: true\nsub_nodes: []\n```"}
+
+
+class TestPlanConformance(unittest.TestCase):
+    """Enforces every Stage 1 + Stage 2 architectural invariant deterministically."""
+
+    def test_01_ast_zero_direct_m3_or_rcg_header_mutations(self) -> None:
+        for fname in ("per_node_lab_verifier.py", "five_module_pyramid_mind.py"):
+            fpath = _THIS_DIR / fname
+            self.assertTrue(fpath.is_file(), f"Missing {fpath}")
+            violations = _find_forbidden_mutations(fpath)
+            self.assertEqual(violations, [], f"AST boundary violations in {fname}:\n" + "\n".join(violations))
+
+    def test_02_mind_logistics_routing_eta_firewall_clearance_and_transcript(self) -> None:
+        bus = MindLogisticsBus(base_tau=0.45)
+
+        # 1. Direct contact routing when in S.contacts and U(r) >= tau
+        direct_msg = bus.route_and_send(
+            MODULE_M4,
+            MODULE_M5,
+            payload={"root_verified": True},
+            plain_summary="Testing Lab verified final deliverable.",
+            rcg_links=["@rcg/root"],
+            urgency_llm=0.95,
+            owner_score=0.9,
+        )
+        self.assertEqual(direct_msg.receiver, MODULE_M5)
+        self.assertEqual(direct_msg.routed_via, "direct_contact")
+        self.assertGreaterEqual(direct_msg.urgency_fused, direct_msg.threshold_tau)
+
+        # 2. M2 fallback when U(r) < tau (or receiver not in contacts)
+        low_u_msg = bus.route_and_send(
+            MODULE_M4,
+            MODULE_M5,
+            payload={"note": "uncertain"},
+            plain_summary="Low-urgency check.",
+            urgency_llm=0.1,
+            owner_score=0.1,
+        )
+        self.assertEqual(low_u_msg.receiver, MODULE_M2)
+        self.assertEqual(low_u_msg.routed_via, "fallback_m2")
+        self.assertEqual(low_u_msg.payload.get("original_candidate"), MODULE_M5)
+
+        # 3. Mandatory ETA stripping before M3 (including duck-typed send/route_message)
+        m3_msg = bus.send(
+            sender=MODULE_M2,
+            receiver=MODULE_M3,
+            msg_type="work_order",
+            payload={
+                "objective": "Implement parser",
+                "eta_build": 4.0,
+                "eta_debug": 2.0,
+                "buffer_ticks": 1.0,
+                "notes": "Keep clean; eta_ticks=9; ETA: 5 turns",
+            },
+            plain_summary="Work order for builder; eta_build=4.0; ETA: 5 turns",
+            liaison="coder_liaison",
+        )
+        self.assertEqual(m3_msg.receiver, MODULE_M3)
+        self.assertTrue(m3_msg.eta_stripped)
+        self.assertGreater(m3_msg.eta_items_removed, 0)
+        dumped_m3 = json.dumps(m3_msg.to_dict()).lower()
+        for tok in ("eta_build", "eta_debug", "eta_ticks", "buffer_ticks", "eta:"):
+            self.assertNotIn(tok, dumped_m3)
+
+        # 4. Asymmetric verify_and_clear clearance on PROPOSE_GLOBAL
+        m3_cheat = bus.propose_global(
+            MODULE_M3, "rcg_global", "node_1", "verify_and_clear", {"verified": True}, auto_adjudicate=True
+        )
+        self.assertEqual(m3_cheat.status, "rejected")
+        m3_cheat_override = bus.adjudicate_proposal(m3_cheat.proposal_id, approved=True)
+        self.assertEqual(m3_cheat_override.status, "rejected")
+
+        # Duck-typed proposal dict from M4 (PerNodeLabVerifier style)
+        m4_prop = bus.propose_global(
+            {
+                "source_module": "laboratory",
+                "target_aor": "rcg_global",
+                "node_id": "node_1",
+                "symbol_name": "add_one",
+                "verified": True,
+                "certainty_u": 0.99,
+            }
+        )
+        self.assertEqual(m4_prop.proposer, MODULE_M4)
+        self.assertEqual(m4_prop.action, "verify_and_clear")
+        approved_m4 = bus.adjudicate_proposal(m4_prop.proposal_id, approved=True, note="Lab verified.")
+        self.assertEqual(approved_m4.status, "approved")
+
+        # 5. Plain-English transcript generation
+        with tempfile.TemporaryDirectory() as tmp:
+            j_path, md_path = bus.export_transcript(tmp)
+            self.assertTrue(j_path.is_file())
+            self.assertTrue(md_path.is_file())
+            md_txt = md_path.read_text(encoding="utf-8")
+            self.assertIn("Builder (M3)", md_txt)
+            self.assertIn("Testing Lab (M4)", md_txt)
+            self.assertIn("ETA protection check", md_txt)
+            self.assertIn("Shared Memory Custodian (MindsEye) Proposals", md_txt)
+
+    def test_03_m1_preserves_long_prompt_and_emits_7axis_and_rcg1(self) -> None:
+        long_prompt = (
+            "DEFINE add_one: Pure integer incrementer add_one(x: int) -> int.\n"
+            "DEFINE double_add: Compose double_add(x: int) -> int via add_one.\n\n"
+            + "\n".join(
+                f"{i}. Requirement block {i}: preserve deterministic edge case handling for value {i * 17}."
+                for i in range(1, 55)
+            )
+        )
+        self.assertGreater(len(long_prompt), 2500)
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            backend = _ConformanceFakeBackend()
+            m1 = M1InputAnalysisModule(section_size=360, local_depth=1, recurrent_steps=2)
+            bus = MindLogisticsBus()
+            res = m1.analyze(long_prompt, backend, bridge, logistics_bus=bus, write_rcg1=True)
+            self.assertEqual(res["task_spec_chars"], len(long_prompt))
+            self.assertEqual(res["task_spec_full"], long_prompt)
+            self.assertIn("input_certainty", res)
+            self.assertIn("mean_composite_u", res["input_certainty"])
+            self.assertIn("overview", res["input_certainty"])
+            self.assertTrue(bool(res["overview"].get("title")))
+            self.assertGreaterEqual(len(res["concept_nodes"]), 2)
+            rcg1_dir = Path(res["rcg1_plan_path"])
+            self.assertTrue(rcg1_dir.is_dir())
+            self.assertTrue(any(rcg1_dir.rglob("*.md")))
+
+    def test_04_m3a_refuses_blank_merges_and_parses_explicit_contracts(self) -> None:
+        # 1. Refuses to merge blank specs
+        blank_a = OntologyNodeSpec(
+            node_id="n_a",
+            name="helper_a",
+            kind="function",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            estimated_lines=22,
+            summary="Step A",
+            signature="",
+            inputs=[],
+            outputs=[],
+            super_node_id="root",
+        )
+        blank_b = OntologyNodeSpec(
+            node_id="n_b",
+            name="helper_b",
+            kind="function",
+            addr="0.2",
+            level=1,
+            in_file=True,
+            estimated_lines=22,
+            summary="Step B",
+            signature="",
+            inputs=[],
+            outputs=[],
+            super_node_id="root",
+        )
+        self.assertFalse(_stages_compatible_for_merge(blank_a, blank_b))
+        self.assertFalse(_stages_compatible_for_merge(blank_a, blank_b, allow_micro_fold=True))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            be = _ConformanceFakeBackend()
+            m3a = M3ATwoPassOntologyPyramid(be, rcg_circuit=bridge.circuit, rcg_bridge=bridge, recurrent_steps=2)
+            stats = TwoPassExpansionStats()
+            nodes = {"n_a": blank_a, "n_b": blank_b}
+            m3a._apply_merge_group(nodes, ["helper_a", "helper_b"], "merged_blank", 30, set(), stats)
+            self.assertEqual(stats.pass2_collapsed_merges, 0)
+            self.assertEqual(len(nodes), 2)
+
+            # 2. Parses explicit inputs/outputs/dependencies/co_node_contracts
+            res = m3a.run(
+                task_name="mini_calc",
+                spec_text="DEFINE add_one: add_one(x: int) -> int.\nDEFINE double_add: double_add(x: int) -> int.",
+                required_symbols=["add_one", "double_add"],
+                planplan_dir=tpath / "PlanPlan",
+            )
+            by_name = {n.name: n for n in res.nodes.values()}
+            self.assertEqual(by_name["add_one"].inputs[0]["name"], "x")
+            self.assertEqual(by_name["add_one"].inputs[0]["type"], "int")
+            self.assertEqual(by_name["add_one"].outputs[0]["type"], "int")
+            self.assertIn("double_add", by_name["add_one"].co_node_contracts)
+            self.assertEqual(by_name["double_add"].dependencies, ["add_one"])
+
+    def test_05_m4_rejects_empty_stubs_and_enforces_verified_shield(self) -> None:
+        node = OntologyNodeSpec(
+            node_id="n_f",
+            name="f",
+            kind="function",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            estimated_lines=10,
+            summary="Compute f(x) cleanly.",
+            signature="def f(x: int) -> int:",
+            inputs=[{"name": "x", "type": "int"}],
+            outputs=[{"name": "out", "type": "int"}],
+        )
+        chk = synthesize_spec_driven_leaf_check(node, "DEFINE f: f(x: int) -> int")
+        for stub_code in (
+            "def f(x):\n    pass\n",
+            "def f(x):\n    return None\n",
+            "def f(x):\n    raise NotImplementedError\n",
+        ):
+            ok, rep = chk(stub_code, stub_code)
+            self.assertFalse(ok, f"Stub should be rejected: {stub_code!r} (got {rep})")
+
+        ok_real, rep_real = chk("def f(x: int) -> int:\n    return x + 1\n", "def f(x: int) -> int:\n    return x + 1\n")
+        self.assertTrue(ok_real, rep_real)
+
+        # Verified-node shield: passing nodes without traced error frames or with certainty >= 0.99 must NOT be selected
+        n_ok = OntologyNodeSpec(
+            node_id="n_ok", name="add_one", kind="function", addr="0.1", level=1, in_file=True, summary="ok"
+        )
+        n_ok2 = OntologyNodeSpec(
+            node_id="n_ok2", name="double_add", kind="function", addr="0.2", level=1, in_file=True, summary="ok2"
+        )
+        outcomes = {
+            "n_ok": NodeVerificationOutcome(
+                node_id="n_ok", symbol_name="add_one", passed=True, code="def add_one(x): return x+1",
+                repair_rounds_used=0, certainty_u=0.99,
+            ),
+            "n_ok2": NodeVerificationOutcome(
+                node_id="n_ok2", symbol_name="double_add", passed=True, code="def double_add(x): return 2*(x+1)",
+                repair_rounds_used=0, certainty_u=0.95,
+            ),
+        }
+        selected = select_repair_target_respecting_shield(
+            ordered_ids=["n_ok", "n_ok2"],
+            nodes_by_id={"n_ok": n_ok, "n_ok2": n_ok2},
+            node_outcomes=outcomes,
+            implicated_symbols=["add_one", "double_add"],
+            failure_report="AssertionError: expected 10 got 8",
+        )
+        self.assertIsNone(selected)
+
+    def test_06_stop_after_m3a_and_full_pass_vs_escalation_m5(self) -> None:
+        spec = (
+            "DEFINE add_one: Increment x by 1: def add_one(x: int) -> int:\n"
+            "DEFINE double_add: Return 2 * add_one(x): def double_add(x: int) -> int:\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            run_dir = tpath / "run_stop"
+            bridge = TwoRCGBridge(archive_root=run_dir / "rcg1", vault_dir=run_dir / "vault")
+            backend = _ConformanceFakeBackend()
+            mind = FiveModulePyramidMind(backend=backend, bridge=bridge)
+
+            res_ckpt = mind.run(
+                spec,
+                root_name="mini_calc",
+                required_symbols=["add_one", "double_add"],
+                planplan_out_dir=run_dir / "rcg1" / "planplan",
+                stage_checkpoint_dir=run_dir / "stages",
+                stop_after="m3a",
+                run_dir=run_dir,
+            )
+            self.assertFalse(res_ckpt.m5_delivered)
+            self.assertEqual(res_ckpt.delivery_mode, "stopped_after:m3a")
+            self.assertIsNotNone(res_ckpt.logistics_bus)
+            self.assertGreater(res_ckpt.messages_count, 0)
+
+            for artifact in (
+                "stage_messages.json",
+                "stage_messages_transcript.md",
+                "stage_01_m1_overview.json",
+                "stage_03_m3a_plan.json",
+            ):
+                p = run_dir / artifact
+                self.assertTrue(p.is_file(), f"Missing {p}")
+                self.assertGreater(p.stat().st_size, 0, f"Empty {p}")
+
+            msg_doc = json.loads((run_dir / "stage_messages.json").read_text(encoding="utf-8"))
+            m3_msgs = [m for m in msg_doc["messages"] if m["receiver"] == MODULE_M3]
+            self.assertGreater(len(m3_msgs), 0)
+            for m in m3_msgs:
+                self.assertTrue(m["eta_stripped"])
+                serialized = json.dumps(m).lower()
+                for leak in ("eta_build", "eta_debug", "eta_ticks", "buffer_ticks", "hidden_budget"):
+                    self.assertNotIn(leak, serialized)
+
+        # Full run PASS -> M4 -> M5 direct delivery
+        with tempfile.TemporaryDirectory() as tmp2:
+            tpath2 = Path(tmp2)
+            bridge2 = TwoRCGBridge(archive_root=tpath2 / "rcg1", vault_dir=tpath2 / "vault")
+            backend2 = _ConformanceFakeBackend()
+            m3b2 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: (
+                    "def add_one(x: int) -> int:\n    return x + 1\n"
+                    if node.name == "add_one"
+                    else "def double_add(x: int) -> int:\n    return 2 * add_one(x)\n"
+                )
+            )
+            mind2 = FiveModulePyramidMind(backend=backend2, bridge=bridge2, m3b=m3b2)
+            res_pass = mind2.run(
+                spec,
+                root_name="mini_calc",
+                required_symbols=["add_one", "double_add"],
+                node_checks_map={
+                    "add_one": lambda c: (exec(c, ns := {}) or ns["add_one"](3) == 4, "1/1 PASS"),
+                    "double_add": lambda c: (exec(c, ns := {}) or ns["double_add"](3) == 8, "1/1 PASS"),
+                },
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["double_add"](4) == 10, "1/1 PASS"),
+                planplan_out_dir=tpath2 / "PlanPlan",
+                run_dir=tpath2,
+            )
+            self.assertTrue(res_pass.root_verified)
+            self.assertTrue(res_pass.m5_delivered)
+            self.assertEqual(res_pass.delivery_mode, "verified_full")
+            self.assertTrue(
+                any(
+                    m.sender == MODULE_M4 and m.receiver == MODULE_M5
+                    for m in res_pass.logistics_bus.messages
+                )
+            )
+
+        # Full run FAIL -> M2 output_liaison -> M5 Solved-vs-Open escalation report
+        with tempfile.TemporaryDirectory() as tmp3:
+            tpath3 = Path(tmp3)
+            bridge3 = TwoRCGBridge(archive_root=tpath3 / "rcg1", vault_dir=tpath3 / "vault")
+            backend3 = _ConformanceFakeBackend()
+            m3b3 = M3BTodoDepthPyramid(
+                code_generator_hook=lambda stage, node, **kw: (
+                    "def add_one(x: int) -> int:\n    return x + 1\n"
+                    if node.name == "add_one"
+                    else "def double_add(x: int) -> int:\n    return 0\n"
+                )
+            )
+            mind3 = FiveModulePyramidMind(backend=backend3, bridge=bridge3, m3b=m3b3)
+            res_fail = mind3.run(
+                spec,
+                root_name="mini_calc",
+                required_symbols=["add_one", "double_add"],
+                node_checks_map={
+                    "add_one": lambda c: (exec(c, ns := {}) or ns["add_one"](3) == 4, "1/1 PASS"),
+                    "double_add": lambda c: (exec(c, ns := {}) or ns["double_add"](3) == 8, "0/1 FAIL: got 0"),
+                },
+                root_checks_fn=lambda c: (exec(c, ns := {}) or ns["double_add"](4) == 10, "0/1 FAIL"),
+                planplan_out_dir=tpath3 / "PlanPlan",
+                run_dir=tpath3,
+            )
+            self.assertFalse(res_fail.root_verified)
+            self.assertTrue(res_fail.m5_delivered)
+            self.assertEqual(res_fail.delivery_mode, "solved_vs_open_escalation")
+            self.assertIsNotNone(res_fail.m5_package)
+            self.assertEqual(res_fail.m5_package.telemetry.get("delivery_mode"), "solved_vs_open_escalation")
+            self.assertIn("add_one", res_fail.m5_package.telemetry.get("solved_symbols", []))
+            self.assertIn("double_add", res_fail.m5_package.telemetry.get("open_symbols", []))
+            self.assertTrue(
+                any(
+                    m.sender == MODULE_M2 and m.receiver == MODULE_M5 and m.liaison == "output_liaison"
+                    for m in res_fail.logistics_bus.messages
+                )
+            )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
