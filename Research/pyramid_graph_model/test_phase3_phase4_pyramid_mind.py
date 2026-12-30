@@ -98,7 +98,10 @@ class _ScriptedPyramidBackend(lel.MockLosslessLatentBackend):
             }
         )
         assert latent_ids, "Every generate call must condition on live latent handles"
-        if "Phase-4 surgical node failure" in system:
+        if (
+            "Phase-4 surgical node failure" in system
+            or "diagnosing why a target Python function failed" in system
+        ):
             txt = self.diag_yaml or (
                 "root_cause: Boundary threshold uses < instead of <= and coupled unpack order\n"
                 "co_node_contract_alignment: Keep direct sub_node signatures intact\n"
@@ -106,11 +109,14 @@ class _ScriptedPyramidBackend(lel.MockLosslessLatentBackend):
                 "requires_structural_resplit: false\n"
             )
             return {"text": f"```yaml\n{txt}\n```"}
-        if "Pass-2 ontology cleanup" in system:
+        if (
+            "Pass-2 ontology cleanup" in system
+            or "reviewing the planned module architecture" in system
+        ):
             return {"text": f"```yaml\n{self.pass2_yaml}\n```"}
         node_name = "unknown"
         for ln in prompt.splitlines():
-            if ln.startswith("node_name:"):
+            if ln.startswith(("node_name:", "module:", "component:")):
                 node_name = ln.split(":", 1)[1].strip()
                 break
         form = self.boundary_forms.get(
@@ -625,7 +631,10 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                     if "return tokens" in prompt:
                         return {"text": "REPLACE_LINE: return tokens, errors"}
                     return {"text": "NO_OP"}
-                if "Phase-4 surgical node failure diagnoser" in system:
+                if (
+                    "Phase-4 surgical node failure diagnoser" in system
+                    or "diagnosing why a target Python function failed" in system
+                ):
                     return {
                         "text": (
                             "```yaml\n"
@@ -733,7 +742,10 @@ class TestPhase3Phase4PyramidMind(unittest.TestCase):
                 temperature: float = 0.0,
                 **kwargs: Any,
             ) -> Dict[str, Any]:
-                if "Phase-4 surgical node failure diagnoser" in system:
+                if (
+                    "Phase-4 surgical node failure diagnoser" in system
+                    or "diagnosing why a target Python function failed" in system
+                ):
                     return {
                         "text": (
                             "```yaml\n"

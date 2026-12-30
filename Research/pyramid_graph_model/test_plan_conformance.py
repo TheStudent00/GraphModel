@@ -126,7 +126,10 @@ class _ConformanceFakeBackend(lel.MockLosslessLatentBackend):
         **kwargs: Any,
     ) -> Dict[str, Any]:
         del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
-        if "Pass-2 ontology cleanup" in system:
+        if (
+            "Pass-2 ontology cleanup" in system
+            or "reviewing the planned module architecture" in system
+        ):
             return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
         if "level: 0" in prompt:
             return {
@@ -1104,7 +1107,10 @@ class TestPlanConformance(unittest.TestCase):
                 **kwargs: Any,
             ) -> Dict[str, Any]:
                 self.generate_calls.append({"system": system, "prompt": prompt})
-                if "HELPER NODE CONTRACT:" in prompt:
+                if (
+                    "HELPER NODE CONTRACT:" in prompt
+                    or "FUNCTION INTERFACE & RELATED CONTRACTS:" in prompt
+                ):
                     raise AssertionError("Helper node must not trigger LLM synthesis by default")
                 return {
                     "text": (
@@ -2613,7 +2619,11 @@ class TestPlanConformance(unittest.TestCase):
                             "```\n"
                         )
                     }
-                if "failure diagnoser" in system or "Phase-4 surgical" in system:
+                if (
+                    "failure diagnoser" in system
+                    or "Phase-4 surgical" in system
+                    or "diagnosing why a target Python function failed" in system
+                ):
                     return {
                         "text": (
                             "```yaml\n"
@@ -3059,7 +3069,10 @@ class TestPlanConformance(unittest.TestCase):
             def generate(
                 self, system: str, latent_ids: List[str], prompt: str, **kwargs: Any
             ) -> Dict[str, Any]:
-                if "Pass-2 ontology cleanup" in system:
+                if (
+                    "Pass-2 ontology cleanup" in system
+                    or "reviewing the planned module architecture" in system
+                ):
                     return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
                 if "level: 0" in prompt:
                     return {
@@ -3079,7 +3092,11 @@ class TestPlanConformance(unittest.TestCase):
                             "]\n```\n"
                         )
                     }
-                if "Phase-4 surgical" in system or "failure diagnoser" in system:
+                if (
+                    "Phase-4 surgical" in system
+                    or "failure diagnoser" in system
+                    or "diagnosing why a target Python function failed" in system
+                ):
                     return {
                         "text": (
                             "```yaml\nroot_cause: M3B returned negative input directly\n"

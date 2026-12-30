@@ -118,7 +118,10 @@ class _Mock48LayerLatentBackend:
             }
         )
         assert latent_ids, "Boundary decode must condition on live latent_ids"
-        if "Phase-4 surgical node failure" in system:
+        if (
+            "Phase-4 surgical node failure" in system
+            or "diagnosing why a target Python function failed" in system
+        ):
             txt = self.diag_yaml or (
                 "root_cause: Type mismatch on token pair tuple vs str\n"
                 "co_node_contract_alignment: Lock tokenize_query->parse_query to List[Tuple[str, Any]]\n"
@@ -126,12 +129,15 @@ class _Mock48LayerLatentBackend:
                 "requires_structural_resplit: false\n"
             )
             return {"text": f"```yaml\n{txt}\n```"}
-        if "Pass-2 ontology cleanup" in system:
+        if (
+            "Pass-2 ontology cleanup" in system
+            or "reviewing the planned module architecture" in system
+        ):
             return {"text": f"```yaml\n{self.pass2_yaml}\n```"}
 
         node_name = "unknown"
         for ln in prompt.splitlines():
-            if ln.startswith("node_name:"):
+            if ln.startswith(("node_name:", "module:", "component:")):
                 node_name = ln.split(":", 1)[1].strip()
                 break
         yaml_txt = self.boundary_forms.get(
@@ -474,7 +480,10 @@ conode_contracts:
                 **kwargs: Any,
             ) -> Dict[str, Any]:
                 del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
-                if "Pass-2 ontology cleanup" in system:
+                if (
+                    "Pass-2 ontology cleanup" in system
+                    or "reviewing the planned module architecture" in system
+                ):
                     return {
                         "text": (
                             "```yaml\n"
@@ -491,7 +500,7 @@ conode_contracts:
                     }
                 node_name = "mini_query_dsl"
                 for ln in prompt.splitlines():
-                    if ln.startswith("node_name:"):
+                    if ln.startswith(("node_name:", "module:", "component:")):
                         node_name = ln.split(":", 1)[1].strip()
                         break
                 txt = self._forms.get(
@@ -552,7 +561,10 @@ conode_contracts:
                 **kwargs: Any,
             ) -> Dict[str, Any]:
                 del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
-                if "Phase-4 surgical node failure diagnoser" in system:
+                if (
+                    "Phase-4 surgical node failure diagnoser" in system
+                    or "diagnosing why a target Python function failed" in system
+                ):
                     return {
                         "text": (
                             "```yaml\n"
@@ -563,7 +575,10 @@ conode_contracts:
                             "```"
                         )
                     }
-                if "Pass-2 ontology cleanup" in system:
+                if (
+                    "Pass-2 ontology cleanup" in system
+                    or "reviewing the planned module architecture" in system
+                ):
                     return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
                 if "level: 0" in prompt:
                     return {
@@ -577,7 +592,7 @@ conode_contracts:
                             "```"
                         )
                     }
-                if "node_name: process_expr" in prompt:
+                if "node_name: process_expr" in prompt or "component: process_expr" in prompt:
                     return {
                         "text": (
                             "```yaml\n"
@@ -683,7 +698,10 @@ conode_contracts:
                 **kwargs: Any,
             ) -> Dict[str, Any]:
                 del latent_ids, max_tokens, ast_grammar_mode, required_symbols, temperature, kwargs
-                if "Pass-2 ontology cleanup" in system:
+                if (
+                    "Pass-2 ontology cleanup" in system
+                    or "reviewing the planned module architecture" in system
+                ):
                     return {"text": "```yaml\nmerge_groups: []\nconode_contracts: []\n```"}
                 if "level: 0" in prompt:
                     return {
@@ -697,7 +715,7 @@ conode_contracts:
                             "```"
                         )
                     }
-                if "node_name: evaluate_query" in prompt:
+                if "node_name: evaluate_query" in prompt or "component: evaluate_query" in prompt:
                     return {
                         "text": (
                             "```yaml\n"
