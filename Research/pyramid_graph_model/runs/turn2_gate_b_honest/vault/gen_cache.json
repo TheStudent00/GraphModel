@@ -13298,5 +13298,362 @@
       "latent://L_03723": 1.0
     },
     "slice_span_tokens": []
+  },
+  "1b197a244482e13f0230e5520fee6374c66cfe2ad86ddfa5acad23d269df04a0": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in ',=!<>':\n            if i + 1 < len(query) and query[i + 1] == '=':\n                tokens.append((char + query[i + 1], char + query[i + 1]))\n                i += 2\n            else:\n                tokens.append((char, char))\n                i += 1\n        elif char in '\"\\'':\n            j = i + 1\n            while j < len(query) and query[j] != char:\n                j += 1\n            if j == len(query):\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i + 1\n            while j < len(query) and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() in ('true', 'false'):\n                tokens.append(('BOOL', word.lower() == 'true'))\n            elif word.lower() in ('null', 'none'):\n                tokens.append(('NULL', None))\n            elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((word.upper(), word.upper()))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n    tokens = handle_special_cases(tokens)\n    return True\n\ndef handle_special_cases(tokens: list[tuple[str, object]]) -> list[tuple[str, object]]:\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_05852",
+      "latent://L_03876",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_05816",
+      "latent://L_05817",
+      "latent://L_05818",
+      "latent://L_05819",
+      "latent://L_05820",
+      "latent://L_05821",
+      "latent://L_05822",
+      "latent://L_05823",
+      "latent://L_05824",
+      "latent://L_05825"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_05852": 1.5,
+      "latent://L_03876": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_05816": 1.701836,
+      "latent://L_05817": 1.719997,
+      "latent://L_05818": 1.80422,
+      "latent://L_05819": 1.828114,
+      "latent://L_05820": 1.787877,
+      "latent://L_05821": 1.860502,
+      "latent://L_05822": 1.71239,
+      "latent://L_05823": 1.790508,
+      "latent://L_05824": 2.917355,
+      "latent://L_05825": 2.927228
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        90,
+        1.074056
+      ],
+      [
+        90,
+        210,
+        0.531708
+      ],
+      [
+        210,
+        330,
+        0.542323
+      ],
+      [
+        330,
+        450,
+        0.590128
+      ],
+      [
+        450,
+        570,
+        0.603285
+      ],
+      [
+        570,
+        690,
+        0.581029
+      ],
+      [
+        690,
+        901,
+        0.620846
+      ],
+      [
+        901,
+        1021,
+        0.620846
+      ],
+      [
+        1021,
+        1141,
+        0.53789
+      ],
+      [
+        1141,
+        1261,
+        0.582499
+      ],
+      [
+        1261,
+        1381,
+        1.070677
+      ],
+      [
+        1381,
+        1501,
+        1.074056
+      ],
+      [
+        1501,
+        1838,
+        0.405465
+      ],
+      [
+        1838,
+        1952,
+        0.405465
+      ],
+      [
+        1952,
+        2187,
+        0.182322
+      ],
+      [
+        2187,
+        2453,
+        0.182322
+      ],
+      [
+        2453,
+        2726,
+        0.182322
+      ],
+      [
+        2726,
+        2975,
+        0.182322
+      ],
+      [
+        2975,
+        3218,
+        0.182322
+      ],
+      [
+        3218,
+        3459,
+        0.182322
+      ],
+      [
+        3459,
+        3555,
+        0.0
+      ],
+      [
+        3555,
+        3633,
+        0.182322
+      ],
+      [
+        3633,
+        3736,
+        0.0
+      ],
+      [
+        3736,
+        3843,
+        0.0
+      ],
+      [
+        3843,
+        3946,
+        0.0
+      ],
+      [
+        3946,
+        4055,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    while i < len(query):\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        elif char in '()[]':\n            tokens.append((char, char))\n            i += 1\n        elif char in ',=!<>':\n            if i + 1 < len(query) and query[i + 1] == '=':\n                tokens.append((char + query[i + 1], char + query[i + 1]))\n                i += 2\n            else:\n                tokens.append((char, char))\n                i += 1\n        elif char in '\"\\'':\n            j = i + 1\n            while j < len(query) and query[j] != char:\n                j += 1\n            if j == len(query):\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n        elif char.isdigit() or (char == '-' and i + 1 < len(query) and query[i + 1].isdigit()):\n            j = i + 1\n            while j < len(query) and (query[j].isdigit() or query[j] == '.'):\n                j += 1\n            tokens.append(('NUMBER', float(query[i:j])))\n            i = j\n        elif char.isalpha() or char == '_':\n            j = i + 1\n            while j < len(query) and (query[j].isalnum() or query[j] == '.'):\n                j += 1\n            word = query[i:j]\n            if word.lower() in ('true', 'false'):\n                tokens.append(('BOOL', word.lower() == 'true'))\n            elif word.lower() in ('null', 'none'):\n                tokens.append(('NULL', None))\n            elif word.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((word.upper(), word.upper()))\n            else:\n                tokens.append(('IDENT', word))\n            i = j\n        else:\n            raise QuerySyntaxError('bad_char')\n    return tokens\n\ndef evaluate_query(query: str, record: dict, strict: bool=True) -> bool:\n    tokens = tokenize_query(query)\n    tokens = handle_special_cases(tokens)\n    return True\n\ndef handle_special_cases(tokens: list[tuple[str, object]]) -> list[tuple[str, object]]:\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 25001.2
+  },
+  "ecf38dba7a3481b70fbbf4d5c018cdc74daa3d58de749e9363b211551af44727": {
+    "text": "```python\nfrom typing import List, Tuple, Any\n\ndef handle_special_cases(tokenized_query: list[tuple[str, object]]) -> list[tuple[str, object]]:\n    processed_tokens = []\n    i = 0\n    while i < len(tokenized_query):\n        token, value = tokenized_query[i]\n        \n        if token == \"IN\":\n            if i + 1 >= len(tokenized_query):\n                raise QuerySyntaxError(\"trailing_tokens\")\n            next_token, next_value = tokenized_query[i + 1]\n            if next_token != \"[\":\n                raise QuerySyntaxError(\"expected '[' after 'IN'\")\n            \n            # Find the matching ']'\n            close_bracket_index = i + 2\n            while close_bracket_index < len(tokenized_query):\n                if tokenized_query[close_bracket_index][0] == \"]\":\n                    break\n                close_bracket_index += 1\n            else:\n                raise QuerySyntaxError(\"unmatched '['\")\n            \n            # Extract the list of values\n            list_values = tokenized_query[i + 2:close_bracket_index]\n            processed_tokens.append((token, [value for _, value in list_values]))\n            i = close_bracket_index\n        else:\n            processed_tokens.append((token, value))\n            i += 1\n    \n    # Check for trailing tokens\n    if i < len(tokenized_query):\n        raise QuerySyntaxError(\"trailing_tokens\")\n    \n    return processed_tokens\n```",
+    "latent_ids_used": [
+      "latent://L_05852",
+      "latent://L_03876",
+      "latent://L_03645",
+      "latent://L_03722",
+      "latent://L_03723",
+      "latent://L_05816",
+      "latent://L_05817",
+      "latent://L_05818",
+      "latent://L_05819",
+      "latent://L_05820",
+      "latent://L_05821",
+      "latent://L_05822",
+      "latent://L_05823",
+      "latent://L_05824",
+      "latent://L_05825"
+    ],
+    "ast_valid": false,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_05852": 1.5,
+      "latent://L_03876": 1.2,
+      "latent://L_03645": 1.0,
+      "latent://L_03722": 1.0,
+      "latent://L_03723": 1.0,
+      "latent://L_05816": 1.701836,
+      "latent://L_05817": 1.719997,
+      "latent://L_05818": 1.80422,
+      "latent://L_05819": 1.828114,
+      "latent://L_05820": 1.787877,
+      "latent://L_05821": 1.860502,
+      "latent://L_05822": 1.71239,
+      "latent://L_05823": 1.790508,
+      "latent://L_05824": 2.917355,
+      "latent://L_05825": 2.927228
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        90,
+        1.074056
+      ],
+      [
+        90,
+        210,
+        0.531708
+      ],
+      [
+        210,
+        330,
+        0.542323
+      ],
+      [
+        330,
+        450,
+        0.590128
+      ],
+      [
+        450,
+        570,
+        0.603285
+      ],
+      [
+        570,
+        690,
+        0.581029
+      ],
+      [
+        690,
+        901,
+        0.620846
+      ],
+      [
+        901,
+        1021,
+        0.620846
+      ],
+      [
+        1021,
+        1141,
+        0.53789
+      ],
+      [
+        1141,
+        1261,
+        0.582499
+      ],
+      [
+        1261,
+        1381,
+        1.070677
+      ],
+      [
+        1381,
+        1501,
+        1.074056
+      ],
+      [
+        1501,
+        1838,
+        0.405465
+      ],
+      [
+        1838,
+        1952,
+        0.405465
+      ],
+      [
+        1952,
+        2187,
+        0.182322
+      ],
+      [
+        2187,
+        2453,
+        0.182322
+      ],
+      [
+        2453,
+        2726,
+        0.182322
+      ],
+      [
+        2726,
+        2975,
+        0.182322
+      ],
+      [
+        2975,
+        3218,
+        0.182322
+      ],
+      [
+        3218,
+        3459,
+        0.182322
+      ],
+      [
+        3459,
+        3555,
+        0.0
+      ],
+      [
+        3555,
+        3633,
+        0.182322
+      ],
+      [
+        3633,
+        3736,
+        0.0
+      ],
+      [
+        3736,
+        3843,
+        0.0
+      ],
+      [
+        3843,
+        3946,
+        0.0
+      ],
+      [
+        3946,
+        4055,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 11159.3
   }
 }
