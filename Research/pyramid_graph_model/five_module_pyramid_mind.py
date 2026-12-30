@@ -39,9 +39,21 @@ from Research.pyramid_graph_model.lossless_trinity_pyramid import (
     M1InputAnalysisModule,
     M2OperationsCoordinatingModule,
 )
+from Research.pyramid_graph_model.mind_logistics import (
+    MODULE_M1,
+    MODULE_M2,
+    MODULE_M3,
+    MODULE_M4,
+    MODULE_M5,
+    MODULE_MINDSEYE,
+    MindLogisticsBus,
+    strip_eta_from_payload,
+    strip_eta_from_text,
+)
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
     OntologyNodeSpec,
+    TwoPassExpansionStats,
     TwoPassOntologyResult,
     _atomic_write_json,
     _slugify,
@@ -58,6 +70,7 @@ from Research.pyramid_graph_model.per_node_lab_verifier import (
     PerNodeLabVerifier,
     _invoke_node_checks,
     _parse_check_progress,
+    select_repair_target_respecting_shield,
     synthesize_spec_driven_leaf_check,
 )
 from Research.pyramid_graph_model.rcg_input_certainty import (
@@ -93,6 +106,10 @@ class FiveModuleMindResult:
     m5_package: Optional[M5DeliveryPackage]
     m2_output_dispatch: Dict[str, Any] = field(default_factory=dict)
     mindseye_telemetry: Dict[str, Any] = field(default_factory=dict)
+    logistics_bus: Optional[MindLogisticsBus] = None
+    messages_count: int = 0
+    m5_delivered: bool = False
+    delivery_mode: str = ""
 
 
 def _extract_ast_signature_stubs(code_str: str) -> Dict[str, str]:
@@ -228,10 +245,65 @@ class M5FinalDeliveryModule:
             verified_symbols=sorted(defined),
             summary_apex_latent_id=apex_lid,
             telemetry={
+                "delivery_mode": "verified_full",
                 "total_nodes_verified": len(node_outcomes),
                 "total_repairs": sum(o.repair_rounds_used for o in node_outcomes.values()),
                 "focal_3d_escalations": sum(o.focal_3d_escalations for o in node_outcomes.values()),
                 "monolithic_debug_calls": monolithic_debug_calls,
+            },
+        )
+
+    def deliver_solved_vs_open(
+        self,
+        *,
+        root_name: str,
+        assembled_code: str,
+        required_symbols: Sequence[str],
+        backend: Any,
+        node_outcomes: Dict[str, NodeVerificationOutcome],
+        escalation_reason: str = "",
+    ) -> M5DeliveryPackage:
+        """Package a transparent Solved-vs-Open escalation report when full root verification is not yet achieved."""
+        solved_symbols = sorted(o.symbol_name for o in node_outcomes.values() if o.passed)
+        open_symbols = sorted(o.symbol_name for o in node_outcomes.values() if not o.passed)
+        for req in required_symbols:
+            if req not in solved_symbols and req not in open_symbols:
+                open_symbols.append(str(req))
+        open_symbols = sorted(dict.fromkeys(open_symbols))
+
+        open_reports = {
+            o.symbol_name: str(o.report or "")[:240]
+            for o in node_outcomes.values()
+            if not o.passed
+        }
+        summary_txt = sanitize_planplan_text(
+            f"Solved-vs-Open escalation report for {root_name}: "
+            f"solved={solved_symbols}, open={open_symbols}, reason={escalation_reason[:160]}"
+        )
+        step_text = assembled_code.strip() or summary_txt
+        trinity_out = self.trinity.step(
+            step_text,
+            backend,
+            state_text=summary_txt,
+            context_text=f"root={root_name} verified=False escalation=True",
+        )
+        apex = trinity_out["apex_handle"]
+        apex_lid = str(apex.get("latent_id") if isinstance(apex, dict) else getattr(apex, "latent_id", ""))
+        return M5DeliveryPackage(
+            root_name=root_name,
+            assembled_code=assembled_code,
+            verified_symbols=solved_symbols,
+            summary_apex_latent_id=apex_lid,
+            telemetry={
+                "delivery_mode": "solved_vs_open_escalation",
+                "solved_symbols": solved_symbols,
+                "open_symbols": open_symbols,
+                "open_reports": open_reports,
+                "escalation_reason": escalation_reason,
+                "total_nodes_verified": len(solved_symbols),
+                "total_nodes_open": len(open_symbols),
+                "total_repairs": sum(o.repair_rounds_used for o in node_outcomes.values()),
+                "focal_3d_escalations": sum(o.focal_3d_escalations for o in node_outcomes.values()),
             },
         )
 
@@ -265,6 +337,7 @@ class FiveModulePyramidMind:
         self.m4_lab = m4_lab if m4_lab is not None else M4LabToolset(circuit=bridge.circuit)
         self.verifier = verifier if verifier is not None else PerNodeLabVerifier()
         self.m5 = m5 if m5 is not None else M5FinalDeliveryModule()
+        self.logistics_bus: Optional[MindLogisticsBus] = None
 
     def run(
         self,
@@ -282,6 +355,8 @@ class FiveModulePyramidMind:
         resume_from_stage: Optional[str] = None,
         reuse_saved_failed_waves: bool = False,
         leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        stop_after: str = "full",
+        run_dir: Optional[str | Path] = None,
     ) -> FiveModuleMindResult:
         """Execute full `M1 -> M2 -> M3A -> [M3B <-> M4 bottom-up waves] -> M5` pipeline with stage checkpoints."""
         import hashlib
