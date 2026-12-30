@@ -1,0 +1,86 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query",
+  "symbol_name": "tokenize_query",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query",
+    "symbol_name": "tokenize_query",
+    "passed": true,
+    "code": "from typing import List, Tuple, Any\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        _step_14 = char.isspace()\n        if _step_14:\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',<>!':\n            _cond_3 = bool(i + 1 < n)\n            if _cond_3:\n                _cond_3 = bool(query[i + 1] == '=')\n            if _cond_3:\n                tokens.append((f'OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '=':\n            tokens.append(('OP', '='))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while True:\n                _wcond_3 = bool(j < n)\n                if _wcond_3:\n                    _wcond_3 = bool(query[j] != quote)\n                if not _wcond_3:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        _step_5 = char.isdigit()\n        _cond_2 = bool(_step_5)\n        if not _cond_2:\n            _cond_2 = bool(char == '-')\n            if _cond_2:\n                _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _step_6 = query[i + 1].isdigit()\n                _cond_2 = bool(_step_6)\n        if _cond_2:\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _step_3 = query[j].isdigit()\n                    _wcond_1 = bool(_step_3)\n                    if not _wcond_1:\n                        _wcond_1 = bool(query[j] == '.')\n                if not _wcond_1:\n                    break\n                j += 1\n            _step_4 = float(query[i:j])\n            tokens.append(('NUMBER', _step_4))\n            i = j\n            continue\n        j = i + 1\n        while True:\n            _wcond_2 = bool(j < n)\n            if _wcond_2:\n                _step_7 = query[j].isalnum()\n                _wcond_2 = bool(_step_7)\n                if not _wcond_2:\n                    _wcond_2 = bool(query[j] in '_.')\n            if not _wcond_2:\n                break\n            j += 1\n        word = query[i:j]\n        _step_13 = word.lower()\n        if _step_13 in ('true', 'false'):\n            _step_8 = word.lower()\n            tokens.append(('BOOL', _step_8 == 'true'))\n        else:\n            _step_12 = word.lower()\n            if _step_12 in ('null', 'none'):\n                tokens.append(('NULL', None))\n            else:\n                _step_11 = word.upper()\n                if _step_11 in ('AND', 'OR', 'NOT', 'IN'):\n                    _step_9 = word.upper()\n                    _step_10 = word.upper()\n                    tokens.append((_step_9, _step_10))\n                else:\n                    tokens.append(('IDENT', word))\n        i = j\n    return tokens\n",
+    "repair_rounds_used": 0,
+    "focal_3d_escalations": 0,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": false,
+    "callable_profiles": [],
+    "negative_constraints": [],
+    "diagnoses": [],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query::contract"
+        ],
+        "retracted_belief_ids": [],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query::contract": 791384
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=74 pyramid_zoom=6/74 (savings=91.89%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=3 extracted_worked_examples=none",
+    "certainty_u": 0.92,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query",
+        "symbol_name": "tokenize_query",
+        "verified": true,
+        "certainty_u": 0.92,
+        "callable_profiles": [],
+        "negative_constraints": [],
+        "diagnoses": [],
+        "failure_witnesses": [],
+        "verdict_note": "Passed isolated verification in 0 repairs.",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "delivery",
+        "msg_type": "LAB_PASS",
+        "node_id": "mini_query_dsl.tokenize_query",
+        "symbol_name": "tokenize_query",
+        "passed": true,
+        "certainty_u": 0.92,
+        "evidence": "STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite generated)\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=1 passed=True rcg_headers=74 pyramid_zoom=6/74 (savings=91.89%) rcg_msgs=0\nfault_targets=none maxsat_retracted=none kv_gains_nodes=3 extracted_worked_examples=none",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query",
+            "symbol_name": "tokenize_query",
+            "verified": true,
+            "certainty_u": 0.92,
+            "callable_profiles": [],
+            "negative_constraints": [],
+            "diagnoses": [],
+            "failure_witnesses": [],
+            "verdict_note": "Passed isolated verification in 0 repairs.",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Any\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(query, str)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _step_2 = query.strip()\n        _cond_1 = bool(not _step_2)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        _step_14 = char.isspace()\n        if _step_14:\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',<>!':\n            _cond_3 = bool(i + 1 < n)\n            if _cond_3:\n                _cond_3 = bool(query[i + 1] == '=')\n            if _cond_3:\n                tokens.append((f'OP', query[i:i + 2]))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '=':\n            tokens.append(('OP', '='))\n            i += 1\n            continue\n        if char in '\"\\'':\n            quote = char\n            j = i + 1\n            while True:\n                _wcond_3 = bool(j < n)\n                if _wcond_3:\n                    _wcond_3 = bool(query[j] != quote)\n                if not _wcond_3:\n                    break\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        _step_5 = char.isdigit()\n        _cond_2 = bool(_step_5)\n        if not _cond_2:\n            _cond_2 = bool(char == '-')\n            if _cond_2:\n                _cond_2 = bool(i + 1 < n)\n            if _cond_2:\n                _step_6 = query[i + 1].isdigit()\n                _cond_2 = bool(_step_6)\n        if _cond_2:\n            j = i + 1\n            while True:\n                _wcond_1 = bool(j < n)\n                if _wcond_1:\n                    _step_3 = query[j].isdigit()\n                    _wcond_1 = bool(_step_3)\n                    if not _wcond_1:\n                        _wcond_1 = bool(query[j] == '.')\n                if not _wcond_1:\n                    break\n                j += 1\n            _step_4 = float(query[i:j])\n            tokens.append(('NUMBER', _step_4))\n            i = j\n            continue\n        j = i + 1\n        while True:\n            _wcond_2 = bool(j < n)\n            if _wcond_2:\n                _step_7 = query[j].isalnum()\n                _wcond_2 = bool(_step_7)\n                if not _wcond_2:\n                    _wcond_2 = bool(query[j] in '_.')\n            if not _wcond_2:\n                break\n            j += 1\n        word = query[i:j]\n        _step_13 = word.lower()\n        if _step_13 in ('true', 'false'):\n            _step_8 = word.lower()\n            tokens.append(('BOOL', _step_8 == 'true'))\n        else:\n            _step_12 = word.lower()\n            if _step_12 in ('null', 'none'):\n                tokens.append(('NULL', None))\n            else:\n                _step_11 = word.upper()\n                if _step_11 in ('AND', 'OR', 'NOT', 'IN'):\n                    _step_9 = word.upper()\n                    _step_10 = word.upper()\n                    tokens.append((_step_9, _step_10))\n                else:\n                    tokens.append(('IDENT', word))\n        i = j\n    return tokens\n"
+}
