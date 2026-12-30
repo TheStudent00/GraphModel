@@ -7,13 +7,15 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List
 
 _THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
-_RESEARCH_DIR = _THIS_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_RESEARCH_DIR = Path(os.path.dirname(str(_THIS_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 _DEPS_DIR = Path(
     os.environ.get(
         "GRAPHMODEL_DEPS_DIR",
@@ -26,7 +28,11 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_DEPS_DIR)):
 
 import latent_engine_lossless as lel  # type: ignore[import-not-found]
 from Research.pyramid_graph_model.five_module_pyramid_mind import FiveModulePyramidMind
-from Research.pyramid_graph_model.general_lab_verifier import GeneralLabVerifier
+from Research.pyramid_graph_model.general_lab_verifier import (
+    GeneralLabVerifier,
+    run_oop_safety_gate,
+    run_structural_contract_gate,
+)
 from Research.pyramid_graph_model.lossless_trinity_pyramid import M1InputAnalysisModule
 from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (
     M3ATwoPassOntologyPyramid,
@@ -938,6 +944,310 @@ class TestPlanConformance(unittest.TestCase):
             md_txt2 = (run_dir2 / "stage_05_m5_report.md").read_text(encoding="utf-8")
             self.assertIn(STATUS_ESCALATED_SOLVED_VS_OPEN, md_txt2)
             self.assertIn(TERMINAL_CONTACT_DIRECTIVE, md_txt2)
+
+    def test_11_oop_ast_safety_gate_catches_violations_and_passes_clean_oop(self) -> None:
+        # (a) Unresolved self.missing_step() inside a class
+        bad_self_code = (
+            "class PipelineWorker:\n"
+            "    def __init__(self, scale: int) -> None:\n"
+            "        self.scale = scale\n\n"
+            "    def run(self, x: int) -> int:\n"
+            "        return self.missing_step(x) * self.scale\n"
+        )
+        ok_a, errs_a = run_oop_safety_gate(bad_self_code)
+        self.assertFalse(ok_a)
+        self.assertTrue(any("missing_step" in e for e in errs_a), errs_a)
+
+        # (b) Duplicate top-level def helper_a
+        dup_code = (
+            "def helper_a(x: int) -> int:\n"
+            "    return x + 1\n\n"
+            "def helper_a(x: int) -> int:\n"
+            "    return x + 2\n"
+        )
+        ok_b, errs_b = run_oop_safety_gate(dup_code)
+        self.assertFalse(ok_b)
+        self.assertTrue(any("Duplicate top-level definition `helper_a`" in e for e in errs_b), errs_b)
+
+        # (c) Circular call to forbidden unbuilt super_node main_entry()
+        circ_code = (
+            "def leaf_step(x: int) -> int:\n"
+            "    if x < 0:\n"
+            "        return main_entry(0)\n"
+            "    return x + 1\n"
+        )
+        ok_c, errs_c = run_oop_safety_gate(circ_code, forbidden_ancestors=["main_entry"])
+        self.assertFalse(ok_c)
+        self.assertTrue(any("main_entry()" in e for e in errs_c), errs_c)
+
+        # (d) Clean OOP component classes with identically-named methods + thin wrappers
+        clean_oop_code = (
+            "class ParserComponent:\n"
+            "    def __init__(self) -> None:\n"
+            "        self.strip_ws = True\n\n"
+            "    def _normalize(self, text: str) -> str:\n"
+            "        return text.strip() if self.strip_ws else text\n\n"
+            "    def validate(self, text: str) -> bool:\n"
+            "        return bool(self._normalize(text))\n\n"
+            "class EvaluatorComponent:\n"
+            "    def validate(self, value: int) -> bool:\n"
+            "        return value >= 0\n\n"
+            "def parse(text: str) -> bool:\n"
+            "    return ParserComponent().validate(text)\n\n"
+            "def evaluate(value: int) -> bool:\n"
+            "    return EvaluatorComponent().validate(value)\n"
+        )
+        ok_d, errs_d = run_oop_safety_gate(clean_oop_code)
+        self.assertTrue(ok_d, errs_d)
+
+        method_spec = SimpleNamespace(
+            name="validate",
+            kind="method",
+            owner_class="ParserComponent",
+            level=2,
+            signature="def validate(self, text: str) -> bool:",
+            inputs=[{"name": "text", "type": "str"}],
+        )
+        ok_struct, errs_struct = run_structural_contract_gate(clean_oop_code, [method_spec])
+        self.assertTrue(ok_struct, errs_struct)
+
+    def test_12_fast_zero_llm_exception_verification(self) -> None:
+        from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
+
+        class _NoLLMAllowedBackend(_ConformanceFakeBackend):
+            def generate(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+                raise AssertionError("must not call LLM for exception")
+
+        exc_node = OntologyNodeSpec(
+            node_id="n_fmt_err",
+            name="CustomFormatError",
+            kind="exception",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            signature="class CustomFormatError(ValueError):",
+            summary="Raised on malformed input.",
+        )
+        valid_exc_code = "class CustomFormatError(ValueError):\n    pass\n"
+        invalid_exc_code = "class CustomFormatError:\n    pass\n"
+
+        gv = GeneralLabVerifier(timeout_s=5.0)
+        spy_be = _NoLLMAllowedBackend()
+
+        t0 = time.monotonic()
+        res_ok = gv.verify_node(exc_node, valid_exc_code, task_spec="DEFINE CustomFormatError", backend=spy_be)
+        elapsed_gv = time.monotonic() - t0
+        self.assertTrue(res_ok.passed, res_ok.report)
+        self.assertEqual(res_ok.stage_reached, "exception_fast_gate")
+        self.assertLess(elapsed_gv, 0.5)
+
+        res_bad = gv.verify_node(exc_node, invalid_exc_code, task_spec="DEFINE CustomFormatError", backend=spy_be)
+        self.assertFalse(res_bad.passed)
+        self.assertEqual(res_bad.stage_reached, "exception_fast_gate")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m4_lab = M4LabToolset(circuit=bridge.circuit)
+            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False, general_verifier=gv)
+
+            t1 = time.monotonic()
+            v_ok = pnv.verify_node(
+                exc_node,
+                valid_exc_code,
+                "",
+                None,
+                m4_lab_toolset=m4_lab,
+                bridge=bridge,
+                task_spec="DEFINE CustomFormatError",
+                backend=spy_be,
+            )
+            elapsed_pnv = time.monotonic() - t1
+            self.assertTrue(v_ok.passed, v_ok.report)
+            self.assertLess(elapsed_pnv, 0.5)
+
+            v_bad = pnv.verify_node(
+                exc_node,
+                invalid_exc_code,
+                "",
+                None,
+                m4_lab_toolset=m4_lab,
+                bridge=bridge,
+                task_spec="DEFINE CustomFormatError",
+                backend=spy_be,
+            )
+            self.assertFalse(v_bad.passed)
+
+    def test_13_helper_scoped_m4_avoids_unbuilt_parent_nameerror(self) -> None:
+        from Research.proto_graph_model.m4_lab_toolset import M4LabToolset
+
+        class _SpySynthesisBackend(_ConformanceFakeBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.generate_calls: List[Dict[str, Any]] = []
+
+            def generate(
+                self,
+                system: str,
+                latent_ids: List[str],
+                prompt: str,
+                max_tokens: int = 3200,
+                ast_grammar_mode: bool = False,
+                required_symbols: Any = None,
+                temperature: float = 0.0,
+                **kwargs: Any,
+            ) -> Dict[str, Any]:
+                self.generate_calls.append({"system": system, "prompt": prompt})
+                if "HELPER NODE CONTRACT:" in prompt:
+                    raise AssertionError("Helper node must not trigger LLM synthesis by default")
+                return {
+                    "text": (
+                        "```python\n"
+                        "IO_CASES = [\n"
+                        '    {"fn": "public_entry", "args": ["  AbC  "], "kwargs": {}, "expected": "abc", "expected_exc": None},\n'
+                        "]\n"
+                        "def test_public_entry_smoke():\n"
+                        "    assert public_entry('  XYZ ') == 'xyz'\n"
+                        "```\n"
+                    )
+                }
+
+        long_task_spec = (
+            "DEFINE main_pipeline_fn: Top-level orchestrator calling internal helpers.\n"
+            "DEFINE public_entry: Public entrypoint normalizing input text.\n"
+            + ("Long requirement detail referencing main_pipeline_fn(raw_input).\n" * 90)
+        )
+        self.assertGreater(len(long_task_spec), 4500)
+
+        gv = GeneralLabVerifier(timeout_s=10.0)
+        spy = _SpySynthesisBackend()
+
+        # (a) level=2 internal helper + kind="method" node pass Stage 1 structural+OOP gate with 0 LLM calls
+        helper_node = OntologyNodeSpec(
+            node_id="n_helper_norm",
+            name="normalize_token",
+            kind="helper",
+            addr="0.1.1",
+            level=2,
+            in_file=True,
+            super_node_id="n_main",
+            signature="def normalize_token(raw: str) -> str:",
+            inputs=[{"name": "raw", "type": "str"}],
+            outputs=[{"name": "norm", "type": "str"}],
+        )
+        helper_code = "def normalize_token(raw: str) -> str:\n    return raw.strip().lower()\n"
+        res_helper = gv.verify_node(
+            helper_node,
+            helper_code,
+            task_spec=long_task_spec,
+            backend=spy,
+            forbidden_ancestors=["main_pipeline_fn"],
+        )
+        self.assertTrue(res_helper.passed, res_helper.report)
+        self.assertEqual(res_helper.stage_reached, "helper_structural_oop_gate")
+        self.assertEqual(len(spy.generate_calls), 0)
+
+        method_node = SimpleNamespace(
+            node_id="n_method_val",
+            name="validate",
+            kind="method",
+            owner_class="TokenNormalizer",
+            level=2,
+            in_file=True,
+            signature="def validate(self, token: str) -> bool:",
+            inputs=[{"name": "token", "type": "str"}],
+        )
+        method_code = (
+            "class TokenNormalizer:\n"
+            "    def validate(self, token: str) -> bool:\n"
+            "        return bool(token.strip())\n"
+        )
+        res_method = gv.verify_node(
+            method_node,
+            method_code,
+            task_spec=long_task_spec,
+            backend=spy,
+            forbidden_ancestors=["main_pipeline_fn"],
+        )
+        self.assertTrue(res_method.passed, res_method.report)
+        self.assertEqual(res_method.stage_reached, "helper_structural_oop_gate")
+        self.assertEqual(len(spy.generate_calls), 0)
+
+        # Helper-scoped synthesis prompt omits full top-level task_spec and lists FORBIDDEN_UNBUILT_SYMBOLS
+        _, scoped_prompt = gv._build_synthesis_prompt(
+            long_task_spec,
+            helper_node,
+            [],
+            forbidden_ancestors=["main_pipeline_fn"],
+        )
+        self.assertNotIn("TASK SPECIFICATION:", scoped_prompt)
+        self.assertIn("FORBIDDEN_UNBUILT_SYMBOLS", scoped_prompt)
+        self.assertIn("main_pipeline_fn", scoped_prompt)
+        self.assertLess(len(scoped_prompt), 2000)
+
+        # (b) Helper calling unbuilt super_node main_pipeline_fn() fails anti-circularity gate with 0 LLM calls
+        circular_helper_code = (
+            "def normalize_token(raw: str) -> str:\n"
+            "    return main_pipeline_fn(raw)\n"
+        )
+        res_circ = gv.verify_node(
+            helper_node,
+            circular_helper_code,
+            task_spec=long_task_spec,
+            backend=spy,
+            forbidden_ancestors=["main_pipeline_fn"],
+        )
+        self.assertFalse(res_circ.passed)
+        self.assertEqual(res_circ.stage_reached, "oop_safety_gate")
+        self.assertTrue(any("main_pipeline_fn" in e for e in res_circ.structural_errors), res_circ.structural_errors)
+        self.assertEqual(len(spy.generate_calls), 0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            bridge = TwoRCGBridge(archive_root=tpath / "rcg1", vault_dir=tpath / "vault")
+            m4_lab = M4LabToolset(circuit=bridge.circuit)
+            pnv = PerNodeLabVerifier(enable_mechanical_leaf_solver=False, general_verifier=gv)
+            helper_with_sup = SimpleNamespace(
+                node_id="n_helper_sup",
+                name="normalize_token",
+                kind="helper",
+                level=2,
+                super_node="main_pipeline_fn",
+                signature="def normalize_token(raw: str) -> str:",
+                inputs=[{"name": "raw", "type": "str"}],
+            )
+            v_circ = pnv.verify_node(
+                helper_with_sup,
+                circular_helper_code,
+                "",
+                None,
+                m4_lab_toolset=m4_lab,
+                bridge=bridge,
+                task_spec=long_task_spec,
+                backend=spy,
+            )
+            self.assertFalse(v_circ.passed)
+            self.assertEqual(len(spy.generate_calls), 0)
+
+        # (c) level=1 public entrypoint with backend + task_spec STILL invokes backend.generate and runs tests
+        pub_node = OntologyNodeSpec(
+            node_id="n_pub",
+            name="public_entry",
+            kind="function",
+            addr="0.1",
+            level=1,
+            in_file=True,
+            super_node_id="root",
+            signature="def public_entry(raw: str) -> str:",
+            inputs=[{"name": "raw", "type": "str"}],
+            outputs=[{"name": "out", "type": "str"}],
+        )
+        pub_code = "def public_entry(raw: str) -> str:\n    return raw.strip().lower()\n"
+        res_pub = gv.verify_node(pub_node, pub_code, task_spec=long_task_spec, backend=spy)
+        self.assertTrue(res_pub.passed, res_pub.report)
+        self.assertEqual(res_pub.stage_reached, "behavioral_suite")
+        self.assertEqual(len(spy.generate_calls), 1)
+        self.assertGreaterEqual(res_pub.passed_tests, 2)
 
 
 if __name__ == "__main__":

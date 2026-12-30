@@ -81,6 +81,8 @@ from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
 from Research.pyramid_graph_model.general_lab_verifier import (
     BehavioralVerificationResult,
     GeneralLabVerifier,
+    is_exception_node,
+    run_oop_safety_gate,
     run_structural_contract_gate,
 )
 
@@ -454,6 +456,7 @@ def synthesize_spec_driven_leaf_check(
     worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
     grounding_latent_ids: Sequence[str] = (),
     test_code_override: Optional[str] = None,
+    forbidden_ancestors: Sequence[str] = (),
 ) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
     """Synthesize a structural or behavioral check callable for an isolated node."""
     if backend is not None or general_verifier is not None or test_code_override is not None or worked_examples:
@@ -467,6 +470,7 @@ def synthesize_spec_driven_leaf_check(
             grounding_latent_ids=grounding_latent_ids,
             run_probe_fn=run_probe_fn,
             test_code_override=test_code_override,
+            forbidden_ancestors=forbidden_ancestors,
         )
     del task_spec
     node_name = str(getattr(node, "name", "") or "").strip()
@@ -541,6 +545,13 @@ def synthesize_spec_driven_leaf_check(
         return False, f"Leaf probe produced no JSON: {buf.getvalue()[-300:]}"
 
     def _check(eval_code: str, _isolated_code: Optional[str] = None) -> Tuple[bool, str]:
+        oop_ok, oop_errs = run_oop_safety_gate(
+            _isolated_code if (_isolated_code is not None and str(_isolated_code).strip()) else eval_code,
+            forbidden_ancestors=forbidden_ancestors,
+            check_duplicate_top_level=True,
+        )
+        if not oop_ok:
+            return False, f"0/1 PASS: OOP safety gate failed for {node_name}: {'; '.join(oop_errs)}"
         cfg = {
             "symbol": node_name,
             "is_exc": is_exc_node,
@@ -721,6 +732,34 @@ def _build_and_emit_lab_message(
                     except Exception:
                         pass
     return msg
+
+
+def _compute_forbidden_ancestors(
+    node: Any,
+    extra_known_globals: Set[str],
+    forbidden_ancestors: Sequence[str] = (),
+    extra_forbidden_symbols: Sequence[str] = (),
+) -> Tuple[str, ...]:
+    """Collect valid unbuilt identifier symbols that `node` must not call circularly."""
+    node_name = str(getattr(node, "name", "") or "").strip()
+    seen: Set[str] = set()
+    out: List[str] = []
+    candidates: List[str] = list(forbidden_ancestors or ()) + list(extra_forbidden_symbols or ())
+    raw_sup = str(getattr(node, "super_node", "") or "").strip()
+    if raw_sup:
+        if raw_sup.startswith("@rcg/"):
+            raw_sup = raw_sup.rsplit("/", 1)[-1].strip()
+        candidates.append(raw_sup)
+    for raw in candidates:
+        sym = str(raw or "").strip()
+        if not sym or sym == "root" or sym == node_name or sym in extra_known_globals:
+            continue
+        if not sym.isidentifier():
+            continue
+        if sym not in seen:
+            seen.add(sym)
+            out.append(sym)
+    return tuple(out)
 
 
 def _check_composer_ast_delegation(
@@ -1042,6 +1081,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         grounding_latent_ids: Sequence[str] = (),
         test_code_override: Optional[str] = None,
         tried_witness_shas: Optional[Set[str]] = None,
+        forbidden_ancestors: Sequence[str] = (),
     ) -> LabVerdict:
         """Execute one pure-M4 verification pass without mutating M3A/M3B or RCG globals."""
         node_id = str(getattr(node, "node_id", "") or "")
@@ -1083,10 +1123,16 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             else isolated_code
         )
         extra_known_globals = _extract_defined_names(assembled_deps_code)
+        eff_forbidden_ancestors = _compute_forbidden_ancestors(
+            node,
+            extra_known_globals,
+            forbidden_ancestors=forbidden_ancestors,
+        )
         effective_checks_fn = node_checks_fn
         if effective_checks_fn is None and (
             test_code_override is not None
             or worked_examples
+            or is_exception_node(node)
             or (backend is not None and str(task_spec or "").strip())
         ):
             effective_checks_fn = self.general_verifier.build_node_check_fn(
@@ -1098,6 +1144,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=leaf_probe_runner,
                 test_code_override=test_code_override,
+                forbidden_ancestors=eff_forbidden_ancestors,
             )
 
         def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
@@ -1108,6 +1155,13 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             unbound_errs = _collect_unbound_names(isolated_code, extra_known_globals)
             if unbound_errs:
                 return False, f"NameError: unbound identifier(s) {', '.join(unbound_errs)} in {node_name}"
+            oop_ok, oop_errs = run_oop_safety_gate(
+                isolated_code,
+                forbidden_ancestors=eff_forbidden_ancestors,
+                check_duplicate_top_level=True,
+            )
+            if not oop_ok:
+                return False, f"OOPSafetyGateError in {node_name}: {'; '.join(oop_errs)}"
             deleg_err = _check_composer_ast_delegation(
                 isolated_code, node, direct_sub_nodes, assembled_deps_code
             )
@@ -1392,6 +1446,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         co_node_specs: Sequence[Any] = (),
         grounding_latent_ids: Sequence[str] = (),
         test_code_override: Optional[str] = None,
+        forbidden_ancestors: Sequence[str] = (),
     ) -> LabVerdict:
         """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero M3A/M3B coupling."""
         return self._verify_single_round(
@@ -1416,6 +1471,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             co_node_specs=co_node_specs,
             grounding_latent_ids=grounding_latent_ids,
             test_code_override=test_code_override,
+            forbidden_ancestors=forbidden_ancestors,
         )
 
     def verify_and_repair_node(
@@ -1446,6 +1502,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         incoming_failure_report: str = "",
         co_node_specs: Sequence[Any] = (),
         test_code_override: Optional[str] = None,
+        forbidden_ancestors: Sequence[str] = (),
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         if prior_passed and (
@@ -1526,6 +1583,12 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         repair_rounds_used = 0
         last_report = ""
         extra_known_globals = _extract_defined_names(assembled_deps_code)
+        eff_forbidden_ancestors = _compute_forbidden_ancestors(
+            node,
+            extra_known_globals,
+            forbidden_ancestors=forbidden_ancestors,
+            extra_forbidden_symbols=extra_forbidden_symbols,
+        )
         eff_enable_mech = (
             self.enable_mechanical_leaf_solver
             if enable_mechanical_leaf_solver is None
@@ -1539,6 +1602,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         if eff_node_checks_fn is None and (
             test_code_override is not None
             or worked_examples
+            or is_exception_node(node)
             or (backend is not None and str(task_spec or "").strip())
         ):
             eff_node_checks_fn = self.general_verifier.build_node_check_fn(
@@ -1550,6 +1614,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=leaf_probe_runner,
                 test_code_override=test_code_override,
+                forbidden_ancestors=eff_forbidden_ancestors,
             )
 
         def _build_eval_code(isolated: str) -> str:
@@ -1576,9 +1641,17 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             cand_eval = _build_eval_code(cand_isolated)
             cand_ok, cand_rep = _invoke_node_checks(eff_node_checks_fn, cand_eval, cand_isolated)
             cand_unbound = _collect_unbound_names(cand_isolated, extra_known_globals)
+            cand_oop_ok, cand_oop_errs = run_oop_safety_gate(
+                cand_isolated,
+                forbidden_ancestors=eff_forbidden_ancestors,
+                check_duplicate_top_level=True,
+            )
             if cand_unbound:
                 cand_ok = False
                 cand_rep = f"NameError: unbound identifier(s) {', '.join(cand_unbound)} in {node.name}"
+            elif not cand_oop_ok:
+                cand_ok = False
+                cand_rep = f"OOPSafetyGateError in {node.name}: {'; '.join(cand_oop_errs)}"
             elif cand_deleg_err is not None:
                 cand_ok = False
                 cand_rep = cand_deleg_err
@@ -1613,6 +1686,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 grounding_latent_ids=grounding_latent_ids,
                 test_code_override=test_code_override,
                 tried_witness_shas=tried_witness_shas,
+                forbidden_ancestors=eff_forbidden_ancestors,
             )
             last_report = verdict.report
             last_belief_rev = verdict.belief_revision

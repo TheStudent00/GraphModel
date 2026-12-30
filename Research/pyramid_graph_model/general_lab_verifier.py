@@ -97,6 +97,168 @@ def _spec_attr(spec: Any, key: str, default: Any = None) -> Any:
     return getattr(spec, key, default)
 
 
+def is_exception_node(node: Any) -> bool:
+    """Return True when `node` represents an exception class declaration."""
+    kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
+    name = str(_spec_attr(node, "name", "") or "").strip()
+    return kind == "exception" or name.endswith(("Error", "Exception"))
+
+
+def is_internal_helper_node(node: Any) -> bool:
+    """Return True for OOP methods or level>=2 internal helpers without public entrypoint flags."""
+    kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
+    owner_class = str(_spec_attr(node, "owner_class", "") or "").strip()
+    level = int(_spec_attr(node, "level", 1) or 0)
+    is_public = bool(_spec_attr(node, "is_public_entrypoint", False)) or bool(
+        _spec_attr(node, "is_entrypoint", False)
+    )
+    return kind == "method" or bool(owner_class) or (level >= 2 and not is_public)
+
+
+_KNOWN_SAFE_BASES = frozenset(
+    {
+        "object",
+        "Exception",
+        "BaseException",
+        "ValueError",
+        "TypeError",
+        "KeyError",
+        "RuntimeError",
+        "IndexError",
+        "AttributeError",
+        "LookupError",
+        "ArithmeticError",
+    }
+)
+
+
+def _collect_target_names(target: ast.AST, out: Set[str]) -> None:
+    if isinstance(target, ast.Name):
+        out.add(target.id)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for elt in target.elts:
+            _collect_target_names(elt, out)
+
+
+def _collect_self_attr_targets(target: ast.AST, out: Set[str]) -> None:
+    if (
+        isinstance(target, ast.Attribute)
+        and isinstance(target.value, ast.Name)
+        and target.value.id == "self"
+    ):
+        out.add(target.attr)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for elt in target.elts:
+            _collect_self_attr_targets(elt, out)
+
+
+def run_oop_safety_gate(
+    candidate_code: str,
+    *,
+    forbidden_ancestors: Sequence[str] = (),
+    check_duplicate_top_level: bool = True,
+) -> Tuple[bool, List[str]]:
+    """Zero-LLM AST gate catching duplicate top-level defs, unresolved self.<attr>() calls, and circular calls."""
+    src = str(candidate_code or "")
+    try:
+        tree = ast.parse(src)
+    except SyntaxError as exc:
+        return False, [f"SyntaxError: {exc}"]
+
+    errors: List[str] = []
+
+    if check_duplicate_top_level:
+        seen: Dict[str, int] = {}
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if stmt.name in seen:
+                    errors.append(
+                        f"Duplicate top-level definition `{stmt.name}` (lines {seen[stmt.name]} and {stmt.lineno})"
+                    )
+                else:
+                    seen[stmt.name] = stmt.lineno
+
+    module_classes: Dict[str, ast.ClassDef] = {
+        s.name: s for s in tree.body if isinstance(s, ast.ClassDef)
+    }
+
+    def _lineage(cls_node: ast.ClassDef) -> Tuple[List[ast.ClassDef], bool]:
+        lineage: List[ast.ClassDef] = []
+        visited: Set[str] = set()
+        stack: List[ast.ClassDef] = [cls_node]
+        has_unknown_base = False
+        while stack:
+            cur = stack.pop()
+            if cur.name in visited:
+                continue
+            visited.add(cur.name)
+            lineage.append(cur)
+            for base in cur.bases:
+                if isinstance(base, ast.Name):
+                    if base.id in module_classes:
+                        stack.append(module_classes[base.id])
+                    elif base.id not in _KNOWN_SAFE_BASES:
+                        has_unknown_base = True
+                else:
+                    has_unknown_base = True
+        return lineage, has_unknown_base
+
+    for cls in module_classes.values():
+        lineage, has_unknown_base = _lineage(cls)
+        if has_unknown_base:
+            continue
+        has_dynamic_getattr = any(
+            isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and st.name in ("__getattr__", "__getattribute__")
+            for c in lineage
+            for st in c.body
+        )
+        if has_dynamic_getattr:
+            continue
+
+        valid_attrs: Set[str] = set()
+        for c in lineage:
+            for st in c.body:
+                if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    valid_attrs.add(st.name)
+                    for sub in ast.walk(st):
+                        if isinstance(sub, ast.Assign):
+                            for tgt in sub.targets:
+                                _collect_self_attr_targets(tgt, valid_attrs)
+                        elif isinstance(sub, (ast.AnnAssign, ast.AugAssign)):
+                            _collect_self_attr_targets(sub.target, valid_attrs)
+                elif isinstance(st, ast.Assign):
+                    for tgt in st.targets:
+                        _collect_target_names(tgt, valid_attrs)
+                elif isinstance(st, ast.AnnAssign):
+                    _collect_target_names(st.target, valid_attrs)
+
+        for st in cls.body:
+            if not isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(st):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id == "self"
+                ):
+                    if node.func.attr not in valid_attrs:
+                        errors.append(
+                            f"Unresolved self.{node.func.attr}() call inside class `{cls.name}` (line {node.lineno})"
+                        )
+
+    forb = {str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()}
+    if forb:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in forb:
+                errors.append(
+                    f"Circular call to unbuilt super_node `{node.func.id}()` (line {node.lineno})"
+                )
+
+    return len(errors) == 0, errors
+
+
 def _is_stub_stmt(stmt: ast.stmt) -> bool:
     if isinstance(stmt, ast.Pass):
         return True
@@ -121,7 +283,13 @@ def _is_stub_stmt(stmt: ast.stmt) -> bool:
     return False
 
 
-def _parse_declared_arity(node_name: str, sig_str: str, inputs: Any) -> Tuple[Optional[int], Optional[int], bool]:
+def _parse_declared_arity(
+    node_name: str,
+    sig_str: str,
+    inputs: Any,
+    *,
+    strip_self_cls: bool = False,
+) -> Tuple[Optional[int], Optional[int], bool]:
     d_min: Optional[int] = None
     d_max: Optional[int] = None
     has_varargs = False
@@ -142,20 +310,30 @@ def _parse_declared_arity(node_name: str, sig_str: str, inputs: Any) -> Tuple[Op
                 if fn_def.args.vararg is not None or fn_def.args.kwarg is not None:
                     has_varargs = True
                 else:
-                    pos_count = len(fn_def.args.posonlyargs) + len(fn_def.args.args)
+                    pos_args = list(fn_def.args.posonlyargs) + list(fn_def.args.args)
+                    if strip_self_cls and pos_args and pos_args[0].arg in ("self", "cls"):
+                        pos_args = pos_args[1:]
+                    pos_count = len(pos_args)
                     d_max = pos_count
                     d_min = max(0, pos_count - len(fn_def.args.defaults))
         except SyntaxError:
             pass
     if d_max is None and not has_varargs and isinstance(inputs, (list, tuple)) and len(inputs) > 0:
+        eff_inputs = list(inputs)
+        if strip_self_cls and eff_inputs:
+            first_nm = str(
+                eff_inputs[0].get("name", "") if isinstance(eff_inputs[0], dict) else eff_inputs[0]
+            ).strip()
+            if first_nm in ("self", "cls"):
+                eff_inputs = eff_inputs[1:]
         has_var = any(
             (isinstance(x, dict) and str(x.get("name", "")).startswith("*"))
             or (isinstance(x, str) and x.strip().startswith("*"))
-            for x in inputs
+            for x in eff_inputs
         )
-        if not has_var:
-            d_min = len(inputs)
-            d_max = len(inputs)
+        if not has_var and len(eff_inputs) > 0:
+            d_min = len(eff_inputs)
+            d_max = len(eff_inputs)
     return d_min, d_max, has_varargs
 
 
@@ -184,10 +362,44 @@ def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any])
         if not sym:
             continue
         kind = str(_spec_attr(spec, "kind", "") or "").strip().lower()
+        owner_cls = str(_spec_attr(spec, "owner_class", "") or "").strip()
+        is_method = kind == "method" or bool(owner_cls)
         is_exc = kind == "exception" or sym.endswith(("Error", "Exception"))
-        defn = top_defs.get(sym)
+        defn: Optional[ast.AST] = None
+        if is_method:
+            if owner_cls and isinstance(top_defs.get(owner_cls), ast.ClassDef):
+                cls_def = top_defs[owner_cls]
+                assert isinstance(cls_def, ast.ClassDef)
+                defn = next(
+                    (
+                        s
+                        for s in cls_def.body
+                        if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)) and s.name == sym
+                    ),
+                    None,
+                )
+            if defn is None:
+                defn = top_defs.get(sym)
+            if defn is None and not owner_cls:
+                for cls_stmt in tree.body:
+                    if isinstance(cls_stmt, ast.ClassDef):
+                        defn = next(
+                            (
+                                s
+                                for s in cls_stmt.body
+                                if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)) and s.name == sym
+                            ),
+                            None,
+                        )
+                        if defn is not None:
+                            break
+        else:
+            defn = top_defs.get(sym)
+
         if defn is None:
-            errors.append(f"Missing top-level symbol `{sym}`")
+            errors.append(
+                f"Missing symbol `{owner_cls}.{sym}`" if owner_cls else f"Missing top-level symbol `{sym}`"
+            )
             continue
         if is_exc:
             if not isinstance(defn, ast.ClassDef):
@@ -207,11 +419,16 @@ def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any])
                 continue
             sig_str = _spec_attr(spec, "signature", "") or _spec_attr(spec, "contract_signature", "") or ""
             inputs = _spec_attr(spec, "inputs", None)
-            d_min, d_max, sig_var = _parse_declared_arity(sym, str(sig_str), inputs)
+            d_min, d_max, sig_var = _parse_declared_arity(
+                sym, str(sig_str), inputs, strip_self_cls=is_method
+            )
             if not sig_var and d_max is not None and d_min is not None:
                 c_var = defn.args.vararg is not None or defn.args.kwarg is not None
                 if not c_var:
-                    pos_count = len(defn.args.posonlyargs) + len(defn.args.args)
+                    pos_args = list(defn.args.posonlyargs) + list(defn.args.args)
+                    if is_method and pos_args and pos_args[0].arg in ("self", "cls"):
+                        pos_args = pos_args[1:]
+                    pos_count = len(pos_args)
                     c_max = pos_count
                     c_min = max(0, pos_count - len(defn.args.defaults))
                     if not (c_min <= d_min and d_max <= c_max):
@@ -565,19 +782,26 @@ class GeneralLabVerifier:
         target_node: Any,
         co_node_specs: Sequence[Any],
         worked_examples: Optional[Sequence[Dict[str, Any]]],
+        *,
+        forbidden_ancestors: Sequence[str] = (),
+        allow_helper_llm_synthesis: bool = False,
     ) -> str:
         spec_hash = hashlib.sha256(str(task_spec or "").encode("utf-8")).hexdigest()[:16]
         t_name = str(_spec_attr(target_node, "name", "") or "")
         t_sig = str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or "")
         co_names = tuple(str(_spec_attr(c, "name", "") or "") for c in co_node_specs if str(_spec_attr(c, "name", "") or ""))
+        forb_names = tuple(sorted({str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()}))
         wx_hash = hashlib.sha256(json.dumps(list(worked_examples or ()), sort_keys=True, default=repr).encode("utf-8")).hexdigest()[:12]
-        return f"{spec_hash}::{t_name}::{t_sig}::{','.join(co_names)}::{wx_hash}"
+        scope_tag = "h1" if (is_internal_helper_node(target_node) and allow_helper_llm_synthesis) else "h0"
+        return f"{spec_hash}::{t_name}::{t_sig}::{','.join(co_names)}::{','.join(forb_names)}::{scope_tag}::{wx_hash}"
 
     def _build_synthesis_prompt(
         self,
         task_spec: str,
         target_node: Any,
         co_node_specs: Sequence[Any],
+        *,
+        forbidden_ancestors: Sequence[str] = (),
     ) -> Tuple[str, str]:
         system = (
             "You are the M4 Laboratory behavioral test synthesizer. "
@@ -607,12 +831,28 @@ class GeneralLabVerifier:
             for c in co_node_specs
             if str(_spec_attr(c, "name", "") or "")
         ]
-        prompt = (
-            f"TASK SPECIFICATION:\n{str(task_spec or '').strip()}\n\n"
-            f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
-            f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
-            "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+        forb_list = [str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()]
+        forb_block = (
+            f"FORBIDDEN_UNBUILT_SYMBOLS (do NOT reference or call these in tests): {json.dumps(forb_list)}\n\n"
+            if forb_list
+            else ""
         )
+        if is_internal_helper_node(target_node):
+            prompt = (
+                f"HELPER NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
+                f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
+                f"{forb_block}"
+                "Test ONLY the target helper node and listed co-nodes; do NOT reference unbuilt higher-level symbols.\n"
+                "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+            )
+        else:
+            prompt = (
+                f"TASK SPECIFICATION:\n{str(task_spec or '').strip()}\n\n"
+                f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
+                f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
+                f"{forb_block}"
+                "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+            )
         return system, prompt
 
     def _resolve_latent_ids(self, backend: Any, grounding_latent_ids: Sequence[str], seed_text: str) -> List[str]:
@@ -643,16 +883,35 @@ class GeneralLabVerifier:
         worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
         grounding_latent_ids: Sequence[str] = (),
         force_regenerate: bool = False,
+        forbidden_ancestors: Sequence[str] = (),
+        allow_helper_llm_synthesis: bool = False,
     ) -> str:
         """Synthesize behavioral `IO_CASES` + `test_*` code via backend or `worked_examples`."""
-        cache_key = self._build_cache_key(task_spec, target_node, co_node_specs, worked_examples)
+        cache_key = self._build_cache_key(
+            task_spec,
+            target_node,
+            co_node_specs,
+            worked_examples,
+            forbidden_ancestors=forbidden_ancestors,
+            allow_helper_llm_synthesis=allow_helper_llm_synthesis,
+        )
         if not force_regenerate and cache_key in self._test_cache:
             return self._test_cache[cache_key]
 
         target_name = str(_spec_attr(target_node, "name", "") or "").strip()
+        if is_exception_node(target_node):
+            return ""
+        if is_internal_helper_node(target_node) and not worked_examples and not allow_helper_llm_synthesis:
+            return ""
+
         synthesized = ""
         if backend is not None and callable(getattr(backend, "generate", None)):
-            system, prompt = self._build_synthesis_prompt(task_spec, target_node, co_node_specs)
+            system, prompt = self._build_synthesis_prompt(
+                task_spec,
+                target_node,
+                co_node_specs,
+                forbidden_ancestors=forbidden_ancestors,
+            )
             lids = self._resolve_latent_ids(backend, grounding_latent_ids, f"{target_name}: {task_spec}")
             for attempt in range(self.max_synthesis_retries + 1):
                 cur_prompt = prompt if attempt == 0 else (
@@ -824,6 +1083,76 @@ class GeneralLabVerifier:
             report="\n".join(rep_lines),
         )
 
+    def _verify_exception_fast(
+        self,
+        node_name: str,
+        candidate_code: str,
+    ) -> BehavioralVerificationResult:
+        """Deterministic zero-LLM fast check verifying exception inheritance and instantiation."""
+        src = str(candidate_code or "")
+        try:
+            ast.parse(src)
+            ns: Dict[str, Any] = {}
+            exec(compile(src, "<exception_fast_gate>", "exec"), ns)
+        except Exception as exc:
+            msg = f"{type(exc).__name__}: {exc}"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="exception_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: Exception fast gate failed for `{node_name}`: {msg}",
+            )
+        if node_name not in ns:
+            msg = f"Missing exception symbol `{node_name}`"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="exception_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: {msg}",
+            )
+        obj = ns[node_name]
+        if not (isinstance(obj, type) and issubclass(obj, BaseException)):
+            msg = f"`{node_name}` must subclass Exception/BaseException"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="exception_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: {msg}",
+            )
+        try:
+            inst = obj("probe")
+            if not isinstance(inst, BaseException):
+                raise TypeError(f"{node_name}('probe') did not yield a BaseException instance")
+        except Exception as exc:
+            msg = f"Failed to instantiate {node_name}('probe'): {type(exc).__name__}: {exc}"
+            return BehavioralVerificationResult(
+                passed=False,
+                stage_reached="exception_fast_gate",
+                passed_tests=0,
+                total_tests=1,
+                structural_ok=False,
+                structural_errors=[msg],
+                report=f"0/1 PASS: {msg}",
+            )
+        base_nm = obj.__bases__[0].__name__ if obj.__bases__ else "BaseException"
+        return BehavioralVerificationResult(
+            passed=True,
+            stage_reached="exception_fast_gate",
+            passed_tests=1,
+            total_tests=1,
+            structural_ok=True,
+            report=f"EXCEPTION_FAST_PASS (1/1): `{node_name}` subclasses {base_nm} and instantiates cleanly (0 LLM calls)",
+        )
+
     def verify_node(
         self,
         node: Any,
@@ -837,19 +1166,44 @@ class GeneralLabVerifier:
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         test_code_override: Optional[str] = None,
         force_regenerate: bool = False,
+        forbidden_ancestors: Sequence[str] = (),
+        allow_helper_llm_synthesis: bool = False,
     ) -> BehavioralVerificationResult:
-        """Run Stage 1 structural gate + optional Stage 2/3 behavioral verification for a single node."""
+        """Run Stage 1 structural+OOP gate + optional Stage 2/3 behavioral verification for a single node."""
         node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
         struct_ok, struct_errs = run_structural_contract_gate(candidate_code, [node])
-        if not struct_ok:
+        oop_ok, oop_errs = run_oop_safety_gate(
+            candidate_code, forbidden_ancestors=forbidden_ancestors
+        )
+        if not struct_ok or not oop_ok:
+            combined_errs = list(struct_errs) + list(oop_errs)
+            stage = "structural_gate" if not struct_ok else "oop_safety_gate"
             return BehavioralVerificationResult(
                 passed=False,
-                stage_reached="structural_gate",
+                stage_reached=stage,
                 passed_tests=0,
-                total_tests=1,
+                total_tests=max(1, len(combined_errs)),
                 structural_ok=False,
-                structural_errors=struct_errs,
-                report=f"0/1 PASS: Structural contract gate failed for {node_name}: {'; '.join(struct_errs)}",
+                structural_errors=combined_errs,
+                report=f"0/{max(1, len(combined_errs))} PASS: Stage 1 gate ({stage}) failed for {node_name}: {'; '.join(combined_errs)}",
+            )
+
+        if is_exception_node(node) and test_code_override is None:
+            return self._verify_exception_fast(node_name, candidate_code)
+
+        if (
+            is_internal_helper_node(node)
+            and test_code_override is None
+            and not worked_examples
+            and not allow_helper_llm_synthesis
+        ):
+            return BehavioralVerificationResult(
+                passed=True,
+                stage_reached="helper_structural_oop_gate",
+                passed_tests=1,
+                total_tests=1,
+                structural_ok=True,
+                report=f"STRUCTURAL_OOP_PASS (1/1): internal helper `{node_name}` passed AST, OOP, arity, and anti-circularity gates (0 LLM calls)",
             )
 
         test_code = (
@@ -863,6 +1217,8 @@ class GeneralLabVerifier:
                 worked_examples=worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
                 force_regenerate=force_regenerate,
+                forbidden_ancestors=forbidden_ancestors,
+                allow_helper_llm_synthesis=allow_helper_llm_synthesis,
             )
         )
         if not str(test_code or "").strip():
@@ -902,15 +1258,18 @@ class GeneralLabVerifier:
         ]
         target_nodes = non_root or [n for n in nodes if str(_spec_attr(n, "kind", "") or "").lower() != "package"] or list(nodes)
         struct_ok, struct_errs = run_structural_contract_gate(assembled_code, target_nodes)
-        if not struct_ok:
+        oop_ok, oop_errs = run_oop_safety_gate(assembled_code, check_duplicate_top_level=True)
+        if not struct_ok or not oop_ok:
+            all_errs = list(struct_errs) + list(oop_errs)
+            stage = "structural_gate" if not struct_ok else "oop_safety_gate"
             return BehavioralVerificationResult(
                 passed=False,
-                stage_reached="structural_gate",
+                stage_reached=stage,
                 passed_tests=0,
-                total_tests=max(1, len(struct_errs)),
+                total_tests=max(1, len(all_errs)),
                 structural_ok=False,
-                structural_errors=struct_errs,
-                report=f"0/{max(1, len(struct_errs))} PASS: Module structural gate failed: {'; '.join(struct_errs)}",
+                structural_errors=all_errs,
+                report=f"0/{max(1, len(all_errs))} PASS: Module structural/OOP gate failed: {'; '.join(all_errs)}",
             )
 
         target_syms = [str(_spec_attr(n, "name", "") or "").strip() for n in target_nodes if str(_spec_attr(n, "name", "") or "").strip()]
@@ -928,6 +1287,7 @@ class GeneralLabVerifier:
                 co_node_specs=target_nodes,
                 worked_examples=worked_examples,
                 grounding_latent_ids=grounding_latent_ids,
+                allow_helper_llm_synthesis=True,
             )
         if not str(test_code or "").strip():
             return BehavioralVerificationResult(
@@ -956,15 +1316,21 @@ class GeneralLabVerifier:
         grounding_latent_ids: Sequence[str] = (),
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         test_code_override: Optional[str] = None,
+        forbidden_ancestors: Sequence[str] = (),
+        allow_helper_llm_synthesis: bool = False,
     ) -> Callable[[str, Optional[str]], Tuple[bool, str]]:
         """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
 
         def _check(eval_code: str, isolated_code: Optional[str] = None) -> Tuple[bool, str]:
             if isolated_code is not None and str(isolated_code).strip():
                 iso_ok, iso_errs = run_structural_contract_gate(isolated_code, [node])
-                if not iso_ok:
+                iso_oop_ok, iso_oop_errs = run_oop_safety_gate(
+                    isolated_code, forbidden_ancestors=forbidden_ancestors
+                )
+                if not iso_ok or not iso_oop_ok:
                     node_name = str(_spec_attr(node, "name", "") or "node")
-                    return False, f"0/1 PASS: Structural contract gate failed for {node_name}: {'; '.join(iso_errs)}"
+                    all_iso_errs = list(iso_errs) + list(iso_oop_errs)
+                    return False, f"0/1 PASS: Structural/OOP gate failed for {node_name}: {'; '.join(all_iso_errs)}"
             res = self.verify_node(
                 node,
                 eval_code,
@@ -975,6 +1341,8 @@ class GeneralLabVerifier:
                 grounding_latent_ids=grounding_latent_ids,
                 run_probe_fn=run_probe_fn,
                 test_code_override=test_code_override,
+                forbidden_ancestors=forbidden_ancestors,
+                allow_helper_llm_synthesis=allow_helper_llm_synthesis,
             )
             return res.passed, res.report
 
