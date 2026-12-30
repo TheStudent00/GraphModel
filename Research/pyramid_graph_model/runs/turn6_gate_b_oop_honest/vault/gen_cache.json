@@ -556,5 +556,288 @@
       ]
     ],
     "elapsed_ms": 16296.07
+  },
+  "e41cc65afd00271a73ea942013e47ee6224e3ebafeb94f3bb3cf2b58bb562c77": {
+    "text": "```python\nfrom __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',<>!=':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char == \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.' or query[j] == '_'):\n                j += 1\n            token = query[i:j]\n            if token.lower() in ('true', 'false'):\n                tokens.append(('BOOL', token.lower() == 'true'))\n            elif token.lower() in ('null', 'none'):\n                tokens.append(('NULL', None))\n            elif token.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((token.upper(), token.upper()))\n            else:\n                tokens.append(('IDENT', token))\n            i = j\n            continue\n        raise QuerySyntaxError('bad_char')\n    return tokens\n```",
+    "latent_ids_used": [
+      "latent://L_03133",
+      "latent://L_02994",
+      "latent://L_02766",
+      "latent://L_02843",
+      "latent://L_02844",
+      "latent://L_03097",
+      "latent://L_03098",
+      "latent://L_03099",
+      "latent://L_03100",
+      "latent://L_03101",
+      "latent://L_03102",
+      "latent://L_03103",
+      "latent://L_03104",
+      "latent://L_03106"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03133": 1.5,
+      "latent://L_02994": 1.2,
+      "latent://L_02766": 1.0,
+      "latent://L_02843": 1.0,
+      "latent://L_02844": 1.0,
+      "latent://L_03097": 1.631259,
+      "latent://L_03098": 1.588711,
+      "latent://L_03099": 1.580437,
+      "latent://L_03100": 1.112462,
+      "latent://L_03101": 1.115185,
+      "latent://L_03102": 3.127386,
+      "latent://L_03103": 3.101872,
+      "latent://L_03104": 3.050137,
+      "latent://L_03106": 1.017474
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        470,
+        1.140198
+      ],
+      [
+        470,
+        590,
+        0.489352
+      ],
+      [
+        590,
+        710,
+        0.462923
+      ],
+      [
+        710,
+        830,
+        0.457701
+      ],
+      [
+        830,
+        950,
+        0.106576
+      ],
+      [
+        950,
+        1070,
+        0.10902
+      ],
+      [
+        1070,
+        1595,
+        1.140198
+      ],
+      [
+        1595,
+        1715,
+        1.140198
+      ],
+      [
+        1715,
+        1835,
+        1.132006
+      ],
+      [
+        1835,
+        1955,
+        1.115187
+      ],
+      [
+        1955,
+        2075,
+        0.017323
+      ],
+      [
+        2075,
+        2436,
+        0.405465
+      ],
+      [
+        2436,
+        2550,
+        0.405465
+      ],
+      [
+        2550,
+        2776,
+        0.182322
+      ],
+      [
+        2776,
+        3005,
+        0.182322
+      ],
+      [
+        3005,
+        3278,
+        0.182322
+      ],
+      [
+        3278,
+        3541,
+        0.182322
+      ],
+      [
+        3541,
+        3637,
+        0.0
+      ],
+      [
+        3637,
+        3730,
+        0.182322
+      ],
+      [
+        3730,
+        3837,
+        0.0
+      ],
+      [
+        3837,
+        3940,
+        0.0
+      ],
+      [
+        3940,
+        4049,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nfrom typing import List, Tuple, Any\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef tokenize_query(query: str) -> List[Tuple[str, object]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    tokens = []\n    i = 0\n    n = len(query)\n    while i < n:\n        char = query[i]\n        if char.isspace():\n            i += 1\n            continue\n        if char in '()[]':\n            tokens.append((char, char))\n            i += 1\n            continue\n        if char in ',<>!=':\n            tokens.append(('OP', char))\n            i += 1\n            continue\n        if char == '=':\n            if i + 1 < n and query[i + 1] == '=':\n                tokens.append(('OP', '=='))\n                i += 2\n            else:\n                raise QuerySyntaxError('bad_char')\n            continue\n        if char == '\"':\n            j = i + 1\n            while j < n and query[j] != '\"':\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char == \"'\":\n            j = i + 1\n            while j < n and query[j] != \"'\":\n                j += 1\n            if j == n:\n                raise QuerySyntaxError('unclosed_string')\n            tokens.append(('STRING', query[i + 1:j]))\n            i = j + 1\n            continue\n        if char.isdigit() or (char == '-' and i + 1 < n and query[i + 1].isdigit()):\n            j = i + 1\n            while j < n and (query[j].isdigit() or query[j] == '-'):\n                j += 1\n            tokens.append(('NUMBER', int(query[i:j])))\n            i = j\n            continue\n        if char.isalpha() or char == '_':\n            j = i + 1\n            while j < n and (query[j].isalnum() or query[j] == '.' or query[j] == '_'):\n                j += 1\n            token = query[i:j]\n            if token.lower() in ('true', 'false'):\n                tokens.append(('BOOL', token.lower() == 'true'))\n            elif token.lower() in ('null', 'none'):\n                tokens.append(('NULL', None))\n            elif token.upper() in ('AND', 'OR', 'NOT', 'IN'):\n                tokens.append((token.upper(), token.upper()))\n            else:\n                tokens.append(('IDENT', token))\n            i = j\n            continue\n        raise QuerySyntaxError('bad_char')\n    return tokens",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 46793.04
+  },
+  "b9da5f91dec98df8621922291d50ba6f66f2204a90863be40709ef7062a277c6": {
+    "text": "```yaml\nroot_cause: \"The `tokenize_query` function is not correctly tokenizing queries with dot-separated identifiers or the `IN` operator.\"\nco_node_contract_alignment: \n  - tokenize_query: \n    - Expected: `('IDENT', 'user')` for `user.age`\n    - Observed: `('IDENT', 'user.age')`\n    - Expected: `('OP', 'IN')` for `IN`\n    - Observed: `('IN', 'IN')`\nimplicated_nodes: \n  - tokenize_query\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_03136",
+      "latent://L_02994",
+      "latent://L_02999",
+      "latent://L_02988"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03136": 1.0,
+      "latent://L_02994": 1.414103,
+      "latent://L_02999": 1.414103,
+      "latent://L_02988": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3075,
+        0.642355
+      ],
+      [
+        3075,
+        3323,
+        0.642355
+      ],
+      [
+        3323,
+        3575,
+        0.642355
+      ],
+      [
+        3575,
+        3652,
+        0.642355
+      ],
+      [
+        3652,
+        3745,
+        0.346495
+      ],
+      [
+        3745,
+        3837,
+        0.346495
+      ],
+      [
+        3837,
+        3910,
+        0.0
+      ],
+      [
+        3910,
+        3987,
+        0.0
+      ],
+      [
+        3987,
+        4067,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 10591.12
   }
 }
