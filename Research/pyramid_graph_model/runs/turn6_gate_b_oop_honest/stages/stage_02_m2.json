@@ -1,0 +1,236 @@
+{
+  "active_liaisons": [
+    "coder_liaison",
+    "lab_liaison"
+  ],
+  "dormant_liaisons": [
+    "output_liaison"
+  ],
+  "dispatched": {
+    "coder_liaison": {
+      "liaison": "coder_liaison",
+      "woken": true,
+      "local_depth_used": 0,
+      "apex_latent_id": "latent://L_02983",
+      "leaf_latent_ids": [
+        "latent://L_02983"
+      ]
+    },
+    "lab_liaison": {
+      "liaison": "lab_liaison",
+      "woken": true,
+      "local_depth_used": 0,
+      "apex_latent_id": "latent://L_02984",
+      "leaf_latent_ids": [
+        "latent://L_02984"
+      ]
+    }
+  },
+  "chronology_gate_g": 0.0,
+  "triage": {
+    "title": "Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...",
+    "concept_count": 11,
+    "section_count": 38,
+    "mean_composite_u": 1.0,
+    "clarify_needed": false,
+    "rcg_handles": [
+      "@rcg/input_analysis/apex",
+      "@rcg/input_analysis/overview",
+      "@rcg/input_analysis/concept/querysyntaxerror",
+      "@rcg/input_analysis/concept/queryevalerror",
+      "@rcg/input_analysis/concept/tokenize_query",
+      "@rcg/input_analysis/concept/evaluate_query",
+      "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+      "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+      "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+      "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+      "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+      "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+      "@rcg/input_analysis/concept/primary"
+    ]
+  },
+  "work_orders": {
+    "coder_liaison": {
+      "target": "code_builder",
+      "title": "Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...",
+      "objective": "Implement verified solution matching RCG concept contracts.",
+      "requirements": [
+        "DEFINE QueryEvalError: Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.",
+        "If `not isinstance(query, str)` or `not query.strip()`, raise `QuerySyntaxError(\"empty_query\")`.",
+        "Produce a list of `(token_type, token_value)` tuples skipping whitespace:",
+        "Parentheses & punctuation: `(\"LPAREN\", \"(\")`, `(\"RPAREN\", \")\")`, `(\"LBRACKET\", \"[\")`, `(\"RBRACKET\", \"]\")`, `(\"COMMA\", \",\")`.",
+        "Comparison operators: `(\"OP\", \"==\")`, `(\"OP\", \"!=\")`, `(\"OP\", \"<=\")`, `(\"OP\", \">=\")`, `(\"OP\", \"<\")`, `(\"OP\", \">\")`.",
+        "Quoted string literals (double `\"...\"` or single `'...'`, no escape sequences required; unclosed quote raises `QuerySyntaxError(\"unclosed_string\")`): `(\"STRING\", <unquoted_str>)`.",
+        "Signed or unsigned integer literals (`-?[0-9]+`, e.g. `42`, `-10`, `0`): `(\"NUMBER\", int(text))`.",
+        "Bare words matching `[A-Za-z_][A-Za-z0-9_.]*` (allowing dotted field paths like `user.tier`):"
+      ],
+      "entrypoints": [
+        "QuerySyntaxError",
+        "QueryEvalError",
+        "tokenize_query",
+        "evaluate_query"
+      ],
+      "rcg_handles": [
+        "@rcg/input_analysis/apex",
+        "@rcg/input_analysis/overview",
+        "@rcg/input_analysis/concept/querysyntaxerror",
+        "@rcg/input_analysis/concept/queryevalerror",
+        "@rcg/input_analysis/concept/tokenize_query",
+        "@rcg/input_analysis/concept/evaluate_query",
+        "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+        "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+        "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+        "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+        "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+        "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+        "@rcg/input_analysis/concept/primary"
+      ]
+    },
+    "lab_liaison": {
+      "target": "laboratory",
+      "title": "Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...",
+      "objective": "Verify builder output with Rung-0 checks and falsification tests.",
+      "mean_certainty_u": 1.0,
+      "rcg_handles": [
+        "@rcg/input_analysis/apex",
+        "@rcg/input_analysis/overview",
+        "@rcg/input_analysis/concept/querysyntaxerror",
+        "@rcg/input_analysis/concept/queryevalerror",
+        "@rcg/input_analysis/concept/tokenize_query",
+        "@rcg/input_analysis/concept/evaluate_query",
+        "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+        "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+        "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+        "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+        "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+        "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+        "@rcg/input_analysis/concept/primary"
+      ]
+    }
+  },
+  "messages": [
+    {
+      "msg_id": "msg_0002_operations_coordinating_to_code_builder",
+      "sender": "operations_coordinating",
+      "receiver": "code_builder",
+      "kind": "work_order",
+      "rcg_links": [
+        "@rcg/input_analysis/apex",
+        "@rcg/input_analysis/overview",
+        "@rcg/input_analysis/concept/querysyntaxerror",
+        "@rcg/input_analysis/concept/queryevalerror",
+        "@rcg/input_analysis/concept/tokenize_query",
+        "@rcg/input_analysis/concept/evaluate_query",
+        "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+        "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+        "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+        "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+        "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+        "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+        "@rcg/input_analysis/concept/primary"
+      ],
+      "payload": {
+        "target": "code_builder",
+        "title": "Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...",
+        "objective": "Implement verified solution matching RCG concept contracts.",
+        "requirements": [
+          "DEFINE QueryEvalError: Exception subclass of ValueError raised for missing required fields or incompatible comparison operand types.",
+          "If `not isinstance(query, str)` or `not query.strip()`, raise `QuerySyntaxError(\"empty_query\")`.",
+          "Produce a list of `(token_type, token_value)` tuples skipping whitespace:",
+          "Parentheses & punctuation: `(\"LPAREN\", \"(\")`, `(\"RPAREN\", \")\")`, `(\"LBRACKET\", \"[\")`, `(\"RBRACKET\", \"]\")`, `(\"COMMA\", \",\")`.",
+          "Comparison operators: `(\"OP\", \"==\")`, `(\"OP\", \"!=\")`, `(\"OP\", \"<=\")`, `(\"OP\", \">=\")`, `(\"OP\", \"<\")`, `(\"OP\", \">\")`.",
+          "Quoted string literals (double `\"...\"` or single `'...'`, no escape sequences required; unclosed quote raises `QuerySyntaxError(\"unclosed_string\")`): `(\"STRING\", <unquoted_str>)`.",
+          "Signed or unsigned integer literals (`-?[0-9]+`, e.g. `42`, `-10`, `0`): `(\"NUMBER\", int(text))`.",
+          "Bare words matching `[A-Za-z_][A-Za-z0-9_.]*` (allowing dotted field paths like `user.tier`):"
+        ],
+        "entrypoints": [
+          "QuerySyntaxError",
+          "QueryEvalError",
+          "tokenize_query",
+          "evaluate_query"
+        ],
+        "rcg_handles": [
+          "@rcg/input_analysis/apex",
+          "@rcg/input_analysis/overview",
+          "@rcg/input_analysis/concept/querysyntaxerror",
+          "@rcg/input_analysis/concept/queryevalerror",
+          "@rcg/input_analysis/concept/tokenize_query",
+          "@rcg/input_analysis/concept/evaluate_query",
+          "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+          "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+          "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+          "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+          "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+          "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+          "@rcg/input_analysis/concept/primary"
+        ]
+      },
+      "tick": 2,
+      "urgency_llm": 0.9,
+      "owner_score": 0.7,
+      "urgency_fused": 0.85,
+      "threshold_tau": 0.45,
+      "routed_via": "m2_liaison:coder_liaison",
+      "eta_stripped": true,
+      "plain_summary": "Builder work order for 'Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...' covering 11 concepts.",
+      "liaison": "coder_liaison",
+      "eta_items_removed": 0,
+      "timestamp": 1798624683.8275058
+    },
+    {
+      "msg_id": "msg_0003_operations_coordinating_to_laboratory",
+      "sender": "operations_coordinating",
+      "receiver": "laboratory",
+      "kind": "work_order",
+      "rcg_links": [
+        "@rcg/input_analysis/apex",
+        "@rcg/input_analysis/overview",
+        "@rcg/input_analysis/concept/querysyntaxerror",
+        "@rcg/input_analysis/concept/queryevalerror",
+        "@rcg/input_analysis/concept/tokenize_query",
+        "@rcg/input_analysis/concept/evaluate_query",
+        "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+        "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+        "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+        "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+        "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+        "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+        "@rcg/input_analysis/concept/primary"
+      ],
+      "payload": {
+        "target": "laboratory",
+        "title": "Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...",
+        "objective": "Verify builder output with Rung-0 checks and falsification tests.",
+        "mean_certainty_u": 1.0,
+        "rcg_handles": [
+          "@rcg/input_analysis/apex",
+          "@rcg/input_analysis/overview",
+          "@rcg/input_analysis/concept/querysyntaxerror",
+          "@rcg/input_analysis/concept/queryevalerror",
+          "@rcg/input_analysis/concept/tokenize_query",
+          "@rcg/input_analysis/concept/evaluate_query",
+          "@rcg/input_analysis/concept/lexical_grammar_tokenize_query_query_str_list_tu",
+          "@rcg/input_analysis/concept/field_lookup_value_resolution_record_dict_strict",
+          "@rcg/input_analysis/concept/expression_grammar_precedence_short_circuit_sema",
+          "@rcg/input_analysis/concept/or_expr_and_expr_or_and_expr_short_circuit_left_",
+          "@rcg/input_analysis/concept/and_and_expr_not_expr_and_not_expr_short_circuit",
+          "@rcg/input_analysis/concept/not_not_expr_not_not_expr_primary_negates_boolea",
+          "@rcg/input_analysis/concept/primary"
+        ]
+      },
+      "tick": 3,
+      "urgency_llm": 0.9,
+      "owner_score": 0.7,
+      "urgency_fused": 0.85,
+      "threshold_tau": 0.45,
+      "routed_via": "m2_liaison:lab_liaison",
+      "eta_stripped": false,
+      "plain_summary": "Testing Lab work order for 'Implement pure-stdlib Python defining QuerySyntaxError, QueryEvalError...' (mean certainty 1.00).",
+      "liaison": "lab_liaison",
+      "eta_items_removed": 0,
+      "timestamp": 1798624684.0220892
+    }
+  ],
+  "overrun": false,
+  "clarify_needed": false
+}
