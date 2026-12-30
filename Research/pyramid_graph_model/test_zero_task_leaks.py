@@ -26,6 +26,7 @@ REQUIRED_ENGINE_FILES: Tuple[str, ...] = (
     "lossless_trinity_pyramid.py",
     "m3a_two_pass_ontology_pyramid.py",
     "m3b_todo_depth_pyramid.py",
+    "m3c_test_author_pyramid.py",
     "m5_delivery_report.py",
     "mind_logistics.py",
     "per_node_lab_verifier.py",
@@ -88,6 +89,9 @@ _BANNED_PATTERNS: Tuple[str, ...] = (
     "def _ref_",
     'endswith("EvalError")',
     "endswith('EvalError')",
+    "recursive-descent tiers",
+    "class Token",
+    "replace tuple with Token",
 )
 
 
