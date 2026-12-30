@@ -2,7 +2,8 @@
 
 Verifies every tree level bottom-up (`in_file: true` leaves through intermediate
 `super_node` composers up to root) strictly on `20-40`-line isolated nodes:
-  - Enforces `MAX_ISOLATED_NODE_LINES = 80` (zero monolithic multi-hundred-line dumps)
+  - Enforces imported `MAX_ISOLATED_NODE_LINES` (zero monolithic multi-hundred-line dumps)
+  - Strict M4 boundary: zero mutations of M3A/M3B internals; cross-AOR updates emitted as `PROPOSE_GLOBAL` proposals for `MindsEye`
   - Runs `M4LabToolset` (`evaluate_and_enrich` + `StratifiedMaxSAT` belief revision over
     stepping-sine certainty atoms + `CallableProfile` / `NegativeConstraint` persistence)
   - Round 1 failure: `M3ATwoPassOntologyPyramid.diagnose_node_failure_pyramid` +
@@ -22,9 +23,9 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 try:
     import z3  # type: ignore[import-not-found]
@@ -97,6 +98,137 @@ class NodeVerificationOutcome:
     belief_revision: Dict[str, Any] = field(default_factory=dict)
     report: str = ""
     certainty_u: float = 0.65
+    propose_global_updates: List[Dict[str, Any]] = field(default_factory=list)
+    outbound_messages: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class ProposeGlobalUpdate:
+    """Pure M4 proposal packet emitted for MindsEye adjudication (`rcg_global`)."""
+
+    source_module: str = "laboratory"
+    target_aor: str = "rcg_global"
+    node_id: str = ""
+    symbol_name: str = ""
+    verified: bool = False
+    certainty_u: float = 0.5
+    callable_profiles: List[Dict[str, Any]] = field(default_factory=list)
+    negative_constraints: List[Dict[str, Any]] = field(default_factory=list)
+    diagnoses: List[Dict[str, Any]] = field(default_factory=list)
+    failure_witnesses: List[str] = field(default_factory=list)
+    verdict_note: str = ""
+    solver_proven: bool = False
+    winning_solver: str = ""
+    pool_passed: int = 0
+    pool_total: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize proposal payload into a JSON-friendly dictionary."""
+        return asdict(self)
+
+
+@dataclass
+class LabVerdict:
+    """Pure M4 verification verdict with zero mutations to M3A/M3B or RCG globals."""
+
+    node_id: str
+    symbol_name: str
+    passed: bool
+    report: str
+    counterexample_trace: str = ""
+    concrete_evidence: str = ""
+    certainty_u: float = 0.5
+    callable_profiles: List[Dict[str, Any]] = field(default_factory=list)
+    negative_constraints: List[Dict[str, Any]] = field(default_factory=list)
+    belief_revision: Dict[str, Any] = field(default_factory=dict)
+    mechanical_solution_code: str = ""
+    mechanical_solver_name: str = ""
+    propose_global_updates: List[Dict[str, Any]] = field(default_factory=list)
+    outbound_message: Optional[Dict[str, Any]] = None
+
+
+def select_repair_target_respecting_shield(
+    ordered_ids: Sequence[str],
+    nodes_by_id: Dict[str, Any],
+    node_outcomes: Dict[str, NodeVerificationOutcome],
+    implicated_symbols: Sequence[str],
+    failure_report: str,
+    repaired_nids_seen: Sequence[str] = (),
+    clean_composer_ids: Sequence[str] = (),
+) -> Optional[str]:
+    """Select the next repair target while strictly shielding already-passing nodes."""
+    rep_text = str(failure_report or "")
+    implicated_set = {str(s) for s in (implicated_symbols or ()) if str(s)}
+    seen_set = {str(nid) for nid in (repaired_nids_seen or ())}
+    clean_set = {str(nid) for nid in (clean_composer_ids or ())}
+
+    def _node_sym(nid: str) -> str:
+        node = nodes_by_id.get(nid)
+        if node is not None:
+            return str(getattr(node, "name", "") or "")
+        out = node_outcomes.get(nid)
+        return str(getattr(out, "symbol_name", "") or "")
+
+    def _is_verified_shielded(nid: str, sym: str) -> bool:
+        prior = node_outcomes.get(nid)
+        if prior is not None and prior.passed is True:
+            if float(getattr(prior, "certainty_u", 0.0)) >= 0.99:
+                return True
+            if f"in {sym}" not in rep_text and f"{sym}(" not in rep_text:
+                return True
+        return False
+
+    def _is_non_exc(nid: str) -> bool:
+        node = nodes_by_id.get(nid)
+        if node is None:
+            return True
+        kind = str(getattr(node, "kind", "") or "")
+        name = str(getattr(node, "name", "") or "")
+        return kind != "exception" and not name.endswith(("Error", "Exception"))
+
+    # Step 1: First untried, non-shielded, non-clean-composer node matching implicated_symbols.
+    for nid in ordered_ids:
+        sym = _node_sym(nid)
+        if nid in seen_set or nid in clean_set:
+            continue
+        if _is_verified_shielded(nid, sym):
+            continue
+        if sym in implicated_set or nid in implicated_set:
+            return nid
+
+    # Step 2: First untried, non-shielded, non-exception, non-clean-composer failing/untested node.
+    for nid in ordered_ids:
+        sym = _node_sym(nid)
+        if nid in seen_set or nid in clean_set or not _is_non_exc(nid):
+            continue
+        if _is_verified_shielded(nid, sym):
+            continue
+        out = node_outcomes.get(nid)
+        if out is None or out.passed is False:
+            return nid
+
+    # Step 3: First non-shielded implicated node (even if previously tried, preferring non-clean-composer).
+    for prefer_non_clean in (True, False):
+        for nid in ordered_ids:
+            if prefer_non_clean and nid in clean_set:
+                continue
+            sym = _node_sym(nid)
+            if _is_verified_shielded(nid, sym):
+                continue
+            if sym in implicated_set or nid in implicated_set:
+                return nid
+
+    # Step 4: First non-shielded failing node (passed is False) in reverse order.
+    for nid in reversed(list(ordered_ids)):
+        sym = _node_sym(nid)
+        if _is_verified_shielded(nid, sym):
+            continue
+        out = node_outcomes.get(nid)
+        if out is not None and out.passed is False:
+            return nid
+
+    # Step 5: Every candidate is verified-shielded; never overwrite a passing node.
+    return None
 
 
 def _code_sha(code: str) -> str:
