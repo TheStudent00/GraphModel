@@ -118,5 +118,123 @@
       ]
     ],
     "elapsed_ms": 37514.1
+  },
+  "a51c61e4f83a9d1e1173fe1401c200599579b5d2b178b42e47d70c195a31da78": {
+    "text": "```yaml\nsuper_node: evaluate_query\nnode_name: evaluate_query\nnode_kind: function\nnode_addr: 0_1\nlevel: 1\nis_subpyramid: true\ndependencies: []\nco_node_contracts: {}\n\nsub_nodes:\n  - name: parse_query\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: Tokenizes the query string and checks for syntax errors.\n    signature: \"def parse_query(query: str) -> list[tuple[str, object]]\"\n    inputs:\n      - name: query\n        type: str\n        description: The query string to be parsed.\n    outputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: A list of tokenized tuples representing the query.\n    dependencies:\n      - tokenize_query\n    co_node_contracts: {}\n\n  - name: validate_tokens\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 20\n    summary: Validates the tokenized query for syntax errors.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples to be validated.\n    outputs: []\n    dependencies:\n      - QuerySyntaxError\n    co_node_contracts: {}\n\n  - name: resolve_operands\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 25\n    summary: Resolves operands in the tokenized query against the record.\n    signature: \"def resolve_operands(tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples.\n      - name: record\n        type: dict\n        description: The record dictionary to resolve operands against.\n    outputs:\n      - name: resolved_tokens\n        type: list[tuple[str, object]]\n        description: The list of tokenized tuples with resolved operands.\n    dependencies:\n      - QueryEvalError\n    co_node_contracts: {}\n\n  - name: evaluate_expression\n    kind: function\n    in_file: true\n    is_dense: true\n    estimated_lines: 2",
+    "latent_ids_used": [
+      "latent://L_00347",
+      "latent://L_00012",
+      "latent://L_00017"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00347": 1.0,
+      "latent://L_00012": 1.710897,
+      "latent://L_00017": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.0
+      ],
+      [
+        226,
+        461,
+        0.0
+      ],
+      [
+        461,
+        690,
+        0.0
+      ],
+      [
+        690,
+        919,
+        0.0
+      ],
+      [
+        919,
+        1170,
+        0.0
+      ],
+      [
+        1170,
+        1454,
+        0.537018
+      ],
+      [
+        1454,
+        1734,
+        0.0
+      ],
+      [
+        1734,
+        2000,
+        0.0
+      ],
+      [
+        2000,
+        2290,
+        0.537018
+      ],
+      [
+        2290,
+        2558,
+        0.0
+      ],
+      [
+        2558,
+        2831,
+        0.0
+      ],
+      [
+        2831,
+        3094,
+        0.0
+      ],
+      [
+        3094,
+        3354,
+        0.0
+      ],
+      [
+        3354,
+        3616,
+        0.0
+      ],
+      [
+        3616,
+        3865,
+        0.0
+      ],
+      [
+        3865,
+        3958,
+        0.0
+      ],
+      [
+        3958,
+        4050,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 37242.68
+  },
+  "4d81179dce62e31925c0f0b77375723f8694d71987ccf077393db0e0e2a68264": {
+    "text": "```yaml\nsub_nodes:\n  - name: validate_tokens\n    summary: Validates the list of tokens for syntax errors, raising QuerySyntaxError if any are found.\n    signature: \"def validate_tokens(tokens: list[tuple[str, object]]) -> None\"\n    inputs: \n      - name: tokens, type: list[tuple[str, object]], description: List of token tuples from the query.\n    outputs: []\n    dependencies: []\n    co_node_contracts: {}\n\n  - name: evaluate_expression\n    summary: Evaluates a single comparison expression, handling different operators and operand types.\n    signature: \"def evaluate_expression(left_operand: object, operator: str, right_operand: object) -> bool\"\n    inputs: \n      - name: left_operand, type: object, description: The left operand of the comparison.\n      - name: operator, type: str, description: The comparison operator.\n      - name: right_operand, type: object, description: The right operand of the comparison.\n    outputs: \n      - name: result, type: bool, description: The result of the comparison.\n    dependencies: []\n    co_node_contracts: {}\n```",
+    "latent_ids_used": [
+      "latent://L_00347"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 17342.63,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00347": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
