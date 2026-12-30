@@ -10132,5 +10132,295 @@
       "syntax_error": ""
     },
     "elapsed_ms": 21465.63
+  },
+  "e897c915ecef1f16ae56c4a7b8c222ae976c595c9e3bd604bda8521c120d474e": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n    if not isinstance(record, dict):\n        raise QueryEvalError('invalid_record')\n    resolved_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            try:\n                value = self.resolve_ident(token_value, record)\n                resolved_tokens.append((token_type, value))\n            except QueryEvalError as e:\n                raise QueryEvalError(f'missing_field:{token_value}') from e\n        else:\n            resolved_tokens.append((token_type, token_value))\n    return resolved_tokens\n\ndef resolve_ident(self, ident: str, record: dict) -> object:\n    segments = ident.split('.')\n    current_value = record\n    for segment in segments:\n        if isinstance(current_value, dict) and segment in current_value:\n            current_value = current_value[segment]\n        else:\n            raise QueryEvalError(f'missing_field:{ident}')\n    return current_value\n```",
+    "latent_ids_used": [
+      "latent://L_02220",
+      "latent://L_02180",
+      "latent://L_02182",
+      "latent://L_02183",
+      "latent://L_02184",
+      "latent://L_02185",
+      "latent://L_02186",
+      "latent://L_02187",
+      "latent://L_02188",
+      "latent://L_02190",
+      "latent://L_02199",
+      "latent://L_00350",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02220": 1.25,
+      "latent://L_02180": 1.484424,
+      "latent://L_02182": 1.089892,
+      "latent://L_02183": 1.130589,
+      "latent://L_02184": 1.136685,
+      "latent://L_02185": 1.105318,
+      "latent://L_02186": 1.130984,
+      "latent://L_02187": 1.112249,
+      "latent://L_02188": 3.383658,
+      "latent://L_02190": 3.066998,
+      "latent://L_02199": 2.461142,
+      "latent://L_00350": 1.2,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        142,
+        1.218957
+      ],
+      [
+        142,
+        262,
+        0.395027
+      ],
+      [
+        262,
+        382,
+        0.086079
+      ],
+      [
+        382,
+        502,
+        0.122739
+      ],
+      [
+        502,
+        622,
+        0.128116
+      ],
+      [
+        622,
+        742,
+        0.100133
+      ],
+      [
+        742,
+        862,
+        0.123088
+      ],
+      [
+        862,
+        1075,
+        0.223144
+      ],
+      [
+        1075,
+        1195,
+        0.106384
+      ],
+      [
+        1195,
+        1315,
+        1.218957
+      ],
+      [
+        1315,
+        1435,
+        1.120699
+      ],
+      [
+        1435,
+        1787,
+        0.223144
+      ],
+      [
+        1787,
+        1907,
+        0.900625
+      ],
+      [
+        1907,
+        2031,
+        0.223144
+      ],
+      [
+        2031,
+        2266,
+        0.182322
+      ],
+      [
+        2266,
+        2546,
+        0.182322
+      ],
+      [
+        2546,
+        2796,
+        0.182322
+      ],
+      [
+        2796,
+        3069,
+        0.182322
+      ],
+      [
+        3069,
+        3364,
+        0.182322
+      ],
+      [
+        3364,
+        3605,
+        0.182322
+      ],
+      [
+        3605,
+        3701,
+        0.0
+      ],
+      [
+        3701,
+        3779,
+        0.182322
+      ],
+      [
+        3779,
+        3886,
+        0.0
+      ],
+      [
+        3886,
+        3995,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\ndef resolve_operands(self, tokens: list[tuple[str, object]], record: dict) -> list[tuple[str, object]]:\n    if not isinstance(record, dict):\n        raise QueryEvalError('invalid_record')\n    resolved_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'IDENT':\n            try:\n                value = self.resolve_ident(token_value, record)\n                resolved_tokens.append((token_type, value))\n            except QueryEvalError as e:\n                raise QueryEvalError(f'missing_field:{token_value}') from e\n        else:\n            resolved_tokens.append((token_type, token_value))\n    return resolved_tokens\n\ndef resolve_ident(self, ident: str, record: dict) -> object:\n    segments = ident.split('.')\n    current_value = record\n    for segment in segments:\n        if isinstance(current_value, dict) and segment in current_value:\n            current_value = current_value[segment]\n        else:\n            raise QueryEvalError(f'missing_field:{ident}')\n    return current_value",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 19009.96
+  },
+  "f8b10b784b761a2b22074d7128a7af5965e5291c6f3336d4b9be1df1fb200a50": {
+    "text": "```yaml\nroot_cause: \"Unresolved self.resolve_ident() call inside method `resolve_operands` (line 9)\"\nco_node_contract_alignment: \n  - parse_query\n  - validate_tokens\n  - evaluate_expression\n  - QueryEvalError\nimplicated_nodes: \n  - resolve_operands\n  - resolve_ident\n  - tokenize_query_step1\n  - tokenize_query_step2\nrequires_structural_resplit: true\n```",
+    "latent_ids_used": [
+      "latent://L_02222",
+      "latent://L_00350",
+      "latent://L_00348",
+      "latent://L_00349"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02222": 1.0,
+      "latent://L_00350": 1.414103,
+      "latent://L_00348": 1.414103,
+      "latent://L_00349": 1.900952
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.642355
+      ],
+      [
+        226,
+        461,
+        0.642355
+      ],
+      [
+        461,
+        690,
+        0.642355
+      ],
+      [
+        690,
+        919,
+        0.642355
+      ],
+      [
+        919,
+        1203,
+        0.642355
+      ],
+      [
+        1203,
+        1473,
+        0.642355
+      ],
+      [
+        1473,
+        1746,
+        0.642355
+      ],
+      [
+        1746,
+        2029,
+        0.642355
+      ],
+      [
+        2029,
+        2279,
+        0.642355
+      ],
+      [
+        2279,
+        2542,
+        0.642355
+      ],
+      [
+        2542,
+        2802,
+        0.642355
+      ],
+      [
+        2802,
+        3064,
+        0.642355
+      ],
+      [
+        3064,
+        3313,
+        0.642355
+      ],
+      [
+        3313,
+        3582,
+        0.642355
+      ],
+      [
+        3582,
+        3660,
+        0.346495
+      ],
+      [
+        3660,
+        3828,
+        0.0
+      ],
+      [
+        3828,
+        3905,
+        0.346495
+      ],
+      [
+        3905,
+        3982,
+        0.642355
+      ],
+      [
+        3982,
+        4062,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 7829.72
   }
 }
