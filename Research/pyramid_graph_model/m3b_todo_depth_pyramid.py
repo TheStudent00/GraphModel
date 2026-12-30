@@ -564,6 +564,7 @@ class M3BSynthesisResult:
     delegated_sub_nodes: List[str] = field(default_factory=list)
     bypassed_sub_nodes: List[str] = field(default_factory=list)
     apex_latent_id: str = ""
+    line_count: int = 0
 
 
 def _handle_id(handle: Any, fallback: str = "lat_0") -> str:
@@ -771,14 +772,26 @@ def _collect_called_or_referenced_names(code_str: str) -> Set[str]:
 
 def _extract_subnode_name_and_sig(item: Any) -> Tuple[str, str]:
     if isinstance(item, (OntologyNodeSpec, PlanPlanNodeSpec)):
+        meta = getattr(item, "metadata", None) or {}
+        if isinstance(meta, dict) and meta.get("oop_role") == "method" and meta.get("oop_method_name"):
+            m_nm = str(meta["oop_method_name"]).strip()
+            sig = getattr(item, "signature", "") or getattr(item, "contract_signature", "") or f"def {m_nm}(self, ...):"
+            return m_nm, sig
         sig = getattr(item, "signature", "") or getattr(item, "contract_signature", "") or f"def {item.name}(...):"
         return item.name, sig
     if isinstance(item, dict):
+        meta = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
+        if meta.get("oop_role") == "method" and meta.get("oop_method_name"):
+            m_nm = str(meta["oop_method_name"]).strip()
+            sig = str(item.get("signature") or item.get("contract_signature") or f"def {m_nm}(self, ...):")
+            return m_nm, sig
         nm = str(item.get("name", ""))
         sig = str(item.get("signature") or item.get("contract_signature") or f"def {nm}(...):")
         return nm, sig
     txt = str(item).strip()
-    m = re.match(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", txt)
+    if txt.startswith("# method of ") and ": def " in txt:
+        txt = txt.split(": ", 1)[1].strip()
+    m = re.match(r"(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", txt)
     if m:
         return m.group(1), txt
     return txt, f"def {txt}(...):"
@@ -840,6 +853,115 @@ def _prune_redefined_dependencies(code_str: str, target_name: str, forbidden_def
         return pruned + ("\n" if code_str.endswith("\n") else "")
     except SyntaxError:
         return code_str
+
+
+def _find_forbidden_ancestor_calls(
+    code_str: str,
+    forbidden_ancestors: Sequence[str],
+    own_name: str = "",
+) -> Set[str]:
+    """Return forbidden unbuilt super_node or later-wave symbols directly called via ast.Name."""
+    forbidden_set = {str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()}
+    if own_name:
+        forbidden_set.discard(str(own_name).strip())
+    if not forbidden_set or not str(code_str or "").strip():
+        return set()
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return set()
+    nested_fn_names: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for sub in ast.walk(node):
+                if sub is not node and isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    nested_fn_names.add(sub.name)
+    check_set = forbidden_set - (forbidden_set & nested_fn_names)
+    if not check_set:
+        return set()
+    hits: Set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            if node.func.id in check_set:
+                hits.add(node.func.id)
+    return hits
+
+
+def _ensure_method_signature(signature: str, method_name: str) -> str:
+    """Ensure a method signature has `def <method_name>(self, ...):` with `self` first."""
+    clean_name = str(method_name or "step").strip() or "step"
+    sig_s = str(signature or "").strip()
+    if not sig_s or "def " not in sig_s:
+        return f"def {clean_name}(self):"
+    probe = sig_s if sig_s.endswith(":") else f"{sig_s}:"
+    try:
+        mod = ast.parse(f"{probe}\n    pass\n")
+        if mod.body and isinstance(mod.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
+            fn_ast = mod.body[0]
+            fn_ast.name = clean_name
+            pos_args = fn_ast.args.posonlyargs
+            reg_args = fn_ast.args.args
+            has_self = (bool(pos_args) and pos_args[0].arg == "self") or (
+                not pos_args and bool(reg_args) and reg_args[0].arg == "self"
+            )
+            if not has_self:
+                self_arg = ast.arg(arg="self", annotation=None)
+                if pos_args:
+                    pos_args.insert(0, self_arg)
+                else:
+                    reg_args.insert(0, self_arg)
+            fn_ast.body = [ast.Pass()]
+            ast.fix_missing_locations(mod)
+            return ast.unparse(mod).splitlines()[0]
+    except SyntaxError:
+        pass
+    rewritten = re.sub(
+        r"^(\s*(?:async\s+)?def\s+)[A-Za-z_][A-Za-z0-9_]*",
+        rf"\g<1>{clean_name}",
+        probe,
+    )
+    if "(" in rewritten and not re.search(r"\(\s*self\b", rewritten):
+        open_idx = rewritten.find("(")
+        after = rewritten[open_idx + 1 :].lstrip()
+        if after.startswith(")"):
+            rewritten = f"{rewritten[: open_idx + 1]}self{rewritten[open_idx + 1 :]}"
+        else:
+            rewritten = f"{rewritten[: open_idx + 1]}self, {rewritten[open_idx + 1 :]}"
+    return rewritten
+
+
+def _unwrap_method_from_owner_class(code_str: str, owner_class: str, method_name: str) -> str:
+    """If code_str wrapped `method_name` inside `class owner_class:`, dedent the method plus top-level imports."""
+    if not str(code_str or "").strip():
+        return code_str
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return code_str
+    lines = code_str.splitlines()
+    kept_imports: List[str] = []
+    extracted_fn: Optional[str] = None
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            if isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+                continue
+            s_ln = int(stmt.lineno) - 1
+            e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+            kept_imports.append("\n".join(lines[s_ln:e_ln]))
+        elif isinstance(stmt, ast.ClassDef) and stmt.name == owner_class:
+            for c_stmt in stmt.body:
+                if isinstance(c_stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and c_stmt.name == method_name:
+                    s_ln = int(c_stmt.lineno)
+                    decs = getattr(c_stmt, "decorator_list", None) or []
+                    if decs:
+                        s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+                    e_ln = int(getattr(c_stmt, "end_lineno", c_stmt.lineno))
+                    extracted_fn = textwrap.dedent("\n".join(lines[s_ln - 1 : e_ln])).strip()
+                    break
+    if not extracted_fn:
+        return code_str
+    parts = [p for p in kept_imports + [extracted_fn] if p.strip()]
+    return "\n\n".join(parts) + "\n"
 
 
 class M3BTodoDepthPyramid:
@@ -1384,12 +1506,42 @@ class M3BTodoDepthPyramid:
         synthesized_code: Optional[Dict[str, str]] = None,
         max_todo_depth: int = 3,
         temperature: float = 0.0,
+        forbidden_unbuilt_ancestors: Sequence[str] = (),
     ) -> M3BSynthesisResult:
         """Synthesize an isolated `20-40`-line node via Way UP `anchor_3d` + Way DOWN `ToDo` slots."""
         est_lines = int(getattr(node, "estimated_lines", 24) or 24)
         if est_lines > MAX_ISOLATED_NODE_LINES:
             raise ValueError(
                 f"Refusing monolithic synthesis for {node.name} ({est_lines} > {MAX_ISOLATED_NODE_LINES} lines)"
+            )
+
+        is_exc_node, exc_base = self._is_exception_node_spec(node)
+        node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", ""))
+        exc_doc = " ".join(sanitize_planplan_text(node_sum).split()).strip().replace('"""', '\\"\\"\\"')
+        clean_exc_code = (
+            f'class {node.name}({exc_base}):\n    """{exc_doc}"""\n    pass\n'
+            if exc_doc
+            else f"class {node.name}({exc_base}):\n    pass\n"
+        )
+        if is_exc_node and self.code_generator_hook is None:
+            ast.parse(clean_exc_code)
+            return M3BSynthesisResult(
+                node_id=node.node_id,
+                symbol_name=node.name,
+                code=clean_exc_code,
+                ast_valid=True,
+                open_slots_remaining=0,
+                todo_rounds_used=0,
+                amplified_sections=[],
+                damped_sections=[],
+                relevance_gains={},
+                latent_gains={},
+                downward_slot_latent_ids=[],
+                mechanical_solved_slots=[],
+                delegated_sub_nodes=[],
+                bypassed_sub_nodes=[],
+                apex_latent_id=str(getattr(node, "latent_id", "") or f"exc_{node.name}"),
+                line_count=len(clean_exc_code.splitlines()),
             )
 
         section_0, cand_sections = self.build_candidate_context_sections(
@@ -1480,23 +1632,35 @@ class M3BTodoDepthPyramid:
             if snm:
                 forbidden_defs.add(snm)
             forbidden_defs.update(_extract_defined_names(str(stub)))
+        node_kind = str(getattr(node, "kind", "") or getattr(node, "designation", "function")).lower()
+        node_meta = getattr(node, "metadata", None) or {}
+        node_meta_dict = node_meta if isinstance(node_meta, dict) else {}
+        oop_role = str(node_meta_dict.get("oop_role") or "").strip()
+        oop_owner_class = str(node_meta_dict.get("oop_owner_class") or "").strip()
+        oop_method_name = str(node_meta_dict.get("oop_method_name") or "").strip()
+        oop_component_class = str(node_meta_dict.get("oop_component_class") or "").strip()
+        effective_fn_name = (oop_method_name or node.name) if (oop_role == "method" and oop_owner_class) else node.name
+
         for sym in extra_forbidden_symbols:
             s_clean = str(sym or "").strip()
             if s_clean:
                 forbidden_defs.add(s_clean)
+        for sym in forbidden_unbuilt_ancestors:
+            s_clean = str(sym or "").strip()
+            if s_clean:
+                forbidden_defs.add(s_clean)
         forbidden_defs.discard(node.name)
+        forbidden_defs.discard(effective_fn_name)
 
-        node_kind = str(getattr(node, "kind", "") or getattr(node, "designation", "function")).lower()
-        is_exc_node, exc_base = self._is_exception_node_spec(node)
         node_sig = str(
             getattr(node, "signature", "")
             or getattr(node, "contract_signature", "")
-            or (f"class {node.name}({exc_base}):" if is_exc_node else f"def {node.name}(...):")
+            or (f"class {node.name}({exc_base}):" if is_exc_node else f"def {effective_fn_name}(...):")
         )
-        node_sum = str(getattr(node, "summary", "") or getattr(node, "definition", ""))
-        node_meta = getattr(node, "metadata", None) or {}
-        eff_ontology_nodes = ontology_nodes if ontology_nodes is not None else (node_meta.get("ontology_nodes") if isinstance(node_meta, dict) else None)
-        eff_synthesized_code = synthesized_code if synthesized_code is not None else (node_meta.get("synthesized_code") if isinstance(node_meta, dict) else None)
+        if not is_exc_node and oop_role == "method" and oop_owner_class:
+            node_sig = _ensure_method_signature(node_sig, effective_fn_name)
+        eff_ontology_nodes = ontology_nodes if ontology_nodes is not None else node_meta_dict.get("ontology_nodes")
+        eff_synthesized_code = synthesized_code if synthesized_code is not None else node_meta_dict.get("synthesized_code")
         contract_alignment_block = self._build_node_contract_alignment_block(
             node,
             node_sig=node_sig,
@@ -1507,16 +1671,25 @@ class M3BTodoDepthPyramid:
             direct_sub_nodes=direct_sub_nodes,
             one_hop_stubs=one_hop_stubs,
         )
-        exc_doc = " ".join(sanitize_planplan_text(node_sum).split()).strip().replace('"""', '\\"\\"\\"')
-        clean_exc_code = (
-            f'class {node.name}({exc_base}):\n    """{exc_doc}"""\n    pass\n'
-            if exc_doc
-            else f"class {node.name}({exc_base}):\n    pass\n"
-        )
         if is_exc_node:
             role_guidance = (
                 f"Target is an exception class. Emit ONLY `class {node.name}({exc_base}):` "
                 "(<= 4 lines, optional 1-line docstring + `pass`, no `def`, no `from __future__` imports, zero ToDo)."
+            )
+        elif oop_role == "method" and oop_owner_class:
+            role_guidance = (
+                f"Target `{node.name}` is a method of `class {oop_owner_class}` (`def {effective_fn_name}(self, ...):`). "
+                f"Emit ONLY `def {effective_fn_name}(self, ...):` matching `{node_sig}` (concise pure-stdlib Python <= 110 lines; "
+                f"include only needed stdlib typing imports, NEVER `from __future__ import ...`). "
+                f"Call co-node methods of `{oop_owner_class}` via `self.<method>(...)` (never bare global helper calls), "
+                f"NEVER define extra top-level functions or classes, and NEVER leave bare `pass` or `...` stub bodies."
+            )
+        elif oop_role == "thin_wrapper" and oop_component_class:
+            role_guidance = (
+                f"Target `{node.name}` is a thin public entrypoint over `class {oop_component_class}` (already defined above with its verified methods). "
+                f"Emit ONLY `def {node.name}(...):` matching `{node_sig}`: instantiate `comp = {oop_component_class}()` and delegate cleanly "
+                f"to `comp.<method>(...)` (plus needed stdlib typing imports; NEVER redefine `{oop_component_class}` or its methods, "
+                f"NEVER `from __future__ import ...`, and NEVER leave bare `pass` or `...`)."
             )
         else:
             role_guidance = (
@@ -1527,6 +1700,17 @@ class M3BTodoDepthPyramid:
                 "or use triple-quoted `\"\"\"ToDo: ...\"\"\"` contracts for branches — NEVER leave bare `pass` "
                 "or `...` stub bodies, and NEVER re-define already-verified sub_nodes or co-node stubs!)."
             )
+        sorted_forbidden_anc = sorted(
+            {str(a).strip() for a in (forbidden_unbuilt_ancestors or ()) if str(a).strip()}
+            - {node.name, effective_fn_name}
+        )
+        forbidden_anc_block = (
+            "FORBIDDEN_UNBUILT_ANCESTORS (DO NOT CALL OR REFERENCE — these are unbuilt super_node / later-wave functions): "
+            + ", ".join(sorted_forbidden_anc)
+            + "\n"
+            if sorted_forbidden_anc
+            else ""
+        )
         stubs_block = ""
         if one_hop_stubs:
             stubs_block = "available_verified_signatures:\n" + "\n".join(str(s).strip() for s in one_hop_stubs if str(s).strip()) + "\n"
@@ -1561,9 +1745,11 @@ class M3BTodoDepthPyramid:
         )
         step0_prompt = (
             f"node_name: {node.name}\n"
-            f"signature: {node_sig}\n"
+            + (f"method_name: {effective_fn_name}\nowner_class: {oop_owner_class}\n" if (oop_role == "method" and oop_owner_class) else "")
+            + f"signature: {node_sig}\n"
             f"summary: {node_sum}\n"
             f"{contract_alignment_block}"
+            f"{forbidden_anc_block}"
             f"{stubs_block}"
             f"{spec_ctx_block}"
             f"{witness_block}"
@@ -1596,7 +1782,7 @@ class M3BTodoDepthPyramid:
                     max_tokens=1536,
                     latent_gains=latent_gains,
                     ast_grammar_mode=True,
-                    required_symbols=[node.name],
+                    required_symbols=[effective_fn_name],
                     temperature=eff_temp,
                 )
                 raw_skel = str(gen0.get("text", ""))
@@ -1612,12 +1798,14 @@ class M3BTodoDepthPyramid:
                         max_tokens=1536,
                         latent_gains=latent_gains,
                         ast_grammar_mode=False,
-                        required_symbols=[node.name],
+                        required_symbols=[effective_fn_name],
                         temperature=max(0.2, eff_temp),
                     )
                     raw_skel = str(gen0_fb.get("text", ""))
 
-            stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), node.name, forbidden_defs)
+            stripped_skel = _prune_redefined_dependencies(_strip_code_fences(raw_skel), effective_fn_name, forbidden_defs)
+            if oop_role == "method" and oop_owner_class and effective_fn_name not in _extract_defined_names(stripped_skel):
+                stripped_skel = _unwrap_method_from_owner_class(stripped_skel, oop_owner_class, effective_fn_name)
             current_code = stripped_skel if is_exc_node else sync_todo_return_placeholders(stripped_skel)
             if is_exc_node:
                 exc_valid = False
@@ -1631,18 +1819,18 @@ class M3BTodoDepthPyramid:
                     exc_valid = False
                 if not exc_valid:
                     current_code = clean_exc_code
-        if not is_exc_node and self.code_generator_hook is None and node.name not in _extract_defined_names(current_code):
-            sig_header = node_sig.strip() if node_sig.strip().startswith("def ") else f"def {node.name}():"
+        if not is_exc_node and self.code_generator_hook is None and effective_fn_name not in _extract_defined_names(current_code):
+            sig_header = node_sig.strip() if node_sig.strip().startswith("def ") else f"def {effective_fn_name}():"
             if not sig_header.endswith(":"):
                 sig_header += ":"
             current_code = sync_todo_return_placeholders(
-                f'{sig_header}\n    """ToDo: implement {node.name} completely per specification"""\n'
+                f'{sig_header}\n    """ToDo: implement {effective_fn_name} completely per specification"""\n'
             )
         if not is_exc_node and self.code_generator_hook is None and not find_open_todo_slots(current_code):
             try:
                 _t = ast.parse(current_code)
                 for _fn in _t.body:
-                    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and _fn.name == node.name:
+                    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and _fn.name == effective_fn_name:
                         _non_doc = [
                             s for s in _fn.body
                             if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
@@ -1667,7 +1855,7 @@ class M3BTodoDepthPyramid:
                             _lines = current_code.splitlines()
                             _ln = int(_non_doc[0].lineno)
                             _indent = " " * int(getattr(_non_doc[0], "col_offset", 4))
-                            _lines[_ln - 1] = f'{_indent}"""ToDo: implement {node.name} completely per specification"""'
+                            _lines[_ln - 1] = f'{_indent}"""ToDo: implement {effective_fn_name} completely per specification"""'
                             current_code = sync_todo_return_placeholders(
                                 "\n".join(_lines) + ("\n" if current_code.endswith("\n") else "")
                             )
@@ -1738,7 +1926,7 @@ class M3BTodoDepthPyramid:
                     slot_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\ndepth: {live_slot.depth}\n"
                         f"signature: {node_sig}\nsummary: {node_sum}\n"
-                        f"{contract_alignment_block}{stubs_block}{spec_ctx_block}{witness_block}"
+                        f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
                         f"current_frame:\n{current_code}\n"
                     )
@@ -1786,22 +1974,22 @@ class M3BTodoDepthPyramid:
 
                 cleaned_slot = _strip_instruction_echo_lines(_strip_code_fences(slot_snippet or ""))
                 fn_leaf = live_slot.enclosing_fn.split(".")[-1]
-                probe_name = fn_leaf if (fn_leaf and fn_leaf != "<module>") else node.name
+                probe_name = fn_leaf if (fn_leaf and fn_leaf != "<module>") else effective_fn_name
                 if _slot_needs_retry(cleaned_slot, probe_name) and self.code_generator_hook is None:
                     retry_prompt = (
                         f"node_name: {node.name}\nslot_id: {live_slot.slot_id}\n"
                         f"signature: {node_sig}\nsummary: {node_sum}\n"
-                        f"{contract_alignment_block}{stubs_block}{spec_ctx_block}{witness_block}"
+                        f"{contract_alignment_block}{forbidden_anc_block}{stubs_block}{spec_ctx_block}{witness_block}"
                         f"enclosing_fn: {live_slot.enclosing_fn}\ncontract: {live_slot.contract}\n"
-                        f"Emit complete executable Python implementing {node.name} "
-                        f"(either a full `def {node.name}(...): ...` or body statements; NEVER bare pass, ToDo, or placeholder_*).\n"
+                        f"Emit complete executable Python implementing {effective_fn_name} "
+                        f"(either a full `def {effective_fn_name}(...): ...` or body statements; NEVER bare pass, ToDo, or placeholder_*).\n"
                         f"current_frame:\n{current_code}\n"
                     )
                     gen_slot_fb = _call_generate(
                         backend,
                         system=(
                             "M3B isolated ToDo slot completion. Emit ONLY valid executable Python statements "
-                            f"implementing {node.name} without prose, ToDo, placeholder_*, or `# INSTRUCTION:` comments."
+                            f"implementing {effective_fn_name} without prose, ToDo, placeholder_*, or `# INSTRUCTION:` comments."
                         ),
                         latent_ids=[slot_lid] + surviving_ev_ids + extra_grounding,
                         prompt=retry_prompt,
@@ -1819,13 +2007,13 @@ class M3BTodoDepthPyramid:
                             isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef)) and _n.name == fn_leaf
                             for _n in _st.body
                         ):
-                            _pruned_full = _prune_redefined_dependencies(cleaned_slot, node.name, forbidden_defs)
+                            _pruned_full = _prune_redefined_dependencies(cleaned_slot, effective_fn_name, forbidden_defs)
                             if (
-                                fn_leaf == node.name
-                                and node.name in _extract_defined_names(_pruned_full)
+                                fn_leaf == effective_fn_name
+                                and effective_fn_name in _extract_defined_names(_pruned_full)
                                 and not find_open_todo_slots(_pruned_full)
                                 and "placeholder_" not in _pruned_full
-                                and not is_unimplemented_stub_function(_pruned_full, node.name)
+                                and not is_unimplemented_stub_function(_pruned_full, effective_fn_name)
                             ):
                                 current_code = sync_todo_return_placeholders(_pruned_full)
                                 full_cand_accepted = True
@@ -1848,19 +2036,19 @@ class M3BTodoDepthPyramid:
                 find_open_todo_slots(current_code)
                 or "placeholder_" in current_code
                 or "Pending ToDo skeleton" in current_code
-                or is_unimplemented_stub_function(current_code, node.name)
+                or is_unimplemented_stub_function(current_code, effective_fn_name)
             )
         ):
             for cryst_temp in (max(0.2, eff_temp), 0.35):
                 cryst_prompt = (
                     f"{step0_prompt}\n"
-                    f"CRITICAL: Provide a complete, self-contained Python implementation of `{node.name}` "
+                    f"CRITICAL: Provide a complete, self-contained Python implementation of `{effective_fn_name}` "
                     "with real working logic. NEVER emit `pass`, `...`, `ToDo`, `Pending ToDo skeleton`, or `placeholder_*`."
                 )
                 gen_cryst = _call_generate(
                     backend,
                     system=(
-                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{node.name}` "
+                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{effective_fn_name}` "
                         "(plus needed stdlib imports, never `from __future__` and never ToDo/placeholder stubs)."
                     ),
                     latent_ids=cond_ids,
@@ -1868,26 +2056,28 @@ class M3BTodoDepthPyramid:
                     max_tokens=1024,
                     latent_gains=latent_gains,
                     ast_grammar_mode=False,
-                    required_symbols=[node.name],
+                    required_symbols=[effective_fn_name],
                     temperature=cryst_temp,
                 )
                 cand_cryst = sync_todo_return_placeholders(
                     _prune_redefined_dependencies(
                         _strip_instruction_echo_lines(_strip_code_fences(str(gen_cryst.get("text", "")))),
-                        node.name,
+                        effective_fn_name,
                         forbidden_defs,
                     )
                 )
+                if oop_role == "method" and oop_owner_class and effective_fn_name not in _extract_defined_names(cand_cryst):
+                    cand_cryst = _unwrap_method_from_owner_class(cand_cryst, oop_owner_class, effective_fn_name)
                 try:
                     ast.parse(cand_cryst)
                 except SyntaxError:
                     continue
                 if (
-                    node.name in _extract_defined_names(cand_cryst)
+                    effective_fn_name in _extract_defined_names(cand_cryst)
                     and not find_open_todo_slots(cand_cryst)
                     and "placeholder_" not in cand_cryst
                     and "Pending ToDo skeleton" not in cand_cryst
-                    and not is_unimplemented_stub_function(cand_cryst, node.name)
+                    and not is_unimplemented_stub_function(cand_cryst, effective_fn_name)
                 ):
                     current_code = cand_cryst
                     break
@@ -1937,16 +2127,16 @@ class M3BTodoDepthPyramid:
                         max_tokens=1024,
                         latent_gains=latent_gains,
                         ast_grammar_mode=True,
-                        required_symbols=[node.name] + bypassed,
+                        required_symbols=[effective_fn_name] + bypassed,
                         temperature=eff_temp,
                     )
                     repaired = str(gen_rep.get("text", ""))
                 cand_rep = sync_todo_return_placeholders(
-                    _prune_redefined_dependencies(_strip_code_fences(repaired), node.name, forbidden_defs)
+                    _prune_redefined_dependencies(_strip_code_fences(repaired), effective_fn_name, forbidden_defs)
                 )
                 try:
                     ast.parse(cand_rep)
-                    if cand_rep.strip() and node.name in _extract_defined_names(cand_rep):
+                    if cand_rep.strip() and effective_fn_name in _extract_defined_names(cand_rep):
                         current_code = cand_rep
                     ref_names = _collect_called_or_referenced_names(current_code)
                     delegated = [nm for nm in req_names if nm in ref_names]
@@ -1960,14 +2150,59 @@ class M3BTodoDepthPyramid:
         except SyntaxError:
             ast_valid = False
 
+        if ast_valid and not is_exc_node and sorted_forbidden_anc and self.code_generator_hook is None:
+            bad_ancestors = _find_forbidden_ancestor_calls(
+                current_code, sorted_forbidden_anc, own_name=effective_fn_name
+            )
+            if bad_ancestors:
+                anc_retry_prompt = (
+                    f"{step0_prompt}\n"
+                    f"CRITICAL VALIDATION FAILURE: Circular call to unbuilt super_node / later-wave symbol(s): "
+                    f"{sorted(bad_ancestors)}; implement this helper directly without calling its super_node or later-wave entrypoint!\n"
+                    f"broken_code:\n{current_code}\n"
+                )
+                gen_anc = _call_generate(
+                    backend,
+                    system=(
+                        f"M3B isolated single-node generator. Emit ONLY valid executable Python for `{effective_fn_name}` "
+                        "implementing the helper directly without calling any forbidden unbuilt super_node or later-wave function."
+                    ),
+                    latent_ids=cond_ids,
+                    prompt=anc_retry_prompt,
+                    max_tokens=1024,
+                    latent_gains=latent_gains,
+                    ast_grammar_mode=False,
+                    required_symbols=[effective_fn_name],
+                    temperature=max(0.2, eff_temp),
+                )
+                cand_anc_code = sync_todo_return_placeholders(
+                    _prune_redefined_dependencies(
+                        _strip_instruction_echo_lines(_strip_code_fences(str(gen_anc.get("text", "")))),
+                        effective_fn_name,
+                        forbidden_defs,
+                    )
+                )
+                if oop_role == "method" and oop_owner_class and effective_fn_name not in _extract_defined_names(cand_anc_code):
+                    cand_anc_code = _unwrap_method_from_owner_class(cand_anc_code, oop_owner_class, effective_fn_name)
+                try:
+                    ast.parse(cand_anc_code)
+                    if (
+                        effective_fn_name in _extract_defined_names(cand_anc_code)
+                        and not is_unimplemented_stub_function(cand_anc_code, effective_fn_name)
+                        and not _find_forbidden_ancestor_calls(cand_anc_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                    ):
+                        current_code = cand_anc_code
+                except SyntaxError:
+                    pass
+
         if ast_valid and not is_exc_node:
             is_internal_helper = (
                 bool(getattr(node, "in_file", False))
-                and node_kind in ("helper", "leaf", "sub_node")
+                and node_kind in ("helper", "leaf", "sub_node", "method")
             )
             sig_ok, locked_hdr = _signature_matches_locked(
                 current_code,
-                node.name,
+                effective_fn_name,
                 node_sig,
                 allow_optional_extra_params=is_internal_helper,
             )
@@ -1990,33 +2225,35 @@ class M3BTodoDepthPyramid:
                         max_tokens=1024,
                         latent_gains=latent_gains,
                         ast_grammar_mode=False,
-                        required_symbols=[node.name],
+                        required_symbols=[effective_fn_name],
                         temperature=max(0.2, eff_temp),
                     )
                     cand_sig_code = sync_todo_return_placeholders(
                         _prune_redefined_dependencies(
                             _strip_instruction_echo_lines(_strip_code_fences(str(gen_sig.get("text", "")))),
-                            node.name,
+                            effective_fn_name,
                             forbidden_defs,
                         )
                     )
+                    if oop_role == "method" and oop_owner_class and effective_fn_name not in _extract_defined_names(cand_sig_code):
+                        cand_sig_code = _unwrap_method_from_owner_class(cand_sig_code, oop_owner_class, effective_fn_name)
                     if cand_sig_code.strip():
                         try:
                             ast.parse(cand_sig_code)
-                            if node.name in _extract_defined_names(cand_sig_code) and not is_unimplemented_stub_function(cand_sig_code, node.name):
+                            if effective_fn_name in _extract_defined_names(cand_sig_code) and not is_unimplemented_stub_function(cand_sig_code, effective_fn_name):
                                 current_code = cand_sig_code
                         except SyntaxError:
                             pass
                 still_ok, locked_hdr = _signature_matches_locked(
                     current_code,
-                    node.name,
+                    effective_fn_name,
                     node_sig,
                     allow_optional_extra_params=is_internal_helper,
                 )
                 if not still_ok and locked_hdr:
                     current_code = _restore_locked_def_header(
                         current_code,
-                        node.name,
+                        effective_fn_name,
                         locked_hdr,
                         allow_referenced_optional_extras=is_internal_helper,
                     )
@@ -2024,13 +2261,13 @@ class M3BTodoDepthPyramid:
                 # If body references `strict` without binding it in the header, append `strict: bool = True`.
                 current_code = _restore_locked_def_header(
                     current_code,
-                    node.name,
-                    _extract_ast_def_line(current_code, node.name) or locked_hdr,
+                    effective_fn_name,
+                    _extract_ast_def_line(current_code, effective_fn_name) or locked_hdr,
                     allow_referenced_optional_extras=True,
                 )
 
         if ast_valid and not is_exc_node:
-            current_code = _prune_redefined_dependencies(current_code, node.name, forbidden_defs)
+            current_code = _prune_redefined_dependencies(current_code, effective_fn_name, forbidden_defs)
             if self.enable_atomic_normalizer:
                 current_code = self._safe_normalize_to_atomic_lines(current_code, mode=self.atomic_normalizer_mode)
 
@@ -2051,6 +2288,7 @@ class M3BTodoDepthPyramid:
             delegated_sub_nodes=delegated,
             bypassed_sub_nodes=bypassed,
             apex_latent_id=apex_id,
+            line_count=len(current_code.splitlines()),
         )
 
     def run_focal_line_3d_debug_pyramid(
@@ -2067,10 +2305,28 @@ class M3BTodoDepthPyramid:
         extra_known_globals: Optional[Set[str]] = None,
         required_sub_nodes: Sequence[str] = (),
         failure_report: str = "",
+        forbidden_unbuilt_ancestors: Sequence[str] = (),
     ) -> FocalLineDebugResult:
         """Run O(1) shared-prefix Focal-Line 3D Pyramid with NO_OP preservation & coupled reconciliation."""
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
         is_exc_node, _ = self._is_exception_node_spec(node)
+        node_meta = getattr(node, "metadata", None) or {}
+        node_meta_dict = node_meta if isinstance(node_meta, dict) else {}
+        oop_role = str(node_meta_dict.get("oop_role") or "").strip()
+        oop_owner_class = str(node_meta_dict.get("oop_owner_class") or "").strip()
+        oop_method_name = str(node_meta_dict.get("oop_method_name") or "").strip()
+        effective_fn_name = (oop_method_name or node.name) if (oop_role == "method" and oop_owner_class) else node.name
+        sorted_forbidden_anc = sorted(
+            {str(a).strip() for a in (forbidden_unbuilt_ancestors or ()) if str(a).strip()}
+            - {node.name, effective_fn_name}
+        )
+        forbidden_anc_block = (
+            "FORBIDDEN_UNBUILT_ANCESTORS (DO NOT CALL OR REFERENCE — these are unbuilt super_node / later-wave functions): "
+            + ", ".join(sorted_forbidden_anc)
+            + "\n"
+            if sorted_forbidden_anc
+            else ""
+        )
         orig_buggy_code = buggy_code
         try:
             ast.parse(str(buggy_code or ""))
@@ -2089,7 +2345,7 @@ class M3BTodoDepthPyramid:
         )
         rel_graph = build_rcg_line_relational_graph(
             node_id=node.node_id,
-            fn_name=node.name,
+            fn_name=effective_fn_name,
             atomic_code=buggy_code,
             bridge=bridge,
             required_sub_nodes=required_sub_nodes,
@@ -2363,6 +2619,7 @@ class M3BTodoDepthPyramid:
                     latent_ids=gen_lids,
                     prompt=(
                         f"node_name: {node.name}\nlineno: {ln}\nline_src: {line_src}\n"
+                        f"{forbidden_anc_block}"
                         f"local_atomic_block_window:\n{local_block}\n"
                         f"rcg_line_neighborhood: {line_rcg_ctx or 'none'}\n"
                         f"defined_variables_in_scope: {scope_vars}\n"
@@ -2399,9 +2656,14 @@ class M3BTodoDepthPyramid:
                 reject_edit = False
                 if _find_newly_introduced_unbound_names(buggy_code, trial_code, known_globals):
                     reject_edit = True
-                elif _violates_scalar_return_shape(node_sig, trial_code, node.name):
+                elif sorted_forbidden_anc and (
+                    _find_forbidden_ancestor_calls(trial_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                    - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                ):
                     reject_edit = True
-                elif not is_unimplemented_stub_function(buggy_code, node.name) and is_unimplemented_stub_function(trial_code, node.name):
+                elif _violates_scalar_return_shape(node_sig, trial_code, effective_fn_name):
+                    reject_edit = True
+                elif not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(trial_code, effective_fn_name):
                     reject_edit = True
                 if reject_edit:
                     noop_linenos.append(ln)
@@ -2508,8 +2770,15 @@ class M3BTodoDepthPyramid:
         if ast_valid and changed_linenos:
             while changed_linenos and (
                 _find_newly_introduced_unbound_names(buggy_code, repaired_code, known_globals)
-                or _violates_scalar_return_shape(node_sig, repaired_code, node.name)
-                or (not is_unimplemented_stub_function(buggy_code, node.name) and is_unimplemented_stub_function(repaired_code, node.name))
+                or (
+                    sorted_forbidden_anc
+                    and bool(
+                        _find_forbidden_ancestor_calls(repaired_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                        - _find_forbidden_ancestor_calls(buggy_code, sorted_forbidden_anc, own_name=effective_fn_name)
+                    )
+                )
+                or _violates_scalar_return_shape(node_sig, repaired_code, effective_fn_name)
+                or (not is_unimplemented_stub_function(buggy_code, effective_fn_name) and is_unimplemented_stub_function(repaired_code, effective_fn_name))
             ):
                 drop_ln = changed_linenos.pop()
                 out_lines[drop_ln - 1] = src_lines[drop_ln - 1]
