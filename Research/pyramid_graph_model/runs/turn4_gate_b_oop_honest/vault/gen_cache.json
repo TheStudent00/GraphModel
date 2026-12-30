@@ -14,5 +14,109 @@
       "latent://L_00333": 1.0
     },
     "slice_span_tokens": []
+  },
+  "74f17ab573b12208d41d0f6d6a9773fe8f8bfc1dce22ae00005f0954fc2e84a6": {
+    "text": "```yaml\nsuper_node:\n  name: tokenize_query\n  kind: function\n  node_addr: 0_0\n  level: 1\n  is_subpyramid: true\n  sub_nodes:\n    - name: split_query_into_tokens\n      kind: function\n      in_file: true\n      is_dense: true\n      estimated_lines: 25\n      summary: Splits the input query string into tokens based on whitespace and special characters.\n      signature: \"def split_query_into_tokens(query: str) -> list[str]:\"\n      inputs:\n        - name: query\n          type: str\n          description: The input query string to be tokenized.\n      outputs:\n        - name: tokens\n          type: list[str]\n          description: A list of tokens extracted from the query string.\n      dependencies: []\n      co_node_contracts: {}\n\n    - name: categorize_tokens\n      kind: function\n      in_file: true\n      is_dense: true\n      estimated_lines: 25\n      summary: Categorizes each token into its corresponding type (e.g., \"LPAREN\", \"NUMBER\", \"STRING\").\n      signature: \"def categorize_tokens(tokens: list[str]) -> list[tuple[str, object]]:\"\n      inputs:\n        - name: tokens\n          type: list[str]\n          description: A list of tokens extracted from the query string.\n      outputs:\n        - name: tokenized_query\n          type: list[tuple[str, object]]\n          description: A list of tuples where each tuple contains the token type and its value.\n      dependencies: []\n      co_node_contracts: {}\n\n    - name: handle_special_cases\n      kind: function\n      in_file: true\n      is_dense: true\n      estimated_lines: 25\n      summary: Handles special cases such as quoted strings and comparison operators.\n      signature: \"def handle_special_cases(tokenized_query: list[tuple[str, object]]) -> list[tuple[str, object]]:\"\n      inputs:\n        - name: tokenized_query\n          type: list[tuple[str, object]]\n          description: A list of tuples containing token types and values.\n      outputs:\n        - name: processed_query\n          type: list[tuple[str, object]]\n          description: A list of tuples with special cases handled.\n      dependencies: []\n      co_node_contracts: {}\n\n    - name: validate_tokens\n      kind: function\n      in_file: true\n      is_dense:",
+    "latent_ids_used": [
+      "latent://L_00342",
+      "latent://L_00012",
+      "latent://L_00017"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00342": 1.0,
+      "latent://L_00012": 1.710897,
+      "latent://L_00017": 1.710897
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        226,
+        0.0
+      ],
+      [
+        226,
+        461,
+        0.0
+      ],
+      [
+        461,
+        690,
+        0.0
+      ],
+      [
+        690,
+        919,
+        0.0
+      ],
+      [
+        919,
+        1170,
+        0.0
+      ],
+      [
+        1170,
+        1454,
+        0.537018
+      ],
+      [
+        1454,
+        1734,
+        0.0
+      ],
+      [
+        1734,
+        2000,
+        0.0
+      ],
+      [
+        2000,
+        2290,
+        0.537018
+      ],
+      [
+        2290,
+        2558,
+        0.0
+      ],
+      [
+        2558,
+        2831,
+        0.0
+      ],
+      [
+        2831,
+        3094,
+        0.0
+      ],
+      [
+        3094,
+        3354,
+        0.0
+      ],
+      [
+        3354,
+        3616,
+        0.0
+      ],
+      [
+        3616,
+        3865,
+        0.0
+      ],
+      [
+        3865,
+        3942,
+        0.0
+      ],
+      [
+        3942,
+        4035,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 37514.1
   }
 }
