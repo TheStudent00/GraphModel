@@ -5608,5 +5608,53 @@
       "latent://L_00410": 1.0
     },
     "slice_span_tokens": []
+  },
+  "6c5ce2f9b58bd4938714a3776399f5e89683f757bc4ccf5ca0f4da4aca4bd229": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"(age > 30 AND name == 'Alice')\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"status IN [active, inactive]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"NOT (age < 20)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \"<\"), (\"NUMBER\", 20), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"age > 30 AND name == 'Alice' AND status IN [active, inactive]\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"AND\", \"AND\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"(age > 30 AND name == 'Alice') OR (status IN [active, inactive])\"],\n        \"kwargs\": {},\n        \"expected\": [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\"), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"age > 30 AND name == 'Alice' AND status IN [active, inactive] AND NOT (age < 20)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"AND\", \"AND\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\"), (\"AND\", \"AND\"), (\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \"<\"), (\"NUMBER\", 20), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"age > 30 AND name == 'Alice' AND status IN [active, inactive] AND NOT (age < 20) OR (balance > 1000)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"AND\", \"AND\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\"), (\"AND\", \"AND\"), (\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \"<\"), (\"NUMBER\", 20), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"balance\"), (\"OP\", \">\"), (\"NUMBER\", 1000), (\"RPAREN\", \")\")]\n    },\n    {\n        \"fn\": \"tokenize_query\",\n        \"args\": [\"age > 30 AND name == 'Alice' AND status IN [active, inactive] AND NOT (age < 20) OR (balance > 1000 AND email == 'alice@example.com')\"],\n        \"kwargs\": {},\n        \"expected\": [(\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"AND\", \"AND\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\"), (\"AND\", \"AND\"), (\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \"<\"), (\"NUMBER\", 20), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"balance\"), (\"OP\", \">\"), (\"NUMBER\", 1000), (\"AND\", \"AND\"), (\"IDENT\", \"email\"), (\"OP\", \"==\"), (\"STRING\", \"alice@example.com\"), (\"RPAREN\", \")\")]\n    }\n]\n\ndef test_tokenize_query():\n    assert tokenize_query(\"(age > 30 AND name == 'Alice')\") == [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"RPAREN\", \")\")]\n    assert tokenize_query(\"status IN [active, inactive]\") == [(\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\")]\n    assert tokenize_query(\"NOT (age < 20)\") == [(\"NOT\", \"NOT\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \"<\"), (\"NUMBER\", 20), (\"RPAREN\", \")\")]\n    assert tokenize_query(\"(age > 30 AND name == 'Alice') OR (status IN [active, inactive])\") == [(\"LPAREN\", \"(\"), (\"IDENT\", \"age\"), (\"OP\", \">\"), (\"NUMBER\", 30), (\"AND\", \"AND\"), (\"IDENT\", \"name\"), (\"OP\", \"==\"), (\"STRING\", \"Alice\"), (\"RPAREN\", \")\"), (\"OR\", \"OR\"), (\"LPAREN\", \"(\"), (\"IDENT\", \"status\"), (\"OP\", \"IN\"), (\"LBRACKET\", \"[\"), (\"IDENT\", \"active\"), (\"COMMA\", \",\"), (\"IDENT\", \"inactive\"), (\"RBRACKET\", \"]\"), (\"RPAREN\", \")\")]\n    assert tokenize_query(\"age > 30 AND name == 'Alice' AND status IN [active, inactive] AND",
+    "latent_ids_used": [
+      "latent://L_00849",
+      "latent://L_00114",
+      "latent://L_00191",
+      "latent://L_00192",
+      "latent://L_00383",
+      "latent://L_00391",
+      "latent://L_00395",
+      "latent://L_00387",
+      "latent://L_00385",
+      "latent://L_00389",
+      "latent://L_00393",
+      "latent://L_00409",
+      "latent://L_00396",
+      "latent://L_00394",
+      "latent://L_00392",
+      "latent://L_00390",
+      "latent://L_00388",
+      "latent://L_00410"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 113032.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00849": 1.0,
+      "latent://L_00114": 1.0,
+      "latent://L_00191": 1.0,
+      "latent://L_00192": 1.0,
+      "latent://L_00383": 1.0,
+      "latent://L_00391": 1.0,
+      "latent://L_00395": 1.0,
+      "latent://L_00387": 1.0,
+      "latent://L_00385": 1.0,
+      "latent://L_00389": 1.0,
+      "latent://L_00393": 1.0,
+      "latent://L_00409": 1.0,
+      "latent://L_00396": 1.0,
+      "latent://L_00394": 1.0,
+      "latent://L_00392": 1.0,
+      "latent://L_00390": 1.0,
+      "latent://L_00388": 1.0,
+      "latent://L_00410": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
