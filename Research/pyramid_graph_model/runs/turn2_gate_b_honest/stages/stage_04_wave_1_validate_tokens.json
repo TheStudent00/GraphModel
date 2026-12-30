@@ -1,0 +1,492 @@
+{
+  "wave_index": 1,
+  "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+  "symbol_name": "validate_tokens",
+  "outcome_dict": {
+    "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+    "symbol_name": "validate_tokens",
+    "passed": false,
+    "code": "from typing import List, Tuple, Any\n\ndef validate_tokens(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(tokens, list)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _cond_1 = bool(not tokens)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    validated_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_2 = str(token_value)\n            validated_tokens.append((token_type, _step_2))\n        elif token_type == 'NUMBER':\n            _step_3 = int(token_value)\n            validated_tokens.append((token_type, _step_3))\n        elif token_type == 'BOOL':\n            _step_4 = bool(token_value)\n            validated_tokens.append((token_type, _step_4))\n        elif token_type == 'NULL':\n            validated_tokens.append((token_type, None))\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'AND', 'OR', 'NOT', 'OP'):\n            validated_tokens.append((token_type, token_value))\n        else:\n            raise QuerySyntaxError('invalid_token_type')\n    return validated_tokens\n",
+    "repair_rounds_used": 3,
+    "focal_3d_escalations": 2,
+    "copy_inertia_strikes": 0,
+    "resplit_requested": true,
+    "callable_profiles": [],
+    "negative_constraints": [
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+        "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+        "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "certainty_u": 1.0
+      },
+      {
+        "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3",
+        "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "certainty_u": 1.0
+      }
+    ],
+    "diagnoses": [
+      {
+        "round_idx": 1,
+        "root_cause": "NameError: name 'tokenize_query' is not defined",
+        "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+      },
+      {
+        "round_idx": 2,
+        "root_cause": "NameError: name 'tokenize_query' is not defined",
+        "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+      },
+      {
+        "round_idx": 3,
+        "root_cause": "NameError: name 'tokenize_query' is not defined",
+        "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3"
+      }
+    ],
+    "belief_revision": {
+      "revision_result": {
+        "hard_consistent": true,
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::fault_r3"
+        ],
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::contract"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::contract": 21837,
+          "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::fault_r3": 218370
+        }
+      },
+      "circuit_revision": {
+        "mode": "host_continuum_fallback"
+      }
+    },
+    "report": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmp5yxhxrs5/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TEST_CODE, \"<lab_tests>\", \"exec\"), test_ns)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<lab_tests>\", line 4, in <module>\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?\n\n[M4_LAB_RCG_FEEDBACK]\ncycle=4 passed=False rcg_headers=209 pyramid_zoom=6/209 (savings=97.13%) rcg_msgs=8\nfault_targets=['tokenize_input', 'validate_tokens'] maxsat_retracted=['rung2_cand_c4_tokenize_input'] kv_gains_nodes=4 extracted_worked_examples=none",
+    "certainty_u": 0.25,
+    "propose_global_updates": [
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+          }
+        ],
+        "failure_witnesses": [
+          "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+        ],
+        "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpc5bdkj72/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+          }
+        ],
+        "failure_witnesses": [
+          "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+        ],
+        "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpwh3u7kph/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+        ],
+        "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpmdbdkrto/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      },
+      {
+        "source_module": "laboratory",
+        "target_aor": "rcg_global",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "verified": false,
+        "certainty_u": 0.45,
+        "callable_profiles": [],
+        "negative_constraints": [
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          },
+          {
+            "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3",
+            "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+            "certainty_u": 1.0
+          }
+        ],
+        "diagnoses": [
+          {
+            "round_idx": 1,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+          },
+          {
+            "round_idx": 2,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+          },
+          {
+            "round_idx": 3,
+            "root_cause": "NameError: name 'tokenize_query' is not defined",
+            "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+            "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3"
+          }
+        ],
+        "failure_witnesses": [
+          "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+        ],
+        "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmp5yxhxrs5/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+        "solver_proven": false,
+        "winning_solver": "",
+        "pool_passed": 0,
+        "pool_total": 0
+      }
+    ],
+    "outbound_messages": [
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (validate_tokens): FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+              }
+            ],
+            "failure_witnesses": [
+              "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+            ],
+            "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpc5bdkj72/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (validate_tokens): FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+              }
+            ],
+            "failure_witnesses": [
+              "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+            ],
+            "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpwh3u7kph/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (validate_tokens): FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+            ],
+            "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmpmdbdkrto/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      },
+      {
+        "sender": "laboratory",
+        "receiver": "builder",
+        "msg_type": "LAB_FAIL",
+        "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+        "symbol_name": "validate_tokens",
+        "passed": false,
+        "certainty_u": 0.45,
+        "evidence": "ConcreteLabAssertionFailure (validate_tokens): FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+        "propose_global_updates": [
+          {
+            "source_module": "laboratory",
+            "target_aor": "rcg_global",
+            "node_id": "mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens",
+            "symbol_name": "validate_tokens",
+            "verified": false,
+            "certainty_u": 0.45,
+            "callable_profiles": [],
+            "negative_constraints": [
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              },
+              {
+                "id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3",
+                "constraint": "LabMismatch: FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?",
+                "certainty_u": 1.0
+              }
+            ],
+            "diagnoses": [
+              {
+                "round_idx": 1,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r1"
+              },
+              {
+                "round_idx": 2,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r2"
+              },
+              {
+                "round_idx": 3,
+                "root_cause": "NameError: name 'tokenize_query' is not defined",
+                "co_node_contract_alignment": "['tokenize_input', 'split_query_into_tokens_categorize_tokens', 'split_query_into_tokens_handle_special_cases', 'split_query_into_tokens']",
+                "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.split_query_into_tokens.validate_tokens::r3"
+              }
+            ],
+            "failure_witnesses": [
+              "FAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nNameError: name 'tokenize_query' is not defined. Did you mean: 'tokenize_input'?"
+            ],
+            "verdict_note": "0/1 PASS\nFAIL test_suite_exec [NameError]: name 'tokenize_query' is not defined\nTraceback (most recent call last):\n  File \"/tmp/tmp5yxhxrs5/run_lab_suite.py\", line 85, in <module>\n    exec(compile(TES",
+            "solver_proven": false,
+            "winning_solver": "",
+            "pool_passed": 0,
+            "pool_total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "code": "from typing import List, Tuple, Any\n\ndef validate_tokens(tokens: List[Tuple[str, object]]) -> List[Tuple[str, object]]:\n    _step_1 = isinstance(tokens, list)\n    _cond_1 = bool(not _step_1)\n    if not _cond_1:\n        _cond_1 = bool(not tokens)\n    if _cond_1:\n        raise QuerySyntaxError('empty_query')\n    validated_tokens = []\n    for token_type, token_value in tokens:\n        if token_type == 'STRING':\n            _step_2 = str(token_value)\n            validated_tokens.append((token_type, _step_2))\n        elif token_type == 'NUMBER':\n            _step_3 = int(token_value)\n            validated_tokens.append((token_type, _step_3))\n        elif token_type == 'BOOL':\n            _step_4 = bool(token_value)\n            validated_tokens.append((token_type, _step_4))\n        elif token_type == 'NULL':\n            validated_tokens.append((token_type, None))\n        elif token_type in ('LPAREN', 'RPAREN', 'LBRACKET', 'RBRACKET', 'COMMA', 'AND', 'OR', 'NOT', 'OP'):\n            validated_tokens.append((token_type, token_value))\n        else:\n            raise QuerySyntaxError('invalid_token_type')\n    return validated_tokens\n"
+}
