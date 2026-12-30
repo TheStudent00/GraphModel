@@ -43,10 +43,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- assemble_delivery_report — code (function) *(in_file: true)*
-- route_logistics_envelope — code (method) *(in_file: true)*
-- compile_rcg1_planplan_tree — code (function) *(in_file: true)*
-- record_mindseye_telemetry — code (method) *(in_file: true)*
+- assemble_delivery_report — code (function) *(has_core: false)*
+- route_logistics_envelope — code (method) *(has_core: false)*
+- compile_rcg1_planplan_tree — code (function) *(has_core: false)*
+- record_mindseye_telemetry — code (method) *(has_core: false)*
 
 ## definition
 

@@ -43,10 +43,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- run_five_module_pipeline — code (method) *(in_file: true)*
-- checkpoint_and_resume_stage — code (method) *(in_file: true)*
-- audit_stage_intermediate_artifacts — code (method) *(in_file: true)*
-- grade_post_hoc_held_out — code (function) *(in_file: true)*
+- run_five_module_pipeline — code (method) *(has_core: false)*
+- checkpoint_and_resume_stage — code (method) *(has_core: false)*
+- audit_stage_intermediate_artifacts — code (method) *(has_core: false)*
+- grade_post_hoc_held_out — code (function) *(has_core: false)*
 
 ## definition
 

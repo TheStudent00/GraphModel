@@ -52,13 +52,13 @@ sub_nodes:
 
 ## sub_nodes
 
-- _m3a_up_instruction — code (function) *(in_file: true)*
-- _m3a_down_instruction — code (function) *(in_file: true)*
-- _normalize_subnode_entries — code (function) *(in_file: true)*
-- M3ATwoPassOntologyPyramid — code (class) *(in_file: true)*
-- _expand_branch_pass1 — code (method) *(in_file: true)*
-- _pass2_way_down — code (method) *(in_file: true)*
-- diagnose_node_failure_pyramid — code (method) *(in_file: true)*
+- _m3a_up_instruction — code (function) *(has_core: false)*
+- _m3a_down_instruction — code (function) *(has_core: false)*
+- _normalize_subnode_entries — code (function) *(has_core: false)*
+- M3ATwoPassOntologyPyramid — code (class) *(has_core: false)*
+- _expand_branch_pass1 — code (method) *(has_core: false)*
+- _pass2_way_down — code (method) *(has_core: false)*
+- diagnose_node_failure_pyramid — code (method) *(has_core: false)*
 
 ## definition
 

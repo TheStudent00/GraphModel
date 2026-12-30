@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- anchor_shared_rcg_boundary_space — code (function) *(in_file: true)*
-- route_by_specialist_snr_posterior — code (function) *(in_file: true)*
+- anchor_shared_rcg_boundary_space — code (function) *(has_core: false)*
+- route_by_specialist_snr_posterior — code (function) *(has_core: false)*
 
 ## definition
 

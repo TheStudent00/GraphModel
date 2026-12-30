@@ -52,13 +52,13 @@ sub_nodes:
 
 ## sub_nodes
 
-- TwoRCGBridge — code (class) *(in_file: true)*
-- register_glossary_term — code (method) *(in_file: true)*
-- register_data_artifact — code (method) *(in_file: true)*
-- extract_and_register_glossary_definitions — code (method) *(in_file: true)*
-- scan_input_glossary_and_rcg_matches — code (method) *(in_file: true)*
-- attach_core_front_door_context — code (method) *(in_file: true)*
-- rcg2_project — code (method) *(in_file: true)*
+- TwoRCGBridge — code (class) *(has_core: false)*
+- register_glossary_term — code (method) *(has_core: false)*
+- register_data_artifact — code (method) *(has_core: false)*
+- extract_and_register_glossary_definitions — code (method) *(has_core: false)*
+- scan_input_glossary_and_rcg_matches — code (method) *(has_core: false)*
+- attach_core_front_door_context — code (method) *(has_core: false)*
+- rcg2_project — code (method) *(has_core: false)*
 
 ## definition
 

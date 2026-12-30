@@ -49,12 +49,12 @@ sub_nodes:
 
 ## sub_nodes
 
-- build_way_up_context_slots — code (method) *(in_file: true)*
-- unfold_todo_depth_way_down — code (method) *(in_file: true)*
-- simplify_compound_lines_on_escalation — code (method) *(in_file: true)*
-- run_repair_report_3d_pyramid — code (method) *(in_file: true)*
-- rewrite_from_repair_report — code (method) *(in_file: true)*
-- sanitize_generated_code — code (function) *(in_file: true)*
+- build_way_up_context_slots — code (method) *(has_core: false)*
+- unfold_todo_depth_way_down — code (method) *(has_core: false)*
+- simplify_compound_lines_on_escalation — code (method) *(has_core: false)*
+- run_repair_report_3d_pyramid — code (method) *(has_core: false)*
+- rewrite_from_repair_report — code (method) *(has_core: false)*
+- sanitize_generated_code — code (function) *(has_core: false)*
 
 ## definition
 

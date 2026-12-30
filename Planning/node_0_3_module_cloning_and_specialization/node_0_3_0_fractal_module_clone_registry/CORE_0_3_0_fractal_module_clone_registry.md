@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- fork_specialist_clone — code (method) *(in_file: true)*
-- detect_specialization_split_trigger — code (method) *(in_file: true)*
+- fork_specialist_clone — code (method) *(has_core: false)*
+- detect_specialization_split_trigger — code (method) *(has_core: false)*
 
 ## definition
 

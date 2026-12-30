@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- non_interacting_subspace_orthogonality_loss — code (function) *(in_file: true)*
-- provenance_jacobian_alignment_loss — code (function) *(in_file: true)*
+- non_interacting_subspace_orthogonality_loss — code (function) *(has_core: false)*
+- provenance_jacobian_alignment_loss — code (function) *(has_core: false)*
 
 ## definition
 

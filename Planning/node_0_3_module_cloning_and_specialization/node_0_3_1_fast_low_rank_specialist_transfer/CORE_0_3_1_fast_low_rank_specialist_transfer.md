@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- fit_ia3_or_lowrank_specialist — code (function) *(in_file: true)*
-- benchmark_transfer_sample_curve — code (function) *(in_file: true)*
+- fit_ia3_or_lowrank_specialist — code (function) *(has_core: false)*
+- benchmark_transfer_sample_curve — code (function) *(has_core: false)*
 
 ## definition
 

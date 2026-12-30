@@ -40,9 +40,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- audit_canary_non_regression — code (method) *(in_file: true)*
-- consolidate_or_rollback_working_deltas — code (method) *(in_file: true)*
-- evaluate_git_rcg_eta_and_upgrade_telemetry — code (method) *(in_file: true)*
+- audit_canary_non_regression — code (method) *(has_core: false)*
+- consolidate_or_rollback_working_deltas — code (method) *(has_core: false)*
+- evaluate_git_rcg_eta_and_upgrade_telemetry — code (method) *(has_core: false)*
 
 ## definition
 

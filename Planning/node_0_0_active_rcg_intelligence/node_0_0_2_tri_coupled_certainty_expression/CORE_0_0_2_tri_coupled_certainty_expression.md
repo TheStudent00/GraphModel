@@ -40,9 +40,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- compute_rung_and_inertia — code (function) *(in_file: true)*
-- apply_kv_certainty_gain_gate — code (function) *(in_file: true)*
-- compute_node_plasticity_multiplier — code (function) *(in_file: true)*
+- compute_rung_and_inertia — code (function) *(has_core: false)*
+- apply_kv_certainty_gain_gate — code (function) *(has_core: false)*
+- compute_node_plasticity_multiplier — code (function) *(has_core: false)*
 
 ## definition
 

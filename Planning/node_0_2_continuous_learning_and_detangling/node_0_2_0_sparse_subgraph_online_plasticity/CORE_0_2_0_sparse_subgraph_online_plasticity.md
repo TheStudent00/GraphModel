@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- compute_surprise_gated_step — code (function) *(in_file: true)*
-- break_rigid_attractor_fast_delta — code (function) *(in_file: true)*
+- compute_surprise_gated_step — code (function) *(has_core: false)*
+- break_rigid_attractor_fast_delta — code (function) *(has_core: false)*
 
 ## definition
 

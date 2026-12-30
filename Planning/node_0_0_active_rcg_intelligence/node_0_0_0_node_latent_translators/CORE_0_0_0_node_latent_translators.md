@@ -40,9 +40,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- ingest_from_llm — code (method) *(in_file: true)*
-- project_to_kv_prefix — code (method) *(in_file: true)*
-- emit_solver_trim_logits — code (method) *(in_file: true)*
+- ingest_from_llm — code (method) *(has_core: false)*
+- project_to_kv_prefix — code (method) *(has_core: false)*
+- emit_solver_trim_logits — code (method) *(has_core: false)*
 
 ## definition
 

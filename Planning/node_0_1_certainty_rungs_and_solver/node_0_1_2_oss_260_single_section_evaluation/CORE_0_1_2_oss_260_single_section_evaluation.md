@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- harvest_belief_revision_trajectories — code (function) *(in_file: true)*
-- score_jagged_capability_matrix — code (function) *(in_file: true)*
+- harvest_belief_revision_trajectories — code (function) *(has_core: false)*
+- score_jagged_capability_matrix — code (function) *(has_core: false)*
 
 ## definition
 

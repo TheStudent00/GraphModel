@@ -46,11 +46,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- verify_node_bottom_up — code (method) *(in_file: true)*
-- execute_behavioral_cases — code (method) *(in_file: true)*
-- run_structural_gates — code (function) *(in_file: true)*
-- route_implicated_subnode_blame — code (method) *(in_file: true)*
-- revise_stratified_beliefs — code (method) *(in_file: true)*
+- verify_node_bottom_up — code (method) *(has_core: false)*
+- execute_behavioral_cases — code (method) *(has_core: false)*
+- run_structural_gates — code (function) *(has_core: false)*
+- route_implicated_subnode_blame — code (method) *(has_core: false)*
+- revise_stratified_beliefs — code (method) *(has_core: false)*
 
 ## definition
 

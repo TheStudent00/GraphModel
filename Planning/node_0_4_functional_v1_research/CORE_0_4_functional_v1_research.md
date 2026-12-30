@@ -49,12 +49,12 @@ sub_nodes:
 
 ## sub_nodes
 
-- latent_vault — code (module) *(in_file: true)*
-- epistemic_rcg_adapter — code (module) *(in_file: true)*
-- solver_bridge — code (module) *(in_file: true)*
-- v1_orchestrator — code (module) *(in_file: true)*
-- colab_kv_gain_hook — code (module) *(in_file: true)*
-- abundant_verifier — code (module) *(in_file: true)*
+- latent_vault — code (module) *(has_core: false)*
+- epistemic_rcg_adapter — code (module) *(has_core: false)*
+- solver_bridge — code (module) *(has_core: false)*
+- v1_orchestrator — code (module) *(has_core: false)*
+- colab_kv_gain_hook — code (module) *(has_core: false)*
+- abundant_verifier — code (module) *(has_core: false)*
 
 ## definition
 

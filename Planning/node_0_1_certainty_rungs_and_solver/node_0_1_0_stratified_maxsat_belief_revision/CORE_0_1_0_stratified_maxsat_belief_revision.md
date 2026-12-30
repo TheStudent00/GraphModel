@@ -40,9 +40,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- solve_with_stratified_assumptions — code (function) *(in_file: true)*
-- relax_rung2_structural_box — code (function) *(in_file: true)*
-- escalate_rung1_premise_reevaluation — code (function) *(in_file: true)*
+- solve_with_stratified_assumptions — code (function) *(has_core: false)*
+- relax_rung2_structural_box — code (function) *(has_core: false)*
+- escalate_rung1_premise_reevaluation — code (function) *(has_core: false)*
 
 ## definition
 

@@ -37,8 +37,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- enforce_tv_operating_envelope — code (function) *(in_file: true)*
-- query_distinguishing_witness — code (function) *(in_file: true)*
+- enforce_tv_operating_envelope — code (function) *(has_core: false)*
+- query_distinguishing_witness — code (function) *(has_core: false)*
 
 ## definition
 

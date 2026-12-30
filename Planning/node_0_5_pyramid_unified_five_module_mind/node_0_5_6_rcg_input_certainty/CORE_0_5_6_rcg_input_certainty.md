@@ -43,10 +43,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- evaluate_multi_axis_input_certainty — code (function) *(in_file: true)*
-- compute_stepping_sine_continuum — code (function) *(in_file: true)*
-- annotate_slot_certainty_directive — code (function) *(in_file: true)*
-- certainty_to_attention_gain — code (function) *(in_file: true)*
+- evaluate_multi_axis_input_certainty — code (function) *(has_core: false)*
+- compute_stepping_sine_continuum — code (function) *(has_core: false)*
+- annotate_slot_certainty_directive — code (function) *(has_core: false)*
+- certainty_to_attention_gain — code (function) *(has_core: false)*
 
 ## definition
 

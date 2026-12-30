@@ -40,9 +40,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- forward_premise_propagation — code (method) *(in_file: true)*
-- backward_conflict_credit_routing — code (method) *(in_file: true)*
-- conode_and_altitude_exchange — code (method) *(in_file: true)*
+- forward_premise_propagation — code (method) *(has_core: false)*
+- backward_conflict_credit_routing — code (method) *(has_core: false)*
+- conode_and_altitude_exchange — code (method) *(has_core: false)*
 
 ## definition
 

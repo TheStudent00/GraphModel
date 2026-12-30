@@ -43,10 +43,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- author_node_io_cases — code (method) *(in_file: true)*
-- build_scoped_spec_pyramid — code (method) *(in_file: true)*
-- build_emit_prompt — code (function) *(in_file: true)*
-- validate_emitted_io_cases — code (function) *(in_file: true)*
+- author_node_io_cases — code (method) *(has_core: false)*
+- build_scoped_spec_pyramid — code (method) *(has_core: false)*
+- build_emit_prompt — code (function) *(has_core: false)*
+- validate_emitted_io_cases — code (function) *(has_core: false)*
 
 ## definition
 

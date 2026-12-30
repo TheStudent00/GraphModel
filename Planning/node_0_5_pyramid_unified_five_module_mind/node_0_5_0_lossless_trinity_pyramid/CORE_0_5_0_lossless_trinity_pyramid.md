@@ -52,13 +52,13 @@ sub_nodes:
 
 ## sub_nodes
 
-- unified_up_instruction — code (function) *(in_file: true)*
-- unified_down_instruction — code (function) *(in_file: true)*
-- format_templated_leaf_section — code (function) *(in_file: true)*
-- LosslessMultiBasisPyramid — code (class) *(in_file: true)*
-- LosslessTrinity — code (class) *(in_file: true)*
-- M1InputAnalysisModule — code (class) *(in_file: true)*
-- M2OperationsCoordinatingModule — code (class) *(in_file: true)*
+- unified_up_instruction — code (function) *(has_core: false)*
+- unified_down_instruction — code (function) *(has_core: false)*
+- format_templated_leaf_section — code (function) *(has_core: false)*
+- LosslessMultiBasisPyramid — code (class) *(has_core: false)*
+- LosslessTrinity — code (class) *(has_core: false)*
+- M1InputAnalysisModule — code (class) *(has_core: false)*
+- M2OperationsCoordinatingModule — code (class) *(has_core: false)*
 
 ## definition
 
