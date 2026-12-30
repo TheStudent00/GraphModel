@@ -78,6 +78,11 @@ from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
     parse_structured_witness_report,
     solve_leaf_or_branch_with_mechanical_board,
 )
+from Research.pyramid_graph_model.general_lab_verifier import (
+    BehavioralVerificationResult,
+    GeneralLabVerifier,
+    run_structural_contract_gate,
+)
 
 
 @dataclass
@@ -442,8 +447,27 @@ def synthesize_spec_driven_leaf_check(
     node: OntologyNodeSpec | PlanPlanNodeSpec,
     task_spec: str,
     run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+    *,
+    backend: Any = None,
+    general_verifier: Optional[GeneralLabVerifier] = None,
+    co_node_specs: Sequence[Any] = (),
+    worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+    grounding_latent_ids: Sequence[str] = (),
+    test_code_override: Optional[str] = None,
 ) -> Optional[Callable[[str, Optional[str]], Tuple[bool, str]]]:
-    """Synthesize a general structural smoke-check callable for an isolated node."""
+    """Synthesize a structural or behavioral check callable for an isolated node."""
+    if backend is not None or general_verifier is not None or test_code_override is not None or worked_examples:
+        gv = general_verifier or GeneralLabVerifier()
+        return gv.build_node_check_fn(
+            node,
+            task_spec=task_spec,
+            backend=backend,
+            co_node_specs=co_node_specs,
+            worked_examples=worked_examples,
+            grounding_latent_ids=grounding_latent_ids,
+            run_probe_fn=run_probe_fn,
+            test_code_override=test_code_override,
+        )
     del task_spec
     node_name = str(getattr(node, "name", "") or "").strip()
     if not node_name:
@@ -684,13 +708,18 @@ def _build_and_emit_lab_message(
     if logistics_bus is not None:
         send_fn = getattr(logistics_bus, "send", None) or getattr(logistics_bus, "route_message", None)
         if callable(send_fn):
+            rcg_links = [f"@rcg/node/{node_id}"] if node_id else []
+            section_text = str(msg["evidence"])[:300]
             try:
-                send_fn(msg)
+                send_fn(msg, rcg_links=rcg_links, urgency_llm=0.90, section_text=section_text)
             except TypeError:
                 try:
-                    send_fn(sender=sender, receiver=receiver, msg_type=msg_type, payload=msg)
-                except Exception:
-                    pass
+                    send_fn(msg)
+                except TypeError:
+                    try:
+                        send_fn(sender=sender, receiver=receiver, msg_type=msg_type, payload=msg)
+                    except Exception:
+                        pass
     return msg
 
 
@@ -798,9 +827,11 @@ class PerNodeLabVerifier:
         max_isolated_lines: int = MAX_ISOLATED_NODE_LINES,
         *,
         enable_mechanical_leaf_solver: bool = True,
+        general_verifier: Optional[GeneralLabVerifier] = None,
     ) -> None:
         self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
         self.enable_mechanical_leaf_solver = bool(enable_mechanical_leaf_solver)
+        self.general_verifier = general_verifier or GeneralLabVerifier()
 
     def _run_mechanical_hole_via_probe(
         self,
@@ -1006,6 +1037,11 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         alpha: float = 1.0,
         num_rungs: int = 7,
         task_spec: str = "",
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        grounding_latent_ids: Sequence[str] = (),
+        test_code_override: Optional[str] = None,
+        tried_witness_shas: Optional[Set[str]] = None,
     ) -> LabVerdict:
         """Execute one pure-M4 verification pass without mutating M3A/M3B or RCG globals."""
         node_id = str(getattr(node, "node_id", "") or "")
@@ -1047,6 +1083,22 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             else isolated_code
         )
         extra_known_globals = _extract_defined_names(assembled_deps_code)
+        effective_checks_fn = node_checks_fn
+        if effective_checks_fn is None and (
+            test_code_override is not None
+            or worked_examples
+            or (backend is not None and str(task_spec or "").strip())
+        ):
+            effective_checks_fn = self.general_verifier.build_node_check_fn(
+                node,
+                task_spec=task_spec,
+                backend=backend,
+                co_node_specs=co_node_specs or direct_sub_nodes,
+                worked_examples=worked_examples,
+                grounding_latent_ids=grounding_latent_ids,
+                run_probe_fn=leaf_probe_runner,
+                test_code_override=test_code_override,
+            )
 
         def _hook(_wrapped_code: str, _msgs: List[Any]) -> Tuple[bool, str]:
             try:
@@ -1061,7 +1113,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             )
             if deleg_err is not None:
                 return False, deleg_err
-            return _invoke_node_checks(node_checks_fn, eval_code, isolated_code)
+            return _invoke_node_checks(effective_checks_fn, eval_code, isolated_code)
 
         ok, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(
             eval_code,
@@ -1083,6 +1135,33 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             for nc in mrun.get("negative_constraints") or []:
                 if nc not in negative_constraints:
                     negative_constraints.append(nc)
+
+        parsed_report_witnesses: List[Any] = []
+        if "WITNESS_TABLE_JSON:" in str(enriched_report or "") and not worked_examples:
+            try:
+                parsed_report_witnesses = parse_structured_witness_report(enriched_report)
+            except Exception:
+                parsed_report_witnesses = []
+            if parsed_report_witnesses:
+                w_profile = {
+                    "symbol": node_name,
+                    "origin": "witness_table",
+                    "witness_count": len(parsed_report_witnesses),
+                    "passed_count": sum(1 for w in parsed_report_witnesses if w.passed is True),
+                    "witnesses": [w.to_witness_dict() for w in parsed_report_witnesses[:8]],
+                }
+                if w_profile not in callable_profiles:
+                    callable_profiles.append(w_profile)
+                rec_fn = getattr(m4_lab_toolset, "_record_board_artifacts_on_circuit", None)
+                if callable(rec_fn):
+                    try:
+                        rec_fn(
+                            node_name,
+                            str(getattr(node, "signature", "") or getattr(node, "contract_signature", "") or ""),
+                            {"callable_profiles": [w_profile]},
+                        )
+                    except Exception:
+                        pass
 
         hdr = None
         if bridge is not None and getattr(bridge, "circuit", None) is not None:
@@ -1128,12 +1207,23 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             if enable_mechanical_leaf_solver is None
             else bool(enable_mechanical_leaf_solver)
         )
-        if not ok and round_idx == 0 and eff_enable_mech:
+        should_try_mech = False
+        if not ok and eff_enable_mech:
+            if "WITNESS_TABLE_JSON:" in str(enriched_report or ""):
+                w_lines = [ln for ln in str(enriched_report).splitlines() if "WITNESS_TABLE_JSON:" in ln]
+                w_sha = hashlib.sha256("\n".join(w_lines).encode("utf-8")).hexdigest()
+                if tried_witness_shas is None or w_sha not in tried_witness_shas:
+                    if tried_witness_shas is not None:
+                        tried_witness_shas.add(w_sha)
+                    should_try_mech = True
+            elif round_idx == 0:
+                should_try_mech = True
+        if should_try_mech:
             mech_res = self._try_mechanical_5solver_leaf_or_hole(
                 node,
                 isolated_code,
                 assembled_deps_code,
-                node_checks_fn,
+                effective_checks_fn,
                 bridge,
                 enriched_report,
                 leaf_probe_runner=leaf_probe_runner,
@@ -1237,13 +1327,19 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         ce_trace = "\n".join(ce_lines) or bounded_report[:300]
         concrete_lab_evidence = f"ConcreteLabAssertionFailure ({node_name}): {ce_trace}"
         cert = min(0.45, u_cont)
+        fail_witnesses = [ce_trace]
+        for pw in parsed_report_witnesses[:4]:
+            if pw.passed is False:
+                fail_witnesses.append(
+                    f"expected_io({pw.fn_name}): inputs={pw.bound_inputs()} -> expected={pw.expected_exc or pw.expected!r}"
+                )
         proposal = _build_propose_global_update(
             node,
             certainty_u=cert,
             verified=False,
             callable_profiles=callable_profiles,
             negative_constraints=negative_constraints,
-            failure_witnesses=[ce_trace],
+            failure_witnesses=fail_witnesses,
             verdict_note=bounded_report[:200],
             logistics_bus=logistics_bus if emit_bus else None,
         )
@@ -1292,6 +1388,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         alpha: float = 1.0,
         num_rungs: int = 7,
         task_spec: str = "",
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        grounding_latent_ids: Sequence[str] = (),
+        test_code_override: Optional[str] = None,
     ) -> LabVerdict:
         """Pure-M4 verification: runs AST/toolset/MaxSAT/5-solver checks with zero M3A/M3B coupling."""
         return self._verify_single_round(
@@ -1312,6 +1412,10 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             alpha=alpha,
             num_rungs=num_rungs,
             task_spec=task_spec,
+            backend=backend,
+            co_node_specs=co_node_specs,
+            grounding_latent_ids=grounding_latent_ids,
+            test_code_override=test_code_override,
         )
 
     def verify_and_repair_node(
@@ -1340,6 +1444,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         prior_passed: bool = False,
         prior_certainty_u: float = 0.0,
         incoming_failure_report: str = "",
+        co_node_specs: Sequence[Any] = (),
+        test_code_override: Optional[str] = None,
     ) -> NodeVerificationOutcome:
         """Verify an isolated `20-40`-line node and repair via Round-1 M3A+M3B -> Focal-3D escalation."""
         if prior_passed and (
@@ -1428,6 +1534,23 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
         local_extra_context_sections: List[str] = list(extra_context_sections)
         best_code = current_node_code
         best_progress: Optional[Tuple[int, int, int]] = None
+        tried_witness_shas: Set[str] = set()
+        eff_node_checks_fn = node_checks_fn
+        if eff_node_checks_fn is None and (
+            test_code_override is not None
+            or worked_examples
+            or (backend is not None and str(task_spec or "").strip())
+        ):
+            eff_node_checks_fn = self.general_verifier.build_node_check_fn(
+                node,
+                task_spec=task_spec,
+                backend=backend,
+                co_node_specs=co_node_specs or direct_sub_nodes,
+                worked_examples=worked_examples,
+                grounding_latent_ids=grounding_latent_ids,
+                run_probe_fn=leaf_probe_runner,
+                test_code_override=test_code_override,
+            )
 
         def _build_eval_code(isolated: str) -> str:
             raw_eval = (
@@ -1451,7 +1574,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             if cand_deleg_err is not None and best_deleg_err is None:
                 return False, None
             cand_eval = _build_eval_code(cand_isolated)
-            cand_ok, cand_rep = _invoke_node_checks(node_checks_fn, cand_eval, cand_isolated)
+            cand_ok, cand_rep = _invoke_node_checks(eff_node_checks_fn, cand_eval, cand_isolated)
             cand_unbound = _collect_unbound_names(cand_isolated, extra_known_globals)
             if cand_unbound:
                 cand_ok = False
@@ -1474,7 +1597,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 node,
                 current_node_code,
                 assembled_deps_code,
-                node_checks_fn,
+                eff_node_checks_fn,
                 m4_lab_toolset=m4_lab_toolset,
                 bridge=bridge,
                 worked_examples=worked_examples,
@@ -1485,6 +1608,11 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 logistics_bus=None,
                 emit_bus=False,
                 task_spec=task_spec,
+                backend=backend,
+                co_node_specs=co_node_specs,
+                grounding_latent_ids=grounding_latent_ids,
+                test_code_override=test_code_override,
+                tried_witness_shas=tried_witness_shas,
             )
             last_report = verdict.report
             last_belief_rev = verdict.belief_revision
@@ -1754,4 +1882,137 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             certainty_u=0.25,
             propose_global_updates=propose_global_updates,
             outbound_messages=outbound_messages,
+        )
+
+    def verify_assembled_module(
+        self,
+        nodes: Sequence[Any],
+        assembled_code: str,
+        *,
+        task_spec: str = "",
+        backend: Any = None,
+        m4_lab_toolset: Any = None,
+        worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        leaf_probe_runner: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        logistics_bus: Any = None,
+        test_code_override: Optional[str] = None,
+    ) -> LabVerdict:
+        """Pure-M4 module-level verification emitting `PROPOSE_GLOBAL` and bus verdicts without mutating M3."""
+        from types import SimpleNamespace
+
+        beh: BehavioralVerificationResult = self.general_verifier.verify_module(
+            nodes,
+            assembled_code,
+            task_spec=task_spec,
+            backend=backend,
+            worked_examples=worked_examples,
+            grounding_latent_ids=grounding_latent_ids,
+            run_probe_fn=leaf_probe_runner,
+            test_code_override=test_code_override,
+        )
+        root_node = next(
+            (
+                n
+                for n in nodes
+                if str(getattr(n, "kind", "") or "").lower() == "package"
+                or int(getattr(n, "level", 1) or 0) == 0
+            ),
+            None,
+        )
+        if root_node is None:
+            root_node = SimpleNamespace(node_id="module::root", name="assembled_module")
+        root_id = str(getattr(root_node, "node_id", "") or "module::root")
+        root_name = str(getattr(root_node, "name", "") or "assembled_module")
+        target_syms = [
+            str(getattr(n, "name", "") or "").strip()
+            for n in nodes
+            if str(getattr(n, "name", "") or "").strip()
+            and str(getattr(n, "kind", "") or "").lower() != "package"
+        ]
+
+        callable_profiles: List[Dict[str, Any]] = []
+        negative_constraints: List[Dict[str, Any]] = []
+        belief_rev: Dict[str, Any] = {}
+        enriched_report = beh.report
+
+        if beh.extracted_witnesses:
+            callable_profiles.append(
+                {
+                    "symbol": root_name,
+                    "origin": "general_lab_module",
+                    "witness_count": len(beh.extracted_witnesses),
+                    "passed_count": sum(1 for w in beh.extracted_witnesses if w.passed is True),
+                }
+            )
+
+        if m4_lab_toolset is not None:
+            ok_tool, enriched_report, details = m4_lab_toolset.evaluate_and_enrich(
+                assembled_code,
+                base_tool_hook=lambda _c, _m: (beh.passed, beh.report),
+                required_symbols=target_syms or [root_name],
+                cycle_idx=1,
+                target_symbols=target_syms or [root_name],
+            )
+            del ok_tool
+            for mrun in details.get("mechanical_runs") or []:
+                for cp in mrun.get("callable_profiles") or []:
+                    if cp not in callable_profiles:
+                        callable_profiles.append(cp)
+                for nc in mrun.get("negative_constraints") or []:
+                    if nc not in negative_constraints:
+                        negative_constraints.append(nc)
+
+        cert = 0.96 if beh.passed else 0.30
+        failure_witnesses = [
+            f"FAIL {f.test_name} ({f.target_symbol}): {f.error_type}: {f.message}"
+            for f in beh.failures[:6]
+        ]
+        ce_trace = "\n".join(failure_witnesses) or ("" if beh.passed else beh.report[:300])
+        concrete_ev = (
+            enriched_report
+            if beh.passed
+            else f"ConcreteLabAssertionFailure ({root_name}): {ce_trace}"
+        )
+        verdict_note = (
+            f"Assembled module passed behavioral suite ({beh.passed_tests}/{beh.total_tests})."
+            if beh.passed
+            else f"Assembled module failed at {beh.stage_reached} ({beh.passed_tests}/{beh.total_tests})."
+        )
+        proposal = _build_propose_global_update(
+            root_node,
+            certainty_u=cert,
+            verified=beh.passed,
+            callable_profiles=callable_profiles,
+            negative_constraints=negative_constraints,
+            failure_witnesses=failure_witnesses,
+            verdict_note=verdict_note,
+            pool_passed=beh.passed_tests,
+            pool_total=beh.total_tests,
+            logistics_bus=logistics_bus,
+        )
+        outbound = _build_and_emit_lab_message(
+            receiver="final_delivery" if beh.passed else "code_builder",
+            msg_type="LAB_PASS" if beh.passed else "LAB_FAIL",
+            node_id=root_id,
+            symbol_name=root_name,
+            passed=beh.passed,
+            certainty_u=cert,
+            evidence=concrete_ev,
+            propose_global_updates=[proposal],
+            logistics_bus=logistics_bus,
+        )
+        return LabVerdict(
+            node_id=root_id,
+            symbol_name=root_name,
+            passed=beh.passed,
+            report=enriched_report,
+            counterexample_trace=ce_trace,
+            concrete_evidence="" if beh.passed else concrete_ev,
+            certainty_u=cert,
+            callable_profiles=callable_profiles,
+            negative_constraints=negative_constraints,
+            belief_revision=belief_rev,
+            propose_global_updates=[proposal],
+            outbound_message=outbound,
         )
