@@ -1699,6 +1699,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             test_code_override is not None
             or worked_examples
             or is_exception_node(node)
+            or is_component_class_node(node)
             or (backend is not None and str(task_spec or "").strip())
         ):
             eff_node_checks_fn = self.general_verifier.build_node_check_fn(
@@ -1760,7 +1761,8 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
                 return True, cand_prog
             return False, cand_prog
 
-        for round_idx in range(max(0, int(max_repair_rounds)) + 1):
+        eff_max_repair_rounds = 0 if is_component_class_node(node) else max(0, int(max_repair_rounds))
+        for round_idx in range(eff_max_repair_rounds + 1):
             if len(current_node_code.splitlines()) > self.max_isolated_lines:
                 raise ValueError(
                     f"Node {node.name} exceeded isolated line budget ({self.max_isolated_lines})"
@@ -1864,7 +1866,7 @@ print("MECH_5SOLVER_JSON:" + json.dumps(out))
             ce_trace = verdict.counterexample_trace
             concrete_lab_evidence = verdict.concrete_evidence
 
-            if round_idx >= int(max_repair_rounds):
+            if round_idx >= eff_max_repair_rounds:
                 proposal = _build_propose_global_update(
                     node,
                     certainty_u=verdict.certainty_u,

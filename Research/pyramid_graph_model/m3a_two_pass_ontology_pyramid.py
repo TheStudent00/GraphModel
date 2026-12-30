@@ -3805,11 +3805,15 @@ class M3ATwoPassOntologyPyramid:
                 cnode.metadata = {}
             cnode.metadata["resplit_depth"] = cur_depth + 1
             if inherited_owner_cls:
-                raw_sub = str(cnode.name or "").strip()
+                full_sub = str(cnode.name or "").strip()
+                raw_sub = full_sub
                 t_prefix = f"{target.name}_"
                 if raw_sub.startswith(t_prefix) and len(raw_sub) > len(t_prefix):
                     cand_sub = raw_sub[len(t_prefix) :]
-                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", cand_sub):
+                    if (
+                        re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", cand_sub)
+                        and cand_sub not in existing_cls_methods
+                    ):
                         raw_sub = cand_sub
                 base_m = raw_sub or "sub_step"
                 m_name = base_m

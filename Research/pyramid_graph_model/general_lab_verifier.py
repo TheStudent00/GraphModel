@@ -168,6 +168,7 @@ def run_oop_safety_gate(
     check_duplicate_top_level: bool = True,
     allowed_self_methods: Optional[Sequence[str]] = None,
     target_method_name: Optional[str] = None,
+    skip_class_names: Sequence[str] = (),
 ) -> Tuple[bool, List[str]]:
     """Zero-LLM AST gate catching duplicate top-level defs, unresolved self.<attr>() calls, and circular calls."""
     src = str(candidate_code or "")
@@ -179,6 +180,9 @@ def run_oop_safety_gate(
     errors: List[str] = []
     allowed_set: Set[str] = {
         str(x).strip() for x in (allowed_self_methods or ()) if str(x).strip()
+    }
+    skip_cls_set: Set[str] = {
+        str(x).strip() for x in (skip_class_names or ()) if str(x).strip()
     }
     eff_target: Optional[str] = (
         str(target_method_name).strip()
@@ -256,6 +260,8 @@ def run_oop_safety_gate(
         return lineage, has_unknown_base
 
     for cls in module_classes.values():
+        if cls.name in skip_cls_set:
+            continue
         lineage, has_unknown_base = _lineage(cls)
         if has_unknown_base:
             continue
@@ -299,7 +305,7 @@ def run_oop_safety_gate(
                 ):
                     if node.func.attr not in valid_attrs:
                         errors.append(
-                            f"Unresolved self.{node.func.attr}() call inside class `{cls.name}` (line {node.lineno})"
+                            f"Unresolved self.{node.func.attr}() call inside class `{cls.name}` method `{st.name}` (line {node.lineno})"
                         )
 
     forb = {str(x).strip() for x in (forbidden_ancestors or ()) if str(x).strip()}
@@ -455,9 +461,32 @@ def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any])
             defn = top_defs.get(sym)
 
         if defn is None:
-            errors.append(
-                f"Missing symbol `{owner_cls}.{sym}`" if owner_cls else f"Missing top-level symbol `{sym}`"
-            )
+            found_defs: List[str] = []
+            for s in tree.body:
+                if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if s.name not in found_defs:
+                        found_defs.append(s.name)
+            if owner_cls and isinstance(top_defs.get(owner_cls), ast.ClassDef):
+                cls_def_found = top_defs[owner_cls]
+                assert isinstance(cls_def_found, ast.ClassDef)
+                for s in cls_def_found.body:
+                    if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        qual = f"{owner_cls}.{s.name}"
+                        if qual not in found_defs:
+                            found_defs.append(qual)
+            found_names = ", ".join(f"`{nm}`" for nm in found_defs)
+            if owner_cls:
+                errors.append(
+                    f"Missing symbol `{owner_cls}.{sym}` (found defined: {found_names}; must define exact planned symbol `{sym}`)"
+                    if found_names
+                    else f"Missing symbol `{owner_cls}.{sym}`"
+                )
+            else:
+                errors.append(
+                    f"Missing top-level symbol `{sym}` (found defined: {found_names}; must define exact planned symbol `{sym}`)"
+                    if found_names
+                    else f"Missing top-level symbol `{sym}`"
+                )
             continue
         if is_exc:
             if not isinstance(defn, ast.ClassDef):
@@ -475,6 +504,18 @@ def run_structural_contract_gate(candidate_code: str, node_specs: Sequence[Any])
             if not defn.body or all(_is_stub_stmt(st) for st in defn.body):
                 errors.append(f"Function `{sym}` is an unimplemented stub")
                 continue
+            if is_method:
+                has_staticmethod = any(
+                    (isinstance(d, ast.Name) and d.id == "staticmethod")
+                    or (isinstance(d, ast.Attribute) and d.attr == "staticmethod")
+                    for d in defn.decorator_list
+                )
+                if not has_staticmethod:
+                    raw_pos = list(defn.args.posonlyargs) + list(defn.args.args)
+                    if not (raw_pos and raw_pos[0].arg in ("self", "cls")):
+                        errors.append(
+                            f"Method `{sym}` must accept `self` or `cls` as its first parameter"
+                        )
             sig_str = _spec_attr(spec, "signature", "") or _spec_attr(spec, "contract_signature", "") or ""
             inputs = _spec_attr(spec, "inputs", None)
             d_min, d_max, sig_var = _parse_declared_arity(
@@ -510,6 +551,11 @@ def _extract_fenced_python(raw_text: str) -> str:
         if not py_blocks:
             return ""
         return "\n\n".join(py_blocks).strip()
+    m_unclosed = re.search(r"(?im)^[ \t]*```(?:python|py)?[ \t]*\r?\n", txt)
+    if m_unclosed:
+        body = txt[m_unclosed.end() :]
+        body = re.sub(r"(?:^|\r?\n)[ \t]*`{1,3}[ \t]*$", "", body)
+        return body.strip()
     return txt
 
 
@@ -555,6 +601,112 @@ def _is_valid_test_suite_ast(test_code: str) -> bool:
         if isinstance(stmt, ast.Assert):
             return True
     return False
+
+
+def _salvage_truncated_test_suite(raw_code: str) -> str:
+    """Deterministically recover valid leading IO_CASES or test_* blocks from truncated test output."""
+    code = str(raw_code or "").strip()
+    if not code:
+        return ""
+    if _is_valid_test_suite_ast(code):
+        return code
+
+    m_io = re.search(r"(?m)^[ \t]*IO_CASES\s*=\s*\[", code)
+    if m_io is not None:
+        prefix_raw = code[: m_io.start()].strip()
+        prefix = ""
+        if prefix_raw:
+            try:
+                ast.parse(prefix_raw)
+                prefix = prefix_raw + "\n\n"
+            except SyntaxError:
+                prefix = ""
+        n = len(code)
+        i = m_io.end()
+        depth_list = 1
+        brace_depth = 0
+        paren_depth = 0
+        in_str: Optional[str] = None
+        in_comment = False
+        dict_start: Optional[int] = None
+        valid_items: List[str] = []
+        while i < n:
+            ch = code[i]
+            if in_comment:
+                if ch == "\n":
+                    in_comment = False
+                i += 1
+                continue
+            if in_str is not None:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if len(in_str) == 3:
+                    if code.startswith(in_str, i):
+                        in_str = None
+                        i += 3
+                        continue
+                    i += 1
+                    continue
+                if ch == in_str:
+                    in_str = None
+                i += 1
+                continue
+            if ch == "#":
+                in_comment = True
+                i += 1
+                continue
+            if code.startswith("'''", i) or code.startswith('"""', i):
+                in_str = code[i : i + 3]
+                i += 3
+                continue
+            if ch in ("'", '"'):
+                in_str = ch
+                i += 1
+                continue
+            if ch == "[":
+                depth_list += 1
+            elif ch == "]":
+                depth_list -= 1
+                if depth_list <= 0:
+                    break
+            elif ch == "(":
+                paren_depth += 1
+            elif ch == ")":
+                paren_depth = max(0, paren_depth - 1)
+            elif ch == "{":
+                if depth_list == 1 and brace_depth == 0 and paren_depth == 0 and dict_start is None:
+                    dict_start = i
+                brace_depth += 1
+            elif ch == "}":
+                brace_depth = max(0, brace_depth - 1)
+                if depth_list == 1 and brace_depth == 0 and paren_depth == 0 and dict_start is not None:
+                    span = code[dict_start : i + 1].strip()
+                    dict_start = None
+                    try:
+                        ast.parse(f"_X = [{span}]")
+                        valid_items.append(span)
+                    except SyntaxError:
+                        pass
+            i += 1
+
+        if depth_list <= 0:
+            lines = code.splitlines()
+            for end_idx in range(len(lines) - 1, 0, -1):
+                trimmed = "\n".join(lines[:end_idx]).strip()
+                if trimmed and _is_valid_test_suite_ast(trimmed):
+                    return trimmed
+        if valid_items:
+            assembled = f"{prefix}IO_CASES = [\n" + ",\n".join(valid_items) + "\n]\n"
+            if _is_valid_test_suite_ast(assembled):
+                return assembled
+
+    lines = code.splitlines()
+    for end_idx in range(len(lines) - 1, 0, -1):
+        trimmed = "\n".join(lines[:end_idx]).strip()
+        if trimmed and _is_valid_test_suite_ast(trimmed):
+            return trimmed
+    return ""
 
 
 def _worked_examples_to_io_cases(target_name: str, worked_examples: Sequence[Dict[str, Any]]) -> str:
@@ -962,11 +1114,12 @@ class GeneralLabVerifier:
     ) -> Tuple[str, str]:
         system = (
             "You are the M4 Laboratory behavioral test synthesizer. "
-            "Write concise, self-contained Python tests in a ```python ... ``` block. "
-            "Define `IO_CASES` (list of dicts with `fn`, `args`, `kwargs`, and `expected` or `expected_exc`) "
-            "covering normal inputs, boundary cases, and error conditions, AND zero-argument `test_*()` functions "
-            "covering multi-step and producer->consumer co-node integration assertions. "
-            "Candidate symbols are already preloaded in globals; do NOT import `candidate` or `solution`."
+            "Write concise, self-contained Python tests in a ```python ... ``` block (<= 80 lines total). "
+            "Define `IO_CASES` with 5 to 8 concise, high-signal entries (list of dicts with `fn`, `args`, `kwargs`, "
+            "and `expected` or `expected_exc`; use short representative inputs covering normal behavior, boundary/edge "
+            "syntax, operators, and error conditions — avoid sprawling or repetitive multi-line inputs) AND 1 to 2 "
+            "compact zero-argument `test_*()` functions covering multi-step and producer->consumer co-node integration "
+            "assertions. Candidate symbols are already preloaded in globals; do NOT import `candidate` or `solution`."
         )
         t_info = {
             "name": _spec_attr(target_node, "name", ""),
@@ -1000,7 +1153,7 @@ class GeneralLabVerifier:
                 f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
                 f"{forb_block}"
                 "Test ONLY the target helper node and listed co-nodes; do NOT reference unbuilt higher-level symbols.\n"
-                "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+                "Emit ONLY a concise ```python ... ``` block (<= 80 lines) containing 5 to 8 short `IO_CASES` dicts and 1 to 2 compact `def test_*():` functions."
             )
         else:
             prompt = (
@@ -1008,7 +1161,7 @@ class GeneralLabVerifier:
                 f"TARGET NODE CONTRACT:\n{json.dumps(t_info, indent=2, default=str)}\n\n"
                 f"CO-NODE CONTRACTS:\n{json.dumps(co_info, indent=2, default=str)}\n\n"
                 f"{forb_block}"
-                "Emit ONLY a ```python ... ``` block containing `IO_CASES` and `def test_*():` functions."
+                "Emit ONLY a concise ```python ... ``` block (<= 80 lines) containing 5 to 8 short `IO_CASES` dicts and 1 to 2 compact `def test_*():` functions."
             )
         return system, prompt
 
@@ -1072,7 +1225,8 @@ class GeneralLabVerifier:
             lids = self._resolve_latent_ids(backend, grounding_latent_ids, f"{target_name}: {task_spec}")
             for attempt in range(self.max_synthesis_retries + 1):
                 cur_prompt = prompt if attempt == 0 else (
-                    f"{prompt}\n\nRetry: ensure valid Python defining non-empty `IO_CASES` or `def test_*():`."
+                    f"{prompt}\n\nRetry: previous output had invalid syntax or was truncated. "
+                    "Emit ONLY 5 short, concise IO_CASES dicts (under 50 lines total) in a ```python ... ``` block."
                 )
                 try:
                     raw = backend.generate(system=system, latent_ids=lids, prompt=cur_prompt, max_tokens=1600, temperature=0.0)
@@ -1082,6 +1236,10 @@ class GeneralLabVerifier:
                 cand = _clean_synthesized_test_code(_extract_fenced_python(txt))
                 if _is_valid_test_suite_ast(cand):
                     synthesized = cand
+                    break
+                salvaged = _salvage_truncated_test_suite(cand)
+                if salvaged and _is_valid_test_suite_ast(salvaged):
+                    synthesized = salvaged
                     break
 
         if not synthesized and worked_examples:
@@ -1319,6 +1477,7 @@ class GeneralLabVerifier:
         forbidden_ancestors: Sequence[str] = (),
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
+        skip_class_names: Sequence[str] = (),
     ) -> BehavioralVerificationResult:
         """Zero-LLM AST + OOP safety gate for internal `oop_role == 'component_class'` nodes."""
         cand_src = str(candidate_code or "").strip()
@@ -1381,6 +1540,7 @@ class GeneralLabVerifier:
             check_duplicate_top_level=True,
             allowed_self_methods=allowed_self_methods,
             target_method_name=target_method_name,
+            skip_class_names=skip_class_names,
         )
         if not oop_ok:
             return BehavioralVerificationResult(
@@ -1423,6 +1583,7 @@ class GeneralLabVerifier:
         allow_helper_llm_synthesis: bool = False,
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
+        skip_class_names: Sequence[str] = (),
     ) -> BehavioralVerificationResult:
         """Run Stage 1 structural+OOP gate + optional Stage 2/3 behavioral verification for a single node."""
         node_name = str(_spec_attr(node, "name", "") or "").strip() or "node"
@@ -1434,7 +1595,19 @@ class GeneralLabVerifier:
                 forbidden_ancestors=forbidden_ancestors,
                 allowed_self_methods=allowed_self_methods,
                 target_method_name=target_method_name,
+                skip_class_names=skip_class_names,
             )
+
+        eff_skip_classes: Set[str] = {
+            str(x).strip() for x in (skip_class_names or ()) if str(x).strip()
+        }
+        node_kind_l = str(_spec_attr(node, "kind", "") or "").strip().lower()
+        if not is_component_class_node(node) and node_kind_l != "class":
+            meta = _spec_attr(node, "metadata", None)
+            if isinstance(meta, dict) and str(meta.get("oop_role") or "").strip() == "thin_wrapper":
+                comp_cls = str(meta.get("oop_component_class") or "").strip()
+                if comp_cls:
+                    eff_skip_classes.add(comp_cls)
 
         struct_ok, struct_errs = run_structural_contract_gate(candidate_code, [node])
         oop_ok, oop_errs = run_oop_safety_gate(
@@ -1442,6 +1615,7 @@ class GeneralLabVerifier:
             forbidden_ancestors=forbidden_ancestors,
             allowed_self_methods=allowed_self_methods,
             target_method_name=target_method_name,
+            skip_class_names=sorted(eff_skip_classes),
         )
         if not struct_ok or not oop_ok:
             combined_errs = list(struct_errs) + list(oop_errs)
@@ -1588,6 +1762,7 @@ class GeneralLabVerifier:
         allow_helper_llm_synthesis: bool = False,
         allowed_self_methods: Sequence[str] = (),
         target_method_name: Optional[str] = None,
+        skip_class_names: Sequence[str] = (),
     ) -> Callable[[str, Optional[str]], Tuple[bool, str]]:
         """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
 
@@ -1604,6 +1779,34 @@ class GeneralLabVerifier:
                     node_name = str(_spec_attr(node, "name", "") or "node")
                     all_iso_errs = list(iso_errs) + list(iso_oop_errs)
                     return False, f"0/1 PASS: Structural/OOP gate failed for {node_name}: {'; '.join(all_iso_errs)}"
+            eff_skip: Set[str] = {
+                str(x).strip() for x in (skip_class_names or ()) if str(x).strip()
+            }
+            node_kind_l = str(_spec_attr(node, "kind", "") or "").strip().lower()
+            if (
+                isolated_code is not None
+                and str(isolated_code).strip()
+                and not is_component_class_node(node)
+                and node_kind_l != "class"
+            ):
+                node_meta = _spec_attr(node, "metadata", None)
+                node_owner_cls = str(
+                    _spec_attr(node, "owner_class", "")
+                    or (node_meta.get("oop_owner_class") if isinstance(node_meta, dict) else "")
+                    or ""
+                ).strip()
+                try:
+                    eval_tree = ast.parse(str(eval_code or ""))
+                    iso_tree = ast.parse(str(isolated_code or ""))
+                    iso_cls_names = {
+                        st.name for st in iso_tree.body if isinstance(st, ast.ClassDef)
+                    }
+                    for st in eval_tree.body:
+                        if isinstance(st, ast.ClassDef):
+                            if st.name not in iso_cls_names and st.name != node_owner_cls:
+                                eff_skip.add(st.name)
+                except SyntaxError:
+                    pass
             res = self.verify_node(
                 node,
                 eval_code,
@@ -1618,6 +1821,7 @@ class GeneralLabVerifier:
                 allow_helper_llm_synthesis=allow_helper_llm_synthesis,
                 allowed_self_methods=allowed_self_methods,
                 target_method_name=target_method_name,
+                skip_class_names=sorted(eff_skip),
             )
             return res.passed, res.report
 
