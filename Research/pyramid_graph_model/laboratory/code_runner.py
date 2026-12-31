@@ -1096,12 +1096,17 @@ def build_isolated_runner_script(
     candidate_code: str,
     test_code: str,
     target_symbols: Sequence[str],
+    *,
+    oop_owner_class: str = "",
+    oop_method_name: str = "",
 ) -> str:
     """Synthesize a self-contained host-isolated runner script emitting GENERAL_LAB_JSON: and WITNESS_TABLE_JSON:."""
     payload = {
         "candidate_code": _hoist_future_imports(str(candidate_code or "")),
         "test_code": _hoist_future_imports(str(test_code or "")),
         "target_symbols": [str(s) for s in target_symbols if str(s)],
+        "oop_owner_class": str(oop_owner_class or "").strip(),
+        "oop_method_name": str(oop_method_name or "").strip(),
     }
     return f"""import ast, inspect, json, math, traceback, unittest
 from types import SimpleNamespace
@@ -1111,6 +1116,8 @@ CAND_CODE = PAYLOAD["candidate_code"]
 TEST_CODE = PAYLOAD["test_code"]
 TARGET_SYMS = PAYLOAD["target_symbols"]
 PRIMARY_SYM = TARGET_SYMS[0] if TARGET_SYMS else ""
+OOP_OWNER_CLASS = PAYLOAD.get("oop_owner_class") or ""
+OOP_METHOD_NAME = PAYLOAD.get("oop_method_name") or ""
 
 def _strict_eq(a, b, tol=1e-6):
     if type(a) is bool or type(b) is bool:
@@ -1195,23 +1202,58 @@ except Exception as exc:
     }})
     raise SystemExit(0)
 
-def _resolve_callable_in_ns(ns_map, sym_name):
-    if sym_name in ns_map:
-        return ns_map[sym_name]
-    for _k, _v in ns_map.items():
-        if isinstance(_v, type) and not issubclass(_v, BaseException):
-            _attr = getattr(_v, sym_name, None)
-            if callable(_attr):
-                try:
-                    return getattr(_v(), sym_name)
-                except Exception:
-                    return _attr
+def _resolve_callable_in_ns(ns_map, sym_name, owner_class="", init_args=None, init_kwargs=None):
+    if "." in sym_name:
+        dot_cls, dot_meth = sym_name.split(".", 1)
+        eff_owner = owner_class or dot_cls
+        eff_sym = dot_meth
+    else:
+        eff_owner = owner_class
+        eff_sym = sym_name
+
+    if eff_owner and isinstance(ns_map.get(eff_owner), type):
+        cls_obj = ns_map[eff_owner]
+        meth_cands = [eff_sym] + ([OOP_METHOD_NAME] if OOP_METHOD_NAME and OOP_METHOD_NAME != eff_sym else [])
+        matched_name = None
+        for _m_cand in meth_cands:
+            if _m_cand and callable(getattr(cls_obj, _m_cand, None)):
+                matched_name = _m_cand
+                break
+        if matched_name is not None:
+            if init_args is not None or init_kwargs is not None:
+                inst = cls_obj(*(list(init_args or ())), **dict(init_kwargs or {{}}))
+                return getattr(inst, matched_name)
+            try:
+                return getattr(cls_obj(), matched_name)
+            except Exception:
+                return getattr(cls_obj, matched_name)
+
+    if eff_sym in ns_map:
+        return ns_map[eff_sym]
+    if OOP_METHOD_NAME and OOP_METHOD_NAME in ns_map and eff_sym == PRIMARY_SYM:
+        return ns_map[OOP_METHOD_NAME]
+
+    if not eff_owner:
+        for _k, _v in ns_map.items():
+            if isinstance(_v, type) and not issubclass(_v, BaseException):
+                _attr = getattr(_v, eff_sym, None)
+                if callable(_attr):
+                    try:
+                        return getattr(_v(), eff_sym)
+                    except Exception:
+                        return _attr
     return None
 
 class _SelfProxy:
-    def __init__(self, ns_map):
+    def __init__(self, ns_map, owner_class=""):
         self._ns_map = ns_map
+        self._owner_class = owner_class
     def __getattr__(self, name):
+        if self._owner_class and isinstance(self._ns_map.get(self._owner_class), type):
+            _own_m = getattr(self._ns_map[self._owner_class], name, None)
+            if callable(_own_m):
+                import types as _types
+                return _types.MethodType(_own_m, self)
         _cand = self._ns_map.get(name)
         if callable(_cand) and not isinstance(_cand, type):
             try:
@@ -1230,7 +1272,7 @@ class _SelfProxy:
                     return _types.MethodType(_m, self)
         raise AttributeError(f"_SelfProxy has no attribute {{name!r}}")
 
-def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map):
+def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map, owner_class=""):
     if not inspect.ismethod(fn_obj) and "self" not in call_kwargs:
         try:
             _sig = inspect.signature(fn_obj)
@@ -1250,14 +1292,16 @@ def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map):
                 if len(call_args) < len(_req_pos) or (
                     (not _first_looks_like_self) and (_has_varargs or len(call_args) <= _non_self_max)
                 ):
-                    return fn_obj(_SelfProxy(ns_map), *call_args, **call_kwargs)
+                    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)
         except Exception:
             pass
     return fn_obj(*call_args, **call_kwargs)
 
 sym_failures = []
 for sym in TARGET_SYMS:
-    obj = _resolve_callable_in_ns(ns, sym)
+    obj = _resolve_callable_in_ns(ns, sym, owner_class=OOP_OWNER_CLASS)
+    if obj is None and OOP_OWNER_CLASS and OOP_METHOD_NAME and sym == PRIMARY_SYM:
+        obj = _resolve_callable_in_ns(ns, OOP_METHOD_NAME, owner_class=OOP_OWNER_CLASS)
     if obj is None:
         sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "MissingSymbolError", "message": f"Missing symbol {{sym}}", "traceback": ""}})
         continue
@@ -1338,14 +1382,15 @@ else:
     for idx, case in enumerate(test_ns.get("IO_CASES") or []):
         if not isinstance(case, dict):
             continue
+        case_owner = str(case.get("owner_class") or OOP_OWNER_CLASS or "").strip()
+        init_args = case.get("init_args")
+        init_kwargs = case.get("init_kwargs")
+        has_init = (init_args is not None) or (init_kwargs is not None)
         raw_fn = case.get("fn")
         if callable(raw_fn):
             fn_name = str(getattr(raw_fn, "__name__", None) or PRIMARY_SYM)
-            _resolved = _resolve_callable_in_ns(ns, fn_name)
-            fn = _resolved if callable(_resolved) else raw_fn
         else:
             fn_name = str(raw_fn or PRIMARY_SYM)
-            fn = _resolve_callable_in_ns(ns, fn_name)
         args = list(case.get("args") or ())
         kwargs = dict(case.get("kwargs") or {{}})
         exp_exc = _norm_exc_name(case.get("expected_exc"))
@@ -1353,21 +1398,31 @@ else:
         if not exp_exc and isinstance(exp_val, str) and exp_val.startswith("__RCG_RAISE__:"):
             exp_exc = _norm_exc_name(exp_val)
             exp_val = None
-        dedup_key = (fn_name, repr(args), repr(kwargs))
+        dedup_key = (case_owner, repr(init_args), repr(init_kwargs), fn_name, repr(args), repr(kwargs))
         if dedup_key in seen_io_cases:
             continue
         seen_io_cases.add(dedup_key)
         total_tests += 1
         tname = f"IO_CASES[{{idx}}]:{{fn_name}}"
-        if not callable(fn):
-            failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
-            continue
+        fn = None
+        if not has_init:
+            _resolved = _resolve_callable_in_ns(ns, fn_name, owner_class=case_owner)
+            fn = _resolved if callable(_resolved) else (raw_fn if callable(raw_fn) else None)
+            if not callable(fn):
+                failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
+                continue
         obs_val = None
         obs_exc = None
         tb_txt = ""
         case_ok = False
         try:
-            obs_val = _invoke_case_fn(fn, args, kwargs, ns)
+            if has_init:
+                _resolved = _resolve_callable_in_ns(ns, fn_name, owner_class=case_owner, init_args=init_args, init_kwargs=init_kwargs)
+                fn = _resolved if callable(_resolved) else (raw_fn if callable(raw_fn) else None)
+                if not callable(fn):
+                    failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "MissingSymbolError", "message": f"{{fn_name}} is not callable", "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc}})
+                    continue
+            obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)
             if exp_exc:
                 msg = f"Expected exception {{exp_exc}}, got {{obs_val!r}}"
                 failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "ExpectedExceptionMissing", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected_exc": exp_exc, "observed": _enc(obs_val)}})
@@ -1386,7 +1441,7 @@ else:
             else:
                 msg = f"Expected {{('exception ' + str(exp_exc)) if exp_exc else repr(exp_val)}}, got {{obs_exc}}: {{exc}}"
                 failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": obs_exc, "message": msg, "traceback": tb_txt, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed_exc": obs_exc}})
-        w_key = (fn_name, repr(args), repr(kwargs))
+        w_key = (case_owner, repr(init_args), repr(init_kwargs), fn_name, repr(args), repr(kwargs))
         if w_key not in seen_w:
             seen_w.add(w_key)
             io_witness_rows.append({{"fn_name": fn_name, "args": _enc(args), "kwargs": _enc(kwargs), "expected": _enc(exp_val), "expected_exc": exp_exc, "observed": _enc(obs_val), "observed_exc": obs_exc, "passed": case_ok, "origin": "general_lab_io"}})
@@ -1833,6 +1888,8 @@ class IsolatedCodeRunner:
         *,
         run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
         timeout_s: Optional[float] = None,
+        oop_owner_class: str = "",
+        oop_method_name: str = "",
     ) -> BehavioralVerificationResult:
         """Execute `test_code` against `candidate_code` in `python -I -B` or `run_probe_fn`."""
         eff_cand = self._deref_text_if_ref(candidate_code) or ""
@@ -1840,7 +1897,13 @@ class IsolatedCodeRunner:
         eff_timeout = float(self.timeout_s if timeout_s is None else timeout_s)
         syms = [str(s) for s in target_symbols if str(s)]
         primary_sym = syms[0] if syms else "module"
-        runner_script = build_isolated_runner_script(eff_cand, eff_tests, syms)
+        runner_script = build_isolated_runner_script(
+            eff_cand,
+            eff_tests,
+            syms,
+            oop_owner_class=oop_owner_class,
+            oop_method_name=oop_method_name,
+        )
         job_name = f"general-lab-{primary_sym}"
 
         if run_probe_fn is not None:
@@ -2329,11 +2392,23 @@ class IsolatedCodeRunner:
                 report="STRUCTURAL_ONLY_PASS (1/1): callable non-stub matches arity (no behavioral test suite provided)",
             )
 
+        raw_meta = _spec_attr(node, "metadata", None)
+        meta_dict = raw_meta if isinstance(raw_meta, dict) else {}
+        ratified_sym = str(meta_dict.get("ratified_symbol") or "").strip()
+        owner_cls = str(meta_dict.get("oop_owner_class") or _spec_attr(node, "owner_class", "") or "").strip()
+        eff_meth = str(target_method_name or meta_dict.get("oop_method_name") or "").strip()
+        if "." in ratified_sym:
+            r_cls, r_meth = (p.strip() for p in ratified_sym.split(".", 1))
+            owner_cls = owner_cls or r_cls
+            eff_meth = eff_meth or r_meth
+
         res = self.execute_behavioral_cases(
             eff_cand,
             suite_code,
             [node_name],
             run_probe_fn=run_probe_fn,
+            oop_owner_class=owner_cls,
+            oop_method_name=eff_meth,
         )
         res.llm_calls = 0
         if not res.passed and res.structural_ok and res.is_non_crashing_value_mismatch:

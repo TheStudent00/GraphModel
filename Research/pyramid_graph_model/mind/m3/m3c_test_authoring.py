@@ -328,7 +328,8 @@ _EMIT_SYSTEM = (
     "and expected errors. Use only the exact function signatures, input and output formats, "
     "names, and error types stated in the specification and provided examples. "
     "Output clean Python test code only. Define IO_CASES as a list of dicts with string "
-    "'fn', 'args', 'kwargs', and 'expected' or string 'expected_exc' (such as 'ValueError'), "
+    "'fn', 'args', 'kwargs', and 'expected' or string 'expected_exc' (such as 'ValueError') "
+    "(plus optional 'owner_class', 'init_args', 'init_kwargs' for class methods), "
     "and/or compact zero-argument def test_*(): functions. Candidate symbols are already in "
     "globals; do not import candidate or solution."
 )
@@ -486,6 +487,34 @@ def build_emit_prompt(
     total_slices: Optional[int] = None,
 ) -> str:
     """Build canonical plain-English `M3C` test-authoring prompt using `description` payload keys."""
+    raw_meta = _spec_attr(target_node, "metadata", None)
+    meta = dict(raw_meta) if isinstance(raw_meta, dict) else {}
+    calling_form = str(meta.get("calling_form") or "").strip()
+    ratified_sym = str(meta.get("ratified_symbol") or "").strip()
+    owner_cls = str(meta.get("oop_owner_class") or _spec_attr(target_node, "owner_class", "") or "").strip()
+    method_name = str(meta.get("oop_method_name") or "").strip()
+    if "." in ratified_sym:
+        r_cls, r_meth = (p.strip() for p in ratified_sym.split(".", 1))
+        owner_cls = owner_cls or r_cls
+        method_name = method_name or r_meth
+    init_sig = str(meta.get("init_signature") or "").strip()
+    self_fields = list(meta.get("self_fields") or ())
+    return_shape = str(meta.get("return_shape") or "").strip()
+
+    ratified_iface: Dict[str, Any] = {}
+    if calling_form:
+        ratified_iface["calling_form"] = calling_form
+    if owner_cls:
+        ratified_iface["owner_class"] = owner_cls
+    if method_name:
+        ratified_iface["method_name"] = method_name
+    if init_sig:
+        ratified_iface["init_signature"] = init_sig
+    if self_fields:
+        ratified_iface["self_fields"] = self_fields
+    if return_shape:
+        ratified_iface["return_shape"] = return_shape
+
     t_info = {
         "name": _spec_attr(target_node, "name", ""),
         "kind": _spec_attr(target_node, "kind", ""),
@@ -520,7 +549,10 @@ def build_emit_prompt(
     if str(section_focus or "").strip():
         lbl = f"SECTION FOCUS ({slice_index + 1}/{total_slices})" if slice_index is not None and total_slices else "SECTION FOCUS"
         parts.append(f"{lbl}:\n{str(section_focus).strip()}")
-    parts.append(f"TARGET:\n{json.dumps(t_info, indent=2, default=str)}")
+    target_block = f"TARGET:\n{json.dumps(t_info, indent=2, default=str)}"
+    if ratified_iface:
+        target_block += f"\nRATIFIED INTERFACE:\n{json.dumps(ratified_iface, indent=2, default=str)}"
+    parts.append(target_block)
     if related:
         parts.append(f"RELATED ITEMS:\n{json.dumps(related, indent=2, default=str)}")
     if worked_examples:
@@ -529,10 +561,21 @@ def build_emit_prompt(
         parts.append(f"Do not call or reference these later-stage functions yet: {', '.join(forb)}.")
     target_name = str(t_info["name"] or "").strip() or "target"
     target_sig = str(t_info["signature"] or target_name).strip()
-    parts.append(
-        f"Write Python unit tests ONLY for {target_name} ({target_sig}); "
-        f"every test must target {target_name} directly and never test a different function name."
-    )
+    if calling_form == "class_method" and owner_cls:
+        eff_meth = method_name or target_name
+        meth_alias = f" (or {target_name})" if eff_meth != target_name else ""
+        parts.append(
+            f"Write Python unit tests ONLY for method {eff_meth}{meth_alias} on class {owner_cls} ({target_sig}). "
+            f"Do NOT call {eff_meth} as a bare top-level function: either emit IO_CASES dicts with "
+            f"\"owner_class\": \"{owner_cls}\", \"init_args\": [...], optional \"init_kwargs\": {{...}}, "
+            f"\"fn\": \"{eff_meth}\", \"args\": [...], and \"expected\"/\"expected_exc\", "
+            f"OR write compact def test_*(): functions that instantiate obj = {owner_cls}(...) and call obj.{eff_meth}(...)."
+        )
+    else:
+        parts.append(
+            f"Write Python unit tests ONLY for {target_name} ({target_sig}); "
+            f"every test must target {target_name} directly and never test a different function name."
+        )
     parts.append(
         "Emit only a concise ```python ... ``` block containing 5 to 8 short IO_CASES dicts and 1 to 2 compact def test_*(): functions."
     )
@@ -549,6 +592,8 @@ def validate_emitted_io_cases(
     expected_exceptions: Sequence[str] = (),
     forbidden_symbols: Sequence[str] = (),
     min_unique_ratio: float = 0.6,
+    oop_owner_class: str = "",
+    oop_method_name: str = "",
 ) -> Dict[str, Any]:
     """Validate synthesized `IO_CASES` / `test_*` code for syntax, diversity, forbidden symbols, and spec fidelity."""
     cand = _clean_synthesized_test_code(_extract_fenced_python(raw_text))
@@ -577,9 +622,23 @@ def validate_emitted_io_cases(
             "unique_count": 0,
         }
 
-    forb_set = {str(s).strip() for s in (forbidden_symbols or ()) if str(s).strip()} - {target_name}
+    eff_owner = str(oop_owner_class or "").strip()
+    eff_meth = str(oop_method_name or "").strip()
+    allowed_names = {nm for nm in (target_name, eff_meth, eff_owner) if str(nm or "").strip()}
+    allowed_target_fns: Set[str] = set()
+    if target_name:
+        allowed_target_fns.add(target_name)
+    if eff_meth:
+        allowed_target_fns.add(eff_meth)
+    if eff_owner and eff_meth:
+        allowed_target_fns.add(f"{eff_owner}.{eff_meth}")
+    if eff_owner and target_name:
+        allowed_target_fns.add(f"{eff_owner}.{target_name}")
+
+    forb_set = {str(s).strip() for s in (forbidden_symbols or ()) if str(s).strip()} - allowed_names
     # Reject imports of candidate/solution or forbidden symbols, and verify target_name is targeted
     referenced_names: Set[str] = set()
+    referenced_attrs: Set[str] = set()
     io_case_fns: List[str] = []
     io_case_excs: Set[str] = set()
     for node in ast.walk(tree):
@@ -607,6 +666,8 @@ def validate_emitted_io_cases(
                 }
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             referenced_names.add(node.func.id)
+        elif isinstance(node, ast.Attribute):
+            referenced_attrs.add(node.attr)
         elif isinstance(node, ast.Name):
             referenced_names.add(node.id)
         elif isinstance(node, ast.Assign) and any(
@@ -629,8 +690,8 @@ def validate_emitted_io_cases(
             "raw_count": 0,
             "unique_count": 0,
         }
-    if target_name:
-        if io_case_fns and not any(fn == target_name for fn in io_case_fns):
+    if allowed_names:
+        if io_case_fns and not any(fn in allowed_target_fns for fn in io_case_fns):
             return {
                 "valid": False,
                 "cleaned_code": "",
@@ -638,7 +699,7 @@ def validate_emitted_io_cases(
                 "raw_count": 0,
                 "unique_count": 0,
             }
-        if not io_case_fns and target_name not in referenced_names:
+        if not io_case_fns and not any(nm in (referenced_names | referenced_attrs) for nm in allowed_names):
             return {
                 "valid": False,
                 "cleaned_code": "",
@@ -697,6 +758,9 @@ def _probe_m3b_vs_m3c_conflicts(
     candidate_code: str,
     test_code: str,
     target_name: str,
+    *,
+    oop_owner_class: str = "",
+    oop_method_name: str = "",
 ) -> List[Dict[str, Any]]:
     """Execute authored `IO_CASES` against candidate code in an isolated namespace to surface non-crashing mismatches."""
     if not candidate_code.strip() or not test_code.strip() or not target_name.strip():
@@ -708,13 +772,9 @@ def _probe_m3b_vs_m3c_conflicts(
         return []
 
     cand_ns: Dict[str, Any] = {}
-    test_ns: Dict[str, Any] = {}
     try:
         exec(compile(candidate_code, "<m3b_candidate>", "exec"), cand_ns)
-        fn = cand_ns.get(target_name)
-        if not callable(fn):
-            return []
-        test_ns[target_name] = fn
+        test_ns: Dict[str, Any] = {k: v for k, v in cand_ns.items() if not k.startswith("__")}
         exec(compile(test_code, "<m3c_tests>", "exec"), test_ns)
     except Exception:
         return []
@@ -723,12 +783,33 @@ def _probe_m3b_vs_m3c_conflicts(
     if not isinstance(io_cases, (list, tuple)):
         return []
 
+    eff_default_owner = str(oop_owner_class or "").strip()
+    eff_default_meth = str(oop_method_name or "").strip()
+    allowed_fns: Set[str] = {target_name}
+    if eff_default_meth:
+        allowed_fns.add(eff_default_meth)
+    if eff_default_owner and eff_default_meth:
+        allowed_fns.add(f"{eff_default_owner}.{eff_default_meth}")
+    if eff_default_owner:
+        allowed_fns.add(f"{eff_default_owner}.{target_name}")
+
     conflicts: List[Dict[str, Any]] = []
     for idx, case in enumerate(io_cases):
         if not isinstance(case, dict):
             continue
-        if str(case.get("fn") or target_name) != target_name:
+        case_fn_name = str(case.get("fn") or eff_default_meth or target_name).strip()
+        case_owner = str(case.get("owner_class") or eff_default_owner or "").strip()
+        if "." in case_fn_name:
+            dot_cls, dot_meth = (p.strip() for p in case_fn_name.split(".", 1))
+            eff_owner = case_owner or dot_cls
+            eff_meth = dot_meth
+        else:
+            eff_owner = case_owner
+            eff_meth = case_fn_name
+
+        if case_fn_name not in allowed_fns and not eff_owner:
             continue
+
         args = case.get("args") or []
         kwargs = case.get("kwargs") or {}
         if "expected_exc" in case and case["expected_exc"]:
@@ -736,6 +817,30 @@ def _probe_m3b_vs_m3c_conflicts(
         if "expected" not in case:
             continue
         expected = case["expected"]
+
+        fn: Any = None
+        if eff_owner:
+            cls_obj = cand_ns.get(eff_owner)
+            if not isinstance(cls_obj, type):
+                continue
+            init_args = list(case.get("init_args") or ())
+            init_kwargs = dict(case.get("init_kwargs") or {})
+            try:
+                inst = cls_obj(*init_args, **init_kwargs)
+            except Exception:
+                continue
+            for m_cand in (eff_meth, eff_default_meth, target_name):
+                if m_cand and callable(getattr(inst, m_cand, None)):
+                    fn = getattr(inst, m_cand)
+                    break
+        else:
+            for s_cand in (eff_meth, eff_default_meth, target_name):
+                if s_cand and callable(cand_ns.get(s_cand)):
+                    fn = cand_ns[s_cand]
+                    break
+        if not callable(fn):
+            continue
+
         try:
             actual = fn(*args, **kwargs)
         except Exception:
@@ -744,7 +849,7 @@ def _probe_m3b_vs_m3c_conflicts(
             conflicts.append(
                 {
                     "case_index": idx,
-                    "fn": target_name,
+                    "fn": case_fn_name,
                     "args": repr(args),
                     "kwargs": repr(kwargs),
                     "m3b_actual": repr(actual),
@@ -871,6 +976,8 @@ class M3CTestAuthorPyramid:
         *,
         target_name: str = "",
         forbidden_symbols: Sequence[str] = (),
+        oop_owner_class: str = "",
+        oop_method_name: str = "",
     ) -> Tuple[str, List[str], List[str]]:
         full_prompt, fd_lids, fd_hits = self._apply_front_door(prompt_text, bridge, backend)
         lids = _dedup_ids([*latent_ids, *fd_lids]) or ["m3c_test_spec"]
@@ -886,6 +993,8 @@ class M3CTestAuthorPyramid:
                 txt,
                 target_name=target_name,
                 forbidden_symbols=forbidden_symbols,
+                oop_owner_class=oop_owner_class,
+                oop_method_name=oop_method_name,
             )
             if verdict["valid"]:
                 return str(verdict["cleaned_code"]), lids, fd_hits
@@ -1030,22 +1139,111 @@ class M3CTestAuthorPyramid:
         target_rec = dict(bundle.target_record or {})
         all_records = dict(bundle.referenced_records or {})
 
-        node_name = str(target_rec.get("name") or target_rec.get("symbol_name") or envelope.target_ref.rsplit("/", 1)[-1]).strip() or "node"
-        node_id = str(target_rec.get("node_id") or envelope.target_ref)
-        node_kind = str(target_rec.get("node_kind") or target_rec.get("kind") or "function").strip()
-        node_meta = dict(target_rec.get("metadata") or {})
+        # Locate ratified PlanPlan record from target_ref (@rcg/plan/<nid>) or ref_ids
+        plan_uri = ""
+        plan_rec: Optional[Dict[str, Any]] = None
+        if envelope.target_ref.startswith("@rcg/plan/") or str(target_rec.get("kind") or "").lower() == "plan":
+            plan_uri = envelope.target_ref
+            plan_rec = target_rec
+        else:
+            for ref_uri in envelope.ref_ids:
+                if str(ref_uri).startswith("@rcg/plan/"):
+                    cand_plan = all_records.get(ref_uri)
+                    if isinstance(cand_plan, dict):
+                        plan_uri = str(ref_uri)
+                        plan_rec = cand_plan
+                        break
+
+        plan_spec = plan_rec.get("node_spec") if isinstance(plan_rec, dict) and plan_rec.get("node_spec") is not None else plan_rec
+        spec_src = plan_spec if plan_spec is not None else target_rec
+
+        node_name = str(
+            _spec_attr(spec_src, "name", "")
+            or (plan_rec.get("name") if isinstance(plan_rec, dict) else "")
+            or target_rec.get("name")
+            or target_rec.get("symbol_name")
+            or envelope.target_ref.rsplit("/", 1)[-1]
+        ).strip() or "node"
+        node_id = str(
+            _spec_attr(spec_src, "node_id", "")
+            or (plan_rec.get("node_id") if isinstance(plan_rec, dict) else "")
+            or target_rec.get("node_id")
+            or envelope.target_ref
+        )
+        node_kind = str(
+            _spec_attr(spec_src, "kind", "")
+            or _spec_attr(spec_src, "node_kind", "")
+            or (plan_rec.get("node_kind") or plan_rec.get("kind") if isinstance(plan_rec, dict) else "")
+            or target_rec.get("node_kind")
+            or target_rec.get("kind")
+            or "function"
+        ).strip()
+        node_meta: Dict[str, Any] = dict(target_rec.get("metadata") or {})
+        if isinstance(plan_rec, dict) and isinstance(plan_rec.get("metadata"), dict):
+            node_meta.update(plan_rec["metadata"])
+        raw_spec_meta = _spec_attr(spec_src, "metadata", None)
+        if isinstance(raw_spec_meta, dict):
+            node_meta.update(raw_spec_meta)
+
         target_node = {
             "node_id": node_id,
             "name": node_name,
             "kind": node_kind,
-            "signature": str(target_rec.get("signature") or target_rec.get("contract_signature") or ""),
-            "inputs": list(target_rec.get("inputs") or []),
-            "outputs": list(target_rec.get("outputs") or []),
-            "dependencies": list(target_rec.get("dependencies") or []),
-            "description": str(target_rec.get("description") or target_rec.get("summary") or target_rec.get("rcg1_spec") or ""),
-            "latent_id": str(target_rec.get("kv_handle_id") or target_rec.get("latent_id") or ""),
+            "signature": str(
+                _spec_attr(spec_src, "signature", "")
+                or _spec_attr(spec_src, "contract_signature", "")
+                or (plan_rec.get("signature") if isinstance(plan_rec, dict) else "")
+                or target_rec.get("signature")
+                or target_rec.get("contract_signature")
+                or ""
+            ),
+            "inputs": list(
+                _spec_attr(spec_src, "inputs", None)
+                or (plan_rec.get("inputs") if isinstance(plan_rec, dict) else None)
+                or target_rec.get("inputs")
+                or []
+            ),
+            "outputs": list(
+                _spec_attr(spec_src, "outputs", None)
+                or (plan_rec.get("outputs") if isinstance(plan_rec, dict) else None)
+                or target_rec.get("outputs")
+                or []
+            ),
+            "dependencies": list(
+                _spec_attr(spec_src, "dependencies", None)
+                or (plan_rec.get("dependencies") if isinstance(plan_rec, dict) else None)
+                or target_rec.get("dependencies")
+                or []
+            ),
+            "description": str(
+                _spec_attr(spec_src, "description", "")
+                or _spec_attr(spec_src, "summary", "")
+                or (plan_rec.get("description") or plan_rec.get("summary") or plan_rec.get("rcg1_spec") if isinstance(plan_rec, dict) else "")
+                or target_rec.get("description")
+                or target_rec.get("summary")
+                or target_rec.get("rcg1_spec")
+                or ""
+            ),
+            "latent_id": str(
+                _spec_attr(spec_src, "kv_handle_id", "")
+                or _spec_attr(spec_src, "latent_id", "")
+                or (plan_rec.get("kv_handle_id") or plan_rec.get("latent_id") if isinstance(plan_rec, dict) else "")
+                or target_rec.get("kv_handle_id")
+                or target_rec.get("latent_id")
+                or ""
+            ),
+            "owner_class": str(
+                _spec_attr(spec_src, "owner_class", "")
+                or node_meta.get("oop_owner_class")
+                or target_rec.get("owner_class")
+                or ""
+            ).strip(),
             "metadata": node_meta,
         }
+        for _extra_k in ("level", "in_file", "is_public_entrypoint", "is_entrypoint", "sub_node_ids"):
+            _ev = _spec_attr(spec_src, _extra_k, None)
+            if _ev is not None:
+                target_node[_extra_k] = _ev
 
         # Collect connected spec rules, @rcg/input_analysis/data/* verbatim data nodes, co-nodes, and M3B candidate code
         spec_sections: List[str] = []
@@ -1053,15 +1251,33 @@ class M3CTestAuthorPyramid:
         grounding_latent_ids: List[str] = []
         co_node_specs: List[Dict[str, Any]] = []
         worked_examples: List[Dict[str, Any]] = []
+        # NOTE: candidate_code is strictly for post-authoring conflict probing, never passed to prompt/test authoring.
         candidate_code = str(target_rec.get("code") or "")
-        m1_apex_id = str(target_rec.get("m1_apex_id") or "")
-        forbidden_symbols: List[str] = list(target_rec.get("forbidden_symbols") or ())
+        m1_apex_id = str(
+            target_rec.get("m1_apex_id")
+            or (plan_rec.get("m1_apex_id") if isinstance(plan_rec, dict) else "")
+            or ""
+        )
+        forbidden_symbols: List[str] = list(
+            target_rec.get("forbidden_symbols")
+            or (plan_rec.get("forbidden_symbols") if isinstance(plan_rec, dict) else None)
+            or ()
+        )
 
         if target_node["latent_id"]:
             section_latent_ids.append(target_node["latent_id"])
 
+        code_match_names = {
+            nm
+            for nm in (
+                node_name,
+                str(node_meta.get("ratified_symbol") or "").strip(),
+                str(node_meta.get("oop_method_name") or "").strip(),
+            )
+            if nm
+        }
         for uri, rec in all_records.items():
-            if uri == envelope.target_ref or not isinstance(rec, dict):
+            if uri == envelope.target_ref or uri == plan_uri or not isinstance(rec, dict):
                 continue
             rk = str(rec.get("kind") or "").lower()
             lid = str(rec.get("kv_handle_id") or rec.get("latent_id") or "").strip()
@@ -1080,8 +1296,10 @@ class M3CTestAuthorPyramid:
                 raw_data_txt = str(rec.get("rcg1_spec") or rec.get("raw_text") or rec.get("description") or "").strip()
                 if raw_data_txt:
                     spec_sections.append(raw_data_txt)
-            elif rk in ("code", "candidate") and not candidate_code:
-                if str(rec.get("symbol_name") or rec.get("name") or "") == node_name:
+            elif (uri.startswith("@rcg/code/node/") or rk in ("code", "candidate")) and not candidate_code:
+                rec_sym = str(rec.get("symbol_name") or rec.get("name") or "").strip()
+                rec_nid = str(rec.get("node_id") or "").strip()
+                if rec_nid == node_id or rec_sym in code_match_names or (uri.startswith("@rcg/code/node/") and not rec_sym):
                     candidate_code = str(rec.get("code") or "")
             elif rk in ("ontology_node", "co_node", "plan"):
                 co_node_specs.append(
@@ -1140,7 +1358,11 @@ class M3CTestAuthorPyramid:
 
         # Author tests for BOTH top-level entrypoints AND behavioral helper functions/methods
         # (only pure exception classes and structural component_class shells are skipped)
-        is_behavioral_helper = is_internal_helper_node(target_node) and bool(target_node["signature"] or node_meta.get("oop_role") == "method")
+        is_behavioral_helper = is_internal_helper_node(target_node) and bool(
+            target_node["signature"]
+            or node_meta.get("oop_role") == "method"
+            or node_meta.get("calling_form") == "class_method"
+        )
         art = self.author_tests_for_node(
             task_spec,
             target_node,
@@ -1161,7 +1383,13 @@ class M3CTestAuthorPyramid:
         conflict_uris: List[str] = []
         has_authoritative_rung0 = bool(node_meta.get("verified_rung0"))
         if art.test_code and candidate_code and not has_authoritative_rung0:
-            conflicts = _probe_m3b_vs_m3c_conflicts(candidate_code, art.test_code, node_name)
+            conflicts = _probe_m3b_vs_m3c_conflicts(
+                candidate_code,
+                art.test_code,
+                node_name,
+                oop_owner_class=str(node_meta.get("oop_owner_class") or ""),
+                oop_method_name=str(node_meta.get("oop_method_name") or ""),
+            )
             for idx, c_item in enumerate(conflicts):
                 c_uri = normalize_rcg_uri(f"@rcg/conflict/{node_slug}/c{idx}", field_name="ref_ids")
                 _register_hub_record(
@@ -1271,8 +1499,21 @@ class M3CTestAuthorPyramid:
             return M3CTestSuiteArtifact(node_id=node_id, node_name=node_name, test_code="", source="skipped_structural_node")
 
         node_sig = str(_spec_attr(target_node, "signature", "") or _spec_attr(target_node, "contract_signature", "") or "").strip()
-        node_meta = _spec_attr(target_node, "metadata", {}) or {}
-        is_beh_helper = bool(node_sig or (isinstance(node_meta, dict) and node_meta.get("oop_role") == "method"))
+        raw_node_meta = _spec_attr(target_node, "metadata", None)
+        node_meta = dict(raw_node_meta) if isinstance(raw_node_meta, dict) else {}
+        ratified_sym = str(node_meta.get("ratified_symbol") or "").strip()
+        oop_owner_class = str(node_meta.get("oop_owner_class") or _spec_attr(target_node, "owner_class", "") or "").strip()
+        oop_method_name = str(node_meta.get("oop_method_name") or "").strip()
+        if "." in ratified_sym:
+            r_cls, r_meth = (p.strip() for p in ratified_sym.split(".", 1))
+            oop_owner_class = oop_owner_class or r_cls
+            oop_method_name = oop_method_name or r_meth
+        calling_form = str(node_meta.get("calling_form") or "").strip()
+        is_beh_helper = bool(
+            node_sig
+            or node_meta.get("oop_role") == "method"
+            or calling_form == "class_method"
+        )
         if is_internal_helper_node(target_node) and not worked_examples and not allow_helper_synthesis and not is_beh_helper:
             return M3CTestSuiteArtifact(node_id=node_id, node_name=node_name, test_code="", source="skipped_internal_helper")
 
@@ -1287,6 +1528,9 @@ class M3CTestAuthorPyramid:
                 "secs": list(spec_sections),
                 "forb": sorted(str(x) for x in forbidden_symbols),
                 "helper": bool(allow_helper_synthesis or is_beh_helper),
+                "owner_cls": oop_owner_class,
+                "meth": oop_method_name,
+                "calling_form": calling_form,
             },
             sort_keys=True,
             default=repr,
@@ -1344,6 +1588,8 @@ class M3CTestAuthorPyramid:
                 bridge,
                 target_name=node_name,
                 forbidden_symbols=forbidden_symbols,
+                oop_owner_class=oop_owner_class,
+                oop_method_name=oop_method_name,
             )
             if code:
                 slice_codes.append(code)
