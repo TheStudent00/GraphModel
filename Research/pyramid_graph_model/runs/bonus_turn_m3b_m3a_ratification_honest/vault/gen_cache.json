@@ -851,5 +851,236 @@
       "syntax_error": ""
     },
     "elapsed_ms": 36330.99
+  },
+  "c92f40e1f5dbb1e6126cfa5bb9d7b159daab829751e026a7ffe12a4a96f0a31f": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"\\\"hello world\\\"\", 0],\n        \"expected\": (13, (\"STRING\", \"hello world\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"'hello world'\", 0],\n        \"expected\": (13, (\"STRING\", \"hello world\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"\\\"hello world\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"'hello world\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"\\\"\\\"\", 0],\n        \"expected\": (2, (\"STRING\", \"\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"'\\\"\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"'hello\\\\'world'\", 0],\n        \"expected\": (14, (\"STRING\", \"hello'world\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"\\\"hello\\\\\\\"world\\\"\", 0],\n        \"expected\": (14, (\"STRING\", 'hello\"world'))\n    }\n]\n\ndef test_tokenize_string():\n    obj = _TokenizeQueryComponent()\n    assert obj.tokenize_string(\"\\\"hello world\\\"\", 0) == (13, (\"STRING\", \"hello world\"))\n    assert obj.tokenize_string(\"'hello world'\", 0) == (13, (\"STRING\", \"hello world\"))\n    try:\n        obj.tokenize_string(\"\\\"hello world\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for unclosed double quote\"\n    try:\n        obj.tokenize_string(\"'hello world\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for unclosed single quote\"\n    assert obj.tokenize_string(\"\\\"\\\"\", 0) == (2, (\"STRING\", \"\"))\n    try:\n        obj.tokenize_string(\"'\\\"\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for unclosed single quote\"\n    assert obj.tokenize_string(\"'hello\\\\'world'\", 0) == (14, (\"STRING\", \"hello'world\"))\n    assert obj.tokenize_string(\"\\\"hello\\\\\\\"world\\\"\", 0) == (14, (\"STRING\", 'hello\"world'))\n```",
+    "latent_ids_used": [
+      "latent://L_03064",
+      "latent://L_03104",
+      "latent://L_03120",
+      "latent://L_03106",
+      "latent://L_02950",
+      "latent://L_03038",
+      "latent://L_03091",
+      "latent://L_03099",
+      "latent://L_03121",
+      "latent://L_03095",
+      "latent://L_03093",
+      "latent://L_03097",
+      "latent://L_03103",
+      "latent://L_03105",
+      "latent://L_03101",
+      "latent://L_03119",
+      "latent://L_03102",
+      "latent://L_03098",
+      "latent://L_03039"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 44649.99,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03064": 1.0,
+      "latent://L_03104": 1.0,
+      "latent://L_03120": 1.0,
+      "latent://L_03106": 1.0,
+      "latent://L_02950": 1.0,
+      "latent://L_03038": 1.0,
+      "latent://L_03091": 1.0,
+      "latent://L_03099": 1.0,
+      "latent://L_03121": 1.0,
+      "latent://L_03095": 1.0,
+      "latent://L_03093": 1.0,
+      "latent://L_03097": 1.0,
+      "latent://L_03103": 1.0,
+      "latent://L_03105": 1.0,
+      "latent://L_03101": 1.0,
+      "latent://L_03119": 1.0,
+      "latent://L_03102": 1.0,
+      "latent://L_03098": 1.0,
+      "latent://L_03039": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "ea9c6983ac8b11f568eb8edbdb67e8a8bfed7869f9b2911c3220ea8eb65e5215": {
+    "text": "```yaml\nroot_cause: \"The function `tokenize_string` is missing a required positional argument 'index' when called, leading to a TypeError. Additionally, the function does not handle unclosed quotes correctly, as indicated by the assertion errors.\"\ninterface_alignment: \"The function signature for `tokenize_string` should include the 'index' parameter, but it is not present in the provided implementation. The function is expected to raise `QuerySyntaxError` for unclosed quotes, but it does not.\"\nimplicated_functions: \n  - tokenize_string\n  - tokenize_number\n  - tokenize_operator\nneeds_redesign: true\n```",
+    "latent_ids_used": [
+      "latent://L_03150",
+      "latent://L_03064",
+      "latent://L_03065",
+      "latent://L_03066",
+      "latent://L_02670",
+      "latent://L_03151",
+      "latent://L_03152",
+      "latent://L_03153",
+      "latent://L_03154",
+      "latent://L_03155",
+      "latent://L_03091",
+      "latent://L_03103",
+      "latent://L_03105",
+      "latent://L_03101",
+      "latent://L_03119",
+      "latent://L_03092",
+      "latent://L_03102",
+      "latent://L_03106",
+      "latent://L_03104"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03150": 1.0,
+      "latent://L_03064": 0.0001,
+      "latent://L_03065": 1.414103,
+      "latent://L_03066": 1.414103,
+      "latent://L_02670": 1.0,
+      "latent://L_03151": 1.0,
+      "latent://L_03152": 1.0,
+      "latent://L_03153": 1.0,
+      "latent://L_03154": 1.0,
+      "latent://L_03155": 1.0,
+      "latent://L_03091": 1.0,
+      "latent://L_03103": 1.0,
+      "latent://L_03105": 1.0,
+      "latent://L_03101": 1.0,
+      "latent://L_03119": 1.0,
+      "latent://L_03092": 1.0,
+      "latent://L_03102": 1.0,
+      "latent://L_03106": 1.0,
+      "latent://L_03104": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        273,
+        0.346495
+      ],
+      [
+        273,
+        295,
+        0.0
+      ],
+      [
+        295,
+        612,
+        0.346495
+      ],
+      [
+        612,
+        932,
+        0.346495
+      ],
+      [
+        932,
+        1234,
+        0.346495
+      ],
+      [
+        1234,
+        1521,
+        0.346495
+      ],
+      [
+        1521,
+        1807,
+        0.346495
+      ],
+      [
+        1807,
+        2107,
+        0.346495
+      ],
+      [
+        2107,
+        2393,
+        -9.21034
+      ],
+      [
+        2393,
+        2679,
+        0.346495
+      ],
+      [
+        2679,
+        2965,
+        0.346495
+      ],
+      [
+        2965,
+        3194,
+        0.0
+      ],
+      [
+        3194,
+        3201,
+        0.0
+      ],
+      [
+        3201,
+        3216,
+        0.0
+      ],
+      [
+        3216,
+        3226,
+        0.0
+      ],
+      [
+        3226,
+        3243,
+        0.0
+      ],
+      [
+        3243,
+        3258,
+        0.0
+      ],
+      [
+        3258,
+        3322,
+        0.0
+      ],
+      [
+        3322,
+        3409,
+        0.0
+      ],
+      [
+        3409,
+        3495,
+        0.0
+      ],
+      [
+        3495,
+        3582,
+        0.0
+      ],
+      [
+        3582,
+        3659,
+        0.0
+      ],
+      [
+        3659,
+        3763,
+        0.0
+      ],
+      [
+        3763,
+        3867,
+        0.0
+      ],
+      [
+        3867,
+        3971,
+        0.0
+      ],
+      [
+        3971,
+        4075,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 11009.17
   }
 }
