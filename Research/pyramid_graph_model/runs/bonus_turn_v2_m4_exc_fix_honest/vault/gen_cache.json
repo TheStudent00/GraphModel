@@ -3275,5 +3275,51 @@
       "syntax_error": ""
     },
     "elapsed_ms": 14436.12
+  },
+  "b7625382989fbf1e99f7c2ad5946db7aeabec4fddeb628211911918bcb9086ac": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"==\", 0],\n        \"expected\": (2, (\"OP\", \"==\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"!=\", 0],\n        \"expected\": (2, (\"OP\", \"!=\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"<=\", 0],\n        \"expected\": (2, (\"OP\", \"<=\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\">=\", 0],\n        \"expected\": (2, (\"OP\", \">=\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"<\", 0],\n        \"expected\": (1, (\"OP\", \"<\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\">\", 0],\n        \"expected\": (1, (\"OP\", \">\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"invalid\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_operator\",\n        \"args\": [\"\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    }\n]\n\ndef test_tokenize_operator():\n    obj = _TokenizeQueryComponent()\n    assert obj.tokenize_operator(\"==\", 0) == (2, (\"OP\", \"==\"))\n    assert obj.tokenize_operator(\"!=\", 0) == (2, (\"OP\", \"!=\"))\n    assert obj.tokenize_operator(\"<=\", 0) == (2, (\"OP\", \"<=\"))\n    assert obj.tokenize_operator(\">=\", 0) == (2, (\"OP\", \">=\"))\n    assert obj.tokenize_operator(\"<\", 0) == (1, (\"OP\", \"<\"))\n    assert obj.tokenize_operator(\">\", 0) == (1, (\"OP\", \">\"))\n    try:\n        obj.tokenize_operator(\"invalid\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for invalid operator\"\n    try:\n        obj.tokenize_operator(\"\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for empty string\"\n```",
+    "latent_ids_used": [
+      "latent://L_00398",
+      "latent://L_00434",
+      "latent://L_00452",
+      "latent://L_00436",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00438",
+      "latent://L_00430",
+      "latent://L_00424"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 41060.4,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00398": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00452": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00430": 1.0,
+      "latent://L_00424": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
