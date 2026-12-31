@@ -39,24 +39,24 @@ Zero-LLM deterministic Python subprocess script generator (`m4_llm_calls == 0`).
 
 ## rcg_reads_and_writes
 
-- **Reads:** Takes `candidate_code`, `test_code` (authored by `M3C` or lowered from `@rcg/input_analysis/data/*` worked examples), and `target_symbols`.
+- **Reads:** Takes `candidate_code`, `test_code` (authored by `M3C` or lowered from `@rcg/input_analysis/data/*` worked examples), `target_symbols`, and optional `oop_owner_class` / `oop_method_name` parameters fed directly from the ratified `PlanPlan` node (`@rcg/plan/<nid>`).
 - **Writes:** Produces the self-contained script string executed by `IsolatedCodeRunner.execute_behavioral_cases` (`[0_5_3_0_7_1]`), whose stdout emits `GENERAL_LAB_JSON:` and `WITNESS_TABLE_JSON:` payloads for `capture_execution_traceback` (`[0_5_3_0_6]`) and `mechanical_solvers` (`[0_5_3_1]`).
 
 ## algorithm_and_logic
 
-1. Apply future-import hoisting to `candidate_code` and `test_code` (`from __future__ import ...` moved to top without duplicates) and serialize `{"candidate_code", "test_code", "target_symbols"}` via double-escaped `json.dumps` into `PAYLOAD`.
+1. Apply future-import hoisting to `candidate_code` and `test_code` (`from __future__ import ...` moved to top without duplicates) and serialize `{"candidate_code", "test_code", "target_symbols", "oop_owner_class", "oop_method_name"}` via double-escaped `json.dumps` into `PAYLOAD`.
 2. Emit deterministic helpers inside the script:
    - `_strict_eq(a, b, tol=1e-6)`: separates `bool` from `int`, treats `NaN == NaN`, compares `Inf` exactly, compares floats within `tol`, and recurses over `list`, `tuple`, `set`, and `dict`.
    - `_enc(val)`: tags `bool`, `int`, `float`, `float_str` (`NaN`/`Inf`), `tuple`, `set`, `dict`, and fallback `repr` into lossless typed JSON objects (`__t__`).
    - `_norm_exc_name(raw_exc)`: normalizes exception classes, instances, strings, and `__RCG_RAISE__:Exc:tag` sentinels into exception class names.
-3. `exec` `CAND_CODE` into `ns = {"__name__": "candidate_module"}`; on exception emit `GENERAL_LAB_JSON:` with `stage_reached="candidate_exec"`. Verify every symbol in `TARGET_SYMS` exists at top-level or as a method on a defined class in `ns` and is a `BaseException` subclass (for `*Error`/`*Exception`) or `callable`; otherwise emit `stage_reached="symbol_check"`.
-4. Parse `TEST_CODE` AST to detect `IO_CASES`, `test_*` functions, `unittest.TestCase` classes, and top-level `assert` statements; execute `IO_CASES` (deduplicating `(fn_name, repr(args), repr(kwargs))`, and automatically binding a lightweight `_SelfProxy(ns)` — or instantiated owning component class when defined in `ns` — for Wave-1 `oop_role == "method"` functions whose first positional parameter is `self` and whose `IO_CASES` omit `self`, while also resolving sibling `self.<helper>(...)` calls in `ns`), `test_*` functions (injecting `SimpleNamespace(**ns)` if 1 positional arg), and `unittest.TestCase` suites.
+3. `exec` `CAND_CODE` into `ns = {"__name__": "candidate_module"}`; on exception emit `GENERAL_LAB_JSON:` with `stage_reached="candidate_exec"`. Verify every symbol in `TARGET_SYMS` exists at top-level or on the declared `oop_owner_class` (or as a method on a defined class in `ns`, resolving shared method names across classes and prefix-stripped method names) and is a `BaseException` subclass (for `*Error`/`*Exception`) or `callable`; otherwise emit `stage_reached="symbol_check"`.
+4. Parse `TEST_CODE` AST to detect `IO_CASES`, `test_*` functions, `unittest.TestCase` classes, and top-level `assert` statements; execute `IO_CASES` (deduplicating `(fn_name, repr(args), repr(kwargs))`, supporting `owner_class`/`init_args`/`init_kwargs` stateful class instantiation in `IO_CASES`, binding explicitly to the ratified `oop_owner_class` / `oop_method_name` to resolve shared method names across classes and prefix-stripped method names, and retaining `_SelfProxy` scoped to `oop_owner_class` strictly as a stateless fallback when `IO_CASES` omit `self` and no owning constructor args apply, while also resolving `co-node` `self.<helper>(...)` calls in `ns`), `test_*` functions (injecting `SimpleNamespace(**ns)` if 1 positional arg), and `unittest.TestCase` suites.
 5. Extract `io_witness_rows` from `IO_CASES` and literal `assert fn(lit_args) == lit_exp` statements containing `(fn_name, args, kwargs, expected, expected_exc, observed, observed_exc, passed, origin)`, print single-line `WITNESS_TABLE_JSON:` (when witness rows exist) and single-line `GENERAL_LAB_JSON:` at exit.
 
 ## edge_cases_and_invariants
 
 1. **NaN / Inf / Bool-vs-Int Precision:** `True` never matches `1`, `False` never matches `0`, and `float("nan")` / `float("inf")` round-trip cleanly via `"float_str"`.
-2. **OOP `self`-Method Isolation Binding:** Wave-1 methods (`def m(self, ...)`) executed before their `oop_owner_class` is assembled receive a `_SelfProxy(ns)` when `IO_CASES` pass logical arguments without `self`, and any `self.<sibling>(...)` call binds to sibling `self`-taking functions in `ns` without crashing with `TypeError: missing 1 required positional argument`.
+2. **Explicit Owning-Class Binding & Stateless `_SelfProxy` Fallback:** `oop_owner_class` and `oop_method_name` fed from the ratified `PlanPlan` node bind `M4` directly to the declared owning class (disambiguating shared method names across classes and prefix-stripped method names); `IO_CASES` entries carrying `owner_class`/`init_args`/`init_kwargs` instantiate the stateful owning class cleanly, while `_SelfProxy` scoped to `oop_owner_class` remains strictly a stateless fallback for `def m(self, ...)` calls without constructor arguments (resolving `co-node` `self.<helper>(...)` calls in `ns` without `TypeError`).
 3. **Zero Host Mutation:** Script runs strictly in memory inside a temporary working directory under `python -I -B` without importing or writing host `GraphModel` state.
 4. **Zero-LLM Construction:** Deterministic template assembly (`m4_llm_calls == 0`).
 
@@ -82,6 +82,16 @@ inputs:
     type: "Sequence[str]"
     kind: positional_or_keyword
     description: "Ordered target symbol names expected in candidate_code."
+  - name: oop_owner_class
+    type: Optional[str]
+    default: "None"
+    kw_only: true
+    description: "Optional ratified owning class name from @rcg/plan/<nid> used to bind target methods explicitly and scope stateless _SelfProxy fallback."
+  - name: oop_method_name
+    type: Optional[str]
+    default: "None"
+    kw_only: true
+    description: "Optional ratified method name from @rcg/plan/<nid> resolving shared or prefix-stripped method names on oop_owner_class."
 outputs:
   name: runner_script
   type: str

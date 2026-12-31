@@ -62,16 +62,16 @@ Strictly zero-LLM deterministic code runner and structural checker (`Research/py
 
 ## rcg_reads_and_writes
 
-- **Reads via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`):** Candidate code refs (`@rcg/code/*`), `M3C` test suite refs (`@rcg/tests/*`), `M1` worked-example data artifacts (`@rcg/input_analysis/data/*`), node specification metadata (`@rcg/node/*`), and `sub_node` signatures (`@rcg/sub_node/*`).
+- **Reads via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`):** Candidate code refs (`@rcg/code/*`), `M3C` test suite refs (`@rcg/tests/*`), `M1` worked-example data artifacts (`@rcg/input_analysis/data/*`), ratified `PlanPlan` node metadata (`@rcg/plan/<nid>`, including `oop_owner_class` and `oop_method_name`), and `sub_node` signatures (`@rcg/sub_node/*`).
 - **Writes to `ActiveRCGCircuit` (`[0_5_0_2]`) and `RCG 1` (`[0_5_0_0]`):** Empirical execution trace refs (`@rcg/lab/trace/<node_id>`), `WITNESS_TABLE_JSON:` rows, and `BehavioralVerificationResult` evidence consumed by `blame_and_verdict` (`[0_5_3_2]`) and `mechanical_solvers` (`[0_5_3_1]`).
 - **Connector Edges Read/Prepared:** `data_for` (`M1 -> target`), `sub_node_of` (`sub_node -> super_node`), and trace attribution inputs for `blames_sub_node`.
 
 ## algorithm_and_logic
 
-1. Dereference candidate source, node specs, `M3C` suites, and `M1` `@rcg/input_analysis/data/*` worked examples via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`).
+1. Dereference candidate source, ratified `@rcg/plan/<nid>` metadata (`oop_owner_class`, `oop_method_name`), `M3C` suites, and `M1` `@rcg/input_analysis/data/*` worked examples via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`).
 2. Run `run_structural_gates` (`[0_5_3_0_2]`) combining AST parse, unbound-name scan, `run_oop_safety_gate` (`[0_5_3_0_3]`), structural contract arity/non-stub checks, and `check_composer_ast_delegation` (`[0_5_3_0_4]`). Structural passes return `STRUCTURAL_OOP_PASS` and set `structural_only=True`.
 3. Route exception and `component_class` nodes without behavioral test suites to `IsolatedCodeRunner.verify_exception_and_component_fast` (`[0_5_3_0_7_2]`) with `structural_only=True`.
-4. Lower `@rcg/input_analysis/data/*` worked examples via `IsolatedCodeRunner.build_worked_example_tests` (`[0_5_3_0_7_0]`) when no `M3C` suite is supplied, then synthesize the isolated harness with `build_isolated_runner_script` (`[0_5_3_0_5]`) and execute via `IsolatedCodeRunner.execute_behavioral_cases` (`[0_5_3_0_7_1]`).
+4. Lower `@rcg/input_analysis/data/*` worked examples via `IsolatedCodeRunner.build_worked_example_tests` (`[0_5_3_0_7_0]`) when no `M3C` suite is supplied, then synthesize the isolated harness with `build_isolated_runner_script` (`[0_5_3_0_5]`) and execute via `IsolatedCodeRunner.execute_behavioral_cases` (`[0_5_3_0_7_1]`), forwarding optional `oop_owner_class` and `oop_method_name` from the ratified `PlanPlan` node so the runner binds explicitly to the declared owning class (resolving shared method names across classes and prefix-stripped method names), supports `owner_class`/`init_args`/`init_kwargs` stateful class instantiation in `IO_CASES`, and scopes `_SelfProxy` to `oop_owner_class` strictly as a stateless fallback.
 5. Parse subprocess `rc`, `GENERAL_LAB_JSON:`, `WITNESS_TABLE_JSON:`, and traceback frames through `capture_execution_traceback` (`[0_5_3_0_6]`), returning a `BehavioralVerificationResult` (`[0_5_3_0_1]`) populated with `TestCaseFailure` (`[0_5_3_0_0]`) records and `llm_calls == 0`.
 
 ## edge_cases_and_invariants
