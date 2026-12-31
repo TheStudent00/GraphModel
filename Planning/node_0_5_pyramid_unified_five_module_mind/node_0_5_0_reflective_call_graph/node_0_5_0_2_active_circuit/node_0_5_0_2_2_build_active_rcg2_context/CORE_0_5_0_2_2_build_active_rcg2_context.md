@@ -55,7 +55,7 @@ Orchestrates `ActiveRCGCircuit.propagate_messages(rounds=2)` + `pyramid_zoom` + 
 
 - **Zero Prose Leak:** `prose_leaked` is strictly `False`; raw prompt text is never placed in `latent_ids` or `latent_gains`.
 - **Zero-Bypass `received_context` Delivery:** `M3A`, `M3B`, and `M3C` consume `received_context` directly alongside `latent_ids` and `latent_gains` whenever connected upstream/co-node facts exist.
-- **Stale Handle Safety:** Unregistered or dead backend handles (`not _is_handle_live(lid, backend)`) are never appended to `latent_ids`.
+- **Stale Handle Safety:** Unregistered or expired backend handles (`not _is_handle_live(lid, backend)`) are never appended to `latent_ids`.
 
 ## design
 
