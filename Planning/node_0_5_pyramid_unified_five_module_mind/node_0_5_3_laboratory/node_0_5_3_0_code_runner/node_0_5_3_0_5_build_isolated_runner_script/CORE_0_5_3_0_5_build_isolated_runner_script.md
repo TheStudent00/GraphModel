@@ -49,15 +49,16 @@ Zero-LLM deterministic Python subprocess script generator (`m4_llm_calls == 0`).
    - `_strict_eq(a, b, tol=1e-6)`: separates `bool` from `int`, treats `NaN == NaN`, compares `Inf` exactly, compares floats within `tol`, and recurses over `list`, `tuple`, `set`, and `dict`.
    - `_enc(val)`: tags `bool`, `int`, `float`, `float_str` (`NaN`/`Inf`), `tuple`, `set`, `dict`, and fallback `repr` into lossless typed JSON objects (`__t__`).
    - `_norm_exc_name(raw_exc)`: normalizes exception classes, instances, strings, and `__RCG_RAISE__:Exc:tag` sentinels into exception class names.
-3. `exec` `CAND_CODE` into `ns = {"__name__": "candidate_module"}`; on exception emit `GENERAL_LAB_JSON:` with `stage_reached="candidate_exec"`. Verify every symbol in `TARGET_SYMS` exists and is `BaseException` subclass (for `*Error`/`*Exception`) or `callable`; otherwise emit `stage_reached="symbol_check"`.
-4. Parse `TEST_CODE` AST to detect `IO_CASES`, `test_*` functions, `unittest.TestCase` classes, and top-level `assert` statements; execute `IO_CASES` (deduplicating `(fn_name, repr(args), repr(kwargs))`), `test_*` functions (injecting `SimpleNamespace(**ns)` if 1 positional arg), and `unittest.TestCase` suites.
+3. `exec` `CAND_CODE` into `ns = {"__name__": "candidate_module"}`; on exception emit `GENERAL_LAB_JSON:` with `stage_reached="candidate_exec"`. Verify every symbol in `TARGET_SYMS` exists at top-level or as a method on a defined class in `ns` and is a `BaseException` subclass (for `*Error`/`*Exception`) or `callable`; otherwise emit `stage_reached="symbol_check"`.
+4. Parse `TEST_CODE` AST to detect `IO_CASES`, `test_*` functions, `unittest.TestCase` classes, and top-level `assert` statements; execute `IO_CASES` (deduplicating `(fn_name, repr(args), repr(kwargs))`, and automatically binding a lightweight `_SelfProxy(ns)` — or instantiated owning component class when defined in `ns` — for Wave-1 `oop_role == "method"` functions whose first positional parameter is `self` and whose `IO_CASES` omit `self`, while also resolving sibling `self.<helper>(...)` calls in `ns`), `test_*` functions (injecting `SimpleNamespace(**ns)` if 1 positional arg), and `unittest.TestCase` suites.
 5. Extract `io_witness_rows` from `IO_CASES` and literal `assert fn(lit_args) == lit_exp` statements containing `(fn_name, args, kwargs, expected, expected_exc, observed, observed_exc, passed, origin)`, print single-line `WITNESS_TABLE_JSON:` (when witness rows exist) and single-line `GENERAL_LAB_JSON:` at exit.
 
 ## edge_cases_and_invariants
 
 1. **NaN / Inf / Bool-vs-Int Precision:** `True` never matches `1`, `False` never matches `0`, and `float("nan")` / `float("inf")` round-trip cleanly via `"float_str"`.
-2. **Zero Host Mutation:** Script runs strictly in memory inside a temporary working directory under `python -I -B` without importing or writing host `GraphModel` state.
-3. **Zero-LLM Construction:** Deterministic template assembly (`m4_llm_calls == 0`).
+2. **OOP `self`-Method Isolation Binding:** Wave-1 methods (`def m(self, ...)`) executed before their `oop_owner_class` is assembled receive a `_SelfProxy(ns)` when `IO_CASES` pass logical arguments without `self`, and any `self.<sibling>(...)` call binds to sibling `self`-taking functions in `ns` without crashing with `TypeError: missing 1 required positional argument`.
+3. **Zero Host Mutation:** Script runs strictly in memory inside a temporary working directory under `python -I -B` without importing or writing host `GraphModel` state.
+4. **Zero-LLM Construction:** Deterministic template assembly (`m4_llm_calls == 0`).
 
 ## co_node_boundaries
 

@@ -1195,12 +1195,72 @@ except Exception as exc:
     }})
     raise SystemExit(0)
 
+def _resolve_callable_in_ns(ns_map, sym_name):
+    if sym_name in ns_map:
+        return ns_map[sym_name]
+    for _k, _v in ns_map.items():
+        if isinstance(_v, type) and not issubclass(_v, BaseException):
+            _attr = getattr(_v, sym_name, None)
+            if callable(_attr):
+                try:
+                    return getattr(_v(), sym_name)
+                except Exception:
+                    return _attr
+    return None
+
+class _SelfProxy:
+    def __init__(self, ns_map):
+        self._ns_map = ns_map
+    def __getattr__(self, name):
+        _cand = self._ns_map.get(name)
+        if callable(_cand) and not isinstance(_cand, type):
+            try:
+                _params = list(inspect.signature(_cand).parameters.values())
+                if _params and _params[0].name == "self":
+                    import types as _types
+                    return _types.MethodType(_cand, self)
+            except Exception:
+                pass
+            return _cand
+        for _k, _v in self._ns_map.items():
+            if isinstance(_v, type) and not issubclass(_v, BaseException):
+                _m = getattr(_v, name, None)
+                if callable(_m):
+                    import types as _types
+                    return _types.MethodType(_m, self)
+        raise AttributeError(f"_SelfProxy has no attribute {{name!r}}")
+
+def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map):
+    if not inspect.ismethod(fn_obj) and "self" not in call_kwargs:
+        try:
+            _sig = inspect.signature(fn_obj)
+            _pos = [
+                p for p in _sig.parameters.values()
+                if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            if _pos and _pos[0].name == "self":
+                _req_pos = [p for p in _pos if p.default is inspect.Parameter.empty and p.name not in call_kwargs]
+                _non_self_max = len(_pos) - 1
+                _has_varargs = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in _sig.parameters.values())
+                _first_looks_like_self = bool(
+                    call_args
+                    and hasattr(call_args[0], "__dict__")
+                    and not isinstance(call_args[0], (type, str, bytes, int, float, bool, list, dict, tuple, set))
+                )
+                if len(call_args) < len(_req_pos) or (
+                    (not _first_looks_like_self) and (_has_varargs or len(call_args) <= _non_self_max)
+                ):
+                    return fn_obj(_SelfProxy(ns_map), *call_args, **call_kwargs)
+        except Exception:
+            pass
+    return fn_obj(*call_args, **call_kwargs)
+
 sym_failures = []
 for sym in TARGET_SYMS:
-    if sym not in ns:
+    obj = _resolve_callable_in_ns(ns, sym)
+    if obj is None:
         sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "MissingSymbolError", "message": f"Missing symbol {{sym}}", "traceback": ""}})
         continue
-    obj = ns[sym]
     if sym.endswith(("Error", "Exception")):
         if not (isinstance(obj, type) and issubclass(obj, BaseException)):
             sym_failures.append({{"test_name": f"symbol_{{sym}}", "target_symbol": sym, "error_type": "TypeError", "message": f"{{sym}} must subclass BaseException", "traceback": ""}})
@@ -1281,10 +1341,11 @@ else:
         raw_fn = case.get("fn")
         if callable(raw_fn):
             fn_name = str(getattr(raw_fn, "__name__", None) or PRIMARY_SYM)
-            fn = ns.get(fn_name) if callable(ns.get(fn_name)) else raw_fn
+            _resolved = _resolve_callable_in_ns(ns, fn_name)
+            fn = _resolved if callable(_resolved) else raw_fn
         else:
             fn_name = str(raw_fn or PRIMARY_SYM)
-            fn = ns.get(fn_name)
+            fn = _resolve_callable_in_ns(ns, fn_name)
         args = list(case.get("args") or ())
         kwargs = dict(case.get("kwargs") or {{}})
         exp_exc = _norm_exc_name(case.get("expected_exc"))
@@ -1306,7 +1367,7 @@ else:
         tb_txt = ""
         case_ok = False
         try:
-            obs_val = fn(*args, **kwargs)
+            obs_val = _invoke_case_fn(fn, args, kwargs, ns)
             if exp_exc:
                 msg = f"Expected exception {{exp_exc}}, got {{obs_val!r}}"
                 failures.append({{"test_name": tname, "target_symbol": fn_name, "error_type": "ExpectedExceptionMissing", "message": msg, "traceback": "", "args": _enc(args), "kwargs": _enc(kwargs), "expected_exc": exp_exc, "observed": _enc(obs_val)}})
