@@ -149,5 +149,172 @@
       ]
     ],
     "elapsed_ms": 36965.05
+  },
+  "265a802cb528b33cc4b5332d5d0ec96f79462ebfab8c841b968fe20cd123b620": {
+    "text": "```yaml\ncomponent: evaluate_query\nkind: function\nlevel: 1\ndependencies: ['queryevalerror', 'querysyntaxerror', 'tokenize_query']\nparts:\n  - name: parse_expression\n    kind: function\n    needs_subparts: false\n    estimated_lines: 25\n    description: Parses the tokenized query into an abstract syntax tree (AST).\n    signature: \"def parse_expression(tokens: list[tuple[str, object]]) -> dict\"\n    inputs:\n      - name: tokens\n        type: list[tuple[str, object]]\n        description: List of token tuples from tokenize_query.\n    outputs:\n      - name: ast\n        type: dict\n        description: Abstract syntax tree representing the query.\n    dependencies: []\n    shared_interfaces: []\n\n  - name: evaluate_ast\n    kind: function\n    needs_subparts: false\n    estimated_lines: 30\n    description: Evaluates the abstract syntax tree against the record.\n    signature: \"def evaluate_ast(ast: dict, record: dict, strict: bool) -> bool\"\n    inputs:\n      - name: ast\n        type: dict\n        description: Abstract syntax tree from parse_expression.\n      - name: record\n        type: dict\n        description: Record to evaluate the query against.\n      - name: strict\n        type: bool\n        description: Whether to raise QueryEvalError on missing fields.\n    outputs:\n      - name: result\n        type: bool\n        description: Result of evaluating the query.\n    dependencies: ['queryevalerror']\n    shared_interfaces: []\n\n  - name: resolve_value\n    kind: function\n    needs_subparts: false\n    estimated_lines: 20\n    description: Resolves an identifier or literal to its value in the record.\n    signature: \"def resolve_value(ident: str, record: dict, strict: bool) -> object\"\n    inputs:\n      - name: ident\n        type: str\n        description: Identifier to resolve.\n      - name: record\n        type: dict\n        description: Record to resolve the identifier against.\n      - name: strict\n        type: bool\n        description: Whether to raise QueryEvalError on missing fields.\n    outputs:\n      - name: value\n        type: object\n        description: Resolved value from the record.\n    dependencies: ['queryevalerror']\n    shared_interfaces: []\n\n  - name: compare_values\n    kind: function\n    needs_subparts",
+    "latent_ids_used": [
+      "latent://L_02078",
+      "latent://L_01744",
+      "latent://L_01766",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_02059",
+      "latent://L_02060",
+      "latent://L_01965",
+      "latent://L_01957",
+      "latent://L_02009",
+      "latent://L_01985",
+      "latent://L_02039",
+      "latent://L_02041",
+      "latent://L_02051",
+      "latent://L_01986",
+      "latent://L_02040",
+      "latent://L_02042",
+      "latent://L_01966",
+      "latent://L_02052",
+      "latent://L_02010"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02078": 1.0,
+      "latent://L_01744": 1.710897,
+      "latent://L_01766": 1.710897,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_01680": 1.0,
+      "latent://L_02059": 1.0,
+      "latent://L_02060": 1.0,
+      "latent://L_01965": 1.0,
+      "latent://L_01957": 1.0,
+      "latent://L_02009": 1.0,
+      "latent://L_01985": 1.0,
+      "latent://L_02039": 1.0,
+      "latent://L_02041": 1.0,
+      "latent://L_02051": 1.0,
+      "latent://L_01986": 1.0,
+      "latent://L_02040": 1.0,
+      "latent://L_02042": 1.0,
+      "latent://L_01966": 1.0,
+      "latent://L_02052": 1.0,
+      "latent://L_02010": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        22,
+        0.0
+      ],
+      [
+        22,
+        43,
+        0.0
+      ],
+      [
+        43,
+        311,
+        0.537018
+      ],
+      [
+        311,
+        579,
+        0.537018
+      ],
+      [
+        579,
+        879,
+        0.0
+      ],
+      [
+        879,
+        902,
+        0.0
+      ],
+      [
+        902,
+        930,
+        0.0
+      ],
+      [
+        930,
+        937,
+        0.0
+      ],
+      [
+        937,
+        1031,
+        0.0
+      ],
+      [
+        1031,
+        1132,
+        0.0
+      ],
+      [
+        1132,
+        2707,
+        0.0
+      ],
+      [
+        2707,
+        2878,
+        0.0
+      ],
+      [
+        2878,
+        2987,
+        0.0
+      ],
+      [
+        2987,
+        3144,
+        0.0
+      ],
+      [
+        3144,
+        3319,
+        0.0
+      ],
+      [
+        3319,
+        3452,
+        0.0
+      ],
+      [
+        3452,
+        3556,
+        0.0
+      ],
+      [
+        3556,
+        3660,
+        0.0
+      ],
+      [
+        3660,
+        3764,
+        0.0
+      ],
+      [
+        3764,
+        3868,
+        0.0
+      ],
+      [
+        3868,
+        3972,
+        0.0
+      ],
+      [
+        3972,
+        4076,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 37300.37
   }
 }
