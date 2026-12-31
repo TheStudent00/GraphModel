@@ -2527,5 +2527,29 @@
       "latent://L_02304": 1.0
     },
     "slice_span_tokens": []
+  },
+  "19f1b11a891444ee82d11665fe3ac3aea13b432996f02b858a635d98b3178bb1": {
+    "text": "```python\nIO_CASES = [\n    {\"fn\": \"tokenize_number\", \"args\": [\"123\", 0], \"expected\": (3, (\"number\", \"123\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"-456\", 0], \"expected\": (4, (\"number\", \"-456\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"78.9\", 0], \"expected\": (4, (\"number\", \"78.9\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"0\", 0], \"expected\": (1, (\"number\", \"0\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"+100\", 0], \"expected\": (4, (\"number\", \"+100\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"123abc\", 0], \"expected\": (3, (\"number\", \"123\"))},\n    {\"fn\": \"tokenize_number\", \"args\": [\"abc123\", 0], \"expected_exc\": ValueError},\n    {\"fn\": \"tokenize_number\", \"args\": [\"\", 0], \"expected_exc\": ValueError},\n]\n\ndef test_tokenize_number():\n    assert tokenize_number(\"123\", 0) == (3, (\"number\", \"123\"))\n    assert tokenize_number(\"-456\", 0) == (4, (\"number\", \"-456\"))\n    assert tokenize_number(\"78.9\", 0) == (4, (\"number\", \"78.9\"))\n    assert tokenize_number(\"0\", 0) == (1, (\"number\", \"0\"))\n    assert tokenize_number(\"+100\", 0) == (4, (\"number\", \"+100\"))\n    try:\n        tokenize_number(\"abc123\", 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"Expected ValueError for 'abc123'\"\n    try:\n        tokenize_number(\"\", 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"Expected ValueError for ''\"\n```",
+    "latent_ids_used": [
+      "latent://L_02367",
+      "latent://L_02127",
+      "latent://L_02109",
+      "latent://L_02113",
+      "latent://L_01679",
+      "latent://L_02304"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 31909.1,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02367": 1.0,
+      "latent://L_02127": 1.0,
+      "latent://L_02109": 1.0,
+      "latent://L_02113": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_02304": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
