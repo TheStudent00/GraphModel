@@ -1880,5 +1880,361 @@
       "latent://L_02071": 1.0
     },
     "slice_span_tokens": []
+  },
+  "b19f7c620c8db6dc817050ecb0c75a5d3971b5714346fb25d3d2e7600204d894": {
+    "text": "**Repair Report**\n\n**1. Root Cause:**\nThe root cause of the failure is the presence of duplicate top-level definitions for `QuerySyntaxError` and `QueryEvalError` in the code. This is a conflict with the requirement to never silently overwrite explicit facts, as indicated by the `M3ADiagnosis` note. The issue is not within the `tokenize_string` function itself but rather in the broader context where these exceptions are defined. The duplicate definitions cause a conflict, leading to the failure of the `oop_safety_gate`.\n\n**2. Coordinated Code Changes:**\nTo resolve the issue, the duplicate definitions of `QuerySyntaxError` and `QueryEvalError` need to be removed from the code. This will ensure that there are no conflicting definitions and that the function operates correctly.\n\n**Changes:**\n- Remove the duplicate definitions of `QuerySyntaxError` and `QueryEvalError` from the codebase.\n- Ensure that only one definition of each exception class exists and is imported or defined in a single, consistent location.\n\n**Relation to Prior Notes:** agrees\n**Needs Verification:** none",
+    "latent_ids_used": [
+      "latent://L_02238",
+      "latent://L_02284",
+      "latent://L_02285",
+      "latent://L_02286",
+      "latent://L_02287",
+      "latent://L_02288",
+      "latent://L_02071",
+      "latent://L_01840",
+      "latent://L_01917",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_02248",
+      "latent://L_02249",
+      "latent://L_02250",
+      "latent://L_02251",
+      "latent://L_01679",
+      "latent://L_02247",
+      "latent://L_02289",
+      "latent://L_02290"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02238": 0.9,
+      "latent://L_02284": 1.45,
+      "latent://L_02285": 1.25,
+      "latent://L_02286": 1.25,
+      "latent://L_02287": 1.25,
+      "latent://L_02288": 1.25,
+      "latent://L_02071": 1.0,
+      "latent://L_01840": 1.0,
+      "latent://L_01917": 1.0,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_02248": 2.0,
+      "latent://L_02249": 2.0,
+      "latent://L_02250": 0.48,
+      "latent://L_02251": 0.48,
+      "latent://L_01679": 1.0,
+      "latent://L_02247": 1.0,
+      "latent://L_02289": 1.0,
+      "latent://L_02290": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        201,
+        -0.105361
+      ],
+      [
+        201,
+        332,
+        0.693147
+      ],
+      [
+        332,
+        453,
+        0.693147
+      ],
+      [
+        453,
+        595,
+        -0.733969
+      ],
+      [
+        595,
+        952,
+        -0.733969
+      ],
+      [
+        952,
+        1155,
+        0.371564
+      ],
+      [
+        1155,
+        1427,
+        0.223144
+      ],
+      [
+        1427,
+        1699,
+        0.223144
+      ],
+      [
+        1699,
+        1972,
+        0.223144
+      ],
+      [
+        1972,
+        2246,
+        0.223144
+      ],
+      [
+        2246,
+        2268,
+        0.0
+      ],
+      [
+        2268,
+        2289,
+        0.0
+      ],
+      [
+        2289,
+        2564,
+        0.0
+      ],
+      [
+        2564,
+        2894,
+        0.0
+      ],
+      [
+        2894,
+        3193,
+        0.0
+      ],
+      [
+        3193,
+        3376,
+        0.0
+      ],
+      [
+        3376,
+        3662,
+        0.0
+      ],
+      [
+        3662,
+        3910,
+        0.0
+      ],
+      [
+        3910,
+        3933,
+        0.0
+      ],
+      [
+        3933,
+        3975,
+        0.0
+      ],
+      [
+        3975,
+        4003,
+        0.0
+      ],
+      [
+        4003,
+        4020,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 17706.21
+  },
+  "925b9f6174f7e54ded0ba8557cd66f7fd831da29518692580946fd49a551864f": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start:index]))\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_02238",
+      "latent://L_02284",
+      "latent://L_02285",
+      "latent://L_02286",
+      "latent://L_02287",
+      "latent://L_02288",
+      "latent://L_02071",
+      "latent://L_01840",
+      "latent://L_01917",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_02248",
+      "latent://L_02249",
+      "latent://L_02250",
+      "latent://L_02251",
+      "latent://L_01679",
+      "latent://L_02247",
+      "latent://L_02304",
+      "latent://L_02110",
+      "latent://L_02112",
+      "latent://L_02108",
+      "latent://L_02126",
+      "latent://L_02109"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02238": 0.9,
+      "latent://L_02284": 1.45,
+      "latent://L_02285": 1.25,
+      "latent://L_02286": 1.25,
+      "latent://L_02287": 1.25,
+      "latent://L_02288": 1.25,
+      "latent://L_02071": 1.0,
+      "latent://L_01840": 1.0,
+      "latent://L_01917": 1.0,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_02248": 2.0,
+      "latent://L_02249": 2.0,
+      "latent://L_02250": 0.48,
+      "latent://L_02251": 0.48,
+      "latent://L_01679": 1.0,
+      "latent://L_02247": 1.0,
+      "latent://L_02304": 1.0,
+      "latent://L_02110": 1.0,
+      "latent://L_02112": 1.0,
+      "latent://L_02108": 1.0,
+      "latent://L_02126": 1.0,
+      "latent://L_02109": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        201,
+        -0.105361
+      ],
+      [
+        201,
+        332,
+        0.693147
+      ],
+      [
+        332,
+        453,
+        0.693147
+      ],
+      [
+        453,
+        595,
+        -0.733969
+      ],
+      [
+        595,
+        952,
+        -0.733969
+      ],
+      [
+        952,
+        1155,
+        0.371564
+      ],
+      [
+        1155,
+        1427,
+        0.223144
+      ],
+      [
+        1427,
+        1699,
+        0.223144
+      ],
+      [
+        1699,
+        1972,
+        0.223144
+      ],
+      [
+        1972,
+        2246,
+        0.223144
+      ],
+      [
+        2246,
+        2268,
+        0.0
+      ],
+      [
+        2268,
+        2289,
+        0.0
+      ],
+      [
+        2289,
+        2565,
+        0.0
+      ],
+      [
+        2565,
+        2748,
+        0.0
+      ],
+      [
+        2748,
+        3034,
+        0.0
+      ],
+      [
+        3034,
+        3284,
+        0.0
+      ],
+      [
+        3284,
+        3532,
+        0.0
+      ],
+      [
+        3532,
+        3555,
+        0.0
+      ],
+      [
+        3555,
+        3597,
+        0.0
+      ],
+      [
+        3597,
+        3623,
+        0.0
+      ],
+      [
+        3623,
+        3710,
+        0.0
+      ],
+      [
+        3710,
+        3796,
+        0.0
+      ],
+      [
+        3796,
+        3883,
+        0.0
+      ],
+      [
+        3883,
+        3960,
+        0.0
+      ],
+      [
+        3960,
+        4064,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start:index]))\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 12135.71
   }
 }
