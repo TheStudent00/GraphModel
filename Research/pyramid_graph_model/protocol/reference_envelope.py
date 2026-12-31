@@ -208,6 +208,8 @@ _RAW_URI_MARKERS: Tuple[str, ...] = (
     "import ",
     "assert ",
     "Traceback",
+    "AssertionError",
+    "```",
     "return ",
     "raise ",
 )

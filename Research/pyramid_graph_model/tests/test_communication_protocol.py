@@ -837,3 +837,122 @@ def test_audit_envelope_transcript_detects_leaks_and_strict_mode(tmp_path: Path)
     codes = {v["violation_code"] for v in tampered_report["violations"]}
     assert FORBIDDEN_PAYLOAD_KEY in codes
     assert OUTER_DOOR_MISUSE in codes
+
+
+# ---------------------------------------------------------------------------
+# 7. Primary Bridge Hooks, >1000-Char Audit Cap, Helpers & Gate Coverage
+# ---------------------------------------------------------------------------
+
+
+def test_primary_bridge_hooks_lookup_bindings_and_register_ops_reroute_node() -> None:
+    """Verify lookup_bindings_for_uri and register_ops_reroute_node are preferred FIRST."""
+    calls: List[tuple[str, Any]] = []
+
+    class PrimaryConnectorRegistry:
+        def lookup_bindings_for_uri(self, uri: str) -> List[Dict[str, Any]]:
+            calls.append(("lookup_bindings_for_uri", uri))
+            return [{"relation": "specifies", "source": uri, "target": "@rcg/code/node_alpha_impl"}]
+
+        def get_incident_edges(self, uri: str) -> List[Dict[str, Any]]:
+            raise AssertionError("Fallback get_incident_edges should not run when lookup_bindings_for_uri exists")
+
+    class PrimaryBridge(StubRCGBridge):
+        def __init__(self) -> None:
+            super().__init__()
+            self.connector_registry = PrimaryConnectorRegistry()  # type: ignore[assignment]
+
+        def register_ops_reroute_node(self, uri: str, metadata: Dict[str, Any]) -> None:
+            calls.append(("register_ops_reroute_node", uri))
+            self.nodes[uri] = dict(metadata)
+
+        def register_ops_node(self, uri: str, record: Dict[str, Any]) -> None:
+            raise AssertionError("Fallback register_ops_node should not run when register_ops_reroute_node exists")
+
+    bridge = PrimaryBridge()
+    bridge.register_node("@rcg/plan/node_alpha", {"kind": "plan", "certainty_u": 0.9})
+    bridge.set_received_context("@rcg/plan/node_alpha", {"hop_depth": 2})
+
+    env = build_reference_envelope(
+        "m2",
+        "m3b",
+        "@rcg/plan/node_alpha",
+        relation="requests_build",
+        intent="implement_node",
+        liaison="implementation_liaison",
+        bridge=bridge,
+    )
+    bundle = dereference_envelope_bundle(env, bridge)
+    assert len(bundle.neighborhood_edges) == 1
+    assert bundle.neighborhood_edges[0]["target"] == "@rcg/code/node_alpha_impl"
+    assert ("lookup_bindings_for_uri", "@rcg/plan/node_alpha") in calls
+
+    bus = MindLogisticsBus()
+    unauth_env = build_reference_envelope(
+        "m1",
+        "m3a",
+        "@rcg/plan/node_alpha",
+        relation="requests_build",
+        intent="implement_node",
+        bridge=bridge,
+    )
+    rerouted = bus.route_logistics_envelope(unauth_env, bridge=bridge)
+    assert rerouted.receiver_module == "operations_coordinating"
+    assert rerouted.control_ref == "@rcg/ops/reroute/tick_0001"
+    assert ("register_ops_reroute_node", "@rcg/ops/reroute/tick_0001") in calls
+
+
+def test_violation_to_audit_dict_over_1000_char_message_bounds_under_512_bytes() -> None:
+    """Verify >1000-char messages still serialize <=512 UTF-8 bytes with intact violation_code."""
+    long_msg = "oversized violation narrative eta_build=12 " + ("z" * 1100)
+    err = ReferenceOnlyViolationError(
+        long_msg,
+        violation_code=ETA_FIREWALL_VIOLATION,
+        offending_field="control_ref",
+        offending_value_preview="@rcg/ops/eta_build_" + ("y" * 200),
+        envelope_id="env_0099_operations_coordinating_to_code_builder",
+        sender_module="operations_coordinating",
+        receiver_module="code_builder",
+    )
+    audit = err.to_audit_dict()
+    encoded = json.dumps(audit, sort_keys=True).encode("utf-8")
+    assert len(encoded) <= 512
+    assert audit["violation_code"] == ETA_FIREWALL_VIOLATION
+    assert audit["message"].startswith(f"[{ETA_FIREWALL_VIOLATION}]")
+    assert "eta_build" not in audit["message"].lower()
+
+
+def test_helpers_chronology_gate_and_raw_vs_invalid_uri_boundary() -> None:
+    """Verify helper functions, ChronologyInertGate.current_tau(), and exact URI violation boundaries."""
+    # Helper functions
+    assert normalize_module_id("m3") == "code_builder"
+    assert normalize_module_id("M4") == "laboratory"
+    assert strip_eta_from_text("hello  eta_ticks=3  world") == "hello world"
+    assert strip_eta_from_text(None) == ""  # type: ignore[arg-type]
+    payload = {"ok": "keep eta_debug=4", "budget": 5, "nested": [{"turn_budget": 1, "x": 2}]}
+    assert strip_eta_from_payload(payload) == {"ok": "keep", "nested": [{"x": 2}]}
+    assert "budget" in payload
+
+    # ChronologyInertGate
+    default_gate = ChronologyInertGate()
+    assert default_gate.tau == pytest.approx(0.5)
+    assert default_gate.delta == pytest.approx(0.0)
+    assert default_gate.current_tau() == pytest.approx(0.5)
+    custom_gate = ChronologyInertGate(tau=0.6, delta=0.15)
+    assert custom_gate.current_tau() == pytest.approx(0.75)
+
+    # Exact boundary: plain internal ASCII spaces -> INVALID_RCG_URI; control whitespace/code -> RAW_PAYLOAD_IN_URI
+    for space_only_uri in ("@rcg/plan/has space", "@rcg/a b/c"):
+        with pytest.raises(ReferenceOnlyViolationError) as exc_space:
+            normalize_rcg_uri(space_only_uri)
+        assert exc_space.value.violation_code == INVALID_RCG_URI
+
+    for raw_marker_uri in (
+        "@rcg/plan/line1\nline2",
+        "@rcg/plan/col1\tcol2",
+        "@rcg/code/def secret(): pass",
+        "@rcg/lab/AssertionError: boom",
+        "@rcg/code/```python\nx=1\n```",
+    ):
+        with pytest.raises(ReferenceOnlyViolationError) as exc_raw:
+            normalize_rcg_uri(raw_marker_uri)
+        assert exc_raw.value.violation_code == RAW_PAYLOAD_IN_URI

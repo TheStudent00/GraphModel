@@ -315,12 +315,17 @@ class DereferencedEnvelopeBundle:
 
 
 def _extract_neighborhood_edges(bridge: Any, target_ref: str) -> Tuple[Dict[str, Any], ...]:
+    """Read 1-hop typed RCGConnector bindings, preferring lookup_bindings_for_uri first."""
     registry = getattr(bridge, "connector_registry", None)
     if registry is None:
         return ()
 
     raw_edges: Any = ()
-    if hasattr(registry, "get_incident_edges") and callable(registry.get_incident_edges):
+    if hasattr(registry, "lookup_bindings_for_uri") and callable(
+        registry.lookup_bindings_for_uri
+    ):
+        raw_edges = registry.lookup_bindings_for_uri(target_ref)
+    elif hasattr(registry, "get_incident_edges") and callable(registry.get_incident_edges):
         raw_edges = registry.get_incident_edges(target_ref)
     elif hasattr(registry, "get_edges") and callable(registry.get_edges):
         raw_edges = registry.get_edges(target_ref)
@@ -345,6 +350,7 @@ def _extract_neighborhood_edges(bridge: Any, target_ref: str) -> Tuple[Dict[str,
 
 
 def _extract_propagated_context(bridge: Any, content_refs: Tuple[str, ...]) -> Dict[str, Any]:
+    """Slice bridge.circuit.received_context (Dict[str, Any] keyed by canonical @rcg/... URI)."""
     circuit = getattr(bridge, "circuit", None)
     if circuit is None:
         return {}
@@ -488,7 +494,12 @@ class ChronologyInertGate:
 
 
 def _register_reroute_node(bridge: Any, reroute_uri: str, metadata: Dict[str, Any]) -> None:
-    if hasattr(bridge, "register_ops_node") and callable(bridge.register_ops_node):
+    """Register a fallback @rcg/ops/reroute/* node, preferring register_ops_reroute_node first."""
+    if hasattr(bridge, "register_ops_reroute_node") and callable(
+        bridge.register_ops_reroute_node
+    ):
+        bridge.register_ops_reroute_node(reroute_uri, metadata)
+    elif hasattr(bridge, "register_ops_node") and callable(bridge.register_ops_node):
         bridge.register_ops_node(reroute_uri, metadata)
     elif hasattr(bridge, "register_node") and callable(bridge.register_node):
         bridge.register_node(reroute_uri, metadata)
