@@ -5,4 +5,5 @@ status: living
 
 # PROGRESS — graph_model.pyramid_unified_five_module_mind.communication_protocol.reference_envelope
 
-- 2026-12-31: Placed under `[0_5_1_0]` (`communication_protocol.reference_envelope`) in the 5-pillar PlanPlan refactor, factoring out `RCGReferenceEnvelope` from former `[0_5_7]`.
+- 2026-12-31: Placed under `[0_5_1_0]` (`communication_protocol.reference_envelope`) in the 5-pillar PlanPlan refactor.
+- 2026-12-31: Eliminated all `has_core: false` / `inline:` entries; promoted all 4 top-level components and 4 nested class methods into full folder-backed `CORE`/`CHECK`/`PROGRESS` nodes.

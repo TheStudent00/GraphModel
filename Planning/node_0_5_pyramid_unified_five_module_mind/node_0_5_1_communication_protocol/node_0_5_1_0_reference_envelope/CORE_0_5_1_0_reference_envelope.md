@@ -12,12 +12,14 @@ super_node:
     name: communication_protocol
     path: ../CORE_0_5_1_communication_protocol.md
 sub_nodes:
+    - name: ReferenceOnlyViolationError
+      path: node_0_5_1_0_0_ReferenceOnlyViolationError/CORE_0_5_1_0_0_ReferenceOnlyViolationError.md
     - name: RCGReferenceEnvelope
-      designation: code (class)
-      has_core: false
+      path: node_0_5_1_0_1_RCGReferenceEnvelope/CORE_0_5_1_0_1_RCGReferenceEnvelope.md
+    - name: normalize_rcg_uri
+      path: node_0_5_1_0_2_normalize_rcg_uri/CORE_0_5_1_0_2_normalize_rcg_uri.md
     - name: build_reference_envelope
-      designation: code (function)
-      has_core: false
+      path: node_0_5_1_0_3_build_reference_envelope/CORE_0_5_1_0_3_build_reference_envelope.md
 ---
 
 # CORE 0_5_1_0 — reference_envelope
@@ -37,35 +39,35 @@ sub_nodes:
 
 ## sub_nodes
 
-- RCGReferenceEnvelope — code (class) *(has_core: false)*
-- build_reference_envelope — code (function) *(has_core: false)*
+- [ReferenceOnlyViolationError](node_0_5_1_0_0_ReferenceOnlyViolationError/CORE_0_5_1_0_0_ReferenceOnlyViolationError.md) — Deterministic exception (`ValueError` subclass) raised whenever envelope construction, validation, routing, dereferencing, or transcript auditing detects a non-reference payload leak, malformed `@rcg/...` URI, unregistered Hub node, or `M3` ETA firewall breach.
+- [RCGReferenceEnvelope](node_0_5_1_0_1_RCGReferenceEnvelope/CORE_0_5_1_0_1_RCGReferenceEnvelope.md) — Immutable `@dataclass(frozen=True)` reference-only inter-module handoff packet carrying strictly `@rcg/...` node identifiers and closed routing/intent tokens with zero raw payload fields.
+- [normalize_rcg_uri](node_0_5_1_0_2_normalize_rcg_uri/CORE_0_5_1_0_2_normalize_rcg_uri.md) — Validates and canonicalizes a single `@rcg/...` Reflective Call Graph node URI against strict identifier grammar, rejecting raw prose, code snippets, path traversal, and malformed strings.
+- [build_reference_envelope](node_0_5_1_0_3_build_reference_envelope/CORE_0_5_1_0_3_build_reference_envelope.md) — Canonical Write-Before-Send factory that normalizes module endpoints, validates closed relation/intent/liaison tokens, enforces the `M3` ETA reference firewall, optionally verifies Hub registration in `TwoRCGBridge`, and returns a validated frozen `RCGReferenceEnvelope`.
 
 ## definition
 
-Strict reference-only `RCGReferenceEnvelope` schema and constructor (`Research/pyramid_graph_model/protocol/reference_envelope.py`; compat `mind_logistics.py`). Enforces Write-Before-Send into the Central Active `Reflective Call Graph` Hub (`[0_5_0]`) so internal module and `M2` liaison handoffs transmit strictly `@rcg/...` node identifiers rather than raw copied prose, code strings, test strings, failure tracebacks, or ad-hoc side-channel payload dicts.
+Strict reference-only `RCGReferenceEnvelope` schema, closed violation exception, URI normalizer, and Write-Before-Send constructor (`Research/pyramid_graph_model/protocol/reference_envelope.py`; compat `mind_logistics.py`).
 
 ## write_before_send_and_outer_doors
 
-1. **Uniform `RCGReferenceEnvelope` Fields:** Carries `sender_ref`/`sender_module`, `receiver_ref`/`receiver_module`, `target_ref`, `ref_ids` (list of `@rcg/...` IDs), `relation`/`intent`, and optional `control_ref` pointing to an `@rcg/ops/...` scheduling/budget node.
-2. **Write-Before-Send Rule:** A module cannot communicate any specification rule, glossary term, isolated `@rcg/input_analysis/data/*` artifact, `M2` `@rcg/ops/*` state, planned component, draft code, test suite, `CONFLICT_FLAGGED_M3B_VS_M3C` dispute, or `M4` empirical verdict/traceback unless it first writes that artifact as a proper RCG node + typed `RCGConnector` edge + certainty score + live 48-layer KV handle in `[0_5_0]`.
-3. **Only Two Outer-Door Exceptions:** Raw payload crossing is permitted solely at (a) `M1` entry (`[0_5_4_0]`) where external task input enters and is immediately ingested into Active RCG nodes before any internal envelope is emitted, and (b) `M5` exit (`[0_5_4_4]`) where settled RCG artifacts compile deterministically to disk or post-hoc Cloud Tower verification.
+1. **Uniform 13-Field `RCGReferenceEnvelope`:** Carries strictly `@rcg/...` node identifiers (`sender_ref`, `receiver_ref`, `target_ref`, `ref_ids`, optional `control_ref`) plus closed routing/control identifiers (`envelope_id`, `sender_module`, `receiver_module`, `relation`, `intent`, `liaison`, `tick`, `timestamp`) — zero raw prose, code strings, test cases, failure tracebacks, or ad-hoc side-channel dicts.
+2. **Write-Before-Send Rule:** A module cannot communicate any specification rule, glossary term, isolated `@rcg/input_analysis/data/*` artifact, `M2` `@rcg/ops/*` state, planned component, draft code, test suite, `CONFLICT_FLAGGED_M3B_VS_M3C` dispute, or `M4` empirical verdict/traceback unless it first writes that artifact as a proper `Reflective Call Graph` node + typed `RCGConnector` edge + certainty score + live 48-layer KV handle in `[0_5_0]`.
+3. **Only Two Outer-Door Exceptions:** Raw payload crossing is permitted solely at (a) `M1` entry (`[0_5_4_0]`, `outer_door="m1_entry"`) where external task input enters and is immediately ingested into Active RCG nodes before any internal envelope is emitted, and (b) `M5` exit (`[0_5_4_4]`, `outer_door="m5_exit"`) where settled RCG artifacts compile deterministically to disk or post-hoc Cloud Tower verification.
 
 ## co_node_boundaries
 
 - **Upstream Premises:** Registered `@rcg/...` node IDs and `@rcg/ops/*` control nodes written into `[0_5_0]` (`reflective_call_graph`).
-- **Co-Nodes:** Validated and dereferenced by `dereference_and_validation` (`[0_5_1_1]`).
+- **Co-Nodes:** Validated, dereferenced, routed, and transcript-audited by `dereference_and_validation` (`[0_5_1_1]`).
 - **Downstream Dependents:** Used as the exclusive internal handoff format across `M1 <-> M2 <-> M3A/M3B/M3C/M4/M5` (`[0_5_4]`).
 
 ## design
 
 ```yaml
-inline:
-  RCGReferenceEnvelope:
-    designation: code (class)
-    description: "Immutable reference-only handoff packet carrying sender_ref/sender_module, receiver_ref/receiver_module, target_ref, ref_ids, relation/intent, and optional control_ref."
-  build_reference_envelope:
-    designation: code (function)
-    description: "Constructs and pre-validates an RCGReferenceEnvelope referencing registered @rcg/... Hub nodes after Write-Before-Send."
+sub_nodes:
+  - ReferenceOnlyViolationError
+  - RCGReferenceEnvelope
+  - normalize_rcg_uri
+  - build_reference_envelope
 ```
 
 Phase B target: `Research/pyramid_graph_model/protocol/reference_envelope.py` (compat: `Research/pyramid_graph_model/mind_logistics.py`).

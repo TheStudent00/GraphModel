@@ -4,5 +4,6 @@ id: graph_model.pyramid_unified_five_module_mind.communication_protocol.derefere
 
 # CHECK — graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation
 
-1. **Strict Reference-Only Enforcement Gate:** Unit tests and live runs verify `assert_reference_only_envelope` accepts valid `@rcg/...` `RCGReferenceEnvelope` packets and raises loudly on any raw prose, code, test, traceback, or side-channel dict leak.
-2. **Envelope Transcript Audit Gate:** Directly inspect `stage_messages.json` and `stage_messages_transcript.md` on every live run via `audit_envelope_transcript` to confirm `0` raw-payload leaks and `0` held-out test leaks across `M1 <-> M2 <-> M3A/M3B/M3C/M4/M5`.
+1. All 5 folder-backed sub-nodes (`assert_reference_only_envelope`, `DereferencedEnvelopeBundle`, `dereference_envelope_bundle`, `route_logistics_envelope`, `audit_envelope_transcript`) pass their individual `CHECK_*.md` suites with zero `has_core: false` leaves.
+2. Every inter-module hop recorded in `stage_messages.json` passes `audit_envelope_transcript(..., strict=True)` with `0` raw-payload leaks, `0` ETA leaks, and `0` held-out test leaks.
+3. Dereferencing stays strictly `O(1)` in memory per URI (`0` GPU forward passes, `0` LLM calls).
