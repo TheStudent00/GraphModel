@@ -167,17 +167,20 @@ class LosslessTrinity:
         scope_node_id: str,
         source_node_id: str,
     ) -> Dict[str, Any]:
-        """Run `<1 ms` front-door scan with compatibility fallback for 3-arg bridges."""
+        """Run `<1 ms` front-door scan with compatibility fallback for keyword/positional bridges."""
         try:
             return eff_bridge.attach_core_front_door_context(
                 text,
-                backend,
+                backend=backend,
                 exclude_node_ids=exclude_node_ids,
                 scope_node_id=scope_node_id,
                 source_node_id=source_node_id,
             )
         except TypeError:
-            return eff_bridge.attach_core_front_door_context(text, backend)
+            try:
+                return eff_bridge.attach_core_front_door_context(text, backend=backend)
+            except TypeError:
+                return eff_bridge.attach_core_front_door_context(text, backend)
 
     def step(
         self,
