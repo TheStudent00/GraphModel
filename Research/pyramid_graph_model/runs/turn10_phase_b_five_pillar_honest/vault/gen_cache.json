@@ -494,5 +494,57 @@
       ]
     ],
     "elapsed_ms": 36914.54
+  },
+  "7938646426beb73b7cc505c308a0f5735543da40f264e3a06424177747e78cf7": {
+    "text": "```yaml\nparts:\n  - name: QuerySyntaxError\n    description: Exception subclass of ValueError for malformed tokens, bad operators, or unmatched parentheses.\n    signature: \"class QuerySyntaxError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: QueryEvalError\n    description: Exception subclass of ValueError for missing required fields or incompatible comparison operand types.\n    signature: \"class QueryEvalError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: tokenize_query\n    description: Tokenizes a query string into a list of token tuples.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs: [{name: query, type: str, description: \"The query string to tokenize\"}]\n    outputs: [{name: tokens, type: list[tuple[str, object]], description: \"List of token tuples\"}]\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: evaluate_query\n    description: Evaluates a query against a record dictionary.\n    signature: \"def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\"\n    inputs: \n      - {name: query, type: str, description: \"The query string to evaluate\"}\n      - {name: record, type: dict, description: \"The record dictionary to evaluate against\"}\n      - {name: strict, type: bool, description: \"Flag to enforce strict evaluation\"}\n    outputs: [{name: result, type: bool, description: \"Boolean result of the query evaluation\"}]\n    dependencies: [tokenize_query, compare_values]\n    shared_interfaces: {}\n\n  - name: compare_values\n    description: Compares two values using a specified operator.\n    signature: \"def compare_values(left: Union[int, float], op: str, right: Union[int, float]) -> bool:\"\n    inputs: \n      - {name: left, type: Union[int, float], description: \"Left operand for comparison\"}\n      - {name: op, type: str, description: \"Comparison operator\"}\n      - {name: right, type: Union[int, float], description: \"Right operand for comparison\"}\n    outputs: [{name: result, type: bool, description: \"Boolean result of the comparison\"}]\n    dependencies: []\n    shared_interfaces: {}\n```",
+    "latent_ids_used": [
+      "latent://L_02084",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_01681",
+      "latent://L_01687",
+      "latent://L_01965",
+      "latent://L_01963",
+      "latent://L_01957",
+      "latent://L_01983",
+      "latent://L_01985",
+      "latent://L_01987",
+      "latent://L_01989",
+      "latent://L_01966",
+      "latent://L_01984",
+      "latent://L_01986",
+      "latent://L_01964",
+      "latent://L_01988",
+      "latent://L_01990"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 34828.9,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02084": 1.0,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_01680": 1.0,
+      "latent://L_01681": 1.0,
+      "latent://L_01687": 1.0,
+      "latent://L_01965": 1.0,
+      "latent://L_01963": 1.0,
+      "latent://L_01957": 1.0,
+      "latent://L_01983": 1.0,
+      "latent://L_01985": 1.0,
+      "latent://L_01987": 1.0,
+      "latent://L_01989": 1.0,
+      "latent://L_01966": 1.0,
+      "latent://L_01984": 1.0,
+      "latent://L_01986": 1.0,
+      "latent://L_01964": 1.0,
+      "latent://L_01988": 1.0,
+      "latent://L_01990": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
