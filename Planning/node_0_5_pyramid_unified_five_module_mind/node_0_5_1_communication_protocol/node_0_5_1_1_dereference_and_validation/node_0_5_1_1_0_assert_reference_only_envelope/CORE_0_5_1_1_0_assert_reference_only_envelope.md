@@ -52,6 +52,7 @@ Zero-LLM deterministic runtime and test guard validating that an inter-module ha
    - If `envelope.liaison is not None`: require `envelope.sender_module == "operations_coordinating"` and `envelope.liaison in ALLOWED_M2_LIAISONS` (`INVALID_LIAISON`).
 4. **Strict URI Grammar Check:**
    - Run `normalize_rcg_uri` on `sender_ref`, `receiver_ref`, `target_ref`, every element of `ref_ids` (requiring `isinstance(envelope.ref_ids, tuple)`), and `control_ref` if non-`None`.
+   - `normalize_rcg_uri` enforces the exact violation order: `RAW_PAYLOAD_IN_URI` is checked FIRST on string URIs (triggering on control whitespace `\n`, `\r`, `\t` OR embedded code/traceback/fenced-block markers `Traceback`, `def `, `class `, `import `, `return `, `raise `, `assert `, `AssertionError`, triple backticks); `INVALID_RCG_URI` is checked NEXT (triggering on non-strings, plain internal ASCII spaces `" "` without raw payload markers, length `> 256`, missing `@rcg/` prefix, bare `@rcg`/`@rcg/`, empty segments `//`, relative traversal `.`/`..`, or characters failing `^@rcg(?:/[A-Za-z0-9_.-]+)+$`).
    - Enforce `sender_ref` starts with `@rcg/module/` or `@rcg/liaison/`, `receiver_ref` starts with `@rcg/module/` or `@rcg/liaison/`, and non-`None` `control_ref` starts with `@rcg/ops/`.
 5. **`M3` ETA Reference Firewall:**
    - If `envelope.receiver_module == "code_builder"`, scan `target_ref`, every `ref_id`, and `control_ref` against `_ETA_REF_SEGMENT_RE` (`(?:^|[/_-])(?:eta|eta_build|eta_debug|eta_ticks|buffer|buffer_ticks|budget|budget_buffer|turn_budget|hidden_budget|turns_remaining|chronology_gate)(?:$|[/_-])`, case-insensitive). Any match raises `ReferenceOnlyViolationError(violation_code="ETA_FIREWALL_VIOLATION")`.
@@ -97,7 +98,7 @@ co_nodes:
   - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.reference_envelope.RCGReferenceEnvelope
     name: RCGReferenceEnvelope
     contract: "Enforces the 13-field reference-only schema."
-  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation.route_logistics_envelope
+  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation.MindLogisticsBus.route_logistics_envelope
     name: route_logistics_envelope
     contract: "Invokes assert_reference_only_envelope before enqueueing any inter-module hop."
 ```

@@ -44,15 +44,15 @@ sub_nodes: []
 3. Extract `content_refs = envelope.all_refs(include_control=False, include_endpoints=False)`.
 4. Call `resolved_map = bridge.dereference_rcg_refs(content_refs)` (`[0_5_0_0]`) — pure in-memory dictionary & KV-handle lookup (`O(|content_refs|)`, zero GPU forward passes, zero LLM calls).
 5. Look up `target_record = resolved_map[envelope.target_ref]`; if absent, raise `ReferenceOnlyViolationError(violation_code="UNREGISTERED_RCG_REF", offending_field="target_ref", offending_value_preview=envelope.target_ref)`.
-6. Pull `1`-hop typed `RCGConnector` bindings for `envelope.target_ref` from `bridge.connector_registry` (`[0_5_0_1]`) and convert to immutable `tuple(edges)`.
-7. Pull multi-hop propagated `received_context` for `envelope.target_ref` (and supporting `content_refs`) from `bridge.circuit` (`[0_5_0_2]` `ActiveRCGCircuit.received_context`), falling back to `{}` only if no propagation round has yet targeted that node.
+6. Pull `1`-hop typed `RCGConnector` bindings for `envelope.target_ref` from `bridge.connector_registry` (`[0_5_0_1]`), preferring `registry.lookup_bindings_for_uri(target_ref)` FIRST (before fallbacks `get_incident_edges`, `get_edges`, `edges_for`, dict lookup, or list/tuple scan), and convert to immutable `tuple(edges)`.
+7. Pull multi-hop propagated `received_context` for `envelope.target_ref` (and supporting `content_refs`) from `bridge.circuit.received_context` (`[0_5_0_2]` `ActiveRCGCircuit.received_context`, exact per-URI dict shape `Dict[str, Any]` mapping canonical `@rcg/...` URI -> propagated context dict/record), falling back to `{}` if absent or if no propagation round has yet targeted those URIs.
 8. Compute or read per-URI `4D` KV `attention_gain_v1` floats from `[0_5_0_3]` (`certainty_to_attention_gain` over each resolved record's 7-signal certainty score).
 9. If `envelope.control_ref is not None`: resolve `ctrl = bridge.dereference_rcg_refs((envelope.control_ref,)).get(envelope.control_ref)`; if `envelope.receiver_module == "code_builder"`, recursively strip any ETA/budget keys via `strip_eta_from_payload(ctrl)` so hidden budgets never leak even indirectly through a shared `@rcg/ops/*` node.
 10. Return `DereferencedEnvelopeBundle(...)` with `dereference_latency_ms = (time.perf_counter() - t0) * 1000.0`.
 
 ## rcg_read_write_contract
 
-- **Reads:** `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`), `bridge.connector_registry` (`[0_5_0_1]`), `bridge.circuit.received_context` (`[0_5_0_2]`), and `[0_5_0_3]` certainty attention gains.
+- **Reads:** `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`), `bridge.connector_registry.lookup_bindings_for_uri(target_ref)` FIRST before fallbacks (`[0_5_0_1]`), `bridge.circuit.received_context` (`Dict[str, Any]` mapping canonical `@rcg/...` URI -> propagated context dict/record, `[0_5_0_2]`), and `[0_5_0_3]` certainty attention gains.
 - **Writes:** Strictly read-only (zero mutations to `RCG 1`, `RCG 2`, or `ActiveRCGCircuit`).
 
 ## edge_cases_and_invariants
