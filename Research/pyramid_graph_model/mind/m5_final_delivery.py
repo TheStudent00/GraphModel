@@ -105,6 +105,7 @@ _MIND_ORGAN_PHASE_B_FILES: Dict[str, str] = {
 }
 
 _INTRUSION_KIND_TOKENS: Tuple[str, ...] = ("patch", "code_design", "decompose")
+_INTRUSION_TOKEN_RE = re.compile(r"(?:^|[/_-])(?:patch|code_design|decompose)(?:$|[/_-])", re.IGNORECASE)
 _TEST_COUNT_RE = re.compile(r"(\d+)\s*/\s*(\d+)")
 _BARE_SCORE_RE = re.compile(r"^\s*\d+\s*/\s*\d+\s*(?:FAIL|PASS)?\s*:?\s*$", re.IGNORECASE)
 _FAIL_LINE_RE = re.compile(r"(?:fail|error|assert|exception|mismatch|timeout)", re.IGNORECASE)
@@ -538,7 +539,7 @@ def audit_delivery_boundaries(
                 direct_m3_m4 += 1
             if env_obj.sender_module == "operations_coordinating":
                 m2_msgs += 1
-                if any(tok in env_obj.intent.lower() or tok in env_obj.relation.lower() for tok in _INTRUSION_KIND_TOKENS):
+                if _INTRUSION_TOKEN_RE.search(env_obj.intent) or _INTRUSION_TOKEN_RE.search(env_obj.relation):
                     m2_intrusions += 1
                     violations.append(
                         f"Coordinator scope intrusion in {env_obj.envelope_id}: {env_obj.relation}/{env_obj.intent}."
@@ -681,16 +682,27 @@ def compile_rcg1_planplan_tree(
         for idx, (nid, spec) in enumerate(by_id.items())
     }
 
-    # Assign deterministic addresses ("0", "0_0", "0_1", ...) and folder paths for EVERY node.
+    # Assign deterministic addresses ("0", "0_0", "0_1", ...), PlanPlan IDs, and folders for EVERY node.
     addr_map: Dict[str, str] = {root_spec.node_id: "0"}
     folder_map: Dict[str, Path] = {root_spec.node_id: plan_dir}
     core_map: Dict[str, Path] = {root_spec.node_id: plan_dir / "CORE_0.md"}
     level_map: Dict[str, int] = {root_spec.node_id: 0}
 
+    def _planplan_id(raw_id: str, node_name: str, super_pp_id: Optional[str]) -> str:
+        clean_raw = re.sub(r"[^A-Za-z0-9_.]+", "_", str(raw_id or "").strip()).strip("_.")
+        if clean_raw and clean_raw.split(".")[-1] == node_name:
+            return clean_raw
+        return f"{super_pp_id}.{node_name}" if super_pp_id else node_name
+
+    pp_id_map: Dict[str, str] = {
+        root_spec.node_id: _planplan_id(root_spec.node_id, safe_names[root_spec.node_id], None)
+    }
+
     def _assign(super_id: str, depth: int) -> None:
         p_spec = by_id[super_id]
         p_addr = addr_map[super_id]
         p_dir = folder_map[super_id]
+        p_pp_id = pp_id_map[super_id]
         for idx, sid in enumerate(p_spec.sub_node_ids):
             if sid not in by_id:
                 continue
@@ -701,6 +713,7 @@ def compile_rcg1_planplan_tree(
             folder_map[sid] = s_dir
             core_map[sid] = s_dir / f"CORE_{s_addr}_{s_name}.md"
             level_map[sid] = depth + 1
+            pp_id_map[sid] = _planplan_id(sid, s_name, p_pp_id)
             _assign(sid, depth + 1)
 
     _assign(root_spec.node_id, 0)
@@ -728,7 +741,7 @@ def compile_rcg1_planplan_tree(
 
         fm: List[str] = [
             "---",
-            f"id: {spec.node_id}",
+            f"id: {pp_id_map[nid]}",
             f"level: {eff_level}",
             f"status: {spec.status}",
             f"settled_by: {spec.settled_by}",
@@ -764,7 +777,7 @@ def compile_rcg1_planplan_tree(
         metadata_sec = [
             "## metadata",
             "",
-            f"- **id:** {spec.node_id}",
+            f"- **id:** {pp_id_map[nid]}",
             f"- **level:** {eff_level}",
             f"- **status:** {spec.status}",
             f"- **designation:** {spec.designation}",
@@ -814,7 +827,7 @@ def compile_rcg1_planplan_tree(
             design_lines.append("co_nodes:")
             for cid in valid_cos:
                 cspec = by_id[cid]
-                design_lines.append(f"  - id: {cid}")
+                design_lines.append(f"  - id: {pp_id_map.get(cid, cid)}")
                 design_lines.append(f"    name: {safe_names[cid]}")
                 design_lines.append(
                     f"    contract: {_yaml_quote_scalar(cspec.contract_signature or safe_names[cid])}"
@@ -839,7 +852,7 @@ def compile_rcg1_planplan_tree(
         for bad_tok in _FORBIDDEN_PLANPLAN_MARKERS:
             if bad_tok in core_text:
                 raise ValueError(f"Forbidden PlanPlan marker {bad_tok!r} detected in {cpath.name}")
-        rcg_ee.assert_lexical_purity(core_text, context_label=f"CORE({spec.node_id})")
+        rcg_ee.assert_lexical_purity(core_text, context_label=f"CORE({pp_id_map[nid]})")
         _atomic_write_text(cpath, core_text)
         core_count += 1
 
@@ -847,29 +860,29 @@ def compile_rcg1_planplan_tree(
         chk_text = "\n".join(
             [
                 "---",
-                f"id: {spec.node_id}.check",
+                f"id: {pp_id_map[nid]}.check",
                 "---",
                 "",
                 f"# CHECK {addr} — {node_name}",
                 "",
-                f"- Verify `{spec.node_id}` ({spec.designation}) satisfies its contract and Rung 0 gates.",
+                f"- Verify `{pp_id_map[nid]}` ({spec.designation}) satisfies its contract and Rung 0 gates.",
                 "",
             ]
         )
-        rcg_ee.assert_lexical_purity(chk_text, context_label=f"CHECK({spec.node_id})")
+        rcg_ee.assert_lexical_purity(chk_text, context_label=f"CHECK({pp_id_map[nid]})")
         _atomic_write_text(ndir / chk_name, chk_text)
         check_count += 1
 
         prog_text = "\n".join(
             [
                 "---",
-                f"id: {spec.node_id}.progress",
+                f"id: {pp_id_map[nid]}.progress",
                 "status: living",
                 "---",
                 "",
                 f"# PROGRESS — {node_name}",
                 "",
-                f"- done: Materialized `{spec.node_id}` at address `{addr}` (certainty_u={spec.certainty_u:.2f}).",
+                f"- done: Materialized `{pp_id_map[nid]}` at address `{addr}` (certainty_u={spec.certainty_u:.2f}).",
                 "",
             ]
         )
