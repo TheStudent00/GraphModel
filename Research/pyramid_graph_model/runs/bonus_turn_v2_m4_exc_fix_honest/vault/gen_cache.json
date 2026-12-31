@@ -2641,5 +2641,30 @@
       ]
     ],
     "elapsed_ms": 15159.7
+  },
+  "b48072fe6fd82436a06833b3c28bbd1d48ae07f2fccf9b98b97ba5b91b88094a": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n    integer_match = re.match('-?\\\\d+', query[index:])\n    if integer_match:\n        integer_str = integer_match.group()\n        return (index + len(integer_str), ('NUMBER', int(integer_str)))\n    float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n    if float_match:\n        float_str = float_match.group()\n        return (index + len(float_str), ('NUMBER', float(float_str)))\n    raise QuerySyntaxError('no_number_found')\n```",
+    "latent_ids_used": [
+      "latent://L_00397"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\nimport re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n    integer_match = re.match('-?\\\\d+', query[index:])\n    if integer_match:\n        integer_str = integer_match.group()\n        return (index + len(integer_str), ('NUMBER', int(integer_str)))\n    float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n    if float_match:\n        float_str = float_match.group()\n        return (index + len(float_str), ('NUMBER', float(float_str)))\n    raise QuerySyntaxError('no_number_found')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 9641.92,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00397": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
