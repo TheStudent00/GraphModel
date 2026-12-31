@@ -12,30 +12,12 @@ super_node:
     name: reflective_call_graph
     path: ../CORE_0_5_0_reflective_call_graph.md
 sub_nodes:
+    - name: PlanPlanNodeSpec
+      path: node_0_5_0_0_0_PlanPlanNodeSpec/CORE_0_5_0_0_0_PlanPlanNodeSpec.md
     - name: TwoRCGBridge
-      designation: code (class)
-      has_core: false
-    - name: register_glossary_term
-      designation: code (method)
-      has_core: false
-    - name: register_data_artifact
-      designation: code (method)
-      has_core: false
-    - name: extract_and_register_glossary_definitions
-      designation: code (method)
-      has_core: false
-    - name: scan_input_glossary_and_rcg_matches
-      designation: code (method)
-      has_core: false
-    - name: attach_core_front_door_context
-      designation: code (method)
-      has_core: false
-    - name: rcg2_project
-      designation: code (method)
-      has_core: false
-    - name: dereference_rcg_refs
-      designation: code (method)
-      has_core: false
+      path: node_0_5_0_0_1_TwoRCGBridge/CORE_0_5_0_0_1_TwoRCGBridge.md
+    - name: _strip_prior_notes_header
+      path: node_0_5_0_0_2__strip_prior_notes_header/CORE_0_5_0_0_2__strip_prior_notes_header.md
 ---
 
 # CORE 0_5_0_0 — node
@@ -55,68 +37,62 @@ sub_nodes:
 
 ## sub_nodes
 
-- TwoRCGBridge — code (class) *(has_core: false)*
-- register_glossary_term — code (method) *(has_core: false)*
-- register_data_artifact — code (method) *(has_core: false)*
-- extract_and_register_glossary_definitions — code (method) *(has_core: false)*
-- scan_input_glossary_and_rcg_matches — code (method) *(has_core: false)*
-- attach_core_front_door_context — code (method) *(has_core: false)*
-- rcg2_project — code (method) *(has_core: false)*
-- dereference_rcg_refs — code (method) *(has_core: false)*
+- [PlanPlanNodeSpec](node_0_5_0_0_0_PlanPlanNodeSpec/CORE_0_5_0_0_0_PlanPlanNodeSpec.md) — Model-agnostic 19-field `PlanPlan` node dataclass persisted in `RCG 1` and projected to `RCG 2`, enforcing `has_core=True` under the Phase B ban.
+- [TwoRCGBridge](node_0_5_0_0_1_TwoRCGBridge/CORE_0_5_0_0_1_TwoRCGBridge.md) — Central `RCG 1 <-> RCG 2` bridge, `O(1)` reference dereferencer, `<1 ms` front-door context scanner, verbatim artifact registry, and `MindsEye` telemetry writer.
+- [_strip_prior_notes_header](node_0_5_0_0_2__strip_prior_notes_header/CORE_0_5_0_0_2__strip_prior_notes_header.md) — Deterministic idempotency helper stripping existing `--- PRIOR NOTES & DEFINITIONS ---` / `Prior Notes & Definitions:` blocks before regex scanning.
 
 ## definition
 
-Central `TwoRCGBridge`, `O(1)` reference dereferencer, and universal `<1 ms` front-door context scanner (`Research/pyramid_graph_model/rcg/node.py`; compat `two_rcg_bridge.py`). Couples `RCG 1` (permanent model-agnostic git-backed `PlanPlan` archive plus compressed `falsified_rcg_nodes.jsonl.gz`) with `RCG 2` (live 48-layer `past_key_values` cache in `TwoTierLatentVault`), surfaces propagated `ActiveRCGCircuit.received_context` to every module, and executes zero-LLM glossary ingestion, `G3` scoped override isolation, deduplicated latent handle caching, and canonical `E4b` prior-note rendering at module front doors.
+Central `PlanPlanNodeSpec`, `TwoRCGBridge`, `O(1)` reference dereferencer, and universal `<1 ms` front-door context scanner module (`Research/pyramid_graph_model/rcg/node.py`; compat `Research/pyramid_graph_model/two_rcg_bridge.py`). Couples `RCG 1` (permanent model-agnostic git-backed `PlanPlan` archive plus `.rcg1_<subdir>_sidecar.json` and `data_artifacts/*.json`) with `RCG 2` (live 48-layer KV cache in `TwoTierLatentVault`), surfaces propagated `ActiveRCGCircuit.received_context` (`[0_5_0_2]`) via `O(1)` `dereference_rcg_refs`, and executes zero-LLM glossary ingestion, `G3` scoped override isolation, deduplicated latent handle caching, and canonical `E4b` prior-note rendering at module front doors.
 
-## two_rcg_and_front_door_architecture
+## rcg_reads_and_writes
 
-1. **Central Active `RCG` (`Reflective Call Graph`) Hub Synchronization & `O(1)` Dereference (`rcg2_project`, `dereference_rcg_refs`):**
-   - Binds the shared `ActiveRCGCircuit` (`[0_5_0_2]`) and `RCGConnectorRegistry` (`[0_5_0_1]`), registering every specification concept, verbatim data artifact, `@rcg/ops/*` control state, planned component, draft implementation, test suite, conflict, and empirical observation as a `WarmHeader` (`key_sig64`, tri-coupled certainty `certainty_u`/`certainty_f`/`rung_band`, falsification flag) paired with append-only `DeepStackEntry` KV snapshots and permanent `RCG 1` files.
-   - `rcg2_project` projects `RCG 1` specifications into `RCG 2` latent handles using canonical `V6` technical-brief abstraction wording (never `"Summarize"`).
-   - **`dereference_rcg_refs` (`O(1)` Dereference-on-Read):** Resolves received `RCGReferenceEnvelope` `@rcg/...` IDs in `O(1)` in-memory lookups (zero GPU overhead) to pull live 48-layer `RCG 2` KV handles, connected `co-node`/`sub_node` neighborhoods, `[0_5_0_3]` 7-signal certainty `4D` KV `attention_gain_v1` weights, and `[0_5_0_2]` multi-hop propagated `circuit.received_context`.
-2. **Universal `<1 ms` Front-Door Scanner (`attach_core_front_door_context`):**
-   - Wired at the entry of `M1`, `M2`, `M3A`, `M3B`, `M3C`, and `M5` with explicit `scope_node_id` and `source_node_id` provenance, surfacing glossary definitions, confidence-labeled prior notes, and active `circuit.received_context` notes for the focal node.
-   - **Automatic Zero-LLM Glossary Ingestion (`extract_and_register_glossary_definitions`):** Runs BEFORE matching when `ingest_definitions=True`. Strips any already-prepended `--- PRIOR NOTES & DEFINITIONS ---` / `Prior Notes & Definitions:` block first so the scanner never re-ingests its own output, then extracts explicit (`DEFINE`, `:=`, bold/backtick), natural-language (`means`, `is defined as`), scoped-override (`For|In|Under <scope>, <Term> ...`), identifier colon definitions, and Python `def`/`class` signatures while strictly filtering structural labels, harness metadata keys, and truncated heading colons.
-   - **`G3` Scoped Override Isolation (`register_glossary_term`):** Stores global definitions under `@rcg/global` and narrower overrides under their owning `scope_node_id` inside `_scoped_glossary`. Narrower overrides never silently overwrite `@rcg/global` base definitions and never leak into unrelated `co-node` scopes during lookup.
-   - **Deduplicated Live `RCG 2` Latent Handles:** Encodes live glossary latent handles when a backend is attached, caching handles by `(term_lower, scope_node_id, definition)` in `_glossary_latent_cache` so repeated scans incur `0` redundant GPU encodes.
-   - **Canonical `E4b` Prior Notes Rendering:** Prepends `--- PRIOR NOTES & DEFINITIONS ---` containing `Defined Terms:` (tagged `[scope: <scope>]` for scoped overrides) and `Prior Notes:` displaying real vault certainty and dispute status (`confidence: X.XX`, `foundational` for `>=0.80`, `working note` for `0.50–0.79`, `unverified draft` for `<0.50`, plus `, disputed — needs verification: <reason>` whenever flagged). Strictly idempotent on already-enriched prompts.
-3. **Verbatim Data Artifact Registry (`register_data_artifact`):**
-   - Persists isolated `M1` verbatim tables/examples/file pointers into `RCG 1` (`data_artifacts/<slug>.json`), registers symbol-indexed retrieval bonuses (`_data_artifact_symbols`), links them via typed `data_for` connectors in `ActiveRCGCircuit`, and projects canonical metadata handles into `RCG 2`.
+- **Reads:** `RCG 1` `CORE_*.md` trees and `.rcg1_<plan_subdir>_sidecar.json`, `TwoTierLatentVault` (`headers.json`, `content_cache.json`, `stack_entries.jsonl`), `ActiveRCGCircuit.headers`/`received_context`, `RCGConnectorRegistry`, `RCGEpistemicEngine`, and incoming `RCGReferenceEnvelope` packets.
+- **Writes:** Folder-backed `RCG 1` `CORE`/`CHECK`/`PROGRESS`/`DASHBOARD.md` trees + sidecars + `data_artifacts/<slug>.json`, `RCG 2` 48-layer KV handles (`rcg2_project`), `_scoped_glossary` + `_glossary_latent_cache` (`@rcg/global` vs. `G3`-isolated scope nodes), typed `RCGConnector` bindings, `@rcg/self/mind/*` organ nodes, and `.mindseye/meta_runs.jsonl`.
 
-## co_node_boundaries
+## algorithm_and_branching
 
-- **Upstream Premises:** Initial concepts, glossary pairs, and isolated data artifacts from `m1_input_analysis` (`[0_5_4_0]`); epistemic storage from `rcg_epistemic_engine`.
-- **Co-Nodes:** Anchors the Central Active `RCG` Hub together with `connector` (`[0_5_0_1]`), `active_circuit` (`[0_5_0_2]`), `certainty` (`[0_5_0_3]`), and `belief_revision` (`[0_5_0_4]`).
-- **Downstream Dependents:** Serves `O(1)` dereferenced `RCGReferenceEnvelope` context (`[0_5_1_1]`), `<1 ms` front-door context, glossary handles, and live `RCG 2` KV subgraphs symmetrically to `M1`..`M5` (`[0_5_4]`).
+1. **Model-Agnostic Persistence (`PlanPlanNodeSpec` + `write_rcg1_planplan_tree` / `load_rcg1_planplan_tree`):** Enforces `has_core=True` under the Phase B folder-backed ban, validates lexical purity via `_check_spec_purity`, writes deterministic `CORE`/`CHECK`/`PROGRESS` folders + sidecar + git commit, and reloads cleanly without PyYAML.
+2. **Two-Tier `RCG 2` Projection & `O(1)` Dereferencing (`rcg2_project`, `dereference_rcg_refs`):** Projects `RCG 1` specs into live 48-layer KV handles via `V6` technical-brief abstraction (`0` `'Summarize'`/`'Summary'` tokens) and resolves `RCGReferenceEnvelope` `@rcg/...` URIs in `O(1)` in memory (`0` GPU encodes).
+3. **Universal `<1 ms` Front-Door Enrichment (`_strip_prior_notes_header`, `extract_and_register_glossary_definitions`, `register_glossary_term`, `register_data_artifact`, `scan_input_glossary_and_rcg_matches`, `attach_core_front_door_context`):** Strips prior headers first, ingests explicit/NL/scoped/signature definitions into `G3`-isolated scopes with deduplicated latent handles, persists isolated `M1` data artifacts, and renders idempotent `E4b` blocks.
+4. **Self-Introspection Telemetry (`record_mindseye_run_telemetry`):** Registers `@rcg/self/mind/*` organs and attributes `ON_TARGET` vs. `ETA_MISCALIBRATION` vs. `EXECUTION_INEFFICIENCY` vs. `MIXED_DRIFT`.
+
+## edge_cases_and_invariants
+
+- **Strict Folder-Backed Module Tree:** Zero `has_core: false` entries and zero `inline:` design blocks inside `[0_5_0_0]`; all 3 top-level symbols and all 10 `TwoRCGBridge` methods have full folder-backed `CORE`/`CHECK`/`PROGRESS` specs.
+- **Canonical Terminology & Lexical Purity:** Uses strictly `Reflective Call Graph` and strictly `super_node`, `node`, `sub_node`, `co-node`, `upstream_premises`, `downstream_dependents`.
+- **Two-Door Boundary Discipline:** Only `M1` entry and `M5` exit cross the outer raw-text boundary; all internal module handoffs use `RCGReferenceEnvelope` + `O(1)` `dereference_rcg_refs`.
 
 ## design
 
 ```yaml
-inline:
-  TwoRCGBridge:
-    designation: code (class)
-    description: "Synchronizes permanent RCG 1 archive and live 48-layer RCG 2 KV vault, providing O(1) dereferencing and <1 ms front-door context scanning."
-  register_glossary_term:
-    designation: code (method)
-    description: "Registers a glossary definition in global or G3-isolated node scope with deduplicated live RCG 2 latent handle caching."
-  register_data_artifact:
-    designation: code (method)
-    description: "Persists isolated M1 verbatim data artifacts into RCG 1, indexes retrieval symbols, and links data_for connectors in ActiveRCGCircuit."
-  extract_and_register_glossary_definitions:
-    designation: code (method)
-    description: "Auto-ingests explicit, natural-language, scoped, and signature definitions before matching while filtering prior-note headers and harness metadata."
-  scan_input_glossary_and_rcg_matches:
-    designation: code (method)
-    description: "Matches scoped glossary terms, isolated data artifacts, and prior RCG notes in under 1 ms without cross-scope leaks."
-  attach_core_front_door_context:
-    designation: code (method)
-    description: "Idempotently prepends canonical E4b PRIOR NOTES & DEFINITIONS blocks with confidence labels and propagated received_context at module front doors."
-  rcg2_project:
-    designation: code (method)
-    description: "Projects RCG 1 specification nodes into live 48-layer RCG 2 latent handles using canonical V6 technical-brief phrasing."
-  dereference_rcg_refs:
-    designation: code (method)
-    description: "Resolves RCGReferenceEnvelope @rcg/... IDs in O(1) in memory to KV handles, neighborhoods, certainty gains, and received_context."
+sub_nodes:
+  - PlanPlanNodeSpec
+  - TwoRCGBridge
+  - _strip_prior_notes_header
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.connector
+    name: connector
+    contract: "Supplies RCGConnectorRegistry, ConnectorBinding, and typed edge archetypes."
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.active_circuit
+    name: active_circuit
+    contract: "Supplies ActiveRCGCircuit multi-round message passing and received_context buffers."
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.certainty
+    name: certainty
+    contract: "Supplies 7-axis deterministic certainty scoring and 4D attention_gain_v1 weights."
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.belief_revision
+    name: belief_revision
+    contract: "Manages StratifiedMaxSAT belief revision, falsified node archiving, and Rung 0 protection."
+  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation
+    name: dereference_and_validation
+    contract: "Pairs assert_reference_only_envelope with TwoRCGBridge.dereference_rcg_refs."
+```
+
+```python
+# Module exports in Research/pyramid_graph_model/rcg/node.py (compat: two_rcg_bridge.py):
+#   - PlanPlanNodeSpec (dataclass)
+#   - TwoRCGBridge (class)
+#   - _strip_prior_notes_header(raw_text: str) -> str
 ```
 
 Phase B target: `Research/pyramid_graph_model/rcg/node.py` (compat: `Research/pyramid_graph_model/two_rcg_bridge.py`).

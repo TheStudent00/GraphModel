@@ -98,10 +98,8 @@ inputs:
   description: Optional custom pair-relevance scorer returning score in [0, 1].
 outputs:
   name: stages_and_grid
-  type: Tuple[List[List[Any]], List[List[Any]], List[List[Any]], List[List[Any]], Any, List[Any], Dict[Tuple[int,
-    int], Any], Dict[str, float]]
-  description: Tuple of (local_up, global_up, global_down, local_down, apex, anchored_leaves, grid_handles,
-    relevance_gains).
+  type: Tuple[List[List[Any]], List[List[Any]], List[List[Any]], List[List[Any]], Any, List[Any], Dict[Tuple[int, int], Any], Dict[str, float]]
+  description: Tuple of (local_up, global_up, global_down, local_down, apex, anchored_leaves, grid_handles, relevance_gains).
 ```
 
 Target: `Research/pyramid_graph_model/module_arch/pyramid.py::LosslessMultiBasisPyramid.{_reduce_pairwise_list,run_3d_pairwise_stages}`.

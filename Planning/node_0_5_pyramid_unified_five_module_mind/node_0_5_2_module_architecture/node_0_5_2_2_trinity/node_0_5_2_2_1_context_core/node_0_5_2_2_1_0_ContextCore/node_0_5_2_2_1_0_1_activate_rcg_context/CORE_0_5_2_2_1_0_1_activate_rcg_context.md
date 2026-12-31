@@ -113,8 +113,7 @@ inputs:
 outputs:
   name: activation_result
   type: Dict[str, Any]
-  description: Dict containing dormant flag, optional LosslessPyramidResult, live latent_ids, attention_gains,
-    and prior_notes_block.
+  description: Dict containing dormant flag, optional LosslessPyramidResult, live latent_ids, attention_gains, and prior_notes_block.
 co_nodes:
 - name: should_activate
   contract: Determines whether ContextCore wakes or bypasses with 0 GPU calls.

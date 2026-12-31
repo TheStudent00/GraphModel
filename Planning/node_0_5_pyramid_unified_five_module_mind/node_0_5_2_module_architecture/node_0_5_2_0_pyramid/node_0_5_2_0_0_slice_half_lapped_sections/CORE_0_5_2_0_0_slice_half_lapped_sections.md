@@ -81,8 +81,7 @@ inputs:
 outputs:
   name: sections
   type: List[str]
-  description: Non-empty ordered list of line-aligned overlapping text sections covering 100% of input
-    characters.
+  description: Non-empty ordered list of line-aligned overlapping text sections covering 100% of input characters.
 ```
 
 Target: `Research/pyramid_graph_model/module_arch/pyramid.py::slice_half_lapped_sections`.

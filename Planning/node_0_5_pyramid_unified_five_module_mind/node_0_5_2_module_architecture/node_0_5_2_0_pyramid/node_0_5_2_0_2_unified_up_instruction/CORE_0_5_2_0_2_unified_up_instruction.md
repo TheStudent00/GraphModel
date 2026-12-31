@@ -82,8 +82,7 @@ outputs:
   description: Lexically pure canonical V6 upward abstraction instruction with E4b prior-notes clause.
 raises:
 - type: ValueError
-  description: Raised by assert_lexical_purity if caller injects banned socio-familial or internal jargon
-    terms.
+  description: Raised by assert_lexical_purity if caller injects banned socio-familial or internal jargon terms.
 co_nodes:
 - name: resolve_module_identity
   contract: Resolves module_identity to a canonical plain-English persona sentence.

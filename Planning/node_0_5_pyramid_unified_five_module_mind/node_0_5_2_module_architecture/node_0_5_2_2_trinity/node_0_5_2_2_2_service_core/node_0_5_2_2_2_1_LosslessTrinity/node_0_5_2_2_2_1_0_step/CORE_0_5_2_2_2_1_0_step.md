@@ -134,8 +134,7 @@ inputs:
 outputs:
   name: trinity_output
   type: Dict[str, Any]
-  description: Dict with module_name, apex_handle, leaf_handles, core_results, front_door_scans, context_dormant,
-    and attention_gains.
+  description: Dict with module_name, apex_handle, leaf_handles, core_results, front_door_scans, context_dormant, and attention_gains.
 raises:
 - type: ValueError
   description: Raised if envelope violates strict reference-only rules.

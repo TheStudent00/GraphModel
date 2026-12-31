@@ -108,8 +108,7 @@ inputs:
 outputs:
   name: bundle
   type: CoreFrontDoorBundle
-  description: Dereferenced records, canonical prior notes, live KV handle IDs, and 4D attention_gain_v1
-    weights.
+  description: Dereferenced records, canonical prior notes, live KV handle IDs, and 4D attention_gain_v1 weights.
 raises:
 - type: ValueError
   description: Raised if envelope violates strict reference-only rules.
