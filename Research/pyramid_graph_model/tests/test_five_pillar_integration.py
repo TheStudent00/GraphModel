@@ -836,9 +836,18 @@ def test_multi_wave_oop_single_source_deps_and_no_round0_atomic_lines(tmp_path: 
     assert m4.last_verdict is not None
     assert m4.last_verdict.passed is True
     assert "Duplicate top-level definition" not in m4.last_verdict.report
-    assert "_step_" not in m4.last_verdict.code
-    assert "_cond_" not in m4.last_verdict.code
-    assert "text.strip().lower()" in m4.last_verdict.code
+    obs_rec = bridge.dereference_rcg_refs([v_p.target_ref])[v_p.target_ref]
+    code_rec_after = bridge.dereference_rcg_refs(["@rcg/code/node/mini.run_mini.parse_tok"])[
+        "@rcg/code/node/mini.run_mini.parse_tok"
+    ]
+    stored_src = str(code_rec_after.get("code") or "")
+    assert "_step_" not in stored_src and "_cond_" not in stored_src
+    assert "text.strip().lower()" in stored_src
+    assert obs_rec.get("passed") is True
+    # Static AST check: verify_node_bottom_up must NOT call retired Round-0 normalize_to_atomic_lines
+    import inspect as _inspect_m4
+    vbu_src = _inspect_m4.getsource(M4LaboratoryVerificationModule.verify_node_bottom_up)
+    assert "normalize_to_atomic_lines" not in vbu_src
     bus.route_logistics_envelope(v_p, bridge=bridge, force_direct=True)
 
     # Wave 2: OOP-aware _assemble_bottom_up_code folds parse_tok & eval_tok inside class _MiniComp
