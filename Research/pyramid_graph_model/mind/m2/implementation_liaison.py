@@ -15,12 +15,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-_THIS_FILE = Path(__file__).resolve()
-_M2_DIR = _THIS_FILE.parent
-_MIND_DIR = _M2_DIR.parent
-_PKG_DIR = _MIND_DIR.parent
-_RESEARCH_DIR = _PKG_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_THIS_FILE = os.path.abspath(__file__)
+_M2_DIR = Path(os.path.dirname(_THIS_FILE))
+_MIND_DIR = Path(os.path.dirname(str(_M2_DIR)))
+_PKG_DIR = Path(os.path.dirname(str(_MIND_DIR)))
+_RESEARCH_DIR = Path(os.path.dirname(str(_PKG_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 _DEFAULT_DEPS = Path(
     os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
     or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")

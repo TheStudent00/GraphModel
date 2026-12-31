@@ -2,29 +2,7 @@
 
 from __future__ import annotations
 
-import os
-import re
-import sys
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-
-_THIS_DIR = Path(__file__).resolve().parent
-_MODULE_ARCH_DIR = _THIS_DIR.parent
-_PKG_DIR = _MODULE_ARCH_DIR.parent
-_RESEARCH_DIR = _PKG_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
-_DEFAULT_DEPS = Path(
-    os.environ.get("GRAPHMODEL_DEPS_DIR", "").strip()
-    or str(Path.home() / "VMs" / "vm_manager" / "mailbox" / "state" / "five_module_mind_runs")
-)
-for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR), str(_DEFAULT_DEPS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
-try:
-    import rcg_epistemic_engine as rcg_ee  # type: ignore[import-not-found]
-except ImportError:  # pragma: no cover - standalone fallback
-    rcg_ee = None  # type: ignore[assignment]
 
 try:
     from Research.pyramid_graph_model.protocol.reference_envelope import normalize_rcg_uri
@@ -32,27 +10,9 @@ except ImportError:  # pragma: no cover - local package root fallback
     from protocol.reference_envelope import normalize_rcg_uri  # type: ignore[import-not-found]
 
 from ..core import LosslessCore
-from ..pyramid import LosslessPyramidResult
+from ..pyramid import LosslessPyramidResult, assert_lexical_purity
 
 _MONOTONIC_COUNTERS: Tuple[str, ...] = ("step_count", "retry_count", "gpu_calls_used")
-_FALLBACK_FORBIDDEN_RE = re.compile(
-    r"\b(parent|parents|child|children|sibling|siblings|ancestor|ancestors|"
-    r"descendant|descendants|cousin|cousins|family|families|orphan|orphans|"
-    r"dead|die|dies|died|kill|kills|killed)\b",
-    re.IGNORECASE,
-)
-
-
-def _assert_lexical_purity(text: str, context_label: str) -> None:
-    """Validate strict PlanPlan lexical purity using `rcg_epistemic_engine` or fallback."""
-    if rcg_ee is not None:
-        rcg_ee.assert_lexical_purity(text, context_label=context_label)
-        return
-    match = _FALLBACK_FORBIDDEN_RE.search(str(text or ""))
-    if match:
-        raise ValueError(
-            f"Lexical purity violation in {context_label}: forbidden term {match.group(0)!r}"
-        )
 
 
 def _persist_bridge_node(bridge: Any, node_id: str, record: Dict[str, Any]) -> None:
@@ -223,7 +183,7 @@ class StateCore(LosslessCore):
             raise ValueError(f"status_note must be a string, got {type(status_note).__name__}")
         if len(status_note) > 240:
             raise ValueError(f"status_note exceeds 240-char limit ({len(status_note)} chars)")
-        _assert_lexical_purity(status_note, context_label="StateCore.status_note")
+        assert_lexical_purity(status_note, context_label="StateCore.status_note")
 
         # 2. Deterministic set/order deltas and budget updates.
         close_work_set = set(norm_close_work)
