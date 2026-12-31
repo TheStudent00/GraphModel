@@ -3664,5 +3664,31 @@
       "latent://L_02487": 1.0
     },
     "slice_span_tokens": []
+  },
+  "15a823bc800be694f401d49392806397d4a67eb1faad3676fcc0f27be2a1ad91": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"+\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"+\", \"+\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"-\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"-\", \"-\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"*\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"*\", \"*\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"/\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"/\", \"/\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"=\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"=\", \"=\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"<\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\"<\", \"<\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\">\", 0],\n        \"kwargs\": {},\n        \"expected\": (1, (\">\", \">\"))\n    },\n    {\n        \"fn\": \"mini_query_dsl.tokenize_query.tokenize_operator\",\n        \"args\": [\"!=\", 0],\n        \"kwargs\": {},\n        \"expected\": (2, (\"!=\", \"!=\"))\n    }\n]\n\ndef test_tokenize_operator():\n    for case in IO_CASES:\n        result = mini_query_dsl.tokenize_query.tokenize_operator(*case[\"args\"], **case[\"kwargs\"])\n        assert result == case[\"expected\"], f\"Test failed for input {case['args']}: expected {case['expected']}, got {result}\"\n\ndef test_tokenize_operator_invalid():\n    with pytest.raises(ValueError):\n        mini_query_dsl.tokenize_query.tokenize_operator(\"invalid_operator\", 0)\n```",
+    "latent_ids_used": [
+      "latent://L_02572",
+      "latent://L_02127",
+      "latent://L_02109",
+      "latent://L_02111",
+      "latent://L_01679",
+      "latent://L_02304",
+      "latent://L_02487"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 31262.68,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02572": 1.0,
+      "latent://L_02127": 1.0,
+      "latent://L_02109": 1.0,
+      "latent://L_02111": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_02304": 1.0,
+      "latent://L_02487": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
