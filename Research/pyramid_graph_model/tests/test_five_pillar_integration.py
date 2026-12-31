@@ -687,3 +687,237 @@ def test_five_pillar_m3c_circuit_conflict_m4_blame_and_mechanical_board(tmp_path
     audit = audit_envelope_transcript(msg_json, md_path=msg_md, bridge=bridge, strict=True)
     assert audit["passed"] is True
     assert audit["violation_count"] == 0
+
+
+def test_multi_wave_oop_single_source_deps_and_no_round0_atomic_lines(tmp_path: Path) -> None:
+    """Turn-10 regression gate: multi-wave single-source deps, zero Round-0 _step_k, OOP method folding, live wave flush."""
+    from Research.pyramid_graph_model.mind.orchestrator import _assemble_bottom_up_code
+
+    bridge = TwoRCGBridge(archive_root=tmp_path / "arch_mw", vault_dir=tmp_path / "vault_mw")
+    bus = MindLogisticsBus()
+    m4 = M4LaboratoryVerificationModule(enable_mechanical_leaf_solver=False)
+
+    # Wave 0: two exception classes; node 1 gets node 0 as dependency via @rcg/code/deps/*
+    # AND intentionally also passes redundant legacy assembled_deps_code to prove M4 deduplicates safely.
+    exc0_code = "class CustomSyntaxError(ValueError):\n    pass\n"
+    exc1_code = "class CustomEvalError(ValueError):\n    pass\n"
+    exc0_spec = OntologyNodeSpec(
+        node_id="mini.customsyntaxerror",
+        name="CustomSyntaxError",
+        kind="exception",
+        level=1,
+        addr="0_0",
+        signature="class CustomSyntaxError(ValueError):",
+    )
+    exc1_spec = OntologyNodeSpec(
+        node_id="mini.customevalerror",
+        name="CustomEvalError",
+        kind="exception",
+        level=1,
+        addr="0_1",
+        signature="class CustomEvalError(ValueError):",
+    )
+    bridge.register_node(
+        "@rcg/code/node/mini.customevalerror",
+        {
+            "kind": "code",
+            "node_id": "mini.customevalerror",
+            "symbol_name": "CustomEvalError",
+            "node_spec": exc1_spec,
+            "code": exc1_code,
+            "assembled_deps_code": exc0_code,  # legacy duplicate must be deduplicated against deps ref
+        },
+    )
+    bridge.register_node(
+        "@rcg/code/deps/mini.customevalerror",
+        {"kind": "dependency_code", "code": exc0_code},
+    )
+    env_exc1 = build_reference_envelope(
+        sender_module="code_builder",
+        receiver_module="laboratory",
+        target_ref="@rcg/code/node/mini.customevalerror",
+        ref_ids=("@rcg/code/deps/mini.customevalerror",),
+        relation="submits_for_verification",
+        intent="verify_node",
+        bridge=bridge,
+    )
+    bus.route_logistics_envelope(env_exc1, bridge=bridge, force_direct=True)
+    v_exc1 = m4.verify_node_bottom_up(env_exc1, bridge=bridge)
+    assert m4.m4_llm_calls == 0
+    assert m4.last_verdict is not None
+    assert m4.last_verdict.passed is True
+    assert "Duplicate top-level definition" not in m4.last_verdict.report
+    bus.route_logistics_envelope(v_exc1, bridge=bridge, force_direct=True)
+
+    # Wave 1: OOP method helper with dense expression — verify NO Round-0 normalize_to_atomic_lines (_step_k)
+    # and zero Duplicate top-level definition across 2+ prior wave nodes.
+    parse_spec = OntologyNodeSpec(
+        node_id="mini.run_mini.parse_tok",
+        name="parse_tok",
+        kind="function",
+        level=2,
+        addr="0_2_0",
+        signature="def parse_tok(self, text: str) -> str:",
+        metadata={"oop_role": "method", "oop_owner_class": "_MiniComp", "oop_method_name": "parse_tok"},
+    )
+    eval_spec = OntologyNodeSpec(
+        node_id="mini.run_mini.eval_tok",
+        name="eval_tok",
+        kind="function",
+        level=2,
+        addr="0_2_1",
+        signature="def eval_tok(self, tok: str) -> int:",
+        metadata={"oop_role": "method", "oop_owner_class": "_MiniComp", "oop_method_name": "eval_tok"},
+    )
+    comp_spec = OntologyNodeSpec(
+        node_id="mini.run_mini__component_class",
+        name="_MiniComp",
+        kind="class",
+        level=1,
+        addr="0_3",
+        signature="class _MiniComp:",
+        metadata={"oop_role": "component_class"},
+    )
+    entry_spec = OntologyNodeSpec(
+        node_id="mini.run_mini",
+        name="run_mini",
+        kind="function",
+        level=1,
+        addr="0_4",
+        signature="def run_mini(text: str) -> int:",
+    )
+
+    parse_code = (
+        "def parse_tok(self, text: str) -> str:\n"
+        "    if not isinstance(text, str) or not text.strip():\n"
+        "        raise CustomSyntaxError('empty')\n"
+        "    return text.strip().lower()\n"
+    )
+    eval_code = (
+        "def eval_tok(self, tok: str) -> int:\n"
+        "    if not tok.isdigit():\n"
+        "        raise CustomEvalError('not_int')\n"
+        "    return int(tok) * 2\n"
+    )
+    entry_code = (
+        "def run_mini(text: str) -> int:\n"
+        "    comp = _MiniComp()\n"
+        "    tok = comp.parse_tok(text)\n"
+        "    return comp.eval_tok(tok)\n"
+    )
+
+    # Verify parse_tok under M4 with deps passed strictly via @rcg/code/deps/*
+    deps_w1 = f"{exc0_code}\n{exc1_code}"
+    bridge.register_node(
+        "@rcg/code/node/mini.run_mini.parse_tok",
+        {
+            "kind": "code",
+            "node_id": parse_spec.node_id,
+            "symbol_name": "parse_tok",
+            "node_spec": parse_spec,
+            "code": parse_code,
+            "test_code": "IO_CASES = [{'fn': 'parse_tok', 'args': [' 42 '], 'kwargs': {}, 'expected': '42'}]\n",
+            "test_source": "m3c",
+        },
+    )
+    bridge.register_node("@rcg/code/deps/mini.run_mini.parse_tok", {"kind": "dependency_code", "code": deps_w1})
+    env_p = build_reference_envelope(
+        sender_module="code_builder",
+        receiver_module="laboratory",
+        target_ref="@rcg/code/node/mini.run_mini.parse_tok",
+        ref_ids=("@rcg/code/deps/mini.run_mini.parse_tok",),
+        relation="submits_for_verification",
+        intent="verify_node",
+        bridge=bridge,
+    )
+    bus.route_logistics_envelope(env_p, bridge=bridge, force_direct=True)
+    v_p = m4.verify_node_bottom_up(env_p, bridge=bridge)
+    assert m4.m4_llm_calls == 0
+    assert m4.last_verdict is not None
+    assert m4.last_verdict.passed is True
+    assert "Duplicate top-level definition" not in m4.last_verdict.report
+    assert "_step_" not in m4.last_verdict.code
+    assert "_cond_" not in m4.last_verdict.code
+    assert "text.strip().lower()" in m4.last_verdict.code
+    bus.route_logistics_envelope(v_p, bridge=bridge, force_direct=True)
+
+    # Wave 2: OOP-aware _assemble_bottom_up_code folds parse_tok & eval_tok inside class _MiniComp
+    nodes_by_id = {
+        exc0_spec.node_id: exc0_spec,
+        exc1_spec.node_id: exc1_spec,
+        parse_spec.node_id: parse_spec,
+        eval_spec.node_id: eval_spec,
+        comp_spec.node_id: comp_spec,
+        entry_spec.node_id: entry_spec,
+    }
+    code_by_id = {
+        exc0_spec.node_id: exc0_code,
+        exc1_spec.node_id: exc1_code,
+        parse_spec.node_id: parse_code,
+        eval_spec.node_id: eval_code,
+        comp_spec.node_id: "class _MiniComp:\n    pass\n",
+        entry_spec.node_id: entry_code,
+    }
+    ordered = [
+        exc0_spec.node_id,
+        exc1_spec.node_id,
+        parse_spec.node_id,
+        eval_spec.node_id,
+        comp_spec.node_id,
+        entry_spec.node_id,
+    ]
+    assembled = _assemble_bottom_up_code(ordered, code_by_id, nodes_by_id=nodes_by_id)
+    ast_tree = ast.parse(assembled)
+    top_names = [n.name for n in ast_tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+    assert len(top_names) == len(set(top_names)), f"Duplicate top-level defs: {top_names}"
+    assert "_MiniComp" in top_names
+    assert "parse_tok" not in top_names and "eval_tok" not in top_names
+    comp_cls = next(n for n in ast_tree.body if isinstance(n, ast.ClassDef) and n.name == "_MiniComp")
+    cls_methods = {m.name for m in comp_cls.body if isinstance(m, ast.FunctionDef)}
+    assert {"parse_tok", "eval_tok"}.issubset(cls_methods)
+
+    # Execute assembled module to verify end-to-end OOP delegation works at runtime
+    ns: Dict[str, Any] = {}
+    exec(compile(assembled, "<multi_wave_oop>", "exec"), ns)
+    assert ns["run_mini"](" 21 ") == 42
+
+    # Verify M4 accepts assembled Wave 2 entrypoint with OOP component deps and zero LLM calls
+    deps_w2 = _assemble_bottom_up_code(ordered[:-1], code_by_id, nodes_by_id=nodes_by_id)
+    bridge.register_node(
+        "@rcg/code/node/mini.run_mini",
+        {
+            "kind": "code",
+            "node_id": entry_spec.node_id,
+            "symbol_name": "run_mini",
+            "node_spec": entry_spec,
+            "code": entry_code,
+            "test_code": "IO_CASES = [{'fn': 'run_mini', 'args': [' 21 '], 'kwargs': {}, 'expected': 42}]\n",
+            "test_source": "m3c",
+        },
+    )
+    bridge.register_node("@rcg/code/deps/mini.run_mini", {"kind": "dependency_code", "code": deps_w2})
+    env_e = build_reference_envelope(
+        sender_module="code_builder",
+        receiver_module="laboratory",
+        target_ref="@rcg/code/node/mini.run_mini",
+        ref_ids=("@rcg/code/deps/mini.run_mini",),
+        relation="submits_for_verification",
+        intent="verify_node",
+        bridge=bridge,
+    )
+    bus.route_logistics_envelope(env_e, bridge=bridge, force_direct=True)
+    v_e = m4.verify_node_bottom_up(env_e, bridge=bridge)
+    assert m4.m4_llm_calls == 0
+    assert m4.last_verdict is not None
+    assert m4.last_verdict.passed is True
+    bus.route_logistics_envelope(v_e, bridge=bridge, force_direct=True)
+
+    # Audit full multi-wave envelope transcript
+    mw_json = tmp_path / "mw_stage_messages.json"
+    mw_md = tmp_path / "mw_stage_messages.md"
+    bus.export_messages(mw_json)
+    bus.export_transcript(mw_md)
+    mw_audit = audit_envelope_transcript(mw_json, md_path=mw_md, bridge=bridge, strict=True)
+    assert mw_audit["passed"] is True
+    assert mw_audit["violation_count"] == 0
+    assert mw_audit["total_envelopes"] == 6

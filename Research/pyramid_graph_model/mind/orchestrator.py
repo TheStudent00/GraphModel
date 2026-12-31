@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -371,44 +372,257 @@ def _assemble_bottom_up_code(
     code_by_id: Dict[str, str],
     nodes_by_id: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Combine verified bottom-up node implementations without duplicate top-level defs."""
-    del nodes_by_id
-    seen_defs: Set[str] = set()
-    kept_blocks: List[str] = []
-    for nid in wave_order_ids:
-        blk = (code_by_id.get(nid) or "").strip()
-        if not blk:
-            continue
-        if seen_defs:
-            blk = _prune_redefined_dependencies(blk, "", seen_defs).strip()
-        if not blk:
-            continue
+    """Combine verified bottom-up node implementations with OOP class-method folding and AST dedup."""
+    if nodes_by_id is None:
+        seen_defs: Set[str] = set()
+        kept_blocks: List[str] = []
+        for nid in wave_order_ids:
+            blk = (code_by_id.get(nid) or "").strip()
+            if not blk:
+                continue
+            if seen_defs:
+                blk = _prune_redefined_dependencies(blk, "", seen_defs).strip()
+            if not blk:
+                continue
+            try:
+                tree = ast.parse(blk)
+                blk_defs = {
+                    n.name
+                    for n in tree.body
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                }
+            except SyntaxError:
+                blk_defs = set()
+            if blk_defs and blk_defs.issubset(seen_defs):
+                continue
+            seen_defs.update(blk_defs)
+            kept_blocks.append(blk)
+        if not kept_blocks:
+            return ""
+        joined = "\n\n".join(kept_blocks).strip()
+        future_lines: List[str] = []
+        body_lines: List[str] = []
+        for ln in joined.splitlines():
+            st = ln.strip()
+            if st.startswith("from __future__ import "):
+                if st not in future_lines:
+                    future_lines.append(st)
+            else:
+                body_lines.append(ln)
+        return "\n".join(future_lines + body_lines).strip() + "\n"
+
+    def _split_imports_and_body(blk_src: str) -> Tuple[List[str], List[str], str]:
+        futs: List[str] = []
+        imps: List[str] = []
         try:
-            tree = ast.parse(blk)
-            blk_defs = {
-                n.name
-                for n in tree.body
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            }
+            tree = ast.parse(blk_src)
         except SyntaxError:
-            blk_defs = set()
-        if blk_defs and blk_defs.issubset(seen_defs):
+            rem: List[str] = []
+            for ln in blk_src.splitlines():
+                st = ln.strip()
+                if st.startswith("from __future__ import "):
+                    futs.append(st)
+                else:
+                    rem.append(ln)
+            return futs, imps, "\n".join(rem).strip()
+        lines = blk_src.splitlines()
+        drop_ranges: List[Tuple[int, int]] = []
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+                s_ln = int(stmt.lineno)
+                e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                futs.append("\n".join(lines[s_ln - 1 : e_ln]).strip())
+                drop_ranges.append((s_ln, e_ln))
+            elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+                s_ln = int(stmt.lineno)
+                e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                imps.append("\n".join(lines[s_ln - 1 : e_ln]).strip())
+                drop_ranges.append((s_ln, e_ln))
+        kept = [
+            ln
+            for idx, ln in enumerate(lines, start=1)
+            if not any(s <= idx <= e for s, e in drop_ranges)
+        ]
+        return futs, imps, "\n".join(kept).strip()
+
+    def _ensure_method_block(body_src: str, method_name: str, owner_cls: str) -> Optional[str]:
+        if not body_src.strip():
+            return None
+        try:
+            tree = ast.parse(body_src)
+        except SyntaxError:
+            return textwrap.dedent(body_src).strip()
+        lines = body_src.splitlines()
+        target_fn: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if stmt.name == method_name:
+                    target_fn = stmt
+                    break
+                if target_fn is None:
+                    target_fn = stmt
+        if target_fn is None:
+            for stmt in tree.body:
+                if isinstance(stmt, ast.ClassDef) and stmt.name == owner_cls:
+                    for c_stmt in stmt.body:
+                        if isinstance(c_stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            if c_stmt.name == method_name:
+                                target_fn = c_stmt
+                                break
+                            if target_fn is None:
+                                target_fn = c_stmt
+                    if target_fn is not None:
+                        break
+        if target_fn is None:
+            return None
+        s_ln = int(target_fn.lineno)
+        decs = getattr(target_fn, "decorator_list", None) or []
+        if decs:
+            s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+        e_ln = int(getattr(target_fn, "end_lineno", target_fn.lineno))
+        dedented = textwrap.dedent("\n".join(lines[s_ln - 1 : e_ln])).strip()
+        try:
+            m_tree = ast.parse(dedented)
+            m_fn = m_tree.body[0]
+            if isinstance(m_fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                pos_args = m_fn.args.posonlyargs
+                reg_args = m_fn.args.args
+                has_self = (bool(pos_args) and pos_args[0].arg == "self") or (
+                    not pos_args and bool(reg_args) and reg_args[0].arg == "self"
+                )
+                if m_fn.name != method_name or not has_self:
+                    m_fn.name = method_name
+                    if not has_self:
+                        self_arg = ast.arg(arg="self", annotation=None)
+                        if pos_args:
+                            pos_args.insert(0, self_arg)
+                        else:
+                            reg_args.insert(0, self_arg)
+                    m_lines = dedented.splitlines()
+                    hdr_mod = ast.Module(
+                        body=[
+                            type(m_fn)(
+                                name=m_fn.name,
+                                args=m_fn.args,
+                                body=[ast.Pass()],
+                                decorator_list=[],
+                                returns=m_fn.returns,
+                            )
+                        ],
+                        type_ignores=[],
+                    )
+                    ast.fix_missing_locations(hdr_mod)
+                    new_hdr = ast.unparse(hdr_mod).splitlines()[0]
+                    fn_def_rel = int(m_fn.lineno) - 1
+                    body_rel = (int(m_fn.body[0].lineno) - 1) if m_fn.body else (fn_def_rel + 1)
+                    dedented = "\n".join(m_lines[:fn_def_rel] + [new_hdr] + m_lines[body_rel:]).strip()
+        except SyntaxError:
+            pass
+        return dedented
+
+    future_lines_oop: List[str] = []
+    import_lines: List[str] = []
+    exc_dc_items: List[str] = []
+    class_order: List[str] = []
+    methods_by_class: Dict[str, List[Tuple[str, Any, str]]] = {}
+    other_items: List[str] = []
+
+    for nid in wave_order_ids:
+        raw_blk = (code_by_id.get(nid) or "").strip()
+        if not raw_blk:
             continue
-        seen_defs.update(blk_defs)
-        kept_blocks.append(blk)
-    if not kept_blocks:
-        return ""
-    joined = "\n\n".join(kept_blocks).strip()
-    future_lines: List[str] = []
-    body_lines: List[str] = []
-    for ln in joined.splitlines():
-        st = ln.strip()
-        if st.startswith("from __future__ import "):
-            if st not in future_lines:
-                future_lines.append(st)
+        futs, imps, body_src = _split_imports_and_body(raw_blk)
+        for ft in futs:
+            if ft and ft not in future_lines_oop:
+                future_lines_oop.append(ft)
+        for im in imps:
+            if im and im not in import_lines:
+                import_lines.append(im)
+        if not body_src:
+            continue
+        spec = nodes_by_id.get(nid)
+        meta = (getattr(spec, "metadata", None) or {}) if spec is not None else {}
+        if not isinstance(meta, dict):
+            meta = {}
+        kind_l = str(getattr(spec, "kind", "") or "").strip().lower()
+        oop_role = str(meta.get("oop_role") or "").strip()
+        owner_cls = str(meta.get("oop_owner_class") or "").strip()
+        if oop_role == "method" and owner_cls:
+            if owner_cls not in methods_by_class:
+                class_order.append(owner_cls)
+                methods_by_class[owner_cls] = []
+            methods_by_class[owner_cls].append((nid, spec, body_src))
+        elif oop_role == "component_class":
+            cls_name = str(getattr(spec, "name", "") or "").strip()
+            if cls_name and cls_name not in methods_by_class:
+                class_order.append(cls_name)
+                methods_by_class[cls_name] = []
+        elif kind_l in ("exception", "dataclass", "class") or oop_role in ("shared_dataclass", "shared_class"):
+            exc_dc_items.append(body_src)
         else:
-            body_lines.append(ln)
-    return "\n".join(future_lines + body_lines).strip() + "\n"
+            other_items.append(body_src)
+
+    seen_top_defs: Set[str] = set()
+    emitted_sections: List[str] = []
+
+    def _emit_deduped_top_blocks(blocks: Sequence[str]) -> None:
+        for blk in blocks:
+            cand = _prune_redefined_dependencies(blk, "", seen_top_defs).strip() if seen_top_defs else blk
+            if not cand:
+                continue
+            try:
+                tree = ast.parse(cand)
+                blk_defs = {
+                    n.name
+                    for n in tree.body
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                }
+            except SyntaxError:
+                blk_defs = set()
+            if blk_defs and blk_defs.issubset(seen_top_defs):
+                continue
+            seen_top_defs.update(blk_defs)
+            emitted_sections.append(cand)
+
+    _emit_deduped_top_blocks(exc_dc_items)
+
+    for cls_name in class_order:
+        if cls_name in seen_top_defs:
+            continue
+        seen_top_defs.add(cls_name)
+        seen_methods_in_cls: Set[str] = set()
+        indented_methods: List[str] = []
+        for nid, spec, body_src in methods_by_class[cls_name]:
+            meta = (getattr(spec, "metadata", None) or {}) if spec is not None else {}
+            m_name = str(meta.get("oop_method_name") or getattr(spec, "name", "") or nid).strip()
+            if m_name in seen_methods_in_cls:
+                continue
+            method_src = _ensure_method_block(body_src, m_name, cls_name)
+            if not method_src:
+                continue
+            seen_methods_in_cls.add(m_name)
+            indented_methods.append(textwrap.indent(method_src, "    "))
+        if indented_methods:
+            emitted_sections.append(f"class {cls_name}:\n" + "\n\n".join(indented_methods))
+        else:
+            emitted_sections.append(f"class {cls_name}:\n    pass")
+
+    _emit_deduped_top_blocks(other_items)
+
+    header_parts: List[str] = []
+    if future_lines_oop:
+        header_parts.append("\n".join(future_lines_oop))
+    if import_lines:
+        header_parts.append("\n".join(import_lines))
+    all_parts = header_parts + emitted_sections
+    if not all_parts:
+        return ""
+    assembled = "\n\n".join(p.strip() for p in all_parts if p.strip()).strip() + "\n"
+    try:
+        ast.parse(assembled)
+        return assembled
+    except SyntaxError:
+        return _assemble_bottom_up_code(wave_order_ids, code_by_id, nodes_by_id=None)
 
 
 def _defined_top_level(code_str: str) -> Set[str]:
@@ -1574,7 +1788,6 @@ class FiveModulePyramidMind:
                     "symbol_name": target_n.name,
                     "node_spec": target_n,
                     "code": cand_code,
-                    "assembled_deps_code": deps_code,
                     "direct_sub_nodes": direct_subs,
                     "co_node_specs": co_specs,
                     "worked_examples": examples_map.get(target_n.name),
@@ -2002,6 +2215,7 @@ class FiveModulePyramidMind:
                                 "code": outcome.code,
                             },
                         )
+                    _export_artifacts()
 
                 if (
                     not outcome.passed

@@ -1661,9 +1661,8 @@ class M4LaboratoryVerificationModule:
             or target_rec.get("rcg1_spec")
             or ""
         )
-        deps_chunks: List[str] = []
-        if target_rec.get("assembled_deps_code"):
-            deps_chunks.append(str(target_rec["assembled_deps_code"]))
+        explicit_deps_chunks: List[str] = []
+        sibling_deps_chunks: List[str] = []
 
         test_code_override: Optional[str] = target_rec.get("test_code")
         test_source: str = str(target_rec.get("test_source") or "")
@@ -1688,13 +1687,60 @@ class M4LaboratoryVerificationModule:
                     worked_examples.extend(rec["worked_examples"])
             elif uri.startswith("@rcg/code/deps/") or kind in ("dependency_code", "deps"):
                 if rec.get("code"):
-                    deps_chunks.append(str(rec["code"]))
+                    explicit_deps_chunks.append(str(rec["code"]))
             elif rec.get("node_spec") is not None or rec.get("kind") in ("sub_node", "co_node", "node", "method", "function"):
                 spec_entry = rec.get("node_spec") or rec
                 sid = str(_spec_attr(spec_entry, "node_id", "") or uri)
                 sub_nodes_map[sid] = spec_entry
                 if rec.get("code") and uri != bundle.envelope.target_ref:
-                    deps_chunks.append(str(rec["code"]))
+                    sibling_deps_chunks.append(str(rec["code"]))
+
+        raw_deps_chunks: List[str] = list(explicit_deps_chunks)
+        if not raw_deps_chunks and target_rec.get("assembled_deps_code"):
+            raw_deps_chunks.append(str(target_rec["assembled_deps_code"]))
+        raw_deps_chunks.extend(sibling_deps_chunks)
+
+        # Deduplicate dependency chunks by exact trimmed source AND AST top-level symbol names
+        # so multi-wave preambles never trigger synthetic duplicate-definition failures.
+        dedup_chunks: List[str] = []
+        seen_chunk_texts: Set[str] = set()
+        seen_top_symbols: Set[str] = set()
+        seen_import_lines: Set[str] = set()
+        for raw_chunk in raw_deps_chunks:
+            chunk = str(raw_chunk or "").strip()
+            if not chunk or chunk in seen_chunk_texts:
+                continue
+            seen_chunk_texts.add(chunk)
+            try:
+                c_tree = ast.parse(chunk)
+            except SyntaxError:
+                dedup_chunks.append(chunk)
+                continue
+            lines = chunk.splitlines()
+            kept_stmts: List[str] = []
+            for stmt in c_tree.body:
+                s_ln = int(stmt.lineno)
+                decs = getattr(stmt, "decorator_list", None) or []
+                if decs:
+                    s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+                e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                seg = "\n".join(lines[s_ln - 1 : e_ln]).strip()
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    if stmt.name in seen_top_symbols:
+                        continue
+                    seen_top_symbols.add(stmt.name)
+                    kept_stmts.append(seg)
+                elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+                    if seg in seen_import_lines:
+                        continue
+                    seen_import_lines.add(seg)
+                    kept_stmts.append(seg)
+                else:
+                    kept_stmts.append(seg)
+            merged_chunk = "\n\n".join(s for s in kept_stmts if s).strip()
+            if merged_chunk:
+                dedup_chunks.append(merged_chunk)
+        deps_chunks = dedup_chunks
 
         for sid in _spec_attr(node_obj, "sub_node_ids", ()) or ():
             if sid in sub_nodes_map and sub_nodes_map[sid] not in direct_sub_nodes:
@@ -1828,15 +1874,6 @@ class M4LaboratoryVerificationModule:
         isolated_code = str(ctx["node_code"] or "").strip() + "\n"
         is_exc = is_exception_node(node)
         if not is_exc:
-            try:
-                parsed_init = ast.parse(isolated_code)
-                has_fn = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in parsed_init.body)
-                if has_fn:
-                    norm_init = normalize_to_atomic_lines(isolated_code)
-                    if len(norm_init.splitlines()) <= self.max_isolated_lines:
-                        isolated_code = norm_init
-            except SyntaxError:
-                pass
             if len(isolated_code.splitlines()) > self.max_isolated_lines:
                 try:
                     compact = ast.unparse(ast.parse(isolated_code)).strip() + "\n"
@@ -1854,6 +1891,25 @@ class M4LaboratoryVerificationModule:
         if is_component_class_node(node) and deps_src and node_name in _extract_defined_names(deps_src):
             eval_code = _hoist_future_imports(deps_src + "\n")
         else:
+            if deps_src:
+                cand_defs = _extract_defined_names(isolated_code)
+                if cand_defs:
+                    try:
+                        d_tree = ast.parse(deps_src)
+                        d_lines = deps_src.splitlines()
+                        kept_d: List[str] = []
+                        for stmt in d_tree.body:
+                            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and stmt.name in cand_defs:
+                                continue
+                            s_ln = int(stmt.lineno)
+                            decs = getattr(stmt, "decorator_list", None) or []
+                            if decs:
+                                s_ln = min(s_ln, *(int(d.lineno) for d in decs))
+                            e_ln = int(getattr(stmt, "end_lineno", stmt.lineno))
+                            kept_d.append("\n".join(d_lines[s_ln - 1 : e_ln]).strip())
+                        deps_src = "\n\n".join(s for s in kept_d if s).strip()
+                    except SyntaxError:
+                        pass
             eval_code = _hoist_future_imports(
                 f"{deps_src}\n\n{isolated_code}" if deps_src else isolated_code
             )
