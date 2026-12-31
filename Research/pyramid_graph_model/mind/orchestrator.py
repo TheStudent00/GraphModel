@@ -1053,7 +1053,16 @@ class FiveModulePyramidMind:
 
         self.bridge.register_node(
             "@rcg/input_analysis/overview",
-            {"kind": "overview", "overview": dict(m1_res.get("overview") or {}), "certainty_u": 0.9},
+            {
+                "kind": "overview",
+                "task_name": root_name,
+                "name": root_name,
+                "required_symbols": list(required_symbols),
+                "spec_text": str(m1_res.get("task_spec_full") or task_spec or ""),
+                "m1_pyramid_input": svc_pyr,
+                "overview": dict(m1_res.get("overview") or {}),
+                "certainty_u": 0.9,
+            },
         )
         m1_data_refs: List[str] = []
         for idx, art in enumerate(m1_res.get("data_artifacts") or ()):

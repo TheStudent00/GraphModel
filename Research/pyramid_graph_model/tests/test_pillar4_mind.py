@@ -922,10 +922,21 @@ shared_interfaces: []
     draft_nodes = {"root": root_n, "mod.validate_input": val_n, "mod.run_pipeline": run_n}
     from mind.m3.m3a_architecture_planning import M1FallbackPyramid, TwoPassExpansionStats
 
+    sec_h = backend.encode_batch([{"text": "sec"}])[0].latent_id
+    apex_h = backend.encode_batch([{"text": "apex"}])[0].latent_id
     m1_view = M1FallbackPyramid(
-        apex_handle=backend.encode_batch([{"text": "apex"}])[0].latent_id,
-        section_handles=[backend.encode_batch([{"text": "sec"}])[0].latent_id],
-        section_texts=["def validate_input(data: dict) -> dict:\ndef run_pipeline(data: dict) -> str:"],
+        apex_handle=apex_h,
+        overview_handle=apex_h,
+        global_up_tiers=[[sec_h], [apex_h]],
+        global_down_tiers=[[apex_h], [sec_h]],
+        section_handles=[sec_h],
+        sections=[
+            {
+                "section_id": "sec_0",
+                "text": "def validate_input(data: dict) -> dict:\ndef run_pipeline(data: dict) -> str:",
+                "latent_id": sec_h,
+            }
+        ],
     )
     stats = TwoPassExpansionStats()
     subs = m3a._expand_branch_pass1(run_n, draft_nodes, m1_view, stats, is_subpyramid=False)
@@ -1104,7 +1115,7 @@ def test_m3b_sanitize_short_circuit_simplify_ast_blocks_and_3d_repair() -> None:
     buggy_compose = "def compose_score(x: int) -> int:\n    val = helper_scale(x)\n    return val + 1\n"
 
     def _m3b_gen(system: str, prompt: str, _lids: Sequence[str]) -> str:
-        if "Repair Report" in system:
+        if "You are diagnosing" in system:
             return (
                 "(1) Root cause: defect in called helper helper_scale returning unscaled int; "
                 "Conflict: compose_score assumes doubled value.\n"
@@ -1123,7 +1134,7 @@ def test_m3b_sanitize_short_circuit_simplify_ast_blocks_and_3d_repair() -> None:
     )
     assert not rep_ctx["short_circuited"]
     assert "helper_scale" in rep_ctx["implicated_sub_nodes"]
-    assert bridge.has_rcg_ref("@rcg/repair_report/mod/compose_score")
+    assert bridge.has_rcg_ref("@rcg/repair_report/mod_compose_score")
 
     rw_env = m3b.rewrite_from_repair_report(
         node, buggy_compose, rep_text, rep_ctx, gen_backend, bridge, tick=2
@@ -1448,7 +1459,27 @@ def test_orchestrator_end_to_end_pipeline_checkpoint_and_post_hoc_grading(tmp_pa
     bridge = StubHubBridge(archive_root=archive_dir)
 
     def _pipeline_gen(system: str, prompt: str, _lids: Sequence[str]) -> str:
-        # M3A Pass 1 boundary
+        # M3A Pass 1 boundary: decompose root package into square_num; leaf square_num has needs_subparts: false
+        if "Emit ONLY compact YAML" in system and "module: square_mod" in prompt:
+            return """
+needs_subparts: true
+description: Square utility module exposing square_num.
+parts:
+  - name: square_num
+    kind: function
+    needs_subparts: false
+    estimated_lines: 6
+    description: Compute square of input integer deterministically.
+    signature: "def square_num(x: int) -> int:"
+    inputs:
+      - name: x
+        type: int
+        description: integer input
+    outputs:
+      - name: sq
+        type: int
+        description: squared value
+"""
         if "Emit ONLY compact YAML" in system and "parts" in prompt:
             return """
 needs_subparts: false
@@ -1572,6 +1603,26 @@ def test_orchestrator_conflict_and_overrun_escalation_path(tmp_path: Path) -> No
     bridge = StubHubBridge(archive_root=archive_dir)
 
     def _failing_gen(system: str, prompt: str, _lids: Sequence[str]) -> str:
+        if "Emit ONLY compact YAML" in system and "module: fail_mod" in prompt:
+            return """
+needs_subparts: true
+description: Failing module exposing wrong_fn.
+parts:
+  - name: wrong_fn
+    kind: function
+    needs_subparts: false
+    estimated_lines: 6
+    description: Compute adjusted integer output from input x.
+    signature: "def wrong_fn(x: int) -> int:"
+    inputs:
+      - name: x
+        type: int
+        description: integer input
+    outputs:
+      - name: out
+        type: int
+        description: adjusted output
+"""
         if "Emit ONLY compact YAML" in system and "parts" in prompt:
             return """
 needs_subparts: false
@@ -1588,7 +1639,7 @@ outputs:
 """
         if "planned_functions:" in prompt:
             return "merge_groups: []\nshared_interfaces: []\n"
-        if "Repair Report" in system:
+        if "You are diagnosing" in system:
             return "(1) Root cause: wrong offset.\n(2) Coordinated code changes: return x + 99."
         return "```python\ndef wrong_fn(x: int) -> int:\n    return x + 1\n```"
 
@@ -1615,3 +1666,5 @@ Rule: wrong_fn must return x * 10.
     assert res.m5_delivery_status == STATUS_ESCALATED_SOLVED_VS_OPEN
     assert res.delivery_mode == "solved_vs_open_escalation"
     assert res.m5_boundary_audit["all_boundaries_held"] is True
+    assert len(res.node_outcomes) >= 1
+    assert any(not o.passed for o in res.node_outcomes.values())
