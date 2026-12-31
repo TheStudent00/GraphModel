@@ -323,9 +323,13 @@ class ReferenceOnlyViolationError(ValueError):
 
     def to_audit_dict(self) -> Dict[str, str]:
         """Serialize into a bounded (<= 512 bytes), leak-sanitized JSON-safe dict."""
-        sanitized_message = strip_eta_from_text(
-            re.sub(r"[\r\n\t]+", " ", str(self)).strip()
-        )
+        prefix = f"[{self._violation_code}] "
+        raw_str = re.sub(r"[\r\n\t]+", " ", str(self)).strip()
+        if raw_str.startswith(prefix):
+            body = strip_eta_from_text(raw_str[len(prefix) :])
+            sanitized_message = f"{prefix}{body}".rstrip()
+        else:
+            sanitized_message = strip_eta_from_text(raw_str)
         sanitized_preview = _sanitize_audit_preview(self._offending_value_preview, max_len=80)
         result: Dict[str, str] = {
             "envelope_id": self._envelope_id,

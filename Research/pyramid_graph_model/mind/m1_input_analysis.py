@@ -1612,7 +1612,21 @@ class M1InputAnalysisModule:
             }
 
         digest_text = cleaned_rules_text if cleaned_rules_text.strip() else task_spec
-        trinity_out = self.trinity.step(
+        trinity_runner = (
+            self.trinity
+            if (
+                isinstance(self.trinity, _FallbackTrinity)
+                or (hasattr(backend, "encode_batch") and hasattr(backend, "mix_batch"))
+            )
+            else _FallbackTrinity(
+                "input_analysis",
+                section_size=self.trinity.service.section_size,
+                local_depth=self.trinity.service.local_depth,
+                pyramid_basis=self.trinity.service.pyramid_basis,
+                recurrent_steps=self.trinity.service.recurrent_steps,
+            )
+        )
+        trinity_out = trinity_runner.step(
             digest_text,
             backend,
             state_text=(

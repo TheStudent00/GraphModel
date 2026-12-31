@@ -1052,13 +1052,21 @@ class M4LaboratoryVerificationModule:
         """Extract structured verification inputs from a dereferenced envelope bundle."""
         target_rec = dict(bundle.target_record or {})
         refs_map = dict(bundle.referenced_records or {})
-        node_obj = target_rec.get("node_spec") or target_rec
-        node_id = str(_spec_attr(node_obj, "node_id", "") or target_rec.get("node_id") or bundle.envelope.target_ref)
+        raw_node_obj = target_rec.get("node_spec") or target_rec
+        node_id = str(_spec_attr(raw_node_obj, "node_id", "") or target_rec.get("node_id") or bundle.envelope.target_ref)
         node_name = str(
-            _spec_attr(node_obj, "name", "")
+            _spec_attr(raw_node_obj, "name", "")
             or target_rec.get("symbol_name")
             or bundle.envelope.target_ref.rsplit("/", 1)[-1]
         )
+        if isinstance(raw_node_obj, dict):
+            node_obj: Any = dict(raw_node_obj)
+            node_obj.setdefault("name", node_name)
+            node_obj.setdefault("node_id", node_id)
+            if "in_file" not in node_obj:
+                node_obj["in_file"] = not bool(node_obj.get("sub_node_ids"))
+        else:
+            node_obj = raw_node_obj
 
         node_code = str(
             target_rec.get("code")
@@ -1105,6 +1113,19 @@ class M4LaboratoryVerificationModule:
             if sid in sub_nodes_map and sub_nodes_map[sid] not in direct_sub_nodes:
                 direct_sub_nodes.append(sub_nodes_map[sid])
 
+        normalized_examples: List[Dict[str, Any]] = []
+        for ex in worked_examples:
+            if not isinstance(ex, dict):
+                continue
+            item = dict(ex)
+            if "args" not in item and "input_args" in item:
+                item["args"] = list(item.get("input_args") or ())
+            if "kwargs" not in item and "input_kwargs" in item:
+                item["kwargs"] = dict(item.get("input_kwargs") or {})
+            if "expected_exc" not in item and item.get("raises_type"):
+                item["expected_exc"] = str(item["raises_type"])
+            normalized_examples.append(item)
+
         return {
             "node": node_obj,
             "node_id": node_id,
@@ -1113,7 +1134,7 @@ class M4LaboratoryVerificationModule:
             "assembled_deps_code": "\n\n".join(c.strip() for c in deps_chunks if str(c).strip()),
             "test_code_override": test_code_override,
             "test_source": test_source,
-            "worked_examples": worked_examples or None,
+            "worked_examples": normalized_examples or None,
             "direct_sub_nodes": direct_sub_nodes,
             "co_node_specs": co_node_specs,
             "node_checks_fn": target_rec.get("node_checks_fn"),

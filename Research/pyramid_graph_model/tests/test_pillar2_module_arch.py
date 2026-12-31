@@ -9,6 +9,7 @@ strictly from `Research.pyramid_graph_model.module_arch` and
 from __future__ import annotations
 
 import io
+import os
 import re
 import sys
 import time
@@ -19,9 +20,9 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import pytest
 
-_PKG_DIR = Path(__file__).resolve().parents[1]
-_RESEARCH_DIR = _PKG_DIR.parent
-_REPO_ROOT = _RESEARCH_DIR.parent
+_PKG_DIR = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_RESEARCH_DIR = Path(os.path.dirname(str(_PKG_DIR)))
+_REPO_ROOT = Path(os.path.dirname(str(_RESEARCH_DIR)))
 for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

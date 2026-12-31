@@ -40,7 +40,7 @@ Serializes a `ReferenceOnlyViolationError` into a bounded, JSON-safe, leak-sanit
 ## algorithm_steps
 
 1. Read `self.violation_code`, `self.offending_field`, `self.offending_value_preview`, `self.envelope_id`, `self.sender_module`, `self.receiver_module`, and `str(self)` (`message`).
-2. Sanitize `message` by collapsing control whitespace (`[\r\n\t]+`) to spaces and stripping ETA/budget phrases via `strip_eta_from_text`; sanitize `offending_value_preview` via `_sanitize_audit_preview(..., max_len=80)` (collapsing control whitespace, stripping ETA/budget phrases, and truncating to `<= 80` characters with `... [len={raw_len}]` suffix so raw source code, prose, or tracebacks never echo verbatim).
+2. Sanitize `message` by collapsing control whitespace (`[\r\n\t]+`) to spaces and stripping ETA/budget phrases from the message body via `strip_eta_from_text` while preserving the `[VIOLATION_CODE]` prefix intact; sanitize `offending_value_preview` via `_sanitize_audit_preview(..., max_len=80)` (collapsing control whitespace, stripping ETA/budget phrases, and truncating to `<= 80` characters with `... [len={raw_len}]` suffix so raw source code, prose, or tracebacks never echo verbatim).
 3. Assemble the 7-key sorted JSON-safe `dict`: `{"envelope_id", "message", "offending_field", "offending_value_preview", "receiver_module", "sender_module", "violation_code"}`.
 4. Enforce the deterministic `<= 512`-byte UTF-8 JSON cap (`len(json.dumps(result, sort_keys=True).encode("utf-8")) <= 512`):
    - First, while `len(msg) > 8` and encoded size `> 512`, trim `message` in bounded steps (`msg[:-step].rstrip() + "..."`), preserving the `[VIOLATION_CODE]` prefix with a `...` suffix whenever possible.
