@@ -851,5 +851,415 @@
       "syntax_error": ""
     },
     "elapsed_ms": 29911.65
+  },
+  "6bb4268bbfd2f38cb74cc7426f2d05814d7f7a724a6d97987cf43712b054576e": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"'hello'\", 0],\n        \"expected\": (7, (\"STRING\", \"hello\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"world\"', 0],\n        \"expected\": (7, (\"STRING\", \"world\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"123\"', 0],\n        \"expected\": (5, (\"STRING\", \"123\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"hello world\"', 0],\n        \"expected\": (13, (\"STRING\", \"hello world\"))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"hello \"world\"', 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"hello', 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"hello\" \"world\"', 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_string\",\n        \"args\": ['\"hello\"world\"', 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    }\n]\n\ndef test_tokenize_string():\n    obj = _TokenizeQueryComponent()\n    assert obj.tokenize_string(\"'hello'\", 0) == (7, (\"STRING\", \"hello\"))\n    assert obj.tokenize_string('\"world\"', 0) == (7, (\"STRING\", \"world\"))\n    assert obj.tokenize_string('\"123\"', 0) == (5, (\"STRING\", \"123\"))\n    assert obj.tokenize_string('\"hello world\"', 0) == (13, (\"STRING\", \"hello world\"))\n    try:\n        obj.tokenize_string('\"hello \"world\"', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n    try:\n        obj.tokenize_string('\"hello', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n    try:\n        obj.tokenize_string('\"hello\" \"world\"', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n    try:\n        obj.tokenize_string('\"hello\"world\"', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n```",
+    "latent_ids_used": [
+      "latent://L_00396",
+      "latent://L_00452",
+      "latent://L_00436",
+      "latent://L_00438",
+      "latent://L_00282",
+      "latent://L_00370",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00434",
+      "latent://L_00430",
+      "latent://L_00371"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 44320.85,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00396": 1.0,
+      "latent://L_00452": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00370": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00430": 1.0,
+      "latent://L_00371": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "30e2fcfbefaa6da0c96114429a46dac21a94a82460e4e9374da1766e0a665633": {
+    "text": "```yaml\nroot_cause: The function `tokenize_string` is not raising `QuerySyntaxError` for malformed string literals, and there is a `NameError` due to an undefined name `_TokenizeQueryComponent`.\ninterface_alignment: The function `tokenize_string` is expected to raise `QuerySyntaxError` for malformed string literals, but it does not. Additionally, the function `tokenize_string` is not defined in the provided context.\nimplicated_functions:\n  - tokenize_string\n  - tokenize_number\n  - tokenize_operator\nneeds_redesign: true\n```",
+    "latent_ids_used": [
+      "latent://L_00482",
+      "latent://L_00396",
+      "latent://L_00397",
+      "latent://L_00398",
+      "latent://L_00002",
+      "latent://L_00483",
+      "latent://L_00484",
+      "latent://L_00485",
+      "latent://L_00486",
+      "latent://L_00487"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00482": 1.0,
+      "latent://L_00396": 0.0001,
+      "latent://L_00397": 1.414103,
+      "latent://L_00398": 1.414103,
+      "latent://L_00002": 1.0,
+      "latent://L_00483": 1.0,
+      "latent://L_00484": 1.0,
+      "latent://L_00485": 1.0,
+      "latent://L_00486": 1.0,
+      "latent://L_00487": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        273,
+        0.346495
+      ],
+      [
+        273,
+        295,
+        0.0
+      ],
+      [
+        295,
+        570,
+        0.346495
+      ],
+      [
+        570,
+        852,
+        0.346495
+      ],
+      [
+        852,
+        1183,
+        0.346495
+      ],
+      [
+        1183,
+        1503,
+        0.346495
+      ],
+      [
+        1503,
+        1818,
+        0.346495
+      ],
+      [
+        1818,
+        2103,
+        0.346495
+      ],
+      [
+        2103,
+        2412,
+        0.346495
+      ],
+      [
+        2412,
+        2728,
+        0.346495
+      ],
+      [
+        2728,
+        3014,
+        -9.21034
+      ],
+      [
+        3014,
+        3300,
+        0.346495
+      ],
+      [
+        3300,
+        3586,
+        0.346495
+      ],
+      [
+        3586,
+        3815,
+        0.0
+      ],
+      [
+        3815,
+        3822,
+        0.0
+      ],
+      [
+        3822,
+        3837,
+        0.0
+      ],
+      [
+        3837,
+        3847,
+        0.0
+      ],
+      [
+        3847,
+        3862,
+        0.0
+      ],
+      [
+        3862,
+        3900,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 10048.58
+  },
+  "af28395cf1cb74dce9b8bb52107f6dfa0fa98bca0c679bbcb0f6ef23bf05b8ad": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        if index >= len(query):\n            return (index, None)\n        char = query[index]\n        if char in '\"\\'':\n            quote = char\n            index += 1\n            start = index\n            while index < len(query) and query[index] != quote:\n                index += 1\n            if index >= len(query):\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_00529",
+      "latent://L_00396",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00243",
+      "latent://L_00503",
+      "latent://L_00504",
+      "latent://L_00506",
+      "latent://L_00507",
+      "latent://L_00508",
+      "latent://L_00509",
+      "latent://L_00516",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00007",
+      "latent://L_00008",
+      "latent://L_00282",
+      "latent://L_00352",
+      "latent://L_00356",
+      "latent://L_00372",
+      "latent://L_00374",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00434",
+      "latent://L_00375",
+      "latent://L_00373",
+      "latent://L_00353",
+      "latent://L_00430",
+      "latent://L_00357"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00529": 1.5,
+      "latent://L_00396": 1.2,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00243": 1.0,
+      "latent://L_00503": 1.118413,
+      "latent://L_00504": 1.115608,
+      "latent://L_00506": 3.166706,
+      "latent://L_00507": 2.911923,
+      "latent://L_00508": 1.043791,
+      "latent://L_00509": 2.894924,
+      "latent://L_00516": 2.868492,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00007": 1.0,
+      "latent://L_00008": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00352": 1.0,
+      "latent://L_00356": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00374": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00375": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00353": 1.0,
+      "latent://L_00430": 1.0,
+      "latent://L_00357": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.111911
+      ],
+      [
+        198,
+        396,
+        0.1094
+      ],
+      [
+        396,
+        594,
+        1.152692
+      ],
+      [
+        594,
+        792,
+        1.068814
+      ],
+      [
+        792,
+        990,
+        0.042859
+      ],
+      [
+        990,
+        1188,
+        1.062959
+      ],
+      [
+        1188,
+        1386,
+        1.053786
+      ],
+      [
+        1386,
+        1578,
+        0.405465
+      ],
+      [
+        1578,
+        1600,
+        0.0
+      ],
+      [
+        1600,
+        1621,
+        0.0
+      ],
+      [
+        1621,
+        1804,
+        0.0
+      ],
+      [
+        1804,
+        2090,
+        0.182322
+      ],
+      [
+        2090,
+        2338,
+        0.0
+      ],
+      [
+        2338,
+        2588,
+        0.0
+      ],
+      [
+        2588,
+        2611,
+        0.0
+      ],
+      [
+        2611,
+        2639,
+        0.0
+      ],
+      [
+        2639,
+        2689,
+        0.0
+      ],
+      [
+        2689,
+        2704,
+        0.0
+      ],
+      [
+        2704,
+        4279,
+        0.0
+      ],
+      [
+        4279,
+        4432,
+        0.0
+      ],
+      [
+        4432,
+        4559,
+        0.0
+      ],
+      [
+        4559,
+        4701,
+        0.0
+      ],
+      [
+        4701,
+        4834,
+        0.0
+      ],
+      [
+        4834,
+        4898,
+        0.0
+      ],
+      [
+        4898,
+        4980,
+        0.0
+      ],
+      [
+        4980,
+        5055,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        if index >= len(query):\n            return (index, None)\n        char = query[index]\n        if char in '\"\\'':\n            quote = char\n            index += 1\n            start = index\n            while index < len(query) and query[index] != quote:\n                index += 1\n            if index >= len(query):\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15413.0
   }
 }
