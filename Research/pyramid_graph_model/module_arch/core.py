@@ -68,13 +68,25 @@ try:
     )
 except ImportError:
     try:
-        from ..rcg_input_certainty import (  # type: ignore[import-not-found]
+        from Research.pyramid_graph_model.rcg.certainty import (  # type: ignore[import-not-found]
             evaluate_multi_axis_input_certainty as _CERTAINTY_EVAL_FN,
             format_certainty_annotated_statement as _FORMAT_ANNOTATED_FN,
         )
     except ImportError:
-        _CERTAINTY_EVAL_FN = None
-        _FORMAT_ANNOTATED_FN = None
+        try:
+            from rcg.certainty import (  # type: ignore[import-not-found]
+                evaluate_multi_axis_input_certainty as _CERTAINTY_EVAL_FN,
+                format_certainty_annotated_statement as _FORMAT_ANNOTATED_FN,
+            )
+        except ImportError:
+            try:
+                from ..rcg_input_certainty import (  # type: ignore[import-not-found]
+                    evaluate_multi_axis_input_certainty as _CERTAINTY_EVAL_FN,
+                    format_certainty_annotated_statement as _FORMAT_ANNOTATED_FN,
+                )
+            except ImportError:
+                _CERTAINTY_EVAL_FN = None
+                _FORMAT_ANNOTATED_FN = None
 
 
 _VALID_CORE_ROLES: Tuple[str, ...] = ("state", "context", "service")

@@ -9,6 +9,7 @@ Implements Pillar 1 (`communication_protocol.dereference_and_validation`, `[0_5_
 
 from __future__ import annotations
 
+import inspect
 import json
 import math
 import re
@@ -387,7 +388,16 @@ def dereference_envelope_bundle(
         verify_registered=verify_registered,
     )
     content_refs = validated.all_refs(include_control=False, include_endpoints=False)
-    resolved_raw = bridge.dereference_rcg_refs(content_refs)
+    deref_fn = bridge.dereference_rcg_refs
+    try:
+        accepts_falsified = "include_falsified" in inspect.signature(deref_fn).parameters
+    except (TypeError, ValueError):
+        accepts_falsified = False
+    resolved_raw = (
+        deref_fn(content_refs, include_falsified=True)
+        if accepts_falsified
+        else deref_fn(content_refs)
+    )
     resolved_map: Dict[str, Dict[str, Any]] = {
         uri: dict(rec) if isinstance(rec, dict) else rec
         for uri, rec in resolved_raw.items()

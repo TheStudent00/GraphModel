@@ -152,9 +152,54 @@ except ImportError:  # pragma: no cover - optional during staged package loading
     parse_structured_witness_report = None  # type: ignore[assignment]
     solve_leaf_or_branch_with_mechanical_board = None  # type: ignore[assignment]
 
+try:
+    from Research.pyramid_graph_model import (
+        laboratory,
+        mind,
+        module_arch,
+        protocol,
+        rcg,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    rcg = None  # type: ignore[assignment]
+    protocol = None  # type: ignore[assignment]
+    module_arch = None  # type: ignore[assignment]
+    laboratory = None  # type: ignore[assignment]
+    mind = None  # type: ignore[assignment]
+
+try:
+    from Research.pyramid_graph_model.rcg import TwoRCGBridge as PhaseBTwoRCGBridge
+except ImportError:  # pragma: no cover - optional during staged package loading
+    PhaseBTwoRCGBridge = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.mind import (
+        FiveModulePyramidMind as PhaseBFiveModulePyramidMind,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    PhaseBFiveModulePyramidMind = None  # type: ignore[assignment,misc]
+
+try:
+    from Research.pyramid_graph_model.protocol import (
+        RCGReferenceEnvelope,
+        assert_reference_only_envelope,
+    )
+except ImportError:  # pragma: no cover - optional during staged package loading
+    RCGReferenceEnvelope = None  # type: ignore[assignment,misc]
+    assert_reference_only_envelope = None  # type: ignore[assignment]
+
 __all__ = [
     "PlanPlanNodeSpec",
     "TwoRCGBridge",
+    "PhaseBTwoRCGBridge",
+    "PhaseBFiveModulePyramidMind",
+    "RCGReferenceEnvelope",
+    "assert_reference_only_envelope",
+    "rcg",
+    "protocol",
+    "module_arch",
+    "laboratory",
+    "mind",
     "LosslessMultiBasisPyramid",
     "LosslessPyramidResult",
     "LosslessTrinity",

@@ -95,25 +95,66 @@ _BANNED_PATTERNS: Tuple[str, ...] = (
 )
 
 
+_PHASE_B_PILLAR_DIRS: Tuple[str, ...] = (
+    "rcg",
+    "protocol",
+    "module_arch",
+    "laboratory",
+    "mind",
+)
+
+_SKIP_DIR_PARTS = frozenset({"tests", "runs", "__pycache__"})
+
+
+def _is_excluded_subpath(rel_parts: Sequence[str], filename: str) -> bool:
+    if filename.startswith("test_") or filename in _SKIP_FILES:
+        return True
+    for part in rel_parts:
+        if part in _SKIP_DIR_PARTS or part.startswith("saved_"):
+            return True
+    return False
+
+
 def _iter_engine_python_files(engine_dir: Optional[Path] = None) -> List[Path]:
     root = Path(engine_dir) if engine_dir is not None else _ENGINE_DIR
     files: List[Path] = []
+    seen: set[Path] = set()
     for path in sorted(root.glob("*.py")):
-        if path.name.startswith("test_") or path.name in _SKIP_FILES:
+        if _is_excluded_subpath((), path.name):
             continue
-        files.append(path)
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            files.append(path)
+    for pillar in _PHASE_B_PILLAR_DIRS:
+        pillar_dir = root / pillar
+        if not pillar_dir.is_dir():
+            continue
+        for path in sorted(pillar_dir.rglob("*.py")):
+            rel_parts = path.relative_to(root).parts[:-1]
+            if _is_excluded_subpath(rel_parts, path.name):
+                continue
+            resolved = path.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                files.append(path)
     return files
 
 
 def scan_engine_for_task_leaks(engine_dir: Optional[Path] = None) -> List[str]:
-    """Scan all non-test, non-runner `.py` files in `engine_dir` for banned task leaks."""
+    """Scan all non-test, non-runner `.py` files in `engine_dir` and Phase B pillars for banned task leaks."""
+    root = Path(engine_dir) if engine_dir is not None else _ENGINE_DIR
     violations: List[str] = []
-    for path in _iter_engine_python_files(engine_dir):
+    for path in _iter_engine_python_files(root):
         text = path.read_text(encoding="utf-8")
+        try:
+            disp = str(path.relative_to(root))
+        except ValueError:
+            disp = path.name
         for lineno, line in enumerate(text.splitlines(), 1):
             for pat in _BANNED_PATTERNS:
                 if pat in line:
-                    violations.append(f"{path.name}:{lineno}: {pat}")
+                    violations.append(f"{disp}:{lineno}: {pat}")
     return violations
 
 
