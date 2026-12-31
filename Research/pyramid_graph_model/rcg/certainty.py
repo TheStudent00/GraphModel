@@ -285,20 +285,40 @@ def compute_directional_association_axis(
     falsifiers_to_anchor = False
 
     for edge in circuit.edges:
-        if edge.edge_type == "falsifies" and edge.dst_id == anchor_id:
+        if isinstance(edge, dict):
+            e_type = str(edge.get("edge_type", "") or "")
+            e_src = str(edge.get("src_id", "") or "")
+            e_dst = str(edge.get("dst_id", "") or "")
+        else:
+            e_type = str(getattr(edge, "edge_type", "") or "")
+            e_src = str(getattr(edge, "src_id", "") or "")
+            e_dst = str(getattr(edge, "dst_id", "") or "")
+        if e_type == "falsifies" and e_dst == anchor_id:
             falsifiers_to_anchor = True
-        if edge.edge_type in _STRUCTURAL_EDGES or edge.edge_type == "falsifies":
-            adj.setdefault(edge.src_id, set()).add(edge.dst_id)
-            adj.setdefault(edge.dst_id, set()).add(edge.src_id)
+        if e_type in _STRUCTURAL_EDGES or e_type == "falsifies":
+            adj.setdefault(e_src, set()).add(e_dst)
+            adj.setdefault(e_dst, set()).add(e_src)
 
     one_hop = {nid for nid in adj.get(anchor_id, set()) if nid != anchor_id}
     if not anchor_id.startswith("neg::"):
         has_falsified_1hop = any(
-            (circuit.headers.get(nid) is not None and circuit.headers[nid].status == "falsified")
+            (
+                circuit.headers.get(nid) is not None
+                and (
+                    circuit.headers[nid].get("status")
+                    if isinstance(circuit.headers[nid], dict)
+                    else getattr(circuit.headers[nid], "status", "")
+                )
+                == "falsified"
+            )
             for nid in one_hop
         )
         if falsifiers_to_anchor or has_falsified_1hop:
-            base = float(hdr.certainty) if hdr is not None else 0.50
+            base = (
+                float(hdr.get("certainty", 0.50))
+                if isinstance(hdr, dict)
+                else float(getattr(hdr, "certainty", 0.50))
+            ) if hdr is not None else 0.50
             return (round(max(0.0, min(1.0, base * 0.35)), 4), "FALSIFIED_UPSTREAM")
 
     best_1hop = -1.0
@@ -308,8 +328,16 @@ def compute_directional_association_axis(
         nh = circuit.headers.get(nid)
         if nh is None:
             continue
-        if nh.is_sacred_rung0 or nh.status == "solved" or nh.certainty >= 0.88:
-            c_val = max(float(nh.certainty), 0.95 if (nh.is_sacred_rung0 or nh.status == "solved") else 0.0)
+        if isinstance(nh, dict):
+            nh_rung0 = bool(nh.get("is_sacred_rung0", False) or (nh.get("metadata") or {}).get("verified_rung0"))
+            nh_status = str(nh.get("status", "") or "")
+            nh_cert = float(nh.get("certainty", 0.0) or 0.0)
+        else:
+            nh_rung0 = bool(getattr(nh, "is_sacred_rung0", False))
+            nh_status = str(getattr(nh, "status", "") or "")
+            nh_cert = float(getattr(nh, "certainty", 0.0) or 0.0)
+        if nh_rung0 or nh_status == "solved" or nh_cert >= 0.88:
+            c_val = max(nh_cert, 0.95 if (nh_rung0 or nh_status == "solved") else 0.0)
             best_1hop = max(best_1hop, c_val)
     if best_1hop >= 0.0:
         score = best_1hop * decay
@@ -327,14 +355,21 @@ def compute_directional_association_axis(
         nh2 = circuit.headers.get(nid2)
         if nh2 is None:
             continue
-        if nh2.certainty >= 0.85 or nh2.status == "solved":
-            c_val = max(float(nh2.certainty), 0.90 if nh2.status == "solved" else 0.0)
+        if isinstance(nh2, dict):
+            nh2_cert = float(nh2.get("certainty", 0.0) or 0.0)
+            nh2_status = str(nh2.get("status", "") or "")
+        else:
+            nh2_cert = float(getattr(nh2, "certainty", 0.0) or 0.0)
+            nh2_status = str(getattr(nh2, "status", "") or "")
+        if nh2_cert >= 0.85 or nh2_status == "solved":
+            c_val = max(nh2_cert, 0.90 if nh2_status == "solved" else 0.0)
             best_2hop = max(best_2hop, c_val)
     if best_2hop >= 0.0:
         return (round(min(1.0, best_2hop * (decay ** 2)), 4), "2-HOP_ANCHORED")
 
     if hdr is not None:
-        return (round(max(0.0, min(1.0, float(hdr.certainty) * 0.45)), 4), "ISOLATED_UNANCHORED")
+        hdr_cert = float(hdr.get("certainty", 0.50)) if isinstance(hdr, dict) else float(getattr(hdr, "certainty", 0.50))
+        return (round(max(0.0, min(1.0, hdr_cert * 0.45)), 4), "ISOLATED_UNANCHORED")
     return (0.20, "ISOLATED_UNANCHORED")
 
 

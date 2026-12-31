@@ -586,6 +586,11 @@ class LosslessCore:
         self.module_name = str(module_name)
         assert_lexical_purity(self.module_name, context_label="LosslessCore.module_name")
         self.core_role = core_role
+        self.section_size = int(section_size)
+        self.local_depth = int(local_depth)
+        self.overlap_ratio = float(overlap_ratio)
+        self.pyramid_basis = str(pyramid_basis)
+        self.recurrent_steps = int(recurrent_steps)
         self.bridge = bridge
         self.circuit = circuit
         self.allow_llm = bool(allow_llm)

@@ -485,7 +485,7 @@ parts:
         bridge,
     )
     assert rep_ctx["short_circuited"] is True
-    assert "import math" in rep_ctx["short_circuit_code"]
+    assert "import math" in rep_ctx["short_circuit_fix"]
     assert len(backend.generate_calls) == gen_calls_before
     assert len(backend.mix_calls) == mix_calls_before
 
@@ -560,10 +560,9 @@ def test_five_pillar_m3c_circuit_conflict_m4_blame_and_mechanical_board(tmp_path
             "code": "def normalize_tag(tag: str) -> str:\n    return tag.strip().upper()\n",
         },
     )
-    bridge.circuit.set_received_context(
-        "mod.normalize_tag",
-        {"inherited_contracts": ["normalize_tag must always return lowercase text."]},
-    )
+    bridge.circuit.received_context["mod.normalize_tag"] = {
+        "inherited_contracts": ["normalize_tag must always return lowercase text."]
+    }
 
     m3c = M3CTestAuthorPyramid()
     req_env = build_reference_envelope(

@@ -744,6 +744,18 @@ class TwoRCGBridge:
                 spec.definition.strip() or f"{spec.name} ({spec.designation}).",
                 "",
             ])
+            design_yaml: List[str] = ["## design", "", "```yaml"]
+            if spec.sub_node_ids:
+                design_yaml.append("sub_nodes:")
+                for sid in spec.sub_node_ids:
+                    design_yaml.append(f"  - {by_id[sid].name}")
+            else:
+                design_yaml.append("outputs:")
+                design_yaml.append(f"  name: {spec.name}")
+                design_yaml.append(f"  type: {json.dumps(spec.designation)}")
+                design_yaml.append(f"  description: {json.dumps((spec.definition.strip() or spec.name).splitlines()[0])}")
+            design_yaml.extend(["```", ""])
+            body_parts.extend(design_yaml)
             if spec.contract_signature.strip():
                 body_parts.extend(["## contract", "", f"`{spec.contract_signature.strip()}`", ""])
 
