@@ -2666,5 +2666,160 @@
       "latent://L_00397": 1.0
     },
     "slice_span_tokens": []
+  },
+  "46550dfc82464fc44e3f39c60a8043b51007718190d9c3b4aeb442b3d0634de3": {
+    "text": "### Repair Report\n\n#### Root Cause\nThe `tokenize_number` function is not correctly parsing floating-point numbers and scientific notation, resulting in incorrect tokenization of numbers with decimal points or scientific notation. The function is also not defined within the `_TokenizeQueryComponent` class, leading to an `AttributeError`. Specifically:\n- The current implementation only matches integer literals (`-?\\\\d+`) and does not handle floating-point numbers (`-?\\\\d+\\\\.\\\\d+`) or scientific notation (`-?\\\\d+[eE][-+]?\\\\d+`).\n- The function is expected to return a tuple with the length of the token and a tuple containing the token type and value, but it incorrectly returns an integer value instead of a float for floating-point numbers and scientific notation.\n- The `tokenize_number` function is not defined within the `_TokenizeQueryComponent` class, causing an `AttributeError` when called.\n\n#### Coordinated Code Changes\n1. Update the regular expression to match floating-point numbers and scientific notation.\n2. Ensure the function returns a float value for floating-point numbers and scientific notation.\n3. Ensure the function is defined within the `_TokenizeQueryComponent` class.\n\n```python\nimport re\n\nclass _TokenizeQueryComponent:\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, float]]:\n        # Match integer literals\n        integer_match = re.match(r'-?\\d+', query[index:])\n        if integer_match:\n            integer_str = integer_match.group()\n            return (index + len(integer_str), ('NUMBER', int(integer_str)))\n        \n        # Match floating-point literals\n        float_match = re.match(r'-?\\d+\\.\\d+', query[index:])\n        if float_match:\n            float_str = float_match.group()\n            return (index + len(float_str), ('NUMBER', float(float_str)))\n        \n        # Match scientific notation\n        scientific_match = re.match(r'-",
+    "latent_ids_used": [
+      "latent://L_00767",
+      "latent://L_00822",
+      "latent://L_00823",
+      "latent://L_00824",
+      "latent://L_00825",
+      "latent://L_00826",
+      "latent://L_00397",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00687",
+      "latent://L_00292",
+      "latent://L_00779",
+      "latent://L_00780",
+      "latent://L_00781",
+      "latent://L_00782",
+      "latent://L_00682",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00778",
+      "latent://L_00828",
+      "latent://L_00600"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00767": 0.9,
+      "latent://L_00822": 1.45,
+      "latent://L_00823": 1.25,
+      "latent://L_00824": 1.25,
+      "latent://L_00825": 1.25,
+      "latent://L_00826": 1.25,
+      "latent://L_00397": 1.0,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00687": 1.0,
+      "latent://L_00292": 1.0,
+      "latent://L_00779": 2.0,
+      "latent://L_00780": 2.0,
+      "latent://L_00781": 0.48,
+      "latent://L_00782": 0.48,
+      "latent://L_00682": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00778": 1.0,
+      "latent://L_00828": 1.0,
+      "latent://L_00600": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        165,
+        -0.105361
+      ],
+      [
+        165,
+        796,
+        0.693147
+      ],
+      [
+        796,
+        1440,
+        -0.733969
+      ],
+      [
+        1440,
+        1818,
+        -0.733969
+      ],
+      [
+        1818,
+        2021,
+        0.371564
+      ],
+      [
+        2021,
+        2293,
+        0.223144
+      ],
+      [
+        2293,
+        2565,
+        0.223144
+      ],
+      [
+        2565,
+        2837,
+        0.223144
+      ],
+      [
+        2837,
+        3110,
+        0.223144
+      ],
+      [
+        3110,
+        3131,
+        0.0
+      ],
+      [
+        3131,
+        3314,
+        0.0
+      ],
+      [
+        3314,
+        3600,
+        0.0
+      ],
+      [
+        3600,
+        3848,
+        0.0
+      ],
+      [
+        3848,
+        3867,
+        0.0
+      ],
+      [
+        3867,
+        4411,
+        0.0
+      ],
+      [
+        4411,
+        4460,
+        0.0
+      ],
+      [
+        4460,
+        4483,
+        0.0
+      ],
+      [
+        4483,
+        4590,
+        0.0
+      ],
+      [
+        4590,
+        4597,
+        0.0
+      ],
+      [
+        4597,
+        4619,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 31871.94
   }
 }
