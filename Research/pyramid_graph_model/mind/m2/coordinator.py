@@ -30,12 +30,28 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR), str(_DEFAULT_DEPS
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from ...protocol import (  # noqa: E402
-    CANONICAL_MODULES,
-    ReferenceOnlyViolationError,
-    UNREGISTERED_RCG_REF,
-    strip_eta_from_payload,
-)
+if (__package__ or "").startswith("Research."):
+    from ...protocol import (  # noqa: E402
+        CANONICAL_MODULES,
+        ReferenceOnlyViolationError,
+        UNREGISTERED_RCG_REF,
+        strip_eta_from_payload,
+    )
+else:
+    try:
+        from protocol import (  # type: ignore[no-redef] # noqa: E402
+            CANONICAL_MODULES,
+            ReferenceOnlyViolationError,
+            UNREGISTERED_RCG_REF,
+            strip_eta_from_payload,
+        )
+    except ImportError:
+        from ...protocol import (  # noqa: E402
+            CANONICAL_MODULES,
+            ReferenceOnlyViolationError,
+            UNREGISTERED_RCG_REF,
+            strip_eta_from_payload,
+        )
 from .delivery_liaison import DeliveryLiaison  # noqa: E402
 from .implementation_liaison import ImplementationLiaison  # noqa: E402
 from .laboratory_liaison import LaboratoryLiaison  # noqa: E402
