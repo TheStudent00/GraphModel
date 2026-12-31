@@ -1,0 +1,728 @@
+{
+  "nodes": [
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": false,
+      "inputs": [],
+      "kind": "package",
+      "level": 0,
+      "name": "mini_query_dsl",
+      "node_id": "mini_query_dsl",
+      "outputs": [],
+      "signature": "",
+      "sub_node_ids": [
+        "mini_query_dsl.querysyntaxerror",
+        "mini_query_dsl.queryevalerror",
+        "mini_query_dsl.tokenize_query",
+        "mini_query_dsl.evaluate_query",
+        "mini_query_dsl.tokenize_query__component_class",
+        "mini_query_dsl.evaluate_query__component_class"
+      ],
+      "summary": "Implements query syntax and evaluation for a mini query DSL."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [],
+      "kind": "exception",
+      "level": 1,
+      "name": "QuerySyntaxError",
+      "node_id": "mini_query_dsl.querysyntaxerror",
+      "outputs": [],
+      "signature": "class QuerySyntaxError(ValueError)",
+      "sub_node_ids": [],
+      "summary": "Exception subclass of ValueError for query syntax errors."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [],
+      "kind": "exception",
+      "level": 1,
+      "name": "QueryEvalError",
+      "node_id": "mini_query_dsl.queryevalerror",
+      "outputs": [],
+      "signature": "class QueryEvalError(ValueError)",
+      "sub_node_ids": [],
+      "summary": "Exception subclass of ValueError for query evaluation errors."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "consumer_input_desc": "\"The query string to evaluate.\"}",
+          "consumer_name": "evaluate_query",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "producer_name": "tokenize_query",
+          "producer_output_desc": "Tokenizes a query string into a list of token tuples.",
+          "producer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Tokenizes a query string into a list of token tuples.; consumer=\"The query string to evaluate.\"}"
+        },
+        "mini_query_dsl.tokenize_query__component_class": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.tokenize_query",
+          "consumer_input_desc": "Tokenizes a query string into a list of token tuples.",
+          "consumer_name": "tokenize_query",
+          "consumer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.tokenize_query__component_class",
+          "producer_name": "_TokenizeQueryComponent",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for tokenize_query.",
+          "producer_signature": "class _TokenizeQueryComponent:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Internal OOP component class encapsulating helper methods for tokenize_query.; consumer=Tokenizes a query string into a list of token tuples."
+        }
+      },
+      "dependencies": [
+        "_TokenizeQueryComponent"
+      ],
+      "in_file": true,
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "type": "\"The query string to tokenize.\"}"
+        }
+      ],
+      "kind": "function",
+      "level": 1,
+      "name": "tokenize_query",
+      "node_id": "mini_query_dsl.tokenize_query",
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "list[tuple[str"
+        },
+        {
+          "name": "object]]",
+          "type": "Any"
+        },
+        {
+          "name": "description",
+          "type": "\"List of token tuples.\"}"
+        }
+      ],
+      "signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+      "sub_node_ids": [],
+      "summary": "Tokenizes a query string into a list of token tuples."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query__component_class": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "consumer_input_desc": "\"The query string to evaluate.\"}",
+          "consumer_name": "evaluate_query",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.evaluate_query__component_class",
+          "producer_name": "_EvaluateQueryComponent",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for evaluate_query.",
+          "producer_signature": "class _EvaluateQueryComponent:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Internal OOP component class encapsulating helper methods for evaluate_query.; consumer=\"The query string to evaluate.\"}"
+        },
+        "mini_query_dsl.tokenize_query": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "consumer_input_desc": "\"The query string to evaluate.\"}",
+          "consumer_name": "evaluate_query",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.tokenize_query",
+          "producer_name": "tokenize_query",
+          "producer_output_desc": "Tokenizes a query string into a list of token tuples.",
+          "producer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Tokenizes a query string into a list of token tuples.; consumer=\"The query string to evaluate.\"}"
+        }
+      },
+      "dependencies": [
+        "_EvaluateQueryComponent",
+        "mini_query_dsl.tokenize_query"
+      ],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "\"The query string to evaluate.\"}",
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "description": "\"The record dictionary to evaluate against.\"}",
+          "name": "{name",
+          "type": "dict"
+        },
+        {
+          "description": "\"Flag to control strict evaluation.\"}",
+          "name": "{name",
+          "type": "bool"
+        }
+      ],
+      "kind": "function",
+      "level": 1,
+      "name": "evaluate_query",
+      "node_id": "mini_query_dsl.evaluate_query",
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "bool"
+        },
+        {
+          "name": "description",
+          "type": "\"Boolean result of the query evaluation.\"}"
+        }
+      ],
+      "signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+      "sub_node_ids": [],
+      "summary": "Evaluates a query against a record dictionary."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "The query string to tokenize.",
+          "name": "query",
+          "type": "str"
+        },
+        {
+          "description": "The current index in the query string.",
+          "name": "index",
+          "type": "int"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "tokenize_string",
+      "node_id": "mini_query_dsl.tokenize_query.tokenize_string",
+      "outputs": [
+        {
+          "description": "The new index after tokenization.",
+          "name": "new_index",
+          "type": "int"
+        },
+        {
+          "description": "The tokenized string literal.",
+          "name": "token",
+          "type": "tuple[str, str]"
+        }
+      ],
+      "signature": "def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:",
+      "sub_node_ids": [],
+      "summary": "Tokenizes a string literal from the query."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "The query string to tokenize.",
+          "name": "query",
+          "type": "str"
+        },
+        {
+          "description": "The current index in the query string.",
+          "name": "index",
+          "type": "int"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "tokenize_number",
+      "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+      "outputs": [
+        {
+          "description": "The new index after tokenization.",
+          "name": "new_index",
+          "type": "int"
+        },
+        {
+          "description": "The tokenized number literal.",
+          "name": "token",
+          "type": "tuple[str, int]"
+        }
+      ],
+      "signature": "def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:",
+      "sub_node_ids": [],
+      "summary": "Tokenizes a number literal from the query."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "The query string to tokenize.",
+          "name": "query",
+          "type": "str"
+        },
+        {
+          "description": "The current index in the query string.",
+          "name": "index",
+          "type": "int"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "tokenize_operator",
+      "node_id": "mini_query_dsl.tokenize_query.tokenize_operator",
+      "outputs": [
+        {
+          "description": "The new index after tokenization.",
+          "name": "new_index",
+          "type": "int"
+        },
+        {
+          "description": "The",
+          "name": "token",
+          "type": "tuple[str, str]"
+        }
+      ],
+      "signature": "def tokenize_operator(self, query: str, index: int) -> tuple[int, tuple[str, str]]:",
+      "sub_node_ids": [],
+      "summary": "Tokenizes an operator from the query."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.evaluate_ast": {
+          "aligned_type": "dict",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "ast",
+          "producer_id": "mini_query_dsl.evaluate_query.parse_expression",
+          "producer_name": "parse_expression",
+          "producer_output_desc": "Abstract syntax tree representing the query.",
+          "producer_signature": "def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:",
+          "shared_format_rule": "ast: dict; producer=Abstract syntax tree representing the query.; consumer=Abstract syntax tree from parse_expression."
+        }
+      },
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "List of token tuples from tokenize_query.",
+          "name": "tokens",
+          "type": "list[tuple[str, object]]"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "parse_expression",
+      "node_id": "mini_query_dsl.evaluate_query.parse_expression",
+      "outputs": [
+        {
+          "description": "Abstract syntax tree representing the query.",
+          "name": "ast",
+          "type": "dict"
+        }
+      ],
+      "signature": "def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:",
+      "sub_node_ids": [],
+      "summary": "Parses the tokenized query into an abstract syntax tree (AST)."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.compare_values": {
+          "aligned_type": "bool",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "result",
+          "producer_id": "mini_query_dsl.evaluate_query.compare_values",
+          "producer_name": "compare_values",
+          "producer_output_desc": "Compares two values using a specified operator.",
+          "producer_signature": "def compare_values(self, left: object, op: str, right: object) -> bool:",
+          "shared_format_rule": "result: bool; producer=Compares two values using a specified operator.; consumer=Abstract syntax tree from parse_expression."
+        },
+        "mini_query_dsl.evaluate_query.parse_expression": {
+          "aligned_type": "dict",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "ast",
+          "producer_id": "mini_query_dsl.evaluate_query.parse_expression",
+          "producer_name": "parse_expression",
+          "producer_output_desc": "Abstract syntax tree representing the query.",
+          "producer_signature": "def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:",
+          "shared_format_rule": "ast: dict; producer=Abstract syntax tree representing the query.; consumer=Abstract syntax tree from parse_expression."
+        },
+        "mini_query_dsl.evaluate_query.resolve_value": {
+          "aligned_type": "dict",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "value",
+          "producer_id": "mini_query_dsl.evaluate_query.resolve_value",
+          "producer_name": "resolve_value",
+          "producer_output_desc": "Resolved value from the record.",
+          "producer_signature": "def resolve_value(self, ident: str, record: dict, strict: bool) -> object:",
+          "shared_format_rule": "value: dict; producer=Resolved value from the record.; consumer=Abstract syntax tree from parse_expression."
+        }
+      },
+      "dependencies": [
+        "queryevalerror",
+        "mini_query_dsl.evaluate_query.parse_expression",
+        "mini_query_dsl.evaluate_query.resolve_value",
+        "mini_query_dsl.evaluate_query.compare_values"
+      ],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "Abstract syntax tree from parse_expression.",
+          "name": "ast",
+          "type": "dict"
+        },
+        {
+          "description": "Record to evaluate the query against.",
+          "name": "record",
+          "type": "dict"
+        },
+        {
+          "description": "Whether to raise QueryEvalError on missing fields.",
+          "name": "strict",
+          "type": "bool"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "evaluate_ast",
+      "node_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+      "outputs": [
+        {
+          "description": "Result of evaluating the query.",
+          "name": "result",
+          "type": "bool"
+        }
+      ],
+      "signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+      "sub_node_ids": [],
+      "summary": "Evaluates the abstract syntax tree against the record."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.evaluate_ast": {
+          "aligned_type": "dict",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "value",
+          "producer_id": "mini_query_dsl.evaluate_query.resolve_value",
+          "producer_name": "resolve_value",
+          "producer_output_desc": "Resolved value from the record.",
+          "producer_signature": "def resolve_value(self, ident: str, record: dict, strict: bool) -> object:",
+          "shared_format_rule": "value: dict; producer=Resolved value from the record.; consumer=Abstract syntax tree from parse_expression."
+        }
+      },
+      "dependencies": [
+        "queryevalerror"
+      ],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "Identifier to resolve.",
+          "name": "ident",
+          "type": "str"
+        },
+        {
+          "description": "Record to resolve the identifier against.",
+          "name": "record",
+          "type": "dict"
+        },
+        {
+          "description": "Whether to raise QueryEvalError on missing fields.",
+          "name": "strict",
+          "type": "bool"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "resolve_value",
+      "node_id": "mini_query_dsl.evaluate_query.resolve_value",
+      "outputs": [
+        {
+          "description": "Resolved value from the record.",
+          "name": "value",
+          "type": "dict"
+        }
+      ],
+      "signature": "def resolve_value(self, ident: str, record: dict, strict: bool) -> object:",
+      "sub_node_ids": [],
+      "summary": "Resolves an identifier or literal to its value in the record."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query.evaluate_ast": {
+          "aligned_type": "bool",
+          "consumer_id": "mini_query_dsl.evaluate_query.evaluate_ast",
+          "consumer_input_desc": "Abstract syntax tree from parse_expression.",
+          "consumer_name": "evaluate_ast",
+          "consumer_signature": "def evaluate_ast(self, ast: dict, record: dict, strict: bool) -> bool:",
+          "contract_type": "data_flow",
+          "port": "result",
+          "producer_id": "mini_query_dsl.evaluate_query.compare_values",
+          "producer_name": "compare_values",
+          "producer_output_desc": "Compares two values using a specified operator.",
+          "producer_signature": "def compare_values(self, left: object, op: str, right: object) -> bool:",
+          "shared_format_rule": "result: bool; producer=Compares two values using a specified operator.; consumer=Abstract syntax tree from parse_expression."
+        }
+      },
+      "dependencies": [],
+      "in_file": false,
+      "inputs": [
+        {
+          "description": "\"Left operand for comparison\"}",
+          "name": "{name",
+          "type": "object"
+        }
+      ],
+      "kind": "method",
+      "level": 2,
+      "name": "compare_values",
+      "node_id": "mini_query_dsl.evaluate_query.compare_values",
+      "outputs": [
+        {
+          "name": "result",
+          "type": "bool"
+        }
+      ],
+      "signature": "def compare_values(self, left: object, op: str, right: object) -> bool:",
+      "sub_node_ids": [
+        "mini_query_dsl.evaluate_query.compare_values.is_comparable",
+        "mini_query_dsl.evaluate_query.compare_values.compare_numbers"
+      ],
+      "summary": "Compares two values using a specified operator."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "The left operand for comparison.",
+          "name": "left",
+          "type": "object"
+        },
+        {
+          "description": "The right operand for comparison.",
+          "name": "right",
+          "type": "object"
+        }
+      ],
+      "kind": "method",
+      "level": 3,
+      "name": "is_comparable",
+      "node_id": "mini_query_dsl.evaluate_query.compare_values.is_comparable",
+      "outputs": [
+        {
+          "description": "True if the values are comparable, False otherwise.",
+          "name": "result",
+          "type": "bool"
+        }
+      ],
+      "signature": "def is_comparable(self, left: object, right: object) -> bool:",
+      "sub_node_ids": [],
+      "summary": "Checks if two values are of compatible types for comparison."
+    },
+    {
+      "co_node_contracts": {},
+      "dependencies": [],
+      "in_file": true,
+      "inputs": [
+        {
+          "description": "The left operand for comparison.",
+          "name": "left",
+          "type": "Union[int, float]"
+        },
+        {
+          "description": "The comparison operator.",
+          "name": "op",
+          "type": "str"
+        },
+        {
+          "name": "name",
+          "type": "Any"
+        }
+      ],
+      "kind": "method",
+      "level": 3,
+      "name": "compare_numbers",
+      "node_id": "mini_query_dsl.evaluate_query.compare_values.compare_numbers",
+      "outputs": [
+        {
+          "name": "result",
+          "type": "bool"
+        }
+      ],
+      "signature": "def compare_numbers(self, left: Union[int, float], op: str, right: Union[int, float]) -> bool:",
+      "sub_node_ids": [],
+      "summary": "Compares two numbers using a specified operator."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.tokenize_query": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.tokenize_query",
+          "consumer_input_desc": "Tokenizes a query string into a list of token tuples.",
+          "consumer_name": "tokenize_query",
+          "consumer_signature": "def tokenize_query(query: str) -> list[tuple[str, object]]:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.tokenize_query__component_class",
+          "producer_name": "_TokenizeQueryComponent",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for tokenize_query.",
+          "producer_signature": "class _TokenizeQueryComponent:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Internal OOP component class encapsulating helper methods for tokenize_query.; consumer=Tokenizes a query string into a list of token tuples."
+        }
+      },
+      "dependencies": [],
+      "in_file": false,
+      "inputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "type": "\"The query string to tokenize.\"}"
+        }
+      ],
+      "kind": "class",
+      "level": 1,
+      "name": "_TokenizeQueryComponent",
+      "node_id": "mini_query_dsl.tokenize_query__component_class",
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "list[tuple[str"
+        },
+        {
+          "name": "object]]",
+          "type": "Any"
+        },
+        {
+          "name": "description",
+          "type": "\"List of token tuples.\"}"
+        }
+      ],
+      "signature": "class _TokenizeQueryComponent:",
+      "sub_node_ids": [
+        "mini_query_dsl.tokenize_query.tokenize_string",
+        "mini_query_dsl.tokenize_query.tokenize_number",
+        "mini_query_dsl.tokenize_query.tokenize_operator"
+      ],
+      "summary": "Internal OOP component class encapsulating helper methods for tokenize_query."
+    },
+    {
+      "co_node_contracts": {
+        "mini_query_dsl.evaluate_query": {
+          "aligned_type": "List[Tuple[str, Any]]",
+          "consumer_id": "mini_query_dsl.evaluate_query",
+          "consumer_input_desc": "\"The query string to evaluate.\"}",
+          "consumer_name": "evaluate_query",
+          "consumer_signature": "def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:",
+          "contract_type": "data_flow",
+          "port": "{name",
+          "producer_id": "mini_query_dsl.evaluate_query__component_class",
+          "producer_name": "_EvaluateQueryComponent",
+          "producer_output_desc": "Internal OOP component class encapsulating helper methods for evaluate_query.",
+          "producer_signature": "class _EvaluateQueryComponent:",
+          "shared_format_rule": "{name: List[Tuple[str, Any]]; producer=Internal OOP component class encapsulating helper methods for evaluate_query.; consumer=\"The query string to evaluate.\"}"
+        }
+      },
+      "dependencies": [
+        "queryevalerror"
+      ],
+      "in_file": false,
+      "inputs": [
+        {
+          "description": "\"The query string to evaluate.\"}",
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "description": "\"The record dictionary to evaluate against.\"}",
+          "name": "{name",
+          "type": "dict"
+        },
+        {
+          "description": "\"Flag to control strict evaluation.\"}",
+          "name": "{name",
+          "type": "bool"
+        }
+      ],
+      "kind": "class",
+      "level": 1,
+      "name": "_EvaluateQueryComponent",
+      "node_id": "mini_query_dsl.evaluate_query__component_class",
+      "outputs": [
+        {
+          "name": "{name",
+          "type": "List[Tuple[str, Any]]"
+        },
+        {
+          "name": "type",
+          "type": "bool"
+        },
+        {
+          "name": "description",
+          "type": "\"Boolean result of the query evaluation.\"}"
+        }
+      ],
+      "signature": "class _EvaluateQueryComponent:",
+      "sub_node_ids": [
+        "mini_query_dsl.evaluate_query.parse_expression",
+        "mini_query_dsl.evaluate_query.evaluate_ast",
+        "mini_query_dsl.evaluate_query.resolve_value",
+        "mini_query_dsl.evaluate_query.compare_values"
+      ],
+      "summary": "Internal OOP component class encapsulating helper methods for evaluate_query."
+    }
+  ],
+  "non_blank_contracts_count": 15,
+  "root_id": "mini_query_dsl",
+  "total_nodes_count": 16
+}
