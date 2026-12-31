@@ -1124,6 +1124,13 @@ def _default_is_handle_live(lid: str, backend: Any) -> bool:
     return True
 
 
+def _resolve_circuit_node_id(circuit: Any, raw_nid: str) -> str:
+    fn = getattr(circuit, "_resolve_node_id", None)
+    if callable(fn):
+        return str(fn(raw_nid))
+    return str(raw_nid)
+
+
 def build_active_rcg2_context(
     bridge_or_circuit: Any,
     focal_node_ids: Sequence[str],
@@ -1150,12 +1157,12 @@ def build_active_rcg2_context(
 
     seed_ids: List[str] = []
     for raw_nid in focal_node_ids:
-        resolved = circuit._resolve_node_id(raw_nid)
+        resolved = _resolve_circuit_node_id(circuit, raw_nid)
         if resolved in circuit.headers and resolved not in seed_ids:
             seed_ids.append(resolved)
     if seed_ids:
         circuit.propagate_messages(rounds=2, active_seed_ids=seed_ids)
-        if circuit.vault is None and len(circuit.headers) > 0:
+        if getattr(circuit, "vault", None) is None and len(circuit.headers) > 0:
             query_arg: str | Sequence[float] = (
                 query_sig64 if query_sig64 is not None else " ".join(seed_ids)
             )
@@ -1179,7 +1186,7 @@ def build_active_rcg2_context(
     else:
         gain_map = circuit.compute_kv_attention_gains(focal_node_ids)
         for fid in focal_node_ids:
-            rfid = circuit._resolve_node_id(fid)
+            rfid = _resolve_circuit_node_id(circuit, fid)
             lid = node_latent_ids.get(fid) or node_latent_ids.get(rfid) or ""
             if lid and is_handle_live(lid, backend) and rfid in gain_map and gain_map[rfid]["gain"] > 0.0:
                 latent_ids.append(lid)
@@ -1189,7 +1196,7 @@ def build_active_rcg2_context(
     vault_cache = getattr(vault, "content_cache", {}) if vault is not None else {}
 
     for fid in focal_node_ids:
-        rfid = circuit._resolve_node_id(fid)
+        rfid = _resolve_circuit_node_id(circuit, fid)
         lid = node_latent_ids.get(fid) or node_latent_ids.get(rfid)
         if lid and lid not in latent_gains and is_handle_live(lid, backend):
             vhdr = vault_headers.get(fid) or vault_headers.get(rfid)
@@ -1205,7 +1212,7 @@ def build_active_rcg2_context(
 
     if query_sig64 is not None:
         for fid in focal_node_ids:
-            rfid = circuit._resolve_node_id(fid)
+            rfid = _resolve_circuit_node_id(circuit, fid)
             hdr_obj = vault_headers.get(fid) or vault_headers.get(rfid) or circuit.headers.get(rfid)
             if hdr_obj is None:
                 continue
@@ -1228,7 +1235,7 @@ def build_active_rcg2_context(
 
     headers_meta: List[Dict[str, Any]] = []
     for nid in focal_node_ids:
-        rnid = circuit._resolve_node_id(nid)
+        rnid = _resolve_circuit_node_id(circuit, nid)
         if nid in vault_headers or rnid in vault_headers:
             vhdr = vault_headers.get(nid) or vault_headers[rnid]
             chdr = circuit.headers.get(rnid)

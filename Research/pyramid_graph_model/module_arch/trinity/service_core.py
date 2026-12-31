@@ -16,9 +16,9 @@ except ImportError:  # pragma: no cover - local package root fallback
     from protocol.reference_envelope import normalize_rcg_uri  # type: ignore[import-not-found]
 
 from ..core import LosslessCore
-from ..pyramid import LosslessPyramidResult, _merge_front_door_prior
+from ..pyramid import LosslessPyramidResult, _merge_front_door_prior, assert_lexical_purity
 from .context_core import ContextCore
-from .state_core import StateCore, _append_unique_ordered, _assert_lexical_purity, _persist_bridge_node
+from .state_core import StateCore, _append_unique_ordered, _persist_bridge_node
 
 
 class ServiceCore(LosslessCore):
@@ -125,7 +125,7 @@ class LosslessTrinity:
         allow_llm: bool = True,
     ) -> None:
         self.module_name: str = str(module_name)
-        _assert_lexical_purity(self.module_name, context_label="LosslessTrinity.module_name")
+        assert_lexical_purity(self.module_name, context_label="LosslessTrinity.module_name")
 
         self.state = StateCore(
             module_name=self.module_name,

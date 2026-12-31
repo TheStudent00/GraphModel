@@ -16,13 +16,13 @@ except ImportError:  # pragma: no cover - local package root fallback
     )
     from protocol.reference_envelope import normalize_rcg_uri  # type: ignore[import-not-found]
 
-try:
-    from Research.pyramid_graph_model import rcg_input_certainty as _ric  # type: ignore[import-not-found]
-except ImportError:  # pragma: no cover - standalone fallback
-    _ric = None  # type: ignore[assignment]
-
-from ..core import CoreFrontDoorBundle, LosslessCore
-from .state_core import _append_unique_ordered, _assert_lexical_purity
+from ..core import (
+    CoreFrontDoorBundle,
+    LosslessCore,
+    _evaluate_certainty,
+    annotate_slot_certainty_directive,
+)
+from .state_core import _append_unique_ordered
 
 _CONTEXT_EDGE_TYPES: FrozenSet[str] = frozenset(
     {
@@ -205,141 +205,6 @@ def _is_conflict_record(ref_id: str, rec: Dict[str, Any]) -> bool:
     return bool(rec.get("is_conflict"))
 
 
-def _score_extra_record_certainty(
-    ref_id: str,
-    rec: Dict[str, Any],
-    *,
-    scope_node_id: str,
-) -> Tuple[float, Dict[str, Any]]:
-    """Compute finite positive `attention_gain_v1` and certainty report for an extra record."""
-    if bool(rec.get("falsified")) or str(rec.get("status") or "").lower() == "falsified":
-        return 0.10, {
-            "source_kind": str(rec.get("source_kind") or "falsified_prior"),
-            "direct_tier": "SOLVER_REFUTED",
-            "scope_tier": "VERIFIED_LOCAL_SCOPE",
-            "freshness_tier": "FRESH_CURRENT_EPOCH",
-            "polarity_tier": "HARD_VETO_ONLY",
-            "rung_band": 3,
-            "attention_gain": 0.10,
-        }
-
-    is_stale = bool(rec.get("stale")) or bool(rec.get("upstream_contract_changed")) or (
-        str(rec.get("freshness_tier") or "") == "STALE_UPSTREAM_CONTRACT_CHANGED"
-    )
-    is_disputed = bool(rec.get("disputed")) or bool(rec.get("needs_verification"))
-    rec_scope = str(rec.get("scope_node_id") or "@rcg/global").strip() or "@rcg/global"
-    scope_conflict = bool(rec.get("scope_override_conflict")) or (
-        rec_scope != "@rcg/global" and scope_node_id != "@rcg/global" and rec_scope != scope_node_id
-    )
-
-    if rec.get("attention_gain") is not None and not (is_stale or is_disputed or scope_conflict):
-        gain = max(0.05, float(rec["attention_gain"]))
-    else:
-        source_kind = str(rec.get("source_kind") or "")
-        if not source_kind:
-            kind = str(rec.get("kind") or "").lower()
-            if _is_rung0_record(rec):
-                source_kind = "spec_axiom"
-            elif kind == "glossary":
-                source_kind = "spec_axiom"
-            elif kind in ("code", "test", "verdict"):
-                source_kind = "callable_profile"
-            else:
-                source_kind = "unverified_context"
-        certainty_u = float(rec.get("certainty_u", rec.get("certainty", 0.55 if source_kind != "spec_axiom" else 0.92)))
-        if _ric is not None:
-            report = _ric.evaluate_multi_axis_input_certainty(
-                source_kind,
-                source_node_id=ref_id,
-                focal_node_id=ref_id,
-                verified_rung0=_is_rung0_record(rec),
-                is_spec_locked=(source_kind == "spec_axiom"),
-                statement_text=str(rec.get("rcg1_spec") or rec.get("summary") or rec.get("definition") or ""),
-                scope_override_conflict=scope_conflict,
-                upstream_contract_changed=is_stale,
-            )
-            gain = float(report.attention_gain)
-            if is_disputed:
-                gain = min(gain, 0.42)
-            if not is_stale and not is_disputed and not scope_conflict:
-                gain = max(gain, 0.25 + 1.75 * max(0.0, min(1.0, certainty_u)))
-            return round(max(0.05, gain), 4), {
-                "source_kind": report.source_kind,
-                "direct_tier": report.direct_tier,
-                "scope_tier": report.scope_tier,
-                "freshness_tier": report.freshness_tier,
-                "polarity_tier": report.polarity_tier,
-                "rung_band": 0 if _is_rung0_record(rec) else int(report.rung_band),
-                "attention_gain": round(max(0.05, gain), 4),
-            }
-        gain = 0.25 + 1.75 * max(0.0, min(1.0, certainty_u))
-        if _is_rung0_record(rec):
-            gain = max(1.95, gain)
-        if scope_conflict:
-            gain = min(gain, 0.32)
-        elif is_stale:
-            gain = min(gain, 0.55)
-        elif is_disputed:
-            gain = min(gain, 0.42)
-
-    gain = round(max(0.05, float(gain)), 4)
-    if not math.isfinite(gain):
-        gain = 0.5
-    rung = 0 if _is_rung0_record(rec) else (3 if (is_stale or is_disputed or scope_conflict) else 1)
-    return gain, {
-        "source_kind": str(rec.get("source_kind") or rec.get("kind") or "unverified_context"),
-        "direct_tier": "PROVEN_OBSERVATION" if rung == 0 else "TESTED_PARTIAL",
-        "scope_tier": "LOCAL_CONTRACT_OVERRIDDEN" if scope_conflict else "VERIFIED_LOCAL_SCOPE",
-        "freshness_tier": "STALE_UPSTREAM_CONTRACT_CHANGED" if is_stale else "FRESH_CURRENT_EPOCH",
-        "polarity_tier": "CONSTRUCTIVE_PRESCRIPTION",
-        "rung_band": rung,
-        "attention_gain": gain,
-    }
-
-
-def annotate_slot_certainty_directive(
-    raw_text: str,
-    *,
-    certainty_report: Optional[Dict[str, Any]] = None,
-    focal_node_id: str = "",
-) -> str:
-    """Wrap a context slot with an idempotent plain-English reliability label."""
-    text = str(raw_text or "").strip()
-    if not text:
-        return ""
-    if text.startswith("[") and "\n" in text:
-        first_line = text.splitlines()[0].strip()
-        if first_line.endswith("]") and any(
-            tok in first_line
-            for tok in (
-                "Verified",
-                "Partially verified",
-                "Stale note",
-                "Note (overridden",
-                "Contract from",
-                "Unverified note",
-            )
-        ):
-            return text
-
-    rep = certainty_report or {}
-    if rep.get("scope_tier") == "LOCAL_CONTRACT_OVERRIDDEN":
-        label = "Note (overridden by local rule — do not apply here)"
-    elif rep.get("freshness_tier") == "STALE_UPSTREAM_CONTRACT_CHANGED":
-        label = "Stale note (upstream rule changed — verify before using)"
-    elif rep.get("polarity_tier") in ("HARD_VETO_ONLY", "FALSIFYING_COUNTEREXAMPLE_VETO"):
-        label = "Verified failure (fix this bug — do not copy error output)"
-    elif rep.get("rung_band") == 0 or rep.get("direct_tier") == "PROVEN_OBSERVATION":
-        label = "Verified specification rule"
-    elif rep.get("direct_tier") == "TESTED_PARTIAL":
-        label = "Partially verified result"
-    else:
-        label = "Unverified note (rough hint only)"
-
-    _assert_lexical_purity(label, context_label="annotate_slot_certainty_directive")
-    return f"[{label}]\n{text}"
-
-
 class ContextCore(LosslessCore):
     """Dormant-until-needed context subclass of `LosslessCore` (`local_depth=0`, `pyramid_basis='2d'`)."""
 
@@ -429,14 +294,18 @@ class ContextCore(LosslessCore):
             rec = resolved_map.get(ref_id)
             if not isinstance(rec, dict):
                 continue
-            bundle.resolved_refs[ref_id] = dict(rec)
-            gain, cert_report = _score_extra_record_certainty(
-                ref_id, rec, scope_node_id=scope_node_id
+            rec_copy = dict(rec)
+            bundle.resolved_refs[ref_id] = rec_copy
+            cert_report, gain = _evaluate_certainty(
+                ref_id,
+                rec_copy,
+                circuit=self.circuit,
+                scope_node_id=scope_node_id,
             )
             bundle.certainty_scores.setdefault(ref_id, cert_report)
             bundle.attention_gains.setdefault(ref_id, gain)
-            if not bool(rec.get("falsified")) and str(rec.get("status") or "").lower() != "falsified":
-                for lid in _extract_record_latent_ids(rec):
+            if not bool(rec_copy.get("falsified")) and str(rec_copy.get("status") or "").lower() != "falsified":
+                for lid in _extract_record_latent_ids(rec_copy):
                     if lid not in bundle.latent_ids:
                         bundle.latent_ids.append(lid)
 
@@ -551,7 +420,7 @@ class ContextCore(LosslessCore):
             strict_refs=True,
         )
 
-        # Ensure every explicit/neighbor/received_context ref is safely dereferenced & scored.
+        # Safely dereference extra neighborhood / received_context refs without failing on optional neighbors.
         extra_candidates = _append_unique_ordered(
             (),
             (
@@ -566,8 +435,11 @@ class ContextCore(LosslessCore):
         # Ensure every resolved ref has a positive finite attention_gain_v1 score.
         for ref_id, rec in list(bundle.resolved_refs.items()):
             if ref_id not in bundle.attention_gains or not math.isfinite(float(bundle.attention_gains[ref_id])):
-                gain, cert_report = _score_extra_record_certainty(
-                    ref_id, rec, scope_node_id=scope_node_id
+                cert_report, gain = _evaluate_certainty(
+                    ref_id,
+                    rec,
+                    circuit=self.circuit,
+                    scope_node_id=scope_node_id,
                 )
                 bundle.certainty_scores.setdefault(ref_id, cert_report)
                 bundle.attention_gains[ref_id] = gain
@@ -587,8 +459,7 @@ class ContextCore(LosslessCore):
                 raw_slot = _extract_record_text(ref_id, rec)
                 annotated = annotate_slot_certainty_directive(
                     raw_slot,
-                    certainty_report=bundle.certainty_scores.get(ref_id),
-                    focal_node_id=eff_target_ref or ref_id,
+                    bundle.certainty_scores.get(ref_id, {}),
                 )
                 if annotated:
                     slot_blocks.append(annotated)
@@ -627,4 +498,4 @@ class ContextCore(LosslessCore):
         }
 
 
-__all__ = ["ContextCore", "annotate_slot_certainty_directive"]
+__all__ = ["ContextCore"]
