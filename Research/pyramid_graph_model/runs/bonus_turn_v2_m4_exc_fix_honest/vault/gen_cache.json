@@ -6419,5 +6419,288 @@
       "syntax_error": ""
     },
     "elapsed_ms": 31461.94
+  },
+  "e5f78afceaf806e26cd1824091720cd74b2e2922a51298f6b10222c2c3bd6c08": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def resolve_value(self, ident: str, record: dict, strict: bool) -> object:\n        if not isinstance(record, dict):\n            raise QueryEvalError('invalid_record')\n        segments = ident.split('.')\n        current = record\n        for segment in segments:\n            if segment in current:\n                current = current[segment]\n            elif strict:\n                raise QueryEvalError(f'missing_field:{ident}')\n            else:\n                return None\n        return current\n```",
+    "latent_ids_used": [
+      "latent://L_01449",
+      "latent://L_00407",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00243",
+      "latent://L_01377",
+      "latent://L_01378",
+      "latent://L_01379",
+      "latent://L_01380",
+      "latent://L_01381",
+      "latent://L_01382",
+      "latent://L_01383",
+      "latent://L_01384",
+      "latent://L_01385",
+      "latent://L_01386",
+      "latent://L_01387",
+      "latent://L_01391",
+      "latent://L_01392",
+      "latent://L_01393",
+      "latent://L_01394",
+      "latent://L_01192",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00009",
+      "latent://L_00012",
+      "latent://L_00296",
+      "latent://L_00282",
+      "latent://L_00352",
+      "latent://L_00372",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00445",
+      "latent://L_00441",
+      "latent://L_00439",
+      "latent://L_00443",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00451",
+      "latent://L_00428",
+      "latent://L_00444",
+      "latent://L_00426",
+      "latent://L_00297",
+      "latent://L_00353",
+      "latent://L_00373"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01449": 1.5,
+      "latent://L_00407": 1.2,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00243": 1.0,
+      "latent://L_01377": 1.856129,
+      "latent://L_01378": 1.258202,
+      "latent://L_01379": 1.232472,
+      "latent://L_01380": 1.182911,
+      "latent://L_01381": 1.289698,
+      "latent://L_01382": 1.280035,
+      "latent://L_01383": 1.269721,
+      "latent://L_01384": 1.464417,
+      "latent://L_01385": 2.75305,
+      "latent://L_01386": 2.864738,
+      "latent://L_01387": 3.07024,
+      "latent://L_01391": 2.435298,
+      "latent://L_01392": 2.351476,
+      "latent://L_01393": 2.44255,
+      "latent://L_01394": 2.25355,
+      "latent://L_01192": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00009": 1.0,
+      "latent://L_00012": 1.0,
+      "latent://L_00296": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00352": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00445": 1.0,
+      "latent://L_00441": 1.0,
+      "latent://L_00439": 1.0,
+      "latent://L_00443": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00428": 1.0,
+      "latent://L_00444": 1.0,
+      "latent://L_00426": 1.0,
+      "latent://L_00297": 1.0,
+      "latent://L_00353": 1.0,
+      "latent://L_00373": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.618493
+      ],
+      [
+        198,
+        396,
+        0.229684
+      ],
+      [
+        396,
+        594,
+        0.209022
+      ],
+      [
+        594,
+        792,
+        0.167978
+      ],
+      [
+        792,
+        990,
+        0.254408
+      ],
+      [
+        990,
+        1188,
+        0.246887
+      ],
+      [
+        1188,
+        1386,
+        0.238797
+      ],
+      [
+        1386,
+        1584,
+        0.381457
+      ],
+      [
+        1584,
+        1782,
+        1.012709
+      ],
+      [
+        1782,
+        1980,
+        1.052477
+      ],
+      [
+        1980,
+        2178,
+        1.121756
+      ],
+      [
+        2178,
+        2376,
+        0.890069
+      ],
+      [
+        2376,
+        2574,
+        0.855043
+      ],
+      [
+        2574,
+        2772,
+        0.893043
+      ],
+      [
+        2772,
+        2970,
+        0.812507
+      ],
+      [
+        2970,
+        3162,
+        0.405465
+      ],
+      [
+        3162,
+        3183,
+        0.0
+      ],
+      [
+        3183,
+        3366,
+        0.0
+      ],
+      [
+        3366,
+        3652,
+        0.182322
+      ],
+      [
+        3652,
+        3900,
+        0.0
+      ],
+      [
+        3900,
+        4150,
+        0.0
+      ],
+      [
+        4150,
+        4243,
+        0.0
+      ],
+      [
+        4243,
+        4266,
+        0.0
+      ],
+      [
+        4266,
+        4294,
+        0.0
+      ],
+      [
+        4294,
+        4323,
+        0.0
+      ],
+      [
+        4323,
+        4353,
+        0.0
+      ],
+      [
+        4353,
+        4463,
+        0.0
+      ],
+      [
+        4463,
+        4616,
+        0.0
+      ],
+      [
+        4616,
+        4758,
+        0.0
+      ],
+      [
+        4758,
+        4822,
+        0.0
+      ],
+      [
+        4822,
+        4904,
+        0.0
+      ],
+      [
+        4904,
+        4987,
+        0.0
+      ],
+      [
+        4987,
+        5072,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n\n    def resolve_value(self, ident: str, record: dict, strict: bool) -> object:\n        if not isinstance(record, dict):\n            raise QueryEvalError('invalid_record')\n        segments = ident.split('.')\n        current = record\n        for segment in segments:\n            if segment in current:\n                current = current[segment]\n            elif strict:\n                raise QueryEvalError(f'missing_field:{ident}')\n            else:\n                return None\n        return current",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 12155.52
   }
 }
