@@ -1308,5 +1308,197 @@
       "syntax_error": ""
     },
     "elapsed_ms": 13656.89
+  },
+  "4231eb083124ca14c1ffe8bf6e5715e6821c1af00655551c663711ee1556eb0e": {
+    "text": "```yaml\nroot_cause: \"The function `tokenize_string` is missing a required positional argument 'index' when called, leading to a TypeError.\"\ninterface_alignment: \"The function `tokenize_string` is expected to have a signature that includes the 'index' parameter, but it is not provided during the function calls.\"\nimplicated_functions: \n  - tokenize_string\n  - tokenize_number\n  - tokenize_operator\nneeds_redesign: true\n```",
+    "latent_ids_used": [
+      "latent://L_03207",
+      "latent://L_03064",
+      "latent://L_03065",
+      "latent://L_03066",
+      "latent://L_02670",
+      "latent://L_03151",
+      "latent://L_03152",
+      "latent://L_03153",
+      "latent://L_03154",
+      "latent://L_03155",
+      "latent://L_03091",
+      "latent://L_03103",
+      "latent://L_03105",
+      "latent://L_03101",
+      "latent://L_03119",
+      "latent://L_03092",
+      "latent://L_03102"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03207": 1.0,
+      "latent://L_03064": 0.0001,
+      "latent://L_03065": 1.414103,
+      "latent://L_03066": 1.414103,
+      "latent://L_02670": 1.0,
+      "latent://L_03151": 1.0,
+      "latent://L_03152": 1.0,
+      "latent://L_03153": 1.0,
+      "latent://L_03154": 1.0,
+      "latent://L_03155": 1.0,
+      "latent://L_03091": 1.0,
+      "latent://L_03103": 1.0,
+      "latent://L_03105": 1.0,
+      "latent://L_03101": 1.0,
+      "latent://L_03119": 1.0,
+      "latent://L_03092": 1.0,
+      "latent://L_03102": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        273,
+        0.346495
+      ],
+      [
+        273,
+        295,
+        0.0
+      ],
+      [
+        295,
+        571,
+        0.346495
+      ],
+      [
+        571,
+        886,
+        0.346495
+      ],
+      [
+        886,
+        1206,
+        0.346495
+      ],
+      [
+        1206,
+        1496,
+        0.346495
+      ],
+      [
+        1496,
+        1782,
+        0.346495
+      ],
+      [
+        1782,
+        2082,
+        0.346495
+      ],
+      [
+        2082,
+        2368,
+        -9.21034
+      ],
+      [
+        2368,
+        2654,
+        0.346495
+      ],
+      [
+        2654,
+        2940,
+        0.346495
+      ],
+      [
+        2940,
+        3169,
+        0.0
+      ],
+      [
+        3169,
+        3176,
+        0.0
+      ],
+      [
+        3176,
+        3191,
+        0.0
+      ],
+      [
+        3191,
+        3201,
+        0.0
+      ],
+      [
+        3201,
+        3218,
+        0.0
+      ],
+      [
+        3218,
+        3233,
+        0.0
+      ],
+      [
+        3233,
+        3297,
+        0.0
+      ],
+      [
+        3297,
+        3384,
+        0.0
+      ],
+      [
+        3384,
+        3470,
+        0.0
+      ],
+      [
+        3470,
+        3557,
+        0.0
+      ],
+      [
+        3557,
+        3634,
+        0.0
+      ],
+      [
+        3634,
+        3738,
+        0.0
+      ],
+      [
+        3738,
+        3842,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 10706.31
+  },
+  "f9373a2316ddb1360b1044694f2af5bed16ddb6cd3438e995367747e354ace8f": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if index >= len(query):\n        raise QuerySyntaxError('unclosed_string')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        string_value = query[start:index]\n        return (index + 1, ('STRING', string_value))\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_03064"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if index >= len(query):\n        raise QuerySyntaxError('unclosed_string')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        string_value = query[start:index]\n        return (index + 1, ('STRING', string_value))\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 10739.92,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03064": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
