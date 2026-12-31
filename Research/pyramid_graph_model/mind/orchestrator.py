@@ -94,8 +94,26 @@ from .m3.m3b_code_building_and_repair import (  # noqa: E402
     _prune_redefined_dependencies,
 )
 
+def _import_localize_failing_symbols():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.laboratory.blame_and_verdict", fromlist=["localize_failing_symbols"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.laboratory.blame_and_verdict", fromlist=["localize_failing_symbols"]),
+        lambda: __import__("laboratory.blame_and_verdict", fromlist=["localize_failing_symbols"]),
+        lambda: __import__("Research.proto_graph_model.m4_lab_toolset", fromlist=["M4LabToolset", "localize_failing_symbols"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return getattr(mod, "M4LabToolset", None), mod.localize_failing_symbols
+        except Exception:
+            continue
+    raise ImportError("No blame_and_verdict or m4_lab_toolset available")
+
+
 try:  # noqa: E402
-    from Research.proto_graph_model.m4_lab_toolset import M4LabToolset, localize_failing_symbols
+    M4LabToolset, localize_failing_symbols = _import_localize_failing_symbols()
 except ImportError:
     M4LabToolset = None  # type: ignore[assignment,misc]
 
@@ -111,18 +129,40 @@ except ImportError:
         ]
 
 
+def _import_certainty_annotator():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.rcg.certainty", fromlist=["infer_and_annotate_context_item"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.certainty", fromlist=["infer_and_annotate_context_item"]),
+        lambda: __import__("rcg.certainty", fromlist=["infer_and_annotate_context_item"]),
+        lambda: __import__("Research.pyramid_graph_model.rcg_input_certainty", fromlist=["infer_and_annotate_context_item"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod.infer_and_annotate_context_item
+        except Exception:
+            continue
+    raise ImportError("No certainty annotator available")
+
+
 try:  # noqa: E402
-    from Research.pyramid_graph_model.rcg_input_certainty import (
-        infer_and_annotate_context_item,
-    )
+    infer_and_annotate_context_item = _import_certainty_annotator()
 except ImportError:
     from .m3.m3b_code_building_and_repair import (  # type: ignore[no-redef] # noqa: E402
         infer_and_annotate_context_item,
     )
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks
+    from ..test_zero_task_leaks import assert_zero_task_leaks
 except ImportError:
+    try:
+        from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from test_zero_task_leaks import assert_zero_task_leaks  # type: ignore[import-not-found,no-redef]
+        except ImportError:
     _FALLBACK_TASK_LEAK_PATTERNS: Tuple[str, ...] = (
         "mini_" + "query_dsl",
         "Query" + "SyntaxError",

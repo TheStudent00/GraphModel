@@ -77,8 +77,26 @@ from .m3.m3b_code_building_and_repair import (  # noqa: E402
     is_unimplemented_stub_function,
 )
 
+def _import_rcg_continuum_m4():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.rcg.certainty", fromlist=["stepping_certainty_continuum"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.certainty", fromlist=["stepping_certainty_continuum"]),
+        lambda: __import__("rcg.certainty", fromlist=["stepping_certainty_continuum"]),
+        lambda: __import__("Research.functional_v1.epistemic_rcg_adapter", fromlist=["stepping_certainty_continuum"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod.stepping_certainty_continuum
+        except Exception:
+            continue
+    raise ImportError("No continuum module available")
+
+
 try:  # noqa: E402
-    from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
+    stepping_certainty_continuum = _import_rcg_continuum_m4()
 except ImportError:
 
     def stepping_certainty_continuum(u: float, alpha: float = 0.65, num_rungs: int = 4) -> float:  # type: ignore[no-redef]
@@ -89,11 +107,26 @@ except ImportError:
         return max(0.0, min(1.0, val))
 
 
+def _import_belief_atoms_m4():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.rcg.belief_revision", fromlist=["BeliefAtom"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.belief_revision", fromlist=["BeliefAtom"]),
+        lambda: __import__("rcg.belief_revision", fromlist=["BeliefAtom"]),
+        lambda: __import__("Research.proto_graph_model.stratified_maxsat", fromlist=["BeliefAtom"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod.BeliefAtom, mod.continuous_stiffness_weight
+        except Exception:
+            continue
+    raise ImportError("No belief_revision module available")
+
+
 try:  # noqa: E402
-    from Research.proto_graph_model.stratified_maxsat import (
-        BeliefAtom,
-        continuous_stiffness_weight,
-    )
+    BeliefAtom, continuous_stiffness_weight = _import_belief_atoms_m4()
 except ImportError:
 
     @dataclass
@@ -127,18 +160,47 @@ except ImportError:
         return str(code_str or "")
 
 
-try:  # noqa: E402
-    from Research.pyramid_graph_model.general_lab_verifier import (
-        BehavioralVerificationResult,
-        GeneralLabVerifier,
-        ModuleConflictReport,
-        build_conflict_reports,
-        is_component_class_node,
-        is_exception_node,
-        is_non_crashing_value_mismatch,
-        run_oop_safety_gate,
-    )
-except ImportError:
+def _import_code_runner_m4():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.laboratory.code_runner", fromlist=["BehavioralVerificationResult"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.laboratory.code_runner", fromlist=["BehavioralVerificationResult"]),
+        lambda: __import__("laboratory.code_runner", fromlist=["BehavioralVerificationResult"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod, mod.IsolatedCodeRunner
+        except Exception:
+            continue
+    return None, None
+
+
+_P3_CR_MOD, _P3_ISOLATED_RUNNER = _import_code_runner_m4()
+if _P3_CR_MOD is not None:
+    BehavioralVerificationResult = _P3_CR_MOD.BehavioralVerificationResult
+    GeneralLabVerifier = _P3_ISOLATED_RUNNER
+    ModuleConflictReport = _P3_CR_MOD.ModuleConflictReport
+    build_conflict_reports = _P3_CR_MOD.build_conflict_reports
+    is_component_class_node = _P3_CR_MOD.is_component_class_node
+    is_exception_node = _P3_CR_MOD.is_exception_node
+    is_non_crashing_value_mismatch = _P3_CR_MOD.is_non_crashing_value_mismatch
+    run_oop_safety_gate = _P3_CR_MOD.run_oop_safety_gate
+else:
+    try:  # noqa: E402
+        from Research.pyramid_graph_model.general_lab_verifier import (
+            BehavioralVerificationResult,
+            GeneralLabVerifier,
+            ModuleConflictReport,
+            build_conflict_reports,
+            is_component_class_node,
+            is_exception_node,
+            is_non_crashing_value_mismatch,
+            run_oop_safety_gate,
+        )
+    except ImportError:
+        from dataclasses import asdict as _unused_asdict  # noqa: F401
 
     @dataclass
     class _FallbackTestCaseFailure:
@@ -533,13 +595,36 @@ except ImportError:
             )
 
 
+def _import_mech_solvers_m4():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.laboratory.mechanical_solvers", fromlist=["BranchHoleSpec"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.laboratory.mechanical_solvers", fromlist=["BranchHoleSpec"]),
+        lambda: __import__("laboratory.mechanical_solvers", fromlist=["BranchHoleSpec"]),
+        lambda: __import__("Research.pyramid_graph_model.leaf_solver_witness_bridge", fromlist=["BranchHoleSpec"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return (
+                    mod.BranchHoleSpec,
+                    mod.build_hole_spec_from_witnesses,
+                    mod.parse_structured_witness_report,
+                    mod.solve_leaf_or_branch_with_mechanical_board,
+                )
+        except Exception:
+            continue
+    raise ImportError("No mechanical_solvers module available")
+
+
 try:  # noqa: E402
-    from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
+    (
         BranchHoleSpec,
         build_hole_spec_from_witnesses,
         parse_structured_witness_report,
         solve_leaf_or_branch_with_mechanical_board,
-    )
+    ) = _import_mech_solvers_m4()
 except ImportError:
 
     @dataclass
@@ -562,31 +647,38 @@ except ImportError:
         del args, kwargs
         return SimpleNamespace(solved=False, normalized_atomic_code="", winning_solver="", pool_passed=0, pool_total=0)
 
-# Optional Pillar 0 / Pillar 3 modules when present.
-try:  # pragma: no cover - optional Pillar 3 package
-    from Research.pyramid_graph_model.laboratory import blame_and_verdict as _pillar3_bav  # type: ignore[import-not-found]
-except ImportError:
-    _pillar3_bav = None
 
-try:  # pragma: no cover - optional Pillar 3 package
-    from Research.pyramid_graph_model.laboratory import code_runner as _pillar3_runner  # type: ignore[import-not-found]
-except ImportError:
-    _pillar3_runner = None
+def _import_optional_mod(*names: str) -> Any:
+    for mod_name in names:
+        try:
+            return __import__(mod_name, fromlist=["_"])
+        except ImportError:
+            continue
+    return None
 
-try:  # pragma: no cover - optional Pillar 3 package
-    from Research.pyramid_graph_model.laboratory import mechanical_solvers as _pillar3_solvers  # type: ignore[import-not-found]
-except ImportError:
-    _pillar3_solvers = None
 
-try:  # pragma: no cover - optional Pillar 0 package
-    from Research.pyramid_graph_model.rcg import belief_revision as _pillar0_belief  # type: ignore[import-not-found]
-except ImportError:
-    _pillar0_belief = None
+_pkg_pfx = f"{__package__.rsplit('.', 1)[0]}." if __package__ and "." in __package__ else ""
+_pillar3_bav = _import_optional_mod(
+    *(p for p in (f"{_pkg_pfx}laboratory.blame_and_verdict" if _pkg_pfx else "", "Research.pyramid_graph_model.laboratory.blame_and_verdict", "laboratory.blame_and_verdict") if p)
+)
+_pillar3_runner = _P3_CR_MOD or _import_optional_mod(
+    *(p for p in (f"{_pkg_pfx}laboratory.code_runner" if _pkg_pfx else "", "Research.pyramid_graph_model.laboratory.code_runner", "laboratory.code_runner") if p)
+)
+_pillar3_solvers = _import_optional_mod(
+    *(p for p in (f"{_pkg_pfx}laboratory.mechanical_solvers" if _pkg_pfx else "", "Research.pyramid_graph_model.laboratory.mechanical_solvers", "laboratory.mechanical_solvers") if p)
+)
+_pillar0_belief = _import_optional_mod(
+    *(p for p in (f"{_pkg_pfx}rcg.belief_revision" if _pkg_pfx else "", "Research.pyramid_graph_model.rcg.belief_revision", "rcg.belief_revision") if p)
+)
 
-try:  # pragma: no cover - compat localization helper
-    from Research.proto_graph_model.m4_lab_toolset import localize_failing_symbols as _compat_localize_failing_symbols
-except ImportError:
-    _compat_localize_failing_symbols = None
+_compat_localize_failing_symbols = (
+    getattr(_pillar3_bav, "localize_failing_symbols", None) if _pillar3_bav is not None else None
+)
+if _compat_localize_failing_symbols is None:
+    try:  # pragma: no cover - compat localization helper
+        from Research.proto_graph_model.m4_lab_toolset import localize_failing_symbols as _compat_localize_failing_symbols
+    except ImportError:
+        _compat_localize_failing_symbols = None
 
 
 # ---------------------------------------------------------------------------
@@ -1333,9 +1425,14 @@ class M4LaboratoryVerificationModule:
         self.max_isolated_lines = min(MAX_ISOLATED_NODE_LINES, max(40, int(max_isolated_lines)))
         self.enable_mechanical_leaf_solver = bool(enable_mechanical_leaf_solver)
         self.code_runner = code_runner or _pillar3_runner
-        self.general_verifier = general_verifier or (
-            code_runner if hasattr(code_runner, "verify_module") else GeneralLabVerifier()
-        )
+        if general_verifier is not None:
+            self.general_verifier = general_verifier
+        elif hasattr(code_runner, "verify_module"):
+            self.general_verifier = code_runner
+        elif _pillar3_runner is not None and hasattr(_pillar3_runner, "IsolatedCodeRunner"):
+            self.general_verifier = _pillar3_runner.IsolatedCodeRunner()
+        else:
+            self.general_verifier = GeneralLabVerifier()
         self.mechanical_solvers = mechanical_solvers or _pillar3_solvers
         self.blame_and_verdict = blame_and_verdict or _pillar3_bav
         self.belief_revision = belief_revision or _pillar0_belief
@@ -1400,6 +1497,15 @@ class M4LaboratoryVerificationModule:
         ):
             return self.mechanical_solvers.dispatch_shared_solver_board(
                 hole_spec,
+                node_id=node_id,
+                timeout_s=timeout_s,
+            )
+        if self.mechanical_solvers is not None and hasattr(
+            self.mechanical_solvers, "solve_leaf_or_branch_with_mechanical_board"
+        ):
+            return self.mechanical_solvers.solve_leaf_or_branch_with_mechanical_board(
+                hole_spec,
+                circuit=None,
                 node_id=node_id,
                 timeout_s=timeout_s,
             )
@@ -2066,7 +2172,7 @@ class M4LaboratoryVerificationModule:
                     )
                     _bind_hub_connector(
                         bridge,
-                        "conflicts_with",
+                        "m3b_vs_m3c_conflict",
                         bundle.envelope.target_ref,
                         c_ref,
                         {"tag": "CONFLICT_FLAGGED_M3B_VS_M3C"},
