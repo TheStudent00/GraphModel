@@ -1054,14 +1054,32 @@ def run_structural_gates(
 # ---------------------------------------------------------------------------
 
 
-def _extract_param_names_from_code(candidate_code: str, fn_name: str) -> Tuple[str, ...]:
+def _extract_param_names_from_code(
+    candidate_code: str,
+    fn_name: str,
+    *,
+    owner_class: str = "",
+    method_name: str = "",
+) -> Tuple[str, ...]:
     try:
         tree = ast.parse(str(candidate_code or ""))
     except SyntaxError:
         return ()
+    target_names = [n for n in (fn_name, method_name) if n]
+    if owner_class:
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ClassDef) and stmt.name == owner_class:
+                for sub in stmt.body:
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name in target_names:
+                        return tuple(a.arg for a in sub.args.posonlyargs + sub.args.args)
     for stmt in tree.body:
-        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == fn_name:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name in target_names:
             return tuple(a.arg for a in stmt.args.posonlyargs + stmt.args.args)
+    for stmt in tree.body:
+        if isinstance(stmt, ast.ClassDef):
+            for sub in stmt.body:
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name in target_names:
+                    return tuple(a.arg for a in sub.args.posonlyargs + sub.args.args)
     return ()
 
 
@@ -1273,6 +1291,7 @@ class _SelfProxy:
         raise AttributeError(f"_SelfProxy has no attribute {{name!r}}")
 
 def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map, owner_class=""):
+    use_self_proxy = False
     if not inspect.ismethod(fn_obj) and "self" not in call_kwargs:
         try:
             _sig = inspect.signature(fn_obj)
@@ -1292,9 +1311,11 @@ def _invoke_case_fn(fn_obj, call_args, call_kwargs, ns_map, owner_class=""):
                 if len(call_args) < len(_req_pos) or (
                     (not _first_looks_like_self) and (_has_varargs or len(call_args) <= _non_self_max)
                 ):
-                    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)
+                    use_self_proxy = True
         except Exception:
-            pass
+            use_self_proxy = False
+    if use_self_proxy:
+        return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)
     return fn_obj(*call_args, **call_kwargs)
 
 sym_failures = []
@@ -1997,19 +2018,35 @@ class IsolatedCodeRunner:
                 structural_only=False,
             )
 
-        param_cache: Dict[str, Tuple[str, ...]] = {}
+        param_cache: Dict[Tuple[str, str, str], Tuple[str, ...]] = {}
         witnesses: List[LeafWitness] = []
+        eff_owner_cls = str(oop_owner_class or "").strip()
+        eff_method_nm = str(oop_method_name or "").strip()
         for row in payload.get("io_witness_rows") or []:
             if not isinstance(row, dict):
                 continue
             fn_nm = str(row.get("fn_name") or primary_sym)
-            if fn_nm not in param_cache:
-                param_cache[fn_nm] = _extract_param_names_from_code(eff_cand, fn_nm)
+            pcache_key = (fn_nm, eff_owner_cls, eff_method_nm)
+            if pcache_key not in param_cache:
+                param_cache[pcache_key] = _extract_param_names_from_code(
+                    eff_cand,
+                    fn_nm,
+                    owner_class=eff_owner_cls,
+                    method_name=eff_method_nm,
+                )
             dec_w_args = _decode_runner_val(row.get("args") or [])
             w_args = tuple(dec_w_args) if isinstance(dec_w_args, (list, tuple)) else ()
             dec_w_kwargs = _decode_runner_val(row.get("kwargs") or {})
             w_kwargs = dict(dec_w_kwargs) if isinstance(dec_w_kwargs, dict) else {}
-            pnames = param_cache[fn_nm] or tuple(f"arg_{i}" for i in range(len(w_args)))
+            raw_pnames = param_cache[pcache_key]
+            if (
+                raw_pnames
+                and raw_pnames[0] in ("self", "cls")
+                and raw_pnames[0] not in w_kwargs
+                and len(w_args) <= len(raw_pnames) - 1
+            ):
+                raw_pnames = raw_pnames[1:]
+            pnames = raw_pnames or tuple(f"arg_{i}" for i in range(len(w_args)))
             witnesses.append(
                 LeafWitness(
                     fn_name=fn_nm,

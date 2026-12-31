@@ -475,3 +475,43 @@ def test_m3a_ratification_protects_explicit_prompt_locked_signature(tmp_path: Pa
     assert res_ok["locked_violation"] is False
     assert res_ok["ratified"] is True
     assert entry_node.metadata["ratified_from_m3b"] is True
+
+
+def test_m4_oop_method_exception_propagates_and_witness_labels_align() -> None:
+    """(f): _invoke_case_fn must propagate legitimate OOP method exceptions untouched to
+    expected_exc handling (never swallowing into a second un-proxied call), and witness
+    inputs must strip auto-bound `self` so argument labels align 1-to-1."""
+    cand_code = (
+        "class SyntaxErr(Exception):\n"
+        "    pass\n"
+        "\n"
+        "def parse_piece(self, text: str, index: int):\n"
+        "    if index < 0 or index >= len(text):\n"
+        "        raise SyntaxErr('out of bounds')\n"
+        "    return (index + 1, text[index])\n"
+    )
+    passing_tests = (
+        "IO_CASES = [\n"
+        "    {'fn': 'parse_piece', 'args': ['hello', 1], 'expected': (2, 'e')},\n"
+        "    {'fn': 'parse_piece', 'args': ['hello', 9], 'expected_exc': 'SyntaxErr'},\n"
+        "    {'fn': 'parse_piece', 'args': ['hello', -1], 'expected_exc': 'SyntaxErr'},\n"
+        "]\n"
+    )
+    runner = IsolatedCodeRunner()
+    res_pass = runner.execute_behavioral_cases(cand_code, passing_tests, ["parse_piece"])
+    assert res_pass.passed is True, f"OOP exception propagation failed: {res_pass}"
+    assert res_pass.passed_tests == 3
+    assert res_pass.total_tests == 3
+
+    failing_tests = (
+        "IO_CASES = [\n"
+        "    {'fn': 'parse_piece', 'args': ['hello', 1], 'expected': (99, 'z')},\n"
+        "]\n"
+    )
+    res_fail = runner.execute_behavioral_cases(cand_code, failing_tests, ["parse_piece"])
+    assert res_fail.passed is False
+    assert len(res_fail.extracted_witnesses) == 1
+    w = res_fail.extracted_witnesses[0]
+    assert w.param_names == ("text", "index")
+    w_dict = w.to_witness_dict()
+    assert w_dict["inputs"] == {"text": "hello", "index": 1}
