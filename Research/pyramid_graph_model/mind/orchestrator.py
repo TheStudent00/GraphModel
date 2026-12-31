@@ -47,8 +47,39 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR), str(_DEFAULT_DEPS
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from Research.proto_graph_model.m4_lab_toolset import M4LabToolset, localize_failing_symbols  # noqa: E402
-from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (  # noqa: E402
+if (__package__ or "").startswith("Research."):
+    from ..protocol import (  # noqa: E402
+        MindLogisticsBus,
+        RCGReferenceEnvelope,
+        assert_reference_only_envelope,
+        audit_envelope_transcript,
+        build_reference_envelope,
+        strip_eta_from_payload,
+        strip_eta_from_text,
+    )
+else:
+    try:
+        from protocol import (  # type: ignore[no-redef] # noqa: E402
+            MindLogisticsBus,
+            RCGReferenceEnvelope,
+            assert_reference_only_envelope,
+            audit_envelope_transcript,
+            build_reference_envelope,
+            strip_eta_from_payload,
+            strip_eta_from_text,
+        )
+    except ImportError:
+        from ..protocol import (  # noqa: E402
+            MindLogisticsBus,
+            RCGReferenceEnvelope,
+            assert_reference_only_envelope,
+            audit_envelope_transcript,
+            build_reference_envelope,
+            strip_eta_from_payload,
+            strip_eta_from_text,
+        )
+
+from .m3.m3a_architecture_planning import (  # noqa: E402
     OntologyNodeSpec,
     TwoPassExpansionStats,
     TwoPassOntologyResult,
@@ -57,24 +88,67 @@ from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import (  # noqa
     rehydrate_ontology_result,
     sanitize_planplan_text,
 )
-from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (  # noqa: E402
+from .m3.m3b_code_building_and_repair import (  # noqa: E402
     MAX_ISOLATED_NODE_LINES,
     _extract_defined_names,
     _prune_redefined_dependencies,
 )
-from Research.pyramid_graph_model.protocol import (  # noqa: E402
-    MindLogisticsBus,
-    RCGReferenceEnvelope,
-    assert_reference_only_envelope,
-    audit_envelope_transcript,
-    build_reference_envelope,
-    strip_eta_from_payload,
-    strip_eta_from_text,
-)
-from Research.pyramid_graph_model.rcg_input_certainty import (  # noqa: E402
-    infer_and_annotate_context_item,
-)
-from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks  # noqa: E402
+
+try:  # noqa: E402
+    from Research.proto_graph_model.m4_lab_toolset import M4LabToolset, localize_failing_symbols
+except ImportError:
+    M4LabToolset = None  # type: ignore[assignment,misc]
+
+    def localize_failing_symbols(  # type: ignore[no-redef]
+        code_str: str, failure_report: str, candidate_symbols: Sequence[str]
+    ) -> List[str]:
+        del code_str
+        rep = str(failure_report or "")
+        return [
+            str(s)
+            for s in candidate_symbols
+            if str(s) and (f"in {s}" in rep or f"{s}(" in rep or re.search(rf"\b{re.escape(str(s))}\b", rep))
+        ]
+
+
+try:  # noqa: E402
+    from Research.pyramid_graph_model.rcg_input_certainty import (
+        infer_and_annotate_context_item,
+    )
+except ImportError:
+    from .m3.m3b_code_building_and_repair import (  # type: ignore[no-redef] # noqa: E402
+        infer_and_annotate_context_item,
+    )
+
+try:  # noqa: E402
+    from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks
+except ImportError:
+    _FALLBACK_TASK_LEAK_PATTERNS: Tuple[str, ...] = (
+        "mini_query_dsl",
+        "QuerySyntaxError",
+        "QueryEvalError",
+        "tokenize_query",
+        "evaluate_query",
+        "handle_comparison",
+        "field_value_resolver",
+        "recursive_expression_evaluator",
+    )
+
+    def assert_zero_task_leaks(engine_dir: Optional[Path] = None) -> None:  # type: ignore[no-redef]
+        scan_root = Path(engine_dir) if engine_dir is not None else _THIS_DIR
+        if not scan_root.is_dir():
+            return
+        violations: List[str] = []
+        for path in sorted(scan_root.rglob("*.py")):
+            if path.name.startswith("test_"):
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for lineno, line in enumerate(text.splitlines(), 1):
+                for pat in _FALLBACK_TASK_LEAK_PATTERNS:
+                    if pat in line:
+                        violations.append(f"{path.name}:{lineno}: {pat}")
+        if violations:
+            raise RuntimeError("Detected task leak(s):\n" + "\n".join(violations[:25]))
 
 from .m4_laboratory_verification import (  # noqa: E402
     M4LaboratoryVerificationModule,
@@ -405,7 +479,11 @@ class FiveModulePyramidMind:
         self.m3a = m3a if m3a is not None else _default_m3a(backend, self.bridge)
         self.m3b = m3b if m3b is not None else _default_m3b()
         self.m3c = m3c if m3c is not None else _default_m3c()
-        self.m4_lab = m4_lab if m4_lab is not None else M4LabToolset(circuit=self.circuit)
+        self.m4_lab = (
+            m4_lab
+            if m4_lab is not None
+            else (M4LabToolset(circuit=self.circuit) if M4LabToolset is not None else None)
+        )
         resolved_m4 = m4 if m4 is not None else verifier
         self.verifier = resolved_m4 if resolved_m4 is not None else M4LaboratoryVerificationModule()
         self.m4 = self.verifier
@@ -1729,16 +1807,42 @@ class FiveModulePyramidMind:
             if hasattr(self.m2, "record_cycle_telemetry"):
                 self.m2.record_cycle_telemetry(turns_elapsed=turns_elapsed, snr_delta=-0.25)
             if overrun_escalation is None and hasattr(self.m2, "check_and_escalate_if_overrun"):
-                solved_now = [o.symbol_name for o in node_outcomes.values() if o.passed]
-                open_now = [o.symbol_name for o in node_outcomes.values() if not o.passed] + [target_n.name]
-                overrun_escalation = self.m2.check_and_escalate_if_overrun(
-                    m1_res,
-                    self.backend,
-                    turns_elapsed=turns_elapsed,
-                    solved_nodes=solved_now,
-                    open_nodes=open_now,
-                    logistics_bus=None,
-                )
+                import inspect as _inspect
+
+                sig = _inspect.signature(self.m2.check_and_escalate_if_overrun)
+                if "solved_node_refs" in sig.parameters:
+                    solved_refs = [
+                        o.observation_ref
+                        for o in node_outcomes.values()
+                        if o.passed and getattr(o, "observation_ref", "")
+                    ]
+                    open_refs = [
+                        o.observation_ref
+                        for o in node_outcomes.values()
+                        if (not o.passed) and getattr(o, "observation_ref", "")
+                    ]
+                    cur_plan_ref = f"@rcg/plan/{_slugify_uri(target_nid)}"
+                    if self.bridge.has_rcg_ref(cur_plan_ref) and cur_plan_ref not in open_refs:
+                        open_refs.append(cur_plan_ref)
+                    overrun_escalation = self.m2.check_and_escalate_if_overrun(
+                        self.bridge,
+                        self.backend,
+                        turns_elapsed=turns_elapsed,
+                        solved_node_refs=solved_refs,
+                        open_node_refs=open_refs,
+                        logistics_bus=None,
+                    )
+                else:
+                    solved_now = [o.symbol_name for o in node_outcomes.values() if o.passed]
+                    open_now = [o.symbol_name for o in node_outcomes.values() if not o.passed] + [target_n.name]
+                    overrun_escalation = self.m2.check_and_escalate_if_overrun(
+                        m1_res,
+                        self.backend,
+                        turns_elapsed=turns_elapsed,
+                        solved_nodes=solved_now,
+                        open_nodes=open_now,
+                        logistics_bus=None,
+                    )
 
             out_fail = NodeVerificationOutcome(
                 node_id=target_nid,
