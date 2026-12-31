@@ -128,7 +128,7 @@ def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end(tmp_pat
     bus.route_logistics_envelope(m3b_to_m3a, bridge=bridge, force_direct=True)
 
     # 2. M3A ratifies the PlanPlan node in place in the RCG
-    m3a = M3ATwoPassOntologyPyramid(rcg_bridge=bridge, rcg_circuit=bridge.circuit)
+    m3a = M3ATwoPassOntologyPyramid(latent_backend=None, rcg_bridge=bridge, rcg_circuit=bridge.circuit)
     m3a._nodes[node_id] = node_spec
     rat_res = m3a.ratify_plan_node_from_code_ref(m3b_to_m3a, bridge=bridge)
 
@@ -292,8 +292,8 @@ def test_m4_shared_method_name_routes_to_declared_owner_class_and_stripped_metho
         oop_method_name="compute",
     )
     assert res.passed is True, f"Shared-method routing failed: {res}"
-    assert res.passed_cases == 2
-    assert res.failed_cases == 0
+    assert res.passed_tests == 2
+    assert res.failed_tests == 0
 
 
 def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first(tmp_path: Path) -> None:
@@ -373,7 +373,7 @@ def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first(tmp_
         bridge=bridge,
         verify_registered=True,
     )
-    m3a = M3ATwoPassOntologyPyramid(rcg_bridge=bridge, rcg_circuit=bridge.circuit)
+    m3a = M3ATwoPassOntologyPyramid(latent_backend=None, rcg_bridge=bridge, rcg_circuit=bridge.circuit)
     m3a._nodes.update(nodes)
     m3a.ratify_plan_node_from_code_ref(env, bridge=bridge)
 
@@ -413,7 +413,7 @@ def test_m3a_ratification_protects_explicit_prompt_locked_signature(tmp_path: Pa
         {"kind": "plan", "node_id": node_id, "node_spec": entry_node, "signature": locked_sig, "metadata": dict(entry_node.metadata)},
     )
 
-    m3a = M3ATwoPassOntologyPyramid(rcg_bridge=bridge, rcg_circuit=bridge.circuit)
+    m3a = M3ATwoPassOntologyPyramid(latent_backend=None, rcg_bridge=bridge, rcg_circuit=bridge.circuit)
     m3a._nodes[node_id] = entry_node
 
     # Case 1: M3B drops a required parameter -> must reject and preserve locked_sig

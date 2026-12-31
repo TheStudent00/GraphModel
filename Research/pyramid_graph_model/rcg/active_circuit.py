@@ -953,11 +953,11 @@ class ActiveRCGCircuit:
         per_node_counts._raw_to_uri = dict(self.received_context._raw_to_uri)
         for uri, ctx in self.received_context.items():
             per_node_counts[uri] = {
-                "profiles": len(ctx["inherited_callable_profiles"]),
-                "negatives": len(ctx["inherited_negatives"]),
-                "contracts": len(ctx["inherited_contracts"]),
-                "partials": len(ctx["inherited_partials"]),
-                "tension_delta": ctx["tension_delta"],
+                "profiles": len(ctx.get("inherited_callable_profiles", ())),
+                "negatives": len(ctx.get("inherited_negatives", ())),
+                "contracts": len(ctx.get("inherited_contracts", ())),
+                "partials": len(ctx.get("inherited_partials", ())),
+                "tension_delta": float(ctx.get("tension_delta", 0.0)),
             }
 
         return {
