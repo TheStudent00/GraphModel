@@ -1389,5 +1389,30 @@
       ]
     ],
     "elapsed_ms": 11041.28
+  },
+  "77fc8a8fadf80e1f92e26b53247bb1bdba500c9e49e48d76b51ec03a0fcb905d": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    is_not_string_or_empty = not isinstance(query, str) or not query.strip()\n    if is_not_string_or_empty:\n        raise QuerySyntaxError('empty_query')\n    is_end_of_query = index >= len(query)\n    if is_end_of_query:\n        return (index, None)\n    current_char = query[index]\n    is_quote = current_char in '\"\\''\n    if is_quote:\n        quote_char = current_char\n        index += 1\n        start_index = index\n        while index < len(query) and query[index] != quote_char:\n            index += 1\n        is_unclosed_string = index >= len(query)\n        if is_unclosed_string:\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start_index:index]))\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_00396"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    is_not_string_or_empty = not isinstance(query, str) or not query.strip()\n    if is_not_string_or_empty:\n        raise QuerySyntaxError('empty_query')\n    is_end_of_query = index >= len(query)\n    if is_end_of_query:\n        return (index, None)\n    current_char = query[index]\n    is_quote = current_char in '\"\\''\n    if is_quote:\n        quote_char = current_char\n        index += 1\n        start_index = index\n        while index < len(query) and query[index] != quote_char:\n            index += 1\n        is_unclosed_string = index >= len(query)\n        if is_unclosed_string:\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start_index:index]))\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 14976.9,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00396": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
