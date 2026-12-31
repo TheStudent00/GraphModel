@@ -1291,5 +1291,201 @@
       "latent://L_01679": 1.0
     },
     "slice_span_tokens": []
+  },
+  "0c7215ccafbb10c5b6661b6de14bc60ffa600031b3a5d4f9ff1a9a92e986a231": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": ('\"hello\"', 0),\n        \"kwargs\": {},\n        \"expected\": (7, (\"STRING\", \"hello\"))\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": ('\"hello world\"', 0),\n        \"kwargs\": {},\n        \"expected\": (12, (\"STRING\", \"hello world\"))\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": ('\"hello', 0),\n        \"kwargs\": {},\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": (\"'hello'\", 0),\n        \"kwargs\": {},\n        \"expected\": (7, (\"STRING\", \"hello\"))\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": (\"'hello world'\", 0),\n        \"kwargs\": {},\n        \"expected\": (12, (\"STRING\", \"hello world\"))\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": (\"'hello\", 0),\n        \"kwargs\": {},\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": ('\"123\"', 0),\n        \"kwargs\": {},\n        \"expected\": (5, (\"STRING\", \"123\"))\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": ('\"123', 0),\n        \"kwargs\": {},\n        \"expected_exc\": \"QuerySyntaxError\"\n    }\n]\n\ndef test_tokenize_string():\n    assert tokenize_string('\"hello\"', 0) == (7, (\"STRING\", \"hello\"))\n    assert tokenize_string('\"hello world\"', 0) == (12, (\"STRING\", \"hello world\"))\n    try:\n        tokenize_string('\"hello', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n\n    assert tokenize_string(\"'hello'\", 0) == (7, (\"STRING\", \"hello\"))\n    assert tokenize_string(\"'hello world'\", 0) == (12, (\"STRING\", \"hello world\"))\n    try:\n        tokenize_string(\"'hello\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n\n    assert tokenize_string('\"123\"', 0) == (5, (\"STRING\", \"123\"))\n    try:\n        tokenize_string('\"123', 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError\"\n```",
+    "latent_ids_used": [
+      "latent://L_02071",
+      "latent://L_01840",
+      "latent://L_01917",
+      "latent://L_01918",
+      "latent://L_02127",
+      "latent://L_02113",
+      "latent://L_02111",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_01681",
+      "latent://L_01682",
+      "latent://L_01965",
+      "latent://L_01957",
+      "latent://L_01983",
+      "latent://L_02029",
+      "latent://L_02047",
+      "latent://L_02051",
+      "latent://L_02110",
+      "latent://L_02112",
+      "latent://L_02108",
+      "latent://L_02126",
+      "latent://L_02052",
+      "latent://L_01966",
+      "latent://L_01984",
+      "latent://L_02048",
+      "latent://L_02030"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 39105.36,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02071": 1.0,
+      "latent://L_01840": 1.0,
+      "latent://L_01917": 1.0,
+      "latent://L_01918": 1.0,
+      "latent://L_02127": 1.0,
+      "latent://L_02113": 1.0,
+      "latent://L_02111": 1.0,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_01680": 1.0,
+      "latent://L_01681": 1.0,
+      "latent://L_01682": 1.0,
+      "latent://L_01965": 1.0,
+      "latent://L_01957": 1.0,
+      "latent://L_01983": 1.0,
+      "latent://L_02029": 1.0,
+      "latent://L_02047": 1.0,
+      "latent://L_02051": 1.0,
+      "latent://L_02110": 1.0,
+      "latent://L_02112": 1.0,
+      "latent://L_02108": 1.0,
+      "latent://L_02126": 1.0,
+      "latent://L_02052": 1.0,
+      "latent://L_01966": 1.0,
+      "latent://L_01984": 1.0,
+      "latent://L_02048": 1.0,
+      "latent://L_02030": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "6b9a42bab78139347ccb4be2d214eb2d48d368309c5832ff018a3000ba41e728": {
+    "text": "```yaml\nroot_cause: Duplicate top-level definitions of `QuerySyntaxError` and `QueryEvalError`.\ninterface_alignment: Disagrees with the requirement to never silently overwrite explicit facts in the section below.\nimplicated_functions: ['tokenize_string', 'tokenize_number', 'tokenize_operator']\nneeds_redesign: true\n```",
+    "latent_ids_used": [
+      "latent://L_02185",
+      "latent://L_02071",
+      "latent://L_02072",
+      "latent://L_02073",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_02186",
+      "latent://L_02187",
+      "latent://L_02188",
+      "latent://L_02189"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02185": 1.0,
+      "latent://L_02071": 0.0001,
+      "latent://L_02072": 1.414103,
+      "latent://L_02073": 1.414103,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_02186": 1.0,
+      "latent://L_02187": 1.0,
+      "latent://L_02188": 1.0,
+      "latent://L_02189": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        273,
+        0.346495
+      ],
+      [
+        273,
+        295,
+        0.0
+      ],
+      [
+        295,
+        316,
+        0.0
+      ],
+      [
+        316,
+        591,
+        0.346495
+      ],
+      [
+        591,
+        873,
+        0.346495
+      ],
+      [
+        873,
+        1204,
+        0.346495
+      ],
+      [
+        1204,
+        1524,
+        0.346495
+      ],
+      [
+        1524,
+        1839,
+        0.346495
+      ],
+      [
+        1839,
+        2149,
+        0.346495
+      ],
+      [
+        2149,
+        2458,
+        0.346495
+      ],
+      [
+        2458,
+        2753,
+        0.346495
+      ],
+      [
+        2753,
+        3039,
+        -9.21034
+      ],
+      [
+        3039,
+        3325,
+        0.346495
+      ],
+      [
+        3325,
+        3611,
+        0.346495
+      ],
+      [
+        3611,
+        3840,
+        0.0
+      ],
+      [
+        3840,
+        3847,
+        0.0
+      ],
+      [
+        3847,
+        3862,
+        0.0
+      ],
+      [
+        3862,
+        3923,
+        0.0
+      ],
+      [
+        3923,
+        3985,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 5797.5
   }
 }
