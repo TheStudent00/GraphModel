@@ -14,6 +14,7 @@ Verifies:
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -257,9 +258,15 @@ def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end(tmp_pat
             m3b_to_m3a.to_audit_dict(),
             m3a_to_m3c.to_audit_dict(),
             m3_to_m4.to_audit_dict(),
+            verdict_env.to_audit_dict(),
         ],
     }
-    audit_envelope_transcript(transcript)
+    transcript_path = tmp_path / "stage_messages.json"
+    transcript_path.write_text(json.dumps(transcript, indent=2), encoding="utf-8")
+    audit_report = audit_envelope_transcript(transcript_path, bridge=bridge, strict=True)
+    assert audit_report["passed"] is True
+    assert audit_report["violation_count"] == 0
+    assert audit_report["total_envelopes"] == 4
 
 
 def test_m4_shared_method_name_routes_to_declared_owner_class_and_stripped_method() -> None:
