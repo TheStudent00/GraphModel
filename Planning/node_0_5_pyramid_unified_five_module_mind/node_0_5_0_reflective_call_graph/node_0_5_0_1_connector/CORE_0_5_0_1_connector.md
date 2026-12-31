@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [ConnectorOperatorHook](node_0_5_0_1_0_ConnectorOperatorHook/CORE_0_5_0_1_0_ConnectorOperatorHook.md) — Serialization-safe Horizon-3 operator slot (`scalar_gain`, `residual_blend`, `learned_operator`) shared by archetype.
-- [RCGConnector](node_0_5_0_1_1_RCGConnector/CORE_0_5_0_1_1_RCGConnector.md) — First-class shared relational archetype dataclass stored once per `@rcg/connector/<slug>` kind.
-- [ConnectorBinding](node_0_5_0_1_2_ConnectorBinding/CORE_0_5_0_1_2_ConnectorBinding.md) — Ultra-compact `__slots__` directed endpoint binding row linking `src_node_id` to `dst_node_id`.
-- [RCGConnectorRegistry](node_0_5_0_1_3_RCGConnectorRegistry/CORE_0_5_0_1_3_RCGConnectorRegistry.md) — Deduplicating archetype & binding registry with `O(1)` outgoing/incoming indices, 7-axis evaluation, and `RCG 1` persistence.
-- [_build_default_archetypes](node_0_5_0_1_4__build_default_archetypes/CORE_0_5_0_1_4__build_default_archetypes.md) — Factory constructing the canonical built-in catalog of typed `Reflective Call Graph` connector archetypes.
+- [ConnectorOperatorHook](node_0_5_0_1_0_ConnectorOperatorHook/CORE_0_5_0_1_0_ConnectorOperatorHook.md) — Serialization-safe `@dataclass` operator slot attached to each `RCGConnector.operator_slot`.
+- [RCGConnector](node_0_5_0_1_1_RCGConnector/CORE_0_5_0_1_1_RCGConnector.md) — First-class shared relational archetype `@dataclass` stored once per connector kind inside `RCGConnectorRegistry`.
+- [ConnectorBinding](node_0_5_0_1_2_ConnectorBinding/CORE_0_5_0_1_2_ConnectorBinding.md) — Ultra-compact `__slots__` directed endpoint binding linking `src_node_id` -> `dst_node_id` via a shared `@rcg/connector/<slug>` reference (`connector_id`), carrying only instance-specific `pyramid_weight`, `commit_epoch`, and `instance_payload_ref` so dense multi-hundred-line graphs incur minimal memory and wire overhead.
+- [RCGConnectorRegistry](node_0_5_0_1_3_RCGConnectorRegistry/CORE_0_5_0_1_3_RCGConnectorRegistry.md) — Central registry storing shared `RCGConnector` archetypes once in `connectors: Dict[str, RCGConnector]` and compact `ConnectorBinding` instances in `bindings: List[ConnectorBinding]`, backed by `_binding_key_idx` for deduplication and `_out_idx` / `_in_idx` for `O(1)` adjacency index maintenance (`outgoing()`, `incoming()`).
+- [_build_default_archetypes](node_0_5_0_1_4__build_default_archetypes/CORE_0_5_0_1_4__build_default_archetypes.md) — Factory function returning the canonical list of built-in `RCGConnector` archetypes for the `Reflective Call Graph` (`guards_reachability_of`, `shadows_reachability_of`, `defines_to_uses_var`, `produces_input_for_conode`, `overrides_local_scope_of`, `missing_delegation_to`, `falsifies_candidate`, `verifies_contract`, `sub_node_of`, `fault_converges_on`), extensible in Phase B for `specifies`, `data_for`, `depends_on`, `shared_interface`, `m3b_vs_m3c_conflict`, `blames_sub_node`, and `falsified_by`.
 
 ## definition
 

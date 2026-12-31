@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M3CTestAuthorPyramid](node_0_5_4_2_2_0_M3CTestAuthorPyramid/CORE_0_5_4_2_2_0_M3CTestAuthorPyramid.md) — Stateful `M3C` test authoring engine coordinating `LosslessTrinity`, direct `ActiveRCGCircuit` queries, conflict emission, and `RCGReferenceEnvelope` handoffs.
-- [build_emit_prompt](node_0_5_4_2_2_1_build_emit_prompt/CORE_0_5_4_2_2_1_build_emit_prompt.md) — Deterministic prompt builder emitting canonical plain-English `V6`/`B3`/`E4b` test-authoring instructions with `description` payloads and `co-node` contracts.
-- [validate_emitted_io_cases](node_0_5_4_2_2_2_validate_emitted_io_cases/CORE_0_5_4_2_2_2_validate_emitted_io_cases.md) — AST and specification-fidelity validator verifying synthesized `IO_CASES` syntax, non-duplication, boundary/exception coverage, and forbidden-symbol isolation.
+- [M3CTestAuthorPyramid](node_0_5_4_2_2_0_M3CTestAuthorPyramid/CORE_0_5_4_2_2_0_M3CTestAuthorPyramid.md) — Stateful `M3C` test authoring engine coordinating `LosslessTrinity` State and Context cores (`[0_5_2_2]`), deterministic AST test validation (`validate_emitted_io_cases`), Hub-backed `ActiveRCGCircuit` queries, and reference-only `RCGReferenceEnvelope` replies.
+- [build_emit_prompt](node_0_5_4_2_2_1_build_emit_prompt/CORE_0_5_4_2_2_1_build_emit_prompt.md) — Constructs canonical plain-English `M3C` test-authoring prompts adhering to `V6`/`B3`/`E4b` purity: serializes target and `co-node` metadata with `description` payload keys (never raw internal jargon), attaches scoped section focus, worked examples, and forbidden-symbol isolation lists, and enforces `0` prohibited lossy-condensation directives or internal PlanPlan jargon.
+- [validate_emitted_io_cases](node_0_5_4_2_2_2_validate_emitted_io_cases/CORE_0_5_4_2_2_2_validate_emitted_io_cases.md) — Validates synthesized `M3C` `IO_CASES` and `def test_*():` suites for AST/syntactic soundness, truncated-block salvageability, non-duplication diversity (`uniq_n / raw_n >= 0.6`), boundary and exception-class coverage, forbidden-symbol isolation, and exact specification token, identifier, and grammar fidelity.
 
 ## definition
 

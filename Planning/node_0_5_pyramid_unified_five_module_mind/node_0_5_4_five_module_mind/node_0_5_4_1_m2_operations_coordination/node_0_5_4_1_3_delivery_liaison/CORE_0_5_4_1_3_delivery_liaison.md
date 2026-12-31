@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [DeliveryLiaison](node_0_5_4_1_3_0_DeliveryLiaison/CORE_0_5_4_1_3_0_DeliveryLiaison.md) — Dedicated `local_depth=0` `final_delivery_liaison` dispatching settled `@rcg/...`, conflict, and `@rcg/ops/*` refs to zero-LLM `M5`.
+- [DeliveryLiaison](node_0_5_4_1_3_0_DeliveryLiaison/CORE_0_5_4_1_3_0_DeliveryLiaison.md) — Dedicated `local_depth=0` `final_delivery_liaison` class (`Research/pyramid_graph_model/mind/m2/delivery_liaison.py`) owning a single `LosslessMultiBasisPyramid(section_size=480, local_depth=0, pyramid_basis="2d", module_identity="operations_coordinating.output_liaison", recurrent_steps=2)` instance.
 
 ## definition
 

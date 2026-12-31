@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [dispatch_m5_reference_envelope](node_0_5_4_1_3_0_0_dispatch_m5_reference_envelope/CORE_0_5_4_1_3_0_0_dispatch_m5_reference_envelope.md) — Constructs, validates, and dispatches settled `@rcg/...` target, conflict, and `@rcg/ops/*` refs to zero-LLM `M5`.
+- [dispatch_m5_reference_envelope](node_0_5_4_1_3_0_0_dispatch_m5_reference_envelope/CORE_0_5_4_1_3_0_0_dispatch_m5_reference_envelope.md) — Final-delivery dispatch method on `DeliveryLiaison` (`Research/pyramid_graph_model/mind/m2/delivery_liaison.py`).
 
 ## definition
 

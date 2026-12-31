@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M2OperationsCoordinatingModule](node_0_5_4_1_0_0_M2OperationsCoordinatingModule/CORE_0_5_4_1_0_0_M2OperationsCoordinatingModule.md) — Trinity-backed M2 Operations Coordinator reading live RCG state, committing `@rcg/ops/*` control nodes, scheduling bottom-up waves, and escalating budget overruns.
+- [M2OperationsCoordinatingModule](node_0_5_4_1_0_0_M2OperationsCoordinatingModule/CORE_0_5_4_1_0_0_M2OperationsCoordinatingModule.md) — Stateful `M2` coordinator class (`Research/pyramid_graph_model/lossless_trinity_pyramid.py:1717`) owning `ChronologyInertGate(name="m2_eta_chronology", min_runs=8)`, the hidden `_hidden_budget_ledger` (`eta_build`, `eta_debug`, `buffer`, `gate_g`, `turns_elapsed`, `overrun_escalated`), and the three `local_depth=0` `LosslessMultiBasisPyramid` liaison pyramids (`implementation_liaison`, `laboratory_liaison`, `delivery_liaison`; compat aliases `coder_liaison`, `lab_liaison`, `output_liaison`).
 
 ## definition
 

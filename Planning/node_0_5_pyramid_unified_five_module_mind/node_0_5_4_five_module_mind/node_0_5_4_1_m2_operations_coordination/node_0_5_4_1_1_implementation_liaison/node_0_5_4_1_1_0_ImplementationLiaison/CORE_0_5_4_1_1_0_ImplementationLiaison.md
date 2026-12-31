@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [dispatch_m3_reference_envelope](node_0_5_4_1_1_0_0_dispatch_m3_reference_envelope/CORE_0_5_4_1_1_0_0_dispatch_m3_reference_envelope.md) — Constructs, validates (`assert_reference_only_envelope`), and dispatches `RCGReferenceEnvelope` packets (`target_ref`, `ref_ids`, `control_ref -> @rcg/ops/...`) to `M3A`, `M3B`, or `M3C`.
+- [dispatch_m3_reference_envelope](node_0_5_4_1_1_0_0_dispatch_m3_reference_envelope/CORE_0_5_4_1_1_0_0_dispatch_m3_reference_envelope.md) — Selective `Global-Up` / `Global-Down` dispatch method on `ImplementationLiaison` (`Research/pyramid_graph_model/mind/m2/implementation_liaison.py`).
 
 ## definition
 

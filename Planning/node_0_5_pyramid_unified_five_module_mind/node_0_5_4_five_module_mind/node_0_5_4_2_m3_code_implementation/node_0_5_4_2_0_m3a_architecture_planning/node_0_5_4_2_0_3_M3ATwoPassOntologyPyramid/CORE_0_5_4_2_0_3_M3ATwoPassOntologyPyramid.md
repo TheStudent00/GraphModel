@@ -39,10 +39,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- [run_two_pass_planning](node_0_5_4_2_0_3_0_run_two_pass_planning/CORE_0_5_4_2_0_3_0_run_two_pass_planning.md) — Dereferences `implementation_liaison` `RCGReferenceEnvelope`, orchestrates Pass 1 + Pass 2 + `RCG 1`/`RCG 2` registration + waves, and emits strictly `@rcg/...` refs.
-- [_expand_branch_pass1](node_0_5_4_2_0_3_1__expand_branch_pass1/CORE_0_5_4_2_0_3_1__expand_branch_pass1.md) — Pass-1 scoped branch expansion + Turn-10 fix dropping duplicate `co-node`/`super_node` proposals in favor of typed `depends_on` `RCGConnector` edges.
-- [_pass2_way_down](node_0_5_4_2_0_3_2__pass2_way_down/CORE_0_5_4_2_0_3_2__pass2_way_down.md) — Pass-2 settling into `20`–`40`-line `sub_nodes` with complete signatures, OOP encapsulation, `co-node` alignment, and deterministic `ActiveRCGCircuit` merge pruning.
-- [diagnose_node_failure_pyramid](node_0_5_4_2_0_3_3_diagnose_node_failure_pyramid/CORE_0_5_4_2_0_3_3_diagnose_node_failure_pyramid.md) — Produces advisory structural failure diagnoses (`DIRECT=0.30`, separated from `Rung 0` `M4` witnesses), written into `[0_5_0]` and returned by `@rcg/...` ref.
+- [run_two_pass_planning](node_0_5_4_2_0_3_0_run_two_pass_planning/CORE_0_5_4_2_0_3_0_run_two_pass_planning.md) — Primary Reference-Only entry method of `M3ATwoPassOntologyPyramid` (`run_two_pass_planning`, backing `run`/`expand`).
+- [_expand_branch_pass1](node_0_5_4_2_0_3_1__expand_branch_pass1/CORE_0_5_4_2_0_3_1__expand_branch_pass1.md) — Pass-1 branch decomposition and Turn-10 `co-node`/`super_node` connector deduplicator (`_expand_branch_pass1`).
+- [_pass2_way_down](node_0_5_4_2_0_3_2__pass2_way_down/CORE_0_5_4_2_0_3_2__pass2_way_down.md) — Pass-2 downward ontology settling, OOP class encapsulation, `co-node` contract alignment, and Active `RCG` merge-pruning pass (`_pass2_way_down`).
+- [diagnose_node_failure_pyramid](node_0_5_4_2_0_3_3_diagnose_node_failure_pyramid/CORE_0_5_4_2_0_3_3_diagnose_node_failure_pyramid.md) — Advisory structural failure diagnoser for Phase-4 repair (`diagnose_node_failure_pyramid`).
 
 ## definition
 

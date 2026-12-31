@@ -39,10 +39,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M3BTodoDepthPyramid](node_0_5_4_2_1_0_M3BTodoDepthPyramid/CORE_0_5_4_2_1_0_M3BTodoDepthPyramid.md) — Symmetry-matched `M3B` code builder, On-Escalation Semantic Compound-Line Simplifier, and AST-Block Repair Report 3D Pyramid class.
-- [sanitize_generated_code](node_0_5_4_2_1_1_sanitize_generated_code/CORE_0_5_4_2_1_1_sanitize_generated_code.md) — Strips markdown fences, `# INSTRUCTION:` echoes, unwanted future-annotation pragmas, and redefined dependency shadows; restores locked signature headers and verifies `ast.parse`.
-- [group_target_body_ast_blocks](node_0_5_4_2_1_2_group_target_body_ast_blocks/CORE_0_5_4_2_1_2_group_target_body_ast_blocks.md) — Deterministic AST splitter isolating the target callable's exact line range (excluding preamble classes) into contiguous AST blocks guaranteeing `100%` line coverage.
-- [detect_missing_symbol_short_circuit](node_0_5_4_2_1_3_detect_missing_symbol_short_circuit/CORE_0_5_4_2_1_3_detect_missing_symbol_short_circuit.md) — Deterministic fast-path detector resolving simple missing-symbol or missing-import mismatches from `M4` evidence and AST unbound-name analysis before 3D escalation.
+- [M3BTodoDepthPyramid](node_0_5_4_2_1_0_M3BTodoDepthPyramid/CORE_0_5_4_2_1_0_M3BTodoDepthPyramid.md) — Symmetry-matched `M3B` synthesis and repair engine class (`M3BTodoDepthPyramid`).
+- [sanitize_generated_code](node_0_5_4_2_1_1_sanitize_generated_code/CORE_0_5_4_2_1_1_sanitize_generated_code.md) — Deterministic post-generation Python sanitizer (`sanitize_generated_code`, unifying `_strip_code_fences`, `_strip_instruction_echo_lines`, `_prune_redefined_dependencies`, `_unwrap_method_from_owner_class`, `sync_todo_return_placeholders`, and `_restore_locked_def_header`).
+- [group_target_body_ast_blocks](node_0_5_4_2_1_2_group_target_body_ast_blocks/CORE_0_5_4_2_1_2_group_target_body_ast_blocks.md) — Deterministic Turn-10 AST-body block splitter for `M3B`'s 3D Repair Report Pyramid (`group_target_body_ast_blocks`).
+- [detect_missing_symbol_short_circuit](node_0_5_4_2_1_3_detect_missing_symbol_short_circuit/CORE_0_5_4_2_1_3_detect_missing_symbol_short_circuit.md) — Deterministic Turn-10 fast-path detector (`detect_missing_symbol_short_circuit`) invoked at the front of `run_repair_report_3d_pyramid`.
 
 ## definition
 

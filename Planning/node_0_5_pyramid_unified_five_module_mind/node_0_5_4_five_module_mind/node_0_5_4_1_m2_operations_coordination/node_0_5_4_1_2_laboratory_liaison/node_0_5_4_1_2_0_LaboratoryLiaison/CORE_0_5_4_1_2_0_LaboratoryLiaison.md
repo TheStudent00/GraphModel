@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [dispatch_m4_reference_envelope](node_0_5_4_1_2_0_0_dispatch_m4_reference_envelope/CORE_0_5_4_1_2_0_0_dispatch_m4_reference_envelope.md) — Constructs, validates, and dispatches `RCGReferenceEnvelope` packets referencing candidate code, `M3C` `IO_CASES`, and `M1` `@rcg/input_analysis/data/*` nodes to zero-LLM `M4`, returning verdict/blame `@rcg/...` refs.
+- [dispatch_m4_reference_envelope](node_0_5_4_1_2_0_0_dispatch_m4_reference_envelope/CORE_0_5_4_1_2_0_0_dispatch_m4_reference_envelope.md) — Reference-only verification dispatcher on `LaboratoryLiaison` (`Research/pyramid_graph_model/mind/m2/laboratory_liaison.py`).
 
 ## definition
 

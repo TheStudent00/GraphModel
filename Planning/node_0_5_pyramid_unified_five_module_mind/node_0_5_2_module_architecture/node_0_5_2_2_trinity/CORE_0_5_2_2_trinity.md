@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [state_core](node_0_5_2_2_0_state_core/CORE_0_5_2_2_0_state_core.md) — The `State` core of the `LosslessTrinity` architecture (`Research/pyramid_graph_model/module_arch/trinity/state_core.py`).
-- [context_core](node_0_5_2_2_1_context_core/CORE_0_5_2_2_1_context_core.md) — The `Context` core of the `LosslessTrinity` architecture (`Research/pyramid_graph_model/module_arch/trinity/context_core.py`).
-- [service_core](node_0_5_2_2_2_service_core/CORE_0_5_2_2_2_service_core.md) — The `Service` core and composite `LosslessTrinity` execution wrapper (`Research/pyramid_graph_model/module_arch/trinity/service_core.py`).
+- [state_core](node_0_5_2_2_0_state_core/CORE_0_5_2_2_0_state_core.md) — The `State` core of the `LosslessTrinity` architecture (`Research/pyramid_graph_model/module_arch/trinity/state_core.py`; compat `lossless_trinity_pyramid.py`).
+- [context_core](node_0_5_2_2_1_context_core/CORE_0_5_2_2_1_context_core.md) — The `Context` core of the `LosslessTrinity` architecture (`Research/pyramid_graph_model/module_arch/trinity/context_core.py`; compat `lossless_trinity_pyramid.py`).
+- [service_core](node_0_5_2_2_2_service_core/CORE_0_5_2_2_2_service_core.md) — The `Service` core and composite `LosslessTrinity` execution wrapper (`Research/pyramid_graph_model/module_arch/trinity/service_core.py`; compat `lossless_trinity_pyramid.py`).
 
 ## definition
 

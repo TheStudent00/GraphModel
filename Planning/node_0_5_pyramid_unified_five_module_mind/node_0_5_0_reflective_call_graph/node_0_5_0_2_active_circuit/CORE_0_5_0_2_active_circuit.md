@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [ActiveRCGCircuit](node_0_5_0_2_0_ActiveRCGCircuit/CORE_0_5_0_2_0_ActiveRCGCircuit.md) — Living multi-hop `Reflective Call Graph` world-model managing `WarmHeader` nodes, `EdgeRecord`s, `received_context`, and certainty gains.
-- [project_to_active_circuit](node_0_5_0_2_1_project_to_active_circuit/CORE_0_5_0_2_1_project_to_active_circuit.md) — Bidirectional synchronization between `RCGConnectorRegistry` bindings and live `ActiveRCGCircuit` edges.
-- [build_active_rcg2_context](node_0_5_0_2_2_build_active_rcg2_context/CORE_0_5_0_2_2_build_active_rcg2_context.md) — Orchestrates `propagate_messages(rounds=2)`, `pyramid_zoom`, and 7-axis certainty `4D` KV `attention_gain_v1` mapping for `M3A`/`M3B`/`M3C`.
+- [ActiveRCGCircuit](node_0_5_0_2_0_ActiveRCGCircuit/CORE_0_5_0_2_0_ActiveRCGCircuit.md) — Living multi-hop `Reflective Call Graph` subgraph circuit managing `WarmHeader` nodes (`headers`), typed `EdgeRecord` connectors (`edges`), optional `SessionSafeNodeVault` persistence (`vault`), in-memory deep payload fallback (`_in_memory_deep`), per-node `received_context` buffers, Copy-on-Write (`CoW`) differentiation (`maybe_differentiate`), `pyramid_zoom`, `propagate_messages`, `compute_kv_attention_gains`, and `apply_maxsat_revision`.
+- [project_to_active_circuit](node_0_5_0_2_1_project_to_active_circuit/CORE_0_5_0_2_1_project_to_active_circuit.md) — Bidirectional synchronization bridge between `RCGConnectorRegistry` compact bindings (`[0_5_0_1]`) and live `ActiveRCGCircuit` edges (`project_to_active_circuit` and `import_from_active_circuit`, invoked via `TwoRCGBridge.project_connectors_to_circuit`), guaranteeing zero dropped or duplicated edges.
+- [build_active_rcg2_context](node_0_5_0_2_2_build_active_rcg2_context/CORE_0_5_0_2_2_build_active_rcg2_context.md) — Orchestrates `ActiveRCGCircuit.propagate_messages(rounds=2)` + `pyramid_zoom` + `[0_5_0_3]` 7-axis mechanical certainty `4D` `attention_gain_v1` mapping (`TwoRCGBridge.build_active_rcg2_context`), returning BOTH live 48-layer `RCG 2` KV handles/gains (`latent_ids`, `latent_gains`, `headers`, `prose_leaked: False`) AND non-empty propagated `circuit.received_context` consumed by `M3A`/`M3B`/`M3C`.
 
 ## definition
 

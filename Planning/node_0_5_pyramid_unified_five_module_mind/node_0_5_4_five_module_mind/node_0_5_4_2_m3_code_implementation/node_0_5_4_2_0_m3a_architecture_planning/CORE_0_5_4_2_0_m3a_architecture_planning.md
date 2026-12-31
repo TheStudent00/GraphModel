@@ -39,10 +39,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- [_m3a_up_instruction](node_0_5_4_2_0_0__m3a_up_instruction/CORE_0_5_4_2_0_0__m3a_up_instruction.md) — Delegates `M3A` upward `mix_batch` instructions to canonical `V6` `unified_up_instruction` (`[0_5_2_0]`) with zero forbidden wording.
-- [_m3a_down_instruction](node_0_5_4_2_0_1__m3a_down_instruction/CORE_0_5_4_2_0_1__m3a_down_instruction.md) — Delegates `M3A` downward `mix_batch` instructions to canonical `B3` `unified_down_instruction` (`[0_5_2_0]`) with `Conflict:` and `E4b` prior-notes clauses.
-- [_normalize_subnode_entries](node_0_5_4_2_0_2__normalize_subnode_entries/CORE_0_5_4_2_0_2__normalize_subnode_entries.md) — Normalizes plain-English YAML keys and legacy aliases, validates typed callable signatures, and rejects concrete placeholder leaks.
-- [M3ATwoPassOntologyPyramid](node_0_5_4_2_0_3_M3ATwoPassOntologyPyramid/CORE_0_5_4_2_0_3_M3ATwoPassOntologyPyramid.md) — Two-Pass Ontology Pyramid planner and advisory structural failure diagnoser wired into the Central Active `Reflective Call Graph` Hub.
+- [_m3a_up_instruction](node_0_5_4_2_0_0__m3a_up_instruction/CORE_0_5_4_2_0_0__m3a_up_instruction.md) — Canonical upward `mix_batch` instruction factory for `M3A` (`_m3a_up_instruction`).
+- [_m3a_down_instruction](node_0_5_4_2_0_1__m3a_down_instruction/CORE_0_5_4_2_0_1__m3a_down_instruction.md) — Canonical downward `mix_batch` instruction factory for `M3A` (`_m3a_down_instruction`).
+- [_normalize_subnode_entries](node_0_5_4_2_0_2__normalize_subnode_entries/CORE_0_5_4_2_0_2__normalize_subnode_entries.md) — Plain-English and legacy YAML normalization, callable-signature validation, and placeholder-leak gate for `M3A` planned component entries (`_normalize_subnode_entries`).
+- [M3ATwoPassOntologyPyramid](node_0_5_4_2_0_3_M3ATwoPassOntologyPyramid/CORE_0_5_4_2_0_3_M3ATwoPassOntologyPyramid.md) — Primary `M3A` Two-Pass Ontology Pyramid orchestrator class (`M3ATwoPassOntologyPyramid`) replacing blind external DFS decomposition with continuous 48-layer KV Latent-ese planning and advisory structural failure diagnosis.
 
 ## definition
 

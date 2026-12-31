@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [PlanPlanNodeSpec](node_0_5_0_0_0_PlanPlanNodeSpec/CORE_0_5_0_0_0_PlanPlanNodeSpec.md) — Model-agnostic 19-field `PlanPlan` node dataclass persisted in `RCG 1` and projected to `RCG 2`, enforcing `has_core=True` under the Phase B ban.
-- [TwoRCGBridge](node_0_5_0_0_1_TwoRCGBridge/CORE_0_5_0_0_1_TwoRCGBridge.md) — Central `RCG 1 <-> RCG 2` bridge, `O(1)` reference dereferencer, `<1 ms` front-door context scanner, verbatim artifact registry, and `MindsEye` telemetry writer.
-- [_strip_prior_notes_header](node_0_5_0_0_2__strip_prior_notes_header/CORE_0_5_0_0_2__strip_prior_notes_header.md) — Deterministic idempotency helper stripping existing `--- PRIOR NOTES & DEFINITIONS ---` / `Prior Notes & Definitions:` blocks before regex scanning.
+- [PlanPlanNodeSpec](node_0_5_0_0_0_PlanPlanNodeSpec/CORE_0_5_0_0_0_PlanPlanNodeSpec.md) — Model-agnostic `@dataclass` representing a single `PlanPlan` node record persisted in `RCG 1` and translated into `RCG 2`.
+- [TwoRCGBridge](node_0_5_0_0_1_TwoRCGBridge/CORE_0_5_0_0_1_TwoRCGBridge.md) — Central bridge class synchronizing permanent git-backed `RCG 1` `PlanPlan` archives and live 48-layer `RCG 2` `TwoTierLatentVault` KV graphs.
+- [_strip_prior_notes_header](node_0_5_0_0_2__strip_prior_notes_header/CORE_0_5_0_0_2__strip_prior_notes_header.md) — Deterministic idempotency helper that strips any leading or embedded `--- PRIOR NOTES & DEFINITIONS ---` or `Prior Notes & Definitions:` block from prompt text before regex glossary extraction so the front-door scanner never re-ingests its own previously prepended output.
 
 ## definition
 

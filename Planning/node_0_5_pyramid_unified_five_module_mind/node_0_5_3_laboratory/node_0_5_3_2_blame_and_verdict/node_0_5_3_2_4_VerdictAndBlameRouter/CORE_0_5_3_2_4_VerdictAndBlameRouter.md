@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [stamp_rung0_observation](node_0_5_3_2_4_0_stamp_rung0_observation/CORE_0_5_3_2_4_0_stamp_rung0_observation.md) — Stamps sacred `Rung 0` empirical observations (`DIRECT=1.00`), executes `StratifiedMaxSAT` / continuum belief revision on refutation, and writes `ProposeGlobalUpdate` artifacts before returning `@rcg/...` refs.
-- [route_implicated_subnode_blame](node_0_5_3_2_4_1_route_implicated_subnode_blame/CORE_0_5_3_2_4_1_route_implicated_subnode_blame.md) — Writes blame counterexamples, typed `blames_sub_node` / `depends_on` edges, and `CONFLICT_FLAGGED_M3B_VS_M3C` `conflicts_with` edges into `ActiveRCGCircuit`, returning strictly `@rcg/...` refs.
+- [stamp_rung0_observation](node_0_5_3_2_4_0_stamp_rung0_observation/CORE_0_5_3_2_4_0_stamp_rung0_observation.md) — Zero-LLM method on `VerdictAndBlameRouter` (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) that commits verified empirical `(input -> output / exception)` observation nodes (`@rcg/lab/observation/<node_id>/r<round_idx>`) into `TwoRCGBridge` (`[0_5_0_0]`) and `ActiveRCGCircuit` (`[0_5_0_2]`) at sacred `Rung 0` (`DIRECT=1.00`, strictly isolated from advisory `M3A` diagnoses at `DIRECT=0.30`).
+- [route_implicated_subnode_blame](node_0_5_3_2_4_1_route_implicated_subnode_blame/CORE_0_5_3_2_4_1_route_implicated_subnode_blame.md) — Zero-LLM method on `VerdictAndBlameRouter` (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) that attributes a failing `super_node` execution trace, Repair Report diagnosis, or `localize_failing_symbols` (`[0_5_3_2_3]`) output to culprit invoked `sub_node` helpers while excluding exception classes (`[0_5_3_2_1]`) and honoring verified-node shields.
 
 ## definition
 

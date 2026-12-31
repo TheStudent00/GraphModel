@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [FiveModulePyramidMind](node_0_5_4_5_0_FiveModulePyramidMind/CORE_0_5_4_5_0_FiveModulePyramidMind.md) — Star/hub cognitive orchestrator binding `M1`..`M5` around `[0_5_0]` with stage checkpointing, resumption, and raw intermediate artifact auditing.
-- [grade_post_hoc_held_out](node_0_5_4_5_1_grade_post_hoc_held_out/CORE_0_5_4_5_1_grade_post_hoc_held_out.md) — Strictly post-hoc Cloud Tower (`tower-submit`) held-out grading bridge invoked only after `M5` exit-door delivery, emitting the locked 6-column Markdown scoreboard.
+- [FiveModulePyramidMind](node_0_5_4_5_0_FiveModulePyramidMind/CORE_0_5_4_5_0_FiveModulePyramidMind.md) — Unified 5-Module Cognitive Architecture class (`M1`..`M5`) wiring `TwoRCGBridge` (`[0_5_0_0]`), `M1InputAnalysisModule` (`[0_5_4_0]`), `M2OperationsCoordinatingModule` (`[0_5_4_1]`), `M3ATwoPassOntologyPyramid` (`[0_5_4_2_0]`), `M3BTodoDepthPyramid` (`[0_5_4_2_1]`), `M3CTestAuthorPyramid` (`[0_5_4_2_2]`), `M4LaboratoryVerificationModule` (`[0_5_4_3_0]`), and `M5FinalDeliveryModule` (`[0_5_4_4_0]`) into a checkpointed, reference-only star/hub loop.
+- [grade_post_hoc_held_out](node_0_5_4_5_1_grade_post_hoc_held_out/CORE_0_5_4_5_1_grade_post_hoc_held_out.md) — Strictly post-hoc Cloud Tower (`tower-submit`) held-out grading bridge invoked ONLY after `M5` exit-door delivery finishes, grading delivered code against held-out benchmarks with zero task leakage into the mind and formatting the locked 6-column Markdown scoreboard (`Run | N | Pass % | Full | Part | Zero`) alongside exact GPU hardware and quantization precision metadata.
 
 ## definition
 

@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [LeafWitness](node_0_5_3_1_0_LeafWitness/CORE_0_5_3_1_0_LeafWitness.md) — Canonical deterministic `(input -> expected / observed / exception)` witness dataclass with sentinel encoding, strict float-tolerant equality, and typed JSON round-trip helpers.
-- [BranchHoleSpec](node_0_5_3_1_1_BranchHoleSpec/CORE_0_5_3_1_1_BranchHoleSpec.md) — Typed mechanical synthesis hole contract binding target signature, seed witnesses, abundant verification pool, predicates, partial terms, and `@rcg/...` context.
-- [MechanicalLeafSolveResult](node_0_5_3_1_2_MechanicalLeafSolveResult/CORE_0_5_3_1_2_MechanicalLeafSolveResult.md) — Complete zero-LLM synthesis provenance, clean lowered Python output, CEGIS round telemetry, and 7-axis certainty record.
-- [extract_worked_examples_for_board](node_0_5_3_1_3_extract_worked_examples_for_board/CORE_0_5_3_1_3_extract_worked_examples_for_board.md) — Deterministic AST-safe extractor gathering worked `(inputs -> expected / expected_exc)` examples from `M3C` `IO_CASES`, `M1` data nodes, and `WITNESS_TABLE_JSON:` reports under the `>= 2` dispatch gate.
-- [MechanicalSolverBoard](node_0_5_3_1_4_MechanicalSolverBoard/CORE_0_5_3_1_4_MechanicalSolverBoard.md) — Zero-LLM deterministic synthesis and witness-emission coordinator wrapping `AutoDataSynthesizer`, `SharedSolverBoard`, and `CyclicCoordinator` over `EUSolver`, `SyPet`, `Hoogle+`, and `Mechanical Frame Solver`.
+- [LeafWitness](node_0_5_3_1_0_LeafWitness/CORE_0_5_3_1_0_LeafWitness.md) — Canonical deterministic `(input -> expected / observed / exception)` witness dataclass (`@dataclass`) with `__RCG_RAISE__:` sentinel encoding, strict float-tolerant equality, and lossless typed JSON round-trip conversion helpers.
+- [BranchHoleSpec](node_0_5_3_1_1_BranchHoleSpec/CORE_0_5_3_1_1_BranchHoleSpec.md) — Typed synthesis hole contract (`@dataclass`) specifying the target callable signature, seed and abundant `LeafWitness` pools, preamble namespace, exported board predicates/partial terms, extra constants, and `@rcg/...` neighborhood context.
+- [MechanicalLeafSolveResult](node_0_5_3_1_2_MechanicalLeafSolveResult/CORE_0_5_3_1_2_MechanicalLeafSolveResult.md) — Complete zero-LLM synthesis provenance, clean lowered Python output, CEGIS round telemetry, and 7-axis certainty record (`@dataclass`) returned by `MechanicalSolverBoard.dispatch_shared_solver_board`.
+- [extract_worked_examples_for_board](node_0_5_3_1_3_extract_worked_examples_for_board/CORE_0_5_3_1_3_extract_worked_examples_for_board.md) — Deterministic AST-safe extractor gathering worked `(inputs -> expected / expected_exc)` examples from `M3C` `IO_CASES`, `M1` `@rcg/input_analysis/data/*` nodes, and `WITNESS_TABLE_JSON:` reports under the `>= 2` dispatch gate.
+- [MechanicalSolverBoard](node_0_5_3_1_4_MechanicalSolverBoard/CORE_0_5_3_1_4_MechanicalSolverBoard.md) — Zero-LLM deterministic synthesis and witness-emission coordinator (`m4_llm_calls == 0`, `m3_calls == 0`) wrapping `AutoDataSynthesizer`, `SharedSolverBoard`, and `CyclicCoordinator` over `EUSolver`, `SyPet`, `Hoogle+`, and `Mechanical Frame Solver` with both in-process and Cloud Tower (`tower-submit`) execution support.
 
 ## definition
 

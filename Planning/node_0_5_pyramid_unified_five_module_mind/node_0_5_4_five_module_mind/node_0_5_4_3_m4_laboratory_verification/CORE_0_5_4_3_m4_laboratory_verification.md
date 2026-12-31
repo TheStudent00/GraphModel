@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M4LaboratoryVerificationModule](node_0_5_4_3_0_M4LaboratoryVerificationModule/CORE_0_5_4_3_0_M4LaboratoryVerificationModule.md) — Zero-LLM `M4` verification coordinator binding `RCGReferenceEnvelope` dereferencing to `[0_5_3]` laboratory runners, mechanical solvers, belief revision, and blame routing.
+- [M4LaboratoryVerificationModule](node_0_5_4_3_0_M4LaboratoryVerificationModule/CORE_0_5_4_3_0_M4LaboratoryVerificationModule.md) — Zero-LLM `M4` Laboratory verification module wrapping `[0_5_3_0]` (`code_runner`), `[0_5_3_1]` (`mechanical_solvers`), `[0_5_3_2]` (`blame_and_verdict`), and `[0_5_0_4]` (`belief_revision`).
 
 ## definition
 

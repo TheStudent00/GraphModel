@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [author_node_io_cases](node_0_5_4_2_2_0_0_author_node_io_cases/CORE_0_5_4_2_2_0_0_author_node_io_cases.md) — Dereferences `implementation_liaison` envelopes, queries `ActiveRCGCircuit` directly, authors behavioral `IO_CASES`, writes `IO_CASES` and `CONFLICT_FLAGGED_M3B_VS_M3C` nodes/edges to `[0_5_0]`, and returns an `RCGReferenceEnvelope`.
-- [build_scoped_spec_pyramid](node_0_5_4_2_2_0_1_build_scoped_spec_pyramid/CORE_0_5_4_2_2_0_1_build_scoped_spec_pyramid.md) — Resolves node-scoped specification handles, `M1` apex, `1`-hop `co-node` connectors, and isolated `M1` data nodes, running multi-section `UP -> DOWN` folding only for multi-section targets.
+- [author_node_io_cases](node_0_5_4_2_2_0_0_author_node_io_cases/CORE_0_5_4_2_2_0_0_author_node_io_cases.md) — Dereferences an inbound `implementation_liaison` `RCGReferenceEnvelope`, queries `ActiveRCGCircuit` directly (zero raw-dict bypass) for specification rules, `co-node` interface connectors, `M1` `@rcg/input_analysis/data/*` artifacts, and propagated `circuit.received_context`, authors executable behavioral `IO_CASES` for top-level entrypoints and behavioral helper `sub_node`s (excluding pure exception classes), commits authored suites and explicit `CONFLICT_FLAGGED_M3B_VS_M3C` conflict nodes plus `m3b_vs_m3c_conflict` connectors to `[0_5_0]`, and returns strictly `@rcg/...` references via `RCGReferenceEnvelope`.
+- [build_scoped_spec_pyramid](node_0_5_4_2_2_0_1_build_scoped_spec_pyramid/CORE_0_5_4_2_2_0_1_build_scoped_spec_pyramid.md) — Scopes single-node test authoring strictly to the target node's own logical specification handle(s), the global `M1` apex handle, `1`-hop `co-node` interface connectors, and matching isolated `M1` verbatim data nodes (`@rcg/input_analysis/data/*`), reserving multi-section `UP -> DOWN` canonical `V6`/`B3`/`E4b` pyramids strictly for genuine multi-section targets so single-section nodes never trigger redundant fan-out.
 
 ## definition
 

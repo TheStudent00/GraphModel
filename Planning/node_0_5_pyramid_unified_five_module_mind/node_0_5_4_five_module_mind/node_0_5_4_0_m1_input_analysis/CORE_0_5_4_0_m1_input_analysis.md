@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M1InputAnalysisModule](node_0_5_4_0_0_M1InputAnalysisModule/CORE_0_5_4_0_0_M1InputAnalysisModule.md) — Entry outer-door class orchestrating verbatim data isolation, concept/glossary extraction, `LosslessTrinity` digestion, and reference-only `M2` handoff.
-- [normalize_example_cases](node_0_5_4_0_1_normalize_example_cases/CORE_0_5_4_0_1_normalize_example_cases.md) — Deterministic parser/normalizer (`_normalize_example_cases` + `_parse_structured_text_cases`) converting JSON/JSONL/CSV/markdown-table worked examples into typed per-symbol records.
+- [M1InputAnalysisModule](node_0_5_4_0_0_M1InputAnalysisModule/CORE_0_5_4_0_0_M1InputAnalysisModule.md) — Stateful `M1` input-ingestion class (`Research/pyramid_graph_model/lossless_trinity_pyramid.py:1137`) owning a dedicated `LosslessTrinity("input_analysis", section_size=480, local_depth=1, pyramid_basis="2d", recurrent_steps=4)` instance and a deterministic `(model_id, session_epoch, spec_sha, cfg_sha)` replay cache (`_replay_cache`).
+- [normalize_example_cases](node_0_5_4_0_1_normalize_example_cases/CORE_0_5_4_0_1_normalize_example_cases.md) — Deterministic zero-LLM parser and normalizer (`_normalize_example_cases` + `_parse_structured_text_cases` in `lossless_trinity_pyramid.py:946-1134`) converting heterogeneous worked-example inputs (JSON objects/arrays, JSONL streams, CSV tables, Python literal expressions, markdown call lines `fn(args) -> expected`, and pipe-delimited markdown tables) into canonical typed per-symbol records `{input_args, input_kwargs, expected, raises_type}` stored under `@rcg/input_analysis/data/<name>`.
 
 ## definition
 

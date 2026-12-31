@@ -47,14 +47,14 @@ sub_nodes:
 
 ## sub_nodes
 
-- [TestCaseFailure](node_0_5_3_0_0_TestCaseFailure/CORE_0_5_3_0_0_TestCaseFailure.md) — Structured failing case dataclass carrying typed I/O values, exceptions, and traceback slices.
-- [BehavioralVerificationResult](node_0_5_3_0_1_BehavioralVerificationResult/CORE_0_5_3_0_1_BehavioralVerificationResult.md) — Complete deterministic verification outcome dataclass with anti-rubber-stamp `structural_only` tracking.
-- [run_structural_gates](node_0_5_3_0_2_run_structural_gates/CORE_0_5_3_0_2_run_structural_gates.md) — Deterministic AST parse, unbound-name, OOP safety, structural contract, and composer delegation orchestrator.
-- [run_oop_safety_gate](node_0_5_3_0_3_run_oop_safety_gate/CORE_0_5_3_0_3_run_oop_safety_gate.md) — AST class lineage, duplicate symbol, `self.<method>` resolution, and circular `forbidden_super_nodes` check.
-- [check_composer_ast_delegation](node_0_5_3_0_4_check_composer_ast_delegation/CORE_0_5_3_0_4_check_composer_ast_delegation.md) — AST check ensuring non-leaf composer `super_node`s invoke verified `sub_node` callables rather than inlining them.
-- [build_isolated_runner_script](node_0_5_3_0_5_build_isolated_runner_script/CORE_0_5_3_0_5_build_isolated_runner_script.md) — Deterministic subprocess script builder emitting single-line `GENERAL_LAB_JSON:` and `WITNESS_TABLE_JSON:` markers.
-- [capture_execution_traceback](node_0_5_3_0_6_capture_execution_traceback/CORE_0_5_3_0_6_capture_execution_traceback.md) — Subprocess output and Python stack-frame parser extracting ordered offending non-test symbols and bounded traces.
-- [IsolatedCodeRunner](node_0_5_3_0_7_IsolatedCodeRunner/CORE_0_5_3_0_7_IsolatedCodeRunner.md) — Zero-LLM isolated execution engine dereferencing `@rcg/...` inputs via `TwoRCGBridge` and running behavioral or fast structural verification.
+- [TestCaseFailure](node_0_5_3_0_0_TestCaseFailure/CORE_0_5_3_0_0_TestCaseFailure.md) — Dataclass (`@dataclass`) representing a single structured failing test case (`IO_CASES[i]:<symbol>`, `test_*` function, `unittest.TestCase` method, `suite_timeout`, or `runner_crash`) captured by `code_runner` (`[0_5_3_0]`) with zero LLM calls (`m4_llm_calls == 0`).
+- [BehavioralVerificationResult](node_0_5_3_0_1_BehavioralVerificationResult/CORE_0_5_3_0_1_BehavioralVerificationResult.md) — Dataclass (`@dataclass`) capturing the complete zero-LLM isolated execution and structural verification outcome produced by `IsolatedCodeRunner` (`[0_5_3_0_7]`).
+- [run_structural_gates](node_0_5_3_0_2_run_structural_gates/CORE_0_5_3_0_2_run_structural_gates.md) — Zero-LLM deterministic Stage 1 gate orchestrator (`m4_llm_calls == 0`) that validates candidate Python code before any subprocess execution.
+- [run_oop_safety_gate](node_0_5_3_0_3_run_oop_safety_gate/CORE_0_5_3_0_3_run_oop_safety_gate.md) — Zero-LLM AST safety gate (`m4_llm_calls == 0`) inspecting class definitions, method scopes, and top-level definitions in `candidate_code`.
+- [check_composer_ast_delegation](node_0_5_3_0_4_check_composer_ast_delegation/CORE_0_5_3_0_4_check_composer_ast_delegation.md) — Zero-LLM AST delegation verifier (`m4_llm_calls == 0`) ensuring non-leaf composer `super_node`s genuinely invoke their verified direct `sub_node` callables rather than re-implementing or shadowing them inline or returning bare constants.
+- [build_isolated_runner_script](node_0_5_3_0_5_build_isolated_runner_script/CORE_0_5_3_0_5_build_isolated_runner_script.md) — Zero-LLM deterministic Python subprocess script generator (`m4_llm_calls == 0`).
+- [capture_execution_traceback](node_0_5_3_0_6_capture_execution_traceback/CORE_0_5_3_0_6_capture_execution_traceback.md) — Zero-LLM deterministic parser (`m4_llm_calls == 0`) that inspects subprocess exit code `rc`, `raw_stdout`, `raw_stderr`, `GENERAL_LAB_JSON:` payloads, and Python traceback frames (`File "...", line N, in <fn>` and `-> in <fn> line N`).
+- [IsolatedCodeRunner](node_0_5_3_0_7_IsolatedCodeRunner/CORE_0_5_3_0_7_IsolatedCodeRunner.md) — Zero-LLM isolated execution engine (`timeout_s: float = 15.0`, `llm_calls: int = 0`) implementing `GeneralLabVerifier` semantics inside `code_runner` (`[0_5_3_0]`).
 
 ## definition
 

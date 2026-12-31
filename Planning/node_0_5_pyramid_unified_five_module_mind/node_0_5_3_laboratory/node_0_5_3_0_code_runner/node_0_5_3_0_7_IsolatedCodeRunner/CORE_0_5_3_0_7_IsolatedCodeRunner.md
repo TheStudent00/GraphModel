@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [build_worked_example_tests](node_0_5_3_0_7_0_build_worked_example_tests/CORE_0_5_3_0_7_0_build_worked_example_tests.md) — Deterministically lowers `@rcg/input_analysis/data/*` worked examples into `IO_CASES` test source.
-- [execute_behavioral_cases](node_0_5_3_0_7_1_execute_behavioral_cases/CORE_0_5_3_0_7_1_execute_behavioral_cases.md) — Runs `build_isolated_runner_script` in `python -I -B` or `run_probe_fn`, returning `BehavioralVerificationResult`.
-- [verify_exception_and_component_fast](node_0_5_3_0_7_2_verify_exception_and_component_fast/CORE_0_5_3_0_7_2_verify_exception_and_component_fast.md) — Zero-LLM fast structural verification for exception and `component_class` nodes (`structural_only=True`).
+- [build_worked_example_tests](node_0_5_3_0_7_0_build_worked_example_tests/CORE_0_5_3_0_7_0_build_worked_example_tests.md) — Deterministic zero-LLM method on `IsolatedCodeRunner` (`m4_llm_calls == 0`) that lowers `M1` `@rcg/input_analysis/data/*` worked-example records into valid Python `IO_CASES = [...]` test source for `build_isolated_runner_script` (`[0_5_3_0_5]`).
+- [execute_behavioral_cases](node_0_5_3_0_7_1_execute_behavioral_cases/CORE_0_5_3_0_7_1_execute_behavioral_cases.md) — Zero-LLM isolated execution method on `IsolatedCodeRunner` (`m4_llm_calls == 0`).
+- [verify_exception_and_component_fast](node_0_5_3_0_7_2_verify_exception_and_component_fast/CORE_0_5_3_0_7_2_verify_exception_and_component_fast.md) — Deterministic zero-LLM fast structural verification method on `IsolatedCodeRunner` (`m4_llm_calls == 0`) handling two non-behavioral node classes: (1) custom exception declarations (AST parse, isolated compile/exec, `issubclass(..., BaseException)` check, and `obj("probe")` instantiation check) and (2) `oop_role == "component_class"` data/container classes (`ast.ClassDef` presence check, stub-container merging against `deps_code`, and `run_oop_safety_gate`).
 
 ## definition
 

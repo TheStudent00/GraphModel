@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [verify_node_bottom_up](node_0_5_4_3_0_0_verify_node_bottom_up/CORE_0_5_4_3_0_0_verify_node_bottom_up.md) — Strictly zero-LLM (`m4_llm_calls == 0`) bottom-up per-node verification driver running `code_runner`, `mechanical_solvers`, `blame_and_verdict`, and `belief_revision`, returning verdict/blame `@rcg/...` refs via `RCGReferenceEnvelope`.
-- [verify_assembled_module](node_0_5_4_3_0_1_verify_assembled_module/CORE_0_5_4_3_0_1_verify_assembled_module.md) — Strictly zero-LLM cross-node integration check validating assembled delegation contracts, recording module-level `Rung 0`/blame `@rcg/...` nodes, and returning an `RCGReferenceEnvelope` to `M2`.
+- [verify_node_bottom_up](node_0_5_4_3_0_0_verify_node_bottom_up/CORE_0_5_4_3_0_0_verify_node_bottom_up.md) — Strictly zero-LLM (`m4_llm_calls == 0`) bottom-up per-node verification driver: dereferences an incoming `laboratory_liaison` `RCGReferenceEnvelope`, executes `code_runner` (`[0_5_3_0]`), probes `mechanical_solvers` (`[0_5_3_1]`), applies `blame_and_verdict` (`[0_5_3_2]`: sacred `Rung 0` stamping, `structural-only` `<0.70` certainty cap for untested helpers, `blames_sub_node` edges), invokes `belief_revision` (`[0_5_0_4]`: `StratifiedMaxSAT` plus falsification archiving and honest `CONFLICT_FLAGGED_M3B_VS_M3C` preservation), and returns strictly verdict/blame `@rcg/...` references via `RCGReferenceEnvelope`.
+- [verify_assembled_module](node_0_5_4_3_0_1_verify_assembled_module/CORE_0_5_4_3_0_1_verify_assembled_module.md) — Strictly zero-LLM (`m4_llm_calls == 0`) integration verification across assembled bottom-up verified nodes: validates cross-node delegation contracts and required entrypoint symbols, records module-level `Rung 0` observations, blame edges, and `CONFLICT_FLAGGED_M3B_VS_M3C` artifacts in `[0_5_0]`, and returns a validated `RCGReferenceEnvelope` to `M2` (`operations_coordinating`).
 
 ## definition
 

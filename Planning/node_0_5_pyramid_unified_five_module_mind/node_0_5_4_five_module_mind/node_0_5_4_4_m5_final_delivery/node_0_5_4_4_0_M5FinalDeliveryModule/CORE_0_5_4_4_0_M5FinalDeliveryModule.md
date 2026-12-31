@@ -35,8 +35,8 @@ sub_nodes:
 
 ## sub_nodes
 
-- [assemble_delivery_report](node_0_5_4_4_0_0_assemble_delivery_report/CORE_0_5_4_4_0_0_assemble_delivery_report.md) — Zero-LLM (`m5_llm_calls == 0`) compiler dereferencing settled `delivery_liaison` `@rcg/...` envelopes and emitting `M5DeliveryReport` + verified module artifacts at the exit outer door.
-- [record_mindseye_telemetry](node_0_5_4_4_0_1_record_mindseye_telemetry/CORE_0_5_4_4_0_1_record_mindseye_telemetry.md) — Zero-LLM telemetry writer recording `RCGGitTimeAxis` stage commits, SHA-256 organ/variant hashes, and `MindsEyeMetaLedger` attribution into `@rcg/self/mind/*`.
+- [assemble_delivery_report](node_0_5_4_4_0_0_assemble_delivery_report/CORE_0_5_4_4_0_0_assemble_delivery_report.md) — Strictly zero-LLM (`m5_llm_calls == 0`) exit outer-door compiler: dereferences a settled `delivery_liaison` `RCGReferenceEnvelope` in `O(1)` via `TwoRCGBridge.dereference_rcg_refs`, compiles settled verified code plus `M5DeliveryReport` (honestly surfacing verified symbols, `structural-only` caveats, open failures, and unresolved `CONFLICT_FLAGGED_M3B_VS_M3C` nodes), and atomically writes `stage_05_m5_report.json` and `stage_05_m5_report.md` to disk as the sole exit outer-door exception.
+- [record_mindseye_telemetry](node_0_5_4_4_0_1_record_mindseye_telemetry/CORE_0_5_4_4_0_1_record_mindseye_telemetry.md) — Deterministically records `RCGGitTimeAxis` stage commits, SHA-256 component and clone/variant identities, and `MindsEyeMetaLedger` attribution (`ON_TARGET`, `ETA_MISCALIBRATION`, `EXECUTION_INEFFICIENCY`, or `MIXED_DRIFT`) plus multi-commit upgrade verdicts (`BASELINE_ESTABLISHED`, `IMPROVED`, `NON_REGRESSING`, `REGRESSED`) into `@rcg/self/mind/*` nodes in `[0_5_0]` with zero LLM calls.
 
 ## definition
 

@@ -38,7 +38,7 @@ sub_nodes:
 ## sub_nodes
 
 - [pyramid](node_0_5_2_0_pyramid/CORE_0_5_2_0_pyramid.md) — Core multi-basis 48-layer lossless KV Pyramid engine and canonical prompt-template source of truth (`Research/pyramid_graph_model/module_arch/pyramid.py`; compat `lossless_trinity_pyramid.py`).
-- [core](node_0_5_2_1_core/CORE_0_5_2_1_core.md) — Shared `LosslessCore` module-interface base (`Research/pyramid_graph_model/module_arch/core.py`; compat `lossless_trinity_pyramid.py`).
+- [core](node_0_5_2_1_core/CORE_0_5_2_1_core.md) — Shared `LosslessCore` module-interface base and `CoreFrontDoorBundle` container (`Research/pyramid_graph_model/module_arch/core.py`; compat `lossless_trinity_pyramid.py`).
 - [trinity](node_0_5_2_2_trinity/CORE_0_5_2_2_trinity.md) — The three-part `LosslessTrinity` (`StateCore` / `ContextCore` / `ServiceCore`) execution pattern shared by modules in `FiveModulePyramidMind` to separate mutable working state, dormant RCG context, and multi-basis Pyramid service steps.
 
 ## definition

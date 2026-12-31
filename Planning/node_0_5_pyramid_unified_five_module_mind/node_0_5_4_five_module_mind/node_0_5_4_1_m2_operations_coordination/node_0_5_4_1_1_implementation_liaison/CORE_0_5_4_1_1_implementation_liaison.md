@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [ImplementationLiaison](node_0_5_4_1_1_0_ImplementationLiaison/CORE_0_5_4_1_1_0_ImplementationLiaison.md) — Dedicated `local_depth=0` `code_implementation_liaison` performing selective `Global-Up`/`Global-Down` handoffs between `M2` and `M3A`/`M3B`/`M3C`.
+- [ImplementationLiaison](node_0_5_4_1_1_0_ImplementationLiaison/CORE_0_5_4_1_1_0_ImplementationLiaison.md) — Dedicated `local_depth=0` `code_implementation_liaison` class (`Research/pyramid_graph_model/mind/m2/implementation_liaison.py`) wrapping a single `LosslessMultiBasisPyramid(section_size=480, local_depth=0, pyramid_basis="2d", module_identity="operations_coordinating.coder_liaison", recurrent_steps=2)` instance.
 
 ## definition
 

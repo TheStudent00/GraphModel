@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [schedule_bottom_up_waves](node_0_5_4_1_0_0_0_schedule_bottom_up_waves/CORE_0_5_4_1_0_0_0_schedule_bottom_up_waves.md) — Topological bottom-up wave planner along `depends_on` connectors prioritizing `blames_sub_node` culprits while honoring verified shields.
-- [update_ops_rcg_state](node_0_5_4_1_0_0_1_update_ops_rcg_state/CORE_0_5_4_1_0_0_1_update_ops_rcg_state.md) — Commits `ChronologyInertGate` ($g=0.0$, `min_chronology_runs=8`), hidden `ETA` budget snapshots, wave queues, and open conflict pointers into `@rcg/ops/*` nodes.
-- [check_and_escalate_if_overrun](node_0_5_4_1_0_0_2_check_and_escalate_if_overrun/CORE_0_5_4_1_0_0_2_check_and_escalate_if_overrun.md) — Checks `@rcg/ops/budget` counters against turns elapsed, partitions solved vs. open `@rcg/...` refs, and escalates through `delivery_liaison`.
+- [schedule_bottom_up_waves](node_0_5_4_1_0_0_0_schedule_bottom_up_waves/CORE_0_5_4_1_0_0_0_schedule_bottom_up_waves.md) — Topological bottom-up wave scheduler on `M2OperationsCoordinatingModule` (`Research/pyramid_graph_model/mind/m2/coordinator.py`; grounded in `compute_bottom_up_waves` at `m3a_two_pass_ontology_pyramid.py:1331` and `select_repair_target_respecting_shield` at `per_node_lab_verifier.py`).
+- [update_ops_rcg_state](node_0_5_4_1_0_0_1_update_ops_rcg_state/CORE_0_5_4_1_0_0_1_update_ops_rcg_state.md) — Write-Before-Send operational-state committer (`update_hidden_eta` + `record_cycle_telemetry` in `lossless_trinity_pyramid.py:1768-1811` + Phase B `update_ops_rcg_state`).
+- [check_and_escalate_if_overrun](node_0_5_4_1_0_0_2_check_and_escalate_if_overrun/CORE_0_5_4_1_0_0_2_check_and_escalate_if_overrun.md) — Budget-overrun detector and solved-vs-open escalation dispatcher (`check_and_escalate_if_overrun` in `lossless_trinity_pyramid.py:1979-2018` upgraded to Phase B reference-only messaging).
 
 ## definition
 

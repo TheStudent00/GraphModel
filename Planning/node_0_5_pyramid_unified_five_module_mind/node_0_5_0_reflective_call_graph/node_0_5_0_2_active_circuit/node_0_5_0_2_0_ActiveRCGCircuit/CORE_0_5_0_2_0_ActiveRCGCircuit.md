@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [register_node_and_edge](node_0_5_0_2_0_0_register_node_and_edge/CORE_0_5_0_2_0_0_register_node_and_edge.md) — Covers `register_node`, `attach_deep_payload`, `_load_deep_for_node`, and `add_edge`.
-- [pyramid_zoom](node_0_5_0_2_0_1_pyramid_zoom/CORE_0_5_0_2_0_1_pyramid_zoom.md) — Coarse-to-fine beam search over `WarmHeader.key_sig64`, `mismatch_tension`, and `_hop_distances`.
-- [propagate_messages](node_0_5_0_2_0_2_propagate_messages/CORE_0_5_0_2_0_2_propagate_messages.md) — Multi-round (`rounds=2`) certainty-modulated directional & relational message passing into `received_context`.
-- [compute_kv_attention_gains](node_0_5_0_2_0_3_compute_kv_attention_gains/CORE_0_5_0_2_0_3_compute_kv_attention_gains.md) — Projects tri-coupled certainty into `4D` KV `attention_gain_v1` multipliers and triggers `maybe_differentiate`.
-- [apply_maxsat_revision](node_0_5_0_2_0_4_apply_maxsat_revision/CORE_0_5_0_2_0_4_apply_maxsat_revision.md) — Applies `MaxSATRevisionResult` retractions/survivals onto `WarmHeader` certainty, falsification flags, and tension.
+- [register_node_and_edge](node_0_5_0_2_0_0_register_node_and_edge/CORE_0_5_0_2_0_0_register_node_and_edge.md) — Registers `WarmHeader` nodes, persists or buffers heavy deep payloads (`register_node`, `attach_deep_payload`, `_load_deep_for_node`), and adds deduplicated typed `EdgeRecord` connectors (`add_edge`) with 64-dim L2-normalized signature computation (`compute_key_sig64`, `_l2_normalize`).
+- [pyramid_zoom](node_0_5_0_2_0_1_pyramid_zoom/CORE_0_5_0_2_0_1_pyramid_zoom.md) — Coarse-to-fine beam search over lightweight `WarmHeader`s (`key_sig64`, `mismatch_tension`, `certainty`, and BFS `_hop_distances(seed_node_ids, max_hops)`), loading heavy deep payloads strictly for top-`beam_k` survivors plus sacred `Rung 0` exact-detail bypass nodes.
+- [propagate_messages](node_0_5_0_2_0_2_propagate_messages/CORE_0_5_0_2_0_2_propagate_messages.md) — Executes multi-round (`rounds=2`) certainty-modulated directional and relational message passing from `active_seed_ids` (within `max_hops=2`) into neighbor `circuit.received_context` buffers (`_ensure_ctx`, `_append_unique`), while strictly blocking falsified nodes from propagating positive beliefs.
+- [compute_kv_attention_gains](node_0_5_0_2_0_3_compute_kv_attention_gains/CORE_0_5_0_2_0_3_compute_kv_attention_gains.md) — Projects continuous `WarmHeader.certainty` through the smooth tri-coupled stepping-sine continuum (`stepping_certainty_continuum`, `continuum_derivative`, `compute_rung_and_inertia`) into `4D` KV `attention_gain_v1` multipliers (`gain = 0.25 + 1.75 * f(u)`, `log_gain = log(gain)`), strictly zeroing/damping falsified nodes (`status == 'falsified'`) and triggering `maybe_differentiate` on hot mismatch frontiers.
+- [apply_maxsat_revision](node_0_5_0_2_0_4_apply_maxsat_revision/CORE_0_5_0_2_0_4_apply_maxsat_revision.md) — Applies `MaxSATRevisionResult` retractions and survivals from `[0_5_0_4]` directly onto `ActiveRCGCircuit` `WarmHeader`s—marking retracted non-sacred nodes as `status = 'falsified'`, boosting `mismatch_tension` by `+0.50` (clamped at `1.0`), triggering CoW `maybe_differentiate`, and stabilizing surviving beliefs.
 
 ## definition
 

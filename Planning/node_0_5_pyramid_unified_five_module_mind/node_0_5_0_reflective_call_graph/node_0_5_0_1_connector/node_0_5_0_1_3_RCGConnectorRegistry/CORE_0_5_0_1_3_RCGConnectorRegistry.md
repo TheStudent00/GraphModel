@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [register_connector](node_0_5_0_1_3_0_register_connector/CORE_0_5_0_1_3_0_register_connector.md) — Covers `with_default_archetypes`, `register_connector`, `resolve_connector_id`, and `get_connector`.
-- [bind](node_0_5_0_1_3_1_bind/CORE_0_5_0_1_3_1_bind.md) — Upserts deduplicated `ConnectorBinding` rows with `O(1)` `outgoing`/`incoming` adjacency indices and `ingest_line_relational_graph`.
-- [establish_connectors_from_pyramid](node_0_5_0_1_3_2_establish_connectors_from_pyramid/CORE_0_5_0_1_3_2_establish_connectors_from_pyramid.md) — Extracts weighted pairwise connector bindings from `2D`/`3D` pyramid scores or handles above `min_weight=0.05`.
-- [evaluate_binding_7axis_certainty](node_0_5_0_1_3_3_evaluate_binding_7axis_certainty/CORE_0_5_0_1_3_3_evaluate_binding_7axis_certainty.md) — Evaluates `[0_5_0_3]` 7-axis certainty on a binding using `ActiveRCGCircuit` hops, commit freshness, and overrides.
-- [save_and_load_connectors](node_0_5_0_1_3_4_save_and_load_connectors/CORE_0_5_0_1_3_4_save_and_load_connectors.md) — Compact shared-wire `RCG 1` serialization (`_to_shared_wire_payload`, `measure_space_efficiency`, `save_connectors`, `load_connectors`, `to_dict`/`from_dict`).
+- [register_connector](node_0_5_0_1_3_0_register_connector/CORE_0_5_0_1_3_0_register_connector.md) — Registers, normalizes, and retrieves shared `RCGConnector` archetypes (`with_default_archetypes`, `register_connector`, `resolve_connector_id`, `get_connector`) under canonical `@rcg/connector/<slug>` keys.
+- [bind](node_0_5_0_1_3_1_bind/CORE_0_5_0_1_3_1_bind.md) — Upserts deduplicated `ConnectorBinding` rows in `RCGConnectorRegistry` with `O(1)` `outgoing()`/`incoming()` index maintenance, plus `ingest_line_relational_graph(...)` across canonical typed edges (`sub_node_of`, `co_node_of`, `specifies`, `data_for`, `depends_on`, `shared_interface`, `m3b_vs_m3c_conflict`, `blames_sub_node`, `falsified_by` alongside Line-Node relations).
+- [establish_connectors_from_pyramid](node_0_5_0_1_3_2_establish_connectors_from_pyramid/CORE_0_5_0_1_3_2_establish_connectors_from_pyramid.md) — Extracts weighted pairwise `ConnectorBinding` instances from `2D`/`3D` `LosslessPyramidResult` objects (`z0_grid_handles`, `leaf_handles`, `relevance_gains`) or explicit `(src, dst, score[, archetype])` interaction tuples, pruning weak pairs below `min_weight=0.05`.
+- [evaluate_binding_7axis_certainty](node_0_5_0_1_3_3_evaluate_binding_7axis_certainty/CORE_0_5_0_1_3_3_evaluate_binding_7axis_certainty.md) — Evaluates the `[0_5_0_3]` 7-axis mechanical certainty profile (`MultiAxisInputCertainty`) on a `ConnectorBinding` by coupling its shared `RCGConnector.base_certainty_profile` with live `ActiveRCGCircuit` hop topology, git commit freshness, local scope contract overrides, and verification check counts.
+- [save_and_load_connectors](node_0_5_0_1_3_4_save_and_load_connectors/CORE_0_5_0_1_3_4_save_and_load_connectors.md) — Compact shared-wire and `RCG 1` JSON persistence suite (`_to_shared_wire_payload`, `measure_space_efficiency`, `to_dict`, `from_dict`, `save_connectors`, `load_connectors`) guaranteeing deterministic git-friendly serialization (`schema_version='rcg_connectors_v1'`) with zero `O(|E|)` archetype duplication.
 
 ## definition
 

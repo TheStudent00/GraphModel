@@ -38,8 +38,8 @@ sub_nodes:
 ## sub_nodes
 
 - [code_runner](node_0_5_3_0_code_runner/CORE_0_5_3_0_code_runner.md) — Strictly zero-LLM deterministic code runner and structural checker (`Research/pyramid_graph_model/laboratory/code_runner.py`; compat `per_node_lab_verifier.py` + `general_lab_verifier.py`).
-- [mechanical_solvers](node_0_5_3_1_mechanical_solvers/CORE_0_5_3_1_mechanical_solvers.md) — Zero-LLM mechanical data synthesis and cyclic solver board substrate (`Research/pyramid_graph_model/laboratory/mechanical_solvers.py`).
-- [blame_and_verdict](node_0_5_3_2_blame_and_verdict/CORE_0_5_3_2_blame_and_verdict.md) — Zero-LLM empirical verdict classifier, sacred `Rung 0` stamper, and typed `RCGConnector` blame router (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`).
+- [mechanical_solvers](node_0_5_3_1_mechanical_solvers/CORE_0_5_3_1_mechanical_solvers.md) — Zero-LLM mechanical data synthesis and cyclic solver board substrate (`Research/pyramid_graph_model/laboratory/mechanical_solvers.py`; compat `leaf_solver_witness_bridge.py` + `m4_lab_toolset.py`).
+- [blame_and_verdict](node_0_5_3_2_blame_and_verdict/CORE_0_5_3_2_blame_and_verdict.md) — Zero-LLM empirical verdict classifier, sacred `Rung 0` stamper, upstream-first fault localizer, and typed `RCGConnector` blame router (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`; compat `per_node_lab_verifier.py` + `general_lab_verifier.py` + `m4_lab_toolset.py`).
 
 ## definition
 

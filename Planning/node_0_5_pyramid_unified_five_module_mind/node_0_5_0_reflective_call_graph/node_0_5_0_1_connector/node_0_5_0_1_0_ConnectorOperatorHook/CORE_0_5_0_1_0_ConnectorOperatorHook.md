@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [attach_learned_operator](node_0_5_0_1_0_0_attach_learned_operator/CORE_0_5_0_1_0_0_attach_learned_operator.md) — Attaches a runtime learned relational callable shared across all bindings of the owning archetype.
-- [detach_learned_operator](node_0_5_0_1_0_1_detach_learned_operator/CORE_0_5_0_1_0_1_detach_learned_operator.md) — Clears `_custom_fn` while preserving `rank`/`weight_ref` metadata and restoring `scalar_gain` mode.
-- [forward_latent](node_0_5_0_1_0_2_forward_latent/CORE_0_5_0_1_0_2_forward_latent.md) — Transports a source latent vector through `_custom_fn`, `residual_blend`, or `scalar_gain` fallback.
+- [attach_learned_operator](node_0_5_0_1_0_0_attach_learned_operator/CORE_0_5_0_1_0_0_attach_learned_operator.md) — Attaches a runtime learned relational operator callable (`fn`)—such as a `[0_0_0]` per-node latent translator or `[0_2_0]` sparse online plasticity matrix—onto a shared `ConnectorOperatorHook` slot with metadata (`weight_ref`, `rank`).
+- [detach_learned_operator](node_0_5_0_1_0_1_detach_learned_operator/CORE_0_5_0_1_0_1_detach_learned_operator.md) — Detaches any runtime learned callable (`_custom_fn = None`) from the shared `ConnectorOperatorHook` while preserving serializable provenance metadata (`weight_ref`, `rank`) and restoring zero-parameter `scalar_gain` transport.
+- [forward_latent](node_0_5_0_1_0_2_forward_latent/CORE_0_5_0_1_0_2_forward_latent.md) — Transports a source latent vector `src_vec` (optionally conditioned on `dst_vec`, `binding_weight`, and `attention_gain`) across a shared `RCGConnector` archetype using either an attached `_custom_fn`, `residual_blend` interpolation, or `scalar_gain` multiplication.
 
 ## definition
 

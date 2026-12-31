@@ -31,7 +31,7 @@ sub_nodes: []
 
 ## sub_nodes
 
-*(none — leaf node)*
+*(none yet)*
 
 ## definition
 

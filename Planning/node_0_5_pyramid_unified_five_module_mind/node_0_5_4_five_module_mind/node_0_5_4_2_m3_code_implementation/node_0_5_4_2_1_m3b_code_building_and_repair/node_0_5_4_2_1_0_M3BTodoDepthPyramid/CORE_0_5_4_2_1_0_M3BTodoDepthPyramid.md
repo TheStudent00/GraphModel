@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [build_way_up_context_slots](node_0_5_4_2_1_0_0_build_way_up_context_slots/CORE_0_5_4_2_1_0_0_build_way_up_context_slots.md) — Dereferences `implementation_liaison` `RCGReferenceEnvelope` and pairs `Section 0` against 7-axis certainty-weighted context slots mapped to `4D` `attention_gain_v1`.
-- [unfold_todo_depth_way_down](node_0_5_4_2_1_0_1_unfold_todo_depth_way_down/CORE_0_5_4_2_1_0_1_unfold_todo_depth_way_down.md) — Round-0 `Way DOWN` `ToDo` unfolding via isolated AST splicing with single-helper scoping, flat return fidelity, locked signatures, and zero `_step_k`/`_cond_k` artifacts.
-- [simplify_compound_lines_on_escalation](node_0_5_4_2_1_0_2_simplify_compound_lines_on_escalation/CORE_0_5_4_2_1_0_2_simplify_compound_lines_on_escalation.md) — Meet-in-the-middle On-Escalation Semantic Compound-Line Simplifier dormant on passing Round-0 code and rewriting only dense compound lines on escalation.
-- [run_repair_report_3d_pyramid](node_0_5_4_2_1_0_3_run_repair_report_3d_pyramid/CORE_0_5_4_2_1_0_3_run_repair_report_3d_pyramid.md) — Turn-10 AST-Block Repair Report 3D Pyramid with missing-symbol short-circuit, `100%` target-body block coverage, and canonical `V6`/`B3`/`E4b` mixing.
-- [rewrite_from_repair_report](node_0_5_4_2_1_0_4_rewrite_from_repair_report/CORE_0_5_4_2_1_0_4_rewrite_from_repair_report.md) — Synthesizes one coherent whole-`node` rewrite from the Repair Report, sanitizes via `sanitize_generated_code`, commits lessons/blame to `[0_5_0]`, and returns `@rcg/...` refs.
+- [build_way_up_context_slots](node_0_5_4_2_1_0_0_build_way_up_context_slots/CORE_0_5_4_2_1_0_0_build_way_up_context_slots.md) — `Way UP` context-slot builder for `M3BTodoDepthPyramid` (`build_way_up_context_slots`, grounding `build_candidate_context_sections`).
+- [unfold_todo_depth_way_down](node_0_5_4_2_1_0_1_unfold_todo_depth_way_down/CORE_0_5_4_2_1_0_1_unfold_todo_depth_way_down.md) — Round-0 `Way DOWN` `ToDo` indentation-depth unfolding method (`unfold_todo_depth_way_down`, backing `synthesize_node`'s downward synthesis loop).
+- [simplify_compound_lines_on_escalation](node_0_5_4_2_1_0_2_simplify_compound_lines_on_escalation/CORE_0_5_4_2_1_0_2_simplify_compound_lines_on_escalation.md) — Meet-in-the-middle On-Escalation Semantic Compound-Line Simplifier (`simplify_compound_lines_on_escalation`).
+- [run_repair_report_3d_pyramid](node_0_5_4_2_1_0_3_run_repair_report_3d_pyramid/CORE_0_5_4_2_1_0_3_run_repair_report_3d_pyramid.md) — Turn-10 AST-Block Repair Report 3D Pyramid (`run_repair_report_3d_pyramid`, evolving `run_focal_line_3d_debug_pyramid`).
+- [rewrite_from_repair_report](node_0_5_4_2_1_0_4_rewrite_from_repair_report/CORE_0_5_4_2_1_0_4_rewrite_from_repair_report.md) — Coherent whole-`node` rewrite synthesizer and Write-Before-Send Hub committer (`rewrite_from_repair_report`).
 
 ## definition
 

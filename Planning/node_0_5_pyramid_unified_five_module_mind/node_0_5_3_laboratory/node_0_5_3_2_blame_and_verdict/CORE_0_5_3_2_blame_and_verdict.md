@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [LabVerdict](node_0_5_3_2_0_LabVerdict/CORE_0_5_3_2_0_LabVerdict.md) — Pure zero-LLM empirical verdict dataclass enforcing Write-Before-Send via `verdict_rcg_ref` and `RCGReferenceEnvelope`.
-- [exclude_exception_class_symbols](node_0_5_3_2_1_exclude_exception_class_symbols/CORE_0_5_3_2_1_exclude_exception_class_symbols.md) — AST, base-class, and naming classifier filtering exception-class symbols out of behavioral helper verification, fault queues, and `StratifiedMaxSAT` retraction sets.
-- [classify_structural_vs_behavioral_tier](node_0_5_3_2_2_classify_structural_vs_behavioral_tier/CORE_0_5_3_2_2_classify_structural_vs_behavioral_tier.md) — Anti-rubber-stamp tier classifier enforcing strict certainty separation across `behavioral_proven`, `structural_only` (`< 0.70`), `behavioral_failed`, and `exception_structural_pass`.
-- [localize_failing_symbols](node_0_5_3_2_3_localize_failing_symbols/CORE_0_5_3_2_3_localize_failing_symbols.md) — Five-tier upstream-first fault localizer integrating exception-class exclusion and verified-node shielding (`select_repair_target_respecting_shield`).
-- [VerdictAndBlameRouter](node_0_5_3_2_4_VerdictAndBlameRouter/CORE_0_5_3_2_4_VerdictAndBlameRouter.md) — Active `Reflective Call Graph` (`RCG`) verdict committer and typed connector blame router implementing Write-Before-Send into `[0_5_0]` and returning strictly `@rcg/...` references.
+- [LabVerdict](node_0_5_3_2_0_LabVerdict/CORE_0_5_3_2_0_LabVerdict.md) — Pure zero-LLM empirical verdict `@dataclass` (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) capturing `M4` Laboratory verification outcomes without mutating `M3A`, `M3B`, or global `Reflective Call Graph` (`RCG`) state directly.
+- [exclude_exception_class_symbols](node_0_5_3_2_1_exclude_exception_class_symbols/CORE_0_5_3_2_1_exclude_exception_class_symbols.md) — Zero-LLM AST, base-class, and naming-convention classifier (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) mirroring `_is_exception_class_symbol` from `m4_lab_toolset.py`.
+- [classify_structural_vs_behavioral_tier](node_0_5_3_2_2_classify_structural_vs_behavioral_tier/CORE_0_5_3_2_2_classify_structural_vs_behavioral_tier.md) — Anti-rubber-stamp zero-LLM tier classifier (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) that separates empirical behavioral proof from syntax/AST/arity structural passes (`STRUCTURAL_OOP_PASS`) and exception-class fast checks.
+- [localize_failing_symbols](node_0_5_3_2_3_localize_failing_symbols/CORE_0_5_3_2_3_localize_failing_symbols.md) — Five-tier upstream-first zero-LLM fault localizer (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`; compat `m4_lab_toolset.localize_failing_symbols` + `per_node_lab_verifier.select_repair_target_respecting_shield`).
+- [VerdictAndBlameRouter](node_0_5_3_2_4_VerdictAndBlameRouter/CORE_0_5_3_2_4_VerdictAndBlameRouter.md) — Active `Reflective Call Graph` (`RCG`) verdict committer and typed connector blame router (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`) implementing strict Write-Before-Send into `[0_5_0]` (`TwoRCGBridge`, `ActiveRCGCircuit`, and `RCGConnectorRegistry`) and returning strictly `@rcg/...` references validated by `assert_reference_only_envelope` (`[0_5_1_1]`).
 
 ## definition
 

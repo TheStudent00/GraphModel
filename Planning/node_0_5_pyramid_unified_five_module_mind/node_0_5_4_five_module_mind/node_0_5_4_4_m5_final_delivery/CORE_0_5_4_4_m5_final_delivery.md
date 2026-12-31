@@ -37,9 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- [M5FinalDeliveryModule](node_0_5_4_4_0_M5FinalDeliveryModule/CORE_0_5_4_4_0_M5FinalDeliveryModule.md) — Zero-LLM `M5` final delivery engine dereferencing settled `@rcg/...` envelopes, assembling `M5DeliveryReport` artifacts, and recording `@rcg/self/mind/*` telemetry.
-- [compile_rcg1_planplan_tree](node_0_5_4_4_1_compile_rcg1_planplan_tree/CORE_0_5_4_4_1_compile_rcg1_planplan_tree.md) — Deterministic zero-LLM compiler emitting folder-backed `PlanPlan` `CORE_*.md`, `CHECK_*.md`, and `PROGRESS.md` archives passing `check --strict` and `hygiene --strict` at `0/0`.
-- [audit_delivery_boundaries](node_0_5_4_4_2_audit_delivery_boundaries/CORE_0_5_4_4_2_audit_delivery_boundaries.md) — Deterministic boundary and envelope auditor verifying `assert_reference_only_envelope` across `stage_messages.json`, zero `ETA` leaks, and `m4_llm_calls == 0` / `m5_llm_calls == 0`.
+- [M5FinalDeliveryModule](node_0_5_4_4_0_M5FinalDeliveryModule/CORE_0_5_4_4_0_M5FinalDeliveryModule.md) — Zero-LLM `M5` Final Delivery class coordinating exit outer-door compilation (`assemble_delivery_report`) and self-referential `MindsEye` telemetry write-back (`record_mindseye_telemetry`).
+- [compile_rcg1_planplan_tree](node_0_5_4_4_1_compile_rcg1_planplan_tree/CORE_0_5_4_4_1_compile_rcg1_planplan_tree.md) — Deterministic zero-LLM compiler emitting permanent, model-agnostic `PlanPlan` `CORE_*.md`, `CHECK_*.md`, `PROGRESS.md`, and `DASHBOARD.md` archives from the settled Active `RCG`.
+- [audit_delivery_boundaries](node_0_5_4_4_2_audit_delivery_boundaries/CORE_0_5_4_4_2_audit_delivery_boundaries.md) — Deterministic zero-LLM boundary and envelope auditor verifying `assert_reference_only_envelope` conformance across every internal `stage_messages.json` record, `0` `ETA` or budget-ledger leaks into `M3` prompts or messages, strict `M2` coordinator scope (zero code/repair intrusions), and `m4_llm_calls == 0` / `m5_llm_calls == 0`.
 
 ## definition
 

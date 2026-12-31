@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [LaboratoryLiaison](node_0_5_4_1_2_0_LaboratoryLiaison/CORE_0_5_4_1_2_0_LaboratoryLiaison.md) — Dedicated `local_depth=0` `laboratory_liaison` dispatching reference-only verification requests to zero-LLM `M4` and returning verdict/blame `@rcg/...` URIs.
+- [LaboratoryLiaison](node_0_5_4_1_2_0_LaboratoryLiaison/CORE_0_5_4_1_2_0_LaboratoryLiaison.md) — Dedicated `local_depth=0` `laboratory_liaison` class (`Research/pyramid_graph_model/mind/m2/laboratory_liaison.py`) owning a single `LosslessMultiBasisPyramid(section_size=480, local_depth=0, pyramid_basis="2d", module_identity="operations_coordinating.lab_liaison", recurrent_steps=2)` instance.
 
 ## definition
 

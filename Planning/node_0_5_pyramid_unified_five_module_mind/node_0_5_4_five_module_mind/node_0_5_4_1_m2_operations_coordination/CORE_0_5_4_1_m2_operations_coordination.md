@@ -39,10 +39,10 @@ sub_nodes:
 
 ## sub_nodes
 
-- [coordinator](node_0_5_4_1_0_coordinator/CORE_0_5_4_1_0_coordinator.md) — `M2` Operations Coordinator core (`Research/pyramid_graph_model/mind/m2/coordinator.py`; compat `lossless_trinity_pyramid.py`).
-- [implementation_liaison](node_0_5_4_1_1_implementation_liaison/CORE_0_5_4_1_1_implementation_liaison.md) — `M2` `code_implementation_liaison` (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/implementation_liaison.py`).
-- [laboratory_liaison](node_0_5_4_1_2_laboratory_liaison/CORE_0_5_4_1_2_laboratory_liaison.md) — `M2` `laboratory_liaison` (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/laboratory_liaison.py`).
-- [delivery_liaison](node_0_5_4_1_3_delivery_liaison/CORE_0_5_4_1_3_delivery_liaison.md) — `M2` `final_delivery_liaison` (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/delivery_liaison.py`).
+- [coordinator](node_0_5_4_1_0_coordinator/CORE_0_5_4_1_0_coordinator.md) — `M2` Operations Coordinator module (`Research/pyramid_graph_model/mind/m2/coordinator.py`; compat `lossless_trinity_pyramid.py`).
+- [implementation_liaison](node_0_5_4_1_1_implementation_liaison/CORE_0_5_4_1_1_implementation_liaison.md) — `M2` `code_implementation_liaison` module (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/implementation_liaison.py`; compat `lossless_trinity_pyramid.py` `coder_liaison`).
+- [laboratory_liaison](node_0_5_4_1_2_laboratory_liaison/CORE_0_5_4_1_2_laboratory_liaison.md) — `M2` `laboratory_liaison` module (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/laboratory_liaison.py`; compat `lossless_trinity_pyramid.py` `lab_liaison`).
+- [delivery_liaison](node_0_5_4_1_3_delivery_liaison/CORE_0_5_4_1_3_delivery_liaison.md) — `M2` `final_delivery_liaison` module (`local_depth=0`, `Research/pyramid_graph_model/mind/m2/delivery_liaison.py`; compat `lossless_trinity_pyramid.py` `output_liaison`).
 
 ## definition
 
