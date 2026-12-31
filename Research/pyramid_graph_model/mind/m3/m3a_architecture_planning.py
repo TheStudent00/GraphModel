@@ -2003,6 +2003,51 @@ def compute_bottom_up_waves(nodes: Dict[str, OntologyNodeSpec]) -> List[List[str
         )
         for nid, n in nodes.items()
     }
+    owner_of: Dict[str, str] = {}
+    init_by_owner: Dict[str, List[str]] = {}
+    init_nids: Set[str] = set()
+    for nid, n in nodes.items():
+        meta = n.metadata if isinstance(n.metadata, dict) else {}
+        owner_cls = str(meta.get("oop_owner_class") or "").strip()
+        if not owner_cls and n.super_node_id and n.super_node_id in nodes:
+            sup = nodes[n.super_node_id]
+            sup_meta = sup.metadata if isinstance(sup.metadata, dict) else {}
+            if sup.kind == "class" or str(sup_meta.get("oop_role") or "").strip() == "component_class":
+                owner_cls = str(sup.name or "").strip()
+        if owner_cls:
+            owner_of[nid] = owner_cls
+        is_init = (
+            n.name == "__init__"
+            or n.name.endswith(".__init__")
+            or str(meta.get("oop_method_name") or "").strip() == "__init__"
+        )
+        if is_init and owner_cls:
+            init_nids.add(nid)
+            init_by_owner.setdefault(owner_cls, []).append(nid)
+
+    def _has_pred_path(start_nid: str, target_nid: str) -> bool:
+        visited: Set[str] = set()
+        stack = [start_nid]
+        while stack:
+            cur = stack.pop()
+            if cur == target_nid:
+                return True
+            if cur in visited:
+                continue
+            visited.add(cur)
+            stack.extend(p for p in preds.get(cur, ()) if p not in visited)
+        return False
+
+    for owner_cls, owner_inits in init_by_owner.items():
+        for mid, mnode in nodes.items():
+            if mid in init_nids or oop_role_of.get(mid) == "component_class":
+                continue
+            if owner_of.get(mid) != owner_cls:
+                continue
+            for init_nid in owner_inits:
+                if init_nid != mid and not _has_pred_path(init_nid, mid):
+                    preds[mid].add(init_nid)
+
     for nid, n in nodes.items():
         if oop_role_of.get(nid) == "component_class":
             cls_nm = str(n.name or "").strip()
@@ -2149,6 +2194,187 @@ def _rewrite_signature_as_method(signature: str, method_name: str) -> str:
     return rewritten
 
 
+def _fmt_fn_sig(fn_node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+    prefix = "async def" if isinstance(fn_node, ast.AsyncFunctionDef) else "def"
+    ret = f" -> {ast.unparse(fn_node.returns)}" if fn_node.returns is not None else ""
+    return f"{prefix} {fn_node.name}({ast.unparse(fn_node.args)}){ret}"
+
+
+def _infer_expr_shape(expr: Optional[ast.AST]) -> str:
+    if expr is None:
+        return ""
+    if isinstance(expr, ast.Tuple):
+        if not expr.elts:
+            return "tuple"
+        inner = ", ".join(_infer_expr_shape(e) or "Any" for e in expr.elts)
+        return f"tuple[{inner}]"
+    if isinstance(expr, (ast.List, ast.ListComp)):
+        if isinstance(expr, ast.List) and expr.elts:
+            elem_types = {_infer_expr_shape(e) or "Any" for e in expr.elts}
+            elem = next(iter(elem_types)) if len(elem_types) == 1 else "Any"
+            return f"list[{elem}]"
+        return "list[Any]"
+    if isinstance(expr, (ast.Dict, ast.DictComp)):
+        return "dict[Any, Any]"
+    if isinstance(expr, (ast.Set, ast.SetComp)):
+        return "set[Any]"
+    if isinstance(expr, ast.Constant):
+        return "None" if expr.value is None else type(expr.value).__name__
+    if isinstance(expr, ast.Call):
+        if isinstance(expr.func, ast.Name):
+            return expr.func.id
+        if isinstance(expr.func, ast.Attribute):
+            return expr.func.attr
+    return ""
+
+
+def _infer_return_shape(fn_node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+    if fn_node.returns is not None:
+        ann = ast.unparse(fn_node.returns).strip()
+        if ann:
+            return ann
+    shapes: List[str] = []
+    stack: List[ast.AST] = list(fn_node.body)
+    while stack:
+        cur = stack.pop(0)
+        if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(cur, ast.Return):
+            shp = _infer_expr_shape(cur.value)
+            if shp and shp not in shapes:
+                shapes.append(shp)
+        else:
+            stack[:0] = list(ast.iter_child_nodes(cur))
+    non_none = [s for s in shapes if s != "None"]
+    return non_none[0] if non_none else (shapes[0] if shapes else "")
+
+
+def _collect_self_fields(node: ast.AST) -> List[str]:
+    call_func_ids = {
+        id(n.func)
+        for n in ast.walk(node)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+    }
+    fields: Set[str] = set()
+    for n in ast.walk(node):
+        if (
+            isinstance(n, ast.Attribute)
+            and id(n) not in call_func_ids
+            and isinstance(n.value, ast.Name)
+            and n.value.id == "self"
+        ):
+            fields.add(n.attr)
+    return sorted(fields)
+
+
+def extract_ast_object_form(
+    code_str: str,
+    fallback_name: str = "",
+    default_owner_class: str = "",
+) -> Dict[str, Any]:
+    """Deterministically extract calling form, signatures, self fields, and return shape via AST."""
+    src = str(code_str or "").strip()
+    if not src:
+        return {"parsed": False}
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return {"parsed": False}
+
+    top_classes = [s for s in tree.body if isinstance(s, ast.ClassDef)]
+    top_funcs = [s for s in tree.body if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    fb_leaf = fallback_name.split(".")[-1].strip() if fallback_name else ""
+
+    def _is_exc_cls(cls: ast.ClassDef) -> bool:
+        if cls.name.endswith(("Error", "Exception")):
+            return True
+        return any(
+            (isinstance(b, ast.Name) and b.id.endswith(("Error", "Exception")))
+            for b in cls.bases
+        )
+
+    chosen_cls: Optional[ast.ClassDef] = None
+    if default_owner_class:
+        chosen_cls = next((c for c in top_classes if c.name == default_owner_class), None)
+    if chosen_cls is None and fb_leaf:
+        chosen_cls = next((c for c in top_classes if c.name == fb_leaf), None)
+    if chosen_cls is None and not (fb_leaf and any(f.name == fb_leaf for f in top_funcs)):
+        chosen_cls = next((c for c in top_classes if not _is_exc_cls(c)), None)
+
+    out: Dict[str, Any] = {
+        "parsed": True,
+        "calling_form": "",
+        "ratified_symbol": "",
+        "signature": "",
+        "oop_owner_class": "",
+        "oop_method_name": "",
+        "init_signature": "",
+        "init_params": [],
+        "self_fields": [],
+        "method_signatures": {},
+        "return_shape": "",
+        "param_names": [],
+    }
+
+    if chosen_cls is not None:
+        methods = [m for m in chosen_cls.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        init_fn = next((m for m in methods if m.name == "__init__"), None)
+        init_sig = _fmt_fn_sig(init_fn) if init_fn is not None else ""
+        init_params = (
+            [a.arg for a in (init_fn.args.posonlyargs + init_fn.args.args) if a.arg != "self"]
+            if init_fn is not None
+            else []
+        )
+        out["oop_owner_class"] = chosen_cls.name
+        out["init_signature"] = init_sig
+        out["init_params"] = init_params
+        out["method_signatures"] = {m.name: _fmt_fn_sig(m) for m in methods}
+        out["self_fields"] = _collect_self_fields(chosen_cls)
+
+        target_m: Optional[ast.FunctionDef | ast.AsyncFunctionDef] = None
+        if fb_leaf and fb_leaf != chosen_cls.name:
+            target_m = next((m for m in methods if m.name == fb_leaf), None)
+        if target_m is not None:
+            out["calling_form"] = "class_method"
+            out["oop_method_name"] = target_m.name
+            out["ratified_symbol"] = target_m.name
+            out["signature"] = _fmt_fn_sig(target_m)
+            out["return_shape"] = _infer_return_shape(target_m)
+            out["param_names"] = [
+                a.arg for a in (target_m.args.posonlyargs + target_m.args.args) if a.arg != "self"
+            ]
+        elif init_sig:
+            out["calling_form"] = "class_definition"
+            out["ratified_symbol"] = chosen_cls.name
+            out["signature"] = f"class {chosen_cls.name}:"
+            out["param_names"] = list(init_params)
+        else:
+            out["calling_form"] = "class_definition"
+            out["ratified_symbol"] = chosen_cls.name
+            out["signature"] = f"class {chosen_cls.name}:"
+        return out
+
+    if top_funcs:
+        fn = next((f for f in top_funcs if fb_leaf and f.name == fb_leaf), top_funcs[-1])
+        all_pos = fn.args.posonlyargs + fn.args.args
+        out["ratified_symbol"] = fn.name
+        out["signature"] = _fmt_fn_sig(fn)
+        out["return_shape"] = _infer_return_shape(fn)
+        if all_pos and all_pos[0].arg == "self":
+            out["calling_form"] = "class_method"
+            out["oop_owner_class"] = default_owner_class
+            out["oop_method_name"] = fn.name
+            out["self_fields"] = _collect_self_fields(fn)
+            out["param_names"] = [a.arg for a in all_pos[1:]]
+            if fn.name == "__init__":
+                out["init_signature"] = out["signature"]
+                out["init_params"] = list(out["param_names"])
+        else:
+            out["calling_form"] = "standalone_function"
+            out["param_names"] = [a.arg for a in all_pos]
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Primary M3A Two-Pass Ontology Pyramid Engine
 # ---------------------------------------------------------------------------
@@ -2184,6 +2410,7 @@ class M3ATwoPassOntologyPyramid:
         self.last_result: Optional[TwoPassOntologyResult] = None
         self._active_spec_text: str = ""
         self._active_received_context: Dict[str, Any] = {}
+        self._prompt_locked_signatures: Dict[str, str] = {}
 
     def _apply_front_door_context(
         self,
@@ -2690,6 +2917,10 @@ class M3ATwoPassOntologyPyramid:
             n.summary = sanitize_planplan_text(n.summary)
             if n.name in spec_sigs:
                 n.signature = spec_sigs[n.name]
+                if not isinstance(n.metadata, dict):
+                    n.metadata = {}
+                n.metadata["prompt_locked_signature"] = spec_sigs[n.name]
+                self._prompt_locked_signatures[n.name] = spec_sigs[n.name]
             elif n.level >= 1 and not _has_complete_callable_signature(n.signature, n.kind, n.inputs):
                 n.signature = _synthesize_signature_from_io(n.name, n.kind, n.inputs, n.outputs)
 
@@ -5151,6 +5382,283 @@ class M3ATwoPassOntologyPyramid:
             "verified_rung0": bool(node.metadata.get("verified_rung0", False)),
         }
 
+    def ratify_plan_node_from_code_ref(
+        self,
+        envelope: Any,
+        *,
+        bridge: Any,
+        prompt_locked_signatures: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """Dereference M3B code ref and ratify open PlanPlan node shape/signature in place."""
+        assert_reference_only_envelope(envelope)
+
+        eff_bridge = bridge if (bridge is not None and callable(getattr(bridge, "dereference_rcg_refs", None))) else _adapt_bridge(bridge, self.rcg_circuit)
+        all_refs = [envelope.target_ref, *list(getattr(envelope, "ref_ids", ()) or ())]
+        deref_map = eff_bridge.dereference_rcg_refs(all_refs) if eff_bridge is not None else {}
+
+        code_ref = ""
+        code_entry: Dict[str, Any] = {}
+        plan_ref = ""
+        plan_entry: Dict[str, Any] = {}
+        for uri in all_refs:
+            entry = deref_map.get(uri) or {}
+            if not isinstance(entry, dict):
+                continue
+            ekind = str(entry.get("kind") or "").lower()
+            if not code_ref and (uri.startswith("@rcg/code/node/") or ekind in ("code", "candidate")):
+                code_ref = uri
+                code_entry = entry
+            elif not plan_ref and (uri.startswith("@rcg/plan/") or ekind == "plan"):
+                plan_ref = uri
+                plan_entry = entry
+
+        if not plan_ref and code_entry.get("node_id"):
+            raw_nid = str(code_entry["node_id"]).strip()
+            slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", raw_nid).strip("_.") or "node"
+            cand_plan_ref = f"@rcg/plan/{slug}"
+            extra = eff_bridge.dereference_rcg_refs([cand_plan_ref]) if eff_bridge is not None else {}
+            if isinstance(extra.get(cand_plan_ref), dict):
+                plan_ref = cand_plan_ref
+                plan_entry = extra[cand_plan_ref]
+
+        nid = str(plan_entry.get("node_id") or code_entry.get("node_id") or "").strip()
+        node_spec = plan_entry.get("node_spec") if isinstance(plan_entry.get("node_spec"), OntologyNodeSpec) else self._nodes.get(nid)
+        if node_spec is None:
+            return {
+                "plan_ref": plan_ref,
+                "node_id": nid,
+                "ratified": False,
+                "locked_violation": False,
+                "violation_reason": "missing_plan_node_spec",
+                "calling_form": "",
+                "ratified_symbol": "",
+                "oop_owner_class": "",
+                "oop_method_name": "",
+                "init_signature": "",
+                "init_params": [],
+                "self_fields": [],
+                "return_shape": "",
+            }
+
+        if not isinstance(node_spec.metadata, dict):
+            node_spec.metadata = {}
+        meta = node_spec.metadata
+        nid = nid or node_spec.node_id
+
+        default_owner = str(meta.get("oop_owner_class") or "").strip()
+        if not default_owner and node_spec.super_node_id and node_spec.super_node_id in self._nodes:
+            sup = self._nodes[node_spec.super_node_id]
+            sup_meta = sup.metadata if isinstance(sup.metadata, dict) else {}
+            if sup.kind == "class" or str(sup_meta.get("oop_role") or "").strip() == "component_class":
+                default_owner = str(sup.name or "").strip()
+
+        fallback_nm = str(meta.get("oop_method_name") or node_spec.name or "").strip()
+        ast_info = extract_ast_object_form(
+            str(code_entry.get("code") or ""),
+            fallback_name=fallback_nm,
+            default_owner_class=default_owner,
+        )
+        if not ast_info.get("parsed"):
+            return {
+                "plan_ref": plan_ref,
+                "node_id": nid,
+                "ratified": False,
+                "locked_violation": False,
+                "violation_reason": "ast_parse_failed",
+                "calling_form": "",
+                "ratified_symbol": "",
+                "oop_owner_class": default_owner,
+                "oop_method_name": str(meta.get("oop_method_name") or ""),
+                "init_signature": str(meta.get("init_signature") or ""),
+                "init_params": list(meta.get("init_params") or []),
+                "self_fields": list(meta.get("self_fields") or []),
+                "return_shape": str(meta.get("return_shape") or ""),
+            }
+
+        locked_sig = (
+            (prompt_locked_signatures or {}).get(node_spec.name)
+            or meta.get("prompt_locked_signature")
+            or self._prompt_locked_signatures.get(node_spec.name)
+            or ""
+        )
+        locked_violation = False
+        violation_reason = ""
+        if locked_sig:
+            ls_clean = str(locked_sig).strip().rstrip(":")
+            if ls_clean.startswith("class "):
+                m_cls = re.match(r"^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)", ls_clean)
+                exp_cls = m_cls.group(1) if m_cls else node_spec.name
+                if ast_info.get("ratified_symbol") != exp_cls:
+                    locked_violation = True
+                    violation_reason = f"symbol mismatch: expected {exp_cls}, got {ast_info.get('ratified_symbol')}"
+            else:
+                probe = ls_clean if ls_clean.startswith(("def ", "async def ")) else f"def {ls_clean}"
+                try:
+                    exp_mod = ast.parse(f"{probe}: pass")
+                    exp_fn = exp_mod.body[0] if exp_mod.body and isinstance(exp_mod.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)) else None
+                except SyntaxError:
+                    exp_fn = None
+                if exp_fn is not None:
+                    exp_name = exp_fn.name
+                    if ast_info.get("ratified_symbol") != exp_name:
+                        locked_violation = True
+                        violation_reason = f"symbol mismatch: expected {exp_name}, got {ast_info.get('ratified_symbol')}"
+                    else:
+                        act_sig = str(ast_info.get("signature") or "").strip().rstrip(":")
+                        try:
+                            act_mod = ast.parse(f"{act_sig}: pass") if act_sig.startswith(("def ", "async def ")) else None
+                            act_fn = act_mod.body[0] if act_mod and act_mod.body and isinstance(act_mod.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)) else None
+                        except SyntaxError:
+                            act_fn = None
+                        if act_fn is None:
+                            locked_violation = True
+                            violation_reason = f"missing callable signature for locked {exp_name}"
+                        else:
+                            exp_pos = [a.arg for a in (exp_fn.args.posonlyargs + exp_fn.args.args)]
+                            act_pos = [a.arg for a in (act_fn.args.posonlyargs + act_fn.args.args)]
+                            exp_req = len(exp_pos) - len(exp_fn.args.defaults)
+                            act_req = len(act_pos) - len(act_fn.args.defaults)
+                            if len(act_pos) < exp_req or act_pos[:exp_req] != exp_pos[:exp_req]:
+                                locked_violation = True
+                                violation_reason = f"incompatible required parameters: expected {exp_pos[:exp_req]}, got {act_pos}"
+                            elif act_req > len(exp_pos) and exp_fn.args.vararg is None:
+                                locked_violation = True
+                                violation_reason = f"unexpected extra required parameters: expected <= {len(exp_pos)}, got {act_req}"
+                            elif len(act_pos) < len(exp_pos) or act_pos[:len(exp_pos)] != exp_pos:
+                                locked_violation = True
+                                violation_reason = f"parameter list mismatch: expected {exp_pos}, got {act_pos}"
+
+        if locked_violation:
+            return {
+                "plan_ref": plan_ref,
+                "node_id": nid,
+                "ratified": False,
+                "locked_violation": True,
+                "violation_reason": violation_reason,
+                "calling_form": str(ast_info.get("calling_form") or ""),
+                "ratified_symbol": str(ast_info.get("ratified_symbol") or ""),
+                "oop_owner_class": str(ast_info.get("oop_owner_class") or ""),
+                "oop_method_name": str(ast_info.get("oop_method_name") or ""),
+                "init_signature": str(ast_info.get("init_signature") or ""),
+                "init_params": list(ast_info.get("init_params") or []),
+                "self_fields": list(ast_info.get("self_fields") or []),
+                "return_shape": str(ast_info.get("return_shape") or ""),
+            }
+
+        if ast_info.get("signature"):
+            node_spec.signature = str(ast_info["signature"])
+        meta["ratified_from_m3b"] = True
+        for scalar_k in ("calling_form", "ratified_symbol", "oop_owner_class", "oop_method_name", "init_signature", "return_shape"):
+            val = str(ast_info.get(scalar_k) or "").strip()
+            if val:
+                meta[scalar_k] = val
+        if ast_info.get("init_params"):
+            meta["init_params"] = list(ast_info["init_params"])
+        if ast_info.get("self_fields"):
+            merged_fields = sorted(set(str(x) for x in (meta.get("self_fields") or [])) | set(str(x) for x in ast_info["self_fields"]))
+            meta["self_fields"] = merged_fields
+        if isinstance(ast_info.get("method_signatures"), dict) and ast_info["method_signatures"]:
+            merged_msigs = dict(meta.get("method_signatures") or {})
+            merged_msigs.update(ast_info["method_signatures"])
+            meta["method_signatures"] = merged_msigs
+
+        owner_cls = str(meta.get("oop_owner_class") or "").strip()
+        synced_nodes: List[OntologyNodeSpec] = []
+        if owner_cls and self._nodes:
+            owner_nodes = [
+                n for n in self._nodes.values()
+                if n.name == owner_cls and (n.kind == "class" or str((n.metadata or {}).get("oop_role") or "") == "component_class")
+            ]
+            member_nodes = [
+                n for n in self._nodes.values()
+                if str((n.metadata or {}).get("oop_owner_class") or "").strip() == owner_cls
+            ]
+            shared_init_sig = str(meta.get("init_signature") or "").strip()
+            shared_init_params = list(meta.get("init_params") or [])
+            shared_fields: Set[str] = set(str(x) for x in (meta.get("self_fields") or []))
+            shared_msigs: Dict[str, str] = dict(meta.get("method_signatures") or {})
+            if meta.get("oop_method_name") and node_spec.signature:
+                shared_msigs.setdefault(str(meta["oop_method_name"]), node_spec.signature)
+            for peer in [*owner_nodes, *member_nodes]:
+                pmeta = peer.metadata if isinstance(peer.metadata, dict) else {}
+                if not shared_init_sig and pmeta.get("init_signature"):
+                    shared_init_sig = str(pmeta["init_signature"]).strip()
+                if not shared_init_params and pmeta.get("init_params"):
+                    shared_init_params = list(pmeta["init_params"])
+                shared_fields.update(str(x) for x in (pmeta.get("self_fields") or []))
+                if isinstance(pmeta.get("method_signatures"), dict):
+                    for mk, mv in pmeta["method_signatures"].items():
+                        shared_msigs.setdefault(mk, mv)
+            sorted_fields = sorted(shared_fields)
+            for peer in [node_spec, *owner_nodes, *member_nodes]:
+                if not isinstance(peer.metadata, dict):
+                    peer.metadata = {}
+                pmeta = peer.metadata
+                if shared_init_sig:
+                    pmeta["init_signature"] = shared_init_sig
+                if shared_init_params:
+                    pmeta["init_params"] = list(shared_init_params)
+                if sorted_fields:
+                    pmeta["self_fields"] = list(sorted_fields)
+                if shared_msigs:
+                    cur_ms = dict(pmeta.get("method_signatures") or {})
+                    cur_ms.update(shared_msigs)
+                    pmeta["method_signatures"] = cur_ms
+                if peer.node_id != nid:
+                    synced_nodes.append(peer)
+
+        def _sync_hub_and_circuit(target_node: OntologyNodeSpec, target_uri: str, cert: float) -> None:
+            if eff_bridge is not None and callable(getattr(eff_bridge, "register_node", None)) and target_uri:
+                eff_bridge.register_node(
+                    target_uri,
+                    {
+                        "kind": "plan",
+                        "node_id": target_node.node_id,
+                        "node_spec": target_node,
+                        "name": target_node.name,
+                        "kind_name": target_node.kind,
+                        "signature": target_node.signature,
+                        "inputs": list(target_node.inputs),
+                        "outputs": list(target_node.outputs),
+                        "summary": target_node.summary,
+                        "dependencies": list(target_node.dependencies),
+                        "metadata": dict(target_node.metadata),
+                        "certainty_u": cert,
+                    },
+                )
+            headers = getattr(self.rcg_circuit, "headers", None)
+            if isinstance(headers, dict) and target_node.node_id in headers:
+                hdr = headers[target_node.node_id]
+                if isinstance(getattr(hdr, "metadata", None), dict):
+                    hdr.metadata.update(dict(target_node.metadata))
+                    hdr.metadata["signature"] = target_node.signature
+
+        _sync_hub_and_circuit(node_spec, plan_ref, float(plan_entry.get("certainty_u", 0.8)))
+        for peer in synced_nodes:
+            p_slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(peer.node_id)).strip("_.") or "node"
+            p_uri = f"@rcg/plan/{p_slug}"
+            has_fn = getattr(eff_bridge, "has_rcg_ref", None)
+            if callable(has_fn) and has_fn(p_uri):
+                _sync_hub_and_circuit(peer, p_uri, 0.8)
+            else:
+                _sync_hub_and_circuit(peer, "", 0.8)
+
+        return {
+            "plan_ref": plan_ref,
+            "node_id": nid,
+            "ratified": True,
+            "locked_violation": False,
+            "violation_reason": "",
+            "calling_form": str(meta.get("calling_form") or ""),
+            "ratified_symbol": str(meta.get("ratified_symbol") or ""),
+            "oop_owner_class": str(meta.get("oop_owner_class") or ""),
+            "oop_method_name": str(meta.get("oop_method_name") or ""),
+            "init_signature": str(meta.get("init_signature") or ""),
+            "init_params": list(meta.get("init_params") or []),
+            "self_fields": list(meta.get("self_fields") or []),
+            "return_shape": str(meta.get("return_shape") or ""),
+        }
+
 
 __all__ = [
     "FORBIDDEN_LEXICON_RE",
@@ -5166,6 +5674,7 @@ __all__ = [
     "build_m1_fallback_pyramid",
     "collapse_single_subnode_wrappers",
     "compute_bottom_up_waves",
+    "extract_ast_object_form",
     "rehydrate_ontology_result",
     "sanitize_planplan_text",
     "validate_planplan_lexicon",

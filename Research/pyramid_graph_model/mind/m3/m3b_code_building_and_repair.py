@@ -1934,6 +1934,31 @@ class M3BTodoDepthPyramid:
         one_line_doc = doc.strip().splitlines()[0].strip() if doc.strip() else ""
         return sig_line, one_line_doc
 
+    @staticmethod
+    def _format_ratified_plan_meta(meta: Any) -> str:
+        if not isinstance(meta, dict):
+            return ""
+        has_ratified = bool(
+            meta.get("ratified_from_m3b")
+            or meta.get("init_signature")
+            or meta.get("self_fields")
+            or meta.get("return_shape")
+        )
+        if not has_ratified:
+            return ""
+        parts: List[str] = []
+        if meta.get("oop_owner_class"):
+            parts.append(f"class={meta['oop_owner_class']}")
+        elif meta.get("calling_form"):
+            parts.append(f"form={meta['calling_form']}")
+        if meta.get("init_signature"):
+            parts.append(f"init={meta['init_signature']}")
+        if meta.get("self_fields"):
+            parts.append(f"self_fields=({', '.join(str(x) for x in meta['self_fields'])})")
+        if meta.get("return_shape"):
+            parts.append(f"returns={meta['return_shape']}")
+        return f"[ratified: {', '.join(parts)}]" if parts else ""
+
     @classmethod
     def _harvest_dependency_line(
         cls,
@@ -1948,6 +1973,7 @@ class M3BTodoDepthPyramid:
         dep_leaf = dep_s.split(".")[-1].strip()
         sig_found = ""
         doc_found = ""
+        ratified_meta: Dict[str, Any] = {}
 
         if isinstance(synthesized_code, dict):
             code_hit = synthesized_code.get(dep_s) or synthesized_code.get(dep_leaf)
@@ -1989,9 +2015,40 @@ class M3BTodoDepthPyramid:
                 sig_found = str(o_sig).strip()
             if not doc_found and o_sum:
                 doc_found = str(o_sum).strip().splitlines()[0].strip()
+            o_meta = ont_node.get("metadata") if isinstance(ont_node, dict) else getattr(ont_node, "metadata", None)
+            if isinstance(o_meta, dict):
+                ratified_meta = dict(o_meta)
+            elif isinstance(ont_node, dict):
+                ratified_meta = dict(ont_node)
+
+        if not cls._format_ratified_plan_meta(ratified_meta) and bridge is not None and callable(getattr(bridge, "dereference_rcg_refs", None)):
+            cand_ids = [dep_s, dep_leaf]
+            if ont_node is not None:
+                onid = ont_node.get("node_id") if isinstance(ont_node, dict) else getattr(ont_node, "node_id", None)
+                if onid:
+                    cand_ids.insert(0, str(onid))
+            plan_uris = [
+                f"@rcg/plan/{re.sub(r'[^A-Za-z0-9_.-]+', '_', str(cid).strip()).strip('_.') or 'node'}"
+                for cid in dict.fromkeys(cand_ids)
+                if str(cid).strip()
+            ]
+            if plan_uris:
+                try:
+                    deref_plans = bridge.dereference_rcg_refs(plan_uris) or {}
+                    for p_uri in plan_uris:
+                        p_entry = deref_plans.get(p_uri)
+                        if isinstance(p_entry, dict):
+                            p_meta = p_entry.get("metadata") if isinstance(p_entry.get("metadata"), dict) else p_entry
+                            if cls._format_ratified_plan_meta(p_meta):
+                                ratified_meta = dict(p_meta)
+                                if not sig_found and p_entry.get("signature"):
+                                    sig_found = str(p_entry["signature"]).strip()
+                                break
+                except Exception:
+                    pass
 
         circuit = getattr(bridge, "circuit", None) if bridge is not None else None
-        if circuit is not None and (not sig_found or not doc_found):
+        if circuit is not None and (not sig_found or not doc_found or not cls._format_ratified_plan_meta(ratified_meta)):
             headers = getattr(circuit, "headers", None)
             if isinstance(headers, dict):
                 for cid in dict.fromkeys([dep_s, f"node::{dep_s}", dep_leaf, f"node::{dep_leaf}"]):
@@ -1999,6 +2056,8 @@ class M3BTodoDepthPyramid:
                     if hdr is None:
                         continue
                     meta = dict(getattr(hdr, "metadata", {}) or {})
+                    if not cls._format_ratified_plan_meta(ratified_meta) and cls._format_ratified_plan_meta(meta):
+                        ratified_meta = meta
                     c_sig = str(meta.get("signature") or meta.get("contract_signature") or "").strip()
                     c_sum = str(meta.get("description") or meta.get("summary") or meta.get("definition") or getattr(hdr, "anchor_summary", "") or "").strip()
                     if not c_sig and isinstance(meta.get("callable_profiles"), list) and meta["callable_profiles"]:
@@ -2028,13 +2087,16 @@ class M3BTodoDepthPyramid:
         if not sig_found and stub_map:
             sig_found = str(stub_map.get(dep_leaf) or stub_map.get(dep_s) or "").strip()
 
+        ratified_suffix = cls._format_ratified_plan_meta(ratified_meta)
         if sig_found and doc_found:
-            return f"- {dep_s}: {sig_found} — {doc_found}"
-        if sig_found:
-            return f"- {dep_s}: {sig_found}"
-        if doc_found:
-            return f"- {dep_s}: {doc_found}"
-        return f"- {dep_s}"
+            base = f"- {dep_s}: {sig_found} — {doc_found}"
+        elif sig_found:
+            base = f"- {dep_s}: {sig_found}"
+        elif doc_found:
+            base = f"- {dep_s}: {doc_found}"
+        else:
+            base = f"- {dep_s}"
+        return f"{base} {ratified_suffix}" if ratified_suffix else base
 
     @classmethod
     def _build_node_contract_alignment_block(
@@ -2051,9 +2113,11 @@ class M3BTodoDepthPyramid:
     ) -> str:
         """Build plain-English function interface & related contracts block (zero banned jargon)."""
         node_name = str(getattr(node, "name", "") or "")
+        node_ratified = cls._format_ratified_plan_meta(getattr(node, "metadata", None))
+        sig_suffix = f" {node_ratified}" if node_ratified else ""
         lines: List[str] = [
             "FUNCTION INTERFACE & RELATED CONTRACTS:",
-            f"signature: {node_sig} (kind={node_kind})",
+            f"signature: {node_sig} (kind={node_kind}){sig_suffix}",
         ]
         in_lines = cls._format_io_specs(getattr(node, "inputs", []))
         out_lines = cls._format_io_specs(getattr(node, "outputs", []))

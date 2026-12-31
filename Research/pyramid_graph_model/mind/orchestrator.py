@@ -771,6 +771,8 @@ class FiveModulePyramidMind:
         intent: str,
         control_ref: Optional[str] = None,
         liaison: Optional[str] = None,
+        sender_ref: Optional[str] = None,
+        receiver_ref: Optional[str] = None,
         urgency_llm: float = 0.85,
         force_direct: bool = False,
     ) -> RCGReferenceEnvelope:
@@ -783,6 +785,8 @@ class FiveModulePyramidMind:
             intent=intent,
             control_ref=control_ref,
             liaison=liaison,
+            sender_ref=sender_ref,
+            receiver_ref=receiver_ref,
             bridge=self.bridge,
             verify_registered=True,
             scrub_eta_control_for_m3=(receiver_module == "code_builder"),
@@ -1563,7 +1567,20 @@ class FiveModulePyramidMind:
         for nid, nspec in ont_res.nodes.items():
             self.bridge.register_node(
                 f"@rcg/plan/{_slugify_uri(nid)}",
-                {"kind": "plan", "node_id": nid, "node_spec": nspec, "certainty_u": 0.8},
+                {
+                    "kind": "plan",
+                    "node_id": nid,
+                    "node_spec": nspec,
+                    "name": nspec.name,
+                    "kind_name": nspec.kind,
+                    "signature": nspec.signature,
+                    "inputs": list(nspec.inputs),
+                    "outputs": list(nspec.outputs),
+                    "summary": nspec.summary,
+                    "dependencies": list(nspec.dependencies),
+                    "metadata": dict(nspec.metadata or {}),
+                    "certainty_u": 0.8,
+                },
             )
         plan_ref = f"@rcg/m3a/plan/{_slugify_uri(ont_res.root_id or root_name)}"
         self.bridge.register_node(plan_ref, {"kind": "plan_root", "root_id": ont_res.root_id, "certainty_u": 0.85})
@@ -1658,16 +1675,45 @@ class FiveModulePyramidMind:
         def _collect_one_hop_stubs(exclude_nid: str) -> List[str]:
             stubs: List[str] = []
             seen_s: Set[str] = set()
+            live_nodes = (self.m3a.list_nodes() if hasattr(self.m3a, "list_nodes") else None) or dict(ont_res.nodes)
             for prior_id in ordered_ids:
                 if prior_id == exclude_nid:
                     continue
                 prior_code = verified_code_by_id.get(prior_id, "")
                 if not prior_code:
                     continue
+                p_node = live_nodes.get(prior_id) or ont_res.nodes.get(prior_id)
+                p_meta = dict(getattr(p_node, "metadata", None) or {}) if p_node is not None else {}
+                has_ratified = bool(p_meta.get("ratified_from_m3b")) and bool(
+                    p_meta.get("oop_owner_class")
+                    or p_meta.get("init_signature")
+                    or p_meta.get("self_fields")
+                    or p_meta.get("return_shape")
+                )
                 for sig_line in _extract_ast_signature_stubs(prior_code).values():
-                    if sig_line not in seen_s:
-                        seen_s.add(sig_line)
-                        stubs.append(sig_line)
+                    out_line = sig_line
+                    if has_ratified and sig_line.startswith("class ") and sig_line.endswith(": pass"):
+                        cls_hdr = sig_line[: -len(" pass")].rstrip()
+                        r_parts: List[str] = []
+                        if p_meta.get("init_signature"):
+                            r_parts.append(str(p_meta["init_signature"]))
+                        if p_meta.get("self_fields"):
+                            r_parts.append(f"self_fields=({', '.join(str(x) for x in p_meta['self_fields'])})")
+                        if isinstance(p_meta.get("method_signatures"), dict) and p_meta["method_signatures"]:
+                            m_sigs = [
+                                str(msig)
+                                for mname, msig in sorted(p_meta["method_signatures"].items())
+                                if mname != "__init__"
+                            ]
+                            if m_sigs:
+                                r_parts.append(f"methods=[{'; '.join(m_sigs)}]")
+                        if p_meta.get("return_shape"):
+                            r_parts.append(f"returns={p_meta['return_shape']}")
+                        if r_parts:
+                            out_line = f"{cls_hdr} # ratified: {', '.join(r_parts)}"
+                    if out_line not in seen_s:
+                        seen_s.add(out_line)
+                        stubs.append(out_line)
             return stubs
 
         def _compute_forbidden_unbuilt_upstream(target_n: OntologyNodeSpec) -> List[str]:
@@ -1708,7 +1754,13 @@ class FiveModulePyramidMind:
                     co_specs.append(hit)
             return co_specs
 
-        def _author_node_tests_ref(target_n: OntologyNodeSpec, target_nid: str, code_ref: str) -> Tuple[Optional[str], Optional[str], str]:
+        def _author_node_tests_ref(
+            target_n: OntologyNodeSpec,
+            target_nid: str,
+            code_ref: str,
+            *,
+            plan_node_ref: Optional[str] = None,
+        ) -> Tuple[Optional[str], Optional[str], str]:
             test_ref = f"@rcg/tests/{_slugify_uri(target_n.name)}"
             if checks_map.get(target_n.name) is not None:
                 return None, None, ""
@@ -1720,24 +1772,25 @@ class FiveModulePyramidMind:
             if self.m3c is None:
                 return None, None, ""
 
-            m2_to_m3c = self._route_envelope(
+            eff_plan_ref = plan_node_ref or f"@rcg/plan/{_slugify_uri(target_nid)}"
+            m3a_to_m3c = self._route_envelope(
                 bus,
-                sender_module="operations_coordinating",
-                receiver_module="code_builder",
-                target_ref=code_ref,
-                ref_ids=m1_data_refs,
+                sender_module="m3a",
+                sender_ref="@rcg/module/m3a",
+                receiver_module="m3c",
+                receiver_ref="@rcg/module/m3c",
+                target_ref=eff_plan_ref,
+                ref_ids=[code_ref, *m1_data_refs],
                 relation="requests_test_authoring",
                 intent="author_tests",
-                control_ref="@rcg/ops/wave_queue",
-                liaison="implementation_liaison",
-                urgency_llm=0.88,
+                force_direct=True,
             )
-            envelope_refs.append(m2_to_m3c.envelope_id)
+            envelope_refs.append(m3a_to_m3c.envelope_id)
 
             test_code = ""
             if hasattr(self.m3c, "author_node_io_cases") and callable(self.m3c.author_node_io_cases):
                 try:
-                    t_env = self.m3c.author_node_io_cases(m2_to_m3c, bridge=self.bridge, backend=self.backend)
+                    t_env = self.m3c.author_node_io_cases(m3a_to_m3c, bridge=self.bridge, backend=self.backend)
                     if isinstance(t_env, RCGReferenceEnvelope):
                         deref = self.bridge.dereference_rcg_refs((t_env.target_ref,))
                         t_rec = deref.get(t_env.target_ref) or {}
@@ -1854,6 +1907,24 @@ class FiveModulePyramidMind:
 
             # Dispatch M2 -> M3B build order via reference-only envelope
             plan_node_ref = f"@rcg/plan/{_slugify_uri(target_nid)}"
+            if hasattr(self.bridge, "has_rcg_ref") and not self.bridge.has_rcg_ref(plan_node_ref):
+                self.bridge.register_node(
+                    plan_node_ref,
+                    {
+                        "kind": "plan",
+                        "node_id": target_nid,
+                        "node_spec": target_n,
+                        "name": target_n.name,
+                        "kind_name": target_n.kind,
+                        "signature": target_n.signature,
+                        "inputs": list(target_n.inputs),
+                        "outputs": list(target_n.outputs),
+                        "summary": target_n.summary,
+                        "dependencies": list(target_n.dependencies),
+                        "metadata": dict(target_n.metadata or {}),
+                        "certainty_u": 0.8,
+                    },
+                )
             m2_to_m3b_env = self._route_envelope(
                 bus,
                 sender_module="operations_coordinating",
@@ -1919,8 +1990,37 @@ class FiveModulePyramidMind:
                 current_code = stub_fallback.strip()
 
             code_ref = f"@rcg/code/node/{_slugify_uri(target_nid)}"
-            self.bridge.register_node(code_ref, {"kind": "code", "node_id": target_nid, "code": current_code})
-            test_ref, test_code, test_source = _author_node_tests_ref(target_n, target_nid, code_ref)
+            self.bridge.register_node(
+                code_ref,
+                {
+                    "kind": "code",
+                    "node_id": target_nid,
+                    "symbol_name": target_n.name,
+                    "name": target_n.name,
+                    "code": current_code,
+                },
+            )
+            m3b_to_m3a_env = self._route_envelope(
+                bus,
+                sender_module="m3b",
+                sender_ref="@rcg/module/m3b",
+                receiver_module="m3a",
+                receiver_ref="@rcg/module/m3a",
+                target_ref=code_ref,
+                ref_ids=[plan_node_ref],
+                relation="supplies_context",
+                intent="plan_architecture",
+                force_direct=True,
+            )
+            envelope_refs.append(m3b_to_m3a_env.envelope_id)
+            if hasattr(self.m3a, "ratify_plan_node_from_code_ref"):
+                self.m3a.ratify_plan_node_from_code_ref(m3b_to_m3a_env, bridge=self.bridge)
+            test_ref, test_code, test_source = _author_node_tests_ref(
+                target_n,
+                target_nid,
+                code_ref,
+                plan_node_ref=plan_node_ref,
+            )
 
             seen_shas = [_code_sha(current_code)]
             repair_rounds_used = 0

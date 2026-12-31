@@ -949,14 +949,25 @@ def _resolve_oop_self_scope(
     meta = _spec_attr(node, "metadata", None)
     if not isinstance(meta, dict):
         meta = {}
-    owner_cls = str(meta.get("oop_owner_class") or _spec_attr(node, "owner_class", "") or "").strip()
+    ratified_sym = str(meta.get("ratified_symbol") or "").strip()
+    r_cls, r_meth = ("", "")
+    if "." in ratified_sym:
+        r_cls, r_meth = (p.strip() for p in ratified_sym.split(".", 1))
+    owner_cls = str(meta.get("oop_owner_class") or _spec_attr(node, "owner_class", "") or r_cls).strip()
     eff_target: Optional[str] = (
         str(target_method_name).strip()
         if target_method_name is not None and str(target_method_name).strip()
         else None
     )
-    if eff_target is None and (owner_cls or str(_spec_attr(node, "kind", "") or "").strip().lower() == "method"):
-        eff_target = str(meta.get("oop_method_name") or _spec_attr(node, "name", "") or "").strip() or None
+    if eff_target and owner_cls and "." in eff_target:
+        eff_target = eff_target.split(".", 1)[1].strip() or eff_target
+    is_cls_method = (
+        bool(owner_cls)
+        or str(_spec_attr(node, "kind", "") or "").strip().lower() == "method"
+        or str(meta.get("calling_form") or "").strip() == "class_method"
+    )
+    if eff_target is None and is_cls_method:
+        eff_target = str(meta.get("oop_method_name") or r_meth or _spec_attr(node, "name", "") or "").strip() or None
 
     allowed: List[str] = []
     seen: Set[str] = set()
@@ -976,9 +987,11 @@ def _resolve_oop_self_scope(
             s_meta = _spec_attr(spec, "metadata", None)
             if not isinstance(s_meta, dict):
                 s_meta = {}
-            s_owner = str(s_meta.get("oop_owner_class") or _spec_attr(spec, "owner_class", "") or "").strip()
+            s_rat = str(s_meta.get("ratified_symbol") or "").strip()
+            sr_cls, sr_meth = (p.strip() for p in s_rat.split(".", 1)) if "." in s_rat else ("", "")
+            s_owner = str(s_meta.get("oop_owner_class") or _spec_attr(spec, "owner_class", "") or sr_cls).strip()
             if s_owner == owner_cls:
-                _add(str(s_meta.get("oop_method_name") or _spec_attr(spec, "name", "") or ""))
+                _add(str(s_meta.get("oop_method_name") or sr_meth or _spec_attr(spec, "name", "") or ""))
     return allowed, eff_target
 
 
@@ -1655,6 +1668,44 @@ class M4LaboratoryVerificationModule:
         else:
             node_obj = raw_node_obj
 
+        # Prefer ratified metadata/node_spec from any matching @rcg/plan/<nid> record in bundle
+        target_plan_uri = ""
+        plan_candidates = [
+            (uri, rec)
+            for uri, rec in refs_map.items()
+            if uri != bundle.envelope.target_ref and str(uri).startswith("@rcg/plan/") and isinstance(rec, dict)
+        ]
+        matched_plan: Optional[Tuple[str, Dict[str, Any]]] = None
+        for p_uri, p_rec in plan_candidates:
+            p_spec = p_rec.get("node_spec") or p_rec
+            p_nid = str(_spec_attr(p_spec, "node_id", "") or p_rec.get("node_id") or "").strip()
+            p_name = str(_spec_attr(p_spec, "name", "") or p_rec.get("name") or "").strip()
+            if (p_nid and p_nid == node_id) or (p_name and p_name == node_name):
+                matched_plan = (p_uri, p_rec)
+                break
+        if matched_plan is None and len(plan_candidates) == 1:
+            matched_plan = plan_candidates[0]
+        if matched_plan is not None:
+            target_plan_uri, plan_rec = matched_plan
+            plan_spec = plan_rec.get("node_spec") or plan_rec
+            plan_meta: Dict[str, Any] = {}
+            if isinstance(plan_rec.get("metadata"), dict):
+                plan_meta.update(plan_rec["metadata"])
+            spec_meta = _spec_attr(plan_spec, "metadata", None)
+            if isinstance(spec_meta, dict):
+                plan_meta.update(spec_meta)
+            if isinstance(node_obj, dict):
+                merged_meta = dict(node_obj.get("metadata") or {})
+                merged_meta.update(plan_meta)
+                node_obj["metadata"] = merged_meta
+                for fld in ("signature", "kind", "owner_class"):
+                    if not node_obj.get(fld) and _spec_attr(plan_spec, fld, None):
+                        node_obj[fld] = _spec_attr(plan_spec, fld)
+            elif plan_meta:
+                cur_meta = _spec_attr(node_obj, "metadata", None)
+                if isinstance(cur_meta, dict):
+                    cur_meta.update(plan_meta)
+
         node_code = str(
             target_rec.get("code")
             or target_rec.get("source")
@@ -1672,7 +1723,7 @@ class M4LaboratoryVerificationModule:
         sub_nodes_map: Dict[str, Any] = {}
 
         for uri, rec in refs_map.items():
-            if uri == bundle.envelope.target_ref or not isinstance(rec, dict):
+            if uri == bundle.envelope.target_ref or uri == target_plan_uri or not isinstance(rec, dict):
                 continue
             kind = str(rec.get("kind") or "").lower()
             if uri.startswith("@rcg/tests/") or uri.startswith("@rcg/test/") or kind == "test":
