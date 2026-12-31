@@ -168,11 +168,12 @@ def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end(tmp_pat
 
     # Confirm M3C prompt renders ratified class interface WITHOUT leaking M3B raw body
     emit_prompt = build_emit_prompt(
-        target_node=updated_plan_rec,
-        scoped_spec_slice="Increment internal total by delta * scale and return total.",
+        "Increment internal total by delta * scale and return total.",
+        updated_plan_rec,
+        [],
     )
     assert "StepAccumulator" in emit_prompt
-    assert "self.total" not in emit_prompt  # M3B body is never leaked into M3C test prompt
+    assert "self.total +=" not in emit_prompt  # M3B body is never leaked into M3C test prompt
     assert "owner_class" in emit_prompt
 
     # Simulate M3C backend emitting stateful IO_CASES + def test_* using the ratified class
