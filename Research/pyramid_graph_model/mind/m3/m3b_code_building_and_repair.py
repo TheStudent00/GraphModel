@@ -135,8 +135,9 @@ except ImportError:
             circuit: Any = None,
             default_source_kind: Optional[str] = None,
             active_contract_text: str = "",
+            current_commit_sha: str = "",
         ) -> Tuple[str, MultiAxisInputCertainty]:
-            del circuit, active_contract_text
+            del circuit, active_contract_text, current_commit_sha
             kind = str(default_source_kind or "unverified_context")
             direct_map = {
                 "lab_counterexample": 1.00,

@@ -2152,6 +2152,7 @@ class M3ATwoPassOntologyPyramid:
         self._resplit_nodes_added = 0
         self._nodes: Dict[str, OntologyNodeSpec] = {}
         self._last_root_id: Optional[str] = None
+        self.last_result: Optional[TwoPassOntologyResult] = None
         self._active_spec_text: str = ""
         self._active_received_context: Dict[str, Any] = {}
 
@@ -2697,7 +2698,7 @@ class M3ATwoPassOntologyPyramid:
                     "check_files": check_files,
                 },
             )
-        return TwoPassOntologyResult(
+        result = TwoPassOntologyResult(
             root_id=root_id,
             pass1_draft_nodes=pass1_snapshot,
             nodes=settled_nodes,
@@ -2708,6 +2709,8 @@ class M3ATwoPassOntologyPyramid:
             waves_bottom_up=waves,
             conode_alignments=conode_alignments,
         )
+        self.last_result = result
+        return result
 
     def _repair_incomplete_entries(
         self,
@@ -4980,6 +4983,7 @@ class M3ATwoPassOntologyPyramid:
     ) -> None:
         self._nodes = dict(ontology_result.nodes)
         self._last_root_id = ontology_result.root_id
+        self.last_result = ontology_result
         if register_rcg2 and self._nodes:
             self._register_rcg2(self._nodes, skip_bridge_if_live=True)
 
