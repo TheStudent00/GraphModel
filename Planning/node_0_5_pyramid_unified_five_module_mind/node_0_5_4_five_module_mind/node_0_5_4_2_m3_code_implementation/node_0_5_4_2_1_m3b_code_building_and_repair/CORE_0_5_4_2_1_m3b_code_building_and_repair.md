@@ -12,24 +12,14 @@ super_node:
     name: m3_code_implementation
     path: ../CORE_0_5_4_2_m3_code_implementation.md
 sub_nodes:
-    - name: build_way_up_context_slots
-      designation: code (method)
-      has_core: false
-    - name: unfold_todo_depth_way_down
-      designation: code (method)
-      has_core: false
-    - name: simplify_compound_lines_on_escalation
-      designation: code (method)
-      has_core: false
-    - name: run_repair_report_3d_pyramid
-      designation: code (method)
-      has_core: false
-    - name: rewrite_from_repair_report
-      designation: code (method)
-      has_core: false
+    - name: M3BTodoDepthPyramid
+      path: node_0_5_4_2_1_0_M3BTodoDepthPyramid/CORE_0_5_4_2_1_0_M3BTodoDepthPyramid.md
     - name: sanitize_generated_code
-      designation: code (function)
-      has_core: false
+      path: node_0_5_4_2_1_1_sanitize_generated_code/CORE_0_5_4_2_1_1_sanitize_generated_code.md
+    - name: group_target_body_ast_blocks
+      path: node_0_5_4_2_1_2_group_target_body_ast_blocks/CORE_0_5_4_2_1_2_group_target_body_ast_blocks.md
+    - name: detect_missing_symbol_short_circuit
+      path: node_0_5_4_2_1_3_detect_missing_symbol_short_circuit/CORE_0_5_4_2_1_3_detect_missing_symbol_short_circuit.md
 ---
 
 # CORE 0_5_4_2_1 — m3b_code_building_and_repair
@@ -49,30 +39,28 @@ sub_nodes:
 
 ## sub_nodes
 
-- build_way_up_context_slots — code (method) *(has_core: false)*
-- unfold_todo_depth_way_down — code (method) *(has_core: false)*
-- simplify_compound_lines_on_escalation — code (method) *(has_core: false)*
-- run_repair_report_3d_pyramid — code (method) *(has_core: false)*
-- rewrite_from_repair_report — code (method) *(has_core: false)*
-- sanitize_generated_code — code (function) *(has_core: false)*
+- [M3BTodoDepthPyramid](node_0_5_4_2_1_0_M3BTodoDepthPyramid/CORE_0_5_4_2_1_0_M3BTodoDepthPyramid.md) — Symmetry-matched `M3B` code builder, On-Escalation Semantic Compound-Line Simplifier, and AST-Block Repair Report 3D Pyramid class.
+- [sanitize_generated_code](node_0_5_4_2_1_1_sanitize_generated_code/CORE_0_5_4_2_1_1_sanitize_generated_code.md) — Strips markdown fences, `# INSTRUCTION:` echoes, unwanted future-annotation pragmas, and redefined dependency shadows; restores locked signature headers and verifies `ast.parse`.
+- [group_target_body_ast_blocks](node_0_5_4_2_1_2_group_target_body_ast_blocks/CORE_0_5_4_2_1_2_group_target_body_ast_blocks.md) — Deterministic AST splitter isolating the target callable's exact line range (excluding preamble classes) into contiguous AST blocks guaranteeing `100%` line coverage.
+- [detect_missing_symbol_short_circuit](node_0_5_4_2_1_3_detect_missing_symbol_short_circuit/CORE_0_5_4_2_1_3_detect_missing_symbol_short_circuit.md) — Deterministic fast-path detector resolving simple missing-symbol or missing-import mismatches from `M4` evidence and AST unbound-name analysis before 3D escalation.
 
 ## definition
 
-Symmetry-matched `M3B` (`node_implementation`) Code Builder, On-Escalation Semantic Compound-Line Simplifier, and AST-Block Repair Report 3D Pyramid (`Research/pyramid_graph_model/mind/m3/m3b_code_building_and_repair.py`; compat `m3b_todo_depth_pyramid.py`). Wired into `[0_5_0]`, it queries `ActiveRCGCircuit` for 7-axis certainty-weighted `Way UP` context infusion and `Way DOWN` `ToDo`-depth unfolding, keeps Round-0 Python clean and idiomatic, escalates failures through the specialized compound-line simplifier and AST-block 3D Repair Report Pyramid into coherent whole-`node` rewrites, and writes implementations and failure lessons back into the Active `RCG`.
+Symmetry-matched `M3B` (`node_implementation`) Code Builder, On-Escalation Semantic Compound-Line Simplifier, and AST-Block Repair Report 3D Pyramid (`Research/pyramid_graph_model/mind/m3/m3b_code_building_and_repair.py`; compat `m3b_todo_depth_pyramid.py`). Wired into `[0_5_0]`, it queries `ActiveRCGCircuit` for 7-axis certainty-weighted `Way UP` context infusion and `Way DOWN` `ToDo`-depth unfolding, emits clean idiomatic Round-0 Python, activates `simplify_compound_lines_on_escalation` only on escalation or dense one-liners, short-circuits missing-symbol errors before 3D escalation, groups target callable AST bodies into logical blocks (`100%` line coverage, `~8`–`10x` speedup), synthesizes coherent whole-`node` rewrites, and commits implementations and failure lessons back into the Active `Reflective Call Graph`.
 
 ## contracts_and_invariants
 
 1. **Strict Reference-Only Active `RCG` Hub Contract (`Dereference-on-Read` & `Write-Before-Send`):**
-   - Receives strictly an `RCGReferenceEnvelope` (validated by `assert_reference_only_envelope`) from `M2`'s `implementation_liaison` (`[0_5_4_1_1]`) pointing to the target node and connected spec/data/prior/conflict/blame/failure `@rcg/...` refs; dereferences in `O(1)` via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`) to obtain live 48-layer `RCG 2` KV handles, `1`-hop `co-node` neighborhoods, `[0_5_0_2]` propagated `circuit.received_context`, solver witnesses, `NegativeConstraint`s, and `[0_5_0_3]` 7-signal certainty `4D` KV `attention_gain_v1` weights (zero raw-dict bypass).
-   - Writes synthesized code, on-escalation simplified statements, Repair Report findings, and failure lessons directly into `[0_5_0]` before returning strictly `@rcg/...` references via `RCGReferenceEnvelope`.
-2. **Symmetry-Matched `Way UP -> Way DOWN` Code Synthesis:** `Way UP` pairs `Section 0` (target node contract and `1`-hop `co-node` signatures/interfaces) against 7-axis-certainty-annotated context slots (`1`-hop stubs, stdlib idioms, `M1` verbatim data artifacts, `M4` worked examples/counterexamples, `CallableProfile` signatures, `NegativeConstraint`s, advisory `M3A` diagnoses), amplifying fresh in-scope facts via `4D` `attention_gain_v1` while damping out-of-scope or stale priors. `Way DOWN` unfolds `ToDo` indentation depths via isolated single-slot AST splicing.
+   - Receives strictly an `RCGReferenceEnvelope` (validated by `assert_reference_only_envelope`) from `M2`'s `implementation_liaison` (`[0_5_4_1_1]`) pointing to the target node and connected spec/data/prior/conflict/blame/failure `@rcg/...` refs; dereferences in `O(1)` via `TwoRCGBridge.dereference_rcg_refs` (`[0_5_0_0]`) to obtain live 48-layer `RCG 2` KV handles, `1`-hop `co-node` neighborhoods, `[0_5_0_2]` propagated `circuit.received_context`, solver witnesses, `NegativeConstraint`s, and `[0_5_0_3]` 7-signal certainty `4D` KV `attention_gain_v1` weights.
+   - Writes synthesized code, on-escalation simplified statements, Repair Report findings, implicated `sub_node` blame records, and failure lessons directly into `[0_5_0]` before returning strictly `@rcg/...` references via `RCGReferenceEnvelope`.
+2. **Symmetry-Matched `Way UP -> Way DOWN` Code Synthesis:** `Way UP` pairs `Section 0` (target node contract and `1`-hop `co-node` signatures/interfaces) against 7-axis-certainty-annotated context slots, amplifying fresh in-scope facts via `4D` `attention_gain_v1` while damping out-of-scope or stale priors. `Way DOWN` unfolds `ToDo` indentation depths via isolated single-slot AST splicing.
 3. **Strict Single-Helper Scoping & Flat Return-Shape Fidelity:** Every leaf helper `sub_node` implements strictly its own narrow responsibility matching its exact signature and exact flat scalar, tuple, list, dict, or object return shape (no double-wrapping), never absorbing `co-node` helpers or re-implementing the enclosing `super_node` loop.
-4. **Plain-English Prompts & Positive Import Hygiene:** All 14B prompts use plain everyday English (`0` internal `PlanPlan` jargon, `0` `"summary"`/`"summarize"`) with positive standard-library import guidance that avoids priming unwanted future-annotation pragmas, while `sanitize_generated_code` deterministically strips any future-annotation import before saving.
-5. **Meet-in-the-Middle On-Escalation Semantic Compound-Line Simplifier:** Unconditional mechanical `atomic_line_normalizer` (`_step_k`/`_cond_k`/`_wcond_k`) passes are retired from Round-0 saved code so clean, idiomatic Python is emitted on Round 0. A small specialized LLM compound-line simplifier activates **only on escalation** (when Round-0 debugging fails or AST density detects dense/golfed compound lines) to unpack compound expressions into semantically named simple lines.
-6. **AST-Block Repair Report 3D Pyramid & Whole-`node` Rewrite:**
-   - **Missing-Symbol Short-Circuit:** Resolves simple missing-symbol or symbol-name mismatches directly before 3D escalation.
-   - **AST-Body Block Grouping:** Scopes 2D row headers strictly to the target callable's own AST body (excluding already-verified preamble classes) and groups body statements into logical AST blocks preserving `100%` line coverage (`~8`–`10x` fewer `mix_batch` calls).
-   - **Canonical `V6`/`B3`/`E4b` Mix Instructions & Blame Distinction:** Routes all 3D `mix_batch` ops through canonical `V6` (`UP`) and `B3` (`DOWN`) + `Conflict:` / `PRIOR NOTES & DEFINITIONS` phrasing. Distinguishes local defects from defects inside an invoked `sub_node` helper, writing implicated `sub_node` blame records into the Active `RCG` and returning strictly `@rcg/...` refs.
+4. **Plain-English Prompts & Positive Import Hygiene:** All 14B prompts use plain everyday English (`0` internal `PlanPlan` jargon, `0` forbidden condensation words) with positive standard-library import guidance that avoids priming unwanted future-annotation pragmas, while `sanitize_generated_code` strips any future-annotation import.
+5. **Meet-in-the-Middle On-Escalation Semantic Compound-Line Simplifier:** Unconditional mechanical `atomic_line_normalizer` (`_step_k`/`_cond_k`/`_wcond_k`) passes are retired from Round-0 saved code so clean, idiomatic Python is emitted on Round 0. `simplify_compound_lines_on_escalation` activates **only on escalation** (when Round-0 fails or AST density detects dense/golfed compound lines).
+6. **Turn-10 AST-Block Repair Report 3D Pyramid & Whole-`node` Rewrite:**
+   - `detect_missing_symbol_short_circuit` resolves simple missing-symbol mismatches directly before 3D escalation.
+   - `group_target_body_ast_blocks` scopes 2D row headers strictly to the target callable's own AST body (excluding verified preamble classes) with `100%` line coverage (`~8`–`10x` fewer `mix_batch` calls).
+   - All 3D `mix_batch` ops obey canonical `V6`/`B3`/`E4b` phrasing and distinguish local defects from defects inside an invoked `sub_node` helper.
 
 ## superseded_legacy_modules
 
@@ -87,25 +75,18 @@ Symmetry-matched `M3B` (`node_implementation`) Code Builder, On-Escalation Seman
 ## design
 
 ```yaml
-inline:
-  build_way_up_context_slots:
-    designation: code (method)
-    description: "Assembles 7-axis certainty-annotated Way UP context slots from dereferenced ActiveRCGCircuit neighborhoods and received_context."
-  unfold_todo_depth_way_down:
-    designation: code (method)
-    description: "Unfolds ToDo indentation depths via isolated single-slot AST splicing into clean Round-0 Python."
-  simplify_compound_lines_on_escalation:
-    designation: code (method)
-    description: "Dormant on passing Round-0 code; activates on escalation/dense lines to unpack compound expressions into semantically named simple lines."
-  run_repair_report_3d_pyramid:
-    designation: code (method)
-    description: "Short-circuits missing-symbol mismatches, groups target callable AST body into logical blocks (100% line coverage), and localizes local vs. sub_node defects."
-  rewrite_from_repair_report:
-    designation: code (method)
-    description: "Synthesizes a coherent whole-node rewrite from the Repair Report and commits failure lessons plus blame cues into the Active RCG."
-  sanitize_generated_code:
-    designation: code (function)
-    description: "Deterministically strips unwanted future-annotation imports and validates clean syntactic output before saving."
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.five_module_mind.m3_code_implementation.m3a_architecture_planning
+    name: m3a_architecture_planning
+    contract: "Supplies settled component signatures, co-node contracts, and advisory failure diagnoses in [0_5_0]."
+  - id: graph_model.pyramid_unified_five_module_mind.five_module_mind.m3_code_implementation.m3c_test_authoring
+    name: m3c_test_authoring
+    contract: "Co-node authoring behavioral IO_CASES and raising CONFLICT_FLAGGED_M3B_VS_M3C on disputed expectations."
+sub_nodes:
+  - M3BTodoDepthPyramid
+  - sanitize_generated_code
+  - group_target_body_ast_blocks
+  - detect_missing_symbol_short_circuit
 ```
 
 Phase B target: `Research/pyramid_graph_model/mind/m3/m3b_code_building_and_repair.py` (compat: `Research/pyramid_graph_model/m3b_todo_depth_pyramid.py`).
