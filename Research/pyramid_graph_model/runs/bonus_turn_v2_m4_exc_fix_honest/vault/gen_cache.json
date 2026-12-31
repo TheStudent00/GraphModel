@@ -4563,5 +4563,219 @@
       "syntax_error": ""
     },
     "elapsed_ms": 6556.08
+  },
+  "57453c0a8340c0f96ff44d91ccf686db160b420b6dddc20ce2db81990d4366ae": {
+    "text": "```python\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _EvaluateQueryComponent:\n    def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:\n        def parse_primary(index: int) -> tuple[int, dict]:\n            token_type, token_value = tokens[index]\n            if token_type == \"LPAREN\":\n                index, expr = parse_expression(index + 1)\n                if tokens[index][0] != \"RPAREN\":\n                    raise QuerySyntaxError(\"unmatched_paren\")\n                return index + 1, expr\n            elif token_type == \"IDENT\":\n                return index + 1, {\"type\": \"IDENT\", \"value\": token_value}\n            elif token_type == \"BOOL\":\n                return index + 1, {\"type\": \"BOOL\", \"value\": token_value}\n            elif token_type == \"NULL\":\n                return index + 1, {\"type\": \"NULL\", \"value\": None}\n            elif token_type == \"NUMBER\":\n                return index + 1, {\"type\": \"NUMBER\", \"value\": token_value}\n            elif token_type == \"STRING\":\n                return index + 1, {\"type\": \"STRING\", \"value\": token_value}\n            else:\n                raise QuerySyntaxError(\"bad_char\")\n\n        def parse_not_expr(index: int) -> tuple[int, dict]:\n            if tokens[index][0] == \"NOT\":\n                index, expr = parse_not_expr(index + 1)\n                return index, {\"type\": \"NOT\", \"value\": expr}\n            else:\n                return parse_primary(index)\n\n        def parse_and_expr(index: int) -> tuple[int, dict]:\n            index, left = parse_not_expr(index)\n            ast = {\"type\": \"AND\", \"left\": left}\n            while index < len(tokens) and tokens[index][0] == \"AND\":\n                index, right = parse_not_expr(index + 1)\n                ast[\"right\"] = right\n            return index, ast\n\n        def parse_expression(index: int) -> tuple[int, dict]:\n            index, left = parse_and_expr(index)\n            ast = {\"type\": \"OR\", \"left\": left}\n            while index < len(tokens) and tokens[index][0] == \"OR\":\n                index, right = parse_and_expr(index + 1)\n                ast[\"right\"] = right\n            return index, ast\n\n        if not tokens:\n            raise QuerySyntaxError(\"empty_query\")\n\n        index, ast = parse_expression(0)\n        if index != len(tokens):\n            raise QuerySyntaxError(\"trailing_tokens\")\n\n        return ast\n```\n\nRelation to Prior Notes: agrees\nNeeds Verification: none",
+    "latent_ids_used": [
+      "latent://L_01190",
+      "latent://L_00405",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00243",
+      "latent://L_01139",
+      "latent://L_01140",
+      "latent://L_01141",
+      "latent://L_01142",
+      "latent://L_01143",
+      "latent://L_01144",
+      "latent://L_01145",
+      "latent://L_01146",
+      "latent://L_01147",
+      "latent://L_01148",
+      "latent://L_01192",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00007",
+      "latent://L_00008",
+      "latent://L_00300",
+      "latent://L_00282",
+      "latent://L_00372",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00445",
+      "latent://L_00441",
+      "latent://L_00439",
+      "latent://L_00443",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00440",
+      "latent://L_00430",
+      "latent://L_00434",
+      "latent://L_00373",
+      "latent://L_00301"
+    ],
+    "ast_valid": false,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01190": 1.5,
+      "latent://L_00405": 1.2,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00243": 1.0,
+      "latent://L_01139": 2.172174,
+      "latent://L_01140": 1.447335,
+      "latent://L_01141": 1.39503,
+      "latent://L_01142": 1.438909,
+      "latent://L_01143": 1.596442,
+      "latent://L_01144": 1.59533,
+      "latent://L_01145": 1.556709,
+      "latent://L_01146": 2.790158,
+      "latent://L_01147": 2.84923,
+      "latent://L_01148": 3.100732,
+      "latent://L_01192": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00007": 1.0,
+      "latent://L_00008": 1.0,
+      "latent://L_00300": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00445": 1.0,
+      "latent://L_00441": 1.0,
+      "latent://L_00439": 1.0,
+      "latent://L_00443": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00440": 1.0,
+      "latent://L_00430": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00301": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.775729
+      ],
+      [
+        198,
+        396,
+        0.369724
+      ],
+      [
+        396,
+        594,
+        0.332916
+      ],
+      [
+        594,
+        792,
+        0.363885
+      ],
+      [
+        792,
+        990,
+        0.467777
+      ],
+      [
+        990,
+        1188,
+        0.467081
+      ],
+      [
+        1188,
+        1386,
+        0.442574
+      ],
+      [
+        1386,
+        1584,
+        1.026098
+      ],
+      [
+        1584,
+        1782,
+        1.047049
+      ],
+      [
+        1782,
+        1980,
+        1.131638
+      ],
+      [
+        1980,
+        2172,
+        0.405465
+      ],
+      [
+        2172,
+        2193,
+        0.0
+      ],
+      [
+        2193,
+        2376,
+        0.0
+      ],
+      [
+        2376,
+        2662,
+        0.182322
+      ],
+      [
+        2662,
+        2910,
+        0.0
+      ],
+      [
+        2910,
+        3160,
+        0.0
+      ],
+      [
+        3160,
+        3253,
+        0.0
+      ],
+      [
+        3253,
+        3276,
+        0.0
+      ],
+      [
+        3276,
+        3304,
+        0.0
+      ],
+      [
+        3304,
+        3354,
+        0.0
+      ],
+      [
+        3354,
+        3369,
+        0.0
+      ],
+      [
+        3369,
+        3493,
+        0.0
+      ],
+      [
+        3493,
+        5068,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 41253.86
   }
 }
