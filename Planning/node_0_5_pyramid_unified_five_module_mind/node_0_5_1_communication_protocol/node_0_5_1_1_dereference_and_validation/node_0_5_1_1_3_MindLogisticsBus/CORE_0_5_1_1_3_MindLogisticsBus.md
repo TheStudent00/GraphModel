@@ -41,11 +41,11 @@ sub_nodes:
 
 ## sub_nodes
 
-- [route_logistics_envelope](node_0_5_1_1_3_0_route_logistics_envelope/CORE_0_5_1_1_3_0_route_logistics_envelope.md) — Validates, routes, stamps monotonic tick, and atomically enqueues an `RCGReferenceEnvelope`, falling back to `M2` via `@rcg/ops/reroute/*` registered with `bridge.register_ops_reroute_node(reroute_uri, metadata)`.
-- [get_contacts](node_0_5_1_1_3_1_get_contacts/CORE_0_5_1_1_3_1_get_contacts.md) — Normalizes a module ID and returns its authorized direct-contact receiver `FrozenSet[str]`.
-- [record_outer_door_event](node_0_5_1_1_3_2_record_outer_door_event/CORE_0_5_1_1_3_2_record_outer_door_event.md) — Records an audited `m1_entry` or `m5_exit` outer-door boundary marker into `self.outer_door_events`.
-- [export_messages](node_0_5_1_1_3_3_export_messages/CORE_0_5_1_1_3_3_export_messages.md) — Returns and optionally writes the `rcg_reference_only_v1` `stage_messages.json` payload.
-- [export_transcript](node_0_5_1_1_3_4_export_transcript/CORE_0_5_1_1_3_4_export_transcript.md) — Renders and optionally writes the reference-only `stage_messages_transcript.md` audit log.
+- [route_logistics_envelope](node_0_5_1_1_3_0_route_logistics_envelope/CORE_0_5_1_1_3_0_route_logistics_envelope.md) — `MindLogisticsBus` method validating and routing strict `RCGReferenceEnvelope` handoffs between `M1 <-> M2 <-> M3A/M3B/M3C/M4/M5` and `M2`'s three `local_depth=0` liaisons, logging every hop to the auditable reference-only stage transcript.
+- [get_contacts](node_0_5_1_1_3_1_get_contacts/CORE_0_5_1_1_3_1_get_contacts.md) — Returns the authorized direct-contact receiver `FrozenSet[str]` for a given module identifier or alias from `self.contacts`.
+- [record_outer_door_event](node_0_5_1_1_3_2_record_outer_door_event/CORE_0_5_1_1_3_2_record_outer_door_event.md) — Records an audited `m1_entry` or `m5_exit` outer-door boundary marker into `self.outer_door_events` and returns a copy of the event dictionary.
+- [export_messages](node_0_5_1_1_3_3_export_messages/CORE_0_5_1_1_3_3_export_messages.md) — Returns and optionally writes the deterministic `rcg_reference_only_v1` `stage_messages.json` payload containing strictly reference-only envelope audit dicts and audited outer-door events.
+- [export_transcript](node_0_5_1_1_3_4_export_transcript/CORE_0_5_1_1_3_4_export_transcript.md) — Renders and optionally writes the reference-only `stage_messages_transcript.md` listing solely ticks, canonical module endpoints, relation/intent tokens, routing path, `@rcg/...` URIs, and audited outer-door events.
 
 ## definition
 

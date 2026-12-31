@@ -33,7 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- [current_tau](node_0_5_1_1_5_0_current_tau/CORE_0_5_1_1_5_0_current_tau.md) — Returns the active urgency threshold `self.tau + self.delta` (`0.5` when inert).
+- [current_tau](node_0_5_1_1_5_0_current_tau/CORE_0_5_1_1_5_0_current_tau.md) — Returns the active urgency threshold `self.tau + self.delta` used by `MindLogisticsBus.route_logistics_envelope` to gate direct-contact routing.
 
 ## definition
 
