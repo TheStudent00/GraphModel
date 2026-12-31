@@ -69,62 +69,103 @@ except ImportError:  # pragma: no cover - standalone stub fallback
     rcg_ee = None  # type: ignore[assignment]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.lossless_trinity_pyramid import (
-        LosslessTrinity,
-    )
+    from ..module_arch import LosslessTrinity
 except ImportError:
     try:
-        from lossless_trinity_pyramid import LosslessTrinity  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone stub fallback
-        LosslessTrinity = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.module_arch import LosslessTrinity  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from module_arch import LosslessTrinity  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
+                    LosslessTrinity,
+                )
+            except ImportError:
+                try:
+                    from lossless_trinity_pyramid import LosslessTrinity  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone stub fallback
+                    LosslessTrinity = None  # type: ignore[assignment,misc]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.rcg_input_certainty import (
-        evaluate_multi_axis_input_certainty,
-    )
+    from ..rcg.certainty import evaluate_multi_axis_input_certainty
 except ImportError:
     try:
-        from rcg_input_certainty import evaluate_multi_axis_input_certainty  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone stub fallback
-        evaluate_multi_axis_input_certainty = None  # type: ignore[assignment]
+        from Research.pyramid_graph_model.rcg.certainty import (  # type: ignore[no-redef]
+            evaluate_multi_axis_input_certainty,
+        )
+    except ImportError:
+        try:
+            from rcg.certainty import evaluate_multi_axis_input_certainty  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.rcg_input_certainty import (  # type: ignore[no-redef]
+                    evaluate_multi_axis_input_certainty,
+                )
+            except ImportError:
+                try:
+                    from rcg_input_certainty import evaluate_multi_axis_input_certainty  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone stub fallback
+                    evaluate_multi_axis_input_certainty = None  # type: ignore[assignment]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.two_rcg_bridge import (
-        PlanPlanNodeSpec,
-        TwoRCGBridge,
-    )
+    from ..rcg.node import PlanPlanNodeSpec, TwoRCGBridge
 except ImportError:
     try:
-        from two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone stub fallback
-        TwoRCGBridge = Any  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.rcg.node import (  # type: ignore[no-redef]
+            PlanPlanNodeSpec,
+            TwoRCGBridge,
+        )
+    except ImportError:
+        try:
+            from rcg.node import PlanPlanNodeSpec, TwoRCGBridge  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.two_rcg_bridge import (  # type: ignore[no-redef]
+                    PlanPlanNodeSpec,
+                    TwoRCGBridge,
+                )
+            except ImportError:
+                try:
+                    from two_rcg_bridge import PlanPlanNodeSpec, TwoRCGBridge  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone stub fallback
+                    TwoRCGBridge = Any  # type: ignore[assignment,misc]
 
-        @dataclass
-        class PlanPlanNodeSpec:  # type: ignore[no-redef]
-            """Fallback PlanPlan node record when Pillar 0/2 is absent."""
+                    @dataclass
+                    class PlanPlanNodeSpec:  # type: ignore[no-redef]
+                        """Fallback PlanPlan node record when Pillar 0/2 is absent."""
 
-            node_id: str
-            name: str
-            level: int
-            designation: str = "grouping"
-            status: str = "draft"
-            settled_by: str = "project-lead"
-            in_file: bool = False
-            super_node_id: Optional[str] = None
-            sub_node_ids: List[str] = field(default_factory=list)
-            co_node_ids: List[str] = field(default_factory=list)
-            definition: str = ""
-            contract_signature: str = ""
-            certainty_u: float = 0.65
-            verified_rung0: bool = False
+                        node_id: str
+                        name: str
+                        level: int
+                        designation: str = "grouping"
+                        status: str = "draft"
+                        settled_by: str = "project-lead"
+                        in_file: bool = False
+                        super_node_id: Optional[str] = None
+                        sub_node_ids: List[str] = field(default_factory=list)
+                        co_node_ids: List[str] = field(default_factory=list)
+                        definition: str = ""
+                        contract_signature: str = ""
+                        certainty_u: float = 0.65
+                        verified_rung0: bool = False
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.rcg_connectors import RCGConnector
+    from ..rcg.connector import RCGConnector
 except ImportError:
     try:
-        from rcg_connectors import RCGConnector  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone stub fallback
-        RCGConnector = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.rcg.connector import RCGConnector  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from rcg.connector import RCGConnector  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.rcg_connectors import RCGConnector  # type: ignore[no-redef]
+            except ImportError:
+                try:
+                    from rcg_connectors import RCGConnector  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone stub fallback
+                    RCGConnector = None  # type: ignore[assignment,misc]
 
 
 # ---------------------------------------------------------------------------

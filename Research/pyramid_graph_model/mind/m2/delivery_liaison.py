@@ -61,14 +61,23 @@ except ImportError:  # pragma: no cover - standalone stub fallback
     rcg_ee = None  # type: ignore[assignment]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.lossless_trinity_pyramid import (
-        LosslessMultiBasisPyramid,
-    )
+    from ...module_arch import LosslessMultiBasisPyramid
 except ImportError:
     try:
-        from lossless_trinity_pyramid import LosslessMultiBasisPyramid  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone stub fallback
-        LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.module_arch import LosslessMultiBasisPyramid  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from module_arch import LosslessMultiBasisPyramid  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
+                    LosslessMultiBasisPyramid,
+                )
+            except ImportError:
+                try:
+                    from lossless_trinity_pyramid import LosslessMultiBasisPyramid  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone stub fallback
+                    LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
 
 _FALLBACK_FORBIDDEN_LEXICAL_RE = re.compile(
     r"\b(parent|parents|child|children|sibling|siblings|ancestor|ancestors|"

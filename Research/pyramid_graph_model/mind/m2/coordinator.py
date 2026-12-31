@@ -62,30 +62,57 @@ except ImportError:  # pragma: no cover - standalone stub fallback
     rcg_ee = None  # type: ignore[assignment]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.lossless_trinity_pyramid import (
-        LosslessMultiBasisPyramid,
-    )
+    from ...module_arch import LosslessMultiBasisPyramid
 except ImportError:
     try:
-        from lossless_trinity_pyramid import LosslessMultiBasisPyramid  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone fallback
-        LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.module_arch import LosslessMultiBasisPyramid  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from module_arch import LosslessMultiBasisPyramid  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
+                    LosslessMultiBasisPyramid,
+                )
+            except ImportError:
+                try:
+                    from lossless_trinity_pyramid import LosslessMultiBasisPyramid  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone fallback
+                    LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.rcg_connectors import RCGConnector
+    from ...rcg.connector import RCGConnector
 except ImportError:
     try:
-        from rcg_connectors import RCGConnector  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone fallback
-        RCGConnector = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.rcg.connector import RCGConnector  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from rcg.connector import RCGConnector  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.rcg_connectors import RCGConnector  # type: ignore[no-redef]
+            except ImportError:
+                try:
+                    from rcg_connectors import RCGConnector  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone fallback
+                    RCGConnector = None  # type: ignore[assignment,misc]
 
 try:  # noqa: E402
-    from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec
+    from ...rcg.node import PlanPlanNodeSpec
 except ImportError:
     try:
-        from two_rcg_bridge import PlanPlanNodeSpec  # type: ignore[no-redef]
-    except ImportError:  # pragma: no cover - standalone fallback
-        PlanPlanNodeSpec = None  # type: ignore[assignment,misc]
+        from Research.pyramid_graph_model.rcg.node import PlanPlanNodeSpec  # type: ignore[no-redef]
+    except ImportError:
+        try:
+            from rcg.node import PlanPlanNodeSpec  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec  # type: ignore[no-redef]
+            except ImportError:
+                try:
+                    from two_rcg_bridge import PlanPlanNodeSpec  # type: ignore[no-redef]
+                except ImportError:  # pragma: no cover - standalone fallback
+                    PlanPlanNodeSpec = None  # type: ignore[assignment,misc]
 
 
 if rcg_ee is not None and hasattr(rcg_ee, "ChronologyInertGate"):
