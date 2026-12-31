@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
 try:
     from Research.pyramid_graph_model.protocol.dereference_and_validation import (
@@ -24,16 +24,7 @@ except ImportError:  # pragma: no cover - standalone fallback
 from ..core import CoreFrontDoorBundle, LosslessCore
 from .state_core import _append_unique_ordered, _assert_lexical_purity
 
-_CONTEXT_EDGE_TYPES: FrozenSetLike = frozenset(
-    {
-        "depends_on",
-        "specifies",
-        "data_for",
-        "conflicts_with",
-        "blames_sub_node",
-        "co_node_of",
-    }
-) if False else frozenset(
+_CONTEXT_EDGE_TYPES: FrozenSet[str] = frozenset(
     {
         "depends_on",
         "specifies",

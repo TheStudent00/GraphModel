@@ -51,25 +51,11 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_ROOT), str(_DEPS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-try:
-    from ..leaf_solver_witness_bridge import (  # type: ignore[import-not-found]
-        LeafWitness,
-        decode_exception_sentinel,
-        format_structured_witness_report,
-    )
-except ImportError:
-    try:
-        from Research.pyramid_graph_model.leaf_solver_witness_bridge import (  # type: ignore[no-redef]
-            LeafWitness,
-            decode_exception_sentinel,
-            format_structured_witness_report,
-        )
-    except ImportError:
-        from leaf_solver_witness_bridge import (  # type: ignore[import-not-found,no-redef]
-            LeafWitness,
-            decode_exception_sentinel,
-            format_structured_witness_report,
-        )
+from .mechanical_solvers import (
+    LeafWitness,
+    decode_exception_sentinel,
+    format_structured_witness_report,
+)
 
 
 # ---------------------------------------------------------------------------
