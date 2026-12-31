@@ -1,0 +1,1464 @@
+{
+  "code": "def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:\n    ast = {}\n    current_node = ast\n    i = 0\n    while i < len(tokens):\n        token_type, token_value = tokens[i]\n        if token_type == 'IDENT':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'OP':\n            if 'operator' not in current_node:\n                current_node['operator'] = token_value\n                current_node['left'] = {}\n                current_node['right'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected operator {token_value} at position {i}')\n        elif token_type == 'NUMBER':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'STRING':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'LPAREN':\n            if 'left' not in current_node:\n                current_node['left'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'RPAREN':\n            if current_node is ast:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n            current_node = current_node.get('parent', ast)\n        else:\n            raise QuerySyntaxError(f'Unexpected token type {token_type} at position {i}')\n        i += 1\n    return ast",
+  "node_id": "mini_query_dsl.evaluate_query.parse_expression",
+  "outcome_dict": {
+    "belief_revision": {
+      "circuit_revision": {
+        "differentiated_nodes": [],
+        "retracted_nodes": [
+          "mini_query_dsl.evaluate_query.parse_expression"
+        ]
+      },
+      "revision_result": {
+        "hard_consistent": true,
+        "hard_unsat_core": [],
+        "model_assignments": {
+          "ok_parse_expression": "False"
+        },
+        "retracted_belief_ids": [
+          "mini_query_dsl.evaluate_query.parse_expression::contract"
+        ],
+        "retracted_node_ids": [
+          "mini_query_dsl.evaluate_query.parse_expression"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.evaluate_query.parse_expression::contract": 21837,
+          "mini_query_dsl.evaluate_query.parse_expression::fault_r2": 218370
+        },
+        "surviving_belief_ids": [
+          "mini_query_dsl.evaluate_query.parse_expression::fault_r2"
+        ],
+        "total_penalty": 21837,
+        "unsat_cores": {
+          "mini_query_dsl.evaluate_query.parse_expression::contract": [
+            "mini_query_dsl.evaluate_query.parse_expression::contract",
+            "mini_query_dsl.evaluate_query.parse_expression::fault_r2"
+          ]
+        }
+      }
+    },
+    "blame_refs": [],
+    "callable_profiles": [
+      {
+        "origin": "witness_table",
+        "passed_count": 0,
+        "symbol": "parse_expression",
+        "witness_count": 8,
+        "witnesses": [
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "type": "identifier",
+                "value": "user"
+              },
+              "operator": "==",
+              "right": {
+                "type": "string",
+                "value": "admin"
+              },
+              "type": "comparison"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": {
+              "left": {
+                "value": "admin"
+              },
+              "operator": "==",
+              "right": {},
+              "value": "user"
+            },
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  ">"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "type": "identifier",
+                "value": "age"
+              },
+              "operator": ">",
+              "right": {
+                "type": "number",
+                "value": 30
+              },
+              "type": "comparison"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  ">"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": {
+              "left": {
+                "value": 30
+              },
+              "operator": ">",
+              "right": {},
+              "value": "age"
+            },
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "NOT",
+                  "NOT"
+                ],
+                [
+                  "IDENT",
+                  "active"
+                ]
+              ]
+            ],
+            "expected": {
+              "operand": {
+                "type": "identifier",
+                "value": "active"
+              },
+              "type": "not"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "NOT",
+                  "NOT"
+                ],
+                [
+                  "IDENT",
+                  "active"
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "LPAREN",
+                  "("
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  21
+                ],
+                [
+                  "RPAREN",
+                  ")"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "IDENT",
+                  "country"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "US"
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "left": {
+                  "type": "identifier",
+                  "value": "age"
+                },
+                "operator": "<",
+                "right": {
+                  "type": "number",
+                  "value": 21
+                },
+                "type": "comparison"
+              },
+              "right": {
+                "left": {
+                  "type": "identifier",
+                  "value": "country"
+                },
+                "operator": "==",
+                "right": {
+                  "type": "string",
+                  "value": "US"
+                },
+                "type": "comparison"
+              },
+              "type": "and"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "LPAREN",
+                  "("
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  21
+                ],
+                [
+                  "RPAREN",
+                  ")"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "IDENT",
+                  "country"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "US"
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "status"
+                ],
+                [
+                  "OP",
+                  "IN"
+                ],
+                [
+                  "LBRACKET",
+                  "["
+                ],
+                [
+                  "STRING",
+                  "active"
+                ],
+                [
+                  "COMMA",
+                  ","
+                ],
+                [
+                  "STRING",
+                  "pending"
+                ],
+                [
+                  "RBRACKET",
+                  "]"
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "type": "identifier",
+                "value": "status"
+              },
+              "right": {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "string",
+                    "value": "active"
+                  },
+                  {
+                    "type": "string",
+                    "value": "pending"
+                  }
+                ]
+              },
+              "type": "in"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "status"
+                ],
+                [
+                  "OP",
+                  "IN"
+                ],
+                [
+                  "LBRACKET",
+                  "["
+                ],
+                [
+                  "STRING",
+                  "active"
+                ],
+                [
+                  "COMMA",
+                  ","
+                ],
+                [
+                  "STRING",
+                  "pending"
+                ],
+                [
+                  "RBRACKET",
+                  "]"
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "left": {
+                  "type": "identifier",
+                  "value": "user"
+                },
+                "operator": "==",
+                "right": {
+                  "type": "string",
+                  "value": "admin"
+                },
+                "type": "comparison"
+              },
+              "right": {
+                "left": {
+                  "type": "identifier",
+                  "value": "age"
+                },
+                "operator": "<",
+                "right": {
+                  "type": "number",
+                  "value": 30
+                },
+                "type": "comparison"
+              },
+              "type": "and"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "OR",
+                  "OR"
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "left": {
+                  "type": "identifier",
+                  "value": "user"
+                },
+                "operator": "==",
+                "right": {
+                  "type": "string",
+                  "value": "admin"
+                },
+                "type": "comparison"
+              },
+              "right": {
+                "left": {
+                  "type": "identifier",
+                  "value": "age"
+                },
+                "operator": "<",
+                "right": {
+                  "type": "number",
+                  "value": 30
+                },
+                "type": "comparison"
+              },
+              "type": "or"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "OR",
+                  "OR"
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "LPAREN",
+                  "("
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ],
+                [
+                  "RPAREN",
+                  ")"
+                ]
+              ]
+            ],
+            "expected": {
+              "left": {
+                "left": {
+                  "type": "identifier",
+                  "value": "user"
+                },
+                "operator": "==",
+                "right": {
+                  "type": "string",
+                  "value": "admin"
+                },
+                "type": "comparison"
+              },
+              "right": {
+                "left": {
+                  "type": "identifier",
+                  "value": "age"
+                },
+                "operator": "<",
+                "right": {
+                  "type": "number",
+                  "value": 30
+                },
+                "type": "comparison"
+              },
+              "type": "and"
+            },
+            "fn_name": "parse_expression",
+            "inputs": {
+              "tokens": [
+                [
+                  "IDENT",
+                  "user"
+                ],
+                [
+                  "OP",
+                  "=="
+                ],
+                [
+                  "STRING",
+                  "admin"
+                ],
+                [
+                  "AND",
+                  "AND"
+                ],
+                [
+                  "LPAREN",
+                  "("
+                ],
+                [
+                  "IDENT",
+                  "age"
+                ],
+                [
+                  "OP",
+                  "<"
+                ],
+                [
+                  "NUMBER",
+                  30
+                ],
+                [
+                  "RPAREN",
+                  ")"
+                ]
+              ]
+            },
+            "kwargs": {},
+            "observed": null,
+            "origin": "general_lab_io",
+            "passed": false
+          }
+        ]
+      }
+    ],
+    "certainty_tier": "behavioral_failed",
+    "certainty_u": 0.45,
+    "code": "def parse_expression(self, tokens: list[tuple[str, object]]) -> dict:\n    ast = {}\n    current_node = ast\n    i = 0\n    while i < len(tokens):\n        token_type, token_value = tokens[i]\n        if token_type == 'IDENT':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'OP':\n            if 'operator' not in current_node:\n                current_node['operator'] = token_value\n                current_node['left'] = {}\n                current_node['right'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected operator {token_value} at position {i}')\n        elif token_type == 'NUMBER':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'STRING':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'LPAREN':\n            if 'left' not in current_node:\n                current_node['left'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'RPAREN':\n            if current_node is ast:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n            current_node = current_node.get('parent', ast)\n        else:\n            raise QuerySyntaxError(f'Unexpected token type {token_type} at position {i}')\n        i += 1\n    return ast",
+    "conflict_refs": [],
+    "conflict_reports": [],
+    "copy_inertia_strikes": 0,
+    "diagnoses": [
+      {
+        "co_node_contract_alignment": "['`parse_expression` is expected to return an AST representation of the input tokens.', 'The function should correctly handle different types of tokens and operators, including comparisons, logical operators, and list literals.']",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.parse_expression::r1",
+        "root_cause": "The `parse_expression` function is raising `QuerySyntaxError: trailing_tokens` for multiple test cases, indicating that it is not correctly handling the end of the token stream. Additionally, there is a mismatch between the expected and observed AST structure in one of the test cases, suggesting a logical error in parsing complex expressions.",
+        "round_idx": 1
+      },
+      {
+        "co_node_contract_alignment": "parse_expression is not defined or implemented, causing the failure.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.evaluate_query.parse_expression::r2",
+        "root_cause": "parse_expression is an unimplemented stub.",
+        "round_idx": 2
+      }
+    ],
+    "direct_weight": 1.0,
+    "focal_3d_escalations": 1,
+    "implicated_subnode_repairs": {},
+    "is_non_crashing_value_mismatch": false,
+    "m4_llm_calls": 0,
+    "negative_constraints": [],
+    "node_id": "mini_query_dsl.evaluate_query.parse_expression",
+    "observation_ref": "@rcg/lab/observation/mini_query_dsl.evaluate_query.parse_expression/r2",
+    "outbound_messages": [],
+    "passed": false,
+    "proposal_ref": "@rcg/lab/proposal/mini_query_dsl.evaluate_query.parse_expression/r2",
+    "propose_global_updates": [
+      {
+        "callable_profiles": [
+          {
+            "origin": "witness_table",
+            "passed_count": 0,
+            "symbol": "parse_expression",
+            "witness_count": 8,
+            "witnesses": [
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "type": "identifier",
+                    "value": "user"
+                  },
+                  "operator": "==",
+                  "right": {
+                    "type": "string",
+                    "value": "admin"
+                  },
+                  "type": "comparison"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": {
+                  "left": {
+                    "value": "admin"
+                  },
+                  "operator": "==",
+                  "right": {},
+                  "value": "user"
+                },
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      ">"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "type": "identifier",
+                    "value": "age"
+                  },
+                  "operator": ">",
+                  "right": {
+                    "type": "number",
+                    "value": 30
+                  },
+                  "type": "comparison"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      ">"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": {
+                  "left": {
+                    "value": 30
+                  },
+                  "operator": ">",
+                  "right": {},
+                  "value": "age"
+                },
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "NOT",
+                      "NOT"
+                    ],
+                    [
+                      "IDENT",
+                      "active"
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "operand": {
+                    "type": "identifier",
+                    "value": "active"
+                  },
+                  "type": "not"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "NOT",
+                      "NOT"
+                    ],
+                    [
+                      "IDENT",
+                      "active"
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "LPAREN",
+                      "("
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      21
+                    ],
+                    [
+                      "RPAREN",
+                      ")"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "IDENT",
+                      "country"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "US"
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "age"
+                    },
+                    "operator": "<",
+                    "right": {
+                      "type": "number",
+                      "value": 21
+                    },
+                    "type": "comparison"
+                  },
+                  "right": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "country"
+                    },
+                    "operator": "==",
+                    "right": {
+                      "type": "string",
+                      "value": "US"
+                    },
+                    "type": "comparison"
+                  },
+                  "type": "and"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "LPAREN",
+                      "("
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      21
+                    ],
+                    [
+                      "RPAREN",
+                      ")"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "IDENT",
+                      "country"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "US"
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "status"
+                    ],
+                    [
+                      "OP",
+                      "IN"
+                    ],
+                    [
+                      "LBRACKET",
+                      "["
+                    ],
+                    [
+                      "STRING",
+                      "active"
+                    ],
+                    [
+                      "COMMA",
+                      ","
+                    ],
+                    [
+                      "STRING",
+                      "pending"
+                    ],
+                    [
+                      "RBRACKET",
+                      "]"
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "type": "identifier",
+                    "value": "status"
+                  },
+                  "right": {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "string",
+                        "value": "active"
+                      },
+                      {
+                        "type": "string",
+                        "value": "pending"
+                      }
+                    ]
+                  },
+                  "type": "in"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "status"
+                    ],
+                    [
+                      "OP",
+                      "IN"
+                    ],
+                    [
+                      "LBRACKET",
+                      "["
+                    ],
+                    [
+                      "STRING",
+                      "active"
+                    ],
+                    [
+                      "COMMA",
+                      ","
+                    ],
+                    [
+                      "STRING",
+                      "pending"
+                    ],
+                    [
+                      "RBRACKET",
+                      "]"
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "user"
+                    },
+                    "operator": "==",
+                    "right": {
+                      "type": "string",
+                      "value": "admin"
+                    },
+                    "type": "comparison"
+                  },
+                  "right": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "age"
+                    },
+                    "operator": "<",
+                    "right": {
+                      "type": "number",
+                      "value": 30
+                    },
+                    "type": "comparison"
+                  },
+                  "type": "and"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "OR",
+                      "OR"
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "user"
+                    },
+                    "operator": "==",
+                    "right": {
+                      "type": "string",
+                      "value": "admin"
+                    },
+                    "type": "comparison"
+                  },
+                  "right": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "age"
+                    },
+                    "operator": "<",
+                    "right": {
+                      "type": "number",
+                      "value": 30
+                    },
+                    "type": "comparison"
+                  },
+                  "type": "or"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "OR",
+                      "OR"
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "LPAREN",
+                      "("
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ],
+                    [
+                      "RPAREN",
+                      ")"
+                    ]
+                  ]
+                ],
+                "expected": {
+                  "left": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "user"
+                    },
+                    "operator": "==",
+                    "right": {
+                      "type": "string",
+                      "value": "admin"
+                    },
+                    "type": "comparison"
+                  },
+                  "right": {
+                    "left": {
+                      "type": "identifier",
+                      "value": "age"
+                    },
+                    "operator": "<",
+                    "right": {
+                      "type": "number",
+                      "value": 30
+                    },
+                    "type": "comparison"
+                  },
+                  "type": "and"
+                },
+                "fn_name": "parse_expression",
+                "inputs": {
+                  "tokens": [
+                    [
+                      "IDENT",
+                      "user"
+                    ],
+                    [
+                      "OP",
+                      "=="
+                    ],
+                    [
+                      "STRING",
+                      "admin"
+                    ],
+                    [
+                      "AND",
+                      "AND"
+                    ],
+                    [
+                      "LPAREN",
+                      "("
+                    ],
+                    [
+                      "IDENT",
+                      "age"
+                    ],
+                    [
+                      "OP",
+                      "<"
+                    ],
+                    [
+                      "NUMBER",
+                      30
+                    ],
+                    [
+                      "RPAREN",
+                      ")"
+                    ]
+                  ]
+                },
+                "kwargs": {},
+                "observed": null,
+                "origin": "general_lab_io",
+                "passed": false
+              }
+            ]
+          }
+        ],
+        "certainty_u": 0.45,
+        "diagnoses": [],
+        "failure_witnesses": [
+          "FAIL IO_CASES[0]:parse_expression [AssertionError]: Expected {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, observed {'value': 'user', 'operator': '==', 'left': {'value': 'admin'}, 'right': {}}\nFAIL IO_CASES[1]:parse_expression [AssertionError]: Expected {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '>', 'right': {'type': 'number', 'value': 30}}, observed {'value': 'age', 'operator': '>', 'left': {'value': 30}, 'right': {}}\nFAIL IO_CASES[2]:parse_expression [QuerySyntaxError]: Expected {'type': 'not', 'operand': {'type': 'identifier', 'value': 'active'}}, got QuerySyntaxError: Unexpected token type NOT at position 0\ncandidate_module.QuerySyntaxError: Unexpected token type NOT at position 0\nFAIL IO_CASES[3]:parse_expression [QuerySyntaxError]: Expected {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 21}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'country'}, 'operator': '==', 'right': {'type': 'string', 'value': 'US'}}}, got QuerySyntaxError: Unexpected token type AND at position 5\ncandidate_module.QuerySyntaxError: Unexpected token type AND at position 5\nFAIL IO_CASES[4]:parse_expression [QuerySyntaxError]: Expected {'type': 'in', 'left': {'type': 'identifier', 'value': 'status'}, 'right': {'type': 'list', 'values': [{'type': 'string', 'value': 'active'}, {'type': 'string', 'value': 'pending'}]}}, got QuerySyntaxError: Unexpected token type LBRACKET at position 2\ncandidate_module.QuerySyntaxError: Unexpected token type LBRACKET at position 2",
+          "expected_io(parse_expression): inputs={'tokens': [('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin')]} -> expected={'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}",
+          "expected_io(parse_expression): inputs={'tokens': [('IDENT', 'age'), ('OP', '>'), ('NUMBER', 30)]} -> expected={'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '>', 'right': {'type': 'number', 'value': 30}}",
+          "expected_io(parse_expression): inputs={'tokens': [('NOT', 'NOT'), ('IDENT', 'active')]} -> expected={'type': 'not', 'operand': {'type': 'identifier', 'value': 'active'}}",
+          "expected_io(parse_expression): inputs={'tokens': [('LPAREN', '('), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 21), ('RPAREN', ')'), ('AND', 'AND'), ('IDENT', 'country'), ('OP', '=='), ('STRING', 'US')]} -> expected={'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 21}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'country'}, 'operator': '==', 'right': {'type': 'string', 'value': 'US'}}}"
+        ],
+        "negative_constraints": [],
+        "node_id": "mini_query_dsl.evaluate_query.parse_expression",
+        "pool_passed": 0,
+        "pool_total": 0,
+        "solver_proven": false,
+        "source_module": "laboratory",
+        "structural_only": false,
+        "symbol_name": "parse_expression",
+        "target_aor": "rcg_global",
+        "verdict_note": "0/9 PASS\nFAIL IO_CASES[0]:parse_expression [AssertionError]: Expected {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'ad",
+        "verified": false,
+        "winning_solver": ""
+      }
+    ],
+    "repair_rounds_used": 2,
+    "report": "0/9 PASS\nFAIL IO_CASES[0]:parse_expression [AssertionError]: Expected {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, observed {'value': 'user', 'operator': '==', 'left': {'value': 'admin'}, 'right': {}}\nFAIL IO_CASES[1]:parse_expression [AssertionError]: Expected {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '>', 'right': {'type': 'number', 'value': 30}}, observed {'value': 'age', 'operator': '>', 'left': {'value': 30}, 'right': {}}\nFAIL IO_CASES[2]:parse_expression [QuerySyntaxError]: Expected {'type': 'not', 'operand': {'type': 'identifier', 'value': 'active'}}, got QuerySyntaxError: Unexpected token type NOT at position 0\nent call last):\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 318, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 190, in _invoke_case_fn\n    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)\n  File \"<candidate>\", line 98, in parse_expression\ncandidate_module.QuerySyntaxError: Unexpected token type NOT at position 0\nFAIL IO_CASES[3]:parse_expression [QuerySyntaxError]: Expected {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 21}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'country'}, 'operator': '==', 'right': {'type': 'string', 'value': 'US'}}}, got QuerySyntaxError: Unexpected token type AND at position 5\nent call last):\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 318, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 190, in _invoke_case_fn\n    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)\n  File \"<candidate>\", line 98, in parse_expression\ncandidate_module.QuerySyntaxError: Unexpected token type AND at position 5\nFAIL IO_CASES[4]:parse_expression [QuerySyntaxError]: Expected {'type': 'in', 'left': {'type': 'identifier', 'value': 'status'}, 'right': {'type': 'list', 'values': [{'type': 'string', 'value': 'active'}, {'type': 'string', 'value': 'pending'}]}}, got QuerySyntaxError: Unexpected token type LBRACKET at position 2\nall last):\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 318, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 190, in _invoke_case_fn\n    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)\n  File \"<candidate>\", line 98, in parse_expression\ncandidate_module.QuerySyntaxError: Unexpected token type LBRACKET at position 2\nFAIL IO_CASES[5]:parse_expression [QuerySyntaxError]: Expected {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}, got QuerySyntaxError: Unexpected token type AND at position 3\nent call last):\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 318, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/a6d76d82be3c425e/ws/mnt_0/run_probe.py\", line 190, in _invoke_case_fn\n    return fn_obj(_SelfProxy(ns_map, owner_class=owner_class), *call_args, **call_kwargs)\n  File \"<candidate>\", line 98, in parse_expression\ncandidate_module.QuerySyntaxError: Unexpected token type AND at position 3\n# Structured Witness Report for parse_expression\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin')]} -> expected={'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}\nassert parse_expression([('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin')]) == {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'age'), ('OP', '>'), ('NUMBER', 30)]} -> expected={'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '>', 'right': {'type': 'number', 'value': 30}}\nassert parse_expression([('IDENT', 'age'), ('OP', '>'), ('NUMBER', 30)]) == {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '>', 'right': {'type': 'number', 'value': 30}}\n# expected_io(parse_expression): inputs={'tokens': [('NOT', 'NOT'), ('IDENT', 'active')]} -> expected={'type': 'not', 'operand': {'type': 'identifier', 'value': 'active'}}\nassert parse_expression([('NOT', 'NOT'), ('IDENT', 'active')]) == {'type': 'not', 'operand': {'type': 'identifier', 'value': 'active'}}\n# expected_io(parse_expression): inputs={'tokens': [('LPAREN', '('), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 21), ('RPAREN', ')'), ('AND', 'AND'), ('IDENT', 'country'), ('OP', '=='), ('STRING', 'US')]} -> expected={'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 21}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'country'}, 'operator': '==', 'right': {'type': 'string', 'value': 'US'}}}\nassert parse_expression([('LPAREN', '('), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 21), ('RPAREN', ')'), ('AND', 'AND'), ('IDENT', 'country'), ('OP', '=='), ('STRING', 'US')]) == {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 21}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'country'}, 'operator': '==', 'right': {'type': 'string', 'value': 'US'}}}\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'status'), ('OP', 'IN'), ('LBRACKET', '['), ('STRING', 'active'), ('COMMA', ','), ('STRING', 'pending'), ('RBRACKET', ']')]} -> expected={'type': 'in', 'left': {'type': 'identifier', 'value': 'status'}, 'right': {'type': 'list', 'values': [{'type': 'string', 'value': 'active'}, {'type': 'string', 'value': 'pending'}]}}\nassert parse_expression([('IDENT', 'status'), ('OP', 'IN'), ('LBRACKET', '['), ('STRING', 'active'), ('COMMA', ','), ('STRING', 'pending'), ('RBRACKET', ']')]) == {'type': 'in', 'left': {'type': 'identifier', 'value': 'status'}, 'right': {'type': 'list', 'values': [{'type': 'string', 'value': 'active'}, {'type': 'string', 'value': 'pending'}]}}\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('AND', 'AND'), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30)]} -> expected={'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\nassert parse_expression([('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('AND', 'AND'), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30)]) == {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('OR', 'OR'), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30)]} -> expected={'type': 'or', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\nassert parse_expression([('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('OR', 'OR'), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30)]) == {'type': 'or', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\n# expected_io(parse_expression): inputs={'tokens': [('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('AND', 'AND'), ('LPAREN', '('), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30), ('RPAREN', ')')]} -> expected={'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\nassert parse_expression([('IDENT', 'user'), ('OP', '=='), ('STRING', 'admin'), ('AND', 'AND'), ('LPAREN', '('), ('IDENT', 'age'), ('OP', '<'), ('NUMBER', 30), ('RPAREN', ')')]) == {'type': 'and', 'left': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'user'}, 'operator': '==', 'right': {'type': 'string', 'value': 'admin'}}, 'right': {'type': 'comparison', 'left': {'type': 'identifier', 'value': 'age'}, 'operator': '<', 'right': {'type': 'number', 'value': 30}}}\n# WITNESS_TABLE_JSON:[{\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"user\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"admin\"]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"user\"]]}], [\"operator\", \"==\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"admin\"]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"value\", \"user\"], [\"operator\", \"==\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"value\", \"admin\"]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": []}]]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"age\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \">\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 30}]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"age\"]]}], [\"operator\", \">\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"number\"], [\"value\", {\"__rcg_t__\": \"int\", \"v\": 30}]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"value\", \"age\"], [\"operator\", \">\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"value\", {\"__rcg_t__\": \"int\", \"v\": 30}]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": []}]]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"NOT\", \"NOT\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"active\"]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"not\"], [\"operand\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"active\"]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"LPAREN\", \"(\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"age\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 21}]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"RPAREN\", \")\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"AND\", \"AND\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"country\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"US\"]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"and\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"age\"]]}], [\"operator\", \"<\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"number\"], [\"value\", {\"__rcg_t__\": \"int\", \"v\": 21}]]}]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"country\"]]}], [\"operator\", \"==\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"US\"]]}]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"status\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"IN\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"LBRACKET\", \"[\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"active\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"COMMA\", \",\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"pending\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"RBRACKET\", \"]\"]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"in\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"status\"]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"list\"], [\"values\", [{\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"active\"]]}, {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"pending\"]]}]]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"user\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"admin\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"AND\", \"AND\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"age\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 30}]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"and\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"user\"]]}], [\"operator\", \"==\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"admin\"]]}]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"age\"]]}], [\"operator\", \"<\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"number\"], [\"value\", {\"__rcg_t__\": \"int\", \"v\": 30}]]}]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"user\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"admin\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OR\", \"OR\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"age\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 30}]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"or\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"user\"]]}], [\"operator\", \"==\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"admin\"]]}]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"age\"]]}], [\"operator\", \"<\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"number\"], [\"value\", {\"__rcg_t__\": \"int\", \"v\": 30}]]}]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}, {\"args\": [[{\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"user\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"admin\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"AND\", \"AND\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"LPAREN\", \"(\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"IDENT\", \"age\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 30}]}, {\"__rcg_t__\": \"tuple\", \"items\": [\"RPAREN\", \")\"]}]], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"and\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"user\"]]}], [\"operator\", \"==\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"string\"], [\"value\", \"admin\"]]}]]}], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"comparison\"], [\"left\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"identifier\"], [\"value\", \"age\"]]}], [\"operator\", \"<\"], [\"right\", {\"__rcg_t__\": \"dict\", \"entries\": [[\"type\", \"number\"], [\"value\", {\"__rcg_t__\": \"int\", \"v\": 30}]]}]]}]]}, \"expected_exc\": null, \"fn_name\": \"parse_expression\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"tokens\"], \"passed\": false}]",
+    "resplit_requested": false,
+    "structural_only": false,
+    "symbol_name": "parse_expression"
+  },
+  "spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "symbol_name": "parse_expression",
+  "wave_index": 1
+}

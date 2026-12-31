@@ -6161,5 +6161,263 @@
       ]
     ],
     "elapsed_ms": 22224.91
+  },
+  "d738325bd563cd1926e3823f104159ff69330425328b20764965f34ddbd1d42a": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef parse_expression(self, tokens: list[tuple[str, object]]) -> dict:\n    ast = {}\n    current_node = ast\n    i = 0\n    while i < len(tokens):\n        token_type, token_value = tokens[i]\n        if token_type == 'IDENT':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'OP':\n            if 'operator' not in current_node:\n                current_node['operator'] = token_value\n                current_node['left'] = {}\n                current_node['right'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected operator {token_value} at position {i}')\n        elif token_type == 'NUMBER':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'STRING':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'LPAREN':\n            if 'left' not in current_node:\n                current_node['left'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'RPAREN':\n            if current_node is ast:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n            current_node = current_node.get('parent', ast)\n        else:\n            raise QuerySyntaxError(f'Unexpected token type {token_type} at position {i}')\n        i += 1\n    return ast\n```",
+    "latent_ids_used": [
+      "latent://L_01307",
+      "latent://L_01333",
+      "latent://L_01334",
+      "latent://L_00405",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00005",
+      "latent://L_00423",
+      "latent://L_01311",
+      "latent://L_01312",
+      "latent://L_01313",
+      "latent://L_01314",
+      "latent://L_00004",
+      "latent://L_01310",
+      "latent://L_00619",
+      "latent://L_00840",
+      "latent://L_01111",
+      "latent://L_00445",
+      "latent://L_00441",
+      "latent://L_00439",
+      "latent://L_00443",
+      "latent://L_00453",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00438",
+      "latent://L_00442",
+      "latent://L_00444",
+      "latent://L_00440",
+      "latent://L_00436",
+      "latent://L_00434"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01307": 0.9,
+      "latent://L_01333": 1.45,
+      "latent://L_01334": 1.25,
+      "latent://L_00405": 1.0,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_01311": 2.0,
+      "latent://L_01312": 2.0,
+      "latent://L_01313": 0.9129,
+      "latent://L_01314": 0.48,
+      "latent://L_00004": 1.0,
+      "latent://L_01310": 1.0,
+      "latent://L_00619": 1.0,
+      "latent://L_00840": 1.0,
+      "latent://L_01111": 1.0,
+      "latent://L_00445": 1.0,
+      "latent://L_00441": 1.0,
+      "latent://L_00439": 1.0,
+      "latent://L_00443": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00442": 1.0,
+      "latent://L_00444": 1.0,
+      "latent://L_00440": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00434": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        25,
+        -0.105361
+      ],
+      [
+        25,
+        60,
+        0.693147
+      ],
+      [
+        60,
+        86,
+        0.693147
+      ],
+      [
+        86,
+        558,
+        -0.091129
+      ],
+      [
+        558,
+        631,
+        -0.733969
+      ],
+      [
+        631,
+        852,
+        0.371564
+      ],
+      [
+        852,
+        1122,
+        0.223144
+      ],
+      [
+        1122,
+        1453,
+        0.0
+      ],
+      [
+        1453,
+        1636,
+        0.0
+      ],
+      [
+        1636,
+        1922,
+        0.0
+      ],
+      [
+        1922,
+        2172,
+        0.0
+      ],
+      [
+        2172,
+        2420,
+        0.0
+      ],
+      [
+        2420,
+        2448,
+        0.0
+      ],
+      [
+        2448,
+        2512,
+        0.0
+      ],
+      [
+        2512,
+        2535,
+        0.0
+      ],
+      [
+        2535,
+        2563,
+        0.0
+      ],
+      [
+        2563,
+        2589,
+        0.0
+      ],
+      [
+        2589,
+        2615,
+        0.0
+      ],
+      [
+        2615,
+        2641,
+        0.0
+      ],
+      [
+        2641,
+        2724,
+        0.0
+      ],
+      [
+        2724,
+        2809,
+        0.0
+      ],
+      [
+        2809,
+        2896,
+        0.0
+      ],
+      [
+        2896,
+        2983,
+        0.0
+      ],
+      [
+        2983,
+        3058,
+        0.0
+      ],
+      [
+        3058,
+        3145,
+        0.0
+      ],
+      [
+        3145,
+        3231,
+        0.0
+      ],
+      [
+        3231,
+        3318,
+        0.0
+      ],
+      [
+        3318,
+        3395,
+        0.0
+      ],
+      [
+        3395,
+        3499,
+        0.0
+      ],
+      [
+        3499,
+        3603,
+        0.0
+      ],
+      [
+        3603,
+        3707,
+        0.0
+      ],
+      [
+        3707,
+        3811,
+        0.0
+      ],
+      [
+        3811,
+        3915,
+        0.0
+      ],
+      [
+        3915,
+        4019,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef parse_expression(self, tokens: list[tuple[str, object]]) -> dict:\n    ast = {}\n    current_node = ast\n    i = 0\n    while i < len(tokens):\n        token_type, token_value = tokens[i]\n        if token_type == 'IDENT':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'OP':\n            if 'operator' not in current_node:\n                current_node['operator'] = token_value\n                current_node['left'] = {}\n                current_node['right'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected operator {token_value} at position {i}')\n        elif token_type == 'NUMBER':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'STRING':\n            if 'value' not in current_node:\n                current_node['value'] = token_value\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'LPAREN':\n            if 'left' not in current_node:\n                current_node['left'] = {}\n                current_node = current_node['left']\n            else:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n        elif token_type == 'RPAREN':\n            if current_node is ast:\n                raise QuerySyntaxError(f'Unexpected token {token_value} at position {i}')\n            current_node = current_node.get('parent', ast)\n        else:\n            raise QuerySyntaxError(f'Unexpected token type {token_type} at position {i}')\n        i += 1\n    return ast",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 31461.94
   }
 }
