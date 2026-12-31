@@ -1,0 +1,51 @@
+---
+id: graph_model.pyramid_unified_five_module_mind.communication_protocol
+level: 2
+status: draft
+settled_by: project-lead
+supersedes: null
+designation: grouping
+node:
+    name: communication_protocol
+    path: Planning/node_0_5_pyramid_unified_five_module_mind/node_0_5_1_communication_protocol/CORE_0_5_1_communication_protocol.md
+super_node:
+    name: pyramid_unified_five_module_mind
+    path: ../CORE_0_5_pyramid_unified_five_module_mind.md
+sub_nodes:
+    - name: reference_envelope
+      path: node_0_5_1_0_reference_envelope/CORE_0_5_1_0_reference_envelope.md
+    - name: dereference_and_validation
+      path: node_0_5_1_1_dereference_and_validation/CORE_0_5_1_1_dereference_and_validation.md
+---
+
+# CORE 0_5_1 — communication_protocol
+
+## metadata
+
+- **id:** graph_model.pyramid_unified_five_module_mind.communication_protocol
+- **level:** 2
+- **status:** draft
+- **designation:** grouping
+- **settled_by:** project-lead
+- **supersedes:** null
+
+## super_node
+
+- [pyramid_unified_five_module_mind](../CORE_0_5_pyramid_unified_five_module_mind.md)
+
+## sub_nodes
+
+- [reference_envelope](node_0_5_1_0_reference_envelope/CORE_0_5_1_0_reference_envelope.md) — Strict reference-only `RCGReferenceEnvelope` schema and constructor (`Research/pyramid_graph_model/protocol/reference_envelope.py`; compat `mind_logistics.py`).
+- [dereference_and_validation](node_0_5_1_1_dereference_and_validation/CORE_0_5_1_1_dereference_and_validation.md) — Zero-LLM envelope validator, logistics router, and transcript auditor (`Research/pyramid_graph_model/protocol/dereference_and_validation.py`; compat `mind_logistics.py`).
+
+## definition
+
+Strict reference-only inter-module messaging protocol (`RCGReferenceEnvelope`, Write-Before-Send, `O(1)` Dereference-on-Read, two outer-door exceptions, and `assert_reference_only_envelope`) governing every handoff between the Central Active `Reflective Call Graph` Hub (`[0_5_0]`) and all modules (`[0_5_4]`).
+
+## design
+
+```yaml
+sub_nodes:
+  - reference_envelope
+  - dereference_and_validation
+```
