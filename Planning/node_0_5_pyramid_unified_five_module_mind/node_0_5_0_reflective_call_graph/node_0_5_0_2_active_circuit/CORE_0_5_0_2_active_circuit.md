@@ -13,17 +13,11 @@ super_node:
     path: ../CORE_0_5_0_reflective_call_graph.md
 sub_nodes:
     - name: ActiveRCGCircuit
-      designation: code (class)
-      has_core: false
-    - name: propagate_messages
-      designation: code (method)
-      has_core: false
+      path: node_0_5_0_2_0_ActiveRCGCircuit/CORE_0_5_0_2_0_ActiveRCGCircuit.md
     - name: project_to_active_circuit
-      designation: code (method)
-      has_core: false
+      path: node_0_5_0_2_1_project_to_active_circuit/CORE_0_5_0_2_1_project_to_active_circuit.md
     - name: build_active_rcg2_context
-      designation: code (method)
-      has_core: false
+      path: node_0_5_0_2_2_build_active_rcg2_context/CORE_0_5_0_2_2_build_active_rcg2_context.md
 ---
 
 # CORE 0_5_0_2 — active_circuit
@@ -43,47 +37,54 @@ sub_nodes:
 
 ## sub_nodes
 
-- ActiveRCGCircuit — code (class) *(has_core: false)*
-- propagate_messages — code (method) *(has_core: false)*
-- project_to_active_circuit — code (method) *(has_core: false)*
-- build_active_rcg2_context — code (method) *(has_core: false)*
+- [ActiveRCGCircuit](node_0_5_0_2_0_ActiveRCGCircuit/CORE_0_5_0_2_0_ActiveRCGCircuit.md) — Living multi-hop `Reflective Call Graph` world-model managing `WarmHeader` nodes, `EdgeRecord`s, `received_context`, and certainty gains.
+- [project_to_active_circuit](node_0_5_0_2_1_project_to_active_circuit/CORE_0_5_0_2_1_project_to_active_circuit.md) — Bidirectional synchronization between `RCGConnectorRegistry` bindings and live `ActiveRCGCircuit` edges.
+- [build_active_rcg2_context](node_0_5_0_2_2_build_active_rcg2_context/CORE_0_5_0_2_2_build_active_rcg2_context.md) — Orchestrates `propagate_messages(rounds=2)`, `pyramid_zoom`, and 7-axis certainty `4D` KV `attention_gain_v1` mapping for `M3A`/`M3B`/`M3C`.
 
 ## definition
 
-Active multi-hop `Reflective Call Graph` (`RCG`) message-passing engine (`Research/pyramid_graph_model/rcg/active_circuit.py`; compat `rcg_connectors.py`). Elevates the `Reflective Call Graph` from a passive lookup store into the living world-model at the center of `FiveModulePyramidMind`, projecting `RCGConnectorRegistry` bindings into `ActiveRCGCircuit`, running multi-round `propagate_messages` into `circuit.received_context`, and surfacing active neighborhood context directly to `M3A`, `M3B`, and `M3C`.
+Active multi-hop `Reflective Call Graph` (`RCG`) message-passing engine (`Research/pyramid_graph_model/rcg/active_circuit.py`; compat `Research/proto_graph_model/active_rcg_circuit.py`, `Research/pyramid_graph_model/rcg_connectors.py`, and `Research/pyramid_graph_model/two_rcg_bridge.py`). Elevates the `Reflective Call Graph` from a passive lookup store into the living world-model at the center of `FiveModulePyramidMind`, projecting `RCGConnectorRegistry` bindings into `ActiveRCGCircuit`, running coarse-to-fine `pyramid_zoom`, executing multi-round `propagate_messages` into `circuit.received_context`, computing `4D` KV `attention_gain_v1` weights, and applying `StratifiedMaxSAT` revisions.
 
-## active_circuit_and_three_horizons
+## rcg_reads_and_writes
 
-1. **Active Multi-Hop Propagation & Zero-Bypass `circuit.received_context` Consumption:**
-   - `ActiveRCGCircuit.propagate_messages(rounds=2, active_seed_ids=...)` propagates certainty-modulated directional messages across typed connectors from focal seed nodes into neighbor `circuit.received_context` buffers.
-   - `build_active_rcg2_context` executes `propagate_messages`, maps `[0_5_0_3]` 7-axis certainty into `4D` KV `attention_gain_v1` weights, and returns BOTH live `RCG 2` handles/gains AND propagated `circuit.received_context` so `M3A`, `M3B`, and `M3C` actively consume multi-hop RCG messages instead of discarding them.
-2. **Three-Horizon Active `Reflective Call Graph` Map:**
-   - **Horizon 1 — Active Today:** Two-RCG sync, `ActiveRCGCircuit` + `RCGConnectorRegistry`, 2-round `propagate_messages`, 7-axis certainty -> `4D` `attention_gain_v1`, `StratifiedMaxSAT` belief revision & falsification archiving, and `<1 ms` front-door scanning.
-   - **Horizon 2 — Wired Immediately in Phase B:** Enforcing strict reference-only `RCGReferenceEnvelope` handoffs (`[0_5_1]`) across all `M1 <-> M2 <-> M3A/M3B/M3C/M4/M5` routes; consuming propagated `circuit.received_context` in `M3A`/`M3B`/`M3C`; connecting `M3C` directly to `ActiveRCGCircuit`; writing `M3B`-vs-`M3C` disagreements as explicit typed conflict nodes/edges; and routing `M4` blame straight to implicated `sub_nodes`.
-   - **Horizon 3 — Next Horizon Bridged via `ConnectorOperatorHook`:** Plugging `[0_0_0]` learned latent translators and `[0_2_0]` sparse online plasticity onto typed `@rcg/...` connectors with zero protocol rewrite.
+- **Reads:** `WarmHeader` routing headers (`key_sig64`, `certainty`, `mismatch_tension`, `status`), `EdgeRecord`s, `SessionSafeNodeVault`, `RCGConnectorRegistry` bindings, `MultiAxisInputCertainty` (`[0_5_0_3]`), and `MaxSATRevisionResult` (`[0_5_0_4]`).
+- **Writes:** `circuit.headers`, `circuit.edges`, `circuit.received_context` buffers, CoW `private_adapter::<node_id>` differentiation flags, `4D` KV `attention_gain_v1` vectors, and synchronized `RCGConnectorRegistry` bindings.
 
-## co_node_boundaries
+## algorithm_and_branching
 
-- **Upstream Premises:** Typed archetypes and compact bindings projected from `connector` (`[0_5_0_1]`); node headers and KV vault handles from `node` (`[0_5_0_0]`).
-- **Co-Nodes:** Modulated by `certainty` (`[0_5_0_3]`) and revised by `belief_revision` (`[0_5_0_4]`).
-- **Downstream Dependents:** Actively queried by `M2` (`[0_5_4_1]`), `M3A` (`[0_5_4_2_0]`), `M3B` (`[0_5_4_2_1]`), `M3C` (`[0_5_4_2_2]`), `M4` (`[0_5_4_3]`), and `M5` (`[0_5_4_4]`).
+1. Register nodes (`WarmHeader`) and typed edges (`EdgeRecord`), or synchronize bidirectionally with `RCGConnectorRegistry` via `project_to_active_circuit` / `import_from_active_circuit`.
+2. Run `propagate_messages(rounds=2, active_seed_ids=...)` across `sub_node_of`, `calls`, `co_node_of`, `verifies`, and `falsifies` edges into `circuit.received_context`, blocking falsified nodes from propagating positive beliefs.
+3. Run `pyramid_zoom(...)` to scan lightweight `WarmHeader`s and load deep payloads strictly for beam survivors plus sacred `Rung 0` bypass nodes.
+4. Project tri-coupled & 7-axis certainty into `4D` KV `attention_gain_v1` weights (zeroing/damping falsified nodes) via `build_active_rcg2_context(...)` and apply `apply_maxsat_revision(...)` after verification.
+
+## edge_cases_and_invariants
+
+- **Zero Falsified Positive Gain Leak:** Falsified nodes (`status == 'falsified'`) never emit positive belief boosts and never receive positive `attention_gain_v1` multipliers.
+- **Sacred `Rung 0` Protection:** Nodes with `is_sacred_rung0 == True` cannot be retracted by `apply_maxsat_revision` or tension bumps, and linked `co_node` Rung-0 witnesses always survive `pyramid_zoom`.
+- **Zero-Bypass `received_context` Consumption:** `build_active_rcg2_context` surfaces both live `RCG 2` handles/gains and propagated `circuit.received_context` so `M3A`, `M3B`, and `M3C` consume active neighborhood messages.
 
 ## design
 
 ```yaml
-inline:
-  ActiveRCGCircuit:
-    designation: code (class)
-    description: "Living multi-hop Reflective Call Graph world-model buffering typed messages, neighborhoods, and certainty-modulated context across nodes."
-  propagate_messages:
-    designation: code (method)
-    description: "Executes certainty-modulated multi-round directional message passing across typed connectors into neighbor received_context buffers."
-  project_to_active_circuit:
-    designation: code (method)
-    description: "Projects compact RCGConnectorRegistry bindings and archetypes into live ActiveRCGCircuit edges and synchronizes updates back."
-  build_active_rcg2_context:
-    designation: code (method)
-    description: "Runs multi-round ActiveRCGCircuit propagation and returns both live RCG 2 KV handles/gains and propagated circuit.received_context."
+sub_nodes:
+  - ActiveRCGCircuit
+  - project_to_active_circuit
+  - build_active_rcg2_context
+co_nodes:
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.node
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.connector
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.certainty
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.belief_revision
 ```
 
-Phase B target: `Research/pyramid_graph_model/rcg/active_circuit.py` (compat: `Research/pyramid_graph_model/rcg_connectors.py`).
+```python
+VALID_EDGE_TYPES = ("calls", "sub_node_of", "co_node_of", "verifies", "falsifies")
+VALID_STATUSES = ("pending", "solved", "partial", "falsified")
+class WarmHeader: ...
+class EdgeRecord: ...
+class ActiveRCGCircuit: ...
+def project_to_active_circuit(self, circuit: ActiveRCGCircuit) -> int: ...
+def build_active_rcg2_context(self, focal_node_ids: Sequence[str], backend: Any, query_sig64: Optional[Sequence[float]] = None) -> Dict[str, Any]: ...
+```
+
+Phase B target: `Research/pyramid_graph_model/rcg/active_circuit.py (compat: Research/proto_graph_model/active_rcg_circuit.py, rcg_connectors.py, two_rcg_bridge.py)`.

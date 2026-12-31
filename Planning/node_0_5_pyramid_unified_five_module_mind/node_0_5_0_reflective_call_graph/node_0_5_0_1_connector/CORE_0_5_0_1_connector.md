@@ -13,17 +13,15 @@ super_node:
     path: ../CORE_0_5_0_reflective_call_graph.md
 sub_nodes:
     - name: ConnectorOperatorHook
-      designation: code (class)
-      has_core: false
+      path: node_0_5_0_1_0_ConnectorOperatorHook/CORE_0_5_0_1_0_ConnectorOperatorHook.md
     - name: RCGConnector
-      designation: code (class)
-      has_core: false
+      path: node_0_5_0_1_1_RCGConnector/CORE_0_5_0_1_1_RCGConnector.md
     - name: ConnectorBinding
-      designation: code (class)
-      has_core: false
+      path: node_0_5_0_1_2_ConnectorBinding/CORE_0_5_0_1_2_ConnectorBinding.md
     - name: RCGConnectorRegistry
-      designation: code (class)
-      has_core: false
+      path: node_0_5_0_1_3_RCGConnectorRegistry/CORE_0_5_0_1_3_RCGConnectorRegistry.md
+    - name: _build_default_archetypes
+      path: node_0_5_0_1_4__build_default_archetypes/CORE_0_5_0_1_4__build_default_archetypes.md
 ---
 
 # CORE 0_5_0_1 — connector
@@ -43,45 +41,58 @@ sub_nodes:
 
 ## sub_nodes
 
-- ConnectorOperatorHook — code (class) *(has_core: false)*
-- RCGConnector — code (class) *(has_core: false)*
-- ConnectorBinding — code (class) *(has_core: false)*
-- RCGConnectorRegistry — code (class) *(has_core: false)*
+- [ConnectorOperatorHook](node_0_5_0_1_0_ConnectorOperatorHook/CORE_0_5_0_1_0_ConnectorOperatorHook.md) — Serialization-safe Horizon-3 operator slot (`scalar_gain`, `residual_blend`, `learned_operator`) shared by archetype.
+- [RCGConnector](node_0_5_0_1_1_RCGConnector/CORE_0_5_0_1_1_RCGConnector.md) — First-class shared relational archetype dataclass stored once per `@rcg/connector/<slug>` kind.
+- [ConnectorBinding](node_0_5_0_1_2_ConnectorBinding/CORE_0_5_0_1_2_ConnectorBinding.md) — Ultra-compact `__slots__` directed endpoint binding row linking `src_node_id` to `dst_node_id`.
+- [RCGConnectorRegistry](node_0_5_0_1_3_RCGConnectorRegistry/CORE_0_5_0_1_3_RCGConnectorRegistry.md) — Deduplicating archetype & binding registry with `O(1)` outgoing/incoming indices, 7-axis evaluation, and `RCG 1` persistence.
+- [_build_default_archetypes](node_0_5_0_1_4__build_default_archetypes/CORE_0_5_0_1_4__build_default_archetypes.md) — Factory constructing the canonical built-in catalog of typed `Reflective Call Graph` connector archetypes.
 
 ## definition
 
-Shared typed `RCG` (`Reflective Call Graph`) connector archetypes, compact endpoint bindings, and pluggable learned operator hooks (`Research/pyramid_graph_model/rcg/connector.py`; compat `rcg_connectors.py`). Stores each relational archetype once in `RCGConnectorRegistry`, binds arbitrary `@rcg/...` graph endpoints via compact `ConnectorBinding` rows, standardizes structural/specification/dependency/conflict/blame edges, and exposes `ConnectorOperatorHook` for Horizon-3 `[0_0_0]` and `[0_2_0]` learned operators with zero protocol rewrite.
+Shared typed `Reflective Call Graph` (`RCG`) connector archetypes, ultra-compact `__slots__` endpoint bindings, and pluggable learned operator hooks (`Research/pyramid_graph_model/rcg/connector.py`; compat `Research/pyramid_graph_model/rcg_connectors.py`). Separates shared `@rcg/connector/<archetype_slug>` archetype specifications (semantic rule, transformation contract, 7-axis certainty profile, and `ConnectorOperatorHook`) from lightweight `ConnectorBinding` records so large Line-Node and multi-module RCG circuits avoid `O(|E|)` metadata duplication while sharing Horizon-3 learned relational operators across every binding of an archetype.
 
-## connector_archetypes_and_hooks
+## rcg_reads_and_writes
 
-1. **Shared Relational Archetypes (`RCGConnector` & `RCGConnectorRegistry`):**
-   - Stores each relational connector archetype once inside `RCGConnectorRegistry` and links arbitrary graph endpoints via compact `ConnectorBinding` rows (preserving space efficiency as graph density grows) with `RCG 1` persistence.
-   - Standardizes typed directed `Reflective Call Graph` edges spanning structural hierarchy (`sub_node_of`, `co_node_of`), specification grounding (`specifies`, `data_for`), implementation coupling (`depends_on`, `shared_interface`), epistemic disagreement (`m3b_vs_m3c_conflict`), and empirical attribution (`blames_sub_node`, `falsified_by`).
-2. **Horizon-3 Learned Operator Bridge (`ConnectorOperatorHook`):**
-   - Exposes `attach_learned_operator`, `detach_learned_operator`, and `forward_latent` with identity-compatible fallback today so attaching `[0_0_0]` per-node learned latent translators (`node_latent_translators`), `[0_2_0]` sparse online RCG plasticity (`sparse_subgraph_online_plasticity`), and future learned urgency/contact routing onto existing `@rcg/...` connector references requires zero protocol rewrite.
+- **Reads:** `@rcg/connector/<slug>` archetypes, `2D`/`3D` `LosslessPyramidResult` grid handles (`z0_grid_handles`, `leaf_handles`, `relevance_gains`) or pairwise interaction tuples, `RCGLineRelationalGraph` edges, and `RCG 1` `.rcg_connectors.json` archives.
+- **Writes:** Shared `RCGConnector` definitions in `RCGConnectorRegistry.connectors`, deduplicated `ConnectorBinding` rows keyed by `(connector_id, src_node_id, dst_node_id)` with `O(1)` `_out_idx`/`_in_idx` adjacency lists, evaluated `MultiAxisInputCertainty` (`[0_5_0_3]`) outputs, and deterministic shared-wire `RCG 1` JSON payloads.
 
-## co_node_boundaries
+## algorithm_and_branching
 
-- **Upstream Premises:** Connector schema invariants and `RCG 1` archive conventions from `[0_5_0_0]` (`node`) and `[0_0_1]` (`directional_relational_message_passing`).
-- **Co-Nodes:** Synchronizes bidirectionally with `active_circuit` (`[0_5_0_2]`) via `project_to_active_circuit` / `import_from_active_circuit`, weights edges via `certainty` (`[0_5_0_3]`), and bridges upward to `[0_0_0]` and `[0_2_0]`.
-- **Downstream Dependents:** Supplies compact typed edges consumed by `M1`..`M5` (`[0_5_4]`) and `laboratory` (`[0_5_3]`).
+1. Initialize `RCGConnectorRegistry` via `with_default_archetypes()` (calling `_build_default_archetypes()`) or `load_connectors(path)`.
+2. Register or retrieve shared `@rcg/connector/<slug>` archetypes (`RCGConnector`) carrying a `ConnectorOperatorHook` slot and `base_certainty_profile`.
+3. Bind arbitrary `@rcg/...` endpoints via `bind(...)`, `establish_connectors_from_pyramid(...)`, or `ingest_line_relational_graph(...)`, deduplicating on `(connector_id, src_node_id, dst_node_id)` and keeping `O(deg)` outgoing/incoming lookups.
+4. Evaluate `[0_5_0_3]` 7-axis certainty per binding via `evaluate_binding_7axis_certainty(...)`, transport latent vectors through `ConnectorOperatorHook.forward_latent(...)`, and synchronize bidirectionally with `ActiveRCGCircuit` (`[0_5_0_2_1]`).
+
+## edge_cases_and_invariants
+
+- **Zero `O(|E|)` Metadata Duplication:** Shared semantic rules, certainty profiles, and operator hooks live once per archetype in `RCGConnectorRegistry.connectors`; bindings carry only 6 `__slots__` fields.
+- **Canonical `VALID_EDGE_TYPES` Gate:** Every `RCGConnector.circuit_edge_type` must belong to `('calls', 'sub_node_of', 'co_node_of', 'verifies', 'falsifies')`; invalid edge types raise `ValueError`.
+- **Lexical & Serialization Safety:** Runtime callables (`_custom_fn`) are never serialized to `RCG 1`; all terminology strictly uses `super_node`, `node`, `sub_node`, and `co-node`.
 
 ## design
 
 ```yaml
-inline:
-  ConnectorOperatorHook:
-    designation: code (class)
-    description: "Attaches optional learned latent translators, sparse plasticity, or urgency routing operators onto typed RCG connectors with identity fallback."
-  RCGConnector:
-    designation: code (class)
-    description: "First-class shared relational connector archetype defining typed directed RCG edge semantics once per relation type."
-  ConnectorBinding:
-    designation: code (class)
-    description: "Compact directed endpoint binding row linking source and target @rcg/... nodes via a shared RCGConnector archetype."
-  RCGConnectorRegistry:
-    designation: code (class)
-    description: "Stores shared RCGConnector archetypes and compact ConnectorBinding rows with RCG 1 persistence and ActiveRCGCircuit synchronization."
+sub_nodes:
+  - ConnectorOperatorHook
+  - RCGConnector
+  - ConnectorBinding
+  - RCGConnectorRegistry
+  - _build_default_archetypes
+co_nodes:
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.node
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.active_circuit
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.certainty
+  - graph_model.pyramid_unified_five_module_mind.reflective_call_graph.belief_revision
 ```
 
-Phase B target: `Research/pyramid_graph_model/rcg/connector.py` (compat: `Research/pyramid_graph_model/rcg_connectors.py`).
+```python
+VALID_EDGE_TYPES: Tuple[str, ...] = ("calls", "sub_node_of", "co_node_of", "verifies", "falsifies")
+def _cosine_similarity(vec_a: Sequence[float], vec_b: Sequence[float]) -> float: ...
+class ConnectorOperatorHook: ...
+class RCGConnector: ...
+class ConnectorBinding: ...
+def _build_default_archetypes() -> List[RCGConnector]: ...
+class RCGConnectorRegistry: ...
+```
+
+Phase B target: `Research/pyramid_graph_model/rcg/connector.py (compat: Research/pyramid_graph_model/rcg_connectors.py)`.

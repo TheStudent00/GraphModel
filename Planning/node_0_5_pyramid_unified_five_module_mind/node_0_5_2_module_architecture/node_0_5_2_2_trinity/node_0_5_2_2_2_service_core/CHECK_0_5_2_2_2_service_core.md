@@ -4,4 +4,6 @@ id: graph_model.pyramid_unified_five_module_mind.module_architecture.trinity.ser
 
 # CHECK — graph_model.pyramid_unified_five_module_mind.module_architecture.trinity.service_core
 
-1. **`LosslessTrinity` Composition Gate:** Unit tests verify `LosslessTrinity` binds `StateCore`, `ContextCore`, and `ServiceCore` cleanly across `test_phase1_trinity_pyramid.py`.
+1. `ServiceCore` with `allow_llm=False` raises `RuntimeError` on any attempted neural execution.
+2. `LosslessTrinity.step` returns `module_name`, `apex_handle`, `leaf_handles`, `core_results`, `front_door_scans`, and `context_dormant` flag.
+3. All classes and nested methods under `[0_5_2_2_2]` are folder-backed with zero `has_core: false` entries.
