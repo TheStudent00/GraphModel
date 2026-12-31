@@ -46,7 +46,7 @@ sub_nodes:
 
 ## definition
 
-`M3A` Two-Pass Ontology Pyramid planner and advisory structural failure diagnoser (`Research/pyramid_graph_model/mind/m3/m3a_architecture_planning.py`; compat `m3a_two_pass_ontology_pyramid.py`). Replaces ad-hoc external DFS planning with a two-pass neural Pyramid: `Pass 1` seeds top-level components from `M1` section handles and expands dense branches through scoped local sub-pyramids, while `Pass 2` performs side-by-side upward re-clustering and downward settling into cohesive `20`–`40`-line `sub_nodes` with aligned `co-node` contracts ready for deterministic `RCG 1` `PlanPlan` emission and bottom-up wave synthesis.
+`M3A` Two-Pass Ontology Pyramid planner, PlanPlan-node ratifier, and advisory structural failure diagnoser (`Research/pyramid_graph_model/mind/m3/m3a_architecture_planning.py`; compat `m3a_two_pass_ontology_pyramid.py`). Replaces ad-hoc external DFS planning with a two-pass neural Pyramid: `Pass 1` seeds top-level components from `M1` section handles and expands dense branches through scoped local sub-pyramids, while `Pass 2` performs side-by-side upward re-clustering and downward settling into cohesive `20`–`40`-line `sub_nodes` with aligned `co-node` contracts ready for deterministic `RCG 1` `PlanPlan` emission, `__init__`-first bottom-up wave synthesis, and in-place `PlanPlan` ratification from `M3B` code references.
 
 ## prompt_and_lexical_invariants
 
@@ -61,11 +61,13 @@ sub_nodes:
 3. **Non-Recursive Branch Expansion & `co-node` Dependency Connector Deduplication (Turn-10 Fix):** During `_expand_branch_pass1`, every branch prompt is scoped strictly to that component's own contract. If a proposed `sub_node` matches an existing top-level `co-node` or any enclosing `super_node` along its path, the planner deterministically drops the redundant `sub_node` and emits a typed `depends_on` `RCGConnector` edge to the existing node inside `ActiveRCGCircuit` rather than duplicating or composite-renaming it.
 4. **Mandatory Complete Callable Signatures:** Every planned function or method must carry a complete, typed, non-empty parameter signature matching its inputs and outputs (rejecting or repairing bare zero-argument placeholders on parameterized helpers before settling).
 5. **Enforced Pass-2 Merge Pruning in the Active `RCG`:** When `_pass2_way_down` accepts `merge_groups` collapsing helper sets back into an owning component, it deterministically prunes every superseded nested `sub_node` from both the final node registry and `ActiveRCGCircuit`, re-pointing all surviving `depends_on` `RCGConnector` edges to the merged target node.
+6. **In-Place `PlanPlan`-Node Ratification (`ratify_plan_node_from_code_ref`):** After `M3B` builds a node and sends a strict `RCGReferenceEnvelope` carrying `@rcg/code/node/<slug>` and `@rcg/plan/<nid>`, `M3A` dereferences `@rcg/code/node/<slug>` via AST inspection, preserves any explicitly prompt-locked signature (`prompt_locked_signature`), and otherwise updates the `PlanPlan` node (`@rcg/plan/<nid>`) in place in the Active `RCG` with `M3B`'s chosen calling form (`calling_form`, `ratified_symbol`, `oop_owner_class`, `oop_method_name`, `init_signature`, `init_params`, `self_fields`, `method_signatures`, `return_shape`, `ratified_from_m3b=True`).
+7. **`__init__`-First Class Wave Ordering (`compute_bottom_up_waves`):** `compute_bottom_up_waves` schedules any class `__init__` node ahead of instance methods on the same `oop_owner_class` so constructors are synthesized and ratified before dependent methods and test harnesses.
 
 ## co_node_boundaries
 
-- **Upstream Premises:** `RCGReferenceEnvelope` dispatches from `implementation_liaison` (`[0_5_4_1_1]`) referencing `M1` `@rcg/...` nodes, dereferenced in `O(1)` via `TwoRCGBridge.dereference_rcg_refs` alongside `circuit.received_context` and `attention_gain_v1`.
-- **Co-Nodes:** Writes settled structural nodes and `depends_on`/`shared_interface` connectors into `[0_5_0]`, consumed by `m3b_code_building_and_repair` (`[0_5_4_2_1]`), `m3c_test_authoring` (`[0_5_4_2_2]`), `m4_laboratory_verification` (`[0_5_4_3]`), and `m5_final_delivery` (`[0_5_4_4]`).
+- **Upstream Premises:** `RCGReferenceEnvelope` dispatches from `implementation_liaison` (`[0_5_4_1_1]`) referencing `M1` `@rcg/...` nodes, plus inbound `@rcg/code/node/<slug>` + `@rcg/plan/<nid>` ratification envelopes from `M3B` (`[0_5_4_2_1]`), dereferenced in `O(1)` via `TwoRCGBridge.dereference_rcg_refs` alongside `circuit.received_context` and `attention_gain_v1`.
+- **Co-Nodes:** Writes settled and `M3B`-ratified `@rcg/plan/<nid>` structural nodes and `depends_on`/`shared_interface` connectors into `[0_5_0]`, consumed by `m3b_code_building_and_repair` (`[0_5_4_2_1]`), `m3c_test_authoring` (`[0_5_4_2_2]`), `m4_laboratory_verification` (`[0_5_4_3]`), and `m5_final_delivery` (`[0_5_4_4]`).
 - **Downstream Dependents:** Produces the live structural `Reflective Call Graph` DAG executed bottom-up by `orchestrator` (`[0_5_4_5]`).
 
 ## design
@@ -77,7 +79,7 @@ co_nodes:
     contract: "Supplies canonical V6 unified_up_instruction and B3 unified_down_instruction templates."
   - id: graph_model.pyramid_unified_five_module_mind.five_module_mind.m3_code_implementation.m3b_code_building_and_repair
     name: m3b_code_building_and_repair
-    contract: "Consumes settled RCG ontology refs and bottom-up synthesis waves written to the Active RCG Hub."
+    contract: "Consumes settled RCG ontology refs, executes bottom-up waves, and returns @rcg/code/node/<slug> + @rcg/plan/<nid> envelopes for M3A ratification."
 sub_nodes:
   - _m3a_up_instruction
   - _m3a_down_instruction
