@@ -12,18 +12,16 @@ super_node:
     name: laboratory
     path: ../CORE_0_5_3_laboratory.md
 sub_nodes:
+    - name: LabVerdict
+      path: node_0_5_3_2_0_LabVerdict/CORE_0_5_3_2_0_LabVerdict.md
     - name: exclude_exception_class_symbols
-      designation: code (function)
-      has_core: false
+      path: node_0_5_3_2_1_exclude_exception_class_symbols/CORE_0_5_3_2_1_exclude_exception_class_symbols.md
     - name: classify_structural_vs_behavioral_tier
-      designation: code (function)
-      has_core: false
-    - name: route_implicated_subnode_blame
-      designation: code (method)
-      has_core: false
-    - name: stamp_rung0_observation
-      designation: code (method)
-      has_core: false
+      path: node_0_5_3_2_2_classify_structural_vs_behavioral_tier/CORE_0_5_3_2_2_classify_structural_vs_behavioral_tier.md
+    - name: localize_failing_symbols
+      path: node_0_5_3_2_3_localize_failing_symbols/CORE_0_5_3_2_3_localize_failing_symbols.md
+    - name: VerdictAndBlameRouter
+      path: node_0_5_3_2_4_VerdictAndBlameRouter/CORE_0_5_3_2_4_VerdictAndBlameRouter.md
 ---
 
 # CORE 0_5_3_2 — blame_and_verdict
@@ -43,44 +41,68 @@ sub_nodes:
 
 ## sub_nodes
 
-- exclude_exception_class_symbols — code (function) *(has_core: false)*
-- classify_structural_vs_behavioral_tier — code (function) *(has_core: false)*
-- route_implicated_subnode_blame — code (method) *(has_core: false)*
-- stamp_rung0_observation — code (method) *(has_core: false)*
+- [LabVerdict](node_0_5_3_2_0_LabVerdict/CORE_0_5_3_2_0_LabVerdict.md) — Pure zero-LLM empirical verdict dataclass enforcing Write-Before-Send via `verdict_rcg_ref` and `RCGReferenceEnvelope`.
+- [exclude_exception_class_symbols](node_0_5_3_2_1_exclude_exception_class_symbols/CORE_0_5_3_2_1_exclude_exception_class_symbols.md) — AST, base-class, and naming classifier filtering exception-class symbols out of behavioral helper verification, fault queues, and `StratifiedMaxSAT` retraction sets.
+- [classify_structural_vs_behavioral_tier](node_0_5_3_2_2_classify_structural_vs_behavioral_tier/CORE_0_5_3_2_2_classify_structural_vs_behavioral_tier.md) — Anti-rubber-stamp tier classifier enforcing strict certainty separation across `behavioral_proven`, `structural_only` (`< 0.70`), `behavioral_failed`, and `exception_structural_pass`.
+- [localize_failing_symbols](node_0_5_3_2_3_localize_failing_symbols/CORE_0_5_3_2_3_localize_failing_symbols.md) — Five-tier upstream-first fault localizer integrating exception-class exclusion and verified-node shielding (`select_repair_target_respecting_shield`).
+- [VerdictAndBlameRouter](node_0_5_3_2_4_VerdictAndBlameRouter/CORE_0_5_3_2_4_VerdictAndBlameRouter.md) — Active `Reflective Call Graph` (`RCG`) verdict committer and typed connector blame router implementing Write-Before-Send into `[0_5_0]` and returning strictly `@rcg/...` references.
 
 ## definition
 
-Zero-LLM empirical verdict classifier, sacred `Rung 0` stamper, and typed `RCGConnector` blame router (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`). Prevents exception classes from distorting helper verification, enforces anti-rubber-stamp `structural-only` certainty separation (`<0.70` vs. behavioral `~0.92`), stamps `Rung 0` truth (`DIRECT=1.00`), and writes `blames_sub_node` connectors straight to culprit `sub_node`s.
+Zero-LLM empirical verdict classifier, sacred `Rung 0` stamper, upstream-first fault localizer, and typed `RCGConnector` blame router (`Research/pyramid_graph_model/laboratory/blame_and_verdict.py`; compat `per_node_lab_verifier.py` + `general_lab_verifier.py` + `m4_lab_toolset.py`). Guarantees `m4_llm_calls == 0`, prevents exception classes from distorting behavioral verification queues, blocks structural-only checks from claiming behavioral certainty (`< 0.70` vs. `>= 0.92`), shields already-verified nodes from destructive rewrites, stamps sacred `Rung 0` observations (`DIRECT=1.00`), and routes `blames_sub_node` and `CONFLICT_FLAGGED_M3B_VS_M3C` edges directly into the Central Active `Reflective Call Graph` (`[0_5_0]`) via Write-Before-Send.
 
-## verdict_and_blame_invariants
+## rcg_reads_and_writes
 
-1. **Exception-Class Exclusion (`exclude_exception_class_symbols`):** Ensures custom exception classes are verified structurally without falsely flagging missing behavioral `IO_CASES`.
-2. **Anti-Rubber-Stamp `structural-only` Enforcement (`classify_structural_vs_behavioral_tier`):** Never awards behavioral certainty (`~0.92` / `>=0.85`) to a behavioral helper `sub_node` that only ran syntax/AST/arity structural checks (`STRUCTURAL_OOP_PASS`). Either real `M3C` `IO_CASES` / `M1` worked examples execute against the helper, OR syntax-only passes carry `structural_only=True` in a lower structural certainty tier (`<0.70`) with behavioral verification marked pending at `super_node` integration.
-3. **Typed `RCGConnector` Blame Routing (`route_implicated_subnode_blame`):** When an integrating `super_node` fails because an invoked `sub_node` helper returned malformed data or raised an unexpected error (confirmed by traceback, execution witness, or Repair Report diagnosis), writes the counterexample and `blames_sub_node` / call-dependency `RCGConnector` edge directly into `ActiveRCGCircuit` (`[0_5_0_2]`) and returns its `@rcg/...` blame reference inside `RCGReferenceEnvelope` so `M2` routes repair directly to the culprit `sub_node` before re-testing the `super_node`.
-4. **Sacred `Rung 0` Truth (`stamp_rung0_observation`):** Stamps verified `(input -> output / exception)` observations at `DIRECT=1.00`, strictly separate from advisory `M3A` structural diagnoses (`DIRECT=0.30`).
+- **Reads:** Dereferences candidate code artifacts, `M3C` `IO_CASES`, `M1` `@rcg/input_analysis/data/*` worked examples, execution tracebacks from `code_runner` (`[0_5_3_0]`), and solver witnesses from `mechanical_solvers` (`[0_5_3_1]`) via `TwoRCGBridge` (`[0_5_0_0]`). Reads prior node verification outcomes and `WarmHeader` certainty values from `ActiveRCGCircuit` (`[0_5_0_2]`).
+- **Writes:** Commits sacred `Rung 0` empirical observation nodes (`@rcg/lab/observation/<node_id>/r<round_idx>`), `ProposeGlobalUpdate` proposals (`@rcg/lab/proposal/<node_id>/r<round_idx>`), blame counterexample nodes (`@rcg/lab/blame/<super_id>/<sub_id>`), conflict nodes (`@rcg/lab/conflict/<node_id>/<idx>`), and typed `blames_sub_node`, `depends_on`, and `conflicts_with` `RCGConnector` edges into `RCGConnectorRegistry` (`[0_5_0_1]`) and `ActiveRCGCircuit` (`[0_5_0_2]`) before emitting any `RCGReferenceEnvelope`.
+
+## algorithm_and_logic
+
+1. Filter candidate symbol sets through `exclude_exception_class_symbols` (`[0_5_3_2_1]`) so pure exception definitions are routed to structural exception validation and excluded from behavioral repair queues and `StratifiedMaxSAT` retraction sets.
+2. Receive execution counts, solver proofs, and raw `certainty_u` from `code_runner` (`[0_5_3_0]`) and `mechanical_solvers` (`[0_5_3_1]`), then classify the outcome via `classify_structural_vs_behavioral_tier` (`[0_5_3_2_2]`) into `behavioral_proven`, `structural_only`, `behavioral_failed`, or `exception_structural_pass`.
+3. Stamp the `Rung 0` observation (`DIRECT=1.00`), stepping-sine continuum score (`[0_5_0_3]`), `belief_revision` outcome (`[0_5_0_4]`), and `ProposeGlobalUpdate` artifact via `VerdictAndBlameRouter.stamp_rung0_observation` (`[0_5_3_2_4_0]`).
+4. When verification fails, run `localize_failing_symbols` (`[0_5_3_2_3]`) with verified-node shielding and invoke `VerdictAndBlameRouter.route_implicated_subnode_blame` (`[0_5_3_2_4_1]`) to persist `blames_sub_node` and `CONFLICT_FLAGGED_M3B_VS_M3C` artifacts in `[0_5_0]`.
+5. Package the immutable `LabVerdict` (`[0_5_3_2_0]`) carrying `verdict_rcg_ref` and a validated `RCGReferenceEnvelope` (`[0_5_1_1]`) for return to `laboratory_liaison` (`[0_5_4_1_2]`).
+
+## edge_cases_and_invariants
+
+- **Strict Zero-LLM Guarantee:** Every class, function, and method in this module MUST maintain `m4_llm_calls == 0` with zero neural generation or batch inference calls.
+- **Anti-Rubber-Stamp Certainty Ceiling:** Syntax/AST/arity structural passes (`STRUCTURAL_OOP_PASS`) MUST carry `structural_only=True` and `certainty_u` strictly `< 0.70` (`[0.45, 0.65]`), never `>= 0.85`.
+- **Write-Before-Send & Reference-Only Dispatch:** Every outbound `RCGReferenceEnvelope` MUST contain strictly `@rcg/...` references already committed to `[0_5_0]`, validated by `assert_reference_only_envelope` (`[0_5_1_1]`).
+- **Conflict & Shield Preservation:** Verified-shielded nodes are never targeted for destructive rewrite, and non-crashing `M3B`-vs-`M3C` value mismatches are preserved as `CONFLICT_FLAGGED_M3B_VS_M3C` nodes rather than silently dropped.
 
 ## co_node_boundaries
 
-- **Upstream Premises:** Execution traces from `code_runner` (`[0_5_3_0]`) and solver witnesses from `mechanical_solvers` (`[0_5_3_1]`).
-- **Co-Nodes:** Invokes `belief_revision` (`[0_5_0_4]`) and writes `blames_sub_node` edges into `connector` (`[0_5_0_1]`) / `active_circuit` (`[0_5_0_2]`).
-- **Downstream Dependents:** Emits `@rcg/...` verdict and blame references returned by `m4_laboratory_verification` (`[0_5_4_3]`).
+- **Upstream Premises:** Execution traces and structural gate results from `code_runner` (`[0_5_3_0]`); solver proofs and distinguishing witnesses from `mechanical_solvers` (`[0_5_3_1]`).
+- **Co-Nodes:** Synchronizes with `TwoRCGBridge` (`[0_5_0_0]`), `RCGConnectorRegistry` (`[0_5_0_1]`), `ActiveRCGCircuit` (`[0_5_0_2]`), `certainty` (`[0_5_0_3]`), `belief_revision` (`[0_5_0_4]`), and `assert_reference_only_envelope` (`[0_5_1_1]`).
+- **Downstream Dependents:** Consumed by `m4_laboratory_verification` (`[0_5_4_3]`) and dispatched via `laboratory_liaison` (`[0_5_4_1_2]`) to `M2`, `M3B`, and `M5`.
 
 ## design
 
 ```yaml
-inline:
-  exclude_exception_class_symbols:
-    designation: code (function)
-    description: "Filters exception-class symbols from behavioral helper verification queues so data-only error types are not misclassified as unexecuted helpers."
-  classify_structural_vs_behavioral_tier:
-    designation: code (function)
-    description: "Enforces anti-rubber-stamp separation: marks syntax-only passes structural_only=True (<0.70) rather than awarding behavioral certainty (~0.92)."
-  route_implicated_subnode_blame:
-    designation: code (method)
-    description: "Writes counterexample and blames_sub_node RCGConnector edge into ActiveRCGCircuit when a super_node fails inside an invoked sub_node."
-  stamp_rung0_observation:
-    designation: code (method)
-    description: "Stamps sacred Rung 0 empirical (input -> output / exception) truth (DIRECT=1.00) onto verified RCG nodes, separate from advisory M3A diagnoses."
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.laboratory.code_runner
+    name: code_runner
+    contract: execute_behavioral_cases / run_structural_gates / capture_execution_traceback
+    description: Supplies deterministic test counts, structural gate statuses, and execution tracebacks.
+  - id: graph_model.pyramid_unified_five_module_mind.laboratory.mechanical_solvers
+    name: mechanical_solvers
+    contract: dispatch_shared_solver_board / emit_distinguishing_witness
+    description: Supplies zero-LLM solver proofs and distinguishing Rung 0 witnesses.
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.belief_revision
+    name: belief_revision
+    contract: revise_stratified_beliefs / record_m3b_vs_m3c_conflict
+    description: Executes StratifiedMaxSAT belief revision on empirical refutation and preserves conflicts.
+  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation
+    name: dereference_and_validation
+    contract: assert_reference_only_envelope
+    description: Validates strict reference-only @rcg/... outbound envelopes before return to M2.
+sub_nodes:
+  - LabVerdict
+  - exclude_exception_class_symbols
+  - classify_structural_vs_behavioral_tier
+  - localize_failing_symbols
+  - VerdictAndBlameRouter
 ```
 
-Phase B target: `Research/pyramid_graph_model/laboratory/blame_and_verdict.py`.
+Phase B target: `Research/pyramid_graph_model/laboratory/blame_and_verdict.py` (compat: `Research/pyramid_graph_model/per_node_lab_verifier.py`, `Research/pyramid_graph_model/general_lab_verifier.py`, `Research/proto_graph_model/m4_lab_toolset.py`).
