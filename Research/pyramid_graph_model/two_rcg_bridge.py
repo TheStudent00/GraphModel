@@ -482,6 +482,27 @@ class TwoRCGBridge:
                 spec.definition.strip() or f"{spec.name} ({spec.designation}).",
                 "",
             ])
+            folder_subs = [by_id[sid] for sid in spec.sub_node_ids if not by_id[sid].in_file]
+            inline_subs = [by_id[sid] for sid in spec.sub_node_ids if by_id[sid].in_file]
+            design_yaml: List[str] = ["## design", "", "```yaml"]
+            if folder_subs:
+                design_yaml.append("sub_nodes:")
+                for sub in folder_subs:
+                    design_yaml.append(f"  - {sub.name}")
+            if inline_subs:
+                design_yaml.append("inline:")
+                for sub in inline_subs:
+                    sub_desc = (sub.definition or f"{sub.name} ({sub.designation})").strip().splitlines()[0]
+                    design_yaml.append(f"  {sub.name}:")
+                    design_yaml.append(f"    designation: {json.dumps(sub.designation)}")
+                    design_yaml.append(f"    description: {json.dumps(sub_desc)}")
+            if not folder_subs and not inline_subs:
+                design_yaml.append("outputs:")
+                design_yaml.append(f"  name: {spec.name}")
+                design_yaml.append(f"  type: {json.dumps(spec.designation)}")
+                design_yaml.append(f"  description: {json.dumps((spec.definition.strip() or spec.name).splitlines()[0])}")
+            design_yaml.extend(["```", ""])
+            body_parts.extend(design_yaml)
             if spec.contract_signature.strip():
                 body_parts.extend(["## contract", "", f"`{spec.contract_signature.strip()}`", ""])
 

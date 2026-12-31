@@ -3557,6 +3557,29 @@ class M3ATwoPassOntologyPyramid:
 
             sub_section_body = "\n".join(sub_md_lines) if sub_md_lines else "*(none)*"
             title_tag = "0" if node.level == 0 else node.addr
+            defn_txt = sanitize_planplan_text(node.summary).strip() or f"{_slugify(node.name)} ({node.kind})."
+            folder_subs = [nodes[cid] for cid in node.sub_node_ids if not nodes[cid].in_file]
+            inline_subs = [nodes[cid] for cid in node.sub_node_ids if nodes[cid].in_file]
+            design_lines: List[str] = ["## design", "", "```yaml"]
+            if folder_subs:
+                design_lines.append("sub_nodes:")
+                for cnode in folder_subs:
+                    design_lines.append(f"  - {_slugify(cnode.name)}")
+            if inline_subs:
+                design_lines.append("inline:")
+                for cnode in inline_subs:
+                    cslug = _slugify(cnode.name)
+                    cdesig = _designation_for(cnode)
+                    cdesc = (sanitize_planplan_text(cnode.summary).strip() or f"{cslug} ({cnode.kind}).").splitlines()[0]
+                    design_lines.append(f"  {cslug}:")
+                    design_lines.append(f"    designation: {json.dumps(cdesig)}")
+                    design_lines.append(f"    description: {json.dumps(cdesc)}")
+            if not folder_subs and not inline_subs:
+                design_lines.append("outputs:")
+                design_lines.append(f"  name: {_slugify(node.name)}")
+                design_lines.append(f"  type: {json.dumps(designation)}")
+                design_lines.append(f"  description: {json.dumps(defn_txt.splitlines()[0])}")
+            design_lines.extend(["```", ""])
             core_body = "\n".join(
                 fm_lines
                 + [
@@ -3580,6 +3603,11 @@ class M3ATwoPassOntologyPyramid:
                     "",
                     sub_section_body,
                     "",
+                    "## definition",
+                    "",
+                    defn_txt,
+                    "",
+                    *design_lines,
                     "## scope",
                     "",
                     f"Node `{plan_id}` ({node.kind}): {sanitize_planplan_text(node.summary)}.",

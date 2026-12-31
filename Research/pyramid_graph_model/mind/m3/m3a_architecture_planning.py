@@ -4450,6 +4450,18 @@ class M3ATwoPassOntologyPyramid:
 
             sub_section_body = "\n".join(sub_md_lines) if sub_md_lines else "*(none)*"
             title_tag = "0" if node.level == 0 else node.addr
+            defn_txt = sanitize_planplan_text(node.summary).strip() or f"{_slugify(node.name)} ({node.kind})."
+            design_lines: List[str] = ["## design", "", "```yaml"]
+            if node.sub_node_ids:
+                design_lines.append("sub_nodes:")
+                for cid in node.sub_node_ids:
+                    design_lines.append(f"  - {_slugify(nodes[cid].name)}")
+            else:
+                design_lines.append("outputs:")
+                design_lines.append(f"  name: {_slugify(node.name)}")
+                design_lines.append(f"  type: {json.dumps(designation)}")
+                design_lines.append(f"  description: {json.dumps(defn_txt.splitlines()[0])}")
+            design_lines.extend(["```", ""])
             core_body = "\n".join(
                 fm_lines
                 + [
@@ -4473,6 +4485,11 @@ class M3ATwoPassOntologyPyramid:
                     "",
                     sub_section_body,
                     "",
+                    "## definition",
+                    "",
+                    defn_txt,
+                    "",
+                    *design_lines,
                     "## scope",
                     "",
                     f"Node `{plan_id}` ({node.kind}): {sanitize_planplan_text(node.summary)}.",
