@@ -1,0 +1,526 @@
+{
+  "code": "def tokenize_operator(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>')}\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for operator_str, operator_token in operators.items():\n        if query.startswith(operator_str, index):\n            return (index + len(operator_str), operator_token)\n    raise QuerySyntaxError('unknown_operator')",
+  "node_id": "mini_query_dsl.tokenize_query.tokenize_operator",
+  "outcome_dict": {
+    "belief_revision": {
+      "circuit_revision": {
+        "differentiated_nodes": [],
+        "retracted_nodes": [
+          "mini_query_dsl.tokenize_query.tokenize_operator"
+        ]
+      },
+      "revision_result": {
+        "hard_consistent": true,
+        "hard_unsat_core": [],
+        "model_assignments": {
+          "ok_tokenize_operator": "False"
+        },
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_operator::contract"
+        ],
+        "retracted_node_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_operator"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.tokenize_operator::contract": 21837,
+          "mini_query_dsl.tokenize_query.tokenize_operator::fault_r2": 218370
+        },
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_operator::fault_r2"
+        ],
+        "total_penalty": 21837,
+        "unsat_cores": {
+          "mini_query_dsl.tokenize_query.tokenize_operator::contract": [
+            "mini_query_dsl.tokenize_query.tokenize_operator::contract",
+            "mini_query_dsl.tokenize_query.tokenize_operator::fault_r2"
+          ]
+        }
+      }
+    },
+    "blame_refs": [],
+    "callable_profiles": [
+      {
+        "origin": "witness_table",
+        "passed_count": 8,
+        "symbol": "tokenize_operator",
+        "witness_count": 8,
+        "witnesses": [
+          {
+            "args": [
+              "==",
+              0
+            ],
+            "expected": [
+              2,
+              [
+                "OP",
+                "=="
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": "=="
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "OP",
+                "=="
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "!=",
+              0
+            ],
+            "expected": [
+              2,
+              [
+                "OP",
+                "!="
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": "!="
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "OP",
+                "!="
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "<=",
+              0
+            ],
+            "expected": [
+              2,
+              [
+                "OP",
+                "<="
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": "<="
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "OP",
+                "<="
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              ">=",
+              0
+            ],
+            "expected": [
+              2,
+              [
+                "OP",
+                ">="
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": ">="
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "OP",
+                ">="
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "<",
+              0
+            ],
+            "expected": [
+              1,
+              [
+                "OP",
+                "<"
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": "<"
+            },
+            "kwargs": {},
+            "observed": [
+              1,
+              [
+                "OP",
+                "<"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              ">",
+              0
+            ],
+            "expected": [
+              1,
+              [
+                "OP",
+                ">"
+              ]
+            ],
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": ">"
+            },
+            "kwargs": {},
+            "observed": [
+              1,
+              [
+                "OP",
+                ">"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "invalid",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": "invalid"
+            },
+            "kwargs": {},
+            "observed_exc": "QuerySyntaxError",
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_operator",
+            "inputs": {
+              "index": 0,
+              "query": ""
+            },
+            "kwargs": {},
+            "observed_exc": "QuerySyntaxError",
+            "origin": "general_lab_io",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "certainty_tier": "behavioral_failed",
+    "certainty_u": 0.45,
+    "code": "def tokenize_operator(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>')}\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for operator_str, operator_token in operators.items():\n        if query.startswith(operator_str, index):\n            return (index + len(operator_str), operator_token)\n    raise QuerySyntaxError('unknown_operator')",
+    "conflict_refs": [],
+    "conflict_reports": [],
+    "copy_inertia_strikes": 0,
+    "diagnoses": [
+      {
+        "co_node_contract_alignment": "The 'tokenize_operator' method is expected to be part of the '_TokenizeQueryComponent' class, but it is not found.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_operator::r1",
+        "root_cause": "The '_TokenizeQueryComponent' object does not have the 'tokenize_operator' attribute, indicating that the method is either missing or not properly defined within the class.",
+        "round_idx": 1
+      },
+      {
+        "co_node_contract_alignment": "The 'tokenize_operator' function is expected to be part of the '_TokenizeQueryComponent' class but is missing.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_operator::r2",
+        "root_cause": "The '_TokenizeQueryComponent' object does not have the 'tokenize_operator' attribute, leading to an AttributeError.",
+        "round_idx": 2
+      }
+    ],
+    "direct_weight": 1.0,
+    "focal_3d_escalations": 1,
+    "implicated_subnode_repairs": {},
+    "is_non_crashing_value_mismatch": false,
+    "m4_llm_calls": 0,
+    "negative_constraints": [],
+    "node_id": "mini_query_dsl.tokenize_query.tokenize_operator",
+    "observation_ref": "@rcg/lab/observation/mini_query_dsl.tokenize_query.tokenize_operator/r2",
+    "outbound_messages": [],
+    "passed": false,
+    "proposal_ref": "@rcg/lab/proposal/mini_query_dsl.tokenize_query.tokenize_operator/r2",
+    "propose_global_updates": [
+      {
+        "callable_profiles": [
+          {
+            "origin": "witness_table",
+            "passed_count": 8,
+            "symbol": "tokenize_operator",
+            "witness_count": 8,
+            "witnesses": [
+              {
+                "args": [
+                  "==",
+                  0
+                ],
+                "expected": [
+                  2,
+                  [
+                    "OP",
+                    "=="
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": "=="
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "OP",
+                    "=="
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "!=",
+                  0
+                ],
+                "expected": [
+                  2,
+                  [
+                    "OP",
+                    "!="
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": "!="
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "OP",
+                    "!="
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "<=",
+                  0
+                ],
+                "expected": [
+                  2,
+                  [
+                    "OP",
+                    "<="
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": "<="
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "OP",
+                    "<="
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  ">=",
+                  0
+                ],
+                "expected": [
+                  2,
+                  [
+                    "OP",
+                    ">="
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": ">="
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "OP",
+                    ">="
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "<",
+                  0
+                ],
+                "expected": [
+                  1,
+                  [
+                    "OP",
+                    "<"
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": "<"
+                },
+                "kwargs": {},
+                "observed": [
+                  1,
+                  [
+                    "OP",
+                    "<"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  ">",
+                  0
+                ],
+                "expected": [
+                  1,
+                  [
+                    "OP",
+                    ">"
+                  ]
+                ],
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": ">"
+                },
+                "kwargs": {},
+                "observed": [
+                  1,
+                  [
+                    "OP",
+                    ">"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "invalid",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": "invalid"
+                },
+                "kwargs": {},
+                "observed_exc": "QuerySyntaxError",
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_operator",
+                "inputs": {
+                  "index": 0,
+                  "query": ""
+                },
+                "kwargs": {},
+                "observed_exc": "QuerySyntaxError",
+                "origin": "general_lab_io",
+                "passed": true
+              }
+            ]
+          }
+        ],
+        "certainty_u": 0.45,
+        "diagnoses": [],
+        "failure_witnesses": [
+          "FAIL test_tokenize_operator [AttributeError]: '_TokenizeQueryComponent' object has no attribute 'tokenize_operator'\nAttributeError: '_TokenizeQueryComponent' object has no attribute 'tokenize_operator'\n# expected_io(tokenize_operator): inputs={'query': '==', 'index': 0} -> expected=(2, ('OP', '=='))\n# expected_io(tokenize_operator): inputs={'query': '!=', 'index': 0} -> expected=(2, ('OP', '!='))\n# expected_io(tokenize_operator): inputs={'query': '<=', 'index': 0} -> expected=(2, ('OP', '<='))\n# expected_io(tokenize_operator): inputs={'query': '>=', 'index': 0} -> expected=(2, ('OP', '>='))\n# expected_io(tokenize_operator): inputs={'query': '<', 'index': 0} -> expected=(1, ('OP', '<'))\n# expected_io(tokenize_operator): inputs={'query': '>', 'index': 0} -> expected=(1, ('OP', '>'))"
+        ],
+        "negative_constraints": [],
+        "node_id": "mini_query_dsl.tokenize_query.tokenize_operator",
+        "pool_passed": 0,
+        "pool_total": 0,
+        "solver_proven": false,
+        "source_module": "laboratory",
+        "structural_only": false,
+        "symbol_name": "tokenize_operator",
+        "target_aor": "rcg_global",
+        "verdict_note": "8/9 PASS\nFAIL test_tokenize_operator [AttributeError]: '_TokenizeQueryComponent' object has no attribute 'tokenize_operator'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/c1836aba71",
+        "verified": false,
+        "winning_solver": ""
+      }
+    ],
+    "repair_rounds_used": 2,
+    "report": "8/9 PASS\nFAIL test_tokenize_operator [AttributeError]: '_TokenizeQueryComponent' object has no attribute 'tokenize_operator'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/c1836aba71984ad7/ws/mnt_0/run_probe.py\", line 357, in <module>\n    tfn()\n    ~~~^^\n  File \"<lab_tests>\", line 54, in test_tokenize_operator\nAttributeError: '_TokenizeQueryComponent' object has no attribute 'tokenize_operator'\n# Structured Witness Report for tokenize_operator\n# expected_io(tokenize_operator): inputs={'query': '==', 'index': 0} -> expected=(2, ('OP', '=='))\nassert tokenize_operator('==', 0) == (2, ('OP', '=='))\n# expected_io(tokenize_operator): inputs={'query': '!=', 'index': 0} -> expected=(2, ('OP', '!='))\nassert tokenize_operator('!=', 0) == (2, ('OP', '!='))\n# expected_io(tokenize_operator): inputs={'query': '<=', 'index': 0} -> expected=(2, ('OP', '<='))\nassert tokenize_operator('<=', 0) == (2, ('OP', '<='))\n# expected_io(tokenize_operator): inputs={'query': '>=', 'index': 0} -> expected=(2, ('OP', '>='))\nassert tokenize_operator('>=', 0) == (2, ('OP', '>='))\n# expected_io(tokenize_operator): inputs={'query': '<', 'index': 0} -> expected=(1, ('OP', '<'))\nassert tokenize_operator('<', 0) == (1, ('OP', '<'))\n# expected_io(tokenize_operator): inputs={'query': '>', 'index': 0} -> expected=(1, ('OP', '>'))\nassert tokenize_operator('>', 0) == (1, ('OP', '>'))\n# expected_io(tokenize_operator): inputs={'query': 'invalid', 'index': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_operator('invalid', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# expected_io(tokenize_operator): inputs={'query': '', 'index': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_operator('', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# WITNESS_TABLE_JSON:[{\"args\": [\"==\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"==\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"!=\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"!=\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"!=\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"<=\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<=\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<=\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\">=\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \">=\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \">=\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"<\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \"<\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\">\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \">\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"OP\", \">\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"invalid\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_operator\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}]",
+    "resplit_requested": false,
+    "structural_only": false,
+    "symbol_name": "tokenize_operator"
+  },
+  "spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "symbol_name": "tokenize_operator",
+  "wave_index": 1
+}

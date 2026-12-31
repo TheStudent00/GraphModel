@@ -3989,5 +3989,354 @@
       "latent://L_00398": 1.0
     },
     "slice_span_tokens": []
+  },
+  "cbd123ada1bd89192fe138c48640311a23bea466f34d3fae38fc1b711b6c67ce": {
+    "text": "**Repair Report**\n\n**Root Cause:**\nThe root cause of the failure is an `AttributeError` indicating that the `_TokenizeQueryComponent` object does not have the `tokenize_operator` attribute. This suggests that the `tokenize_operator` method is either missing from the `_TokenizeQueryComponent` class or not properly defined. The error occurs when the function attempts to call `tokenize_operator`, which is expected to be part of the `_TokenizeQueryComponent` class but is missing.\n\n**Coordinated Code Changes:**\n1. Ensure that the `_TokenizeQueryComponent` class includes the `tokenize_operator` method with the correct signature and logic.\n2. Verify that the `tokenize_operator` method is correctly implemented to handle the expected input and return the appropriate output.\n\n**Relation to Prior Notes:** agrees\n**Needs Verification:** none",
+    "latent_ids_used": [
+      "latent://L_01042",
+      "latent://L_01098",
+      "latent://L_01099",
+      "latent://L_01100",
+      "latent://L_01101",
+      "latent://L_01102",
+      "latent://L_00398",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00935",
+      "latent://L_00292",
+      "latent://L_01052",
+      "latent://L_01053",
+      "latent://L_01054",
+      "latent://L_01055",
+      "latent://L_00929",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_01051",
+      "latent://L_01103",
+      "latent://L_01104"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01042": 0.9,
+      "latent://L_01098": 1.45,
+      "latent://L_01099": 1.25,
+      "latent://L_01100": 1.25,
+      "latent://L_01101": 1.25,
+      "latent://L_01102": 1.25,
+      "latent://L_00398": 1.0,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00935": 1.0,
+      "latent://L_00292": 1.0,
+      "latent://L_01052": 2.0,
+      "latent://L_01053": 2.0,
+      "latent://L_01054": 0.48,
+      "latent://L_01055": 0.48,
+      "latent://L_00929": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_01051": 1.0,
+      "latent://L_01103": 1.0,
+      "latent://L_01104": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        158,
+        -0.105361
+      ],
+      [
+        158,
+        642,
+        0.693147
+      ],
+      [
+        642,
+        1088,
+        -0.733969
+      ],
+      [
+        1088,
+        1466,
+        -0.733969
+      ],
+      [
+        1466,
+        1669,
+        0.371564
+      ],
+      [
+        1669,
+        1941,
+        0.223144
+      ],
+      [
+        1941,
+        2213,
+        0.223144
+      ],
+      [
+        2213,
+        2485,
+        0.223144
+      ],
+      [
+        2485,
+        2757,
+        0.223144
+      ],
+      [
+        2757,
+        2778,
+        0.0
+      ],
+      [
+        2778,
+        2961,
+        0.0
+      ],
+      [
+        2961,
+        3247,
+        0.0
+      ],
+      [
+        3247,
+        3495,
+        0.0
+      ],
+      [
+        3495,
+        3514,
+        0.0
+      ],
+      [
+        3514,
+        4058,
+        0.0
+      ],
+      [
+        4058,
+        4129,
+        0.0
+      ],
+      [
+        4129,
+        4152,
+        0.0
+      ],
+      [
+        4152,
+        4209,
+        0.0
+      ],
+      [
+        4209,
+        4237,
+        0.0
+      ],
+      [
+        4237,
+        4294,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 14640.32
+  },
+  "2b6619b048a4ae10cd8e9012571fc0526e9f372261e61cb46074fe9897f2dd6b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_operator(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>')}\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for operator_str, operator_token in operators.items():\n        if query.startswith(operator_str, index):\n            return (index + len(operator_str), operator_token)\n    raise QuerySyntaxError('unknown_operator')\n```",
+    "latent_ids_used": [
+      "latent://L_01042",
+      "latent://L_01098",
+      "latent://L_01099",
+      "latent://L_01100",
+      "latent://L_01101",
+      "latent://L_01102",
+      "latent://L_00398",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00935",
+      "latent://L_00292",
+      "latent://L_01052",
+      "latent://L_01053",
+      "latent://L_01054",
+      "latent://L_01055",
+      "latent://L_00929",
+      "latent://L_00004",
+      "latent://L_01051",
+      "latent://L_00619",
+      "latent://L_00840",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00438"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_01042": 0.9,
+      "latent://L_01098": 1.45,
+      "latent://L_01099": 1.25,
+      "latent://L_01100": 1.25,
+      "latent://L_01101": 1.25,
+      "latent://L_01102": 1.25,
+      "latent://L_00398": 1.0,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00935": 1.0,
+      "latent://L_00292": 1.0,
+      "latent://L_01052": 2.0,
+      "latent://L_01053": 2.0,
+      "latent://L_01054": 0.48,
+      "latent://L_01055": 0.48,
+      "latent://L_00929": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_01051": 1.0,
+      "latent://L_00619": 1.0,
+      "latent://L_00840": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00438": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        158,
+        -0.105361
+      ],
+      [
+        158,
+        642,
+        0.693147
+      ],
+      [
+        642,
+        1088,
+        -0.733969
+      ],
+      [
+        1088,
+        1466,
+        -0.733969
+      ],
+      [
+        1466,
+        1669,
+        0.371564
+      ],
+      [
+        1669,
+        1941,
+        0.223144
+      ],
+      [
+        1941,
+        2213,
+        0.223144
+      ],
+      [
+        2213,
+        2485,
+        0.223144
+      ],
+      [
+        2485,
+        2757,
+        0.223144
+      ],
+      [
+        2757,
+        2940,
+        0.0
+      ],
+      [
+        2940,
+        3226,
+        0.0
+      ],
+      [
+        3226,
+        3474,
+        0.0
+      ],
+      [
+        3474,
+        3493,
+        0.0
+      ],
+      [
+        3493,
+        4037,
+        0.0
+      ],
+      [
+        4037,
+        4108,
+        0.0
+      ],
+      [
+        4108,
+        4131,
+        0.0
+      ],
+      [
+        4131,
+        4188,
+        0.0
+      ],
+      [
+        4188,
+        4214,
+        0.0
+      ],
+      [
+        4214,
+        4240,
+        0.0
+      ],
+      [
+        4240,
+        4327,
+        0.0
+      ],
+      [
+        4327,
+        4413,
+        0.0
+      ],
+      [
+        4413,
+        4500,
+        0.0
+      ],
+      [
+        4500,
+        4577,
+        0.0
+      ],
+      [
+        4577,
+        4681,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\ndef tokenize_operator(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    operators = {'==': ('OP', '=='), '!=': ('OP', '!='), '<=': ('OP', '<='), '>=': ('OP', '>='), '<': ('OP', '<'), '>': ('OP', '>')}\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    for operator_str, operator_token in operators.items():\n        if query.startswith(operator_str, index):\n            return (index + len(operator_str), operator_token)\n    raise QuerySyntaxError('unknown_operator')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 12388.68
   }
 }
