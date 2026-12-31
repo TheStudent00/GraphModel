@@ -35,7 +35,7 @@ sub_nodes: []
 
 ## definition
 
-Deterministic zero-LLM compiler emitting permanent, model-agnostic `PlanPlan` `CORE_*.md`, `CHECK_*.md`, `PROGRESS.md`, and `DASHBOARD.md` archives from the settled Active `RCG`. Under the active ban on unfoldered leaves, every emitted node is folder-backed with zero `has_core: false` leaves, zero socio-familial terms, and passes `plan.sh check --strict` and `plan.sh hygiene --strict` with `0/0`.
+Deterministic zero-LLM compiler emitting permanent, model-agnostic `PlanPlan` `CORE_*.md`, `CHECK_*.md`, `PROGRESS.md`, and `DASHBOARD.md` archives from the settled Active `RCG`. Under the active ban on unfoldered leaves, every emitted node is folder-backed with zero unfoldered leaf declarations, zero socio-familial terms, and passes `plan.sh check --strict` and `plan.sh hygiene --strict` with `0/0`.
 
 ## signature_and_data_shapes
 
@@ -69,7 +69,7 @@ def compile_rcg1_planplan_tree(
 
 ## edge_cases_and_invariants
 
-- **Zero `has_core: false` Leaves:** Every emitted node receives its own folder-backed `CORE`, `CHECK`, `PROGRESS`, and `DASHBOARD` triad; unfoldered inline-only leaf registers are strictly prohibited.
+- **Zero Unfoldered Leaves:** Every emitted node receives its own folder-backed `CORE`, `CHECK`, `PROGRESS`, and `DASHBOARD` triad; unfoldered inline-only leaf registers are strictly prohibited.
 - **Anti-Duplicate Prose:** Each emitted `CORE_*.md` derives its prose from the node's own definition, signature, `co-node` contracts, and `Rung 0` evidence so `DuplicateProseCheck` stays at `0` warnings.
 - **Host Repo Guard:** Writing into the live repository `Planning/` root is blocked by `PermissionError` unless explicitly unlocked via `GRAPHMODEL_ALLOW_REAL_PLANNING_WRITE=1`.
 
