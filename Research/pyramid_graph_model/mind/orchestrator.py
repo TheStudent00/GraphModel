@@ -154,15 +154,26 @@ except ImportError:
         infer_and_annotate_context_item,
     )
 
-try:  # noqa: E402
-    from ..test_zero_task_leaks import assert_zero_task_leaks
-except ImportError:
-    try:
-        from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks  # type: ignore[no-redef]
-    except ImportError:
+def _import_assert_zero_task_leaks():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.test_zero_task_leaks", fromlist=["assert_zero_task_leaks"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.test_zero_task_leaks", fromlist=["assert_zero_task_leaks"]),
+        lambda: __import__("test_zero_task_leaks", fromlist=["assert_zero_task_leaks"]),
+    ):
         try:
-            from test_zero_task_leaks import assert_zero_task_leaks  # type: ignore[import-not-found,no-redef]
-        except ImportError:
+            mod = loader()
+            if mod is not None:
+                return mod.assert_zero_task_leaks
+        except Exception:
+            continue
+    raise ImportError("No test_zero_task_leaks available")
+
+
+try:  # noqa: E402
+    assert_zero_task_leaks = _import_assert_zero_task_leaks()
+except ImportError:
     _FALLBACK_TASK_LEAK_PATTERNS: Tuple[str, ...] = (
         "mini_" + "query_dsl",
         "Query" + "SyntaxError",

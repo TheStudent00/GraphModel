@@ -177,103 +177,103 @@ try:
 except ImportError:
     import hashlib as _hashlib
 
-        def cosine_sim(a: Sequence[float], b: Sequence[float]) -> float:
-            n = min(len(a), len(b))
-            if n == 0:
-                return 0.0
-            dot = sum(float(a[i]) * float(b[i]) for i in range(n))
-            na = math.sqrt(sum(float(a[i]) * float(a[i]) for i in range(n)))
-            nb = math.sqrt(sum(float(b[i]) * float(b[i]) for i in range(n)))
-            return float(dot / (na * nb)) if (na > 1e-12 and nb > 1e-12) else 0.0
+    def cosine_sim(a: Sequence[float], b: Sequence[float]) -> float:
+        n = min(len(a), len(b))
+        if n == 0:
+            return 0.0
+        dot = sum(float(a[i]) * float(b[i]) for i in range(n))
+        na = math.sqrt(sum(float(a[i]) * float(a[i]) for i in range(n)))
+        nb = math.sqrt(sum(float(b[i]) * float(b[i]) for i in range(n)))
+        return float(dot / (na * nb)) if (na > 1e-12 and nb > 1e-12) else 0.0
 
-        def compute_key_sig64(text: str, projection_matrix: Optional[Any] = None) -> List[float]:
-            del projection_matrix
-            digest = _hashlib.sha256(str(text or "").encode("utf-8")).digest()
-            vec = [((digest[i % len(digest)] / 255.0) * 2.0 - 1.0) for i in range(64)]
-            norm = math.sqrt(sum(v * v for v in vec)) or 1.0
-            return [round(v / norm, 6) for v in vec]
+    def compute_key_sig64(text: str, projection_matrix: Optional[Any] = None) -> List[float]:
+        del projection_matrix
+        digest = _hashlib.sha256(str(text or "").encode("utf-8")).digest()
+        vec = [((digest[i % len(digest)] / 255.0) * 2.0 - 1.0) for i in range(64)]
+        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+        return [round(v / norm, 6) for v in vec]
 
-        @dataclass
-        class WarmHeader:  # type: ignore[no-redef]
-            node_id: str
-            designation: str = "node"
-            key_sig64: List[float] = field(default_factory=lambda: [0.0] * 64)
-            certainty: float = 0.5
-            mismatch_tension: float = 0.0
-            archetype_ptr: str = "shared_code_archetype"
-            status: str = "pending"
-            metadata: Dict[str, Any] = field(default_factory=dict)
+    @dataclass
+    class WarmHeader:  # type: ignore[no-redef]
+        node_id: str
+        designation: str = "node"
+        key_sig64: List[float] = field(default_factory=lambda: [0.0] * 64)
+        certainty: float = 0.5
+        mismatch_tension: float = 0.0
+        archetype_ptr: str = "shared_code_archetype"
+        status: str = "pending"
+        metadata: Dict[str, Any] = field(default_factory=dict)
 
-            @property
-            def is_sacred_rung0(self) -> bool:
-                return bool(self.metadata.get("verified_rung0")) or self.certainty >= 0.95
+        @property
+        def is_sacred_rung0(self) -> bool:
+            return bool(self.metadata.get("verified_rung0")) or self.certainty >= 0.95
 
-        @dataclass
-        class _FallbackEdge:
-            src_id: str
-            dst_id: str
-            edge_type: str
-            weight: float = 1.0
-            metadata: Dict[str, Any] = field(default_factory=dict)
+    @dataclass
+    class _FallbackEdge:
+        src_id: str
+        dst_id: str
+        edge_type: str
+        weight: float = 1.0
+        metadata: Dict[str, Any] = field(default_factory=dict)
 
-        def compute_kv_attention_gains(
-            headers: Sequence[WarmHeader],
-            alpha: float = 0.65,
-            num_rungs: int = 4,
-        ) -> Dict[str, Dict[str, float]]:
-            del alpha, num_rungs
-            out: Dict[str, Dict[str, float]] = {}
-            for hdr in headers:
-                u = max(0.0, min(1.0, float(getattr(hdr, "certainty", 0.5))))
-                gain = 0.25 + 1.75 * u
-                out[hdr.node_id] = {"certainty_u": u, "gain": gain, "log_gain": math.log(gain)}
-            return out
+    def compute_kv_attention_gains(
+        headers: Sequence[WarmHeader],
+        alpha: float = 0.65,
+        num_rungs: int = 4,
+    ) -> Dict[str, Dict[str, float]]:
+        del alpha, num_rungs
+        out: Dict[str, Dict[str, float]] = {}
+        for hdr in headers:
+            u = max(0.0, min(1.0, float(getattr(hdr, "certainty", 0.5))))
+            gain = 0.25 + 1.75 * u
+            out[hdr.node_id] = {"certainty_u": u, "gain": gain, "log_gain": math.log(gain)}
+        return out
 
-        class ActiveRCGCircuit:  # type: ignore[no-redef]
-            def __init__(self) -> None:
-                self.headers: Dict[str, WarmHeader] = {}
-                self.edges: List[_FallbackEdge] = []
-                self.received_context: Dict[str, Dict[str, Any]] = {}
+    class ActiveRCGCircuit:  # type: ignore[no-redef]
+        def __init__(self) -> None:
+            self.headers: Dict[str, WarmHeader] = {}
+            self.edges: List[_FallbackEdge] = []
+            self.received_context: Dict[str, Dict[str, Any]] = {}
 
-            def register_node(
-                self,
-                node_id: str,
-                designation: str = "node",
-                text_for_sig: str = "",
-                key_sig64: Optional[Sequence[float]] = None,
-                certainty: float = 0.5,
-                mismatch_tension: float = 0.0,
-                archetype_ptr: str = "shared_code_archetype",
-                status: str = "pending",
-                metadata: Optional[Dict[str, Any]] = None,
-                deep_payload: Optional[Dict[str, Any]] = None,
-            ) -> WarmHeader:
-                del deep_payload
-                sig = list(key_sig64) if key_sig64 is not None else compute_key_sig64(text_for_sig or node_id)
-                hdr = WarmHeader(
-                    node_id=node_id,
-                    designation=designation,
-                    key_sig64=sig,
-                    certainty=certainty,
-                    mismatch_tension=mismatch_tension,
-                    archetype_ptr=archetype_ptr,
-                    status=status,
-                    metadata=dict(metadata or {}),
-                )
-                self.headers[node_id] = hdr
-                return hdr
+        def register_node(
+            self,
+            node_id: str,
+            designation: str = "node",
+            text_for_sig: str = "",
+            key_sig64: Optional[Sequence[float]] = None,
+            certainty: float = 0.5,
+            mismatch_tension: float = 0.0,
+            archetype_ptr: str = "shared_code_archetype",
+            status: str = "pending",
+            metadata: Optional[Dict[str, Any]] = None,
+            deep_payload: Optional[Dict[str, Any]] = None,
+        ) -> WarmHeader:
+            del deep_payload
+            sig = list(key_sig64) if key_sig64 is not None else compute_key_sig64(text_for_sig or node_id)
+            hdr = WarmHeader(
+                node_id=node_id,
+                designation=designation,
+                key_sig64=sig,
+                certainty=certainty,
+                mismatch_tension=mismatch_tension,
+                archetype_ptr=archetype_ptr,
+                status=status,
+                metadata=dict(metadata or {}),
+            )
+            self.headers[node_id] = hdr
+            return hdr
 
-            def add_edge(
-                self,
-                src_id: str,
-                dst_id: str,
-                edge_type: str,
-                weight: float = 1.0,
-                metadata: Optional[Dict[str, Any]] = None,
-            ) -> _FallbackEdge:
-                rec = _FallbackEdge(src_id, dst_id, edge_type, weight, dict(metadata or {}))
-                self.edges.append(rec)
-                return rec
+        def add_edge(
+            self,
+            src_id: str,
+            dst_id: str,
+            edge_type: str,
+            weight: float = 1.0,
+            metadata: Optional[Dict[str, Any]] = None,
+        ) -> _FallbackEdge:
+            rec = _FallbackEdge(src_id, dst_id, edge_type, weight, dict(metadata or {}))
+            self.edges.append(rec)
+            return rec
 
 try:
     import yaml  # type: ignore
