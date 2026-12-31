@@ -316,5 +316,57 @@
       ]
     ],
     "elapsed_ms": 37948.66
+  },
+  "1ade1cfaf921bb7eeb6e08596393e6530a583ce2103319d491b99a999d750efb": {
+    "text": "```yaml\nparts:\n  - name: QuerySyntaxError\n    kind: exception\n    needs_subparts: false\n    estimated_lines: 1\n    description: Exception subclass of ValueError for query syntax errors.\n    signature: \"class QuerySyntaxError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: QueryEvalError\n    kind: exception\n    needs_subparts: false\n    estimated_lines: 1\n    description: Exception subclass of ValueError for query evaluation errors.\n    signature: \"class QueryEvalError(ValueError):\"\n    inputs: []\n    outputs: []\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: tokenize_query\n    kind: function\n    needs_subparts: true\n    estimated_lines: 20\n    description: Tokenizes a query string into a list of token tuples.\n    signature: \"def tokenize_query(query: str) -> list[tuple[str, object]]:\"\n    inputs: [{name: query, type: str, description: \"The query string to tokenize\"}]\n    outputs: [{name: tokens, type: list[tuple[str, object]], description: \"List of token tuples\"}]\n    dependencies: []\n    shared_interfaces: {}\n\n  - name: evaluate_query\n    kind: function\n    needs_subparts: true\n    estimated_lines: 30\n    description: Evaluates a query against a record dictionary.\n    signature: \"def evaluate_query(query: str, record: dict, strict: bool = True) -> bool:\"\n    inputs: \n      - {name: query, type: str, description: \"The query string to evaluate\"}\n      - {name: record, type: dict, description: \"The record dictionary to evaluate against\"}\n      - {name: strict, type: bool, description: \"Flag to enforce strict evaluation\"}\n    outputs: [{name: result, type: bool, description: \"Boolean result of the query evaluation\"}]\n    dependencies: \n      - tokenize_query\n      - compare_values\n    shared_interfaces: {}\n\n  - name: compare_values\n    kind: function\n    needs_subparts: false\n    estimated_lines: 10\n    description: Compares two values using a specified operator.\n    signature: \"def compare_values(left: object, op: str, right: object) -> bool:\"\n    inputs: \n      - {name: left, type: object, description: \"Left operand for comparison\"}",
+    "latent_ids_used": [
+      "latent://L_00403",
+      "latent://L_00002",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00006",
+      "latent://L_00012",
+      "latent://L_00290",
+      "latent://L_00288",
+      "latent://L_00282",
+      "latent://L_00308",
+      "latent://L_00310",
+      "latent://L_00312",
+      "latent://L_00314",
+      "latent://L_00291",
+      "latent://L_00309",
+      "latent://L_00311",
+      "latent://L_00289",
+      "latent://L_00313",
+      "latent://L_00315"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 36057.62,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00403": 1.0,
+      "latent://L_00002": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00006": 1.0,
+      "latent://L_00012": 1.0,
+      "latent://L_00290": 1.0,
+      "latent://L_00288": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00308": 1.0,
+      "latent://L_00310": 1.0,
+      "latent://L_00312": 1.0,
+      "latent://L_00314": 1.0,
+      "latent://L_00291": 1.0,
+      "latent://L_00309": 1.0,
+      "latent://L_00311": 1.0,
+      "latent://L_00289": 1.0,
+      "latent://L_00313": 1.0,
+      "latent://L_00315": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
