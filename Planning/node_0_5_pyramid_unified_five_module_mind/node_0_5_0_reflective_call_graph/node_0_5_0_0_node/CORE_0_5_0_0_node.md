@@ -59,7 +59,7 @@ Central `PlanPlanNodeSpec`, `TwoRCGBridge`, `O(1)` reference dereferencer, and u
 
 ## edge_cases_and_invariants
 
-- **Strict Folder-Backed Module Tree:** Zero `has_core: false` entries and zero `inline:` design blocks inside `[0_5_0_0]`; all 3 top-level symbols and all 10 `TwoRCGBridge` methods have full folder-backed `CORE`/`CHECK`/`PROGRESS` specs.
+- **Strict Folder-Backed Module Tree:** Every entry is folder-backed with zero inline YAML sub-node blocks inside `[0_5_0_0]`; all 3 top-level symbols and all 10 `TwoRCGBridge` methods have full folder-backed `CORE`/`CHECK`/`PROGRESS` specs.
 - **Canonical Terminology & Lexical Purity:** Uses strictly `Reflective Call Graph` and strictly `super_node`, `node`, `sub_node`, `co-node`, `upstream_premises`, `downstream_dependents`.
 - **Two-Door Boundary Discipline:** Only `M1` entry and `M5` exit cross the outer raw-text boundary; all internal module handoffs use `RCGReferenceEnvelope` + `O(1)` `dereference_rcg_refs`.
 
