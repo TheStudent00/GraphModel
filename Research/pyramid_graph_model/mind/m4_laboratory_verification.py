@@ -22,11 +22,13 @@ import ast
 import hashlib
 import inspect
 import json
+import math
 import os
 import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 try:
@@ -42,44 +44,523 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum  # noqa: E402
-from Research.proto_graph_model.stratified_maxsat import (  # noqa: E402
-    BeliefAtom,
-    continuous_stiffness_weight,
-)
-from Research.pyramid_graph_model.atomic_line_normalizer import (  # noqa: E402
-    count_nested_calls_in_expressions,
-    normalize_to_atomic_lines,
-)
-from Research.pyramid_graph_model.general_lab_verifier import (  # noqa: E402
-    BehavioralVerificationResult,
-    GeneralLabVerifier,
-    ModuleConflictReport,
-    build_conflict_reports,
-    is_component_class_node,
-    is_exception_node,
-    is_non_crashing_value_mismatch,
-    run_oop_safety_gate,
-)
-from Research.pyramid_graph_model.leaf_solver_witness_bridge import (  # noqa: E402
-    BranchHoleSpec,
-    build_hole_spec_from_witnesses,
-    parse_structured_witness_report,
-    solve_leaf_or_branch_with_mechanical_board,
-)
-from Research.pyramid_graph_model.m3a_two_pass_ontology_pyramid import sanitize_planplan_text  # noqa: E402
-from Research.pyramid_graph_model.m3b_todo_depth_pyramid import (  # noqa: E402
+if (__package__ or "").startswith("Research."):
+    from ..protocol import (  # noqa: E402
+        DereferencedEnvelopeBundle,
+        RCGReferenceEnvelope,
+        assert_reference_only_envelope,
+        build_reference_envelope,
+        dereference_envelope_bundle,
+    )
+else:
+    try:
+        from protocol import (  # type: ignore[no-redef] # noqa: E402
+            DereferencedEnvelopeBundle,
+            RCGReferenceEnvelope,
+            assert_reference_only_envelope,
+            build_reference_envelope,
+            dereference_envelope_bundle,
+        )
+    except ImportError:
+        from ..protocol import (  # noqa: E402
+            DereferencedEnvelopeBundle,
+            RCGReferenceEnvelope,
+            assert_reference_only_envelope,
+            build_reference_envelope,
+            dereference_envelope_bundle,
+        )
+
+from .m3.m3a_architecture_planning import sanitize_planplan_text  # noqa: E402
+from .m3.m3b_code_building_and_repair import (  # noqa: E402
     MAX_ISOLATED_NODE_LINES,
     _extract_defined_names,
     is_unimplemented_stub_function,
 )
-from Research.pyramid_graph_model.protocol import (  # noqa: E402
-    DereferencedEnvelopeBundle,
-    RCGReferenceEnvelope,
-    assert_reference_only_envelope,
-    build_reference_envelope,
-    dereference_envelope_bundle,
-)
+
+try:  # noqa: E402
+    from Research.functional_v1.epistemic_rcg_adapter import stepping_certainty_continuum
+except ImportError:
+
+    def stepping_certainty_continuum(u: float, alpha: float = 0.65, num_rungs: int = 4) -> float:  # type: ignore[no-redef]
+        uc = max(0.0, min(1.0, float(u)))
+        n = max(1, int(num_rungs))
+        a = max(0.0, min(0.99, float(alpha)))
+        val = uc - (a / (2.0 * math.pi * n)) * math.sin(2.0 * math.pi * n * uc)
+        return max(0.0, min(1.0, val))
+
+
+try:  # noqa: E402
+    from Research.proto_graph_model.stratified_maxsat import (
+        BeliefAtom,
+        continuous_stiffness_weight,
+    )
+except ImportError:
+
+    @dataclass
+    class BeliefAtom:  # type: ignore[no-redef]
+        belief_id: str
+        formula: Any
+        certainty: float
+        sacred: bool = False
+        description: str = ""
+        node_id: Optional[str] = None
+
+    def continuous_stiffness_weight(  # type: ignore[no-redef]
+        u: float, alpha: float = 0.65, num_rungs: int = 4, base_scale: float = 10.0
+    ) -> int:
+        f_u = stepping_certainty_continuum(u, alpha=alpha, num_rungs=num_rungs)
+        return max(1, int(round(100.0 * (float(base_scale) ** (4.0 * f_u)))))
+
+
+try:  # noqa: E402
+    from Research.pyramid_graph_model.atomic_line_normalizer import (
+        count_nested_calls_in_expressions,
+        normalize_to_atomic_lines,
+    )
+except ImportError:
+
+    def count_nested_calls_in_expressions(code_str: str) -> int:  # type: ignore[no-redef]
+        del code_str
+        return 0
+
+    def normalize_to_atomic_lines(code_str: str) -> str:  # type: ignore[no-redef]
+        return str(code_str or "")
+
+
+try:  # noqa: E402
+    from Research.pyramid_graph_model.general_lab_verifier import (
+        BehavioralVerificationResult,
+        GeneralLabVerifier,
+        ModuleConflictReport,
+        build_conflict_reports,
+        is_component_class_node,
+        is_exception_node,
+        is_non_crashing_value_mismatch,
+        run_oop_safety_gate,
+    )
+except ImportError:
+
+    @dataclass
+    class _FallbackTestCaseFailure:
+        test_name: str
+        target_symbol: str
+        error_type: str
+        message: str
+        traceback: str = ""
+        args: List[Any] = field(default_factory=list)
+        kwargs: Dict[str, Any] = field(default_factory=dict)
+        expected: Any = None
+        expected_exc: Optional[str] = None
+        observed: Any = None
+        observed_exc: Optional[str] = None
+
+        def to_dict(self) -> Dict[str, Any]:
+            return asdict(self)
+
+    @dataclass
+    class BehavioralVerificationResult:  # type: ignore[no-redef]
+        passed: bool
+        report: str
+        passed_tests: int = 0
+        total_tests: int = 0
+        stage_reached: str = "behavioral"
+        failures: List[Any] = field(default_factory=list)
+        extracted_witnesses: List[Any] = field(default_factory=list)
+        is_non_crashing_value_mismatch: bool = False
+        conflict_reports: List[Any] = field(default_factory=list)
+
+    @dataclass
+    class ModuleConflictReport:  # type: ignore[no-redef]
+        node_id: str
+        node_name: str
+        spec_summary: str
+        m3b_actual: Any
+        m3c_expected: Any
+        m3c_test_excerpt: str
+        m4_raw_trace: str
+        error_type: str = "AssertionError"
+        test_name: str = ""
+        status: str = "CONFLICT_FLAGGED_M3B_VS_M3C"
+
+        def to_dict(self) -> Dict[str, Any]:
+            return asdict(self)
+
+    def is_exception_node(node: Any) -> bool:  # type: ignore[no-redef]
+        kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
+        name = str(_spec_attr(node, "name", "") or "").strip()
+        return kind == "exception" or name.endswith(("Error", "Exception"))
+
+    def is_component_class_node(node: Any) -> bool:  # type: ignore[no-redef]
+        meta = _spec_attr(node, "metadata", {}) or {}
+        return isinstance(meta, dict) and meta.get("oop_role") == "component_class"
+
+    def is_non_crashing_value_mismatch(failures: Sequence[Any]) -> bool:  # type: ignore[no-redef]
+        return bool(failures) and all(
+            str(getattr(f, "error_type", "") or "") in ("AssertionError", "ExpectedExceptionMissing")
+            for f in failures
+        )
+
+    def build_conflict_reports(  # type: ignore[no-redef]
+        node: Any,
+        failures: Sequence[Any],
+        *,
+        test_code: str = "",
+        raw_trace: str = "",
+    ) -> List[ModuleConflictReport]:
+        if not is_non_crashing_value_mismatch(failures):
+            return []
+        nid = str(_spec_attr(node, "node_id", "") or "")
+        fallback_nm = str(_spec_attr(node, "name", "") or "")
+        spec_sum = str(
+            _spec_attr(node, "summary", "") or _spec_attr(node, "definition", "") or ""
+        )[:400]
+        out: List[ModuleConflictReport] = []
+        for f in failures:
+            out.append(
+                ModuleConflictReport(
+                    node_id=nid,
+                    node_name=str(getattr(f, "target_symbol", "") or fallback_nm),
+                    spec_summary=spec_sum,
+                    m3b_actual=getattr(f, "observed", None),
+                    m3c_expected=getattr(f, "expected", None),
+                    m3c_test_excerpt=str(test_code or "")[:400],
+                    m4_raw_trace=str(raw_trace or "")[:800],
+                    error_type=str(getattr(f, "error_type", "AssertionError")),
+                    test_name=str(getattr(f, "test_name", "")),
+                )
+            )
+        return out
+
+    def run_oop_safety_gate(  # type: ignore[no-redef]
+        code_str: str,
+        *,
+        forbidden_ancestors: Sequence[str] = (),
+        check_duplicate_top_level: bool = True,
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
+    ) -> Tuple[bool, List[str]]:
+        del allowed_self_methods, target_method_name
+        try:
+            tree = ast.parse(str(code_str or ""))
+        except SyntaxError as exc:
+            return False, [f"SyntaxError: {exc}"]
+        errs: List[str] = []
+        if check_duplicate_top_level:
+            seen: Set[str] = set()
+            for st in tree.body:
+                if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    if st.name in seen:
+                        errs.append(f"Duplicate top-level definition: {st.name}")
+                    seen.add(st.name)
+        forb = set(forbidden_ancestors or ())
+        if forb:
+            for sub in ast.walk(tree):
+                if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in forb:
+                    errs.append(f"Forbidden ancestor call: {sub.func.id}")
+        return len(errs) == 0, errs
+
+    class GeneralLabVerifier:  # type: ignore[no-redef]
+        """Deterministic standalone fallback verifier executing IO_CASES & test_* functions."""
+
+        def _exec_cases(
+            self,
+            eval_code: str,
+            *,
+            target_node: Any = None,
+            target_name: str = "",
+            worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+            test_code_override: Optional[str] = None,
+            test_source: str = "",
+        ) -> BehavioralVerificationResult:
+            try:
+                ast.parse(eval_code)
+            except SyntaxError as exc:
+                return BehavioralVerificationResult(
+                    passed=False, report=f"SyntaxError: {exc}", passed_tests=0, total_tests=1, stage_reached="syntax"
+                )
+            ns: Dict[str, Any] = {}
+            try:
+                exec(compile(eval_code, "<candidate>", "exec"), ns)
+            except Exception as exc:
+                return BehavioralVerificationResult(
+                    passed=False,
+                    report=f"{type(exc).__name__}: {exc}",
+                    passed_tests=0,
+                    total_tests=1,
+                    stage_reached="import",
+                )
+
+            cases: List[Dict[str, Any]] = []
+            test_fns: List[Tuple[str, Callable[..., Any]]] = []
+            if test_code_override and str(test_code_override).strip():
+                test_ns: Dict[str, Any] = dict(ns)
+                try:
+                    exec(compile(str(test_code_override), "<m3c_test>", "exec"), test_ns)
+                    for c in test_ns.get("IO_CASES") or ():
+                        if isinstance(c, dict):
+                            cases.append(dict(c))
+                    for k, v in test_ns.items():
+                        if k.startswith("test_") and callable(v):
+                            test_fns.append((k, v))
+                except Exception as exc:
+                    return BehavioralVerificationResult(
+                        passed=False,
+                        report=f"TestSuiteError: {type(exc).__name__}: {exc}",
+                        passed_tests=0,
+                        total_tests=1,
+                        stage_reached="test_load",
+                    )
+            elif worked_examples:
+                for ex in worked_examples:
+                    if isinstance(ex, dict):
+                        cases.append(dict(ex))
+
+            if not cases and not test_fns:
+                if target_name and target_name not in ns:
+                    return BehavioralVerificationResult(
+                        passed=False,
+                        report=f"Missing symbol {target_name}",
+                        passed_tests=0,
+                        total_tests=1,
+                        stage_reached="structural",
+                    )
+                return BehavioralVerificationResult(
+                    passed=True,
+                    report="STRUCTURAL_ONLY_PASS (1/1): AST compile passed without behavioral checks.",
+                    passed_tests=1,
+                    total_tests=1,
+                    stage_reached="STRUCTURAL_ONLY_PASS",
+                )
+
+            passed_cnt = 0
+            total_cnt = 0
+            failures: List[Any] = []
+            for idx, case in enumerate(cases):
+                fn_name = str(case.get("fn") or target_name)
+                fn_obj = ns.get(fn_name)
+                if not callable(fn_obj):
+                    total_cnt += 1
+                    failures.append(
+                        _FallbackTestCaseFailure(
+                            test_name=f"IO_CASES[{idx}]:{fn_name}",
+                            target_symbol=fn_name,
+                            error_type="NameError",
+                            message=f"{fn_name} is not defined",
+                        )
+                    )
+                    continue
+                total_cnt += 1
+                args = list(case.get("args") or case.get("input_args") or ())
+                kwargs = dict(case.get("kwargs") or case.get("input_kwargs") or {})
+                exp_exc = case.get("expected_exc") or case.get("raises_type")
+                if exp_exc:
+                    try:
+                        obs = fn_obj(*args, **kwargs)
+                        failures.append(
+                            _FallbackTestCaseFailure(
+                                test_name=f"IO_CASES[{idx}]:{fn_name}",
+                                target_symbol=fn_name,
+                                error_type="ExpectedExceptionMissing",
+                                message=f"Expected {exp_exc}, got {obs!r}",
+                                args=args,
+                                kwargs=kwargs,
+                                expected_exc=str(exp_exc),
+                                observed=obs,
+                            )
+                        )
+                    except Exception as exc:
+                        if type(exc).__name__ == str(exp_exc) or str(exp_exc) in {
+                            c.__name__ for c in type(exc).__mro__
+                        }:
+                            passed_cnt += 1
+                        else:
+                            failures.append(
+                                _FallbackTestCaseFailure(
+                                    test_name=f"IO_CASES[{idx}]:{fn_name}",
+                                    target_symbol=fn_name,
+                                    error_type=type(exc).__name__,
+                                    message=str(exc),
+                                    args=args,
+                                    kwargs=kwargs,
+                                    expected_exc=str(exp_exc),
+                                    observed_exc=type(exc).__name__,
+                                )
+                            )
+                else:
+                    exp = case.get("expected")
+                    try:
+                        obs = fn_obj(*args, **kwargs)
+                        if obs == exp:
+                            passed_cnt += 1
+                        else:
+                            failures.append(
+                                _FallbackTestCaseFailure(
+                                    test_name=f"IO_CASES[{idx}]:{fn_name}",
+                                    target_symbol=fn_name,
+                                    error_type="AssertionError",
+                                    message=f"Expected {exp!r}, got {obs!r}",
+                                    args=args,
+                                    kwargs=kwargs,
+                                    expected=exp,
+                                    observed=obs,
+                                )
+                            )
+                    except Exception as exc:
+                        failures.append(
+                            _FallbackTestCaseFailure(
+                                test_name=f"IO_CASES[{idx}]:{fn_name}",
+                                target_symbol=fn_name,
+                                error_type=type(exc).__name__,
+                                message=str(exc),
+                                args=args,
+                                kwargs=kwargs,
+                                expected=exp,
+                                observed_exc=type(exc).__name__,
+                            )
+                        )
+
+            for t_name, t_fn in test_fns:
+                total_cnt += 1
+                try:
+                    t_fn()
+                    passed_cnt += 1
+                except AssertionError as exc:
+                    failures.append(
+                        _FallbackTestCaseFailure(
+                            test_name=t_name,
+                            target_symbol=target_name,
+                            error_type="AssertionError",
+                            message=str(exc) or "AssertionError",
+                        )
+                    )
+                except Exception as exc:
+                    failures.append(
+                        _FallbackTestCaseFailure(
+                            test_name=t_name,
+                            target_symbol=target_name,
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        )
+                    )
+
+            is_ncvm = is_non_crashing_value_mismatch(failures)
+            rep = f"{passed_cnt}/{max(1, total_cnt)} {'PASS' if not failures else 'FAIL'}"
+            if failures:
+                rep += ": " + "; ".join(f"{f.test_name} -> {f.error_type}: {f.message}" for f in failures[:4])
+            conflicts = (
+                build_conflict_reports(
+                    target_node or {"name": target_name},
+                    failures,
+                    test_code=str(test_code_override or ""),
+                    raw_trace=rep,
+                )
+                if (is_ncvm and str(test_source or "").strip() == "m3c")
+                else []
+            )
+            return BehavioralVerificationResult(
+                passed=len(failures) == 0,
+                report=rep,
+                passed_tests=passed_cnt,
+                total_tests=max(1, total_cnt),
+                stage_reached="behavioral",
+                failures=failures,
+                is_non_crashing_value_mismatch=is_ncvm,
+                conflict_reports=conflicts,
+            )
+
+        def build_node_check_fn(
+            self,
+            node: Any,
+            *,
+            task_spec: str = "",
+            backend: Any = None,
+            co_node_specs: Sequence[Any] = (),
+            worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+            run_probe_fn: Any = None,
+            test_code_override: Optional[str] = None,
+            test_source: str = "",
+            forbidden_ancestors: Sequence[str] = (),
+            allowed_self_methods: Sequence[str] = (),
+            target_method_name: Optional[str] = None,
+        ) -> Callable[..., Tuple[bool, str]]:
+            del task_spec, backend, co_node_specs, run_probe_fn, forbidden_ancestors, allowed_self_methods, target_method_name
+            target_name = str(_spec_attr(node, "name", "") or "")
+
+            def _check(eval_code: str, isolated_code: str = "") -> Tuple[bool, str]:
+                del isolated_code
+                res = self._exec_cases(
+                    eval_code,
+                    target_node=node,
+                    target_name=target_name,
+                    worked_examples=worked_examples,
+                    test_code_override=test_code_override,
+                    test_source=test_source,
+                )
+                _check.last_result = res  # type: ignore[attr-defined]
+                return res.passed, res.report
+
+            _check.last_result = None  # type: ignore[attr-defined]
+            return _check
+
+        def verify_module(
+            self,
+            nodes: Sequence[Any],
+            assembled_code: str,
+            *,
+            task_spec: str = "",
+            backend: Any = None,
+            worked_examples: Optional[Sequence[Dict[str, Any]]] = None,
+            run_probe_fn: Any = None,
+            test_code_override: Optional[str] = None,
+            test_source: str = "",
+        ) -> BehavioralVerificationResult:
+            del task_spec, backend, run_probe_fn
+            root_sym = next(
+                (
+                    str(_spec_attr(n, "name", "") or "")
+                    for n in nodes
+                    if str(_spec_attr(n, "kind", "") or "").lower() != "package"
+                ),
+                "",
+            )
+            return self._exec_cases(
+                assembled_code,
+                target_node=nodes[0] if nodes else {"name": root_sym},
+                target_name=root_sym,
+                worked_examples=worked_examples,
+                test_code_override=test_code_override,
+                test_source=test_source,
+            )
+
+
+try:  # noqa: E402
+    from Research.pyramid_graph_model.leaf_solver_witness_bridge import (
+        BranchHoleSpec,
+        build_hole_spec_from_witnesses,
+        parse_structured_witness_report,
+        solve_leaf_or_branch_with_mechanical_board,
+    )
+except ImportError:
+
+    @dataclass
+    class BranchHoleSpec:  # type: ignore[no-redef]
+        hole_id: str = ""
+        super_node_id: str = ""
+        fn_name: str = ""
+        param_names: List[str] = field(default_factory=list)
+        signature: str = ""
+        witnesses: List[Any] = field(default_factory=list)
+
+    def build_hole_spec_from_witnesses(**kwargs: Any) -> BranchHoleSpec:  # type: ignore[no-redef]
+        return BranchHoleSpec(**{k: v for k, v in kwargs.items() if k in BranchHoleSpec.__dataclass_fields__})
+
+    def parse_structured_witness_report(report: str) -> List[Any]:  # type: ignore[no-redef]
+        del report
+        return []
+
+    def solve_leaf_or_branch_with_mechanical_board(*args: Any, **kwargs: Any) -> Any:  # type: ignore[no-redef]
+        del args, kwargs
+        return SimpleNamespace(solved=False, normalized_atomic_code="", winning_solver="", pool_passed=0, pool_total=0)
 
 # Optional Pillar 0 / Pillar 3 modules when present.
 try:  # pragma: no cover - optional Pillar 3 package

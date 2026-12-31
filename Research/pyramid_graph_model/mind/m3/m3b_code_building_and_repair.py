@@ -45,8 +45,8 @@ for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR)):
     if _p not in sys.path:
         sys.path.append(_p)
 
-if "protocol" in sys.modules and not (__package__ or "").startswith("Research."):
-    from protocol import (  # type: ignore[no-redef]
+if (__package__ or "").startswith("Research."):
+    from ...protocol import (  # noqa: E402
         RCGReferenceEnvelope,
         ReferenceOnlyViolationError,
         assert_reference_only_envelope,
@@ -56,7 +56,7 @@ if "protocol" in sys.modules and not (__package__ or "").startswith("Research.")
     )
 else:
     try:
-        from ...protocol import (
+        from protocol import (  # type: ignore[no-redef]
             RCGReferenceEnvelope,
             ReferenceOnlyViolationError,
             assert_reference_only_envelope,
@@ -65,7 +65,7 @@ else:
             normalize_rcg_uri,
         )
     except ImportError:
-        from Research.pyramid_graph_model.protocol import (  # type: ignore[no-redef]
+        from ...protocol import (
             RCGReferenceEnvelope,
             ReferenceOnlyViolationError,
             assert_reference_only_envelope,
