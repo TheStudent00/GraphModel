@@ -72,81 +72,110 @@ else:
             normalize_rcg_uri,
         )
 
+def _import_module_arch_instructions():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.module_arch", fromlist=["unified_up_instruction"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.module_arch", fromlist=["unified_up_instruction"]),
+        lambda: __import__("module_arch", fromlist=["unified_up_instruction"]),
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.lossless_trinity_pyramid", fromlist=["unified_up_instruction"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.lossless_trinity_pyramid", fromlist=["unified_up_instruction"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod.unified_down_instruction, mod.unified_up_instruction
+        except Exception:
+            continue
+    raise ImportError("No module_arch instruction module available")
+
+
 try:
-    from ...lossless_trinity_pyramid import (
-        unified_down_instruction,
-        unified_up_instruction,
-    )
+    unified_down_instruction, unified_up_instruction = _import_module_arch_instructions()
 except ImportError:
-    try:
-        from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
-            unified_down_instruction,
-            unified_up_instruction,
+
+    def unified_up_instruction(
+        module_identity: str = "",
+        stage_label: str = "",
+        *,
+        focus_note: str = "",
+    ) -> str:
+        del stage_label
+        id_pfx = f"Module Identity: {module_identity}\n" if module_identity else ""
+        foc_pfx = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
+        return (
+            f"{id_pfx}{foc_pfx}"
+            "Your core responsibility is to abstract the provided sections into one dense higher-level technical brief. "
+            "State exact rules, cross-section couplings, constants, operators, and signatures directly—never waste "
+            "characters on meta-openers or historical filler, and do not write solution code. "
+            "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
+            "infallible truth: never silently overwrite explicit facts in the sections, and end with "
+            "`Relation to Prior Notes: agrees | conditional special case | contradiction` and "
+            "`Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
         )
-    except ImportError:
 
-        def unified_up_instruction(
-            module_identity: str = "",
-            stage_label: str = "",
-            *,
-            focus_note: str = "",
-        ) -> str:
-            del stage_label
-            id_pfx = f"Module Identity: {module_identity}\n" if module_identity else ""
-            foc_pfx = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
-            return (
-                f"{id_pfx}{foc_pfx}"
-                "Your core responsibility is to abstract the provided sections into one dense higher-level technical brief. "
-                "State exact rules, cross-section couplings, constants, operators, and signatures directly—never waste "
-                "characters on meta-openers or historical filler, and do not write solution code. "
-                "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
-                "infallible truth: never silently overwrite explicit facts in the sections, and end with "
-                "`Relation to Prior Notes: agrees | conditional special case | contradiction` and "
-                "`Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
-            )
+    def unified_down_instruction(
+        module_identity: str = "",
+        stage_label: str = "",
+        *,
+        focus_note: str = "",
+    ) -> str:
+        del stage_label
+        id_pfx = f"Module Identity: {module_identity}\n" if module_identity else ""
+        foc_pfx = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
+        return (
+            f"{id_pfx}{foc_pfx}"
+            "Your core responsibility is to update the technical brief for SECTION TO UPDATE using BROADER CONTEXT. "
+            "Preserve all verified rules, constants, operators, exceptions, signatures, and backward-compatibility "
+            "constraints in SECTION TO UPDATE, and pull in details from BROADER CONTEXT that apply to, clarify, "
+            "connect to, reprioritize, or conflict with SECTION TO UPDATE (leaving out details about unrelated components). "
+            "When space is tight, let concrete technical requirements crowd out purely narrative background stories. "
+            "Explicitly note `Conflict:` on any value discrepancy, avoid meta-openers, and do not write solution code. "
+            "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
+            "infallible truth: never silently overwrite explicit facts in SECTION TO UPDATE, and end with "
+            "`Relation to Prior Notes: agrees | conditional special case | contradiction` and "
+            "`Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
+        )
 
-        def unified_down_instruction(
-            module_identity: str = "",
-            stage_label: str = "",
-            *,
-            focus_note: str = "",
-        ) -> str:
-            del stage_label
-            id_pfx = f"Module Identity: {module_identity}\n" if module_identity else ""
-            foc_pfx = f"{focus_note.strip()} " if focus_note and focus_note.strip() else ""
-            return (
-                f"{id_pfx}{foc_pfx}"
-                "Your core responsibility is to update the technical brief for SECTION TO UPDATE using BROADER CONTEXT. "
-                "Preserve all verified rules, constants, operators, exceptions, signatures, and backward-compatibility "
-                "constraints in SECTION TO UPDATE, and pull in details from BROADER CONTEXT that apply to, clarify, "
-                "connect to, reprioritize, or conflict with SECTION TO UPDATE (leaving out details about unrelated components). "
-                "When space is tight, let concrete technical requirements crowd out purely narrative background stories. "
-                "Explicitly note `Conflict:` on any value discrepancy, avoid meta-openers, and do not write solution code. "
-                "If PRIOR NOTES & DEFINITIONS are provided, treat them as prior working knowledge rather than "
-                "infallible truth: never silently overwrite explicit facts in SECTION TO UPDATE, and end with "
-                "`Relation to Prior Notes: agrees | conditional special case | contradiction` and "
-                "`Needs Verification: none | <note_id> — <short reason>` when prior notes are present."
-            )
+
+def _import_active_circuit_exports():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.rcg.active_circuit", fromlist=["ActiveRCGCircuit"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.active_circuit", fromlist=["ActiveRCGCircuit"]),
+        lambda: __import__("rcg.active_circuit", fromlist=["ActiveRCGCircuit"]),
+        lambda: __import__("Research.proto_graph_model.active_rcg_circuit", fromlist=["ActiveRCGCircuit"]),
+        lambda: __import__("active_rcg_circuit", fromlist=["ActiveRCGCircuit"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return (
+                    mod.ActiveRCGCircuit,
+                    mod.WarmHeader,
+                    mod.compute_key_sig64,
+                    mod.compute_kv_attention_gains,
+                    mod.cosine_sim,
+                )
+        except Exception:
+            continue
+    raise ImportError("No active_circuit module available")
+
 
 try:
-    from Research.proto_graph_model.active_rcg_circuit import (
+    (
         ActiveRCGCircuit,
         WarmHeader,
         compute_key_sig64,
         compute_kv_attention_gains,
         cosine_sim,
-    )
+    ) = _import_active_circuit_exports()
 except ImportError:
-    try:
-        from active_rcg_circuit import (  # type: ignore[no-redef]
-            ActiveRCGCircuit,
-            WarmHeader,
-            compute_key_sig64,
-            compute_kv_attention_gains,
-            cosine_sim,
-        )
-    except ImportError:
-        import hashlib as _hashlib
+    import hashlib as _hashlib
 
         def cosine_sim(a: Sequence[float], b: Sequence[float]) -> float:
             n = min(len(a), len(b))
@@ -4164,16 +4193,35 @@ class M3ATwoPassOntologyPyramid:
     ) -> None:
         bridge_spec_cls: Any = None
         if self.rcg_bridge is not None and hasattr(self.rcg_bridge, "translate_node_to_rcg2"):
-            try:
-                from Research.pyramid_graph_model.two_rcg_bridge import PlanPlanNodeSpec as _PPNS
-                bridge_spec_cls = _PPNS
-            except ImportError:
+            for loader in (
+                lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.rcg.node", fromlist=["PlanPlanNodeSpec"])
+                if __package__ and __package__.count(".") >= 2
+                else None,
+                lambda: __import__("Research.pyramid_graph_model.rcg.node", fromlist=["PlanPlanNodeSpec"]),
+                lambda: __import__("rcg.node", fromlist=["PlanPlanNodeSpec"]),
+                lambda: __import__("Research.pyramid_graph_model.two_rcg_bridge", fromlist=["PlanPlanNodeSpec"]),
+                lambda: __import__("two_rcg_bridge", fromlist=["PlanPlanNodeSpec"]),
+            ):
                 try:
-                    from two_rcg_bridge import PlanPlanNodeSpec as _PPNS  # type: ignore[no-redef]
-                    bridge_spec_cls = _PPNS
-                except ImportError:
-                    bridge_spec_cls = None
+                    mod = loader()
+                    if mod is not None:
+                        bridge_spec_cls = mod.PlanPlanNodeSpec
+                        break
+                except Exception:
+                    continue
 
+        _KIND_TO_PLANPLAN_DESIG = {
+            "package": "code (package)",
+            "module": "code (module)",
+            "class": "code (class)",
+            "exception": "code (class)",
+            "function": "code (function)",
+            "method": "code (method)",
+            "instance": "code (instance)",
+            "co-node": "co-node",
+            "co_node": "co-node",
+            "grouping": "grouping",
+        }
         for nid, n in nodes.items():
             if hasattr(self.rcg_circuit, "register_node"):
                 self.rcg_circuit.register_node(
@@ -4209,12 +4257,13 @@ class M3ATwoPassOntologyPyramid:
             if self.rcg_bridge is not None:
                 if hasattr(self.rcg_bridge, "translate_node_to_rcg2") and bridge_spec_cls is not None:
                     try:
+                        pp_desig = _KIND_TO_PLANPLAN_DESIG.get(str(n.kind or "").strip().lower(), "grouping")
                         spec = bridge_spec_cls(
                             node_id=nid,
                             name=n.name,
                             level=n.level,
-                            designation=n.kind,
-                            in_file=n.in_file,
+                            designation=pp_desig,
+                            in_file=False,
                             super_node_id=n.super_node_id,
                             sub_node_ids=list(n.sub_node_ids),
                             co_node_ids=list(n.co_node_ids),

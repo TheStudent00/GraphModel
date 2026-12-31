@@ -74,40 +74,77 @@ else:
             normalize_rcg_uri,
         )
 
+def _import_module_arch_m3b():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.module_arch", fromlist=["LosslessMultiBasisPyramid"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.module_arch", fromlist=["LosslessMultiBasisPyramid"]),
+        lambda: __import__("module_arch", fromlist=["LosslessMultiBasisPyramid"]),
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.lossless_trinity_pyramid", fromlist=["LosslessMultiBasisPyramid"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.lossless_trinity_pyramid", fromlist=["LosslessMultiBasisPyramid"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return (
+                    mod.LosslessMultiBasisPyramid,
+                    mod.unified_down_instruction,
+                    mod.unified_up_instruction,
+                )
+        except Exception:
+            continue
+    raise ImportError("No module_arch available")
+
+
 try:
-    from ...lossless_trinity_pyramid import (
+    (
         LosslessMultiBasisPyramid,
         unified_down_instruction,
         unified_up_instruction,
-    )
+    ) = _import_module_arch_m3b()
 except ImportError:
-    try:
-        from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
-            LosslessMultiBasisPyramid,
-            unified_down_instruction,
-            unified_up_instruction,
-        )
-    except ImportError:
-        LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
-        from .m3a_architecture_planning import (
-            unified_down_instruction,
-            unified_up_instruction,
-        )
+    LosslessMultiBasisPyramid = None  # type: ignore[assignment,misc]
+    from .m3a_architecture_planning import (
+        unified_down_instruction,
+        unified_up_instruction,
+    )
+
+
+def _import_rcg_certainty_m3b():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.rcg.certainty", fromlist=["MultiAxisInputCertainty"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.certainty", fromlist=["MultiAxisInputCertainty"]),
+        lambda: __import__("rcg.certainty", fromlist=["MultiAxisInputCertainty"]),
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.rcg_input_certainty", fromlist=["MultiAxisInputCertainty"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg_input_certainty", fromlist=["MultiAxisInputCertainty"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return (
+                    mod.MultiAxisInputCertainty,
+                    mod.infer_and_annotate_context_item,
+                    mod.strip_certainty_header,
+                )
+        except Exception:
+            continue
+    raise ImportError("No rcg certainty module available")
+
 
 try:
-    from ...rcg_input_certainty import (
+    (
         MultiAxisInputCertainty,
         infer_and_annotate_context_item,
         strip_certainty_header,
-    )
+    ) = _import_rcg_certainty_m3b()
 except ImportError:
-    try:
-        from Research.pyramid_graph_model.rcg_input_certainty import (  # type: ignore[no-redef]
-            MultiAxisInputCertainty,
-            infer_and_annotate_context_item,
-            strip_certainty_header,
-        )
-    except ImportError:
 
         @dataclass
         class MultiAxisInputCertainty:  # type: ignore[no-redef]

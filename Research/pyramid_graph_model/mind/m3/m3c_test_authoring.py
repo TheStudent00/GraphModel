@@ -69,30 +69,68 @@ else:
             normalize_rcg_uri,
         )
 
+def _import_module_arch_m3c():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.module_arch", fromlist=["LosslessMultiBasisPyramid"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.module_arch", fromlist=["LosslessMultiBasisPyramid"]),
+        lambda: __import__("module_arch", fromlist=["LosslessMultiBasisPyramid"]),
+        lambda: __import__(f"{__package__.rsplit('.', 2)[0]}.lossless_trinity_pyramid", fromlist=["LosslessMultiBasisPyramid"])
+        if __package__ and __package__.count(".") >= 2
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.lossless_trinity_pyramid", fromlist=["LosslessMultiBasisPyramid"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod.LosslessMultiBasisPyramid, mod.LosslessTrinity
+        except Exception:
+            continue
+    raise ImportError("No module_arch available")
+
+
 try:
-    from ...lossless_trinity_pyramid import (
-        LosslessMultiBasisPyramid,
-        LosslessTrinity,
+    LosslessMultiBasisPyramid, LosslessTrinity = _import_module_arch_m3c()
+except ImportError:
+
+    class LosslessMultiBasisPyramid:  # type: ignore[no-redef]
+        @staticmethod
+        def _chunked_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 2) -> List[Any]:
+            del max_chunk_ops
+            if backend is None or not callable(getattr(backend, "mix_batch", None)):
+                return [{"latent_id": f"lat_m3c_{i}", "text": ""} for i in range(len(ops))]
+            return list(backend.mix_batch(ops))
+
+    class LosslessTrinity:  # type: ignore[no-redef]
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = dict(kwargs)
+
+
+try:
+    from ...laboratory.code_runner import (
+        is_component_class_node,
+        is_exception_node,
+        is_internal_helper_node,
     )
 except ImportError:
     try:
-        from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
-            LosslessMultiBasisPyramid,
-            LosslessTrinity,
+        from Research.pyramid_graph_model.laboratory.code_runner import (  # type: ignore[no-redef]
+            is_component_class_node,
+            is_exception_node,
+            is_internal_helper_node,
         )
     except ImportError:
-
-        class LosslessMultiBasisPyramid:  # type: ignore[no-redef]
-            @staticmethod
-            def _chunked_mix_batch(backend: Any, ops: List[Dict[str, Any]], max_chunk_ops: int = 2) -> List[Any]:
-                del max_chunk_ops
-                if backend is None or not callable(getattr(backend, "mix_batch", None)):
-                    return [{"latent_id": f"lat_m3c_{i}", "text": ""} for i in range(len(ops))]
-                return list(backend.mix_batch(ops))
-
-        class LosslessTrinity:  # type: ignore[no-redef]
-            def __init__(self, **kwargs: Any) -> None:
-                self.kwargs = dict(kwargs)
+        try:
+            from laboratory.code_runner import (  # type: ignore[import-not-found,no-redef]
+                is_component_class_node,
+                is_exception_node,
+                is_internal_helper_node,
+            )
+        except ImportError:
+            is_component_class_node = None  # type: ignore[assignment]
+            is_exception_node = None  # type: ignore[assignment]
+            is_internal_helper_node = None  # type: ignore[assignment]
 
 try:
     from ...general_lab_verifier import (
@@ -104,10 +142,16 @@ try:
         _salvage_truncated_test_suite,
         _spec_attr,
         _worked_examples_to_io_cases,
-        is_component_class_node,
-        is_exception_node,
-        is_internal_helper_node,
+        is_component_class_node as _legacy_is_component_class_node,
+        is_exception_node as _legacy_is_exception_node,
+        is_internal_helper_node as _legacy_is_internal_helper_node,
     )
+    if is_component_class_node is None:
+        is_component_class_node = _legacy_is_component_class_node
+    if is_exception_node is None:
+        is_exception_node = _legacy_is_exception_node
+    if is_internal_helper_node is None:
+        is_internal_helper_node = _legacy_is_internal_helper_node
 except ImportError:
     try:
         from Research.pyramid_graph_model.general_lab_verifier import (  # type: ignore[no-redef]
@@ -119,10 +163,16 @@ except ImportError:
             _salvage_truncated_test_suite,
             _spec_attr,
             _worked_examples_to_io_cases,
-            is_component_class_node,
-            is_exception_node,
-            is_internal_helper_node,
+            is_component_class_node as _legacy_is_component_class_node,
+            is_exception_node as _legacy_is_exception_node,
+            is_internal_helper_node as _legacy_is_internal_helper_node,
         )
+        if is_component_class_node is None:
+            is_component_class_node = _legacy_is_component_class_node
+        if is_exception_node is None:
+            is_exception_node = _legacy_is_exception_node
+        if is_internal_helper_node is None:
+            is_internal_helper_node = _legacy_is_internal_helper_node
     except ImportError:
 
         def _spec_attr(spec: Any, key: str, default: Any = None) -> Any:
@@ -130,21 +180,27 @@ except ImportError:
                 return spec.get(key, default)
             return getattr(spec, key, default)
 
-        def is_exception_node(node: Any) -> bool:
-            kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
-            name = str(_spec_attr(node, "name", "") or "").strip()
-            return kind == "exception" or name.endswith(("Error", "Exception"))
+        if is_exception_node is None:
 
-        def is_component_class_node(node: Any) -> bool:
-            meta = _spec_attr(node, "metadata", {}) or {}
-            return isinstance(meta, dict) and meta.get("oop_role") == "component_class"
+            def is_exception_node(node: Any) -> bool:
+                kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
+                name = str(_spec_attr(node, "name", "") or "").strip()
+                return kind == "exception" or name.endswith(("Error", "Exception"))
 
-        def is_internal_helper_node(node: Any) -> bool:
-            meta = _spec_attr(node, "metadata", {}) or {}
-            if isinstance(meta, dict) and meta.get("oop_role") == "method":
-                return True
-            kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
-            return kind in ("helper", "leaf", "sub_node", "method")
+        if is_component_class_node is None:
+
+            def is_component_class_node(node: Any) -> bool:
+                meta = _spec_attr(node, "metadata", {}) or {}
+                return isinstance(meta, dict) and meta.get("oop_role") == "component_class"
+
+        if is_internal_helper_node is None:
+
+            def is_internal_helper_node(node: Any) -> bool:
+                meta = _spec_attr(node, "metadata", {}) or {}
+                if isinstance(meta, dict) and meta.get("oop_role") == "method":
+                    return True
+                kind = str(_spec_attr(node, "kind", "") or "").strip().lower()
+                return kind in ("helper", "leaf", "sub_node", "method")
 
         def _extract_fenced_python(raw_text: str) -> str:
             txt = str(raw_text or "").strip()
