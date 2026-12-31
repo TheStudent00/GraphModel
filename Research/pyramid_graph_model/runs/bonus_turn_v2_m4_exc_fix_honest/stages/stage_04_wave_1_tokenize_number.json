@@ -1,0 +1,528 @@
+{
+  "code": "import re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, float]]:\n    integer_match = re.match('-?\\\\d+', query[index:])\n    if integer_match:\n        integer_str = integer_match.group()\n        return (index + len(integer_str), ('NUMBER', int(integer_str)))\n    float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n    if float_match:\n        float_str = float_match.group()\n        return (index + len(float_str), ('NUMBER', float(float_str)))\n    scientific_match = re.match('-?\\\\d+[eE][-+]?\\\\d+', query[index:])\n    if scientific_match:\n        scientific_str = scientific_match.group()\n        return (index + len(scientific_str), ('NUMBER', float(scientific_str)))\n    raise QuerySyntaxError('no_number_found')",
+  "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+  "outcome_dict": {
+    "belief_revision": {
+      "circuit_revision": {
+        "differentiated_nodes": [],
+        "retracted_nodes": [
+          "mini_query_dsl.tokenize_query.tokenize_number"
+        ]
+      },
+      "revision_result": {
+        "hard_consistent": true,
+        "hard_unsat_core": [],
+        "model_assignments": {
+          "ok_tokenize_number": "False"
+        },
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number::contract"
+        ],
+        "retracted_node_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.tokenize_number::contract": 21837,
+          "mini_query_dsl.tokenize_query.tokenize_number::fault_r2": 218370
+        },
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number::fault_r2"
+        ],
+        "total_penalty": 21837,
+        "unsat_cores": {
+          "mini_query_dsl.tokenize_query.tokenize_number::contract": [
+            "mini_query_dsl.tokenize_query.tokenize_number::contract",
+            "mini_query_dsl.tokenize_query.tokenize_number::fault_r2"
+          ]
+        }
+      }
+    },
+    "blame_refs": [],
+    "callable_profiles": [
+      {
+        "origin": "witness_table",
+        "passed_count": 5,
+        "symbol": "tokenize_number",
+        "witness_count": 8,
+        "witnesses": [
+          {
+            "args": [
+              "123",
+              0
+            ],
+            "expected": [
+              3,
+              [
+                "NUMBER",
+                123
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "123"
+            },
+            "kwargs": {},
+            "observed": [
+              3,
+              [
+                "NUMBER",
+                123
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "-456.78",
+              0
+            ],
+            "expected": [
+              7,
+              [
+                "NUMBER",
+                -456.78
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "-456.78"
+            },
+            "kwargs": {},
+            "observed": [
+              4,
+              [
+                "NUMBER",
+                -456
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "0",
+              0
+            ],
+            "expected": [
+              1,
+              [
+                "NUMBER",
+                0
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "0"
+            },
+            "kwargs": {},
+            "observed": [
+              1,
+              [
+                "NUMBER",
+                0
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "1e3",
+              0
+            ],
+            "expected": [
+              3,
+              [
+                "NUMBER",
+                1000.0
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "1e3"
+            },
+            "kwargs": {},
+            "observed": [
+              1,
+              [
+                "NUMBER",
+                1
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "-1.2e-3",
+              0
+            ],
+            "expected": [
+              6,
+              [
+                "NUMBER",
+                -0.001
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "-1.2e-3"
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "NUMBER",
+                -1
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "abc",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "abc"
+            },
+            "kwargs": {},
+            "observed_exc": "QuerySyntaxError",
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "123abc",
+              0
+            ],
+            "expected": [
+              3,
+              [
+                "NUMBER",
+                123
+              ]
+            ],
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": "123abc"
+            },
+            "kwargs": {},
+            "observed": [
+              3,
+              [
+                "NUMBER",
+                123
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_number",
+            "inputs": {
+              "index": 0,
+              "query": ""
+            },
+            "kwargs": {},
+            "observed_exc": "QuerySyntaxError",
+            "origin": "general_lab_io",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "certainty_tier": "behavioral_failed",
+    "certainty_u": 0.45,
+    "code": "import re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, float]]:\n    integer_match = re.match('-?\\\\d+', query[index:])\n    if integer_match:\n        integer_str = integer_match.group()\n        return (index + len(integer_str), ('NUMBER', int(integer_str)))\n    float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n    if float_match:\n        float_str = float_match.group()\n        return (index + len(float_str), ('NUMBER', float(float_str)))\n    scientific_match = re.match('-?\\\\d+[eE][-+]?\\\\d+', query[index:])\n    if scientific_match:\n        scientific_str = scientific_match.group()\n        return (index + len(scientific_str), ('NUMBER', float(scientific_str)))\n    raise QuerySyntaxError('no_number_found')",
+    "conflict_refs": [],
+    "conflict_reports": [],
+    "copy_inertia_strikes": 0,
+    "diagnoses": [
+      {
+        "co_node_contract_alignment": "The function signature for `tokenize_number` is not defined in the provided context, but it should match the expected signature `tokenize_number(query: str, index: int) -> tuple[int, tuple[str, str]]`.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_number::r1",
+        "root_cause": "The function `tokenize_number` is not implemented in the `_TokenizeQueryComponent` class, leading to an AttributeError when called. Additionally, the function does not correctly handle floating-point numbers and scientific notation, as evidenced by the failed test cases.",
+        "round_idx": 1
+      },
+      {
+        "co_node_contract_alignment": "The `tokenize_number` function is expected to return a tuple with the length of the token and a tuple containing the token type and value. The current implementation does not handle floating-point numbers and scientific notation correctly.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_number::r2",
+        "root_cause": "The `tokenize_number` function is not correctly parsing floating-point numbers and integers, resulting in incorrect tokenization of numbers with decimal points or scientific notation. Additionally, the function is not defined within the `_TokenizeQueryComponent` class, leading to an `AttributeError`.",
+        "round_idx": 2
+      }
+    ],
+    "direct_weight": 1.0,
+    "focal_3d_escalations": 1,
+    "implicated_subnode_repairs": {},
+    "is_non_crashing_value_mismatch": false,
+    "m4_llm_calls": 0,
+    "negative_constraints": [],
+    "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+    "observation_ref": "@rcg/lab/observation/mini_query_dsl.tokenize_query.tokenize_number/r2",
+    "outbound_messages": [],
+    "passed": false,
+    "proposal_ref": "@rcg/lab/proposal/mini_query_dsl.tokenize_query.tokenize_number/r2",
+    "propose_global_updates": [
+      {
+        "callable_profiles": [
+          {
+            "origin": "witness_table",
+            "passed_count": 5,
+            "symbol": "tokenize_number",
+            "witness_count": 8,
+            "witnesses": [
+              {
+                "args": [
+                  "123",
+                  0
+                ],
+                "expected": [
+                  3,
+                  [
+                    "NUMBER",
+                    123
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "123"
+                },
+                "kwargs": {},
+                "observed": [
+                  3,
+                  [
+                    "NUMBER",
+                    123
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "-456.78",
+                  0
+                ],
+                "expected": [
+                  7,
+                  [
+                    "NUMBER",
+                    -456.78
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "-456.78"
+                },
+                "kwargs": {},
+                "observed": [
+                  4,
+                  [
+                    "NUMBER",
+                    -456
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "0",
+                  0
+                ],
+                "expected": [
+                  1,
+                  [
+                    "NUMBER",
+                    0
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "0"
+                },
+                "kwargs": {},
+                "observed": [
+                  1,
+                  [
+                    "NUMBER",
+                    0
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "1e3",
+                  0
+                ],
+                "expected": [
+                  3,
+                  [
+                    "NUMBER",
+                    1000.0
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "1e3"
+                },
+                "kwargs": {},
+                "observed": [
+                  1,
+                  [
+                    "NUMBER",
+                    1
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "-1.2e-3",
+                  0
+                ],
+                "expected": [
+                  6,
+                  [
+                    "NUMBER",
+                    -0.001
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "-1.2e-3"
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "NUMBER",
+                    -1
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "abc",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "abc"
+                },
+                "kwargs": {},
+                "observed_exc": "QuerySyntaxError",
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "123abc",
+                  0
+                ],
+                "expected": [
+                  3,
+                  [
+                    "NUMBER",
+                    123
+                  ]
+                ],
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": "123abc"
+                },
+                "kwargs": {},
+                "observed": [
+                  3,
+                  [
+                    "NUMBER",
+                    123
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_number",
+                "inputs": {
+                  "index": 0,
+                  "query": ""
+                },
+                "kwargs": {},
+                "observed_exc": "QuerySyntaxError",
+                "origin": "general_lab_io",
+                "passed": true
+              }
+            ]
+          }
+        ],
+        "certainty_u": 0.45,
+        "diagnoses": [],
+        "failure_witnesses": [
+          "FAIL IO_CASES[1]:tokenize_number [AssertionError]: Expected (7, ('NUMBER', -456.78)), observed (4, ('NUMBER', -456))\nFAIL IO_CASES[3]:tokenize_number [AssertionError]: Expected (3, ('NUMBER', 1000.0)), observed (1, ('NUMBER', 1))\nFAIL IO_CASES[4]:tokenize_number [AssertionError]: Expected (6, ('NUMBER', -0.001)), observed (2, ('NUMBER', -1))\nFAIL test_tokenize_number [AttributeError]: '_TokenizeQueryComponent' object has no attribute 'tokenize_number'\nAttributeError: '_TokenizeQueryComponent' object has no attribute 'tokenize_number'\n# expected_io(tokenize_number): inputs={'query': '123', 'index': 0} -> expected=(3, ('NUMBER', 123))\n# expected_io(tokenize_number): inputs={'query': '-456.78', 'index': 0} -> expected=(7, ('NUMBER', -456.78))\n# expected_io(tokenize_number): inputs={'query': '0', 'index': 0} -> expected=(1, ('NUMBER', 0))",
+          "expected_io(tokenize_number): inputs={'query': '-456.78', 'index': 0} -> expected=(7, ('NUMBER', -456.78))",
+          "expected_io(tokenize_number): inputs={'query': '1e3', 'index': 0} -> expected=(3, ('NUMBER', 1000.0))"
+        ],
+        "negative_constraints": [],
+        "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+        "pool_passed": 0,
+        "pool_total": 0,
+        "solver_proven": false,
+        "source_module": "laboratory",
+        "structural_only": false,
+        "symbol_name": "tokenize_number",
+        "target_aor": "rcg_global",
+        "verdict_note": "5/9 PASS\nFAIL IO_CASES[1]:tokenize_number [AssertionError]: Expected (7, ('NUMBER', -456.78)), observed (4, ('NUMBER', -456))\nFAIL IO_CASES[3]:tokenize_number [AssertionError]: Expected (3, ('NUMBER',",
+        "verified": false,
+        "winning_solver": ""
+      }
+    ],
+    "repair_rounds_used": 2,
+    "report": "5/9 PASS\nFAIL IO_CASES[1]:tokenize_number [AssertionError]: Expected (7, ('NUMBER', -456.78)), observed (4, ('NUMBER', -456))\nFAIL IO_CASES[3]:tokenize_number [AssertionError]: Expected (3, ('NUMBER', 1000.0)), observed (1, ('NUMBER', 1))\nFAIL IO_CASES[4]:tokenize_number [AssertionError]: Expected (6, ('NUMBER', -0.001)), observed (2, ('NUMBER', -1))\nFAIL test_tokenize_number [AttributeError]: '_TokenizeQueryComponent' object has no attribute 'tokenize_number'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/3186f64ac7bf4715/ws/mnt_0/run_probe.py\", line 357, in <module>\n    tfn()\n    ~~~^^\n  File \"<lab_tests>\", line 54, in test_tokenize_number\nAttributeError: '_TokenizeQueryComponent' object has no attribute 'tokenize_number'\n# Structured Witness Report for tokenize_number\n# expected_io(tokenize_number): inputs={'query': '123', 'index': 0} -> expected=(3, ('NUMBER', 123))\nassert tokenize_number('123', 0) == (3, ('NUMBER', 123))\n# expected_io(tokenize_number): inputs={'query': '-456.78', 'index': 0} -> expected=(7, ('NUMBER', -456.78))\nassert tokenize_number('-456.78', 0) == (7, ('NUMBER', -456.78))\n# expected_io(tokenize_number): inputs={'query': '0', 'index': 0} -> expected=(1, ('NUMBER', 0))\nassert tokenize_number('0', 0) == (1, ('NUMBER', 0))\n# expected_io(tokenize_number): inputs={'query': '1e3', 'index': 0} -> expected=(3, ('NUMBER', 1000.0))\nassert tokenize_number('1e3', 0) == (3, ('NUMBER', 1000.0))\n# expected_io(tokenize_number): inputs={'query': '-1.2e-3', 'index': 0} -> expected=(6, ('NUMBER', -0.001))\nassert tokenize_number('-1.2e-3', 0) == (6, ('NUMBER', -0.001))\n# expected_io(tokenize_number): inputs={'query': 'abc', 'index': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_number('abc', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# expected_io(tokenize_number): inputs={'query': '123abc', 'index': 0} -> expected=(3, ('NUMBER', 123))\nassert tokenize_number('123abc', 0) == (3, ('NUMBER', 123))\n# expected_io(tokenize_number): inputs={'query': '', 'index': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_number('', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# WITNESS_TABLE_JSON:[{\"args\": [\"123\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 3}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 123}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 3}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 123}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"-456.78\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 7}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"float\", \"v\": -456.78}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 4}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": -456}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": false}, {\"args\": [\"0\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 0}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 0}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"1e3\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 3}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"float\", \"v\": 1000.0}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 1}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 1}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": false}, {\"args\": [\"-1.2e-3\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 6}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"float\", \"v\": -0.001}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": -1}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": false}, {\"args\": [\"abc\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"123abc\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 3}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 123}]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 3}, {\"__rcg_t__\": \"tuple\", \"items\": [\"NUMBER\", {\"__rcg_t__\": \"int\", \"v\": 123}]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}, {\"args\": [\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_number\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"QuerySyntaxError\", \"origin\": \"general_lab_io\", \"param_names\": [\"query\", \"index\"], \"passed\": true}]",
+    "resplit_requested": false,
+    "structural_only": false,
+    "symbol_name": "tokenize_number"
+  },
+  "spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "symbol_name": "tokenize_number",
+  "wave_index": 1
+}

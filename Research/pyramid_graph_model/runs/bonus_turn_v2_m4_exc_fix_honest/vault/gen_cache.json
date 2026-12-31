@@ -2821,5 +2821,164 @@
       ]
     ],
     "elapsed_ms": 31871.94
+  },
+  "f2b0b2c2a3366d7fe8e5146a0c4e4a053d72d76b407089914a0bda54bf44af96": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, float]]:\n        integer_match = re.match('-?\\\\d+', query[index:])\n        if integer_match:\n            integer_str = integer_match.group()\n            return (index + len(integer_str), ('NUMBER', int(integer_str)))\n        float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n        if float_match:\n            float_str = float_match.group()\n            return (index + len(float_str), ('NUMBER', float(float_str)))\n        scientific_match = re.match('-?\\\\d+[eE][-+]?\\\\d+', query[index:])\n        if scientific_match:\n            scientific_str = scientific_match.group()\n            return (index + len(scientific_str), ('NUMBER', float(scientific_str)))\n        raise QuerySyntaxError('no_number_found')\n```",
+    "latent_ids_used": [
+      "latent://L_00767",
+      "latent://L_00822",
+      "latent://L_00823",
+      "latent://L_00824",
+      "latent://L_00825",
+      "latent://L_00826",
+      "latent://L_00397",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00687",
+      "latent://L_00292",
+      "latent://L_00779",
+      "latent://L_00780",
+      "latent://L_00781",
+      "latent://L_00782",
+      "latent://L_00682",
+      "latent://L_00004",
+      "latent://L_00778",
+      "latent://L_00619",
+      "latent://L_00840"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00767": 0.9,
+      "latent://L_00822": 1.45,
+      "latent://L_00823": 1.25,
+      "latent://L_00824": 1.25,
+      "latent://L_00825": 1.25,
+      "latent://L_00826": 1.25,
+      "latent://L_00397": 1.0,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00687": 1.0,
+      "latent://L_00292": 1.0,
+      "latent://L_00779": 2.0,
+      "latent://L_00780": 2.0,
+      "latent://L_00781": 0.48,
+      "latent://L_00782": 0.48,
+      "latent://L_00682": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00778": 1.0,
+      "latent://L_00619": 1.0,
+      "latent://L_00840": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        165,
+        -0.105361
+      ],
+      [
+        165,
+        796,
+        0.693147
+      ],
+      [
+        796,
+        1440,
+        -0.733969
+      ],
+      [
+        1440,
+        1818,
+        -0.733969
+      ],
+      [
+        1818,
+        2021,
+        0.371564
+      ],
+      [
+        2021,
+        2293,
+        0.223144
+      ],
+      [
+        2293,
+        2565,
+        0.223144
+      ],
+      [
+        2565,
+        2837,
+        0.223144
+      ],
+      [
+        2837,
+        3110,
+        0.223144
+      ],
+      [
+        3110,
+        3293,
+        0.0
+      ],
+      [
+        3293,
+        3579,
+        0.0
+      ],
+      [
+        3579,
+        3827,
+        0.0
+      ],
+      [
+        3827,
+        3846,
+        0.0
+      ],
+      [
+        3846,
+        4390,
+        0.0
+      ],
+      [
+        4390,
+        4439,
+        0.0
+      ],
+      [
+        4439,
+        4462,
+        0.0
+      ],
+      [
+        4462,
+        4569,
+        0.0
+      ],
+      [
+        4569,
+        4595,
+        0.0
+      ],
+      [
+        4595,
+        4621,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nimport re\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, float]]:\n        integer_match = re.match('-?\\\\d+', query[index:])\n        if integer_match:\n            integer_str = integer_match.group()\n            return (index + len(integer_str), ('NUMBER', int(integer_str)))\n        float_match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n        if float_match:\n            float_str = float_match.group()\n            return (index + len(float_str), ('NUMBER', float(float_str)))\n        scientific_match = re.match('-?\\\\d+[eE][-+]?\\\\d+', query[index:])\n        if scientific_match:\n            scientific_str = scientific_match.group()\n            return (index + len(scientific_str), ('NUMBER', float(scientific_str)))\n        raise QuerySyntaxError('no_number_found')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 16865.86
   }
 }
