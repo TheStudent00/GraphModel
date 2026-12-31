@@ -33,6 +33,9 @@ sub_nodes:
     - name: rcg2_project
       designation: code (method)
       in_file: true
+    - name: dereference_rcg_refs
+      designation: code (method)
+      in_file: true
 ---
 
 # CORE 0_5_1 — two_rcg_bridge
@@ -59,6 +62,7 @@ sub_nodes:
 - scan_input_glossary_and_rcg_matches — code (method) *(has_core: false)*
 - attach_core_front_door_context — code (method) *(has_core: false)*
 - rcg2_project — code (method) *(has_core: false)*
+- dereference_rcg_refs — code (method) *(has_core: false)*
 
 ## definition
 
@@ -66,10 +70,11 @@ Central **Two-RCG Bridge** and universal `<1 ms` front-door context scanner (`Re
 
 ## two_rcg_and_front_door_architecture
 
-1. **Central Active RCG Hub & Two-RCG Synchronization (`rcg2_project` & `build_active_rcg2_context`):**
-   - Owns the shared `ActiveRCGCircuit` (`self.circuit`) and `RCGConnectorRegistry` (`self.connector_registry`) bridged from `[0_5_9]`, registering every specification concept, data artifact, planned component, conflict, and empirical observation as a `WarmHeader` (`key_sig64`, tri-coupled certainty `certainty_u`/`certainty_f`/`rung_band`, falsification flag) paired with append-only `DeepStackEntry` KV snapshots and permanent `RCG 1` archive files.
+1. **Central Active RCG Hub, Two-RCG Synchronization & `O(1)` Dereference-on-Read (`rcg2_project`, `build_active_rcg2_context`, & `dereference_rcg_refs`):**
+   - Owns the shared `ActiveRCGCircuit` (`self.circuit`) and `RCGConnectorRegistry` (`self.connector_registry`) bridged from `[0_5_9]`, registering every specification concept, data artifact, `@rcg/ops/*` control state, planned component, draft implementation, test suite, conflict, and empirical observation as a `WarmHeader` (`key_sig64`, tri-coupled certainty `certainty_u`/`certainty_f`/`rung_band`, falsification flag) paired with append-only `DeepStackEntry` KV snapshots and permanent `RCG 1` archive files.
    - `rcg2_project` projects `RCG 1` specifications into `RCG 2` latent handles using canonical `V6` technical-brief abstraction wording (never `"Summarize"`).
    - `build_active_rcg2_context` executes `self.circuit.propagate_messages(rounds=2, active_seed_ids=...)`, maps 7-axis certainty into `4D` KV `attention_gain_v1` weights, and returns BOTH live `RCG 2` latent handles/gains AND the propagated `circuit.received_context` neighborhood notes so downstream modules (`M3A`, `M3B`, `M3C`) genuinely consume active multi-hop RCG messages instead of discarding them.
+   - **`dereference_rcg_refs` (`O(1)` Dereference-on-Read Rule):** Resolves received `RCGReferenceEnvelope` `@rcg/...` IDs in `O(1)` in-memory lookups (zero GPU overhead) to pull live 48-layer `RCG 2` KV handles, connected `co-node`/`sub_node` neighborhoods, `[0_5_6]` 7-signal certainty `4D` KV attention gains (`attention_gain_v1`), and `[0_5_9]` multi-hop propagated `circuit.received_context`, enabling strict reference-only inter-module messaging with zero copied payload duplication.
 2. **Universal `<1 ms` Front-Door Scanner (`attach_core_front_door_context`):**
    - Wired at the entry of `M1`, `M2`, `M3A`, `M3B`, `M3C`, and `M5` with explicit `scope_node_id` and `source_node_id` provenance, surfacing glossary definitions, confidence-labeled prior notes, and active `circuit.received_context` summaries for the focal node.
    - **Automatic Zero-LLM Glossary Ingestion (`extract_and_register_glossary_definitions`):** Executes BEFORE matching whenever `ingest_definitions=True`. Strips any already-prepended `--- PRIOR NOTES & DEFINITIONS ---` / `Prior Notes & Definitions:` block first so the scanner never re-ingests its own output, then extracts explicit (`DEFINE`, `:=`, bold/backtick), natural-language (`means`, `is defined as`), scoped-override (`For|In|Under <scope>, <Term> ...`), identifier colon definitions, and Python `def`/`class` signatures while strictly filtering structural labels, harness metadata keys, and truncated heading colons.
@@ -103,4 +108,6 @@ inline:
     description: attach_core_front_door_context (code (method)) defined inside two_rcg_bridge.
   rcg2_project:
     description: rcg2_project (code (method)) defined inside two_rcg_bridge.
+  dereference_rcg_refs:
+    description: dereference_rcg_refs (code (method)) defined inside two_rcg_bridge.
 ```
