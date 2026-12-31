@@ -996,5 +996,256 @@
       "latent://L_01984": 1.0
     },
     "slice_span_tokens": []
+  },
+  "65f821d57d5d59bb2c8aed9827ee3f0fd2f9dccc7cba21a63c3a5e4f914d8fa5": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        length = len(query)\n        if index >= length:\n            raise QuerySyntaxError('unexpected_end_of_query')\n        if query[index] in ('\"', \"'\"):\n            quote = query[index]\n            index += 1\n            start = index\n            while index < length and query[index] != quote:\n                index += 1\n            if index >= length:\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_02180",
+      "latent://L_02071",
+      "latent://L_01840",
+      "latent://L_01917",
+      "latent://L_01918",
+      "latent://L_02158",
+      "latent://L_02159",
+      "latent://L_02161",
+      "latent://L_02162",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_01682",
+      "latent://L_01683",
+      "latent://L_01971",
+      "latent://L_01957",
+      "latent://L_02027",
+      "latent://L_02047",
+      "latent://L_02049",
+      "latent://L_02098",
+      "latent://L_02106",
+      "latent://L_02128",
+      "latent://L_02102",
+      "latent://L_02100",
+      "latent://L_02104",
+      "latent://L_02110",
+      "latent://L_02112",
+      "latent://L_02108",
+      "latent://L_02126",
+      "latent://L_02109",
+      "latent://L_02050",
+      "latent://L_02048",
+      "latent://L_02105",
+      "latent://L_02028",
+      "latent://L_01972"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02180": 1.5,
+      "latent://L_02071": 1.2,
+      "latent://L_01840": 1.0,
+      "latent://L_01917": 1.0,
+      "latent://L_01918": 1.0,
+      "latent://L_02158": 1.391841,
+      "latent://L_02159": 1.390296,
+      "latent://L_02161": 3.143642,
+      "latent://L_02162": 2.91598,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_01680": 1.0,
+      "latent://L_01682": 1.0,
+      "latent://L_01683": 1.0,
+      "latent://L_01971": 1.0,
+      "latent://L_01957": 1.0,
+      "latent://L_02027": 1.0,
+      "latent://L_02047": 1.0,
+      "latent://L_02049": 1.0,
+      "latent://L_02098": 1.0,
+      "latent://L_02106": 1.0,
+      "latent://L_02128": 1.0,
+      "latent://L_02102": 1.0,
+      "latent://L_02100": 1.0,
+      "latent://L_02104": 1.0,
+      "latent://L_02110": 1.0,
+      "latent://L_02112": 1.0,
+      "latent://L_02108": 1.0,
+      "latent://L_02126": 1.0,
+      "latent://L_02109": 1.0,
+      "latent://L_02050": 1.0,
+      "latent://L_02048": 1.0,
+      "latent://L_02105": 1.0,
+      "latent://L_02028": 1.0,
+      "latent://L_01972": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.330627
+      ],
+      [
+        198,
+        396,
+        0.329517
+      ],
+      [
+        396,
+        594,
+        1.145382
+      ],
+      [
+        594,
+        792,
+        1.070206
+      ],
+      [
+        792,
+        984,
+        0.405465
+      ],
+      [
+        984,
+        1006,
+        0.0
+      ],
+      [
+        1006,
+        1027,
+        0.0
+      ],
+      [
+        1027,
+        1210,
+        0.0
+      ],
+      [
+        1210,
+        1496,
+        0.182322
+      ],
+      [
+        1496,
+        1744,
+        0.0
+      ],
+      [
+        1744,
+        1994,
+        0.0
+      ],
+      [
+        1994,
+        2017,
+        0.0
+      ],
+      [
+        2017,
+        2045,
+        0.0
+      ],
+      [
+        2045,
+        2095,
+        0.0
+      ],
+      [
+        2095,
+        2110,
+        0.0
+      ],
+      [
+        2110,
+        2220,
+        0.0
+      ],
+      [
+        2220,
+        3795,
+        0.0
+      ],
+      [
+        3795,
+        3948,
+        0.0
+      ],
+      [
+        3948,
+        4090,
+        0.0
+      ],
+      [
+        4090,
+        4223,
+        0.0
+      ],
+      [
+        4223,
+        4287,
+        0.0
+      ],
+      [
+        4287,
+        4369,
+        0.0
+      ],
+      [
+        4369,
+        4444,
+        0.0
+      ],
+      [
+        4444,
+        4513,
+        0.0
+      ],
+      [
+        4513,
+        4582,
+        0.0
+      ],
+      [
+        4582,
+        4663,
+        0.0
+      ],
+      [
+        4663,
+        4750,
+        0.0
+      ],
+      [
+        4750,
+        4836,
+        0.0
+      ],
+      [
+        4836,
+        4923,
+        0.0
+      ],
+      [
+        4923,
+        5000,
+        0.0
+      ],
+      [
+        5000,
+        5104,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        length = len(query)\n        if index >= length:\n            raise QuerySyntaxError('unexpected_end_of_query')\n        if query[index] in ('\"', \"'\"):\n            quote = query[index]\n            index += 1\n            start = index\n            while index < length and query[index] != quote:\n                index += 1\n            if index >= length:\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 14746.28
   }
 }
