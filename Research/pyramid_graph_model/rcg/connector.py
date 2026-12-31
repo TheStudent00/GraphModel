@@ -1104,10 +1104,29 @@ class RCGConnectorRegistry:
                 circuit.register_node(b.src_node_id, designation="sub_node")
             if b.dst_node_id not in circuit.headers:
                 circuit.register_node(b.dst_node_id, designation="node")
+            eff_edge_type = (
+                conn.archetype_slug
+                if conn.archetype_slug
+                in (
+                    "calls",
+                    "sub_node_of",
+                    "co_node_of",
+                    "verifies",
+                    "falsifies",
+                    "depends_on",
+                    "specifies",
+                    "data_for",
+                    "shared_interface",
+                    "m3b_vs_m3c_conflict",
+                    "blames_sub_node",
+                    "falsified_by",
+                )
+                else conn.circuit_edge_type
+            )
             connect_fn(
                 b.src_node_id,
                 b.dst_node_id,
-                conn.circuit_edge_type,
+                eff_edge_type,
                 weight=b.pyramid_weight,
                 metadata={
                     "connector_id": conn.connector_id,

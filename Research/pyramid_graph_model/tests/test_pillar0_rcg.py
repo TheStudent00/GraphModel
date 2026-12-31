@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Sequence
 
 import pytest
 
-_TESTS_DIR = Path(__file__).resolve().parent
+_TESTS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 _PGM_DIR = _TESTS_DIR.parent
 _RESEARCH_DIR = _PGM_DIR.parent
 _REPO_ROOT = _RESEARCH_DIR.parent
@@ -152,6 +152,7 @@ class TestPackageExportsAndHygiene:
 
         # Fresh subprocess import check (strict zero-circular-import guarantee)
         env = dict(os.environ)
+        env["GRAPHMODEL_DEPS_DIR"] = str(_DEFAULT_DEPS)
         env["PYTHONPATH"] = os.pathsep.join(
             [str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PGM_DIR), str(_DEFAULT_DEPS)]
         )

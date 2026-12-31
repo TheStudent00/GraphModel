@@ -907,6 +907,7 @@ class ActiveRCGCircuit:
                                 }
                             )
                         n_added = self._append_unique(b_ctx["inherited_negatives"], negs)
+                        latent_sent = False
                         if edge.edge_type == "shared_interface" and a_hdr.status != "falsified":
                             n_added += self._append_unique(
                                 b_ctx["inherited_contracts"],
@@ -918,9 +919,11 @@ class ActiveRCGCircuit:
                                 + list(a_ctx["inherited_callable_profiles"]),
                             )
                             self._transport_latent_edge(edge, a_hdr, b_hdr, b_ctx)
+                            latent_sent = True
                         elif edge.edge_type == "co_node_of" and a_hdr.status != "falsified":
                             self._transport_latent_edge(edge, a_hdr, b_hdr, b_ctx)
-                        if n_added > 0:
+                            latent_sent = True
+                        if n_added > 0 or latent_sent:
                             self._append_unique(b_ctx["source_nodes"], [a_hdr.node_id])
                             messages_delivered += 1
                         if is_conflict_or_blame:
@@ -1048,10 +1051,15 @@ def project_to_active_circuit(registry: Any, circuit: ActiveRCGCircuit) -> int:
             circuit.register_node(b.src_node_id, designation="sub_node")
         if b.dst_node_id not in circuit.headers:
             circuit.register_node(b.dst_node_id, designation="node")
+        eff_edge_type = (
+            conn.archetype_slug
+            if conn.archetype_slug in _ALL_EDGE_TYPES
+            else conn.circuit_edge_type
+        )
         connect_fn(
             b.src_node_id,
             b.dst_node_id,
-            conn.circuit_edge_type,
+            eff_edge_type,
             weight=b.pyramid_weight,
             metadata={
                 "connector_id": conn.connector_id,
