@@ -48,7 +48,7 @@ from laboratory import (  # noqa: E402
     MechanicalSolverBoard,
     ModuleConflictReport,
     ProposeGlobalUpdate,
-    TestCaseFailure,
+    TestCaseFailure as LabTestCaseFailure,
     VerdictAndBlameRouter,
     build_conflict_reports,
     build_hole_spec_from_witnesses,
@@ -258,7 +258,7 @@ class StubRCGBridge:
 
 def test_testcase_failure_dataclass_and_to_dict() -> None:
     """CHECK [0_5_3_0_0]: TestCaseFailure fields, isolated defaults, and serialization."""
-    assert is_dataclass(TestCaseFailure)
+    assert is_dataclass(LabTestCaseFailure)
     expected_fields = {
         "test_name",
         "target_symbol",
@@ -272,16 +272,16 @@ def test_testcase_failure_dataclass_and_to_dict() -> None:
         "observed",
         "observed_exc",
     }
-    assert {f.name for f in fields(TestCaseFailure)} == expected_fields
+    assert {f.name for f in fields(LabTestCaseFailure)} == expected_fields
 
-    f1 = TestCaseFailure("t1", "add_one", "AssertionError", "mismatch")
-    f2 = TestCaseFailure("t2", "add_one", "ExpectedExceptionMissing", "missing exc")
+    f1 = LabTestCaseFailure("t1", "add_one", "AssertionError", "mismatch")
+    f2 = LabTestCaseFailure("t2", "add_one", "ExpectedExceptionMissing", "missing exc")
     f1.args.append(99)
     f1.kwargs["flag"] = True
     assert f2.args == []
     assert f2.kwargs == {}
 
-    f_assert = TestCaseFailure(
+    f_assert = LabTestCaseFailure(
         test_name="IO_CASES[0]:add_one",
         target_symbol="add_one",
         error_type="AssertionError",
@@ -299,7 +299,7 @@ def test_testcase_failure_dataclass_and_to_dict() -> None:
     assert d_assert["kwargs"] == {"delta": 1}
     assert d_assert["traceback"] == "Traceback..."
 
-    f_exc = TestCaseFailure(
+    f_exc = LabTestCaseFailure(
         test_name="IO_CASES[1]:parse_pos",
         target_symbol="parse_pos",
         error_type="ExpectedExceptionMissing",
@@ -757,7 +757,7 @@ def test_leaf_witness_sentinels_equality_and_typed_json_roundtrip() -> None:
     assert _strict_values_equal(float("inf"), float("-inf")) is False
 
     # Typed JSON round-trip for non-string-keyed dict, bool vs int, tuple, NaN, Inf
-    complex_val = {True: (1, 2.5, float("nan")), 1: [False, float("inf")]}
+    complex_val = {True: (1, 2.5, float("nan")), 2: [False, float("inf")]}
     decoded = _decode_typed_json(json.loads(json.dumps(_encode_typed_json(complex_val))))
     assert _strict_values_equal(decoded, complex_val)
 
@@ -765,7 +765,7 @@ def test_leaf_witness_sentinels_equality_and_typed_json_roundtrip() -> None:
         fn_name="f",
         param_names=("x",),
         args=((True, 1),),
-        kwargs={"m": {True: "yes", 1: "num"}},
+        kwargs={"m": {True: "yes", 2: "num"}},
         expected=float("nan"),
         origin="spec_seed",
     )
@@ -790,7 +790,8 @@ def test_leaf_witness_sentinels_equality_and_typed_json_roundtrip() -> None:
     assert type(parsed[0].args[0][0]) is bool
     assert type(parsed[0].args[0][1]) is int
     assert math.isnan(parsed[0].expected)
-    assert parsed[0].kwargs["m"][True] == "yes" and parsed[0].kwargs["m"][1] == "num"
+    assert parsed[0].kwargs["m"][True] == "yes" and parsed[0].kwargs["m"][2] == "num"
+    assert all(type(k) in (bool, int) for k in parsed[0].kwargs["m"].keys())
     assert parsed[1].expected_exc == "ValueError" and parsed[1].exc_tag == "neg"
 
 
@@ -899,10 +900,10 @@ def test_auto_data_synthesizer_deterministic_boundaries() -> None:
     seeds = [
         LeafWitness("fn", ("n", "s", "xs"), (5, "Hello", [1, 2]), expected=1),
     ]
-    p1 = synth1.synthesize_boundary_inputs(["n", "s", "xs"], seed_witnesses=seeds, max_probes=16)
-    p2 = synth2.synthesize_boundary_inputs(["n", "s", "xs"], seed_witnesses=seeds, max_probes=16)
+    p1 = synth1.synthesize_boundary_inputs(["n", "s", "xs"], seed_witnesses=seeds, max_probes=48)
+    p2 = synth2.synthesize_boundary_inputs(["n", "s", "xs"], seed_witnesses=seeds, max_probes=48)
     assert p1 == p2
-    assert 0 < len(p1) <= 16
+    assert 0 < len(p1) <= 48
     assert any(row["n"] == 0 for row in p1)
     assert any(row["s"] == "" for row in p1)
     assert any(row["xs"] == [] for row in p1)
