@@ -13,14 +13,9 @@ super_node:
     path: ../CORE_0_5_4_five_module_mind.md
 sub_nodes:
     - name: M1InputAnalysisModule
-      designation: code (class)
-      has_core: false
-    - name: isolate_rules_vs_verbatim_data
-      designation: code (method)
-      has_core: false
-    - name: ingest_outer_door_input
-      designation: code (method)
-      has_core: false
+      path: node_0_5_4_0_0_M1InputAnalysisModule/CORE_0_5_4_0_0_M1InputAnalysisModule.md
+    - name: normalize_example_cases
+      path: node_0_5_4_0_1_normalize_example_cases/CORE_0_5_4_0_1_normalize_example_cases.md
 ---
 
 # CORE 0_5_4_0 — m1_input_analysis
@@ -40,40 +35,38 @@ sub_nodes:
 
 ## sub_nodes
 
-- M1InputAnalysisModule — code (class) *(has_core: false)*
-- isolate_rules_vs_verbatim_data — code (method) *(has_core: false)*
-- ingest_outer_door_input — code (method) *(has_core: false)*
+- [M1InputAnalysisModule](node_0_5_4_0_0_M1InputAnalysisModule/CORE_0_5_4_0_0_M1InputAnalysisModule.md) — Entry outer-door class orchestrating verbatim data isolation, concept/glossary extraction, `LosslessTrinity` digestion, and reference-only `M2` handoff.
+- [normalize_example_cases](node_0_5_4_0_1_normalize_example_cases/CORE_0_5_4_0_1_normalize_example_cases.md) — Deterministic parser/normalizer (`_normalize_example_cases` + `_parse_structured_text_cases`) converting JSON/JSONL/CSV/markdown-table worked examples into typed per-symbol records.
 
 ## definition
 
-`M1` Input Analysis module (`Research/pyramid_graph_model/mind/m1_input_analysis.py`; compat `lossless_trinity_pyramid.py`). Serves as the sole entry outer-door exception where raw external task input enters the mind: isolates rules from verbatim data (`@rcg/input_analysis/data/<name>`), extracts clean concepts and multi-line glossary definitions without harness metadata pollution, encodes live `RCG 2` handles, runs `LosslessTrinity` digestion, and emits strictly an `RCGReferenceEnvelope` (`[0_5_1_0]`) to `M2`.
+`M1` Input Analysis module (`Research/pyramid_graph_model/mind/m1_input_analysis.py`; compat `lossless_trinity_pyramid.py`). Acts as the exclusive entry outer-door boundary where raw external task specifications enter `FiveModulePyramidMind`, separating clean prose specifications from verbatim fixture data (`@rcg/input_analysis/data/<name>`), filtering harness metadata pollution out of scoped glossary entries, encoding live 48-layer `RCG 2` handles, committing typed `ActiveRCGCircuit` nodes/connectors via Write-Before-Send, and emitting strictly an `RCGReferenceEnvelope` (`[0_5_1_0]`) to `M2`.
 
-## m1_trinity_ingestion_contract
+## module_architecture_and_outer_door_boundary
 
-1. **Entry Outer-Door Exception & Write-Before-Send:** `M1` ingests raw external task input directly into the Central Active `RCG` Hub (`[0_5_0]`) by registering named specification concepts, behavioral rules, scoped glossary definitions, isolated verbatim data artifacts (`@rcg/input_analysis/data/<name>`), `[0_5_0_3]` certainty scores, live 48-layer `RCG 2` KV handles, and typed `RCGConnector` links (`sub_node_of`, `co_node_of`, `specifies`, `data_for`) in `ActiveRCGCircuit`, then emits strictly an `RCGReferenceEnvelope` of `@rcg/...` references to `M2` — never raw copied prose, fixture payloads, or ad-hoc dicts.
-2. **Rules-vs-Verbatim-Data Isolation (`isolate_rules_vs_verbatim_data`):** Deterministically extracts inline structured fixtures (fenced JSON, JSONL, CSV, worked-example tables/blocks, and referenced external data paths) into `@rcg/input_analysis/data/<name>` nodes while keeping prose rules clean for the neural Pyramid, exposing exact raw rows via dereferenced `@rcg/...` handles to zero-LLM `M4` and `M3B`/`M3C`.
-3. **Clean Concept & Glossary Extraction:** Extracts overview, required entry points, named specification concepts, and glossary definitions while strictly filtering non-domain harness metadata keys and preserving multi-line colon-heading blocks intact rather than truncating at a trailing colon.
-4. **Live `RCG 2` Glossary Encoding & `Trinity` Digestion:** Registers `M1` glossary terms via `TwoRCGBridge.register_glossary_term` (`[0_5_0_0]`) for immediate live `RCG 2` handles, then executes `LosslessTrinity` (`[0_5_2_2]`) over untruncated specification sections with 7-axis certainty annotation.
+1. **Sole Entry Outer-Door Boundary:** Raw task strings cross into `M1InputAnalysisModule.ingest_outer_door_input` (`analyze`) before any internal `RCGReferenceEnvelope` exists. All downstream modules (`M2`..`M5`) consume only registered `@rcg/...` URIs dereferenced in `O(1)` via `TwoRCGBridge.dereference_rcg_refs`.
+2. **Deterministic Pre-Pyramid Separation:** `isolate_rules_vs_verbatim_data` and `normalize_example_cases` extract inline fenced data, markdown worked-example tables/lists, and external `.json`/`.jsonl`/`.csv` paths into `@rcg/input_analysis/data/<name>` nodes linked via `data_for` edges while stripping raw fixture blocks from the prose stream digested by `LosslessTrinity`.
+3. **Glossary Hygiene & Immediate `RCG 2` Grounding:** `extract_overview_concepts_and_glossary` retains multi-line colon-heading definitions intact and drops harness configuration metadata (`run_id`, `checkpoint`, `timeout`, `seed`, etc.) prior to `TwoRCGBridge.register_glossary_term` encoding.
 
 ## co_node_boundaries
 
-- **Upstream Premises:** Raw external task specification (entry outer-door exception) and optional prior `RCG 1`/`RCG 2` state.
-- **Co-Nodes:** Populates `[0_5_0]` (`reflective_call_graph`), uses `LosslessTrinity` (`[0_5_2_2]`) + `pyramid` (`[0_5_2_0]`), and emits `RCGReferenceEnvelope` (`[0_5_1]`).
-- **Downstream Dependents:** Hands registered `@rcg/...` specification, concept, glossary, and data refs to `m2_operations_coordination` (`[0_5_4_1]`).
+- **Upstream Premises:** Unmodified external `task_spec` string plus optional prior `RCG 1`/`RCG 2` handles.
+- **Co-Nodes:** Writes to `[0_5_0]` (`reflective_call_graph`), digests sections through `LosslessTrinity` (`[0_5_2_2]`), and validates outbound handoffs via `assert_reference_only_envelope` (`[0_5_1_1]`).
+- **Downstream Dependents:** Hands registered `@rcg/input_analysis/*` and `@rcg/glossary/*` references to `m2_operations_coordination` (`[0_5_4_1]`).
 
 ## design
 
 ```yaml
-inline:
-  M1InputAnalysisModule:
-    designation: code (class)
-    description: "Entry outer-door module ingesting raw task specifications into RCG nodes, scoped glossary handles, data artifacts, and typed connectors."
-  isolate_rules_vs_verbatim_data:
-    designation: code (method)
-    description: "Deterministically separates fenced JSON/JSONL/CSV/worked-example tables and data paths into @rcg/input_analysis/data/<name> nodes."
-  ingest_outer_door_input:
-    designation: code (method)
-    description: "Executes Write-Before-Send ingestion into ActiveRCGCircuit and RCG 2 KV memory, emitting strictly an RCGReferenceEnvelope to M2."
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.node
+    name: node
+    contract: "Registers M1 concepts, glossary terms, data artifacts, and RCG 2 KV handles before emitting any envelope."
+  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation.assert_reference_only_envelope
+    name: assert_reference_only_envelope
+    contract: "Validates every outbound M1 -> M2 RCGReferenceEnvelope under Write-Before-Send."
+sub_nodes:
+  - M1InputAnalysisModule
+  - normalize_example_cases
 ```
 
 Phase B target: `Research/pyramid_graph_model/mind/m1_input_analysis.py` (compat: `Research/pyramid_graph_model/lossless_trinity_pyramid.py`).
