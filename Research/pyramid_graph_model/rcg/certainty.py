@@ -29,7 +29,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Dict, Optional, Set, Tuple
 
 _THIS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 _PGM_DIR = Path(os.path.dirname(str(_THIS_DIR)))
@@ -51,7 +51,9 @@ from Research.functional_v1.epistemic_rcg_adapter import (  # noqa: E402
     stepping_certainty_continuum,
     tri_coupled_certainty,
 )
-from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # noqa: E402
+
+if TYPE_CHECKING:
+    from .active_circuit import ActiveRCGCircuit  # noqa: F401
 
 _CERTAINTY_HEADER_RE = re.compile(
     r"^\[CERTAINTY\s*\|\s*DIRECT=([0-9.]+)\s*\(([^)]+)\)\s*\|\s*"
