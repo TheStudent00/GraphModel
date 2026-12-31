@@ -13,11 +13,7 @@ super_node:
     path: ../CORE_0_5_4_five_module_mind.md
 sub_nodes:
     - name: M4LaboratoryVerificationModule
-      designation: code (class)
-      has_core: false
-    - name: verify_node_bottom_up
-      designation: code (method)
-      has_core: false
+      path: node_0_5_4_3_0_M4LaboratoryVerificationModule/CORE_0_5_4_3_0_M4LaboratoryVerificationModule.md
 ---
 
 # CORE 0_5_4_3 — m4_laboratory_verification
@@ -37,8 +33,7 @@ sub_nodes:
 
 ## sub_nodes
 
-- M4LaboratoryVerificationModule — code (class) *(has_core: false)*
-- verify_node_bottom_up — code (method) *(has_core: false)*
+- [M4LaboratoryVerificationModule](node_0_5_4_3_0_M4LaboratoryVerificationModule/CORE_0_5_4_3_0_M4LaboratoryVerificationModule.md) — Zero-LLM `M4` verification coordinator binding `RCGReferenceEnvelope` dereferencing to `[0_5_3]` laboratory runners, mechanical solvers, belief revision, and blame routing.
 
 ## definition
 
@@ -59,13 +54,21 @@ Strictly zero-LLM `M4` Laboratory verification module (`Research/pyramid_graph_m
 ## design
 
 ```yaml
-inline:
-  M4LaboratoryVerificationModule:
-    designation: code (class)
-    description: "Zero-LLM M4 module binding RCGReferenceEnvelope dereferencing to laboratory runners, solver boards, belief revision, and blame routing."
-  verify_node_bottom_up:
-    designation: code (method)
-    description: "Runs deterministic per-node verification bottom-up, stamps Rung 0 / structural-only verdicts and blames_sub_node edges, and returns @rcg/... refs."
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.laboratory.code_runner
+    name: code_runner
+    contract: "execute_behavioral_cases / run_structural_gates / capture_execution_traceback"
+    description: "Executes isolated node and assembled module checks in subprocess sandboxes."
+  - id: graph_model.pyramid_unified_five_module_mind.laboratory.blame_and_verdict
+    name: blame_and_verdict
+    contract: "VerdictAndBlameRouter / classify_structural_vs_behavioral_tier"
+    description: "Stamps Rung 0 observations, structural-only caps, and blames_sub_node edges."
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.belief_revision
+    name: belief_revision
+    contract: "revise_stratified_beliefs / record_m3b_vs_m3c_conflict"
+    description: "Runs StratifiedMaxSAT and archives falsification witnesses in [0_5_0]."
+sub_nodes:
+  - M4LaboratoryVerificationModule
 ```
 
 Phase B target: `Research/pyramid_graph_model/mind/m4_laboratory_verification.py` (compat: `Research/pyramid_graph_model/per_node_lab_verifier.py`).

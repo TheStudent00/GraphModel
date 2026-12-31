@@ -12,18 +12,12 @@ super_node:
     name: m3_code_implementation
     path: ../CORE_0_5_4_2_m3_code_implementation.md
 sub_nodes:
-    - name: author_node_io_cases
-      designation: code (method)
-      has_core: false
-    - name: build_scoped_spec_pyramid
-      designation: code (method)
-      has_core: false
+    - name: M3CTestAuthorPyramid
+      path: node_0_5_4_2_2_0_M3CTestAuthorPyramid/CORE_0_5_4_2_2_0_M3CTestAuthorPyramid.md
     - name: build_emit_prompt
-      designation: code (function)
-      has_core: false
+      path: node_0_5_4_2_2_1_build_emit_prompt/CORE_0_5_4_2_2_1_build_emit_prompt.md
     - name: validate_emitted_io_cases
-      designation: code (function)
-      has_core: false
+      path: node_0_5_4_2_2_2_validate_emitted_io_cases/CORE_0_5_4_2_2_2_validate_emitted_io_cases.md
 ---
 
 # CORE 0_5_4_2_2 — m3c_test_authoring
@@ -43,10 +37,9 @@ sub_nodes:
 
 ## sub_nodes
 
-- author_node_io_cases — code (method) *(has_core: false)*
-- build_scoped_spec_pyramid — code (method) *(has_core: false)*
-- build_emit_prompt — code (function) *(has_core: false)*
-- validate_emitted_io_cases — code (function) *(has_core: false)*
+- [M3CTestAuthorPyramid](node_0_5_4_2_2_0_M3CTestAuthorPyramid/CORE_0_5_4_2_2_0_M3CTestAuthorPyramid.md) — Stateful `M3C` test authoring engine coordinating `LosslessTrinity`, direct `ActiveRCGCircuit` queries, conflict emission, and `RCGReferenceEnvelope` handoffs.
+- [build_emit_prompt](node_0_5_4_2_2_1_build_emit_prompt/CORE_0_5_4_2_2_1_build_emit_prompt.md) — Deterministic prompt builder emitting canonical plain-English `V6`/`B3`/`E4b` test-authoring instructions with `description` payloads and `co-node` contracts.
+- [validate_emitted_io_cases](node_0_5_4_2_2_2_validate_emitted_io_cases/CORE_0_5_4_2_2_2_validate_emitted_io_cases.md) — AST and specification-fidelity validator verifying synthesized `IO_CASES` syntax, non-duplication, boundary/exception coverage, and forbidden-symbol isolation.
 
 ## definition
 
@@ -59,7 +52,7 @@ Node-scoped `M3C` Test Authoring Pyramid (`Research/pyramid_graph_model/mind/m3/
    - Before returning, writes authored behavioral `IO_CASES` nodes — plus any explicit typed `CONFLICT_FLAGGED_M3B_VS_M3C` conflict node and `m3b_vs_m3c_conflict` `RCGConnector` edge via `[0_5_0_4]` when `M3B`'s code and `M3C`'s expectations disagree without an authoritative `M1` worked example or `Rung 0` witness (never silently deleting failing tests to force a green status) — directly into `[0_5_0]`, then returns strictly `@rcg/...` references via `RCGReferenceEnvelope`.
 2. **Node-Scoped Specification Grounding:** Provides each individual node strictly its own logical specification handle(s) plus the global `M1` apex, `1`-hop `co-node` interface connectors, and matching isolated `M1` verbatim data `sub_node`s pulled from `ActiveRCGCircuit` — reserving multi-section `UP -> DOWN` pyramids for genuine multi-section nodes to eliminate redundant whole-spec fan-out.
 3. **Behavioral Coverage for Both Top-Level and Helper `sub_node`s:** Authors concrete behavioral `IO_CASES` for top-level entrypoints AND behavioral helper `sub_node`s (component methods and standalone helper functions, excluding pure exception classes per `[0_5_3_2]`) so broken helper logic cannot pass silently on syntax-only gates.
-4. **Canonical `V6`/`B3`/`E4b` Prompt Purity & Exact Spec Fidelity:** All `M3C` `UP`/`DOWN` mix ops derive from canonical `V6`/`B3` + `Conflict:` / `PRIOR NOTES & DEFINITIONS` anti-overwrite wording (`0` `"summary"`/`"summarize"`, `0` internal jargon; prompt JSON payloads use `description`). Emitted `IO_CASES` respect exact specification lexical, grammar, compound-identifier, operator, boundary, and exception-class rules rather than dropping parts of inputs or inventing unsupported expectations.
+4. **Canonical `V6`/`B3`/`E4b` Prompt Purity & Exact Spec Fidelity:** All `M3C` `UP`/`DOWN` mix ops derive from canonical `V6`/`B3` + `Conflict:` / `PRIOR NOTES & DEFINITIONS` anti-overwrite wording (zero lossy-condensation directives, `0` internal jargon; prompt JSON payloads use `description`). Emitted `IO_CASES` respect exact specification lexical, grammar, compound-identifier, operator, boundary, and exception-class rules rather than dropping parts of inputs or inventing unsupported expectations.
 
 ## co_node_boundaries
 
@@ -70,19 +63,19 @@ Node-scoped `M3C` Test Authoring Pyramid (`Research/pyramid_graph_model/mind/m3/
 ## design
 
 ```yaml
-inline:
-  author_node_io_cases:
-    designation: code (method)
-    description: "Queries ActiveRCGCircuit directly via dereferenced refs to author behavioral IO_CASES and record M3B-vs-M3C conflicts."
-  build_scoped_spec_pyramid:
-    designation: code (method)
-    description: "Scopes single-node test authoring to the node's own logical spec handle(s), M1 apex, 1-hop co-node connectors, and M1 data nodes."
-  build_emit_prompt:
-    designation: code (function)
-    description: "Constructs canonical plain-English test-authoring prompts with description payloads and zero summarize/internal jargon."
-  validate_emitted_io_cases:
-    designation: code (function)
-    description: "Validates emitted IO_CASES for syntactic soundness, non-duplication, boundary/error-class coverage, and spec token fidelity."
+co_nodes:
+  - id: graph_model.pyramid_unified_five_module_mind.reflective_call_graph.active_circuit
+    name: active_circuit
+    contract: "Direct ActiveRCGCircuit queries for co-node connectors, attention_gain_v1, and received_context."
+    description: "Supplies live structural context without raw-dict bypass."
+  - id: graph_model.pyramid_unified_five_module_mind.communication_protocol.dereference_and_validation
+    name: dereference_and_validation
+    contract: "assert_reference_only_envelope / dereference_envelope_bundle"
+    description: "Enforces strict @rcg/... reference-only inbound and outbound handoffs."
+sub_nodes:
+  - M3CTestAuthorPyramid
+  - build_emit_prompt
+  - validate_emitted_io_cases
 ```
 
 Phase B target: `Research/pyramid_graph_model/mind/m3/m3c_test_authoring.py` (compat: `Research/pyramid_graph_model/m3c_test_author_pyramid.py`).
