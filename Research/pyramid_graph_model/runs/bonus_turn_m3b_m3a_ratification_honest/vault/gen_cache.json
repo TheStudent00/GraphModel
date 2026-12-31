@@ -1082,5 +1082,231 @@
       ]
     ],
     "elapsed_ms": 11009.17
+  },
+  "afdae247369f011d8876b6101816943e57c786e460e5ef90504e6b0ae3595f5d": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        if query[index] in ('\"', \"'\"):\n            quote = query[index]\n            index += 1\n            start = index\n            while index < len(query) and query[index] != quote:\n                index += 1\n            if index >= len(query):\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_03204",
+      "latent://L_03064",
+      "latent://L_02833",
+      "latent://L_02910",
+      "latent://L_02911",
+      "latent://L_03174",
+      "latent://L_03175",
+      "latent://L_03177",
+      "latent://L_03178",
+      "latent://L_03179",
+      "latent://L_03180",
+      "latent://L_03181",
+      "latent://L_03182",
+      "latent://L_03189",
+      "latent://L_02670",
+      "latent://L_02671",
+      "latent://L_02672",
+      "latent://L_02673",
+      "latent://L_02675",
+      "latent://L_02676",
+      "latent://L_02950",
+      "latent://L_03020",
+      "latent://L_03024",
+      "latent://L_03040",
+      "latent://L_03042",
+      "latent://L_03091",
+      "latent://L_03099",
+      "latent://L_03121",
+      "latent://L_03095",
+      "latent://L_03093",
+      "latent://L_03097",
+      "latent://L_03103",
+      "latent://L_03105",
+      "latent://L_03101",
+      "latent://L_03119",
+      "latent://L_03102",
+      "latent://L_03043",
+      "latent://L_03041",
+      "latent://L_03021",
+      "latent://L_03098",
+      "latent://L_03025"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_03204": 1.5,
+      "latent://L_03064": 1.2,
+      "latent://L_02833": 1.0,
+      "latent://L_02910": 1.0,
+      "latent://L_02911": 1.0,
+      "latent://L_03174": 1.118413,
+      "latent://L_03175": 1.115608,
+      "latent://L_03177": 3.166706,
+      "latent://L_03178": 2.911923,
+      "latent://L_03179": 1.070757,
+      "latent://L_03180": 2.583628,
+      "latent://L_03181": 2.779304,
+      "latent://L_03182": 2.744296,
+      "latent://L_03189": 2.531142,
+      "latent://L_02670": 1.0,
+      "latent://L_02671": 1.0,
+      "latent://L_02672": 1.0,
+      "latent://L_02673": 1.0,
+      "latent://L_02675": 1.0,
+      "latent://L_02676": 1.0,
+      "latent://L_02950": 1.0,
+      "latent://L_03020": 1.0,
+      "latent://L_03024": 1.0,
+      "latent://L_03040": 1.0,
+      "latent://L_03042": 1.0,
+      "latent://L_03091": 1.0,
+      "latent://L_03099": 1.0,
+      "latent://L_03121": 1.0,
+      "latent://L_03095": 1.0,
+      "latent://L_03093": 1.0,
+      "latent://L_03097": 1.0,
+      "latent://L_03103": 1.0,
+      "latent://L_03105": 1.0,
+      "latent://L_03101": 1.0,
+      "latent://L_03119": 1.0,
+      "latent://L_03102": 1.0,
+      "latent://L_03043": 1.0,
+      "latent://L_03041": 1.0,
+      "latent://L_03021": 1.0,
+      "latent://L_03098": 1.0,
+      "latent://L_03025": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.111911
+      ],
+      [
+        198,
+        396,
+        0.1094
+      ],
+      [
+        396,
+        594,
+        1.152692
+      ],
+      [
+        594,
+        792,
+        1.068814
+      ],
+      [
+        792,
+        990,
+        0.068366
+      ],
+      [
+        990,
+        1188,
+        0.949195
+      ],
+      [
+        1188,
+        1386,
+        1.022201
+      ],
+      [
+        1386,
+        1584,
+        1.009525
+      ],
+      [
+        1584,
+        1782,
+        0.928671
+      ],
+      [
+        1782,
+        1974,
+        0.405465
+      ],
+      [
+        1974,
+        1996,
+        0.0
+      ],
+      [
+        1996,
+        2017,
+        0.0
+      ],
+      [
+        2017,
+        2200,
+        0.0
+      ],
+      [
+        2200,
+        2486,
+        0.182322
+      ],
+      [
+        2486,
+        2734,
+        0.0
+      ],
+      [
+        2734,
+        2984,
+        0.0
+      ],
+      [
+        2984,
+        3007,
+        0.0
+      ],
+      [
+        3007,
+        3035,
+        0.0
+      ],
+      [
+        3035,
+        3085,
+        0.0
+      ],
+      [
+        3085,
+        3100,
+        0.0
+      ],
+      [
+        3100,
+        4675,
+        0.0
+      ],
+      [
+        4675,
+        4828,
+        0.0
+      ],
+      [
+        4828,
+        4955,
+        0.0
+      ],
+      [
+        4955,
+        5097,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        if query[index] in ('\"', \"'\"):\n            quote = query[index]\n            index += 1\n            start = index\n            while index < len(query) and query[index] != quote:\n                index += 1\n            if index >= len(query):\n                raise QuerySyntaxError('unclosed_string')\n            return (index + 1, ('STRING', query[start:index]))\n        raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 13656.89
   }
 }
