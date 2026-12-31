@@ -462,6 +462,20 @@ def _evaluate_certainty(
             cert_dict["rung_band"] = int(_rung_band_from_u(clamped_u))
             cert_dict["attention_gain"] = round(0.25 + 1.75 * cert_dict["certainty_f"], 4)
 
+    # Enforce strict staleness / scope-override caps regardless of upstream backend quirks
+    if scope_override_conflict:
+        capped_u = round(min(float(cert_dict.get("composite_u", 0.22)), 0.22), 4)
+        cert_dict["composite_u"] = capped_u
+        cert_dict["certainty_f"] = round(_stepping_certainty_continuum(capped_u), 6)
+        cert_dict["rung_band"] = int(_rung_band_from_u(capped_u))
+        cert_dict["attention_gain"] = round(min(float(cert_dict.get("attention_gain", 0.32)), 0.32), 4)
+    elif stale:
+        capped_u = round(min(float(cert_dict.get("composite_u", 0.45)), 0.45), 4)
+        cert_dict["composite_u"] = capped_u
+        cert_dict["certainty_f"] = round(_stepping_certainty_continuum(capped_u), 6)
+        cert_dict["rung_band"] = int(_rung_band_from_u(capped_u))
+        cert_dict["attention_gain"] = round(min(float(cert_dict.get("attention_gain", 0.55)), 0.55), 4)
+
     # Ensure disputed priors always receive a deterministic discount below verified Rung-0 facts
     if disputed and not scope_override_conflict:
         discounted_u = round(max(0.0, min(1.0, float(cert_dict["composite_u"]) * _DISPUTE_DISCOUNT)), 4)
