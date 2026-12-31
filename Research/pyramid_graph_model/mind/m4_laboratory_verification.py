@@ -2029,8 +2029,13 @@ class M4LaboratoryVerificationModule:
             )
             if deleg_err is not None:
                 return False, deleg_err
-            if not is_exc and not is_component_class_node(node) and is_unimplemented_stub_function(isolated_code, node_name):
-                return False, f"0/1 PASS: {node_name} is an unimplemented stub"
+            if (
+                not is_exc
+                and not is_component_class_node(node)
+                and str(_spec_attr(node, "kind", "") or "").strip().lower() != "class"
+                and is_unimplemented_stub_function(isolated_code, eff_target_method or node_name)
+            ):
+                return False, f"0/1 PASS: {eff_target_method or node_name} is an unimplemented stub"
             return _invoke_node_checks(effective_checks_fn, eval_code, isolated_code)
 
         if m4_lab_toolset is not None and hasattr(m4_lab_toolset, "evaluate_and_enrich"):
