@@ -41,18 +41,9 @@ _RESEARCH_DIR = _PKG_DIR.parent
 _REPO_ROOT = _RESEARCH_DIR.parent
 for _p in (str(_REPO_ROOT), str(_RESEARCH_DIR), str(_PKG_DIR)):
     if _p not in sys.path:
-        sys.path.insert(0, _p)
+        sys.path.append(_p)
 
-try:
-    from Research.pyramid_graph_model.protocol import (
-        RCGReferenceEnvelope,
-        ReferenceOnlyViolationError,
-        assert_reference_only_envelope,
-        build_reference_envelope,
-        dereference_envelope_bundle,
-        normalize_rcg_uri,
-    )
-except ImportError:
+if "protocol" in sys.modules and not (__package__ or "").startswith("Research."):
     from protocol import (  # type: ignore[no-redef]
         RCGReferenceEnvelope,
         ReferenceOnlyViolationError,
@@ -61,15 +52,34 @@ except ImportError:
         dereference_envelope_bundle,
         normalize_rcg_uri,
     )
+else:
+    try:
+        from ...protocol import (
+            RCGReferenceEnvelope,
+            ReferenceOnlyViolationError,
+            assert_reference_only_envelope,
+            build_reference_envelope,
+            dereference_envelope_bundle,
+            normalize_rcg_uri,
+        )
+    except ImportError:
+        from Research.pyramid_graph_model.protocol import (  # type: ignore[no-redef]
+            RCGReferenceEnvelope,
+            ReferenceOnlyViolationError,
+            assert_reference_only_envelope,
+            build_reference_envelope,
+            dereference_envelope_bundle,
+            normalize_rcg_uri,
+        )
 
 try:
-    from Research.pyramid_graph_model.lossless_trinity_pyramid import (
+    from ...lossless_trinity_pyramid import (
         unified_down_instruction,
         unified_up_instruction,
     )
 except ImportError:
     try:
-        from lossless_trinity_pyramid import (  # type: ignore[no-redef]
+        from Research.pyramid_graph_model.lossless_trinity_pyramid import (  # type: ignore[no-redef]
             unified_down_instruction,
             unified_up_instruction,
         )
