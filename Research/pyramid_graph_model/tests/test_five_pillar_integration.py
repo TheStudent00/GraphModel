@@ -584,7 +584,7 @@ def test_five_pillar_m3c_circuit_conflict_m4_blame_and_mechanical_board(tmp_path
     assert any(e.edge_type == "m3b_vs_m3c_conflict" for e in bridge.circuit.edges)
     bus.route_logistics_envelope(out_env, bridge=bridge, force_direct=True)
 
-    # Verify M4 with real IsolatedCodeRunner + VerdictAndBlameRouter + TwoRCGBridge preserves conflict & 0 LLM calls
+    # Verify M4 with real IsolatedCodeRunner + MechanicalSolverBoard solves normalize_tag mechanically (0 LLM calls)
     test_rec = bridge.dereference_rcg_refs([out_env.target_ref])[out_env.target_ref]
     bridge.register_node(
         "@rcg/code/node/normalize_tag",
@@ -608,11 +608,48 @@ def test_five_pillar_m3c_circuit_conflict_m4_blame_and_mechanical_board(tmp_path
     )
     bus.route_logistics_envelope(m4_req, bridge=bridge, force_direct=True)
 
-    m4 = M4LaboratoryVerificationModule()
-    verdict_env = m4.verify_node_bottom_up(m4_req, bridge=bridge)
+    m4_mech = M4LaboratoryVerificationModule()
+    mech_verdict_env = m4_mech.verify_node_bottom_up(m4_req, bridge=bridge)
+    assert m4_mech.m4_llm_calls == 0
+    assert_reference_only_envelope(mech_verdict_env, bridge=bridge, verify_registered=True)
+    assert mech_verdict_env.relation == "reports_verdict"
+    assert m4_mech.last_verdict is not None
+    assert m4_mech.last_verdict.passed is True
+    assert m4_mech.last_verdict.mechanical_solver_name != ""
+    bus.route_logistics_envelope(mech_verdict_env, bridge=bridge, force_direct=True)
+
+    # Verify M4 with enable_mechanical_leaf_solver=False preserves blame + CONFLICT_FLAGGED_M3B_VS_M3C
+    sub_spec = {"node_id": "mod.helper_mul", "name": "helper_mul", "kind": "function"}
+    bridge.register_node(
+        "@rcg/code/node/calc_composed",
+        {
+            "kind": "code",
+            "node_id": "mod.calc_composed",
+            "symbol_name": "calc_composed",
+            "code": "def calc_composed(x: int) -> int:\n    return helper_mul(x)\n",
+            "assembled_deps_code": "def helper_mul(x: int) -> int:\n    return x + 1\n",
+            "direct_sub_nodes": [sub_spec],
+            "test_code": "IO_CASES = [{'fn': 'calc_composed', 'args': [3], 'kwargs': {}, 'expected': 9}]\n",
+            "test_source": "m3c",
+            "repair_report": "Root cause in helper_mul: returned x + 1 instead of x * 3.",
+        },
+    )
+    m4_conflict_req = build_reference_envelope(
+        sender_module="code_builder",
+        receiver_module="laboratory",
+        target_ref="@rcg/code/node/calc_composed",
+        relation="submits_for_verification",
+        intent="verify_node",
+        bridge=bridge,
+    )
+    bus.route_logistics_envelope(m4_conflict_req, bridge=bridge, force_direct=True)
+
+    m4 = M4LaboratoryVerificationModule(enable_mechanical_leaf_solver=False)
+    verdict_env = m4.verify_node_bottom_up(m4_conflict_req, bridge=bridge)
     assert m4.m4_llm_calls == 0
     assert_reference_only_envelope(verdict_env, bridge=bridge, verify_registered=True)
     assert verdict_env.relation == "reports_verdict"
+    assert any(r.startswith("@rcg/lab/blame/") for r in verdict_env.ref_ids)
     assert any(r.startswith("@rcg/lab/conflict/") for r in verdict_env.ref_ids)
     assert m4.last_verdict is not None
     assert m4.last_verdict.passed is False
