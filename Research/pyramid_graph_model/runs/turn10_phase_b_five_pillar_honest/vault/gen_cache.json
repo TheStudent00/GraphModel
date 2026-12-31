@@ -2236,5 +2236,248 @@
       "syntax_error": ""
     },
     "elapsed_ms": 12135.71
+  },
+  "712ea723b21eaffe12d0b00f2d53b15f7e7fa6be06203997cb23cc1bfd3a9019": {
+    "text": "```python\nfrom __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        if index >= len(query):\n            raise QuerySyntaxError('unexpected_end_of_query')\n        if not query[index].isdigit() and query[index] != '-':\n            raise QuerySyntaxError('bad_char')\n        start_index = index\n        if query[index] == '-':\n            index += 1\n            if index >= len(query) or not query[index].isdigit():\n                raise QuerySyntaxError('bad_char')\n        while index < len(query) and query[index].isdigit():\n            index += 1\n        number_str = query[start_index:index]\n        return (index, ('NUMBER', int(number_str)))\n```",
+    "latent_ids_used": [
+      "latent://L_02361",
+      "latent://L_02072",
+      "latent://L_01840",
+      "latent://L_01917",
+      "latent://L_01918",
+      "latent://L_02325",
+      "latent://L_02326",
+      "latent://L_02327",
+      "latent://L_02329",
+      "latent://L_02330",
+      "latent://L_02332",
+      "latent://L_01677",
+      "latent://L_01678",
+      "latent://L_01679",
+      "latent://L_01680",
+      "latent://L_01682",
+      "latent://L_01683",
+      "latent://L_01957",
+      "latent://L_02027",
+      "latent://L_02047",
+      "latent://L_02049",
+      "latent://L_02098",
+      "latent://L_02106",
+      "latent://L_02128",
+      "latent://L_02102",
+      "latent://L_02100",
+      "latent://L_02104",
+      "latent://L_02110",
+      "latent://L_02112",
+      "latent://L_02108",
+      "latent://L_02126",
+      "latent://L_02109",
+      "latent://L_02111",
+      "latent://L_02048",
+      "latent://L_02050",
+      "latent://L_02105",
+      "latent://L_02028"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02361": 1.5,
+      "latent://L_02072": 1.2,
+      "latent://L_01840": 1.0,
+      "latent://L_01917": 1.0,
+      "latent://L_01918": 1.0,
+      "latent://L_02325": 1.160388,
+      "latent://L_02326": 1.161659,
+      "latent://L_02327": 1.481874,
+      "latent://L_02329": 3.133724,
+      "latent://L_02330": 2.934118,
+      "latent://L_02332": 2.452494,
+      "latent://L_01677": 1.0,
+      "latent://L_01678": 1.0,
+      "latent://L_01679": 1.0,
+      "latent://L_01680": 1.0,
+      "latent://L_01682": 1.0,
+      "latent://L_01683": 1.0,
+      "latent://L_01957": 1.0,
+      "latent://L_02027": 1.0,
+      "latent://L_02047": 1.0,
+      "latent://L_02049": 1.0,
+      "latent://L_02098": 1.0,
+      "latent://L_02106": 1.0,
+      "latent://L_02128": 1.0,
+      "latent://L_02102": 1.0,
+      "latent://L_02100": 1.0,
+      "latent://L_02104": 1.0,
+      "latent://L_02110": 1.0,
+      "latent://L_02112": 1.0,
+      "latent://L_02108": 1.0,
+      "latent://L_02126": 1.0,
+      "latent://L_02109": 1.0,
+      "latent://L_02111": 1.0,
+      "latent://L_02048": 1.0,
+      "latent://L_02050": 1.0,
+      "latent://L_02105": 1.0,
+      "latent://L_02028": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.148754
+      ],
+      [
+        198,
+        396,
+        0.149849
+      ],
+      [
+        396,
+        594,
+        0.393308
+      ],
+      [
+        594,
+        792,
+        1.142222
+      ],
+      [
+        792,
+        990,
+        1.076407
+      ],
+      [
+        990,
+        1188,
+        0.897105
+      ],
+      [
+        1188,
+        1380,
+        0.405465
+      ],
+      [
+        1380,
+        1402,
+        0.0
+      ],
+      [
+        1402,
+        1423,
+        0.0
+      ],
+      [
+        1423,
+        1606,
+        0.0
+      ],
+      [
+        1606,
+        1892,
+        0.182322
+      ],
+      [
+        1892,
+        2140,
+        0.0
+      ],
+      [
+        2140,
+        2390,
+        0.0
+      ],
+      [
+        2390,
+        2413,
+        0.0
+      ],
+      [
+        2413,
+        2441,
+        0.0
+      ],
+      [
+        2441,
+        2491,
+        0.0
+      ],
+      [
+        2491,
+        2506,
+        0.0
+      ],
+      [
+        2506,
+        4081,
+        0.0
+      ],
+      [
+        4081,
+        4234,
+        0.0
+      ],
+      [
+        4234,
+        4376,
+        0.0
+      ],
+      [
+        4376,
+        4509,
+        0.0
+      ],
+      [
+        4509,
+        4573,
+        0.0
+      ],
+      [
+        4573,
+        4655,
+        0.0
+      ],
+      [
+        4655,
+        4730,
+        0.0
+      ],
+      [
+        4730,
+        4799,
+        0.0
+      ],
+      [
+        4799,
+        4868,
+        0.0
+      ],
+      [
+        4868,
+        4949,
+        0.0
+      ],
+      [
+        4949,
+        5036,
+        0.0
+      ],
+      [
+        5036,
+        5113,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n        if not isinstance(query, str) or not query.strip():\n            raise QuerySyntaxError('empty_query')\n        if index >= len(query):\n            raise QuerySyntaxError('unexpected_end_of_query')\n        if not query[index].isdigit() and query[index] != '-':\n            raise QuerySyntaxError('bad_char')\n        start_index = index\n        if query[index] == '-':\n            index += 1\n            if index >= len(query) or not query[index].isdigit():\n                raise QuerySyntaxError('bad_char')\n        while index < len(query) and query[index].isdigit():\n            index += 1\n        number_str = query[start_index:index]\n        return (index, ('NUMBER', int(number_str)))",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15754.0
   }
 }
