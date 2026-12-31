@@ -243,10 +243,12 @@ def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end(tmp_pat
     bus.route_logistics_envelope(m3_to_m4, bridge=bridge, force_direct=True)
 
     m4 = M4LaboratoryVerificationModule(enable_mechanical_leaf_solver=False)
-    verdict_env, verdict_obj = m4.verify_node_bottom_up(m3_to_m4, bridge=bridge)
-    assert_reference_only_envelope(verdict_env)
-    assert verdict_obj.passed is True, f"M4 failed stateful class verification: {verdict_obj}"
-    assert getattr(m4, "llm_call_count", 0) == 0
+    verdict_env = m4.verify_node_bottom_up(m3_to_m4, bridge=bridge)
+    assert m4.m4_llm_calls == 0
+    assert_reference_only_envelope(verdict_env, bridge=bridge, verify_registered=True)
+    assert verdict_env.relation == "reports_verdict"
+    assert m4.last_verdict is not None
+    assert m4.last_verdict.passed is True, f"M4 failed stateful class verification: {m4.last_verdict}"
 
     # Transcript audit confirms zero raw-payload leaks across all hops
     transcript = {
