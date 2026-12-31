@@ -293,7 +293,7 @@ def test_m4_shared_method_name_routes_to_declared_owner_class_and_stripped_metho
     )
     assert res.passed is True, f"Shared-method routing failed: {res}"
     assert res.passed_tests == 2
-    assert res.failed_tests == 0
+    assert res.total_tests == 2
 
 
 def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first(tmp_path: Path) -> None:

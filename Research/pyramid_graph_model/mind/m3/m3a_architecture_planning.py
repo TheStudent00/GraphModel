@@ -5609,23 +5609,23 @@ class M3ATwoPassOntologyPyramid:
 
         def _sync_hub_and_circuit(target_node: OntologyNodeSpec, target_uri: str, cert: float) -> None:
             if eff_bridge is not None and callable(getattr(eff_bridge, "register_node", None)) and target_uri:
-                eff_bridge.register_node(
-                    target_uri,
-                    {
-                        "kind": "plan",
-                        "node_id": target_node.node_id,
-                        "node_spec": target_node,
-                        "name": target_node.name,
-                        "kind_name": target_node.kind,
-                        "signature": target_node.signature,
-                        "inputs": list(target_node.inputs),
-                        "outputs": list(target_node.outputs),
-                        "summary": target_node.summary,
-                        "dependencies": list(target_node.dependencies),
-                        "metadata": dict(target_node.metadata),
-                        "certainty_u": cert,
-                    },
-                )
+                node_meta_copy = dict(target_node.metadata or {})
+                hub_payload: Dict[str, Any] = {
+                    **node_meta_copy,
+                    "kind": "plan",
+                    "node_id": target_node.node_id,
+                    "node_spec": target_node,
+                    "name": target_node.name,
+                    "kind_name": target_node.kind,
+                    "signature": target_node.signature,
+                    "inputs": list(target_node.inputs),
+                    "outputs": list(target_node.outputs),
+                    "summary": target_node.summary,
+                    "dependencies": list(target_node.dependencies),
+                    "node_metadata": node_meta_copy,
+                    "certainty_u": cert,
+                }
+                eff_bridge.register_node(target_uri, hub_payload)
             headers = getattr(self.rcg_circuit, "headers", None)
             if isinstance(headers, dict) and target_node.node_id in headers:
                 hdr = headers[target_node.node_id]
