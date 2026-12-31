@@ -48,6 +48,7 @@ Strict reference-only inter-module messaging protocol (`RCGReferenceEnvelope`, W
 2. **Write-Before-Send + `O(1)` Dereference-on-Read:** Senders write artifacts, connectors, certainty coordinates, and live 48-layer KV handles into `[0_5_0]` first; receivers dereference URIs locally in memory via `dereference_envelope_bundle` with zero GPU overhead.
 3. **Two Outer-Door Exceptions Only:** Raw external input enters solely at `M1` (`m1_entry`) and settled compiled artifacts exit solely at `M5` (`m5_exit`).
 4. **Full Folder-Backed Leaf Coverage:** Every class, exception, method, and function in Pillar 1 carries its own `CORE`/`CHECK`/`PROGRESS` folder (`0` `has_core: false`, `0` `inline:`).
+5. **Non-Circular Import Strategy:** `reference_envelope.py` (`[0_5_1_0]`) has zero top-level runtime imports from `dereference_and_validation.py` (`[0_5_1_1]`); `dereference_and_validation.py` imports from `reference_envelope.py` at module top level, while `build_reference_envelope` (and `RCGReferenceEnvelope.from_audit_dict`) performs a lazy function-local import (`from .dereference_and_validation import assert_reference_only_envelope`) inside the function body to prevent circular import cycles.
 
 ## design
 

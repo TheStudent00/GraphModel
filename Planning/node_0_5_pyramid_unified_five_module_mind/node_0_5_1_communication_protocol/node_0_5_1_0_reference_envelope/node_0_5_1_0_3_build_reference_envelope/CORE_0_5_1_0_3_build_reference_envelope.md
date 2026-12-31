@@ -46,7 +46,7 @@ Canonical Write-Before-Send factory that normalizes module endpoints, validates 
 5. Enforce closed `relation in ALLOWED_ENVELOPE_RELATIONS` and `intent in ALLOWED_ENVELOPE_INTENTS`; raise `INVALID_RELATION` or `INVALID_INTENT` on mismatch.
 6. Enforce the **`M3` ETA Reference Firewall**: if `receiver_module == "code_builder"`, verify neither `control_ref` nor any URI in `ref_ids` / `target_ref` matches `_ETA_REF_SEGMENT_RE` (`eta`, `budget`, `buffer`, `turns_remaining`, `chronology_gate`). If `scrub_eta_control_for_m3=True` and ONLY `control_ref` violates, set `control_ref = None`; otherwise raise `ReferenceOnlyViolationError(violation_code="ETA_FIREWALL_VIOLATION")`.
 7. Generate `envelope_id = envelope_id or f"env_{int(tick):04d}_{sender_module}_to_{receiver_module}"` and `timestamp = float(timestamp if timestamp is not None else time.time())`.
-8. Instantiate `RCGReferenceEnvelope(...)` and invoke `assert_reference_only_envelope(env, bridge=bridge, verify_registered=verify_registered)` so Write-Before-Send is enforced BEFORE the envelope ever leaves the sender.
+8. Instantiate `RCGReferenceEnvelope(...)`, perform a lazy function-local import `from .dereference_and_validation import assert_reference_only_envelope` inside the function body (`reference_envelope.py` has zero top-level runtime imports from `dereference_and_validation.py`, preventing circular import cycles while `dereference_and_validation.py` imports from `reference_envelope.py` at module top level), and invoke `assert_reference_only_envelope(env, bridge=bridge, verify_registered=verify_registered)` so Write-Before-Send is enforced BEFORE the envelope ever leaves the sender.
 
 ## rcg_read_write_contract
 

@@ -40,13 +40,18 @@ Serializes a `ReferenceOnlyViolationError` into a bounded, JSON-safe, leak-sanit
 ## algorithm_steps
 
 1. Read `self.violation_code`, `self.offending_field`, `self.offending_value_preview`, `self.envelope_id`, `self.sender_module`, `self.receiver_module`, and `str(self)` (`message`).
-2. Sanitize `offending_value_preview` by collapsing newlines/tabs to single spaces, stripping any ETA/budget tokens via `strip_eta_from_text`, and truncating strictly to `<= 80` characters with an ellipsis suffix `...` plus `len(raw)` character count tag so raw leaked source code, prose, or tracebacks are never echoed verbatim into audit logs.
-3. Return a plain JSON-serializable `dict` with deterministic sorted keys: `{"envelope_id", "message", "offending_field", "offending_value_preview", "receiver_module", "sender_module", "violation_code"}`.
+2. Sanitize `message` by collapsing control whitespace (`[\r\n\t]+`) to spaces and stripping ETA/budget phrases via `strip_eta_from_text`; sanitize `offending_value_preview` via `_sanitize_audit_preview(..., max_len=80)` (collapsing control whitespace, stripping ETA/budget phrases, and truncating to `<= 80` characters with `... [len={raw_len}]` suffix so raw source code, prose, or tracebacks never echo verbatim).
+3. Assemble the 7-key sorted JSON-safe `dict`: `{"envelope_id", "message", "offending_field", "offending_value_preview", "receiver_module", "sender_module", "violation_code"}`.
+4. Enforce the deterministic `<= 512`-byte UTF-8 JSON cap (`len(json.dumps(result, sort_keys=True).encode("utf-8")) <= 512`):
+   - First, while `len(msg) > 8` and encoded size `> 512`, trim `message` in bounded steps (`msg[:-step].rstrip() + "..."`), preserving the `[VIOLATION_CODE]` prefix with a `...` suffix whenever possible.
+   - Second, if encoded size is still `> 512`, trim non-code fields one character at a time in order `("offending_value_preview", "offending_field", "envelope_id", "sender_module", "receiver_module")`.
+   - Third, if encoded size is still `> 512`, trim `message` further while ALWAYS preserving `violation_code` intact.
+5. Return `result`.
 
 ## edge_cases_and_invariants
 
 - Never raises during serialization even if optional metadata fields (`envelope_id`, `sender_module`, `receiver_module`) are `None` or empty strings; coerces missing strings to `""`.
-- Guarantees `json.dumps(err.to_audit_dict())` always succeeds and never exceeds `512` bytes.
+- Guarantees `len(json.dumps(err.to_audit_dict(), sort_keys=True).encode("utf-8")) <= 512` even when `message` exceeds `1000` characters, while always preserving `violation_code`.
 
 ## design
 

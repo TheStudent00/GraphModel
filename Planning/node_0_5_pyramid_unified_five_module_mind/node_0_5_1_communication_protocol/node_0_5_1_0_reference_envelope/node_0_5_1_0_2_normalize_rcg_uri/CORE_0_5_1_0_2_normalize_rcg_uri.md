@@ -39,11 +39,10 @@ Validates and canonicalizes a single `@rcg/...` Reflective Call Graph node URI a
 
 ## algorithm_steps
 
-1. Verify `isinstance(raw_uri, str)`; otherwise raise `ReferenceOnlyViolationError(violation_code="INVALID_RCG_URI", offending_field=field_name)`.
-2. Check for embedded newlines (`"\n"`, `"\r"`), tabs, or raw code/traceback signatures (`def `, `class `, `import `, `assert `, `Traceback`, `return `, `raise `) BEFORE stripping; if present, raise `ReferenceOnlyViolationError(violation_code="RAW_PAYLOAD_IN_URI", offending_field=field_name, offending_value_preview=raw_uri[:80])`.
-3. Strip leading/trailing spaces only (reject any internal whitespace); if `len(uri) > 256` or `not uri.startswith("@rcg/")`, raise `ReferenceOnlyViolationError(violation_code="INVALID_RCG_URI")`.
-4. Reject empty segments (`"//"`), relative segments (`"."` or `".."`), or any segment outside `[A-Za-z0-9_.-]+`; require full match against `STRICT_RCG_URI_RE = re.compile(r"^@rcg(?:/[A-Za-z0-9_.-]+)+$")`.
-5. Return the canonical normalized `str` URI.
+1. Verify `isinstance(raw_uri, str)`; non-strings raise `ReferenceOnlyViolationError(violation_code="INVALID_RCG_URI", offending_field=field_name)`.
+2. Check `RAW_PAYLOAD_IN_URI` FIRST (before space stripping or grammar checks): if `raw_uri` contains control whitespace (`"\n"`, `"\r"`, `"\t"`) OR embedded code/traceback/fenced-block markers (`"Traceback"`, `"def "`, `"class "`, `"import "`, `"return "`, `"raise "`, `"assert "`, `"AssertionError"`, triple backticks ```` ``` ````), raise `ReferenceOnlyViolationError(violation_code="RAW_PAYLOAD_IN_URI", offending_field=field_name, offending_value_preview=raw_uri[:80])`.
+3. Check `INVALID_RCG_URI` NEXT: strip leading/trailing ASCII spaces (`raw_uri.strip(" ")`) and reject plain internal ASCII spaces (`" "` in `uri` without raw payload markers), length `> 256`, missing `@rcg/` prefix, bare `@rcg`/`@rcg/`, empty segments (`"//"`), relative traversal (`"."` or `".."`), or characters failing `STRICT_RCG_URI_RE = re.compile(r"^@rcg(?:/[A-Za-z0-9_.-]+)+$")` with `ReferenceOnlyViolationError(violation_code="INVALID_RCG_URI")`.
+4. Return the canonical normalized `str` URI.
 
 ## rcg_read_write_contract
 

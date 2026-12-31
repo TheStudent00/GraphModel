@@ -46,8 +46,8 @@ Every raised instance MUST set `violation_code` to one of the exact closed const
 1. `NON_ENVELOPE_OBJECT`: Candidate is not an `RCGReferenceEnvelope` (or non-mapping during deserialization).
 2. `FORBIDDEN_PAYLOAD_KEY`: Raw dict or legacy `Message` carries a forbidden raw-content field (`payload`, `code`, `source`, `prompt`, `prose`, `spec_text`, `traceback`, `error_trace`, `test_code`, `io_cases`, `plain_summary`, `evidence`, `raw_text`, `context`, `messages`).
 3. `UNKNOWN_ENVELOPE_KEY`: Input mapping contains keys outside `RCGReferenceEnvelope`'s exact 13 allowed fields.
-4. `INVALID_RCG_URI`: URI fails strict grammar `^@rcg(?:/[A-Za-z0-9_.-]+)+$`, exceeds `256` chars, or contains `..` path traversal.
-5. `RAW_PAYLOAD_IN_URI`: URI or ref collection contains whitespace, newlines, or code/traceback markers (`def `, `class `, `import `, `assert `, `Traceback`).
+4. `INVALID_RCG_URI`: Checked NEXT after `RAW_PAYLOAD_IN_URI` (except non-strings are rejected immediately as `INVALID_RCG_URI`): triggers on non-strings, plain internal ASCII spaces (`" "`) without raw payload markers, length `> 256`, missing `@rcg/` prefix, bare `@rcg`/`@rcg/`, empty segments (`//`), relative traversal (`.`/`..`), or characters failing `^@rcg(?:/[A-Za-z0-9_.-]+)+$`.
+5. `RAW_PAYLOAD_IN_URI`: Checked FIRST on string candidates: triggers on control whitespace (`\n`, `\r`, `\t`) OR embedded code/traceback/fenced-block markers (`Traceback`, `def `, `class `, `import `, `return `, `assert `, `AssertionError`, triple backticks).
 6. `INVALID_MODULE_ID`: `sender_module` or `receiver_module` is not a canonical module identifier.
 7. `INVALID_RELATION`: `relation` is outside `ALLOWED_ENVELOPE_RELATIONS`.
 8. `INVALID_INTENT`: `intent` is outside `ALLOWED_ENVELOPE_INTENTS` or fails `^[a-z][a-z0-9_]{1,47}$`.
