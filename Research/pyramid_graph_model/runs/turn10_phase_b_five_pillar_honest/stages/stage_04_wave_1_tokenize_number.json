@@ -1,0 +1,104 @@
+{
+  "code": "import re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n    number_match = re.match('-?\\\\d+', query[index:])\n    if number_match:\n        number_str = number_match.group()\n        new_index = index + len(number_str)\n        return (new_index, ('NUMBER', int(number_str)))\n    else:\n        raise QuerySyntaxError('bad_char')",
+  "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+  "outcome_dict": {
+    "belief_revision": {
+      "circuit_revision": {
+        "differentiated_nodes": [],
+        "retracted_nodes": [
+          "mini_query_dsl.tokenize_query.tokenize_number"
+        ]
+      },
+      "revision_result": {
+        "hard_consistent": true,
+        "hard_unsat_core": [],
+        "model_assignments": {
+          "ok_tokenize_number": "False"
+        },
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number::contract"
+        ],
+        "retracted_node_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.tokenize_number::contract": 21837,
+          "mini_query_dsl.tokenize_query.tokenize_number::fault_r2": 218370
+        },
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_number::fault_r2"
+        ],
+        "total_penalty": 21837,
+        "unsat_cores": {
+          "mini_query_dsl.tokenize_query.tokenize_number::contract": [
+            "mini_query_dsl.tokenize_query.tokenize_number::contract",
+            "mini_query_dsl.tokenize_query.tokenize_number::fault_r2"
+          ]
+        }
+      }
+    },
+    "blame_refs": [],
+    "callable_profiles": [],
+    "certainty_tier": "behavioral_failed",
+    "certainty_u": 0.45,
+    "code": "import re\n\ndef tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n    number_match = re.match('-?\\\\d+', query[index:])\n    if number_match:\n        number_str = number_match.group()\n        new_index = index + len(number_str)\n        return (new_index, ('NUMBER', int(number_str)))\n    else:\n        raise QuerySyntaxError('bad_char')",
+    "conflict_refs": [],
+    "conflict_reports": [],
+    "copy_inertia_strikes": 0,
+    "diagnoses": [
+      {
+        "co_node_contract_alignment": "The definitions of `QuerySyntaxError`, `QueryEvalError`, and `tokenize_string` are duplicated, causing a conflict.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_number::r1",
+        "root_cause": "Duplicate top-level definitions of `QuerySyntaxError`, `QueryEvalError`, and `tokenize_string`.",
+        "round_idx": 1
+      },
+      {
+        "co_node_contract_alignment": "The definitions of `QuerySyntaxError`, `QueryEvalError`, and `tokenize_string` are duplicated, causing a conflict.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_number::r2",
+        "root_cause": "Duplicate top-level definitions of `QuerySyntaxError`, `QueryEvalError`, and `tokenize_string`.",
+        "round_idx": 2
+      }
+    ],
+    "direct_weight": 1.0,
+    "focal_3d_escalations": 1,
+    "implicated_subnode_repairs": {},
+    "is_non_crashing_value_mismatch": false,
+    "m4_llm_calls": 0,
+    "negative_constraints": [],
+    "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+    "observation_ref": "@rcg/lab/observation/mini_query_dsl.tokenize_query.tokenize_number/r2",
+    "outbound_messages": [],
+    "passed": false,
+    "proposal_ref": "@rcg/lab/proposal/mini_query_dsl.tokenize_query.tokenize_number/r2",
+    "propose_global_updates": [
+      {
+        "callable_profiles": [],
+        "certainty_u": 0.45,
+        "diagnoses": [],
+        "failure_witnesses": [
+          "0/3 PASS: Stage 1 gate (oop_safety_gate) failed for tokenize_number: Duplicate top-level definition `QuerySyntaxError` (lines 1 and 25); Duplicate top-level definition `QueryEvalError` (lines 5 and 29); Duplicate top-level definition `tokenize_string` (lines 9 and 33)"
+        ],
+        "negative_constraints": [],
+        "node_id": "mini_query_dsl.tokenize_query.tokenize_number",
+        "pool_passed": 0,
+        "pool_total": 0,
+        "solver_proven": false,
+        "source_module": "laboratory",
+        "structural_only": false,
+        "symbol_name": "tokenize_number",
+        "target_aor": "rcg_global",
+        "verdict_note": "0/3 PASS: Stage 1 gate (oop_safety_gate) failed for tokenize_number: Duplicate top-level definition `QuerySyntaxError` (lines 1 and 25); Duplicate top-level definition `QueryEvalError` (lines 5 and 29",
+        "verified": false,
+        "winning_solver": ""
+      }
+    ],
+    "repair_rounds_used": 2,
+    "report": "0/3 PASS: Stage 1 gate (oop_safety_gate) failed for tokenize_number: Duplicate top-level definition `QuerySyntaxError` (lines 1 and 25); Duplicate top-level definition `QueryEvalError` (lines 5 and 29); Duplicate top-level definition `tokenize_string` (lines 9 and 33)",
+    "resplit_requested": false,
+    "structural_only": false,
+    "symbol_name": "tokenize_number"
+  },
+  "spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "symbol_name": "tokenize_number",
+  "wave_index": 1
+}
