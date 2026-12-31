@@ -65,29 +65,45 @@ except ImportError:
         TestCaseFailure = Any  # type: ignore[assignment,misc]
 
 # Continuum certainty (`[0_5_0_3]`).
-try:
-    from ..rcg.certainty import compute_stepping_sine_continuum  # type: ignore[import-not-found]
-except ImportError:
-    try:
-        from Research.functional_v1.epistemic_rcg_adapter import (  # type: ignore[import-not-found,no-redef]
-            stepping_certainty_continuum as compute_stepping_sine_continuum,
-        )
-    except ImportError:
+def _import_continuum_fn():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.rcg.certainty", fromlist=["compute_stepping_sine_continuum"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.certainty", fromlist=["compute_stepping_sine_continuum"]),
+        lambda: __import__("rcg.certainty", fromlist=["compute_stepping_sine_continuum"]),
+    ):
         try:
-            from Research.proto_graph_model.active_rcg_circuit import (  # type: ignore[import-not-found,no-redef]
-                stepping_certainty_continuum as compute_stepping_sine_continuum,
-            )
+            mod = loader()
+            if mod is not None:
+                return mod.compute_stepping_sine_continuum
         except ImportError:
+            continue
+    try:
+        from Research.functional_v1.epistemic_rcg_adapter import (  # type: ignore[import-not-found]
+            stepping_certainty_continuum as _fn,
+        )
+        return _fn
+    except ImportError:
+        from Research.proto_graph_model.active_rcg_circuit import (  # type: ignore[import-not-found]
+            stepping_certainty_continuum as _fn,
+        )
+        return _fn
 
-            def compute_stepping_sine_continuum(
-                u: float, alpha: float = 0.65, num_rungs: int = 4
-            ) -> float:
-                """Smooth strictly monotonic continuum f(u) = u - (alpha / (2*pi*N)) * sin(2*pi*N*u)."""
-                uc = max(0.0, min(1.0, float(u)))
-                n = max(1, int(num_rungs))
-                a = max(0.0, min(0.99, float(alpha)))
-                val = uc - (a / (2.0 * math.pi * n)) * math.sin(2.0 * math.pi * n * uc)
-                return max(0.0, min(1.0, val))
+
+try:
+    compute_stepping_sine_continuum = _import_continuum_fn()
+except ImportError:
+
+    def compute_stepping_sine_continuum(
+        u: float, alpha: float = 0.65, num_rungs: int = 4
+    ) -> float:
+        """Smooth strictly monotonic continuum f(u) = u - (alpha / (2*pi*N)) * sin(2*pi*N*u)."""
+        uc = max(0.0, min(1.0, float(u)))
+        n = max(1, int(num_rungs))
+        a = max(0.0, min(0.99, float(alpha)))
+        val = uc - (a / (2.0 * math.pi * n)) * math.sin(2.0 * math.pi * n * uc)
+        return max(0.0, min(1.0, val))
 
 
 # Active RCG Circuit & Connector Registry (`[0_5_0_1]` & `[0_5_0_2]`).
@@ -95,9 +111,15 @@ try:
     from ..rcg.active_circuit import ActiveRCGCircuit  # type: ignore[import-not-found]
 except ImportError:
     try:
-        from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # type: ignore[import-not-found,no-redef]
+        from Research.pyramid_graph_model.rcg.active_circuit import ActiveRCGCircuit  # type: ignore[import-not-found,no-redef]
     except ImportError:
-        ActiveRCGCircuit = None  # type: ignore[assignment,misc]
+        try:
+            from rcg.active_circuit import ActiveRCGCircuit  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            try:
+                from Research.proto_graph_model.active_rcg_circuit import ActiveRCGCircuit  # type: ignore[import-not-found,no-redef]
+            except ImportError:
+                ActiveRCGCircuit = None  # type: ignore[assignment,misc]
 
 try:
     from ..rcg.connector import (  # type: ignore[import-not-found]
@@ -107,33 +129,63 @@ try:
     )
 except ImportError:
     try:
-        from Research.pyramid_graph_model.rcg_connectors import (  # type: ignore[import-not-found,no-redef]
+        from Research.pyramid_graph_model.rcg.connector import (  # type: ignore[import-not-found,no-redef]
             ConnectorOperatorHook,
             RCGConnector,
             RCGConnectorRegistry,
         )
     except ImportError:
         try:
-            from rcg_connectors import (  # type: ignore[import-not-found,no-redef]
+            from rcg.connector import (  # type: ignore[import-not-found,no-redef]
                 ConnectorOperatorHook,
                 RCGConnector,
                 RCGConnectorRegistry,
             )
         except ImportError:
-            ConnectorOperatorHook = None  # type: ignore[assignment,misc]
-            RCGConnector = None  # type: ignore[assignment,misc]
-            RCGConnectorRegistry = None  # type: ignore[assignment,misc]
+            try:
+                from Research.pyramid_graph_model.rcg_connectors import (  # type: ignore[import-not-found,no-redef]
+                    ConnectorOperatorHook,
+                    RCGConnector,
+                    RCGConnectorRegistry,
+                )
+            except ImportError:
+                try:
+                    from rcg_connectors import (  # type: ignore[import-not-found,no-redef]
+                        ConnectorOperatorHook,
+                        RCGConnector,
+                        RCGConnectorRegistry,
+                    )
+                except ImportError:
+                    ConnectorOperatorHook = None  # type: ignore[assignment,misc]
+                    RCGConnector = None  # type: ignore[assignment,misc]
+                    RCGConnectorRegistry = None  # type: ignore[assignment,misc]
 
 # StratifiedMaxSAT belief revision & conflict recording (`[0_5_0_4]`).
-try:
-    from ..rcg.belief_revision import (  # type: ignore[import-not-found]
-        BeliefAtom,
-        continuous_stiffness_weight,
-        record_m3b_vs_m3c_conflict as _rcg_record_m3b_vs_m3c_conflict,
-        revise_stratified_beliefs as _rcg_revise_stratified_beliefs,
-        solve_with_stratified_assumptions,
-    )
-except ImportError:
+def _import_belief_revision_mod():
+    for loader in (
+        lambda: __import__(f"{__package__.rsplit('.', 1)[0]}.rcg.belief_revision", fromlist=["BeliefAtom"])
+        if __package__ and "." in __package__
+        else None,
+        lambda: __import__("Research.pyramid_graph_model.rcg.belief_revision", fromlist=["BeliefAtom"]),
+        lambda: __import__("rcg.belief_revision", fromlist=["BeliefAtom"]),
+    ):
+        try:
+            mod = loader()
+            if mod is not None:
+                return mod
+        except ImportError:
+            continue
+    return None
+
+
+_belief_mod = _import_belief_revision_mod()
+if _belief_mod is not None:
+    BeliefAtom = _belief_mod.BeliefAtom
+    continuous_stiffness_weight = _belief_mod.continuous_stiffness_weight
+    _rcg_record_m3b_vs_m3c_conflict = _belief_mod.record_m3b_vs_m3c_conflict
+    _rcg_revise_stratified_beliefs = _belief_mod.revise_stratified_beliefs
+    solve_with_stratified_assumptions = _belief_mod.solve_with_stratified_assumptions
+else:
     _rcg_record_m3b_vs_m3c_conflict = None
     _rcg_revise_stratified_beliefs = None
     try:

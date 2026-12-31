@@ -490,12 +490,15 @@ def run_oop_safety_gate(
     candidate_code: str,
     *,
     forbidden_super_nodes: Sequence[str] = (),
+    forbidden_ancestors: Sequence[str] = (),
     check_duplicate_top_level: bool = True,
     allowed_self_methods: Optional[Sequence[str]] = None,
     target_method_name: Optional[str] = None,
     skip_class_names: Sequence[str] = (),
 ) -> Tuple[bool, List[str]]:
     """Zero-LLM AST safety gate catching duplicate defs, unresolved self.<method>(), and circular calls."""
+    if forbidden_ancestors:
+        forbidden_super_nodes = tuple(dict.fromkeys([*forbidden_super_nodes, *forbidden_ancestors]))
     src = str(candidate_code or "")
     try:
         tree = ast.parse(src)
@@ -2160,6 +2163,9 @@ class IsolatedCodeRunner:
         **legacy_kwargs: Any,
     ) -> BehavioralVerificationResult:
         """Run Stage 1 structural+OOP gate and zero-LLM behavioral test execution for a single node."""
+        extra_forbidden = legacy_kwargs.pop("forbidden_ancestors", ()) or ()
+        if extra_forbidden:
+            forbidden_super_nodes = tuple(dict.fromkeys([*forbidden_super_nodes, *extra_forbidden]))
         del legacy_kwargs
         eff_cand = self._deref_text_if_ref(candidate_code) or ""
         raw_test = test_code if test_code is not None else test_code_override
@@ -2281,6 +2287,91 @@ class IsolatedCodeRunner:
                     )
                 ]
         return res
+
+    def build_node_check_fn(
+        self,
+        node: Any,
+        *,
+        task_spec: str = "",
+        backend: Any = None,
+        co_node_specs: Sequence[Any] = (),
+        worked_examples: Optional[Sequence[Dict[str, Any] | str]] = None,
+        grounding_latent_ids: Sequence[str] = (),
+        run_probe_fn: Optional[Callable[[str, str], Tuple[int, str, str]]] = None,
+        test_code: Optional[str] = None,
+        test_code_override: Optional[str] = None,
+        test_source: str = "",
+        forbidden_super_nodes: Sequence[str] = (),
+        forbidden_ancestors: Sequence[str] = (),
+        allow_helper_llm_synthesis: bool = False,
+        allowed_self_methods: Sequence[str] = (),
+        target_method_name: Optional[str] = None,
+        skip_class_names: Sequence[str] = (),
+    ) -> Callable[[str, Optional[str]], Tuple[bool, str]]:
+        """Build a `(eval_code, isolated_code=None) -> (ok, report)` check callable wrapping `verify_node`."""
+        del task_spec, backend, co_node_specs, grounding_latent_ids, allow_helper_llm_synthesis
+        eff_forbidden = tuple(dict.fromkeys([*forbidden_super_nodes, *forbidden_ancestors]))
+
+        def _check(eval_code: str, isolated_code: Optional[str] = None) -> Tuple[bool, str]:
+            _check.last_result = None  # type: ignore[attr-defined]
+            if isolated_code is not None and str(isolated_code).strip():
+                iso_ok, iso_errs = run_structural_contract_gate(isolated_code, [node])
+                iso_oop_ok, iso_oop_errs = run_oop_safety_gate(
+                    isolated_code,
+                    forbidden_super_nodes=eff_forbidden,
+                    allowed_self_methods=allowed_self_methods,
+                    target_method_name=target_method_name,
+                )
+                if not iso_ok or not iso_oop_ok:
+                    node_name = str(_spec_attr(node, "name", "") or "node")
+                    all_iso_errs = list(iso_errs) + list(iso_oop_errs)
+                    return False, f"0/1 PASS: Structural/OOP gate failed for {node_name}: {'; '.join(all_iso_errs)}"
+            eff_skip: Set[str] = {
+                str(x).strip() for x in (skip_class_names or ()) if str(x).strip()
+            }
+            node_kind_l = str(_spec_attr(node, "kind", "") or "").strip().lower()
+            if (
+                isolated_code is not None
+                and str(isolated_code).strip()
+                and not is_component_class_node(node)
+                and node_kind_l != "class"
+            ):
+                node_meta = _spec_attr(node, "metadata", None)
+                node_owner_cls = str(
+                    _spec_attr(node, "owner_class", "")
+                    or (node_meta.get("oop_owner_class") if isinstance(node_meta, dict) else "")
+                    or ""
+                ).strip()
+                try:
+                    eval_tree = ast.parse(str(eval_code or ""))
+                    iso_tree = ast.parse(str(isolated_code or ""))
+                    iso_cls_names = {
+                        st.name for st in iso_tree.body if isinstance(st, ast.ClassDef)
+                    }
+                    for st in eval_tree.body:
+                        if isinstance(st, ast.ClassDef):
+                            if st.name not in iso_cls_names and st.name != node_owner_cls:
+                                eff_skip.add(st.name)
+                except SyntaxError:
+                    pass
+            res = self.verify_node(
+                node,
+                eval_code,
+                worked_examples=worked_examples,
+                run_probe_fn=run_probe_fn,
+                test_code=test_code,
+                test_code_override=test_code_override,
+                test_source=test_source,
+                forbidden_super_nodes=eff_forbidden,
+                allowed_self_methods=allowed_self_methods,
+                target_method_name=target_method_name,
+                skip_class_names=sorted(eff_skip),
+            )
+            _check.last_result = res  # type: ignore[attr-defined]
+            return res.passed, res.report
+
+        _check.last_result = None  # type: ignore[attr-defined]
+        return _check
 
     def verify_module(
         self,

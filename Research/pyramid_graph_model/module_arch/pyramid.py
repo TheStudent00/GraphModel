@@ -64,11 +64,28 @@ def assert_lexical_purity(text: str, context_label: str = "pyramid") -> None:
         )
 
 
+def _import_active_circuit_sig_helpers():
+    try:
+        from ..rcg.active_circuit import compute_key_sig64 as _ck, cosine_sim as _cs  # type: ignore[import-not-found]
+        return _ck, _cs
+    except ImportError:
+        pass
+    try:
+        from Research.pyramid_graph_model.rcg.active_circuit import compute_key_sig64 as _ck, cosine_sim as _cs  # type: ignore[import-not-found]
+        return _ck, _cs
+    except ImportError:
+        pass
+    try:
+        from rcg.active_circuit import compute_key_sig64 as _ck, cosine_sim as _cs  # type: ignore[import-not-found]
+        return _ck, _cs
+    except ImportError:
+        pass
+    from Research.proto_graph_model.active_rcg_circuit import compute_key_sig64 as _ck, cosine_sim as _cs  # type: ignore[import-not-found]
+    return _ck, _cs
+
+
 try:
-    from Research.proto_graph_model.active_rcg_circuit import (  # type: ignore[import-not-found]
-        compute_key_sig64,
-        cosine_sim,
-    )
+    compute_key_sig64, cosine_sim = _import_active_circuit_sig_helpers()
 except ImportError:
 
     def _l2_normalize_64(vec: Sequence[float]) -> List[float]:
