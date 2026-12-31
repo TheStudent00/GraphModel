@@ -1855,5 +1855,30 @@
       ]
     ],
     "elapsed_ms": 5574.86
+  },
+  "3430ea9e86816f1bc9ecf5b306c7b09582220c93b1211a53d72558db085e187b": {
+    "text": "```python\nfrom __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start:index]))\n    raise QuerySyntaxError('bad_char')\n```",
+    "latent_ids_used": [
+      "latent://L_02071"
+    ],
+    "ast_valid": true,
+    "temperature": 0.0,
+    "code": "from __future__ import annotations\n\ndef tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if not isinstance(query, str) or not query.strip():\n        raise QuerySyntaxError('empty_query')\n    if index >= len(query):\n        raise QuerySyntaxError('unexpected_end_of_query')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        return (index + 1, ('STRING', query[start:index]))\n    raise QuerySyntaxError('bad_char')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 11290.59,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02071": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
