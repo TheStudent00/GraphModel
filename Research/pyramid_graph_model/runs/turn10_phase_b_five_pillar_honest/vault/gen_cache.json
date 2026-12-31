@@ -1269,5 +1269,27 @@
       "latent://L_01679": 1.0
     },
     "slice_span_tokens": []
+  },
+  "098706b7a528584306660e7ec7dcd8f5802d4c3221a11af6ee9aaef779fb0f8d": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"SELECT * FROM users WHERE age > 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"SELECT\", None), (\"*\", None), (\"FROM\", None), (\"users\", None), (\"WHERE\", None), (\"age\", None), (\">\", None), (30, None)]\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"INSERT INTO users (name, age) VALUES ('John', 30)\"],\n        \"kwargs\": {},\n        \"expected\": [(\"INSERT\", None), (\"INTO\", None), (\"users\", None), (\"(\", None), (\"name\", None), (\",\", None), (\"age\", None), (\")\", None), (\"VALUES\", None), (\"(\", None), (\"John\", None), (\",\", None), (30, None), (\")\", None)]\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"UPDATE users SET age = 31 WHERE name = 'John'\"],\n        \"kwargs\": {},\n        \"expected\": [(\"UPDATE\", None), (\"users\", None), (\"SET\", None), (\"age\", None), (\"=\", None), (31, None), (\"WHERE\", None), (\"name\", None), (\"=\", None), (\"John\", None)]\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"DELETE FROM users WHERE age < 20\"],\n        \"kwargs\": {},\n        \"expected\": [(\"DELETE\", None), (\"FROM\", None), (\"users\", None), (\"WHERE\", None), (\"age\", None), (\"<\", None), (20, None)]\n    },\n    {\n        \"fn\": \"tokenize_string\",\n        \"args\": [\"SELECT name, age FROM users WHERE age BETWEEN 20 AND 30\"],\n        \"kwargs\": {},\n        \"expected\": [(\"SELECT\", None), (\"name\", None), (\",\", None), (\"age\", None), (\"FROM\", None), (\"users\", None), (\"WHERE\", None), (\"age\", None), (\"BETWEEN\", None), (20, None), (\"AND\", None), (30, None)]\n    }\n]\n\ndef test_tokenize_string():\n    for case in IO_CASES:\n        result = tokenize_string(*case[\"args\"], **case[\"kwargs\"])\n        assert result == case[\"expected\"], f\"Test failed for input {case['args']}: expected {case['expected']}, got {result}\"\n```",
+    "latent_ids_used": [
+      "latent://L_02183",
+      "latent://L_02127",
+      "latent://L_02113",
+      "latent://L_02111",
+      "latent://L_01679"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 35526.21,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_02183": 1.0,
+      "latent://L_02127": 1.0,
+      "latent://L_02113": 1.0,
+      "latent://L_02111": 1.0,
+      "latent://L_01679": 1.0
+    },
+    "slice_span_tokens": []
   }
 }
