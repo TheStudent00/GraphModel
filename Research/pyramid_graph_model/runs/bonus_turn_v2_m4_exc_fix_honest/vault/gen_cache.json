@@ -1932,5 +1932,241 @@
       "syntax_error": ""
     },
     "elapsed_ms": 9384.98
+  },
+  "34ca12b4c63018c80712f520877ea424a7b61ff53f9046f02efa3261672afe13": {
+    "text": "```python\nIO_CASES = [\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"123\", 0],\n        \"expected\": (3, (\"NUMBER\", 123))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"-456.78\", 0],\n        \"expected\": (7, (\"NUMBER\", -456.78))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"0\", 0],\n        \"expected\": (1, (\"NUMBER\", 0))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"1e3\", 0],\n        \"expected\": (3, (\"NUMBER\", 1000.0))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"-1.2e-3\", 0],\n        \"expected\": (6, (\"NUMBER\", -0.001))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"abc\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"123abc\", 0],\n        \"expected\": (3, (\"NUMBER\", 123))\n    },\n    {\n        \"owner_class\": \"_TokenizeQueryComponent\",\n        \"fn\": \"tokenize_number\",\n        \"args\": [\"\", 0],\n        \"expected_exc\": \"QuerySyntaxError\"\n    }\n]\n\ndef test_tokenize_number():\n    obj = _TokenizeQueryComponent()\n    assert obj.tokenize_number(\"123\", 0) == (3, (\"NUMBER\", 123))\n    assert obj.tokenize_number(\"-456.78\", 0) == (7, (\"NUMBER\", -456.78))\n    assert obj.tokenize_number(\"0\", 0) == (1, (\"NUMBER\", 0))\n    assert obj.tokenize_number(\"1e3\", 0) == (3, (\"NUMBER\", 1000.0))\n    assert obj.tokenize_number(\"-1.2e-3\", 0) == (6, (\"NUMBER\", -0.001))\n    try:\n        obj.tokenize_number(\"abc\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for invalid number\"\n    assert obj.tokenize_number(\"123abc\", 0) == (3, (\"NUMBER\", 123))\n    try:\n        obj.tokenize_number(\"\", 0)\n    except QuerySyntaxError:\n        pass\n    else:\n        assert False, \"Expected QuerySyntaxError for empty string\"\n```",
+    "latent_ids_used": [
+      "latent://L_00397",
+      "latent://L_00434",
+      "latent://L_00452",
+      "latent://L_00438",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00436",
+      "latent://L_00424",
+      "latent://L_00430"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "elapsed_ms": 46621.28,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00397": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00452": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00424": 1.0,
+      "latent://L_00430": 1.0
+    },
+    "slice_span_tokens": []
+  },
+  "f2308d51a9de7cf521a54c7918d82fdc9b44ac632f01e942574cbffea9b96d05": {
+    "text": "```yaml\nroot_cause: The function `tokenize_number` is not implemented in the `_TokenizeQueryComponent` class, leading to an AttributeError when called. Additionally, the function does not correctly handle floating-point numbers and scientific notation, as evidenced by the failed test cases.\n\ninterface_alignment: The function signature for `tokenize_number` is not defined in the provided context, but it should match the expected signature `tokenize_number(query: str, index: int) -> tuple[int, tuple[str, str]]`.\n\nimplicated_functions:\n  - tokenize_number\n  - tokenize_string\n  - tokenize_operator\n\nneeds_redesign: true\n```",
+    "latent_ids_used": [
+      "latent://L_00684",
+      "latent://L_00397",
+      "latent://L_00396",
+      "latent://L_00398",
+      "latent://L_00682",
+      "latent://L_00685",
+      "latent://L_00686",
+      "latent://L_00485",
+      "latent://L_00688",
+      "latent://L_00619",
+      "latent://L_00280",
+      "latent://L_00423",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00424",
+      "latent://L_00438",
+      "latent://L_00434",
+      "latent://L_00436",
+      "latent://L_00281"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00684": 1.0,
+      "latent://L_00397": 0.0001,
+      "latent://L_00396": 0.0001,
+      "latent://L_00398": 1.414103,
+      "latent://L_00682": 1.0,
+      "latent://L_00685": 1.0,
+      "latent://L_00686": 1.0,
+      "latent://L_00485": 1.0,
+      "latent://L_00688": 1.0,
+      "latent://L_00619": 1.0,
+      "latent://L_00280": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00424": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00281": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        273,
+        0.346495
+      ],
+      [
+        273,
+        588,
+        0.346495
+      ],
+      [
+        588,
+        903,
+        0.346495
+      ],
+      [
+        903,
+        1190,
+        0.346495
+      ],
+      [
+        1190,
+        1476,
+        0.346495
+      ],
+      [
+        1476,
+        1776,
+        0.346495
+      ],
+      [
+        1776,
+        2062,
+        -9.21034
+      ],
+      [
+        2062,
+        2348,
+        -9.21034
+      ],
+      [
+        2348,
+        2634,
+        0.346495
+      ],
+      [
+        2634,
+        2863,
+        0.0
+      ],
+      [
+        2863,
+        2912,
+        0.0
+      ],
+      [
+        2912,
+        2919,
+        0.0
+      ],
+      [
+        2919,
+        2934,
+        0.0
+      ],
+      [
+        2934,
+        2944,
+        0.0
+      ],
+      [
+        2944,
+        2991,
+        0.0
+      ],
+      [
+        2991,
+        3017,
+        0.0
+      ],
+      [
+        3017,
+        3089,
+        0.0
+      ],
+      [
+        3089,
+        3153,
+        0.0
+      ],
+      [
+        3153,
+        3240,
+        0.0
+      ],
+      [
+        3240,
+        3326,
+        0.0
+      ],
+      [
+        3326,
+        3413,
+        0.0
+      ],
+      [
+        3413,
+        3490,
+        0.0
+      ],
+      [
+        3490,
+        3594,
+        0.0
+      ],
+      [
+        3594,
+        3698,
+        0.0
+      ],
+      [
+        3698,
+        3802,
+        0.0
+      ],
+      [
+        3802,
+        3906,
+        0.0
+      ],
+      [
+        3906,
+        4010,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 11257.38
   }
 }
