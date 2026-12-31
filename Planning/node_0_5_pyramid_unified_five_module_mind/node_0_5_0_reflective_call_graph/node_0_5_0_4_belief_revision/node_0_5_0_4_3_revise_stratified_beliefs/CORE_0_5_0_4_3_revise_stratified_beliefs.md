@@ -83,7 +83,7 @@ outputs:
     type: Dict[str, Any]
 raises:
   - type: ImportError
-    when: z3-solver is unavailable in the local Python environment outside Cloud Tower
+    description: z3-solver is unavailable in the local Python environment outside Cloud Tower
 co_nodes:
   - BeliefAtom
   - MaxSATRevisionResult

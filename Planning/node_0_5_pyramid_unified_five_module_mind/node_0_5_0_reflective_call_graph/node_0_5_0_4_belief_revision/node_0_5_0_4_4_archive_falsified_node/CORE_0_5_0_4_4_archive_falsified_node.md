@@ -90,7 +90,7 @@ outputs:
     type: Dict[str, Any]
 raises:
   - type: KeyError
-    when: node_id is missing from vault.headers when vault is explicitly provided without prior registration
+    description: node_id is missing from vault.headers when vault is explicitly provided without prior registration
 co_nodes:
   - revise_stratified_beliefs
   - certainty_to_attention_gain

@@ -83,7 +83,7 @@ outputs:
     type: MultiAxisInputCertainty
 raises:
   - type: ValueError
-    when: rcg_ee.assert_lexical_purity detects a forbidden socio-familial or mortal-lifecycle term in the emitted label
+    description: rcg_ee.assert_lexical_purity detects a forbidden socio-familial or mortal-lifecycle term in the emitted label
 co_nodes:
   - evaluate_multi_axis_input_certainty
   - MultiAxisInputCertainty
