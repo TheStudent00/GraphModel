@@ -25,39 +25,45 @@ _PKG_ROOT = Path(__file__).resolve().parent.parent
 if str(_PKG_ROOT) not in sys.path:
     sys.path.insert(0, str(_PKG_ROOT))
 
-from laboratory.code_runner import IsolatedCodeRunner, build_isolated_runner_script
-from mind.m3.m3a_architecture_planning import (
+from Research.pyramid_graph_model.laboratory.code_runner import (
+    IsolatedCodeRunner,
+    build_isolated_runner_script,
+)
+from Research.pyramid_graph_model.mind.m3.m3a_architecture_planning import (
     M3ATwoPassOntologyPyramid,
     OntologyNodeSpec,
     compute_bottom_up_waves,
     extract_ast_object_form,
 )
-from mind.m3.m3b_code_building_and_repair import M3BTodoDepthPyramid
-from mind.m3.m3c_test_authoring import (
+from Research.pyramid_graph_model.mind.m3.m3b_code_building_and_repair import (
+    M3BTodoDepthPyramid,
+)
+from Research.pyramid_graph_model.mind.m3.m3c_test_authoring import (
     M3CTestAuthorPyramid,
     build_emit_prompt,
     validate_emitted_io_cases,
 )
-from mind.m4_laboratory_verification import M4LaboratoryVerificationModule
-from protocol.dereference_and_validation import (
+from Research.pyramid_graph_model.mind.m4_laboratory_verification import (
+    M4LaboratoryVerificationModule,
+)
+from Research.pyramid_graph_model.protocol import (
     MindLogisticsBus,
     assert_reference_only_envelope,
     audit_envelope_transcript,
+    build_reference_envelope,
 )
-from protocol.reference_envelope import build_reference_envelope
-from rcg.active_circuit import ActiveRCGCircuit, TwoRCGBridge
+from Research.pyramid_graph_model.rcg import ActiveRCGCircuit, TwoRCGBridge
 
 
-def _make_bridge() -> TwoRCGBridge:
-    circuit = ActiveRCGCircuit()
-    return TwoRCGBridge(circuit=circuit)
+def _make_bridge(tmp_path: Path) -> TwoRCGBridge:
+    return TwoRCGBridge(archive_root=tmp_path / "arch", vault_dir=tmp_path / "vault")
 
 
-def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end() -> None:
+def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end(tmp_path: Path) -> None:
     """(a) + (b): Stateful class with __init__ + self.<field> flows M3B -> M3A -> M3C -> M4
     strictly via RCGReferenceEnvelope with PlanPlan node updated in place and zero AttributeError."""
-    bridge = _make_bridge()
-    bus = MindLogisticsBus(bridge=bridge)
+    bridge = _make_bridge(tmp_path)
+    bus = MindLogisticsBus()
 
     node_id = "0_1_0_step_counter"
     plan_ref = "@rcg/plan/0_1_0_step_counter"
@@ -235,7 +241,7 @@ def test_m3b_to_m3a_to_m3c_strict_envelope_and_stateful_class_end_to_end() -> No
     assert_reference_only_envelope(m3_to_m4)
     bus.route_logistics_envelope(m3_to_m4, bridge=bridge, force_direct=True)
 
-    m4 = M4LaboratoryVerificationModule(rcg_bridge=bridge, rcg_circuit=bridge.circuit)
+    m4 = M4LaboratoryVerificationModule(enable_mechanical_leaf_solver=False)
     verdict_env, verdict_obj = m4.verify_node_bottom_up(m3_to_m4, bridge=bridge)
     assert_reference_only_envelope(verdict_env)
     assert verdict_obj.passed is True, f"M4 failed stateful class verification: {verdict_obj}"
@@ -290,10 +296,10 @@ def test_m4_shared_method_name_routes_to_declared_owner_class_and_stripped_metho
     assert res.failed_cases == 0
 
 
-def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first() -> None:
+def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first(tmp_path: Path) -> None:
     """(d): Lower-round M3B form ratified into @rcg/plan/<nid> is visible to higher-round M3B callers,
     and __init__ nodes schedule in an earlier wave than instance methods on the same class."""
-    bridge = _make_bridge()
+    bridge = _make_bridge(tmp_path)
 
     init_node = OntologyNodeSpec(
         node_id="0_1_0_init",
@@ -384,10 +390,10 @@ def test_lower_round_ratified_plan_surfaces_to_m3b_and_init_schedules_first() ->
     assert "tuple[str, int]" in dep_line
 
 
-def test_m3a_ratification_protects_explicit_prompt_locked_signature() -> None:
+def test_m3a_ratification_protects_explicit_prompt_locked_signature(tmp_path: Path) -> None:
     """(e): M3A rejects M3B signature drift on explicitly prompt-locked entrypoints,
     while allowing compatible extra defaulted optional parameters."""
-    bridge = _make_bridge()
+    bridge = _make_bridge(tmp_path)
     node_id = "0_0_entry"
     plan_ref = "@rcg/plan/0_0_entry"
     code_ref = "@rcg/code/node/0_0_entry"
