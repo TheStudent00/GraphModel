@@ -1,0 +1,506 @@
+{
+  "code": "def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if index >= len(query):\n        raise QuerySyntaxError('unclosed_string')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        string_value = query[start:index]\n        return (index + 1, ('STRING', string_value))\n    raise QuerySyntaxError('bad_char')",
+  "node_id": "mini_query_dsl.tokenize_query.tokenize_string",
+  "outcome_dict": {
+    "belief_revision": {
+      "circuit_revision": {
+        "differentiated_nodes": [],
+        "retracted_nodes": [
+          "mini_query_dsl.tokenize_query.tokenize_string"
+        ]
+      },
+      "revision_result": {
+        "hard_consistent": true,
+        "hard_unsat_core": [],
+        "model_assignments": {
+          "ok_tokenize_string": "False"
+        },
+        "retracted_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_string::contract"
+        ],
+        "retracted_node_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_string"
+        ],
+        "stiffness_weights": {
+          "mini_query_dsl.tokenize_query.tokenize_string::contract": 21837,
+          "mini_query_dsl.tokenize_query.tokenize_string::fault_r2": 218370
+        },
+        "surviving_belief_ids": [
+          "mini_query_dsl.tokenize_query.tokenize_string::fault_r2"
+        ],
+        "total_penalty": 21837,
+        "unsat_cores": {
+          "mini_query_dsl.tokenize_query.tokenize_string::contract": [
+            "mini_query_dsl.tokenize_query.tokenize_string::contract",
+            "mini_query_dsl.tokenize_query.tokenize_string::fault_r2"
+          ]
+        }
+      }
+    },
+    "blame_refs": [],
+    "callable_profiles": [
+      {
+        "origin": "witness_table",
+        "passed_count": 3,
+        "symbol": "tokenize_string",
+        "witness_count": 8,
+        "witnesses": [
+          {
+            "args": [
+              "\"hello world\"",
+              0
+            ],
+            "expected": [
+              13,
+              [
+                "STRING",
+                "hello world"
+              ]
+            ],
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "\"hello world\""
+            },
+            "kwargs": {},
+            "observed": [
+              13,
+              [
+                "STRING",
+                "hello world"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "'hello world'",
+              0
+            ],
+            "expected": [
+              13,
+              [
+                "STRING",
+                "hello world"
+              ]
+            ],
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "'hello world'"
+            },
+            "kwargs": {},
+            "observed": [
+              13,
+              [
+                "STRING",
+                "hello world"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "\"hello world",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "\"hello world"
+            },
+            "kwargs": {},
+            "observed_exc": "TypeError",
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "'hello world",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "'hello world"
+            },
+            "kwargs": {},
+            "observed_exc": "TypeError",
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "\"\"",
+              0
+            ],
+            "expected": [
+              2,
+              [
+                "STRING",
+                ""
+              ]
+            ],
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "\"\""
+            },
+            "kwargs": {},
+            "observed": [
+              2,
+              [
+                "STRING",
+                ""
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": true
+          },
+          {
+            "args": [
+              "'\"",
+              0
+            ],
+            "exc_tag": "",
+            "expected_exc": "QuerySyntaxError",
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "'\""
+            },
+            "kwargs": {},
+            "observed_exc": "TypeError",
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "'hello\\'world'",
+              0
+            ],
+            "expected": [
+              14,
+              [
+                "STRING",
+                "hello'world"
+              ]
+            ],
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "'hello\\'world'"
+            },
+            "kwargs": {},
+            "observed": [
+              8,
+              [
+                "STRING",
+                "hello\\"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": false
+          },
+          {
+            "args": [
+              "\"hello\\\"world\"",
+              0
+            ],
+            "expected": [
+              14,
+              [
+                "STRING",
+                "hello\"world"
+              ]
+            ],
+            "fn_name": "tokenize_string",
+            "inputs": {
+              "query": 0,
+              "self": "\"hello\\\"world\""
+            },
+            "kwargs": {},
+            "observed": [
+              8,
+              [
+                "STRING",
+                "hello\\"
+              ]
+            ],
+            "origin": "general_lab_io",
+            "passed": false
+          }
+        ]
+      }
+    ],
+    "certainty_tier": "behavioral_failed",
+    "certainty_u": 0.45,
+    "code": "def tokenize_string(self, query: str, index: int) -> tuple[int, tuple[str, str]]:\n    if index >= len(query):\n        raise QuerySyntaxError('unclosed_string')\n    if query[index] in ('\"', \"'\"):\n        quote = query[index]\n        index += 1\n        start = index\n        while index < len(query) and query[index] != quote:\n            index += 1\n        if index >= len(query):\n            raise QuerySyntaxError('unclosed_string')\n        string_value = query[start:index]\n        return (index + 1, ('STRING', string_value))\n    raise QuerySyntaxError('bad_char')",
+    "conflict_refs": [],
+    "conflict_reports": [],
+    "copy_inertia_strikes": 0,
+    "diagnoses": [
+      {
+        "co_node_contract_alignment": "The function signature for `tokenize_string` should include the 'index' parameter, but it is not present in the provided implementation. The function is expected to raise `QuerySyntaxError` for unclosed quotes, but it does not.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_string::r1",
+        "root_cause": "The function `tokenize_string` is missing a required positional argument 'index' when called, leading to a TypeError. Additionally, the function does not handle unclosed quotes correctly, as indicated by the assertion errors.",
+        "round_idx": 1
+      },
+      {
+        "co_node_contract_alignment": "The function `tokenize_string` is expected to have a signature that includes the 'index' parameter, but it is not provided during the function calls.",
+        "negative_constraint_id": "neg::diag::mini_query_dsl.tokenize_query.tokenize_string::r2",
+        "root_cause": "The function `tokenize_string` is missing a required positional argument 'index' when called, leading to a TypeError.",
+        "round_idx": 2
+      }
+    ],
+    "direct_weight": 1.0,
+    "focal_3d_escalations": 1,
+    "implicated_subnode_repairs": {},
+    "is_non_crashing_value_mismatch": false,
+    "m4_llm_calls": 0,
+    "negative_constraints": [],
+    "node_id": "mini_query_dsl.tokenize_query.tokenize_string",
+    "observation_ref": "@rcg/lab/observation/mini_query_dsl.tokenize_query.tokenize_string/r2",
+    "outbound_messages": [],
+    "passed": false,
+    "proposal_ref": "@rcg/lab/proposal/mini_query_dsl.tokenize_query.tokenize_string/r2",
+    "propose_global_updates": [
+      {
+        "callable_profiles": [
+          {
+            "origin": "witness_table",
+            "passed_count": 3,
+            "symbol": "tokenize_string",
+            "witness_count": 8,
+            "witnesses": [
+              {
+                "args": [
+                  "\"hello world\"",
+                  0
+                ],
+                "expected": [
+                  13,
+                  [
+                    "STRING",
+                    "hello world"
+                  ]
+                ],
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "\"hello world\""
+                },
+                "kwargs": {},
+                "observed": [
+                  13,
+                  [
+                    "STRING",
+                    "hello world"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "'hello world'",
+                  0
+                ],
+                "expected": [
+                  13,
+                  [
+                    "STRING",
+                    "hello world"
+                  ]
+                ],
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "'hello world'"
+                },
+                "kwargs": {},
+                "observed": [
+                  13,
+                  [
+                    "STRING",
+                    "hello world"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "\"hello world",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "\"hello world"
+                },
+                "kwargs": {},
+                "observed_exc": "TypeError",
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "'hello world",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "'hello world"
+                },
+                "kwargs": {},
+                "observed_exc": "TypeError",
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "\"\"",
+                  0
+                ],
+                "expected": [
+                  2,
+                  [
+                    "STRING",
+                    ""
+                  ]
+                ],
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "\"\""
+                },
+                "kwargs": {},
+                "observed": [
+                  2,
+                  [
+                    "STRING",
+                    ""
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": true
+              },
+              {
+                "args": [
+                  "'\"",
+                  0
+                ],
+                "exc_tag": "",
+                "expected_exc": "QuerySyntaxError",
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "'\""
+                },
+                "kwargs": {},
+                "observed_exc": "TypeError",
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "'hello\\'world'",
+                  0
+                ],
+                "expected": [
+                  14,
+                  [
+                    "STRING",
+                    "hello'world"
+                  ]
+                ],
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "'hello\\'world'"
+                },
+                "kwargs": {},
+                "observed": [
+                  8,
+                  [
+                    "STRING",
+                    "hello\\"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": false
+              },
+              {
+                "args": [
+                  "\"hello\\\"world\"",
+                  0
+                ],
+                "expected": [
+                  14,
+                  [
+                    "STRING",
+                    "hello\"world"
+                  ]
+                ],
+                "fn_name": "tokenize_string",
+                "inputs": {
+                  "query": 0,
+                  "self": "\"hello\\\"world\""
+                },
+                "kwargs": {},
+                "observed": [
+                  8,
+                  [
+                    "STRING",
+                    "hello\\"
+                  ]
+                ],
+                "origin": "general_lab_io",
+                "passed": false
+              }
+            ]
+          }
+        ],
+        "certainty_u": 0.45,
+        "diagnoses": [],
+        "failure_witnesses": [
+          "FAIL IO_CASES[2]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[3]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[5]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[6]:tokenize_string [AssertionError]: Expected (14, ('STRING', \"hello'world\")), observed (8, ('STRING', 'hello\\\\'))\nFAIL IO_CASES[7]:tokenize_string [AssertionError]: Expected (14, ('STRING', 'hello\"world')), observed (8, ('STRING', 'hello\\\\'))",
+          "expected_io(tokenize_string): inputs={'self': '\"hello world', 'query': 0} -> expected='QuerySyntaxError'",
+          "expected_io(tokenize_string): inputs={'self': \"'hello world\", 'query': 0} -> expected='QuerySyntaxError'"
+        ],
+        "negative_constraints": [],
+        "node_id": "mini_query_dsl.tokenize_query.tokenize_string",
+        "pool_passed": 0,
+        "pool_total": 0,
+        "solver_proven": false,
+        "source_module": "laboratory",
+        "structural_only": false,
+        "symbol_name": "tokenize_string",
+        "target_aor": "rcg_global",
+        "verdict_note": "3/9 PASS\nFAIL IO_CASES[2]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTraceback (most recent call",
+        "verified": false,
+        "winning_solver": ""
+      }
+    ],
+    "repair_rounds_used": 2,
+    "report": "3/9 PASS\nFAIL IO_CASES[2]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 315, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 188, in _invoke_case_fn\n    return fn_obj(*call_args, **call_kwargs)\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[3]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 315, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 188, in _invoke_case_fn\n    return fn_obj(*call_args, **call_kwargs)\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[5]:tokenize_string [TypeError]: Expected exception QuerySyntaxError, got TypeError: tokenize_string() missing 1 required positional argument: 'index'\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 315, in <module>\n    obs_val = _invoke_case_fn(fn, args, kwargs, ns, owner_class=case_owner)\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 188, in _invoke_case_fn\n    return fn_obj(*call_args, **call_kwargs)\nTypeError: tokenize_string() missing 1 required positional argument: 'index'\nFAIL IO_CASES[6]:tokenize_string [AssertionError]: Expected (14, ('STRING', \"hello'world\")), observed (8, ('STRING', 'hello\\\\'))\nFAIL IO_CASES[7]:tokenize_string [AssertionError]: Expected (14, ('STRING', 'hello\"world')), observed (8, ('STRING', 'hello\\\\'))\nFAIL test_tokenize_string [NameError]: name '_TokenizeQueryComponent' is not defined\nTraceback (most recent call last):\n  File \"/tmp/colab_tower_jobs/9315419d401c4fa4/ws/mnt_0/run_probe.py\", line 354, in <module>\n    tfn()\n    ~~~^^\n  File \"<lab_tests>\", line 53, in test_tokenize_string\nNameError: name '_TokenizeQueryComponent' is not defined\n# Structured Witness Report for tokenize_string\n# expected_io(tokenize_string): inputs={'self': '\"hello world\"', 'query': 0} -> expected=(13, ('STRING', 'hello world'))\nassert tokenize_string('\"hello world\"', 0) == (13, ('STRING', 'hello world'))\n# expected_io(tokenize_string): inputs={'self': \"'hello world'\", 'query': 0} -> expected=(13, ('STRING', 'hello world'))\nassert tokenize_string(\"'hello world'\", 0) == (13, ('STRING', 'hello world'))\n# expected_io(tokenize_string): inputs={'self': '\"hello world', 'query': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_string('\"hello world', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# expected_io(tokenize_string): inputs={'self': \"'hello world\", 'query': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_string(\"'hello world\", 0) == '__RCG_RAISE__:QuerySyntaxError'\n# expected_io(tokenize_string): inputs={'self': '\"\"', 'query': 0} -> expected=(2, ('STRING', ''))\nassert tokenize_string('\"\"', 0) == (2, ('STRING', ''))\n# expected_io(tokenize_string): inputs={'self': '\\'\"', 'query': 0} -> expected='__RCG_RAISE__:QuerySyntaxError'\n# exception_witness: tokenize_string('\\'\"', 0) == '__RCG_RAISE__:QuerySyntaxError'\n# expected_io(tokenize_string): inputs={'self': \"'hello\\\\'world'\", 'query': 0} -> expected=(14, ('STRING', \"hello'world\"))\nassert tokenize_string(\"'hello\\\\'world'\", 0) == (14, ('STRING', \"hello'world\"))\n# expected_io(tokenize_string): inputs={'self': '\"hello\\\\\"world\"', 'query': 0} -> expected=(14, ('STRING', 'hello\"world'))\nassert tokenize_string('\"hello\\\\\"world\"', 0) == (14, ('STRING', 'hello\"world'))\n# WITNESS_TABLE_JSON:[{\"args\": [\"\\\"hello world\\\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 13}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello world\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 13}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello world\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": true}, {\"args\": [\"'hello world'\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 13}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello world\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 13}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello world\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": true}, {\"args\": [\"\\\"hello world\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"TypeError\", \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": false}, {\"args\": [\"'hello world\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"TypeError\", \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": false}, {\"args\": [\"\\\"\\\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 2}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": true}, {\"args\": [\"'\\\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": null, \"expected_exc\": \"QuerySyntaxError\", \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": null, \"observed_exc\": \"TypeError\", \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": false}, {\"args\": [\"'hello\\\\'world'\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 14}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello'world\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 8}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello\\\\\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": false}, {\"args\": [\"\\\"hello\\\\\\\"world\\\"\", {\"__rcg_t__\": \"int\", \"v\": 0}], \"exc_tag\": \"\", \"expected\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 14}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello\\\"world\"]}]}, \"expected_exc\": null, \"fn_name\": \"tokenize_string\", \"kwargs\": {}, \"observed\": {\"__rcg_t__\": \"tuple\", \"items\": [{\"__rcg_t__\": \"int\", \"v\": 8}, {\"__rcg_t__\": \"tuple\", \"items\": [\"STRING\", \"hello\\\\\"]}]}, \"observed_exc\": null, \"origin\": \"general_lab_io\", \"param_names\": [\"self\", \"query\", \"index\"], \"passed\": false}]",
+    "resplit_requested": false,
+    "structural_only": false,
+    "symbol_name": "tokenize_string"
+  },
+  "spec_sha256": "dc939e0834e4f95d21063fdcb40ec76c0279704287bbd2cb75d4ea0e5a535df4",
+  "symbol_name": "tokenize_string",
+  "wave_index": 1
+}
