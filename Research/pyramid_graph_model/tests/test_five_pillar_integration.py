@@ -648,7 +648,7 @@ def test_five_pillar_m3c_circuit_conflict_m4_blame_and_mechanical_board(tmp_path
     verdict_env = m4.verify_node_bottom_up(m4_conflict_req, bridge=bridge)
     assert m4.m4_llm_calls == 0
     assert_reference_only_envelope(verdict_env, bridge=bridge, verify_registered=True)
-    assert verdict_env.relation == "reports_verdict"
+    assert verdict_env.relation == "routes_blame"
     assert any(r.startswith("@rcg/lab/blame/") for r in verdict_env.ref_ids)
     assert any(r.startswith("@rcg/lab/conflict/") for r in verdict_env.ref_ids)
     assert m4.last_verdict is not None
