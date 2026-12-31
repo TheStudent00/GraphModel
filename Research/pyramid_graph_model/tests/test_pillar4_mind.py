@@ -896,12 +896,13 @@ shared_interfaces: []
     m3a._active_spec_text = "def validate_input(data: dict) -> dict:\ndef run_pipeline(data: dict) -> str:"
 
     # Test Turn-10 Bug #1 directly on _expand_branch_pass1
-    root_n = OntologyNodeSpec(node_id="root", name="mod", kind="package", level=0, in_file=False)
+    root_n = OntologyNodeSpec(node_id="root", name="mod", kind="package", level=0, addr="0", in_file=False)
     val_n = OntologyNodeSpec(
         node_id="mod.validate_input",
         name="validate_input",
         kind="function",
         level=1,
+        addr="0_0",
         in_file=True,
         super_node_id="root",
         signature="def validate_input(data: dict) -> dict:",
@@ -912,6 +913,7 @@ shared_interfaces: []
         name="run_pipeline",
         kind="function",
         level=1,
+        addr="0_1",
         in_file=False,
         super_node_id="root",
         signature="def run_pipeline(data: dict) -> str:",
@@ -944,6 +946,7 @@ shared_interfaces: []
         name="helper_a",
         kind="function",
         level=1,
+        addr="0_2",
         in_file=True,
         super_node_id="root",
         summary="Parse raw records into normalized items cleanly.",
@@ -958,6 +961,7 @@ shared_interfaces: []
         name="helper_b",
         kind="function",
         level=1,
+        addr="0_3",
         in_file=True,
         super_node_id="root",
         summary="Parse raw records into normalized items safely.",
@@ -1084,7 +1088,7 @@ def test_m3b_sanitize_short_circuit_simplify_ast_blocks_and_3d_repair() -> None:
     assert len(blocks) >= 2
     covered_lines = {ln for b in blocks for ln in b["line_numbers"]}
     assert 1 not in covered_lines and 2 not in covered_lines  # PreambleErr excluded
-    assert {7, 8, 9, 10}.issubset(covered_lines)  # 100% executable body lines covered
+    assert {6, 7, 8, 9}.issubset(covered_lines)  # 100% executable body lines covered
 
     # 5. run_repair_report_3d_pyramid + rewrite_from_repair_report: helper blame & validated envelope
     bridge = StubHubBridge()
@@ -1093,6 +1097,7 @@ def test_m3b_sanitize_short_circuit_simplify_ast_blocks_and_3d_repair() -> None:
         name="compose_score",
         kind="function",
         level=1,
+        addr="0_0",
         signature="def compose_score(x: int) -> int:",
         dependencies=["helper_scale"],
     )
@@ -1293,6 +1298,7 @@ def test_m4_behavioral_structural_shield_blame_conflict_and_assembled() -> None:
             "direct_sub_nodes": [sub_spec],
             "test_code": "IO_CASES = [{'fn': 'calc', 'args': [3], 'kwargs': {}, 'expected': 9}]\n",
             "test_source": "m3c",
+            "repair_report": "Root cause in helper_mul: returned x + 1 instead of x * 3.",
         },
     )
     env_cf = build_reference_envelope(

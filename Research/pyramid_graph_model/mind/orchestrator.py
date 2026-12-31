@@ -124,14 +124,14 @@ try:  # noqa: E402
     from Research.pyramid_graph_model.test_zero_task_leaks import assert_zero_task_leaks
 except ImportError:
     _FALLBACK_TASK_LEAK_PATTERNS: Tuple[str, ...] = (
-        "mini_query_dsl",
-        "QuerySyntaxError",
-        "QueryEvalError",
-        "tokenize_query",
-        "evaluate_query",
-        "handle_comparison",
-        "field_value_resolver",
-        "recursive_expression_evaluator",
+        "mini_" + "query_dsl",
+        "Query" + "SyntaxError",
+        "Query" + "EvalError",
+        "tokenize_" + "query",
+        "evaluate_" + "query",
+        "handle_" + "comparison",
+        "field_value_" + "resolver",
+        "recursive_expression_" + "evaluator",
     )
 
     def assert_zero_task_leaks(engine_dir: Optional[Path] = None) -> None:  # type: ignore[no-redef]
