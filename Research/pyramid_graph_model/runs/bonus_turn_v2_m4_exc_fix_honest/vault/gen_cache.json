@@ -2168,5 +2168,478 @@
       ]
     ],
     "elapsed_ms": 11257.38
+  },
+  "e50207e54f9c5562a663bc4a48932f867b2404a30f9994a3b9075f00d2333280": {
+    "text": "```python\nfrom __future__ import annotations\nimport re\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n        match = re.match('-?\\\\d+', query[index:])\n        if match:\n            number_str = match.group()\n            return (index + len(number_str), ('NUMBER', int(number_str)))\n        match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n        if match:\n            number_str = match.group()\n            return (index + len(number_str), ('NUMBER', float(number_str)))\n        raise QuerySyntaxError('no_number_found')\n```",
+    "latent_ids_used": [
+      "latent://L_00763",
+      "latent://L_00397",
+      "latent://L_00165",
+      "latent://L_00242",
+      "latent://L_00243",
+      "latent://L_00715",
+      "latent://L_00716",
+      "latent://L_00717",
+      "latent://L_00718",
+      "latent://L_00720",
+      "latent://L_00721",
+      "latent://L_00722",
+      "latent://L_00723",
+      "latent://L_00724",
+      "latent://L_00725",
+      "latent://L_00727",
+      "latent://L_00728",
+      "latent://L_00739",
+      "latent://L_00682",
+      "latent://L_00003",
+      "latent://L_00004",
+      "latent://L_00005",
+      "latent://L_00007",
+      "latent://L_00008",
+      "latent://L_00282",
+      "latent://L_00352",
+      "latent://L_00372",
+      "latent://L_00374",
+      "latent://L_00423",
+      "latent://L_00431",
+      "latent://L_00453",
+      "latent://L_00427",
+      "latent://L_00425",
+      "latent://L_00429",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00434",
+      "latent://L_00436",
+      "latent://L_00375",
+      "latent://L_00373",
+      "latent://L_00430",
+      "latent://L_00353"
+    ],
+    "ast_valid": true,
+    "temperature": 0.2,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00763": 1.5,
+      "latent://L_00397": 1.2,
+      "latent://L_00165": 1.0,
+      "latent://L_00242": 1.0,
+      "latent://L_00243": 1.0,
+      "latent://L_00715": 1.089532,
+      "latent://L_00716": 1.09072,
+      "latent://L_00717": 1.30663,
+      "latent://L_00718": 1.393952,
+      "latent://L_00720": 3.157224,
+      "latent://L_00721": 2.927919,
+      "latent://L_00722": 1.053921,
+      "latent://L_00723": 2.789922,
+      "latent://L_00724": 2.731802,
+      "latent://L_00725": 2.740964,
+      "latent://L_00727": 1.005146,
+      "latent://L_00728": 2.796332,
+      "latent://L_00739": 2.762044,
+      "latent://L_00682": 1.0,
+      "latent://L_00003": 1.0,
+      "latent://L_00004": 1.0,
+      "latent://L_00005": 1.0,
+      "latent://L_00007": 1.0,
+      "latent://L_00008": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00352": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00374": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00431": 1.0,
+      "latent://L_00453": 1.0,
+      "latent://L_00427": 1.0,
+      "latent://L_00425": 1.0,
+      "latent://L_00429": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00375": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00430": 1.0,
+      "latent://L_00353": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        198,
+        0.085748
+      ],
+      [
+        198,
+        396,
+        0.086838
+      ],
+      [
+        396,
+        594,
+        0.267451
+      ],
+      [
+        594,
+        792,
+        0.332143
+      ],
+      [
+        792,
+        990,
+        1.149693
+      ],
+      [
+        990,
+        1188,
+        1.074292
+      ],
+      [
+        1188,
+        1386,
+        0.052517
+      ],
+      [
+        1386,
+        1584,
+        1.026014
+      ],
+      [
+        1584,
+        1782,
+        1.004961
+      ],
+      [
+        1782,
+        1980,
+        1.00831
+      ],
+      [
+        1980,
+        2178,
+        0.005133
+      ],
+      [
+        2178,
+        2376,
+        1.028309
+      ],
+      [
+        2376,
+        2574,
+        1.015971
+      ],
+      [
+        2574,
+        2766,
+        0.405465
+      ],
+      [
+        2766,
+        2787,
+        0.0
+      ],
+      [
+        2787,
+        2970,
+        0.0
+      ],
+      [
+        2970,
+        3256,
+        0.182322
+      ],
+      [
+        3256,
+        3504,
+        0.0
+      ],
+      [
+        3504,
+        3754,
+        0.0
+      ],
+      [
+        3754,
+        3803,
+        0.0
+      ],
+      [
+        3803,
+        3826,
+        0.0
+      ],
+      [
+        3826,
+        3854,
+        0.0
+      ],
+      [
+        3854,
+        3904,
+        0.0
+      ],
+      [
+        3904,
+        3919,
+        0.0
+      ],
+      [
+        3919,
+        4072,
+        0.0
+      ],
+      [
+        4072,
+        4214,
+        0.0
+      ],
+      [
+        4214,
+        4347,
+        0.0
+      ],
+      [
+        4347,
+        4411,
+        0.0
+      ],
+      [
+        4411,
+        4493,
+        0.0
+      ],
+      [
+        4493,
+        4568,
+        0.0
+      ],
+      [
+        4568,
+        4637,
+        0.0
+      ],
+      [
+        4637,
+        4706,
+        0.0
+      ],
+      [
+        4706,
+        4787,
+        0.0
+      ],
+      [
+        4787,
+        4874,
+        0.0
+      ],
+      [
+        4874,
+        4960,
+        0.0
+      ],
+      [
+        4960,
+        5047,
+        0.0
+      ]
+    ],
+    "code": "from __future__ import annotations\nimport re\n\nclass QuerySyntaxError(ValueError):\n    pass\n\nclass QueryEvalError(ValueError):\n    pass\n\nclass _TokenizeQueryComponent:\n\n    def tokenize_number(self, query: str, index: int) -> tuple[int, tuple[str, int]]:\n        match = re.match('-?\\\\d+', query[index:])\n        if match:\n            number_str = match.group()\n            return (index + len(number_str), ('NUMBER', int(number_str)))\n        match = re.match('-?\\\\d+\\\\.\\\\d+', query[index:])\n        if match:\n            number_str = match.group()\n            return (index + len(number_str), ('NUMBER', float(number_str)))\n        raise QuerySyntaxError('no_number_found')",
+    "ast_meta": {
+      "ast_valid": true,
+      "syntax_repaired": false,
+      "added_future_annotations": true,
+      "removed_none_stubs": [],
+      "added_imports": [],
+      "exported_delegates": [],
+      "reordered": false,
+      "syntax_error": ""
+    },
+    "elapsed_ms": 15474.23
+  },
+  "16e55404e0f02b7bd508cd0406078e7faed059f6156281e2c4ec5ff4aa64a231": {
+    "text": "```yaml\nroot_cause: The `tokenize_number` function is not correctly parsing floating-point numbers and integers, resulting in incorrect tokenization of numbers with decimal points or scientific notation. Additionally, the function is not defined within the `_TokenizeQueryComponent` class, leading to an `AttributeError`.\n\ninterface_alignment: The `tokenize_number` function is expected to return a tuple with the length of the token and a tuple containing the token type and value. The current implementation does not handle floating-point numbers and scientific notation correctly.\n\nimplicated_functions:\n  - tokenize_number\n  - tokenize_string\n  - tokenize_operator\n\nneeds_redesign: The `tokenize_number` function needs to be implemented to correctly parse both integer and floating-point numbers, including those in scientific notation. Additionally, the function should be defined within the `_TokenizeQueryComponent` class to avoid the `AttributeError`.\n```",
+    "latent_ids_used": [
+      "latent://L_00766",
+      "latent://L_00397",
+      "latent://L_00396",
+      "latent://L_00398",
+      "latent://L_00682",
+      "latent://L_00685",
+      "latent://L_00686",
+      "latent://L_00485",
+      "latent://L_00688",
+      "latent://L_00619",
+      "latent://L_00282",
+      "latent://L_00310",
+      "latent://L_00372",
+      "latent://L_00423",
+      "latent://L_00435",
+      "latent://L_00437",
+      "latent://L_00433",
+      "latent://L_00451",
+      "latent://L_00424",
+      "latent://L_00438",
+      "latent://L_00434",
+      "latent://L_00436",
+      "latent://L_00373",
+      "latent://L_00311"
+    ],
+    "ast_valid": false,
+    "temperature": 0.0,
+    "native_server_gain_supported": true,
+    "latent_gains_applied": {
+      "latent://L_00766": 1.0,
+      "latent://L_00397": 0.0001,
+      "latent://L_00396": 0.0001,
+      "latent://L_00398": 1.414103,
+      "latent://L_00682": 1.0,
+      "latent://L_00685": 1.0,
+      "latent://L_00686": 1.0,
+      "latent://L_00485": 1.0,
+      "latent://L_00688": 1.0,
+      "latent://L_00619": 1.0,
+      "latent://L_00282": 1.0,
+      "latent://L_00310": 1.0,
+      "latent://L_00372": 1.0,
+      "latent://L_00423": 1.0,
+      "latent://L_00435": 1.0,
+      "latent://L_00437": 1.0,
+      "latent://L_00433": 1.0,
+      "latent://L_00451": 1.0,
+      "latent://L_00424": 1.0,
+      "latent://L_00438": 1.0,
+      "latent://L_00434": 1.0,
+      "latent://L_00436": 1.0,
+      "latent://L_00373": 1.0,
+      "latent://L_00311": 1.0
+    },
+    "slice_span_tokens": [
+      [
+        0,
+        286,
+        -9.21034
+      ],
+      [
+        286,
+        572,
+        -9.21034
+      ],
+      [
+        572,
+        858,
+        0.346495
+      ],
+      [
+        858,
+        1087,
+        0.0
+      ],
+      [
+        1087,
+        1136,
+        0.0
+      ],
+      [
+        1136,
+        1143,
+        0.0
+      ],
+      [
+        1143,
+        1158,
+        0.0
+      ],
+      [
+        1158,
+        1168,
+        0.0
+      ],
+      [
+        1168,
+        1215,
+        0.0
+      ],
+      [
+        1215,
+        1241,
+        0.0
+      ],
+      [
+        1241,
+        2816,
+        0.0
+      ],
+      [
+        2816,
+        2925,
+        0.0
+      ],
+      [
+        2925,
+        3067,
+        0.0
+      ],
+      [
+        3067,
+        3131,
+        0.0
+      ],
+      [
+        3131,
+        3218,
+        0.0
+      ],
+      [
+        3218,
+        3304,
+        0.0
+      ],
+      [
+        3304,
+        3391,
+        0.0
+      ],
+      [
+        3391,
+        3468,
+        0.0
+      ],
+      [
+        3468,
+        3572,
+        0.0
+      ],
+      [
+        3572,
+        3676,
+        0.0
+      ],
+      [
+        3676,
+        3780,
+        0.0
+      ],
+      [
+        3780,
+        3884,
+        0.0
+      ],
+      [
+        3884,
+        3988,
+        0.0
+      ],
+      [
+        3988,
+        4092,
+        0.0
+      ]
+    ],
+    "elapsed_ms": 15159.7
   }
 }
